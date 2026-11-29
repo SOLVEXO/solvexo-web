@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ClipboardList, Layers, Plus, Trash2, Users } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ClipboardList, Layers, Plus, Settings2, Trash2, Users } from 'lucide-react';
 import { Badge, Button, EmptyState, Input, Modal, MetricCard, MonthField, SearchInput, Select, Table, Toggle, type TableColumn } from '@/components/comman/ui';
 import {
   RULE_TYPE_LABELS, WEEKDAYS, apiAddPayEntry, apiDecidePayEntry, apiDeletePayEntry, apiDeletePayPlan, apiPayEarnings, apiPayEntries, apiPayPlans,
@@ -34,7 +34,7 @@ export function OverviewTab({ isFinance, onGo }: { isFinance: boolean; onGo: (ta
     { key: 'claims', header: 'Claims', align: 'right', render: r => formatPKR(r.claimsPKR) },
     ...(isFinance ? [{ key: 'ded', header: 'Unpaid leave', align: 'right' as const, render: (r: TeamRow) => (r.deductionsPKR ? `− ${formatPKR(r.deductionsPKR)}` : '—') }] : []),
     { key: 'net', header: isFinance ? 'Total (before tax)' : 'Total', align: 'right', render: r => <strong className="tabular-nums">{formatPKR(r.netPKR)}</strong> },
-    { key: 'flag', header: '', render: r => (r.notes.length ? <Badge color="yellow" size="sm">Check</Badge> : null) },
+    { key: 'flag', header: 'Notes', render: r => (r.notes.length ? <span title={r.notes.join(' ')}><Badge color="yellow" size="sm">Needs a look</Badge></span> : null) },
   ];
   const pending = data?.pending;
   return (
@@ -66,10 +66,12 @@ export function OverviewTab({ isFinance, onGo }: { isFinance: boolean; onGo: (ta
 function EarningsModal({ row, month, isFinance, onClose }: { row: TeamRow; month: string; isFinance: boolean; onClose: () => void }) {
   const toast = useStableToast();
   const [e, setE] = useState<Earnings | null>(null);
-  useEffect(() => { apiPayEarnings(row.adminId, month).then(r => setE(r.data)).catch(err => { toast.error(errMsg(err, 'Could not load.')); onClose(); }); }, [row.adminId, month, toast, onClose]);
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; });
+  useEffect(() => { apiPayEarnings(row.adminId, month).then(r => setE(r.data)).catch(err => { toast.error(errMsg(err, 'Could not load.')); closeRef.current(); }); }, [row.adminId, month, toast]);
   return (
     <Modal title={`${row.name} — ${monthLabel(month)}`} onClose={onClose} width={620} mobileSheet>
-      {e ? <EarningsBreakdown e={e} showDeductions={isFinance} /> : <p className="py-6 text-center text-[13px] text-slate">Loading…</p>}
+      {e ? <EarningsBreakdown e={e} showDeductions={isFinance} /> : <div className="h-48 rounded-xl bg-cream animate-pulse"/>}
     </Modal>
   );
 }
@@ -138,7 +140,7 @@ export function PlansTab() {
           <div key={p._id} className="rounded-xl border border-bone bg-white p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-[14px] font-bold text-charcoal">{p.name}</h3>
+                <p className="text-[13px] font-semibold text-charcoal">{p.name}</p>
                 <p className="text-[12px] text-slate">{p.people ?? 0} {(p.people ?? 0) === 1 ? 'person' : 'people'}{p.description ? ` · ${p.description}` : ''}</p>
               </div>
               <div className="flex gap-1">
@@ -233,7 +235,7 @@ export function CountsTab({ meId }: { meId: string }) {
       <div className="w-48"><MonthField label="Month" value={month} max={thisMonth()} onChange={e => { if (e.target.value) { setEntries(null); setMonth(e.target.value); } }} /></div>
 
       <section className="rounded-xl border border-bone bg-white p-4">
-        <h2 className="mb-1 text-[14px] font-bold text-charcoal">Add a count for {monthLabel(month)}</h2>
+        <p className="mb-1 text-[13px] font-semibold text-charcoal">Add a count for {monthLabel(month)}</p>
         <p className="mb-3 text-[12px] text-slate">For rules counted by a manager: product listings, shipments handled, support tickets… Only people whose plan has such a rule are listed.</p>
         {staff && counted.length === 0 ? <p className="text-[12.5px] text-slate">No one in your view has a counted rule in their plan.</p> : (
           <div className="grid gap-2 sm:grid-cols-[1fr_1fr_120px_1fr_auto] items-end">
@@ -256,7 +258,7 @@ export function CountsTab({ meId }: { meId: string }) {
 
       {scored.length > 0 && (
         <section>
-          <h2 className="mb-1 text-[14px] font-bold text-charcoal">Performance scores for {monthLabel(month)}</h2>
+          <p className="mb-1 text-[13px] font-semibold text-charcoal">Performance scores for {monthLabel(month)}</p>
           <p className="mb-2 text-[12px] text-slate">For people whose bonus follows a manager’s score. 1 = well below expectations, 3 = met them, 5 = far above.</p>
           <ul className="divide-y divide-bone rounded-lg border border-bone">
             {scored.map(s => (
@@ -287,9 +289,16 @@ const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2026, i, 1
 export function SettingsTab({ onSaved }: { onSaved: () => void }) {
   const toast = useStableToast();
   const [s, setS] = useState<PayrollSettings | null>(null);
+  const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { apiPayrollSettings().then(r => setS(r.data)).catch(e => toast.error(errMsg(e, 'Could not load settings.'))); }, [toast]);
-  if (!s) return <p className="py-6 text-[13px] text-slate">Loading…</p>;
+  const [tries, setTries] = useState(0);
+  useEffect(() => {
+    let live = true;
+    apiPayrollSettings().then(r => { if (live) { setS(r.data); setFailed(false); } }).catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [tries]);
+  if (failed && !s) return <EmptyState icon={<Settings2 size={28} className="text-slate/50" />} title="Could not load the settings" description="Check your connection and try again." action={{ label: 'Try again', onClick: () => setTries(t => t + 1) }} />;
+  if (!s) return <div className="h-48 rounded-xl bg-cream animate-pulse"/>;
   const setType = (i: number, patch: Partial<LeaveType>) => setS({ ...s, leaveTypes: s.leaveTypes.map((t, j) => (j === i ? { ...t, ...patch } : t)) });
   const save = async () => {
     setBusy(true);
@@ -299,13 +308,13 @@ export function SettingsTab({ onSaved }: { onSaved: () => void }) {
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       <section>
-        <h2 className="mb-1 text-[14px] font-bold text-charcoal">Leave types</h2>
+        <p className="mb-1 text-[13px] font-semibold text-charcoal">Leave types</p>
         <p className="mb-2 text-[12px] text-slate">Days a leave year for each type. Leave over the balance has to be taken as unpaid leave, which is deducted from pay.</p>
         <div className="flex flex-col gap-2">
           {s.leaveTypes.map((t, i) => (
             <div key={t.key ?? i} className="grid grid-cols-[1fr_120px_auto_auto] items-end gap-2">
-              <Input label={i === 0 ? 'Type' : undefined} aria-label={`Leave type ${i + 1} name`} value={t.label} onChange={e => setType(i, { label: e.target.value })} />
-              <Input label={i === 0 ? 'Days a year' : undefined} aria-label={`Leave type ${i + 1} days`} inputMode="numeric" placeholder="No limit" value={t.daysPerYear == null ? '' : String(t.daysPerYear)} onChange={e => setType(i, { daysPerYear: e.target.value === '' ? null : Number(e.target.value.replace(/\D/g, '')) })} />
+              <Input label={i === 0 ? 'Type' : undefined} aria-label={i === 0 ? undefined : `Type, leave type ${i + 1}`} value={t.label} onChange={e => setType(i, { label: e.target.value })} />
+              <Input label={i === 0 ? 'Days a year' : undefined} aria-label={i === 0 ? undefined : `Days a year, leave type ${i + 1}`} inputMode="numeric" placeholder="No limit" value={t.daysPerYear == null ? '' : String(t.daysPerYear)} onChange={e => setType(i, { daysPerYear: e.target.value === '' ? null : Number(e.target.value.replace(/\D/g, '')) })} />
               <div className="mb-[18px] flex items-center gap-1.5 text-[12.5px] text-charcoal"><Toggle checked={t.paid} onChange={v => setType(i, { paid: v })} size="sm" ariaLabel={`${t.label} is paid`} /> Paid</div>
               <button type="button" aria-label={`Remove ${t.label}`} onClick={() => setS({ ...s, leaveTypes: s.leaveTypes.filter((_, j) => j !== i) })} className="mb-[18px] bg-transparent border-0 text-slate hover:text-error cursor-pointer"><Trash2 size={14} /></button>
             </div>
@@ -314,7 +323,7 @@ export function SettingsTab({ onSaved }: { onSaved: () => void }) {
         </div>
       </section>
       <section>
-        <h2 className="mb-1 text-[14px] font-bold text-charcoal">Weekly days off</h2>
+        <p className="mb-1 text-[13px] font-semibold text-charcoal">Weekly days off</p>
         <p className="mb-2 text-[12px] text-slate">Not counted when someone takes leave.</p>
         <div className="flex flex-wrap gap-3">
           {WEEKDAYS.map((d, i) => (

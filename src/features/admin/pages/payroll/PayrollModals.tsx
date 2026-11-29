@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button, DateField, Input, Modal, Select, Textarea, Toggle } from '@/components/comman/ui';
 import {
@@ -113,7 +113,7 @@ export function LeaveModal({ types, people, onClose, onSaved }: { types: LeaveTy
 
 // ── Pay profile (finance) ─────────────────────────────────────────────────────
 
-const Section = ({ title }: { title: string }) => <h3 className="mt-2 text-[12px] font-bold uppercase tracking-wide text-slate">{title}</h3>;
+const Section = ({ title }: { title: string }) => <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate">{title}</p>;
 
 export function ProfileModal({ person, staff, plans, onClose, onSaved }: { person: StaffRow; staff: StaffRow[]; plans: IncentivePlan[]; onClose: () => void; onSaved: () => void }) {
   const toast = useStableToast();
@@ -121,9 +121,12 @@ export function ProfileModal({ person, staff, plans, onClose, onSaved }: { perso
   const [basicBefore, setBasicBefore] = useState(0);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  // Read through a ref so a parent re-render (a new onClose) never loads the profile again.
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; });
   useEffect(() => {
-    apiPayProfile(person.adminId).then(r => { setP(r.data); setBasicBefore(r.data.basicSalaryPKR ?? 0); }).catch(e => { toast.error(errMsg(e, 'Could not load the pay profile.')); onClose(); });
-  }, [person.adminId, toast, onClose]);
+    apiPayProfile(person.adminId).then(r => { setP(r.data); setBasicBefore(r.data.basicSalaryPKR ?? 0); }).catch(e => { toast.error(errMsg(e, 'Could not load the pay profile.')); closeRef.current(); });
+  }, [person.adminId, toast]);
   const set = (patch: Partial<PayProfile>) => setP(x => (x ? { ...x, ...patch } : x));
   const allowances: Allowance[] = p?.allowances ?? [];
   const setAllowance = (i: number, patch: Partial<Allowance>) => set({ allowances: allowances.map((a, j) => (j === i ? { ...a, ...patch } : a)) });
@@ -147,7 +150,7 @@ export function ProfileModal({ person, staff, plans, onClose, onSaved }: { perso
   return (
     <Modal title={`Pay profile — ${person.name}`} onClose={onClose} width={720} mobileSheet
       footer={<Footer onClose={onClose} busy={busy} label="Save" onSave={save} disabled={!p} />}>
-      {!p ? <p className="py-6 text-center text-[13px] text-slate">Loading…</p> : (
+      {!p ? <div className="h-48 rounded-xl bg-cream animate-pulse"/> : (
         <div className="flex flex-col gap-3">
           <Section title="Job" />
           <div className="grid gap-3 sm:grid-cols-3">
@@ -176,8 +179,8 @@ export function ProfileModal({ person, staff, plans, onClose, onSaved }: { perso
           <div className="flex flex-col gap-2">
             {allowances.map((a, i) => (
               <div key={i} className="grid grid-cols-[1fr_150px_auto] items-end gap-2">
-                <Input label={i === 0 ? 'Allowance' : undefined} aria-label={`Allowance ${i + 1} name`} placeholder="e.g. Petrol" value={a.label} onChange={e => setAllowance(i, { label: e.target.value })} />
-                <Input label={i === 0 ? 'PKR a month' : undefined} aria-label={`Allowance ${i + 1} amount`} inputMode="numeric" value={String(a.amountPKR ?? 0)} onChange={e => setAllowance(i, { amountPKR: Number(e.target.value.replace(/\D/g, '')) || 0 })} />
+                <Input label={i === 0 ? 'Allowance' : undefined} aria-label={i === 0 ? undefined : `Allowance ${i + 1}`} placeholder="e.g. Petrol" value={a.label} onChange={e => setAllowance(i, { label: e.target.value })} />
+                <Input label={i === 0 ? 'PKR a month' : undefined} aria-label={i === 0 ? undefined : `PKR a month, allowance ${i + 1}`} inputMode="numeric" value={String(a.amountPKR ?? 0)} onChange={e => setAllowance(i, { amountPKR: Number(e.target.value.replace(/\D/g, '')) || 0 })} />
                 <button type="button" aria-label={`Remove allowance ${i + 1}`} onClick={() => set({ allowances: allowances.filter((_, j) => j !== i) })} className="mb-2.5 bg-transparent border-0 text-slate hover:text-error cursor-pointer"><Trash2 size={14} /></button>
               </div>
             ))}
@@ -279,35 +282,36 @@ export function PlanModal({ plan, onClose, onSaved }: { plan: IncentivePlan | nu
           <Input label="Description (optional)" value={description} onChange={e => setDescription(e.target.value)} />
         </div>
 
-        <h3 className="mt-2 text-[12px] font-bold uppercase tracking-wide text-slate">Commission and incentive rules</h3>
+        <Section title="Commission and incentive rules" />
         {rules.length === 0 && <p className="text-[12.5px] text-slate">No rules yet: people on this plan get only their fixed pay and bonus. Add one below.</p>}
         {rules.map((r, i) => (
-          <div key={i} className="rounded-lg border border-bone p-3">
+          <fieldset key={i} className="rounded-lg border border-bone p-3">
+            <legend className="px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate">Rule {i + 1}</legend>
             <div className="grid gap-2 sm:grid-cols-[1.2fr_1fr_1fr_auto] items-end">
-              <Input label="Name" aria-label={`Rule ${i + 1} name`} value={r.label} onChange={e => setRule(i, { label: e.target.value })} />
-              <Select label="Counted by" aria-label={`Rule ${i + 1} type`} value={r.type} onChange={e => setRule(i, { type: e.target.value as IncentiveRule['type'] })}>
+              <Input label="Name" value={r.label} onChange={e => setRule(i, { label: e.target.value })} />
+              <Select label="Counted by" value={r.type} onChange={e => setRule(i, { type: e.target.value as IncentiveRule['type'] })}>
                 {RULE_TYPES.map(t => <option key={t} value={t}>{RULE_TYPE_LABELS[t].label}</option>)}
               </Select>
-              <Select label="Pay as" aria-label={`Rule ${i + 1} category`} value={r.category} onChange={e => setRule(i, { category: e.target.value as IncentiveRule['category'] })}>
+              <Select label="Pay as" value={r.category} onChange={e => setRule(i, { category: e.target.value as IncentiveRule['category'] })}>
                 {RULE_CATEGORIES.map(c => <option key={c} value={c}>{RULE_CATEGORY_LABELS[c]}</option>)}
               </Select>
               <button type="button" aria-label={`Remove rule ${i + 1}`} onClick={() => setRules(rules.filter((_, j) => j !== i))} className="mb-2.5 bg-transparent border-0 text-slate hover:text-error cursor-pointer"><Trash2 size={14} /></button>
             </div>
             <div className="mt-2 grid gap-2 grid-cols-2 sm:grid-cols-4">
-              <Input label={`${RULE_TYPE_LABELS[r.type].rate} (PKR)`} aria-label={`Rule ${i + 1} rate`} inputMode="numeric" value={String(r.ratePKR ?? 0)} onChange={e => setRule(i, { ratePKR: Number(e.target.value.replace(/\D/g, '')) || 0 })} />
-              {r.type === 'onboarding' && <Input label="+ % of first payment" aria-label={`Rule ${i + 1} percent`} inputMode="decimal" value={r.percent == null ? '' : String(r.percent)} onChange={e => setRule(i, { percent: num(e.target.value.replace(/[^\d.]/g, '')) })} />}
-              {r.type === 'manual' && <Input label="What is counted" aria-label={`Rule ${i + 1} unit`} placeholder="listings" value={r.unitLabel ?? ''} onChange={e => setRule(i, { unitLabel: e.target.value })} />}
-              <Input label="Monthly limit (PKR, optional)" aria-label={`Rule ${i + 1} limit`} inputMode="numeric" value={r.capPKR == null ? '' : String(r.capPKR)} onChange={e => setRule(i, { capPKR: num(e.target.value.replace(/\D/g, '')) })} />
+              <Input label={`${RULE_TYPE_LABELS[r.type].rate} (PKR)`} inputMode="numeric" value={String(r.ratePKR ?? 0)} onChange={e => setRule(i, { ratePKR: Number(e.target.value.replace(/\D/g, '')) || 0 })} />
+              {r.type === 'onboarding' && <Input label="+ % of first payment" inputMode="decimal" value={r.percent == null ? '' : String(r.percent)} onChange={e => setRule(i, { percent: num(e.target.value.replace(/[^\d.]/g, '')) })} />}
+              {r.type === 'manual' && <Input label="What is counted" placeholder="listings" value={r.unitLabel ?? ''} onChange={e => setRule(i, { unitLabel: e.target.value })} />}
+              <Input label="Monthly limit (PKR, optional)" inputMode="numeric" value={r.capPKR == null ? '' : String(r.capPKR)} onChange={e => setRule(i, { capPKR: num(e.target.value.replace(/\D/g, '')) })} />
             </div>
             <p className="mt-1 text-[11.5px] text-slate">{RULE_TYPE_LABELS[r.type].hint}.</p>
-          </div>
+          </fieldset>
         ))}
         <div className="flex flex-wrap gap-2">
           {RULE_PRESETS.map(p => <Button key={p.label} size="xs" variant="outline" onClick={() => setRules([...rules, { ...p.rule }])}><Plus size={12} /> {p.label}</Button>)}
           <Button size="xs" variant="ghost" onClick={() => setRules([...rules, blankRule()])}><Plus size={12} /> Custom rule</Button>
         </div>
 
-        <h3 className="mt-3 text-[12px] font-bold uppercase tracking-wide text-slate">Performance bonus</h3>
+        <Section title="Performance bonus" />
         <div className="flex items-center gap-2 text-[13px] text-charcoal">
           <Toggle checked={perf.enabled} onChange={v => setPerf({ ...perf, enabled: v })} size="sm" ariaLabel="Pay a performance bonus" /> Pay a performance bonus
         </div>
@@ -322,8 +326,8 @@ export function PlanModal({ plan, onClose, onSaved }: { plan: IncentivePlan | nu
                 <p className="text-[12px] text-slate">Achievement is the average of the targets set for the month (deals, value won, activities, visits), each counted up to 200%.</p>
                 {perf.tiers.map((t, i) => (
                   <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
-                    <Input label={i === 0 ? 'From % achieved' : undefined} aria-label={`Tier ${i + 1} from`} inputMode="numeric" value={String(t.fromPct)} onChange={e => setPerf({ ...perf, tiers: perf.tiers.map((x, j) => (j === i ? { ...x, fromPct: Number(e.target.value.replace(/\D/g, '')) || 0 } : x)) })} />
-                    <Input label={i === 0 ? '% of bonus paid' : undefined} aria-label={`Tier ${i + 1} payout`} inputMode="numeric" value={String(t.payoutPct)} onChange={e => setPerf({ ...perf, tiers: perf.tiers.map((x, j) => (j === i ? { ...x, payoutPct: Number(e.target.value.replace(/\D/g, '')) || 0 } : x)) })} />
+                    <Input label={i === 0 ? 'From % achieved' : undefined} aria-label={i === 0 ? undefined : `From % achieved, tier ${i + 1}`} inputMode="numeric" value={String(t.fromPct)} onChange={e => setPerf({ ...perf, tiers: perf.tiers.map((x, j) => (j === i ? { ...x, fromPct: Number(e.target.value.replace(/\D/g, '')) || 0 } : x)) })} />
+                    <Input label={i === 0 ? '% of bonus paid' : undefined} aria-label={i === 0 ? undefined : `% of bonus paid, tier ${i + 1}`} inputMode="numeric" value={String(t.payoutPct)} onChange={e => setPerf({ ...perf, tiers: perf.tiers.map((x, j) => (j === i ? { ...x, payoutPct: Number(e.target.value.replace(/\D/g, '')) || 0 } : x)) })} />
                     <button type="button" aria-label={`Remove tier ${i + 1}`} onClick={() => setPerf({ ...perf, tiers: perf.tiers.filter((_, j) => j !== i) })} className="mb-2.5 bg-transparent border-0 text-slate hover:text-error cursor-pointer"><Trash2 size={14} /></button>
                   </div>
                 ))}
@@ -332,7 +336,7 @@ export function PlanModal({ plan, onClose, onSaved }: { plan: IncentivePlan | nu
             ) : (
               <div className="grid grid-cols-5 gap-2">
                 {perf.scorePayout.map((v, i) => (
-                  <Input key={i} label={`Score ${i + 1}`} aria-label={`Score ${i + 1} payout`} inputMode="numeric" value={String(v)} onChange={e => setPerf({ ...perf, scorePayout: perf.scorePayout.map((x, j) => (j === i ? Number(e.target.value.replace(/\D/g, '')) || 0 : x)) })} />
+                  <Input key={i} label={`Score ${i + 1}`} inputMode="numeric" value={String(v)} onChange={e => setPerf({ ...perf, scorePayout: perf.scorePayout.map((x, j) => (j === i ? Number(e.target.value.replace(/\D/g, '')) || 0 : x)) })} />
                 ))}
                 <p className="col-span-5 text-[12px] text-slate">% of the person’s bonus paid for each score.</p>
               </div>

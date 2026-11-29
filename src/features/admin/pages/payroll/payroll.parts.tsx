@@ -19,13 +19,13 @@ export function EarningsBreakdown({ e, showDeductions = true }: { e: Earnings; s
           {e.notes.map(n => <li key={n}>{n}</li>)}
         </ul>
       )}
-      <dl className="divide-y divide-bone rounded-lg border border-bone">
+      <div className="divide-y divide-bone rounded-lg border border-bone">
         {e.earnings.length === 0 && <p className="px-3 py-3 text-[13px] text-slate">Nothing earned yet this month.</p>}
         {e.earnings.map(l => (
           <div key={l.code} className="flex items-start justify-between gap-3 px-3 py-2.5">
             <div className="min-w-0">
-              <dt className="text-[13px] font-medium text-charcoal">{l.label} <span className="ml-1 text-[11px] font-normal text-slate">{LINE_CATEGORY_LABELS[l.category]}</span></dt>
-              <dd className="text-[12px] text-slate">{l.detail}</dd>
+              <p className="text-[13px] font-medium text-charcoal">{l.label} <span className="ml-1 text-[11px] font-normal text-slate">{LINE_CATEGORY_LABELS[l.category]}</span></p>
+              <p className="text-[12px] text-slate">{l.detail}</p>
             </div>
             <span className="shrink-0 text-[13px] font-semibold text-charcoal tabular-nums">{formatPKR(l.amountPKR)}</span>
           </div>
@@ -33,17 +33,17 @@ export function EarningsBreakdown({ e, showDeductions = true }: { e: Earnings; s
         {showDeductions && e.deductions.map(d => (
           <div key={d.code} className="flex items-start justify-between gap-3 px-3 py-2.5">
             <div className="min-w-0">
-              <dt className="text-[13px] font-medium text-charcoal">{d.label}</dt>
-              <dd className="text-[12px] text-slate">{d.detail}</dd>
+              <p className="text-[13px] font-medium text-charcoal">{d.label}</p>
+              <p className="text-[12px] text-slate">{d.detail}</p>
             </div>
             <span className="shrink-0 text-[13px] font-semibold text-error tabular-nums">− {formatPKR(d.amountPKR)}</span>
           </div>
         ))}
         <div className="flex items-center justify-between gap-3 px-3 py-2.5 bg-cream/60">
-          <dt className="text-[13px] font-bold text-charcoal">{showDeductions ? 'Total so far (before tax)' : 'Incentives so far'}</dt>
+          <p className="text-[13px] font-bold text-charcoal">{showDeductions ? 'Total so far (before tax)' : 'Incentives so far'}</p>
           <span className="text-[14px] font-bold text-charcoal tabular-nums">{formatPKR(e.netPKR)}</span>
         </div>
-      </dl>
+      </div>
     </div>
   );
 }

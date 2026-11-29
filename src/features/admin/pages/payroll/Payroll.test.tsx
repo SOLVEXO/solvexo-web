@@ -62,7 +62,8 @@ describe('People & Payroll', () => {
     renderAt('/admin/payroll?tab=people');
     expect(await screen.findByText('This month, line by line')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'People' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'My pay' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'My pay' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Claims' })).not.toBeInTheDocument();
     expect(screen.getByText('24 visits × Rs 150')).toBeInTheDocument();
     expect(screen.getByText('Total so far (before tax)')).toBeInTheDocument();
     expect(screen.getByText('PKR 63,600', { selector: 'span' })).toBeInTheDocument();
@@ -120,7 +121,7 @@ describe('People & Payroll', () => {
     await within(dialog).findByLabelText('Basic salary (PKR a month)');
     fireEvent.change(within(dialog).getByLabelText('Basic salary (PKR a month)'), { target: { value: '45000' } });
     fireEvent.click(within(dialog).getByRole('button', { name: /Lunch/ }));
-    fireEvent.change(within(dialog).getByLabelText('Allowance 1 amount'), { target: { value: '4000' } });
+    fireEvent.change(within(dialog).getByLabelText('PKR a month'), { target: { value: '4000' } });
     chooseValue(dropdown('Manager', dialog), 'rep');
     chooseValue(dropdown('Incentive plan', dialog), 'p1');
     expect(within(dialog).getByText('PKR 49,000')).toBeInTheDocument();
@@ -139,7 +140,7 @@ describe('People & Payroll', () => {
     const dialog = await screen.findByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText('Plan name'), { target: { value: 'Support' } });
     fireEvent.click(within(dialog).getByRole('button', { name: /Customer support/ }));
-    fireEvent.change(within(dialog).getByLabelText('Rule 1 limit'), { target: { value: '5000' } });
+    fireEvent.change(within(dialog).getByLabelText('Monthly limit (PKR, optional)'), { target: { value: '5000' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save plan' }));
     await waitFor(() => expect(api.apiSavePayPlan).toHaveBeenCalledWith(null, expect.objectContaining({
       name: 'Support', rules: [expect.objectContaining({ type: 'manual', label: 'Support incentive', ratePKR: 50, unitLabel: 'tickets', capPKR: 5000 })],

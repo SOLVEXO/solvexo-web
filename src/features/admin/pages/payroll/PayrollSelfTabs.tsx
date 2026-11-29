@@ -35,12 +35,12 @@ export function MyPayTab({ me, onChanged }: { me: MyPay; onChanged: () => void }
 
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <section>
-          <h2 className="mb-2 text-[14px] font-bold text-charcoal">This month, line by line</h2>
+          <p className="mb-2 text-[13px] font-semibold text-charcoal">This month, line by line</p>
           <EarningsBreakdown e={e} />
           <p className="mt-2 text-[11.5px] text-slate">Counts update as you work: visits, stores paying for the first time and approved counts. Tax and the final payslip come with the monthly payroll run.</p>
         </section>
         <section>
-          <h2 className="mb-2 text-[14px] font-bold text-charcoal">Leave {balances.year}</h2>
+          <p className="mb-2 text-[13px] font-semibold text-charcoal">Leave {balances.year}</p>
           <ul className="divide-y divide-bone rounded-lg border border-bone">
             {balances.types.map(t => (
               <li key={t.key} className="flex items-center justify-between gap-3 px-3 py-2.5 text-[13px]">
@@ -92,7 +92,7 @@ export function ClaimsList({ scope, meId, tick = 0 }: { scope: Scope; meId?: str
     { key: 'category', header: 'Type', render: c => CLAIM_LABELS[c.category] },
     { key: 'amount', header: 'Amount', align: 'right', render: c => <span className="tabular-nums">{formatPKR(c.amountPKR)}</span> },
     { key: 'note', header: 'For', render: c => <span className="text-slate">{c.note ?? '—'}</span> },
-    { key: 'receipt', header: 'Receipt', render: c => (c.receiptUrl ? <a href={c.receiptUrl} target="_blank" rel="noreferrer" className="text-brand-orange hover:underline">View</a> : <span className="text-slate">None</span>) },
+    { key: 'receipt', header: 'Receipt', render: c => (c.receiptUrl ? <a href={c.receiptUrl} target="_blank" rel="noreferrer" className="text-[12px] font-medium text-brand-orange hover:underline">View</a> : <span className="text-slate">None</span>) },
     { key: 'status', header: 'Status', render: c => <div><StatusBadge status={c.status} />{c.reason && <p className="mt-0.5 text-[11px] text-slate">{c.reason}</p>}</div> },
     {
       key: 'actions', header: '', align: 'right', render: c => c.status !== 'pending' ? null : scope === 'team' ? (
@@ -106,7 +106,7 @@ export function ClaimsList({ scope, meId, tick = 0 }: { scope: Scope; meId?: str
   return (
     <section>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[14px] font-bold text-charcoal">{scope === 'team' ? 'Expense claims' : 'My claims'}</h2>
+        <p className="text-[13px] font-semibold text-charcoal">{scope === 'team' ? 'Expense claims' : 'My claims'}</p>
         <div className="w-40"><Select aria-label="Status" value={status} onChange={e => setStatus(e.target.value)}>
           <option value="">All</option><option value="pending">Waiting</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
         </Select></div>
@@ -154,14 +154,14 @@ export function LeaveList({ scope, types, meId, people, tick = 0, onChanged }: {
           </div>
         );
         const canCancel = l.status === 'pending' || (l.status === 'approved' && (scope === 'team' || l.from > today()));
-        return canCancel ? <Button size="xs" variant="ghost" onClick={() => act(() => apiCancelLeave(l._id), 'Leave cancelled.')}>Cancel</Button> : null;
+        return canCancel ? <Button size="xs" variant="ghost" onClick={() => act(() => apiCancelLeave(l._id), 'Leave cancelled.')}>Cancel leave</Button> : null;
       },
     },
   ];
   return (
     <section>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[14px] font-bold text-charcoal">{scope === 'team' ? 'Leave' : 'My leave'}</h2>
+        <p className="text-[13px] font-semibold text-charcoal">{scope === 'team' ? 'Leave' : 'My leave'}</p>
         <div className="flex items-center gap-2">
           {scope === 'team' && people && <Button size="sm" variant="outline" onClick={() => setRecording(true)}><Plus size={13} /> Record leave</Button>}
           <div className="w-40"><Select aria-label="Status" value={status} onChange={e => setStatus(e.target.value)}>

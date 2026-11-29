@@ -4,7 +4,7 @@ import { Wallet } from 'lucide-react';
 import { AdminPageHeader } from '@/components/comman/ui/AdminPageHeader';
 import { EmptyState, TabBar } from '@/components/comman/ui';
 import { apiPayrollMe, apiPayrollStaff, type MyPay } from '@/api/services/payroll';
-import { errMsg, useStableToast } from '../sales/sales.utils';
+import { can } from '@/hooks/auth/useCan';
 import { ClaimsList, LeaveList, MyPayTab } from './PayrollSelfTabs';
 import { CountsTab, OverviewTab, PeopleTab, PlansTab, SettingsTab } from './PayrollTeamTabs';
 
@@ -16,16 +16,16 @@ type TabId = 'mine' | 'overview' | 'claims' | 'leave' | 'counts' | 'people' | 'p
  * finance (payroll permission) and the owner get everything, including pay profiles, plans and settings.
  */
 export function AdminPayroll() {
-  const toast = useStableToast();
   const [params, setParams] = useSearchParams();
   const [me, setMe] = useState<MyPay | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
-    apiPayrollMe().then(r => { setMe(r.data); setFailed(false); }).catch(e => { setFailed(true); toast.error(errMsg(e, 'Could not load your pay.')); });
-  }, [toast]);
+    apiPayrollMe().then(r => { setMe(r.data); setFailed(false); }).catch(() => setFailed(true));
+  }, []);
   useEffect(load, [load]);
 
-  const isFinance = !!me?.isFinance;
+  // Known before the page loads (the role's permissions), so the header and tabs do not change once it does.
+  const isFinance = me ? me.isFinance : can('payroll.manage');
   const team = isFinance || !!me?.isManager;
   const tabs: { id: TabId; label: string }[] = [
     { id: 'mine', label: 'My pay' },
@@ -39,13 +39,11 @@ export function AdminPayroll() {
   return (
     <>
       <AdminPageHeader title="People & Payroll" subtitle={isFinance ? 'Salaries, commission, incentives, claims and leave for the whole team.' : 'Your pay, commission, claims and leave.'} icon={<Wallet size={18} />} />
-      {me && tabs.length > 1 && (
-        <div className="px-4 sm:px-7 pt-2">
-          <TabBar tabs={tabs} active={tab} onChange={go} />
-        </div>
-      )}
+      <div className="px-4 sm:px-7 pt-2">
+        <TabBar tabs={tabs} active={tab} onChange={go} />
+      </div>
       <div className="px-4 sm:px-7 py-5">
-        {!me && !failed && <p className="py-6 text-[13px] text-slate">Loading…</p>}
+        {!me && !failed && <div className="h-48 rounded-xl bg-cream animate-pulse"/>}
         {failed && <EmptyState icon={<Wallet size={28} className="text-slate/50" />} title="Could not load payroll" description="Check your connection and try again." action={{ label: 'Try again', onClick: load }} />}
         {me && tab === 'mine' && <MyPayTab me={me} onChanged={load} />}
         {me && tab === 'overview' && <OverviewTab isFinance={isFinance} onGo={go} />}
