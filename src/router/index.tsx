@@ -203,6 +203,7 @@ const AdminOverview = lazy(() => import('@/features/admin/pages/AdminOverview').
 const AdminVisitors = lazy(() => import('@/features/admin/pages/AdminVisitors').then(m => ({ default: m.AdminVisitors })));
 const AdminAnalytics = lazy(() => import('@/features/admin/pages/AdminAnalytics').then(m => ({ default: m.AdminAnalytics })));
 const AdminSalesOps = lazy(() => import('@/features/admin/pages/sales/AdminSalesOps').then(m => ({ default: m.AdminSalesOps })));
+const AdminPayroll = lazy(() => import('@/features/admin/pages/payroll/AdminPayroll').then(m => ({ default: m.AdminPayroll })));
 const MyEarnings = lazy(() => import('@/features/admin/pages/sales/MyEarnings').then(m => ({ default: m.MyEarnings })));
 const SalesLeadDetail = lazy(() => import('@/features/admin/pages/sales/SalesLeadDetail').then(m => ({ default: m.SalesLeadDetail })));
 const VisitFormPage = lazy(() => import('@/features/admin/pages/sales/visits/VisitFormPage').then(m => ({ default: m.VisitFormPage })));
@@ -624,6 +625,7 @@ const mainRouter = createBrowserRouter([
           { path: 'saas-metrics', element: <RequireRole role="admin"><AdminSaasMetrics /></RequireRole> },
           { path: 'visitors',     element: <RequireRole role="admin"><AdminVisitors /></RequireRole> },
           { path: 'sales',        element: <RequireRole role="admin"><AdminSalesOps /></RequireRole> },
+          { path: 'payroll',      element: <RequireRole role="admin"><AdminPayroll /></RequireRole> },
           { path: 'sales/leads/:id', element: <RequireRole role="admin"><SalesLeadDetail /></RequireRole> },
           { path: 'sales/visits/new', element: <RequireRole role="admin"><VisitFormPage /></RequireRole> },
           { path: 'earnings',     element: <RequireRole role="admin"><MyEarnings /></RequireRole> },
