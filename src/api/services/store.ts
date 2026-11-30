@@ -870,6 +870,8 @@ export interface StoreCustomer {
   accountEnabled?: boolean;
   /** How the account was made, as the sign-in recorded it: `google`, `facebook`, `apple`, `email`, or any future provider; null = no account yet. */
   signUpMethod?: string | null;
+  /** Last time the customer signed in to the store (null = never, or before this was recorded). */
+  lastSignInAt?: string | null;
   /** Real GDPR erasure marker — this store's own data for this customer has been scrubbed (see apiEraseCustomerData). */
   isErased:       boolean;
 }
@@ -975,6 +977,13 @@ export function apiBulkTagCustomers(storeId: string, payload: BulkTagCustomersPa
 export function apiBulkCustomerMarketing(storeId: string, payload: { customerIds: string[]; subscribed: boolean }) {
   return client.post<never, ApiResponse<{ updated: number; skipped: number }> & { message: string }>(
     ENDPOINTS.STORE.CUSTOMERS.BULK_MARKETING(storeId), payload,
+  );
+}
+
+/** POST /api/store/:storeId/customers/merge — merge `secondaryId` INTO `primaryId` (cannot be undone; refused when either has store credit). */
+export function apiMergeCustomers(storeId: string, payload: { primaryId: string; secondaryId: string }) {
+  return client.post<never, ApiResponse<{ primaryId: string; secondaryId: string; movedOrders: number; skippedOrders: number }>>(
+    ENDPOINTS.STORE.CUSTOMERS.MERGE(storeId), payload,
   );
 }
 
