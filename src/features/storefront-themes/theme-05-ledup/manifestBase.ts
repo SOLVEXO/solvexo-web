@@ -6,6 +6,8 @@ import { SPECS_FIELDS } from '../specsLook';
 import { FEATURE_ICON_OPTIONS } from '../featureIcons';
 import type { StorefrontColors } from '@/api/services/storeTheme';
 
+const RADIUS = [{ value: 'none', label: 'Square' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'full', label: 'Pill' }];
+const SHOW_HIDE = [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }];
 const DEFAULTS: Partial<StorefrontColors> = {
   bgColor: '#FAFAFA',
   textColor: '#1C1917',
@@ -334,5 +336,34 @@ export const baseManifest: ThemeManifest = {
     { key: 'custom.preloaderStyle', label: 'Loader animation', group: 'Effects', control: { kind: 'select', options: [{ value: 'fade', label: 'Logo fade only' }, { value: 'pulse', label: 'Pulsing logo' }, { value: 'bar', label: 'Logo + progress line' }] }, helpText: 'How the logo appears while loading.' },
     { key: 'custom.reveal', label: 'Scroll animation', group: 'Effects', control: { kind: 'select', options: [{ value: 'on', label: 'Sections fade up as you scroll' }, { value: 'off', label: 'No scroll animation' }] }, helpText: 'Sections ease in when they enter the screen. Visitors who prefer reduced motion never see it.' },
     { key: 'custom.preloaderSeconds', label: 'Loader duration', group: 'Effects', control: { kind: 'select', options: [{ value: '1', label: '1 second' }, { value: '1.5', label: '1.5 seconds' }, { value: '2', label: '2 seconds' }, { value: '3', label: '3 seconds' }, { value: '4', label: '4 seconds' }] }, helpText: 'How long the intro stays before it fades away.' },
+    { key: 'mutedColor', label: 'Secondary text', group: 'Colors', control: { kind: 'color', optional: { fallback: '#71717A' } }, helpText: 'Descriptions, captions and hints. Auto picks a tone that suits your colours.' },
+    { key: 'borderColor', label: 'Borders & dividers', group: 'Colors', control: { kind: 'color', optional: { fallback: '#E4E4E7' } }, helpText: 'Lines around cards and between sections. Auto picks a soft tone.' },
+    { key: 'saleColor', label: 'Sale & alert', group: 'Colors', control: { kind: 'color', optional: { fallback: '#DC2626' } }, helpText: 'Sale prices, low-stock and error text.' },
+    { key: 'headingWeight', label: 'Heading weight', group: 'Typography', control: { kind: 'select', options: [{ value: 'regular', label: 'Regular' }, { value: 'medium', label: 'Medium (default)' }, { value: 'semibold', label: 'Semibold' }, { value: 'bold', label: 'Bold' }] }, helpText: 'How bold headlines look.' },
+    { key: 'sectionRadius', label: 'Hero & footer corners', group: 'Layout & Spacing', control: { kind: 'select', options: [{ value: 'none', label: 'Square' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large (default)' }] }, helpText: 'Corner roundness of the hero image and the footer panel.' },
+    { key: 'buttonStyle', label: 'Style', group: 'Buttons', control: { kind: 'select', options: [{ value: 'solid', label: 'Solid' }, { value: 'outline', label: 'Outline' }, { value: 'soft', label: 'Soft (accent tint)' }] }, helpText: 'Filled, outlined or tinted buttons.' },
+    { key: 'buttonRadius', label: 'Corner radius', group: 'Buttons', control: { kind: 'select', options: RADIUS.map(o => (o.value === 'full' ? { ...o, label: 'Pill (default)' } : o)) }, helpText: 'How rounded button corners are.' },
+    { key: 'buttonWidth', label: 'Width', group: 'Buttons', control: { kind: 'select', options: [{ value: 'auto', label: 'Fits content' }, { value: 'full', label: 'Full width' }] }, helpText: 'Buttons hug their text or stretch across.' },
+    { key: 'sectionSpacing', label: 'Section spacing', group: 'Layout & Spacing', control: { kind: 'select', options: [{ value: 'compact', label: 'Compact' }, { value: 'comfortable', label: 'Comfortable' }, { value: 'spacious', label: 'Spacious' }] }, helpText: 'Space above and below each section.' },
+    { key: 'imageRadius', label: 'Image corners', group: 'Images', control: { kind: 'select', options: RADIUS }, helpText: 'Corners of pictures inside sections.' },
+    { key: 'productCardRadius', label: 'Product card corners', group: 'Images', control: { kind: 'select', options: RADIUS }, helpText: 'Corners of product cards in grids.' },
+    { key: 'saleBadge', label: 'Sale badge', group: 'Product cards', control: { kind: 'select', options: SHOW_HIDE }, helpText: 'Show a percentage badge on discounted products.' },
+    { key: 'soldOutBadge', label: 'Sold out badge', group: 'Product cards', control: { kind: 'select', options: SHOW_HIDE }, helpText: 'Show a Sold out badge on unavailable products.' },
+    { key: 'cardRating', label: 'Star rating', group: 'Product cards', control: { kind: 'select', options: SHOW_HIDE }, helpText: 'Show stars on product cards.' },
+    { key: 'cardButton', label: 'Add to cart button', group: 'Product cards', control: { kind: 'select', options: SHOW_HIDE }, helpText: 'Hide it for a cleaner, image-led grid.' },
+    { key: 'inputRadius', label: 'Form field corners', group: 'Buttons', control: { kind: 'select', options: RADIUS }, helpText: 'Corners of form fields (checkout, login, search).' },
+    { key: 'buttonTextColor', label: 'Button text colour', group: 'Colors', control: { kind: 'color', optional: { fallback: '#FFFFFF' } }, helpText: 'Text on filled buttons. Auto picks black or white for contrast.' },
+    { key: 'priceColor', label: 'Price colour', group: 'Colors', control: { kind: 'color', optional: { fallback: '#09090B' } }, helpText: 'Product prices. Sale prices use the Sale & alert colour.' },
+    { key: 'custom.shareFacebook', label: 'Facebook', group: 'Share popup', control: { kind: 'select', options: SHOW_HIDE }, helpText: 'Choose which networks the product Share popup offers. Copy link is always there.' },
+    { key: 'custom.shareX', label: 'X (Twitter)', group: 'Share popup', control: { kind: 'select', options: SHOW_HIDE }, helpText: 'Show this network in the Share popup.' },
+    { key: 'custom.sharePinterest', label: 'Pinterest', group: 'Share popup', control: { kind: 'select', options: SHOW_HIDE }, helpText: 'Show this network in the Share popup.' },
+    { key: 'custom.shareWhatsapp', label: 'WhatsApp', group: 'Share popup', control: { kind: 'select', options: SHOW_HIDE }, helpText: 'Show this network in the Share popup.' },
+    { key: 'custom.megaColumns', label: 'Columns per row', group: 'Mega menu', control: { kind: 'number', min: 2, max: 6, placeholder: '4' }, helpText: 'More columns than this continue on a new row, aligned under the first.' },
+    { key: 'custom.shareEmail', label: 'Email', group: 'Share popup', control: { kind: 'select', options: SHOW_HIDE }, helpText: 'Show this network in the Share popup.' },
+    { key: 'starColor', label: 'Star rating colour', group: 'Colors', control: { kind: 'color', optional: { fallback: '#FB923C' } }, helpText: 'Rating stars on products and reviews.' },
+    { key: 'cardTextAlign', label: 'Product card text', group: 'Product cards', control: { kind: 'select', options: [{ value: 'left', label: 'Left' }, { value: 'center', label: 'Centred' }] }, helpText: 'Alignment of the name, price and rating.' },
+    { key: 'cardWishlist', label: 'Wishlist heart on cards', group: 'Product cards', control: { kind: 'select', options: [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }] }, helpText: 'The heart button on product photos.' },
+    { key: 'cardViewLink', label: 'Arrow link on cards', group: 'Product cards', control: { kind: 'select', options: [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }] }, helpText: 'The small arrow button next to Add to cart.' },
+    { key: 'saleBadgeText', label: 'Sale badge text', group: 'Product cards', control: { kind: 'select', options: [{ value: 'percent', label: 'Percent off (-20%)' }, { value: 'label', label: 'The word Sale' }] }, helpText: 'What the badge on discounted products says.' },
   ],
 };
