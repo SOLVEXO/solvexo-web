@@ -29,7 +29,7 @@ export interface PlatformPlan {
   _id: string; /** Set for the four core plans defined by the platform (basic/grow/advanced/enterprise). */ key?: string | null; name: string; description: string | null; badge: string | null;
   sortOrder: number; isFree: boolean; isCustomPricing: boolean;
   monthlyPriceUSD: number | null; yearlyPriceUSD: number | null;
-  /** @deprecated no longer read anywhere — trial duration is platform-wide now, see PublicTrialSettings/apiGetPublicTrialSettings. */
+  /** Days of free trial a new store gets on this plan (0 = the store gets the Basic trial). Set per plan in the admin plan editor. */
   trialDays: number;
   featureBullets: string[]; limits: PlatformPlanLimits;
   status: 'active' | 'archived'; isPubliclyVisible: boolean; createdAt: string; updatedAt: string;

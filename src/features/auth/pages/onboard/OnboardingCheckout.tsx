@@ -1,3 +1,4 @@
+import { trialDaysForPlan } from '@/utils/planTrial';
 import { useState, useEffect, Fragment, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { motion } from 'motion/react';
@@ -52,6 +53,8 @@ export function OnboardingCheckoutPage({
   onContinue: () => void; onStartTrial?: () => void; onViewPlans: () => void; onBack?: () => void;
 }) {
   const plan = pickCheckoutPlan(plans, selectedPlanId);
+  // The chosen plan's own trial length (a plan without one shows Basic's).
+  const trialDays = trialDaysForPlan(plan, plans, trialDurationDays) ?? trialDurationDays;
   const tBase = useSiteText(ONBOARDING_CHECKOUT_TEXT);
   const { pageLang } = useSiteLang();
   const local = pageLang === 'en' ? localCurrency ?? null : null;
@@ -132,7 +135,7 @@ export function OnboardingCheckoutPage({
   const headline = !plan ? t.startTrial
     : plan.isFree ? t.startOn(planName)
     : hasIntro ? t.startFor(planName, plan.introPriceUSD!) : t.startOn(planName);
-  const subline = !plan ? t.trialSubline(trialDurationDays)
+  const subline = !plan ? t.trialSubline(trialDays)
     : plan.isFree ? t.freeSubline
     : yearly ? t.yearlySubline(yearlyTotal, fd(nextCharge))
     : hasIntro ? t.introSubline(plan.introPriceUSD!, fd(introEnd))
@@ -187,7 +190,7 @@ export function OnboardingCheckoutPage({
               <div className="flex justify-end mb-2">
                 <button type="button" onClick={onStartTrial} disabled={paying}
                   className="text-[12.5px] font-semibold text-slate hover:text-carbon disabled:opacity-40 bg-transparent border-0 cursor-pointer p-0">
-                  {t.skipToTrial(trialDurationDays)}
+                  {t.skipToTrial(trialDays)}
                 </button>
               </div>
             )}
@@ -219,7 +222,7 @@ export function OnboardingCheckoutPage({
                   <CreditCard size={14} className="shrink-0" /> {t.noPaidPlans}
                 </div>
                 {onStartTrial && <Button variant="primary" size="lg" fullWidth onClick={onStartTrial}>
-                  {t.startFreeTrial(trialDurationDays)} <ArrowRight size={14} className="inline align-middle ms-1 rtl:-scale-x-100" />
+                  {t.startFreeTrial(trialDays)} <ArrowRight size={14} className="inline align-middle ms-1 rtl:-scale-x-100" />
                 </Button>}
               </div>
             ) : plan.isFree ? (

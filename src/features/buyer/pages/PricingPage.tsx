@@ -14,6 +14,7 @@ import { PLAN_FEATURES_TEXT } from './pricing/planFeatures.text';
 import { FeatureHelp } from './pricing/FeatureHelp';
 import { formatLocal, useLocalCurrency } from './pricing/localPrice';
 import { countryFromPathname } from '@/utils/countryPrefix';
+import { trialDaysForPlan } from '@/utils/planTrial';
 import { ltr } from './pricing/arabicCount';
 import { useSiteLang } from '@/i18n/site/siteLangContext';
 import { useSiteText } from '@/i18n/site/useSiteText';
@@ -164,14 +165,15 @@ export function PricingPage() {
   const introText = introPlan ? t.introText(price(introPlan.introPriceUSD!), introPlan.introDurationCycles!) : null;
   const feeRangeRaw = gatewayFeeRange(plans);
   const feeRange = feeRangeRaw && pageLang === 'ar' ? ltr(feeRangeRaw) : feeRangeRaw;
-  const trialCta = t.trialCta(trialDurationDays);
+  // Each plan shows ITS OWN trial length (admin sets it per plan); a plan without one shows Basic's.
+  const trialCta = (p: PlatformPlan) => t.trialCta(trialDaysForPlan(p, plans, trialDurationDays));
   const groups = compareGroups(t);
   const copy = (p: PlatformPlan) => planCopy(p, pageLang);
 
   const onCta = (plan: PlatformPlan) => plan.isCustomPricing
     ? window.location.assign(salesMailto(`${plan.name} Plan Inquiry`))
     : sellEntry.goWithPlan(plan._id, billing);
-  const ctaLabel = (p: PlatformPlan) => (p.isCustomPricing ? t.contactSales : trialCta);
+  const ctaLabel = (p: PlatformPlan) => (p.isCustomPricing ? t.contactSales : trialCta(p));
   const cols = { gridTemplateColumns: `minmax(0,1.5fr) repeat(${Math.max(plans.length, 1)}, minmax(0,1fr))` };
 
   return (
