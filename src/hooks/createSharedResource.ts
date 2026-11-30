@@ -117,6 +117,16 @@ export function createSharedResource<T>(fetcher: () => Promise<T>, options: Shar
     }
   }
 
+  /** Replace the cached value after a write the server confirmed (e.g. a saved
+   *  profile), so every mounted reader and the next mount show it instead of
+   *  the copy fetched before the write. */
+  function update(fn: (prev: T | null) => T) {
+    cache = fn(cache);
+    hasFetched = true;
+    persist(cache);
+    notify(currentState(false));
+  }
+
   function useSharedResource() {
     const [state, setState] = useState<ResourceState<T>>(() => currentState(cache === null && !inflight));
 
@@ -131,5 +141,5 @@ export function createSharedResource<T>(fetcher: () => Promise<T>, options: Shar
     return { ...state, refetch };
   }
 
-  return { useSharedResource, invalidate };
+  return { useSharedResource, invalidate, update };
 }

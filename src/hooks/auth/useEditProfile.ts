@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { apiEditProfile, type EditProfilePayload, type ProfileData } from '@/api/services/auth';
+import { updateProfileCache } from './useGetProfile';
 
 export function useEditProfile() {
   const [loading, setLoading] = useState(false);
@@ -12,6 +13,9 @@ export function useEditProfile() {
     setLoading(true);
     try {
       const res = await apiEditProfile(payload);
+      // Without this the shared profile cache keeps the pre-save copy, and
+      // the form refills from it next time it opens: the save looks lost.
+      if (res.data) updateProfileCache(res.data);
       setSuccess(true);
       return res.data;
     } catch (err) {
