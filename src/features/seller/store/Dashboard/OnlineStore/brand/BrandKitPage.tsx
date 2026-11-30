@@ -18,6 +18,7 @@ import { FontPicker } from '../themes/FontPicker';
 import { ThemeLivePreview } from '../themes/ThemeLivePreview';
 import { SocialLinksCard } from './SocialLinksCard';
 import { KitHistoryCard } from './KitHistoryCard';
+import { FontsCard } from './FontsCard';
 import { extractPalette } from '../themes/BrandKitCard';
 import { SECTION_PRESETS } from '../builder/sectionPresets';
 import { SECTION_META_BY_TYPE } from '../builder/sectionRegistry';
@@ -401,6 +402,9 @@ export function BrandKitPage() {
             </div>
           </Card>
 
+          <Card title="Your fonts" hint="Upload your own brand font. It then shows under 'Your fonts' in every font picker.">
+            <FontsCard storeId={storeId} />
+          </Card>
           <Card title="Buttons and corners" hint="How rounded and how interactive the store feels.">
             <div className="grid grid-cols-2 gap-3">
               {select('Button style', 'buttonStyle', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']])}

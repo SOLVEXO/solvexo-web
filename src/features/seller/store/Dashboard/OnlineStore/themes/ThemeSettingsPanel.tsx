@@ -3,6 +3,7 @@ import '@/features/storefront-themes/editorThemes';
 import { Loader2, RotateCcw, Undo2, Redo2, History, Search, ChevronDown } from 'lucide-react';
 import { FloatingContactSettings } from '../../Manage/FloatingContactSettings';
 import { useEffect } from 'react';
+import { useStoreFonts } from '@/utils/customFonts';
 import { ColorField as OptionalColorField } from './HeaderFooterSettingsPanels';
 import { useToast } from '@/contexts/ToastContext';
 import {
@@ -464,6 +465,7 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
   onDirtyChange: (dirty: boolean) => void;
 }) {
   const toast = useToast();
+  useStoreFonts(storeId);
   const flash = (ok: boolean, text: string) => { if (ok) toast.success(text); else toast.error(text); };
 
   const [loading, setLoading] = useState(true);

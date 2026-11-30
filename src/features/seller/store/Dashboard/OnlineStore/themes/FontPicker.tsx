@@ -1,8 +1,10 @@
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FONT_CATALOG, ensureFontPreview, ensureGoogleFont, findCatalogFont, type FontGroup } from '@/utils/googleFonts';
+import { isCustomFamily, useCustomFamilies } from '@/utils/customFonts';
 
-const GROUPS: ('All' | FontGroup)[] = ['All', 'Sans', 'Serif', 'Display', 'Handwriting', 'Mono', 'Urdu & Arabic'];
+type PickerGroup = 'All' | FontGroup | 'Your fonts';
+const GROUPS: PickerGroup[] = ['All', 'Sans', 'Serif', 'Display', 'Handwriting', 'Mono', 'Urdu & Arabic'];
 /** Fonts already on every page: previews are free for these. */
 const BUILT_IN_PREVIEW = new Set(['Inter', 'Poppins', 'Roboto', 'Montserrat', 'DM Sans', 'Nunito', 'Space Grotesk', 'Playfair Display', 'Fraunces', 'Lora']);
 const PAGE = 40;
@@ -20,7 +22,8 @@ export function FontPicker({ value, onChange, defaultLabel, inputClass }: {
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
-  const [group, setGroup] = useState<'All' | FontGroup>('All');
+  const [group, setGroup] = useState<PickerGroup>('All');
+  const mine = useCustomFamilies();
   const [shown, setShown] = useState(PAGE);
   const box = useRef<HTMLDivElement>(null);
 
@@ -38,18 +41,21 @@ export function FontPicker({ value, onChange, defaultLabel, inputClass }: {
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return FONT_CATALOG.filter(f => (group === 'All' || f.group === group) && (!term || f.name.toLowerCase().includes(term) || f.group.toLowerCase().includes(term)));
-  }, [q, group]);
+    const own = mine.filter(n => (group === 'All' || group === 'Your fonts') && (!term || n.toLowerCase().includes(term) || 'your fonts'.includes(term)));
+    const catalog = group === 'Your fonts' ? [] : FONT_CATALOG.filter(f => (group === 'All' || f.group === group) && (!term || f.name.toLowerCase().includes(term) || f.group.toLowerCase().includes(term)));
+    return [...own.map(name => ({ name, group: 'Your fonts' as const })), ...catalog];
+  }, [q, group, mine]);
   const visible = results.slice(0, shown);
 
   // Load a tiny preview (just the letters of the name) only for rows on screen.
   useEffect(() => {
     if (!open) return;
-    visible.forEach(f => { if (!BUILT_IN_PREVIEW.has(f.name)) ensureFontPreview(f.name); });
+    visible.forEach(f => { if (f.group !== 'Your fonts' && !BUILT_IN_PREVIEW.has(f.name)) ensureFontPreview(f.name); });
   }, [open, visible]);
 
   const current = findCatalogFont(value);
-  const label = current ? current.name : value && !defaultLabel ? value : (defaultLabel ?? 'Choose a font');
+  const own = isCustomFamily(value);
+  const label = current ? current.name : own ? value : value && !defaultLabel ? value : (defaultLabel ?? 'Choose a font');
 
   const pick = (next: string) => { onChange(next); setOpen(false); };
 
@@ -57,7 +63,7 @@ export function FontPicker({ value, onChange, defaultLabel, inputClass }: {
     <div ref={box} className="relative">
       <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(o => !o)}
         className={`${inputClass} flex items-center justify-between gap-2 text-left cursor-pointer`}
-        style={current ? { fontFamily: previewFamily(current.name) } : undefined}>
+        style={current ? { fontFamily: previewFamily(current.name) } : own ? { fontFamily: previewFamily(value) } : undefined}>
         <span className="truncate">{label}</span>
         <ChevronDown size={15} className="shrink-0 text-slate" />
       </button>
@@ -69,7 +75,7 @@ export function FontPicker({ value, onChange, defaultLabel, inputClass }: {
               aria-label="Search fonts" className={`${inputClass} pl-8`} />
           </div>
           <div className="mb-2 flex flex-wrap gap-1">
-            {GROUPS.map(g => (
+            {(mine.length > 0 ? (['All', 'Your fonts', ...GROUPS.slice(1)] as PickerGroup[]) : GROUPS).map(g => (
               <button key={g} type="button" onClick={() => { setGroup(g); setShown(PAGE); }}
                 className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${group === g ? 'border-charcoal bg-charcoal text-white' : 'border-bone bg-white text-charcoal'}`}>{g}</button>
             ))}
