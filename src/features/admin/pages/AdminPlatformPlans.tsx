@@ -195,6 +195,7 @@ function PlanFormModal({ plan, duplicateFrom, onClose, onSaved }: {
   const [introPriceUSD, setIntroPriceUSD] = useState(p?.introPriceUSD != null ? String(p.introPriceUSD) : '');
   const [introDurationCycles, setIntroDurationCycles] = useState(p?.introDurationCycles != null ? String(p.introDurationCycles) : '3');
   const [gracePeriodDays, setGracePeriodDays] = useState(p?.gracePeriodDays != null ? String(p.gracePeriodDays) : '3');
+  const [trialDays, setTrialDays] = useState(p?.trialDays != null ? String(p.trialDays) : '0');
   // A core plan (Basic/Grow/Advanced/Enterprise) is defined by the platform: its kind, order and
   // feature text are fixed; the admin sets price, offer, naming, visibility and limit values.
   const isCore = isEdit && !!(plan as PlatformPlan).key;
@@ -280,6 +281,7 @@ function PlanFormModal({ plan, duplicateFrom, onClose, onSaved }: {
         introPriceUSD: introOfferEnabled && introPriceUSD ? Number(introPriceUSD) : undefined,
         introDurationCycles: introOfferEnabled && introDurationCycles ? Number(introDurationCycles) : undefined,
         gracePeriodDays: gracePeriodDays.trim() === '' ? undefined : Number(gracePeriodDays),
+        trialDays: trialDays.trim() === '' ? undefined : Math.max(0, Math.min(90, Math.floor(Number(trialDays)) || 0)),
       };
       if (isEdit) await apiAdminUpdatePlatformPlan(p!._id, payload);
       else await apiAdminCreatePlatformPlan(payload);
@@ -435,6 +437,7 @@ function PlanFormModal({ plan, duplicateFrom, onClose, onSaved }: {
                 <Input label="Marketing emails/month (-1=∞)" type="number" min={-1} value={limits.monthlyEmailSends ?? ''} onChange={e => setLimit('monthlyEmailSends', Number(e.target.value))} />
                 <Input label="Max B2B catalogs (-1=∞)" type="number" min={-1} value={limits.maxB2BCatalogs ?? ''} onChange={e => setLimit('maxB2BCatalogs', Number(e.target.value))} />
                 <Input label="Max markets / currencies (-1=∞)" type="number" min={-1} value={limits.maxMarkets ?? ''} onChange={e => setLimit('maxMarkets', Number(e.target.value))} />
+                <Input label="Free trial (days, 0 = Basic's trial)" type="number" min={0} max={90} value={trialDays} onChange={e => setTrialDays(e.target.value)} />
                 <Input label="Grace period (days)" type="number" min={0} value={gracePeriodDays} onChange={e => setGracePeriodDays(e.target.value)} />
               </div>
               <p className="text-[11px] text-slate leading-[1.5] -mt-1 mb-3">

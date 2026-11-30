@@ -722,6 +722,8 @@ export function OnboardingPage() {
         productTypes: [],
         baseCurrency: form.baseCurrency,
         country:      form.country || undefined,
+        // The chosen plan's own trial starts with the store (no charge here).
+        platformPlanId: planId,
       });
       if (!store) throw new Error(t.createStoreFailed);
       trackSiteEvent('store_created');
