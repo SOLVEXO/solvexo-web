@@ -10,6 +10,7 @@ const api = vi.hoisted(() => ({
   apiPayEntries: vi.fn(), apiAddPayEntry: vi.fn(), apiDecidePayEntry: vi.fn(), apiDeletePayEntry: vi.fn(), apiPayScores: vi.fn(), apiSavePayScore: vi.fn(),
   apiClaims: vi.fn(), apiAddClaim: vi.fn(), apiDecideClaim: vi.fn(), apiDeleteClaim: vi.fn(),
   apiLeave: vi.fn(), apiRequestLeave: vi.fn(), apiDecideLeave: vi.fn(), apiCancelLeave: vi.fn(), apiLeaveBalance: vi.fn(),
+  apiMyPayslips: vi.fn(), apiAdvances: vi.fn(),
 }));
 vi.mock('@/api/services/payroll', async (orig) => ({ ...(await orig<typeof import('@/api/services/payroll')>()), ...api }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
@@ -52,6 +53,8 @@ beforeEach(() => {
   api.apiPayPlans.mockResolvedValue({ data: [plan] });
   api.apiPayEntries.mockResolvedValue({ data: [] });
   api.apiPayScores.mockResolvedValue({ data: [] });
+  api.apiMyPayslips.mockResolvedValue({ data: [] });
+  api.apiAdvances.mockResolvedValue({ data: [] });
 });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 const renderAt = (url = '/admin/payroll') => render(<MemoryRouter initialEntries={[url]}><AdminPayroll /></MemoryRouter>);
@@ -69,7 +72,7 @@ describe('People & Payroll', () => {
     expect(screen.getByText('PKR 63,600', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getByText('(1 waiting)')).toBeInTheDocument();
     expect(screen.getByText('Your manager: Maryam')).toBeInTheDocument();
-    expect(api.apiClaims).toHaveBeenCalledWith({ status: '', adminId: 'rep' });
+    await waitFor(() => expect(api.apiClaims).toHaveBeenCalledWith({ status: '', adminId: 'rep' }));
   });
 
   it('sends an expense claim for approval', async () => {
