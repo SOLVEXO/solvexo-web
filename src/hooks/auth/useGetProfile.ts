@@ -14,6 +14,12 @@ const profileResource = createSharedResource<ProfileData | null>(
 
 export const invalidateProfileCache = profileResource.invalidate;
 
+/** After a confirmed profile save: merge the saved fields over the cached
+ *  profile (keeps fields only GET returns, e.g. a seller's reauthMethods). */
+export function updateProfileCache(saved: Partial<ProfileData>) {
+  profileResource.update(prev => (prev ? { ...prev, ...saved } : (saved as ProfileData)));
+}
+
 export function useGetProfile() {
   const { data, loading, error, refetch } = profileResource.useSharedResource();
   return {
