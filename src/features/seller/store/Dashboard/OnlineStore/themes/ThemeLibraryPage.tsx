@@ -1,4 +1,5 @@
 import '@/features/storefront-themes/editorThemes';
+import { CarryPreview } from './CarryPreview';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, Trash2, Sparkles, ExternalLink, Settings2, PanelTop, Eye, Copy, Link2, Pencil, Check } from 'lucide-react';
@@ -626,6 +627,7 @@ export function ThemeLibraryPage() {
                     <span className="block text-[12px] leading-relaxed text-slate">Nothing is deleted from {fromName}. Switch back any time.</span>
                   </label>
                 </div>
+                {carryContent && <CarryPreview storeId={storeId} targetId={pendingActivate._id} fromId={from._id} fromName={fromName} toName={toName} />}
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
                     <p className="m-0 mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate">Copied to {toName}</p>

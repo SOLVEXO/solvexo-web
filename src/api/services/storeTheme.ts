@@ -430,6 +430,12 @@ export function apiActivateTheme(storeId: string, installedThemeId: string) {
 
 export interface CarryContentResult { header: boolean; footer: boolean; pages: number; templates: number; skippedSections: number }
 
+export interface CarryPreviewResult { header: boolean; footer: boolean; pages: number; templates: number; sections: number; replacesPages: number; replacesTemplates: number; sourceIsEmpty: boolean }
+/** What the copy below would copy and replace; writes nothing. */
+export function apiPreviewCarryContent(storeId: string, installedThemeId: string, fromInstalledThemeId?: string) {
+  return client.post<never, ApiResponse<CarryPreviewResult>>(ENDPOINTS.STORE_THEME.CARRY_PREVIEW(storeId, installedThemeId), { fromInstalledThemeId });
+}
+
 /** Copies the seller's own content (logo, menus, links, texts, page and product layouts) from another installed theme into this one. The look stays the target theme's own. */
 export function apiCarryThemeContent(storeId: string, installedThemeId: string, fromInstalledThemeId?: string) {
   return client.post<never, ApiResponse<CarryContentResult>>(ENDPOINTS.STORE_THEME.CARRY_CONTENT(storeId, installedThemeId), { fromInstalledThemeId });
