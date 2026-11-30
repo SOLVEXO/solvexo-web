@@ -269,7 +269,7 @@ export function ImageUpload({
     const url = value[0] ?? null;
     return (
       <div className={clsx('flex flex-col items-start gap-1.5', className)}>
-        <div className="relative flex items-end gap-2">
+        <div className="relative isolate flex items-end gap-2">
           {url && !uploading && (
             <button
               type="button"
