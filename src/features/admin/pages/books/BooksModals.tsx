@@ -3,8 +3,9 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Button, DateField, Input, Modal, Select, Textarea } from '@/components/comman/ui';
 import {
   ACCOUNT_TYPE_LABELS, MONEY_FROM, MONEY_FROM_LABELS, apiAddBookAccount, apiAddBookAsset, apiAddBookExpense, apiAddJournal, apiBookTransfer, apiDisposeBookAsset,
-  pkr, type AccountType, type BookAccount, type BookAsset, type MoneyFrom,
+  type AccountType, type BookAccount, type BookAsset, type MoneyFrom,
 } from '@/api/services/books';
+import { formatPKR } from '@/api/services/salesOps';
 import { shrinkPhoto } from '../sales/visits/visitPhoto';
 import { errMsg, useStableToast } from '../sales/sales.utils';
 import { today } from '../payroll/payroll.utils';
@@ -91,7 +92,7 @@ export function TransferModal({ accounts, onClose, onSaved }: { accounts: BookAc
           <Input label="Charges (PKR, optional)" inputMode="decimal" value={f.fee} onChange={e => setF({ ...f, fee: digits(e.target.value) })} />
         </div>
         <DateField label="Date" value={f.date} max={today()} onValueChange={v => setF({ ...f, date: v })} />
-        {amount > 0 && <p className="text-[12px] text-slate">{pkr(Math.round((amount - fee) * 100))} arrives; {pkr(Math.round(fee * 100))} is charges.</p>}
+        {amount > 0 && <p className="text-[12px] text-slate">{formatPKR(amount - fee)} arrives; {formatPKR(fee)} is charges.</p>}
         <Input label="Note (optional)" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} />
       </div>
     </Modal>
@@ -140,7 +141,7 @@ export function JournalModal({ accounts, onClose, onSaved }: { accounts: BookAcc
         ))}
         <div className="flex items-center justify-between gap-3">
           <Button size="xs" variant="ghost" onClick={() => setLines([...lines, { accountKey: '', debit: '', credit: '' }])}><Plus size={12} /> Add a line</Button>
-          <p className={`text-[12.5px] ${balanced ? 'text-slate' : 'text-error'}`}>Debits {pkr(Math.round(debit * 100))} · Credits {pkr(Math.round(credit * 100))}</p>
+          <p className={`text-[12.5px] ${balanced ? 'text-slate' : 'text-error'}`}>Debits {formatPKR(debit)} · Credits {formatPKR(credit)}</p>
         </div>
       </div>
     </Modal>
@@ -177,7 +178,7 @@ export function AssetModal({ onClose, onSaved }: { onClose: () => void; onSaved:
         <Select label="Paid from" value={f.paidFrom} onChange={e => setF({ ...f, paidFrom: e.target.value as MoneyFrom })}>
           {MONEY_FROM.map(m => <option key={m} value={m}>{MONEY_FROM_LABELS[m]}</option>)}
         </Select>
-        {monthly > 0 && <p className="text-[12px] text-slate">Depreciation of {pkr(Math.round(monthly * 100))} a month is booked at the end of each month, from the month it was bought.</p>}
+        {monthly > 0 && <p className="text-[12px] text-slate">Depreciation of {formatPKR(monthly)} a month is booked at the end of each month, from the month it was bought.</p>}
       </div>
     </Modal>
   );
@@ -195,7 +196,7 @@ export function DisposeModal({ asset, onClose, onSaved }: { asset: BookAsset; on
   return (
     <Modal title={`Sell or write off ${asset.name}`} onClose={onClose} mobileSheet footer={<Footer onClose={onClose} busy={busy} label="Record disposal" onSave={save} />}>
       <div className="flex flex-col gap-3">
-        <p className="text-[12px] text-slate">Book value today: {pkr(Math.round(asset.bookValuePKR * 100))}. Selling it for more is a gain, for less a loss. Leave the amount at 0 for a write-off.</p>
+        <p className="text-[12px] text-slate">Book value today: {formatPKR(asset.bookValuePKR)}. Selling it for more is a gain, for less a loss. Leave the amount at 0 for a write-off.</p>
         <div className="grid grid-cols-2 gap-3">
           <DateField label="Date" value={f.date} min={asset.purchaseDate} max={today()} onValueChange={v => setF({ ...f, date: v })} />
           <Input label="Sold for (PKR)" inputMode="decimal" value={f.proceeds} onChange={e => setF({ ...f, proceeds: digits(e.target.value) })} />

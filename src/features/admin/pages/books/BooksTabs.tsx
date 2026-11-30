@@ -33,6 +33,8 @@ function useLoad<T>(load: () => Promise<{ data: T }>, deps: unknown[], failMsg: 
   }, [...deps, tick, toast]);
   return [data, () => setTick(t => t + 1), failed];
 }
+/** The table empty state after a failed load: says so, with Try again (never "nothing here"). */
+const loadErrorState = (onRetry: () => void) => ({ icon: <BookOpen size={28} className="text-slate/50" />, title: 'Could not load this', description: 'Check your connection and try again.', action: { label: 'Try again', onClick: onRetry } });
 const LoadError = ({ onRetry }: { onRetry: () => void }) => (
   <EmptyState icon={<BookOpen size={28} className="text-slate/50" />} title="Could not load this" description="Check your connection and try again." action={{ label: 'Try again', onClick: onRetry }} />
 );
@@ -88,9 +90,9 @@ export function SetupPanel({ accounts, canManage, onDone }: { accounts: BookAcco
 export function OverviewTab({ settings, canManage, isOwner, onChanged }: { settings: BookSettings; canManage: boolean; isOwner: boolean; onChanged: () => void }) {
   const toast = useStableToast();
   const month = thisMonth();
-  const [bs] = useLoad<BalanceSheet>(() => apiBalanceSheet(), [], 'Could not load balances.');
-  const [pnl] = useLoad<Pnl>(() => apiPnl(`${month}-01`, today()), [month], 'Could not load profit.');
-  const [subs] = useLoad<Subscribers>(() => apiBookSubscribers(month), [month], 'Could not load subscribers.');
+  const [bs, , bsFailed] = useLoad<BalanceSheet>(() => apiBalanceSheet(), [], 'Could not load balances.');
+  const [pnl, , pnlFailed] = useLoad<Pnl>(() => apiPnl(`${month}-01`, today()), [month], 'Could not load profit.');
+  const [subs, , subsFailed] = useLoad<Subscribers>(() => apiBookSubscribers(month), [month], 'Could not load subscribers.');
   const [busy, setBusy] = useState(false);
   const [lockMonth, setLockMonth] = useState(settings.lockedThrough ?? '');
   const bal = (keys: string[]) => (bs ? [...bs.assets, ...bs.liabilities].filter(l => keys.includes(l.key)).reduce((t, l) => t + l.balanceMinor, 0) : 0);
@@ -113,10 +115,10 @@ export function OverviewTab({ settings, canManage, isOwner, onChanged }: { setti
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <MetricCard label="Cash and bank" value={pkr(bal(['cash', 'bank', 'wallet']))} loading={!bs} sub={bs ? `${pkr(bal(['gateway_clearing']))} still with Stripe` : undefined} />
-        <MetricCard label="Subscribers owe" value={pkr(bal(['receivables']))} loading={!bs} />
-        <MetricCard label={`Profit in ${monthLabel(month)}`} value={pkr(pnl?.netProfit.total ?? 0)} loading={!pnl} sub="So far this month" />
-        <MetricCard label="Monthly recurring revenue" value={subs ? formatPKR(subs.mrrPKR) : '—'} loading={!subs} sub={subs ? `${subs.paying} paying · ${subs.new} new · ${subs.cancelled} cancelled` : undefined} />
+        <MetricCard label="Cash and bank" value={pkr(bal(['cash', 'bank', 'wallet']))} loading={!bs && !bsFailed} sub={bs ? `${pkr(bal(['gateway_clearing']))} still with Stripe` : undefined} />
+        <MetricCard label="Subscribers owe" value={pkr(bal(['receivables']))} loading={!bs && !bsFailed} />
+        <MetricCard label={`Profit in ${monthLabel(month)}`} value={pkr(pnl?.netProfit.total ?? 0)} loading={!pnl && !pnlFailed} sub="So far this month" />
+        <MetricCard label="Monthly recurring revenue" value={subs ? formatPKR(subs.mrrPKR) : '—'} loading={!subs && !subsFailed} sub={subs ? `${subs.paying} paying · ${subs.new} new · ${subs.cancelled} cancelled` : undefined} />
       </div>
       <section className="flex flex-col gap-2">
         <Heading>Automatic postings</Heading>
@@ -233,7 +235,7 @@ export function ExpensesTab({ accounts, canManage }: { accounts: BookAccount[]; 
         {canManage && <Button className="mb-[14px]" onClick={() => setAdding(true)}><Receipt size={14} /> Record an expense</Button>}
       </div>
       <Table columns={columns} data={rows ?? []} keyExtractor={x => x._id} loading={!rows && !failed}
-        emptyState={{ icon: <Receipt size={28} className="text-slate/50" />, title: 'No expenses this month', description: 'Rent, hosting, marketing, utilities and other costs you record appear here.' }} />
+        emptyState={failed ? loadErrorState(reload) : { icon: <Receipt size={28} className="text-slate/50" />, title: 'No expenses this month', description: 'Rent, hosting, marketing, utilities and other costs you record appear here.' }} />
       {rows && rows.length > 0 && <p className="text-[12.5px] text-slate">Total for {monthLabel(month)}: <strong className="text-charcoal">{pkr(Math.round(total * 100))}</strong>. Salaries, partner commission and depreciation are posted automatically and are not listed here.</p>}
       {adding && <ExpenseModal accounts={accounts} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); reload(); }} />}
     </div>
@@ -259,7 +261,7 @@ export function AssetsTab({ canManage }: { canManage: boolean }) {
     <div className="flex flex-col gap-4">
       {canManage && <div><Button onClick={() => setAdding(true)}><Plus size={14} /> Add a fixed asset</Button></div>}
       <Table columns={columns} data={rows ?? []} keyExtractor={x => x._id} loading={!rows && !failed}
-        emptyState={{ icon: <Landmark size={28} className="text-slate/50" />, title: 'No fixed assets', description: 'Laptops, furniture and equipment you add are depreciated every month.' }} />
+        emptyState={failed ? loadErrorState(reload) : { icon: <Landmark size={28} className="text-slate/50" />, title: 'No fixed assets', description: 'Laptops, furniture and equipment you add are depreciated every month.' }} />
       {adding && <AssetModal onClose={() => setAdding(false)} onSaved={() => { setAdding(false); reload(); }} />}
       {disposing && <DisposeModal asset={disposing} onClose={() => setDisposing(null)} onSaved={() => { setDisposing(null); reload(); }} />}
     </div>
@@ -354,7 +356,7 @@ function BalanceSheetReport({ asOf }: { asOf: string }) {
 }
 
 function TrialBalanceReport({ asOf }: { asOf: string }) {
-  const [tb, , tbFailed] = useLoad<TrialBalance>(() => apiTrialBalance(asOf), [asOf], 'Could not load the trial balance.');
+  const [tb, tbRetry, tbFailed] = useLoad<TrialBalance>(() => apiTrialBalance(asOf), [asOf], 'Could not load the trial balance.');
   const columns: TableColumn<TrialBalance['rows'][number]>[] = [
     { key: 'code', header: 'Code', render: r => <span className="text-slate">{r.code}</span> },
     { key: 'name', header: 'Account', render: r => r.name },
@@ -365,14 +367,14 @@ function TrialBalanceReport({ asOf }: { asOf: string }) {
   ];
   return (
     <div className="flex flex-col gap-2">
-      <Table columns={columns} data={tb?.rows ?? []} keyExtractor={r => r.key} loading={!tb && !tbFailed} emptyState={{ icon: <BookOpen size={28} className="text-slate/50" />, title: 'Nothing posted yet', description: 'Balances appear once payments, expenses or journal entries are in the books.' }} />
+      <Table columns={columns} data={tb?.rows ?? []} keyExtractor={r => r.key} loading={!tb && !tbFailed} emptyState={tbFailed ? loadErrorState(tbRetry) : { icon: <BookOpen size={28} className="text-slate/50" />, title: 'Nothing posted yet', description: 'Balances appear once payments, expenses or journal entries are in the books.' }} />
       {tb && <p className={`text-[12.5px] ${tb.totals.balanced ? 'text-slate' : 'text-error'}`}>Debits {pkr(tb.totals.debitMinor)} · Credits {pkr(tb.totals.creditMinor)} · {tb.totals.balanced ? 'balanced' : 'not balanced: check the latest entries'}</p>}
     </div>
   );
 }
 
 function LedgerReport({ account, from, to }: { account: string; from: string; to: string }) {
-  const [l, , lFailed] = useLoad<Ledger>(() => apiBookLedger(account, from, to), [account, from, to], 'Could not load the ledger.');
+  const [l, lRetry, lFailed] = useLoad<Ledger>(() => apiBookLedger(account, from, to), [account, from, to], 'Could not load the ledger.');
   const columns: TableColumn<Ledger['rows'][number]>[] = [
     { key: 'date', header: 'Date', render: r => dateLabel(r.date) },
     { key: 'memo', header: 'Description', render: r => <span>{r.memo || r.reference} <span className="text-[11.5px] text-slate">#{r.seq}</span></span> },
@@ -383,13 +385,13 @@ function LedgerReport({ account, from, to }: { account: string; from: string; to
   return (
     <div className="flex flex-col gap-2">
       {l && <p className="text-[12.5px] text-slate">Opening balance {pkr(l.openingMinor)} · Closing balance <strong className="text-charcoal">{pkr(l.closingMinor)}</strong></p>}
-      <Table columns={columns} data={l?.rows ?? []} keyExtractor={r => `${r.entryId}-${r.debitMinor}-${r.creditMinor}`} loading={!l && !lFailed} emptyState={{ icon: <BookOpen size={28} className="text-slate/50" />, title: 'No movement in this period', description: 'Choose another account or a wider date range.' }} />
+      <Table columns={columns} data={l?.rows ?? []} keyExtractor={r => `${r.entryId}-${r.debitMinor}-${r.creditMinor}`} loading={!l && !lFailed} emptyState={lFailed ? loadErrorState(lRetry) : { icon: <BookOpen size={28} className="text-slate/50" />, title: 'No movement in this period', description: 'Choose another account or a wider date range.' }} />
     </div>
   );
 }
 
 function CustomersReport() {
-  const [rows, , cFailed] = useLoad<CustomerRow[]>(() => apiBookCustomers(), [], 'Could not load subscribers.');
+  const [rows, cRetry, cFailed] = useLoad<CustomerRow[]>(() => apiBookCustomers(), [], 'Could not load subscribers.');
   const [open, setOpen] = useState<CustomerRow | null>(null);
   const columns: TableColumn<CustomerRow>[] = [
     { key: 'name', header: 'Subscriber', render: r => <span className="font-medium text-charcoal">{r.name}</span> },
@@ -401,7 +403,7 @@ function CustomersReport() {
   return (
     <>
       <Table columns={columns} data={rows ?? []} keyExtractor={r => r.storeId} loading={!rows && !cFailed} onRowClick={r => setOpen(r)}
-        emptyState={{ icon: <BookOpen size={28} className="text-slate/50" />, title: 'No subscriber payments yet', description: 'Plan payments from the go-live date on appear here, one row per subscriber.' }} />
+        emptyState={cFailed ? loadErrorState(cRetry) : { icon: <BookOpen size={28} className="text-slate/50" />, title: 'No subscriber payments yet', description: 'Plan payments from the go-live date on appear here, one row per subscriber.' }} />
       {open && <CustomerModal row={open} onClose={() => setOpen(null)} />}
     </>
   );
@@ -429,7 +431,7 @@ function CustomerModal({ row, onClose }: { row: CustomerRow; onClose: () => void
 }
 
 function PayoutsReport({ from, to }: { from: string; to: string }) {
-  const [rows, , pFailed] = useLoad<PayoutRow[]>(() => apiBookPayouts(from, to), [from, to], 'Could not load payouts.');
+  const [rows, pRetry, pFailed] = useLoad<PayoutRow[]>(() => apiBookPayouts(from, to), [from, to], 'Could not load payouts.');
   const columns: TableColumn<PayoutRow>[] = [
     { key: 'date', header: 'Date', render: r => dateLabel(r.date) },
     { key: 'kind', header: 'Type', render: r => SOURCE_LABELS[r.kind] ?? r.kind },
@@ -438,11 +440,12 @@ function PayoutsReport({ from, to }: { from: string; to: string }) {
     { key: 'wht', header: 'Tax withheld', align: 'right', render: r => (r.taxWithheldMinor ? pkr(r.taxWithheldMinor) : '—') },
     { key: 'paid', header: 'Paid', align: 'right', render: r => <Amount minor={r.paidMinor} strong /> },
   ];
-  return <Table columns={columns} data={rows ?? []} keyExtractor={r => r._id} loading={!rows && !pFailed} emptyState={{ icon: <BookOpen size={28} className="text-slate/50" />, title: 'No payouts in this period', description: 'Partner commission, salaries and staff advances paid appear here.' }} />;
+  return <Table columns={columns} data={rows ?? []} keyExtractor={r => r._id} loading={!rows && !pFailed} emptyState={pFailed ? loadErrorState(pRetry) : { icon: <BookOpen size={28} className="text-slate/50" />, title: 'No payouts in this period', description: 'Partner commission, salaries and staff advances paid appear here.' }} />;
 }
 
 function SubscribersReport({ month }: { month: string }) {
-  const [s] = useLoad<Subscribers>(() => apiBookSubscribers(month), [month], 'Could not load subscribers.');
+  const [s, retry, failed] = useLoad<Subscribers>(() => apiBookSubscribers(month), [month], 'Could not load subscribers.');
+  if (!s && failed) return <LoadError onRetry={retry} />;
   return (
     <div className="flex flex-col gap-2">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
