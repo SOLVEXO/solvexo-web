@@ -4,7 +4,6 @@ import { BookOpen } from 'lucide-react';
 import { AdminPageHeader } from '@/components/comman/ui/AdminPageHeader';
 import { EmptyState, TabBar } from '@/components/comman/ui';
 import { can } from '@/hooks/auth/useCan';
-import { TokenStorage } from '@/api/services/auth';
 import { apiBookAccounts, apiBookSettings, type BookAccount, type BookSettings } from '@/api/services/books';
 import { AccountsTab, AssetsTab, ExpensesTab, JournalTab, OverviewTab, ReportsTab, SetupPanel } from './BooksTabs';
 
@@ -20,8 +19,9 @@ export function AdminBooks() {
   const [settings, setSettings] = useState<BookSettings | null>(null);
   const [accounts, setAccounts] = useState<BookAccount[]>([]);
   const [failed, setFailed] = useState(false);
-  const canManage = can('books.manage');
-  const isOwner = !TokenStorage.getUser<{ teamAdmin?: boolean }>()?.teamAdmin;
+  // The server's answer once loaded; the role's permissions until then.
+  const canManage = settings?.canManage ?? can('books.manage');
+  const isOwner = !!settings?.isOwner;
   const load = useCallback(() => {
     Promise.all([apiBookSettings(), apiBookAccounts()])
       .then(([s, a]) => { setSettings(s.data); setAccounts(a.data); setFailed(false); })
@@ -34,11 +34,9 @@ export function AdminBooks() {
   return (
     <>
       <AdminPageHeader title="Company books" subtitle="Solvexo’s own accounts in PKR: profit and loss, balance sheet, ledgers, expenses and assets." icon={<BookOpen size={18} />} />
-      {ready && (
-        <div className="px-4 sm:px-7 pt-2">
-          <TabBar tabs={TABS} active={tab} onChange={id => setParams(id === 'overview' ? {} : { tab: id }, { replace: true })} />
-        </div>
-      )}
+      <div className="px-4 sm:px-7 pt-2">
+        <TabBar tabs={TABS} active={tab} onChange={id => setParams(id === 'overview' ? {} : { tab: id }, { replace: true })} />
+      </div>
       <div className="px-4 sm:px-7 py-5">
         {!settings && !failed && <div className="h-48 rounded-xl bg-cream animate-pulse" />}
         {failed && <EmptyState icon={<BookOpen size={28} className="text-slate/50" />} title="Could not load the books" description="Check your connection and try again." action={{ label: 'Try again', onClick: load }} />}

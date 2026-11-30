@@ -140,7 +140,7 @@ export function JournalModal({ accounts, onClose, onSaved }: { accounts: BookAcc
         ))}
         <div className="flex items-center justify-between gap-3">
           <Button size="xs" variant="ghost" onClick={() => setLines([...lines, { accountKey: '', debit: '', credit: '' }])}><Plus size={12} /> Add a line</Button>
-          <p className={`text-[12.5px] ${balanced ? 'text-slate' : 'text-error'}`}>Debits {pkr(Math.round(debit * 100), 2)} · Credits {pkr(Math.round(credit * 100), 2)}</p>
+          <p className={`text-[12.5px] ${balanced ? 'text-slate' : 'text-error'}`}>Debits {pkr(Math.round(debit * 100))} · Credits {pkr(Math.round(credit * 100))}</p>
         </div>
       </div>
     </Modal>

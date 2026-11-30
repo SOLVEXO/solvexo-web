@@ -1,5 +1,6 @@
 import client from '../client';
 import { downloadBlob } from '@/utils/downloadBlob';
+import { formatPKR } from './salesOps';
 
 interface ApiResponse<T> { success: boolean; message?: string; data: T }
 const BASE = '/api/admin/books';
@@ -18,7 +19,11 @@ export const SOURCE_LABELS: Record<string, string> = {
   asset_purchase: 'Asset bought', depreciation: 'Depreciation', asset_disposal: 'Asset disposed', manual: 'Journal entry', opening: 'Opening balances',
 };
 
-export interface BookSettings { ready: boolean; goLiveDate: string | null; lockedThrough: string | null; lastSyncAt: string | null; lastSync: { posted?: Record<string, number>; notes?: string[] } | null; currency: 'PKR' }
+export interface BookSettings {
+  ready: boolean; goLiveDate: string | null; lockedThrough: string | null; lastSyncAt: string | null; lastSync: { posted?: Record<string, number>; notes?: string[] } | null; currency: 'PKR';
+  /** The signed-in admin, as the server sees them. */
+  isOwner?: boolean; canManage?: boolean;
+}
 export interface BookAccount { key: string; code: string; name: string; type: AccountType; group: string; system: boolean; archived: boolean }
 export interface BookLine { accountKey: string; debitMinor: number; creditMinor: number; memo: string; partyId: string | null }
 export interface BookEntry {
@@ -51,9 +56,8 @@ export interface BookAsset {
   disposedOn: string | null; disposalProceedsPKR: number | null; depreciatedPKR: number; bookValuePKR: number; monthlyDepreciationPKR: number;
 }
 
-/** Paisa → "PKR 1,234". */
-export const pkr = (minor: number | null | undefined, decimals = 0) =>
-  `PKR ${((minor ?? 0) / 100).toLocaleString('en-PK', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+/** Paisa → "PKR 1,234", through the shared money format. */
+export const pkr = (minor: number | null | undefined) => formatPKR((minor ?? 0) / 100);
 
 export const apiBookSettings = () => client.get<never, ApiResponse<BookSettings>>(`${BASE}/settings`);
 export const apiBookSetup = (body: { goLiveDate: string; opening: { accountKey: string; debitPKR?: number; creditPKR?: number }[] }) => client.post<never, ApiResponse<BookSettings>>(`${BASE}/setup`, body);
