@@ -1,10 +1,11 @@
 import '@/features/storefront-themes/editorThemes';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useBlocker } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, ImagePlus, Loader2, Lock, RotateCcw, Sparkles, Unlock, Wand2 } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { StorePageHeader, useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { ColorField, Select, SkeletonBox } from '@/components/comman/ui';
+import { UnsavedChangesDialog } from '@/components/layouts/UnsavedChangesDialog';
 import {
   apiGetBrandKit, apiGetStoreTheme, apiListInstalledThemes, apiSaveBrandKit, apiUpdateStoreThemeColors, brandKitColors,
   BRAND_KIT_EXTRA_KEYS, type BrandKit, type StoreThemeData, type StorefrontColors,
@@ -12,9 +13,10 @@ import {
 import { apiUpdateStore } from '@/api/services/store';
 import { DEFAULT_THEME_ID } from '@/features/storefront-themes/registry';
 import { getThemeManifest } from '@/features/storefront-themes/themeManifest';
-import type { Section } from '@/api/services/storefrontTypes';
+import type { Block, Section } from '@/api/services/storefrontTypes';
 import { FontPicker } from '../themes/FontPicker';
 import { ThemeLivePreview } from '../themes/ThemeLivePreview';
+import { SocialLinksCard } from './SocialLinksCard';
 import { extractPalette } from '../themes/BrandKitCard';
 import { SECTION_PRESETS } from '../builder/sectionPresets';
 import { SECTION_META_BY_TYPE } from '../builder/sectionRegistry';
@@ -167,6 +169,15 @@ export function BrandKitPage() {
   const dirty = !!kit && !sameKit(kit, saved ?? (draftColors ? emptyKit(draftColors) : null));
   const preset = kit ? matchingPreset(normalise(kit)) : null;
 
+  // Leaving with unsaved edits (another page, reload, closing the tab) asks first.
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
   const pickPreset = (id: string) => {
     const p = BRAND_PRESETS.find(x => x.id === id);
     if (!p) return;
@@ -283,6 +294,13 @@ export function BrandKitPage() {
 
   return (
     <>
+      {blocker.state === 'blocked' && (
+        <UnsavedChangesDialog
+          message="Your Brand Kit changes are not saved yet. If you leave now, they will be discarded."
+          onConfirm={() => blocker.proceed()}
+          onCancel={() => blocker.reset()}
+        />
+      )}
       <StorePageHeader
         title="Brand Kit"
         subtitle="Set your brand once. Colours, fonts, buttons and corners follow it across the whole store."
@@ -423,6 +441,16 @@ export function BrandKitPage() {
             </div>
           </Card>
 
+          {theme && installedId && (
+            <Card title="Social links" hint="The icons shown in your footer. They save to your draft; publish from Customize when you are ready.">
+              <SocialLinksCard
+                key={installedId}
+                storeId={storeId}
+                installedId={installedId}
+                blocks={((theme as unknown as { draft?: { footer?: { blocks?: Block[] } } }).draft?.footer?.blocks ?? theme.footer?.blocks ?? [])}
+              />
+            </Card>
+          )}
           <Card title="Keep my brand when I change theme">
             <button type="button" onClick={() => void toggleLock()} disabled={lockSaving} aria-pressed={kit.locked}
               className="flex items-start gap-2.5 text-left rounded-xl border p-3 cursor-pointer bg-white disabled:opacity-60" style={{ borderColor: kit.locked ? '#D97757' : '#E4DFD3' }}>
