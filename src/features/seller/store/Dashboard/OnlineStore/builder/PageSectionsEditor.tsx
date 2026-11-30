@@ -217,6 +217,15 @@ function SectionCard({ section, sectionId, isSelected, selectedBlockId, onSelect
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const meta = resolveSectionMeta(section);
   const cardRef = useRef<HTMLDivElement>(null);
+  const headerClicked = useRef(false);
+  // A section picked in the live preview opens its card here and scrolls to it
+  // (a click on the card's own header keeps its normal open/close behaviour).
+  useEffect(() => {
+    if (!isSelected) return;
+    if (headerClicked.current) { headerClicked.current = false; return; }
+    setOpen(true);
+    cardRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [isSelected]);
   const hidden = section.enabled === false;
   const locked = !!meta?.locked;
   // The seller's own lock (not the fixed core parts): no remove / move / hide / edit until unlocked.
@@ -262,7 +271,7 @@ function SectionCard({ section, sectionId, isSelected, selectedBlockId, onSelect
         <div className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0" style={{ background: `${meta?.color ?? '#8C8A82'}18` }}>
           {meta ? <meta.Icon size={16} style={{ color: meta.color }} /> : <LayoutTemplate size={16} className="text-slate" />}
         </div>
-        <button type="button" onClick={() => { setOpen(o => !o); onSelectSection?.(sectionId); }} className="flex-1 min-w-0 flex flex-col items-start bg-transparent border-none cursor-pointer text-left p-0">
+        <button type="button" onClick={() => { headerClicked.current = !isSelected; setOpen(o => !o); onSelectSection?.(sectionId); }} className="flex-1 min-w-0 flex flex-col items-start bg-transparent border-none cursor-pointer text-left p-0">
           <span className="text-[13.5px] font-bold text-charcoal truncate">{title}</span>
           {isSaved ? <span className="text-[11.5px] text-slate truncate">Saved section{(savedEntry?.usedOn ?? 0) > 1 ? ` · used on ${savedEntry?.usedOn} pages` : ''}</span> : section.settings?.heading && <span className="text-[11.5px] text-slate truncate">{section.settings.heading}</span>}
         </button>
