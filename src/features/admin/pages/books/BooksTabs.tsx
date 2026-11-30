@@ -115,9 +115,9 @@ export function OverviewTab({ settings, canManage, isOwner, onChanged }: { setti
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <MetricCard label="Cash and bank" value={pkr(bal(['cash', 'bank', 'wallet']))} loading={!bs && !bsFailed} sub={bs ? `${pkr(bal(['gateway_clearing']))} still with Stripe` : undefined} />
-        <MetricCard label="Subscribers owe" value={pkr(bal(['receivables']))} loading={!bs && !bsFailed} />
-        <MetricCard label={`Profit in ${monthLabel(month)}`} value={pkr(pnl?.netProfit.total ?? 0)} loading={!pnl && !pnlFailed} sub="So far this month" />
+        <MetricCard label="Cash and bank" value={bs ? pkr(bal(['cash', 'bank', 'wallet'])) : '—'} loading={!bs && !bsFailed} sub={bs ? `${pkr(bal(['gateway_clearing']))} still with Stripe` : undefined} />
+        <MetricCard label="Subscribers owe" value={bs ? pkr(bal(['receivables'])) : '—'} loading={!bs && !bsFailed} />
+        <MetricCard label={`Profit in ${monthLabel(month)}`} value={pnl ? pkr(pnl.netProfit.total) : '—'} loading={!pnl && !pnlFailed} sub="So far this month" />
         <MetricCard label="Monthly recurring revenue" value={subs ? formatPKR(subs.mrrPKR) : '—'} loading={!subs && !subsFailed} sub={subs ? `${subs.paying} paying · ${subs.new} new · ${subs.cancelled} cancelled` : undefined} />
       </div>
       <section className="flex flex-col gap-2">

@@ -101,6 +101,9 @@ export function TransferModal({ accounts, onClose, onSaved }: { accounts: BookAc
 
 // ── Manual journal entry ──────────────────────────────────────────────────────
 
+/** The journal check is to the paisa, so its totals show the paisa too. */
+const paisaExact = (n: number) => `PKR ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 export function JournalModal({ accounts, onClose, onSaved }: { accounts: BookAccount[]; onClose: () => void; onSaved: () => void }) {
   const toast = useStableToast();
   const active = accounts.filter(a => !a.archived);
@@ -141,7 +144,7 @@ export function JournalModal({ accounts, onClose, onSaved }: { accounts: BookAcc
         ))}
         <div className="flex items-center justify-between gap-3">
           <Button size="xs" variant="ghost" onClick={() => setLines([...lines, { accountKey: '', debit: '', credit: '' }])}><Plus size={12} /> Add a line</Button>
-          <p className={`text-[12.5px] ${balanced ? 'text-slate' : 'text-error'}`}>Debits {formatPKR(debit)} · Credits {formatPKR(credit)}</p>
+          <p className={`text-[12.5px] ${balanced ? 'text-slate' : 'text-error'}`}>Debits {paisaExact(debit)} · Credits {paisaExact(credit)}</p>
         </div>
       </div>
     </Modal>
