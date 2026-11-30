@@ -314,6 +314,8 @@ export const ENDPOINTS = {
     APPLY_COLOR_SCHEME:  (storeId: string, schemeId: string) => `/api/store-theme/${storeId}/color-schemes/${schemeId}/apply`,
     BRAND_KIT:           (storeId: string) => `/api/store-theme/${storeId}/brand-kit`,
     BRAND_KIT_LOCK:      (storeId: string) => `/api/store-theme/${storeId}/brand-kit/lock`,
+    BRAND_KIT_HISTORY:   (storeId: string) => `/api/store-theme/${storeId}/brand-kit/history`,
+    BRAND_KIT_RESTORE:   (storeId: string) => `/api/store-theme/${storeId}/brand-kit/restore`,
     PUBLIC:         (storeId: string) => `/api/public/store-theme/${storeId}`,
     // ── Theme Library (installed theme instances) ──
     LIST_INSTALLED: (storeId: string) => `/api/store-theme/${storeId}/installed`,

@@ -17,6 +17,7 @@ import type { Block, Section } from '@/api/services/storefrontTypes';
 import { FontPicker } from '../themes/FontPicker';
 import { ThemeLivePreview } from '../themes/ThemeLivePreview';
 import { SocialLinksCard } from './SocialLinksCard';
+import { KitHistoryCard } from './KitHistoryCard';
 import { extractPalette } from '../themes/BrandKitCard';
 import { SECTION_PRESETS } from '../builder/sectionPresets';
 import { SECTION_META_BY_TYPE } from '../builder/sectionRegistry';
@@ -449,6 +450,11 @@ export function BrandKitPage() {
                 installedId={installedId}
                 blocks={((theme as unknown as { draft?: { footer?: { blocks?: Block[] } } }).draft?.footer?.blocks ?? theme.footer?.blocks ?? [])}
               />
+            </Card>
+          )}
+          {installedId && (
+            <Card title="Earlier versions" hint="Go back to a Brand Kit you saved before. The current one is kept, so you can switch back again.">
+              <KitHistoryCard storeId={storeId} installedId={installedId} refreshKey={JSON.stringify(saved ?? null)} blocked={dirty} onRestored={() => setReload(n => n + 1)} />
             </Card>
           )}
           <Card title="Keep my brand when I change theme">

@@ -563,6 +563,15 @@ export function apiGetBrandKit(storeId: string) {
 export function apiSaveBrandKit(storeId: string, payload: BrandKit, installedThemeId?: string) {
   return client.put<never, ApiResponse<{ brandKit: BrandKit; theme: StoreThemeData }>>(withInstance(ENDPOINTS.STORE_THEME.BRAND_KIT(storeId), installedThemeId), payload);
 }
+/** Earlier Brand Kits (newest first) the seller can go back to. */
+export interface BrandKitHistoryEntry { savedAt: string; kit: BrandKit }
+export function apiGetBrandKitHistory(storeId: string) {
+  return client.get<never, ApiResponse<BrandKitHistoryEntry[]>>(ENDPOINTS.STORE_THEME.BRAND_KIT_HISTORY(storeId));
+}
+/** Puts an earlier kit back into the draft (the kit it replaces is kept in the history). */
+export function apiRestoreBrandKit(storeId: string, savedAt: string, installedThemeId?: string) {
+  return client.post<never, ApiResponse<{ brandKit: BrandKit; theme: StoreThemeData }>>(withInstance(ENDPOINTS.STORE_THEME.BRAND_KIT_RESTORE(storeId), installedThemeId), { savedAt });
+}
 /** Flips only the lock flag of an already-saved kit; never touches any theme colours. */
 export function apiSetBrandKitLocked(storeId: string, locked: boolean) {
   return client.patch<never, ApiResponse<{ locked: boolean }>>(ENDPOINTS.STORE_THEME.BRAND_KIT_LOCK(storeId), { locked });
