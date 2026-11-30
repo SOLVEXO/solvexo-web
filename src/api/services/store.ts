@@ -258,6 +258,8 @@ export interface StoreData {
    *  — see DASHBOARD_METRIC_CATALOG in dashboardMetrics.const.ts, the one
    *  place both this default and the full picker list are defined. */
   dashboardMetrics: string[] | null;
+  /** Colour theme of the dashboard sidebar. `null`/missing = default (Carbon). */
+  sidebarTheme?: StoredSidebarTheme | null;
   /** Opt-in review moderation gate — off by default (reviews publish
    *  instantly). On: new reviews start pending and need seller/admin
    *  approval before they're publicly visible. See RatingService. */
@@ -452,6 +454,13 @@ export interface StorePrivacyRequest {
   email: string;
   status: 'pending' | 'completed';
   createdAt: string;
+}
+
+export type StoredSidebarTheme = { preset: string; bg?: string; accent?: string };
+
+/** PATCH /api/store/:storeId/sidebar-theme — saves the dashboard sidebar colour theme (`carbon` clears it). */
+export function apiUpdateSidebarTheme(storeId: string, payload: StoredSidebarTheme) {
+  return client.patch<never, ApiResponse<{ sidebarTheme: StoredSidebarTheme | null }>>(ENDPOINTS.STORE.SIDEBAR_THEME(storeId), payload);
 }
 
 /** PATCH /api/store/:storeId/privacy — seller-facing storefront gate control

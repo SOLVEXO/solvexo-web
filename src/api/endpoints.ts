@@ -232,6 +232,7 @@ export const ENDPOINTS = {
     RESOLVE_DOMAIN: '/api/store/public/resolve-domain',
     PUBLIC_BOOTSTRAP: '/api/store/public/bootstrap',
     PRIVACY:       (storeId: string) => `/api/store/${storeId}/privacy`,
+    SIDEBAR_THEME: (storeId: string) => `/api/store/${storeId}/sidebar-theme`,
     PRIVACY_REQUEST_SUBMIT:   (storeId: string) => `/api/store/public/${storeId}/privacy-requests`,
     PRIVACY_REQUEST_COMPLETE: (storeId: string, requestId: string) => `/api/store/${storeId}/privacy-requests/${requestId}/complete`,
     VERIFY_PASSWORD: (storeId: string) => `/api/store/${storeId}/storefront-password/verify`,

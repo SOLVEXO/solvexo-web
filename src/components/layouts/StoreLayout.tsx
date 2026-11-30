@@ -24,6 +24,10 @@ import { CommandPalette, type CommandPaletteItem } from '@/components/comman/ui/
 import { planGateFor } from './planGate';
 import { PlanUpgradeNeeded } from './PlanUpgradeNeeded';
 import { ViewAsBanner } from './ViewAsBanner';import { StoreSwitcher } from '@/components/layouts/StoreSwitcher';
+import { SidebarThemePicker } from './SidebarThemePicker';
+import { resolveSidebarTheme, type StoredSidebarThemeValue } from './sidebarThemes';
+import { apiUpdateSidebarTheme } from '@/api/services/store';
+import { can } from '@/hooks/auth/useCan';
 
 // ── Store Workspace Context ───────────────────────────────────────────────────
 interface StoreWorkspaceValue {
@@ -308,6 +312,47 @@ function NavCountBadge({ count }: { count: number }) {
   );
 }
 
+const SIDEBAR_THEME_CACHE_KEY = (storeId: string) => `solvexo:sidebar-theme:${storeId}`;
+function readCachedSidebarTheme(storeId: string): StoredSidebarThemeValue | null {
+  try {
+    const raw = storeId ? localStorage.getItem(SIDEBAR_THEME_CACHE_KEY(storeId)) : null;
+    return raw ? JSON.parse(raw) as StoredSidebarThemeValue : null;
+  } catch { return null; }
+}
+function writeCachedSidebarTheme(storeId: string, value: StoredSidebarThemeValue | null) {
+  try {
+    if (!storeId) return;
+    if (value) localStorage.setItem(SIDEBAR_THEME_CACHE_KEY(storeId), JSON.stringify(value));
+    else localStorage.removeItem(SIDEBAR_THEME_CACHE_KEY(storeId));
+  } catch { /* per-viewer convenience only */ }
+}
+// A pick that was sent but not confirmed yet (the page was reloaded or closed in that moment) is kept here and re-sent
+// the next time the sidebar opens, so a quick reload can never lose the seller's choice.
+const SIDEBAR_THEME_PENDING_KEY = (storeId: string) => `solvexo:sidebar-theme-pending:${storeId}`;
+function readPendingSidebarTheme(storeId: string): StoredSidebarThemeValue | null {
+  try {
+    const raw = storeId ? localStorage.getItem(SIDEBAR_THEME_PENDING_KEY(storeId)) : null;
+    return raw ? JSON.parse(raw) as StoredSidebarThemeValue : null;
+  } catch { return null; }
+}
+function writePendingSidebarTheme(storeId: string, value: StoredSidebarThemeValue | null) {
+  try {
+    if (!storeId) return;
+    if (value) localStorage.setItem(SIDEBAR_THEME_PENDING_KEY(storeId), JSON.stringify(value));
+    else localStorage.removeItem(SIDEBAR_THEME_PENDING_KEY(storeId));
+  } catch { /* per-viewer convenience only */ }
+}
+/** The cached store record (StoreWorkspaceProvider) paints first on a reload, so a pick must update it too. */
+function patchCachedStoreSidebarTheme(storeId: string, value: StoredSidebarThemeValue | null) {
+  try {
+    const key = `solvexo:store:${storeId}`;
+    const raw = storeId ? window.localStorage.getItem(key) : null;
+    if (!raw) return;
+    const cached = JSON.parse(raw) as StoreData;
+    window.localStorage.setItem(key, JSON.stringify({ ...cached, sidebarTheme: value }));
+  } catch { /* per-viewer convenience only */ }
+}
+
 function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
   const navigate     = useNavigate();
   const { pathname } = useLocation();
@@ -315,8 +360,55 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
   // nav entries on navigation instead of one bg instantly disappearing while
   // another instantly appears — scoped per sidebar instance via useId().
   const navPillId = useId();
-  const { storeId, entitlements } = useStoreWorkspace();
+  const { storeId, store, entitlements } = useStoreWorkspace();
   const badges = useNavBadgeCounts(storeId);
+  // Sidebar colour theme (per store). Shown from the store record; a pick is applied at once, then saved.
+  // The last known theme is cached per store so a reload paints the right colours before the store loads.
+  const [pickedTheme, setPickedTheme] = useState<{ storeId: string; value: StoredSidebarThemeValue | null } | null>(null);
+  const [themeSaving, setThemeSaving] = useState(false);
+  const [themeError, setThemeError] = useState('');
+  // `store` can still be the PREVIOUS store for a moment after a store switch, so it only counts for its own id.
+  const savedTheme: StoredSidebarThemeValue | null = pickedTheme && pickedTheme.storeId === storeId
+    ? pickedTheme.value
+    : store && store._id === storeId ? (store.sidebarTheme ?? null) : readCachedSidebarTheme(storeId);
+  const sbTheme = resolveSidebarTheme(savedTheme);
+  useEffect(() => {
+    if (store && store._id === storeId) writeCachedSidebarTheme(storeId, store.sidebarTheme ?? null);
+  }, [store, storeId]);
+  // Re-send a pick that never got confirmed (reload during the save); drop it if the seller can no longer change it.
+  useEffect(() => {
+    if (!storeId) return;
+    const pending = readPendingSidebarTheme(storeId);
+    if (!pending) return;
+    if (!can('settings.general.manage')) { writePendingSidebarTheme(storeId, null); return; }
+    apiUpdateSidebarTheme(storeId, pending)
+      .then(() => writePendingSidebarTheme(storeId, null))
+      .catch(() => { /* kept; tried again next time */ });
+  }, [storeId]);
+  const canEditTheme = can('settings.general.manage');
+  const pickSidebarTheme = async (next: StoredSidebarThemeValue) => {
+    if (!storeId) return;
+    const previous = savedTheme;
+    const value = next.preset === 'carbon' ? null : next;
+    setPickedTheme({ storeId, value });
+    writeCachedSidebarTheme(storeId, value);
+    patchCachedStoreSidebarTheme(storeId, value);
+    writePendingSidebarTheme(storeId, next);
+    setThemeError(''); setThemeSaving(true);
+    try {
+      await apiUpdateSidebarTheme(storeId, next);
+      writePendingSidebarTheme(storeId, null);
+    } catch (e) {
+      writePendingSidebarTheme(storeId, null);
+      // Put the old colours back: the seller must never believe a theme is saved when it is not.
+      setPickedTheme({ storeId, value: previous });
+      writeCachedSidebarTheme(storeId, previous);
+      patchCachedStoreSidebarTheme(storeId, previous);
+      setThemeError('Could not save your sidebar colours. Check your connection and try again.');
+    } finally {
+      setThemeSaving(false);
+    }
+  };
   const { profile, loading: profileLoading } = useGetProfile();
   const { open: paletteOpen, setOpen: setPaletteOpen } = useCommandPalette();
   const paletteItems = buildPaletteItems(navigate, storeId, entitlements);
@@ -461,11 +553,25 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
   }
   const setTrialCardDismissed = (dismissed: boolean) => setTrialCardState({ storeId, dismissed });
 
+  const paletteBtn = (
+    <SidebarThemePicker
+      key={storeId}
+      storeId={storeId}
+      value={savedTheme}
+      canEdit={canEditTheme}
+      onPick={pickSidebarTheme}
+      saving={themeSaving}
+      error={themeError}
+      compact={!open}
+      buttonClassName="size-7 rounded-md flex items-center justify-center shrink-0 cursor-pointer text-[color:var(--sb-text-muted)] hover:text-[color:var(--sb-text-strong)] hover:bg-[var(--sb-active)] transition-colors"
+    />
+  );
+
   const toggleBtn = (
     <button
       onClick={onToggle}
       title={open ? 'Collapse sidebar' : 'Expand sidebar'}
-      className="size-7 rounded-md flex items-center justify-center shrink-0 text-slate hover:text-white hover:bg-dark-active transition-colors cursor-pointer"
+      className="size-7 rounded-md flex items-center justify-center shrink-0 text-[color:var(--sb-text-muted)] hover:text-[color:var(--sb-text-strong)] hover:bg-[var(--sb-active)] transition-colors cursor-pointer"
     >
       {open ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
     </button>
@@ -474,11 +580,11 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
   return (
     <>
       <aside className={clsx(
-        'hidden lg:flex bg-carbon flex-col shrink-0',
+        'hidden lg:flex flex-col shrink-0',
         'transition-[width] duration-300 ease-in-out',
         'h-screen',
         open ? 'w-[220px]' : 'w-[60px]',
-      )}>
+      )} style={{ ...sbTheme.vars, backgroundColor: 'var(--sb-bg)', borderRight: '1px solid var(--sb-edge)' }}>
 
         {/* Solvexo's logo + collapse toggle (same as the admin panel). The store's own identity (its logo, else the
            store icon, and its name) is in the store switcher in the top navbar and in the dashboard greeting card. */}
@@ -486,19 +592,21 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
           <div className="px-4 pt-[14px] pb-3 shrink-0">
             <div className="flex items-center gap-[10px] h-11">
               <div className="flex-1 min-w-0 flex items-center">
-                <img src="/brand/solvexo-logo-light.png" alt="Solvexo" className="h-[32px] w-auto max-w-full object-contain object-left" />
+                <img src={sbTheme.isLight ? '/brand/solvexo-logo.png' : '/brand/solvexo-logo-light.png'} alt="Solvexo" className="h-[32px] w-auto max-w-full object-contain object-left" />
               </div>
+              {paletteBtn}
               {toggleBtn}
             </div>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2 pt-3 pb-2 shrink-0">
             <img src="/brand/solvexo-icon.png" alt="Solvexo" className="size-8 shrink-0" />
+            {paletteBtn}
             {toggleBtn}
           </div>
         )}
 
-        <div className="h-px bg-dark-active mx-3 mb-[6px]" />
+        <div className="h-px bg-[var(--sb-divider)] mx-3 mb-[6px]" />
 
         {/* Nav */}
         <nav data-lenis-prevent className={clsx('flex-1 overflow-y-auto', open ? 'px-[10px] pt-1' : 'px-[10px] pt-2')}>
@@ -523,7 +631,7 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                 // everything above, matching Shopify's own bottom-anchored
                 // Settings placement instead of it just blending into the
                 // list as one more item.
-                section.group === 'Settings' && open && 'mt-2 pt-2 border-t border-dark-active',
+                section.group === 'Settings' && open && 'mt-2 pt-2 border-t border-[color:var(--sb-divider)]',
               )}
             >
               {open
@@ -540,17 +648,17 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                       aria-expanded={!isCollapsed}
                       className={clsx(
                         'relative w-full flex items-center gap-[10px] py-[9px] px-[10px] rounded-md mb-0.5 cursor-pointer border-0 bg-transparent',
-                        'hover:bg-[#1a1917] transition-colors duration-fast',
+                        'hover:bg-[var(--sb-hover)] transition-colors duration-fast',
                       )}
                     >
-                      <GroupIcon size={15} className="shrink-0 text-white/70" />
-                      <span className="text-[13px] flex-1 font-normal text-white/85 text-left">{section.group}</span>
+                      <GroupIcon size={15} className="shrink-0 text-[color:var(--sb-text-muted)]" />
+                      <span className="text-[13px] flex-1 font-normal text-[color:var(--sb-text)] text-left">{section.group}</span>
                       {isCollapsed && section.items.reduce((sum, it) => sum + (badges[it.id] ?? 0), 0) > 0 && (
                         <NavCountBadge count={section.items.reduce((sum, it) => sum + (badges[it.id] ?? 0), 0)} />
                       )}
                       <ChevronDown
                         size={14}
-                        className={clsx('text-white/60 transition-transform duration-200 shrink-0', !isCollapsed && 'rotate-180')}
+                        className={clsx('text-[color:var(--sb-text-faint)] transition-transform duration-200 shrink-0', !isCollapsed && 'rotate-180')}
                       />
                     </button>
                   ) : (
@@ -562,12 +670,12 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                     // own single-destination items (Home/Orders/Products)
                     // have no group heading above them either.
                     section.items.length > 1 && (
-                      <p className="text-[10px] font-semibold text-white/50 px-2 py-1 uppercase tracking-[0.08em] mb-0.5">{section.group}</p>
+                      <p className="text-[10px] font-semibold text-[color:var(--sb-text-faint)] px-2 py-1 uppercase tracking-[0.08em] mb-0.5">{section.group}</p>
                     )
                   ))
-                : <div className="h-px bg-dark-active mx-1 mb-2" />
+                : <div className="h-px bg-[var(--sb-divider)] mx-1 mb-2" />
               }
-              <div className={clsx(open && section.collapsible && 'ml-[11px] pl-[10px] border-l border-dark-active')}>
+              <div className={clsx(open && section.collapsible && 'ml-[11px] pl-[10px] border-l border-[color:var(--sb-divider)]')}>
                 {!isCollapsed && section.items.map(item => {
                   const active = isActive(item.path);
                   const goToItem = () => navigate(item.path.startsWith('/') ? item.path : `/store/${storeId}/${item.path}`);
@@ -584,32 +692,32 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                       className={clsx(
                         'relative flex items-center gap-[10px] py-[9px] px-[10px] rounded-md mb-0.5 cursor-pointer',
                         !open && 'lg:justify-center lg:px-0',
-                        !active && 'hover:bg-[#1a1917] transition-colors duration-fast',
+                        !active && 'hover:bg-[var(--sb-hover)] transition-colors duration-fast',
                       )}
                     >
                       {active && (
                         <motion.div
                           layoutId={`store-nav-pill-${navPillId}`}
-                          className="absolute inset-0 rounded-md bg-dark-active"
+                          className="absolute inset-0 rounded-md bg-[var(--sb-active)]"
                           transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
                         />
                       )}
                       <item.Icon
                         size={15}
-                        className={clsx('relative shrink-0', active ? 'text-brand-orange' : 'text-white/70')}
+                        className={clsx('relative shrink-0', active ? 'text-[color:var(--sb-accent)]' : 'text-[color:var(--sb-text-muted)]')}
                       />
                       {open && (
                         <>
-                          <span className={clsx('relative text-[13px] flex-1', active ? 'font-semibold text-white' : 'font-normal text-white/85')}>
+                          <span className={clsx('relative text-[13px] flex-1', active ? 'font-semibold text-[color:var(--sb-text-strong)]' : 'font-normal text-[color:var(--sb-text)]')}>
                             {item.label}
                           </span>
                           {(badges[item.id] ?? 0) > 0 && <NavCountBadge count={badges[item.id]} />}
                           {active && (
-                            <div className="relative w-[3px] h-[14px] rounded-[2px] bg-brand-orange shrink-0" />
+                            <div className="relative w-[3px] h-[14px] rounded-[2px] bg-[var(--sb-accent)] shrink-0" />
                           )}
                         </>
                       )}
-                      {!open && (badges[item.id] ?? 0) > 0 && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-brand-orange" />}
+                      {!open && (badges[item.id] ?? 0) > 0 && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-[var(--sb-accent)]" />}
                     </div>
                   );
                 })}
@@ -626,7 +734,7 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
            in this store's sidebar (clicking it opens the per-store Account
            page). */}
         {open ? (
-          <div className="px-4 py-3 border-t border-dark-active shrink-0">
+          <div className="px-4 py-3 border-t border-[color:var(--sb-divider)] shrink-0">
             <AnimatePresence initial={false} mode="wait">
               {(isTrialing || isTrialEndedSidebar) && (trialCardDismissed ? (
                 // Collapsed state — same row/chevron language as a collapsed
@@ -707,7 +815,7 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                   >
                     <ChevronDown size={11} />
                   </button>
-                  <div className="bg-brand-orange rounded-[10px] px-3 py-[10px]">
+                  <div className="bg-brand-orange rounded-[10px] px-3 py-[10px] shadow-[0_0_0_1px_var(--sb-card-ring)]">
                     <div className="flex justify-end mb-[10px]">
                       <span className="inline-flex items-center gap-1 px-[9px] py-[4px] rounded-full bg-white/15 text-white text-[9.5px] font-semibold shrink-0">
                         <Clock size={10} className="text-white" />
@@ -791,7 +899,7 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                   >
                     <ChevronDown size={11} />
                   </button>
-                  <div className="bg-brand-orange rounded-[10px] px-3 pt-[16px] pb-[10px]">
+                  <div className="bg-brand-orange rounded-[10px] px-3 pt-[16px] pb-[10px] shadow-[0_0_0_1px_var(--sb-card-ring)]">
                     <div className="flex items-center justify-between gap-2 mb-[10px]">
                       <span className="min-w-0 truncate text-white text-[12px] font-bold leading-none tabular-nums whitespace-nowrap">
                         {planCycle?.price ?? ''}
@@ -838,48 +946,48 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                 title="Account settings"
                 className="flex-1 min-w-0 flex items-center gap-2 bg-transparent border-0 p-0 cursor-pointer text-left"
               >
-                <div className="size-7 rounded-full shrink-0 bg-charcoal flex items-center justify-center overflow-hidden">
+                <div className="size-7 rounded-full shrink-0 bg-[var(--sb-chip)] flex items-center justify-center overflow-hidden">
                   {profileLoading
-                    ? <div className="animate-pulse w-full h-full bg-[#3c3a38]" />
+                    ? <div className="animate-pulse w-full h-full bg-[var(--sb-active)]" />
                     : profile?.profileImage
                       ? <img loading="lazy" decoding="async" src={profile.profileImage} alt={profile.name} className="w-full h-full object-cover" />
-                      : <span className="text-[10px] font-bold text-brand-orange">{profile?.name?.slice(0, 2).toUpperCase() ?? '--'}</span>}
+                      : <span className="text-[10px] font-bold text-[color:var(--sb-accent)]">{profile?.name?.slice(0, 2).toUpperCase() ?? '--'}</span>}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-medium text-white leading-[1.3] truncate">{profile?.name ?? '—'}</p>
-                  <p className="text-[10px] text-slate leading-[1.3] truncate">{profile?.email ?? '—'}</p>
+                  <p className="text-[11px] font-medium text-[color:var(--sb-text-strong)] leading-[1.3] truncate">{profile?.name ?? '—'}</p>
+                  <p className="text-[10px] text-[color:var(--sb-text-muted)] leading-[1.3] truncate">{profile?.email ?? '—'}</p>
                 </div>
               </button>
               {profile?.email && (
-                <CopyIconButton value={profile.email} title="Copy email" size={11} className="text-slate hover:text-white shrink-0" />
+                <CopyIconButton value={profile.email} title="Copy email" size={11} className="text-[color:var(--sb-text-muted)] hover:text-[color:var(--sb-text-strong)] shrink-0" />
               )}
               <button
                 onClick={() => setShowLogoutConfirm(true)}
                 title="Logout"
                 aria-label="Logout"
-                className="size-7 rounded-md flex items-center justify-center shrink-0 text-slate hover:text-white hover:bg-dark-active transition-colors cursor-pointer"
+                className="size-7 rounded-md flex items-center justify-center shrink-0 text-[color:var(--sb-text-muted)] hover:text-[color:var(--sb-text-strong)] hover:bg-[var(--sb-active)] transition-colors cursor-pointer"
               >
                 <LogOut size={14} />
               </button>
             </div>
           </div>
         ) : (
-          <div className="py-3 border-t border-dark-active flex flex-col items-center gap-2 shrink-0">
+          <div className="py-3 border-t border-[color:var(--sb-divider)] flex flex-col items-center gap-2 shrink-0">
             <button
               onClick={() => navigate(`/store/${storeId}/account`)}
               title="Account settings"
               aria-label="Account settings"
-              className="size-7 rounded-full shrink-0 bg-charcoal flex items-center justify-center overflow-hidden border-0 cursor-pointer p-0"
+              className="size-7 rounded-full shrink-0 bg-[var(--sb-chip)] flex items-center justify-center overflow-hidden border-0 cursor-pointer p-0"
             >
               {profile?.profileImage
                 ? <img loading="lazy" decoding="async" src={profile.profileImage} alt={profile.name} className="w-full h-full object-cover" />
-                : <span className="text-[10px] font-bold text-brand-orange">{profile?.name?.slice(0, 2).toUpperCase() ?? '--'}</span>}
+                : <span className="text-[10px] font-bold text-[color:var(--sb-accent)]">{profile?.name?.slice(0, 2).toUpperCase() ?? '--'}</span>}
             </button>
             <button
               onClick={() => setShowLogoutConfirm(true)}
               title="Logout"
               aria-label="Logout"
-              className="size-7 rounded-md flex items-center justify-center shrink-0 text-slate hover:text-white hover:bg-dark-active transition-colors cursor-pointer"
+              className="size-7 rounded-md flex items-center justify-center shrink-0 text-[color:var(--sb-text-muted)] hover:text-[color:var(--sb-text-strong)] hover:bg-[var(--sb-active)] transition-colors cursor-pointer"
             >
               <LogOut size={14} />
             </button>
