@@ -277,6 +277,7 @@ export const ENDPOINTS = {
       BULK_TAG:      (storeId: string) => `/api/store/${storeId}/customers/bulk-tag`,
       BULK_ARCHIVE:  (storeId: string) => `/api/store/${storeId}/customers/bulk-archive`,
       BULK_MARKETING: (storeId: string) => `/api/store/${storeId}/customers/bulk-marketing`,
+      MERGE:         (storeId: string) => `/api/store/${storeId}/customers/merge`,
       UPDATE:        (storeId: string, customerId: string) => `/api/store/${storeId}/customers/${customerId}`,
       UPDATE_META:   (storeId: string, customerId: string) => `/api/store/${storeId}/customers/${customerId}/meta`,
       EXPORT_DATA:   (storeId: string, customerId: string) => `/api/store/${storeId}/customers/${customerId}/export-data`,

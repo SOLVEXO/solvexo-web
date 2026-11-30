@@ -1,16 +1,17 @@
 import { SegmentsBar } from './SegmentsBar';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Users, ShoppingBag, DollarSign, Package, ChevronLeft, Download, Tag as TagIcon, Archive, ArchiveRestore, Plus, ShieldAlert, MailCheck, MailX, Trash2 } from 'lucide-react';
+import { Users, ShoppingBag, DollarSign, Package, ChevronLeft, Download, Tag as TagIcon, Archive, ArchiveRestore, Plus, ShieldAlert, MailCheck, MailX, Trash2, GitMerge } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader, hasNavPermission } from '@/components/layouts/StoreLayout';
 import { TokenStorage } from '@/api/services/auth';
 import { BulkImportButton } from '@/components/comman/bulk-import/BulkImportButton';
 import { CustomerStoreCreditCard } from './CustomerStoreCreditCard';
+import { ACCOUNT_OPTIONS, isAccountFilter, signUpMethodLabel } from './customerAccount';
 import {
   apiGetStoreCustomers, apiUpdateStoreCustomer, apiUpdateStoreCustomerMeta,
   apiExportStoreCustomers, apiBulkTagCustomers, apiBulkArchiveCustomers, apiCreateStoreCustomer,
-  apiExportCustomerData, apiEraseCustomerData, apiBulkCustomerMarketing,
-  type StoreCustomer, type StoreCustomerSegment, type StoreCustomerView, type StoreCustomerMarketingStatus, type GetStoreCustomersParams,
+  apiExportCustomerData, apiEraseCustomerData, apiBulkCustomerMarketing, apiMergeCustomers,
+  type StoreCustomer, type StoreCustomerSegment, type StoreCustomerView, type StoreCustomerMarketingStatus, type StoreCustomerAccountFilter, type GetStoreCustomersParams,
 } from '@/api/services/store';
 import { apiSetStoreSubscriberStatus, apiDeleteStoreSubscriber } from '@/api/services/newsletter';
 import { SUBSCRIBER_SOURCE_LABEL } from '@/utils/subscribers';
@@ -89,6 +90,11 @@ export default function StoreCustomerList() {
     const q = searchParams.get('marketing');
     return isMarketingFilter(q) ? q : '';
   });
+  // `?account=enabled` / `not_signed_in`: Shopify's customer account status.
+  const [account, setAccount] = useState<string>(() => {
+    const q = searchParams.get('account');
+    return isAccountFilter(q) ? q : '';
+  });
   // Click-to-sort table headers (Shopify convention) rather than a separate sort dropdown.
   const [sortBy, setSortBy] = useState<NonNullable<GetStoreCustomersParams['sortBy']>>('lastOrderAt');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
@@ -106,6 +112,10 @@ export default function StoreCustomerList() {
   const [selectedKeys, setSelectedKeys] = useState<Set<string | number>>(new Set());
   const [exporting, setExporting] = useState(false);
   const [bulkTagOpen, setBulkTagOpen] = useState(false);
+  // Merge two customers (Shopify "Merge customers"): the ids being merged and which one stays.
+  const [mergeIds, setMergeIds] = useState<string[] | null>(null);
+  const [mergeKeep, setMergeKeep] = useState('');
+  const [mergeError, setMergeError] = useState('');
   const [bulkTagInput, setBulkTagInput] = useState('');
   const [bulkSaving, setBulkSaving] = useState(false);
 
@@ -155,7 +165,7 @@ export default function StoreCustomerList() {
   useEffect(() => {
     setPage(1);
     setSelectedKeys(new Set());
-  }, [debouncedSearch, segment, segmentId, marketing, sortBy, sortDir, dateFrom, dateTo, view]);
+  }, [debouncedSearch, segment, segmentId, marketing, account, sortBy, sortDir, dateFrom, dateTo, view]);
 
   function handleSortChange(key: string) {
     if (key === sortBy) setSortDir(d => (d === 'asc' ? 'desc' : 'asc'));
@@ -166,6 +176,7 @@ export default function StoreCustomerList() {
     search: debouncedSearch || undefined,
     segment: (segment || undefined) as StoreCustomerSegment | undefined,
     marketing: (marketing || undefined) as StoreCustomerMarketingStatus | undefined,
+    account: (account || undefined) as StoreCustomerAccountFilter | undefined,
     sortBy, sortDir,
     dateFrom: dateFrom || undefined,
     dateTo: dateTo || undefined,
@@ -186,7 +197,7 @@ export default function StoreCustomerList() {
       .catch(err => setError(err instanceof Error ? err.message : 'Failed to load customers.'))
       .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storeId, page, debouncedSearch, segment, segmentId, marketing, sortBy, sortDir, dateFrom, dateTo, view]);
+  }, [storeId, page, debouncedSearch, segment, segmentId, marketing, account, sortBy, sortDir, dateFrom, dateTo, view]);
 
   function refetch() {
     if (!storeId) return;
@@ -419,6 +430,34 @@ export default function StoreCustomerList() {
     }
   }
 
+  function openMerge(ids: string[]) {
+    setMergeIds(ids);
+    setMergeKeep(ids[0] ?? '');
+    setMergeError('');
+  }
+
+  async function handleMerge() {
+    if (!mergeIds || mergeIds.length !== 2 || !mergeKeep) return;
+    const secondaryId = mergeIds.find(id => id !== mergeKeep);
+    if (!secondaryId) return;
+    setBulkSaving(true);
+    setMergeError('');
+    try {
+      const res = await apiMergeCustomers(storeId, { primaryId: mergeKeep, secondaryId });
+      setMergeIds(null);
+      setSelectedKeys(new Set());
+      const skipped = res.data.skippedOrders;
+      setCreateNotice('Customers merged. ' + res.data.movedOrders + ' order' + (res.data.movedOrders === 1 ? '' : 's') + ' moved to the customer you kept.'
+        + (skipped ? ' ' + skipped + ' order' + (skipped === 1 ? '' : 's') + ' that also belong to another store stayed where they were.' : ''));
+      setSel(null);
+      refetch();
+    } catch (err) {
+      setMergeError(err instanceof Error ? err.message : 'Could not merge these customers.');
+    } finally {
+      setBulkSaving(false);
+    }
+  }
+
   async function handleBulkTag() {
     const addTags = bulkTagInput.split(',').map(t => t.trim()).filter(Boolean);
     if (!addTags.length) return;
@@ -451,6 +490,15 @@ export default function StoreCustomerList() {
     {
       key: 'marketing', header: 'Email marketing',
       render: c => <Badge color={MARKETING_META[c.marketingStatus ?? 'not_subscribed'].color} dot>{MARKETING_META[c.marketingStatus ?? 'not_subscribed'].label}</Badge>,
+    },
+    {
+      key: 'account', header: 'Account',
+      render: c => {
+        const how = signUpMethodLabel(c.signUpMethod);
+        return c.accountEnabled
+          ? <Badge color="green" dot>{how ? `Signed up with ${how}` : 'Account enabled'}</Badge>
+          : <Badge color="gray">Not signed in</Badge>;
+      },
     },
     {
       key: 'segment', header: 'Segment',
@@ -561,6 +609,7 @@ export default function StoreCustomerList() {
                 <SearchInput value={search} onChange={setSearch} placeholder="Search customers…" className="w-[190px] sm:w-[220px] shrink-0" />
                 <FilterDropdown placeholder="All Segments" options={SEGMENT_OPTIONS} value={segment} onChange={setSegment} className="shrink-0" />
                 <FilterDropdown placeholder="Email marketing" options={MARKETING_OPTIONS} value={marketing} onChange={setMarketing} className="shrink-0" />
+                <FilterDropdown placeholder="Account" options={ACCOUNT_OPTIONS} value={account} onChange={setAccount} className="shrink-0" />
                 <div className="flex items-center gap-1.5 text-[12px] text-slate shrink-0">
                   <span className="shrink-0">Last order</span>
                   <DateField value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
@@ -605,6 +654,11 @@ export default function StoreCustomerList() {
                         </Button>
                       </>
                     )}
+                    {keys.size === 2 && hasNavPermission(TokenStorage.getUser(), 'customers.edit') && !Array.from(keys).some(k => String(k).startsWith('sub:')) && (
+                      <Button size="xs" variant="outline" icon={<GitMerge size={12} />} disabled={bulkSaving} onClick={() => openMerge(Array.from(keys) as string[])}>
+                        Merge
+                      </Button>
+                    )}
                     {view === 'archived' ? (
                       <Button size="xs" variant="outline" icon={<ArchiveRestore size={12} />} loading={bulkSaving} onClick={() => handleBulkArchive(Array.from(keys) as string[], false)}>
                         Restore
@@ -622,10 +676,10 @@ export default function StoreCustomerList() {
                 pagination={{ page, total, perPage: PER_PAGE, onChange: setPage, label: 'customers' }}
                 emptyState={{
                   icon: <Users size={28} className="text-brand-orange opacity-55" />,
-                  title: view === 'archived' ? 'No archived customers' : marketing || segment || debouncedSearch ? 'No customers match these filters' : 'No customers found for this store yet',
+                  title: view === 'archived' ? 'No archived customers' : marketing || account || segment || debouncedSearch ? 'No customers match these filters' : 'No customers found for this store yet',
                   description: view === 'archived'
                     ? 'Customers you archive will show up here.'
-                    : marketing || segment || debouncedSearch
+                    : marketing || account || segment || debouncedSearch
                       ? 'Try clearing a filter.'
                       : 'People who order, sign up for your emails, or that you add will show up here.',
                 }}
@@ -693,6 +747,12 @@ export default function StoreCustomerList() {
                     </span>
                   )}
                   <p className="text-xs text-slate">Customer since {fmtDate(sel.createdAt)}</p>
+                  <p className="text-xs text-slate mt-0.5">
+                    {sel.accountEnabled
+                      ? `Account enabled${signUpMethodLabel(sel.signUpMethod) ? ` · signed up with ${signUpMethodLabel(sel.signUpMethod)}` : ''}`
+                      : 'No account yet (has not signed in)'}
+                  </p>
+                  {sel.accountEnabled && <p className="text-xs text-slate mt-0.5">Last sign-in {sel.lastSignInAt ? fmtDate(sel.lastSignInAt) : 'not recorded yet'}</p>}
                   <div className="flex items-center gap-4 mt-3 pt-3 border-t border-[#f0eee6] w-full justify-center">
                     <div className="text-center">
                       <p className="text-[15px] font-bold text-carbon">{sel.orderCount}</p>
@@ -912,6 +972,38 @@ export default function StoreCustomerList() {
           <p className="text-[13px] text-charcoal">
             <strong>{sel.email}</strong> will be deleted from your list, including their consent record. To just stop emailing them, use Unsubscribe instead.
           </p>
+        </Modal>
+      )}
+
+      {mergeIds && mergeIds.length === 2 && (
+        <Modal
+          title="Merge customers"
+          onClose={() => { if (!bulkSaving) setMergeIds(null); }}
+          footer={<SheetActions>
+            <Button variant="ghost" onClick={() => setMergeIds(null)} disabled={bulkSaving}>Cancel</Button>
+            <Button variant="danger" onClick={handleMerge} loading={bulkSaving}>Merge customers</Button>
+          </SheetActions>}
+        >
+          <div className="flex flex-col gap-3 text-[13px] text-charcoal">
+            <p>Choose the customer to keep. The other one is merged into it: their orders, tags and notes move over and their profile is archived.</p>
+            <div role="radiogroup" aria-label="Customer to keep" className="flex flex-col gap-2">
+              {mergeIds.map(id => {
+                const c = customers.find(x => x._id === id);
+                return (
+                  <label key={id} className={'flex items-start gap-2.5 rounded-lg border p-3 cursor-pointer ' + (mergeKeep === id ? 'border-brand-orange bg-brand-pale-orange' : 'border-bone')}>
+                    <input type="radio" name="merge-keep" checked={mergeKeep === id} onChange={() => setMergeKeep(id)} className="mt-0.5 accent-brand-orange" />
+                    <span className="min-w-0">
+                      <span className="block font-semibold truncate">{c?.name || c?.email || id}</span>
+                      {c?.name && <span className="block text-[11px] text-slate truncate">{c.email}</span>}
+                      <span className="block text-[11px] text-slate">{c ? c.orderCount + ' order' + (c.orderCount === 1 ? '' : 's') + ' · ' + (c.accountEnabled ? 'has an account' : 'no account yet') : ''}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            <p className="text-[12px] text-slate">This cannot be undone. Customers who have store credit cannot be merged.</p>
+            {mergeError && <p role="alert" className="text-[12px] text-red-600">{mergeError}</p>}
+          </div>
         </Modal>
       )}
 
