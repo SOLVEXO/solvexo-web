@@ -8,7 +8,7 @@ import {
   PanelLeftClose, PanelLeftOpen, Image as ImageIcon, RefreshCw,
   BarChart3, Search, LogOut, Percent, Coins, Activity,
   TrendingUp, ChevronRight, ChevronDown, Palette, Smartphone, Mail,
-  Tag, Target, Handshake, Wallet,
+  Tag, Target, Handshake, Wallet, BookOpen,
   MousePointerClick, ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -54,6 +54,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { id: 'store-app-requests', Icon: Smartphone, label: 'Store App Requests', path: '/admin/store-app-requests' },
   { id: 'app-platform', Icon: Smartphone, label: 'App Platform', path: '/admin/app-platform' },
   { id: 'finance',       Icon: DollarSign,      label: 'Finance',         path: '/admin/finance'       },
+  { id: 'books',         Icon: BookOpen,        label: 'Company books',   path: '/admin/books'         },
   { id: 'commission-rules', Icon: Percent,      label: 'Commission Rules', path: '/admin/commission-rules' },
   { id: 'fx-settings',   Icon: Coins,           label: 'FX Settings',     path: '/admin/fx-settings'   },
   { id: 'seo',           Icon: Search,          label: 'SEO',             path: '/admin/seo'           },
@@ -152,6 +153,8 @@ export const ADMIN_MODULES: AdminModule[] = [
   // (their own pay); managers and finance (payroll.manage) see more inside the page.
   { id: 'payroll',   label: 'People & Payroll',      Icon: Wallet,         ids: ['payroll'] },
   { id: 'finance',   label: 'Finance',               Icon: DollarSign,     ids: ['finance'] },
+  // Solvexo's own double-entry books (company-book module): finance.view reads, books.manage changes.
+  { id: 'books',     label: 'Company books',         Icon: BookOpen,       ids: ['books'] },
   { id: 'billing',   label: 'Billing',               Icon: RefreshCw,      ids: ['billing'] },
   // Just one destination now (Moderation moved inside it as a tab — see
   // AdminClients.tsx), so this is a bare top-level link, same as
@@ -210,7 +213,7 @@ const NAV_PERMISSION: Record<string, string | string[]> = {
   // Partners (resellers / agents) and reps see their own commissions; the owner sees it too (it explains how to set it up).
   earnings: ['partner.portal', 'sales.access', 'sales.manage'],
   overview: 'analytics.view', analytics: 'analytics.view', 'saas-metrics': 'analytics.view', visitors: 'analytics.view', clients: 'clients.view', 'seller-trust': 'clients.view', 'activity-log': 'activity.view',
-  billing: 'billing.manage', 'theme-catalog': 'themes.manage', 'store-app-requests': 'apps.manage', finance: 'finance.view',
+  billing: 'billing.manage', 'theme-catalog': 'themes.manage', 'store-app-requests': 'apps.manage', finance: 'finance.view', books: ['finance.view', 'books.manage'],
   'commission-rules': 'commission.manage', 'fx-settings': 'commission.manage', seo: 'seo.manage',
   content: 'content.manage', newsletter: 'content.manage', 'platform-coupons': 'marketing.manage', config: 'config.manage', 'app-platform': 'config.manage',
 };
