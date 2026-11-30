@@ -592,16 +592,6 @@ function PosAccessSection({ storeId }: { storeId: string }) {
             </p>
           </div>
         </div>
-        {/* Honest, not aspirational — the actual link behind this page today
-            is an internal-testing Play Console track (see GOOGLE_PLAY_URL's
-            own doc comment), not a public production listing. Only real
-            testers Google has whitelisted can install from it; anyone else
-            hits an access-denied screen. Claiming "Live on Google Play" here
-            would be false until the app is actually publicly published —
-            flagged, not silently badged over. */}
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#9A6A17] bg-[#fdf3e7] px-2.5 py-1 rounded-full shrink-0">
-          <Clock size={11} className="shrink-0" /> Closed testing (not public yet)
-        </span>
       </div>
 
       {isTrialing && (
@@ -732,13 +722,13 @@ function PosPlatformPanel({ label, platform, storeName, badgeLabel, badgeEyebrow
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────
-export default function StoreMobileApp() {
+export default function StoreMobileApp({ embedded = false }: { embedded?: boolean } = {}) {
   const { storeId } = useStoreWorkspace();
 
   return (
     <div>
-      <StorePageHeader title="Mobile App" subtitle="Your branded app, and Solvexo's ready-made POS app" />
-      <div className="px-4 lg:px-7 py-6 flex flex-col gap-5">
+      {!embedded && <StorePageHeader title="Mobile App" subtitle="Your branded app, and Solvexo's ready-made POS app" />}
+      <div className={embedded ? 'flex flex-col gap-5' : 'px-4 lg:px-7 py-6 flex flex-col gap-5'}>
         <BrandedAppSection storeId={storeId} />
         <PosAccessSection storeId={storeId} />
       </div>

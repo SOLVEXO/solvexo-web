@@ -329,7 +329,7 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
               </div>
               <button
                 type="button"
-                onClick={() => navigate(`/store/${storeId}/mobile-app`)}
+                onClick={() => navigate(`/store/${storeId}/apps`)}
                 className="shrink-0 flex items-center gap-1.5 px-2.5 py-[5px] pointer-coarse:px-3.5 pointer-coarse:py-2.5 rounded-lg text-[12px] sm:text-[11px] font-semibold bg-cream border border-bone text-charcoal cursor-pointer transition-colors duration-150 hover:border-brand-orange/40 hover:bg-brand-pale-orange"
               >
                 Get the POS app <ArrowRight size={10} />

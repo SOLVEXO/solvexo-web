@@ -1372,6 +1372,7 @@ export const ROUTE_RULES: { test: RegExp; permission: string | string[] }[] = [
   { test: /^inventory\/count\//, permission: 'inventory.count' },
   { test: /^plan-billing/, permission: ['settings.billing.view', 'settings.billing.manage'] },
   { test: /^staff(\/|$)/, permission: 'staff.manage' },
+  { test: /^app-platform(\/|$)/, permission: ['apps.view', 'apps.manage'] },
   { test: /^online-store\/contact-messages/, permission: 'onlinestore.content.manage' },
   { test: /^online-store\/preferences/, permission: ['onlinestore.content.manage', 'settings.general.manage'] },
   { test: /^settings\/markets/, permission: 'settings.general.manage' },
@@ -1400,6 +1401,8 @@ export function navItemForPath(relPath: string): NavItem | null {
 
 /** The plan feature (entitlement key) a URL needs, from the sidebar item that owns it; null = not plan-gated. */
 export function entitlementForPath(relPath: string): string | null {
+  // Connected-app consent/embed pages live under app-platform/ (the list itself is a tab of the Apps page).
+  if (/^app-platform(\/|$)/.test(relPath)) return 'apiWebhooksAllowed';
   return navItemForPath(relPath)?.requiredEntitlement ?? null;
 }
 
