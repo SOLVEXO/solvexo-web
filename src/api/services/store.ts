@@ -837,7 +837,9 @@ export type StoreCustomerSegment = 'new' | 'returning' | 'vip' | 'at_risk' | 'no
 export type StoreCustomerView = 'active' | 'archived' | 'all';
 /** Shopify's email-marketing states. Campaigns only reach `subscribed`. */
 export type StoreCustomerMarketingStatus = 'subscribed' | 'pending' | 'unsubscribed' | 'not_subscribed';
-export type StoreCustomerSortBy = 'name' | 'totalSpent' | 'orderCount' | 'lastOrderAt' | 'createdAt';
+/** Shopify's customer account status: `enabled` = signed up (password, Google, Facebook...), `not_signed_in` = no account yet. */
+export type StoreCustomerAccountFilter = 'enabled' | 'not_signed_in';
+export type StoreCustomerSortBy ='name' | 'totalSpent' | 'orderCount' | 'lastOrderAt' | 'createdAt';
 
 export interface StoreCustomer {
   _id:            string;
@@ -864,6 +866,12 @@ export interface StoreCustomer {
   whatsappMarketingOptIn?: boolean;
   /** Signed up for marketing email but has no account/orders yet — `_id` is `sub:<subscriberId>`; only unsubscribe/remove apply. */
   isSubscriberOnly: boolean;
+  /** Has a real customer account (signed up). Missing on an older API. */
+  accountEnabled?: boolean;
+  /** How the account was made, as the sign-in recorded it: `google`, `facebook`, `apple`, `email`, or any future provider; null = no account yet. */
+  signUpMethod?: string | null;
+  /** Last time the customer signed in to the store (null = never, or before this was recorded). */
+  lastSignInAt?: string | null;
   /** Real GDPR erasure marker — this store's own data for this customer has been scrubbed (see apiEraseCustomerData). */
   isErased:       boolean;
 }
@@ -874,6 +882,7 @@ export interface GetStoreCustomersParams {
   search?:          string;
   segment?:         StoreCustomerSegment;
   marketing?:       StoreCustomerMarketingStatus;
+  account?:         StoreCustomerAccountFilter;
   sortBy?:          StoreCustomerSortBy;
   sortDir?:         'asc' | 'desc';
   dateFrom?:        string;
@@ -921,6 +930,7 @@ function customerQueryString(params: GetStoreCustomersParams) {
   if (params.search)   qs.set('search', params.search);
   if (params.segment)  qs.set('segment', params.segment);
   if (params.marketing) qs.set('marketing', params.marketing);
+  if (params.account)  qs.set('account', params.account);
   if (params.sortBy)   qs.set('sortBy', params.sortBy);
   if (params.sortDir)  qs.set('sortDir', params.sortDir);
   if (params.dateFrom) qs.set('dateFrom', params.dateFrom);
@@ -967,6 +977,13 @@ export function apiBulkTagCustomers(storeId: string, payload: BulkTagCustomersPa
 export function apiBulkCustomerMarketing(storeId: string, payload: { customerIds: string[]; subscribed: boolean }) {
   return client.post<never, ApiResponse<{ updated: number; skipped: number }> & { message: string }>(
     ENDPOINTS.STORE.CUSTOMERS.BULK_MARKETING(storeId), payload,
+  );
+}
+
+/** POST /api/store/:storeId/customers/merge — merge `secondaryId` INTO `primaryId` (cannot be undone; refused when either has store credit). */
+export function apiMergeCustomers(storeId: string, payload: { primaryId: string; secondaryId: string }) {
+  return client.post<never, ApiResponse<{ primaryId: string; secondaryId: string; movedOrders: number; skippedOrders: number }>>(
+    ENDPOINTS.STORE.CUSTOMERS.MERGE(storeId), payload,
   );
 }
 
