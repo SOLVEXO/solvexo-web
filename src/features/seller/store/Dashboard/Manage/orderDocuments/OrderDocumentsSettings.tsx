@@ -135,8 +135,8 @@ export function OrderDocumentsSettings({ storeId, canManage }: { storeId: string
               <label className="flex flex-col gap-1">
                 <span className="text-[12px] font-medium text-charcoal">Accent colour</span>
                 <span className="flex items-center gap-2">
-                  <ColorField compact aria-label="Accent colour" value={draft.accentColor ?? '#111111'} onChange={e => set('accentColor', e.target.value)} />
-                  <span className="text-[12px] text-slate">{draft.accentColor ?? 'Black (default)'}</span>
+                  <ColorField compact aria-label="Accent colour" value={draft.accentColor ?? store?.brandColor ?? '#111111'} onChange={e => set('accentColor', e.target.value)} />
+                  <span className="text-[12px] text-slate">{draft.accentColor ?? (store?.brandColor ? 'Store brand colour (default)' : 'Black (default)')}</span>
                   {draft.accentColor && <button type="button" className="text-[12px] text-brand-orange bg-transparent border-0 cursor-pointer" onClick={() => set('accentColor', null)}>Reset</button>}
                 </span>
               </label>
