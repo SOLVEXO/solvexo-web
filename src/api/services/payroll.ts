@@ -1,4 +1,5 @@
 import client from '../client';
+import { downloadBlob } from '@/utils/downloadBlob';
 
 interface ApiResponse<T> { success: boolean; message?: string; data: T }
 const BASE = '/api/admin/payroll';
@@ -85,12 +86,18 @@ export interface Claim extends Named { date: string; category: ClaimCategory; am
 export interface LeaveRequest extends Named { typeKey: string; from: string; to: string; halfDay: boolean; days: number; note: string | null; createdByName: string | null }
 export interface PayEntry extends Named { month: string; ruleKey: string; units: number; note: string | null; createdByName: string | null }
 export interface LeaveType { key?: string; label: string; daysPerYear: number | null; paid: boolean }
-export interface PayrollSettings { leaveTypes: LeaveType[]; weeklyOff: number[]; leaveYearStartMonth: number }
+export interface TaxBand { fromPKR: number; ratePct: number }
+export interface PayrollSettings {
+  leaveTypes: LeaveType[]; weeklyOff: number[]; leaveYearStartMonth: number;
+  taxBands: TaxBand[]; taxTable: { fromPKR: number; toPKR: number | null; fixedPKR: number; ratePct: number }[];
+  taxIsDefault: boolean; taxConfirmedAt: string | null; eobiEmployeePKR: number; eobiEmployerPKR: number;
+}
+export type PayrollSettingsInput = Partial<Pick<PayrollSettings, 'leaveTypes' | 'weeklyOff' | 'leaveYearStartMonth' | 'taxBands' | 'eobiEmployeePKR' | 'eobiEmployerPKR'>> & { confirmTax?: boolean };
 export interface LeaveBalance {
   year: string; from: string; to: string;
   types: { key: string; label: string; paid: boolean; daysPerYear: number | null; used: number; pending: number; remaining: number | null }[];
 }
-export interface MyPay { profile: PayProfile; balances: LeaveBalance; earnings: Earnings; leaveTypes: LeaveType[]; isManager: boolean; isFinance: boolean }
+export interface MyPay { profile: PayProfile; balances: LeaveBalance; earnings: Earnings; leaveTypes: LeaveType[]; isManager: boolean; isFinance: boolean; isOwner?: boolean }
 export interface ListQuery { adminId?: string; month?: string; status?: string }
 
 const params = (q: ListQuery = {}) => ({ params: Object.fromEntries(Object.entries(q).filter(([, v]) => v)) });
@@ -109,7 +116,7 @@ export const apiSavePayPlan = (id: string | null, body: Omit<IncentivePlan, '_id
 export const apiDeletePayPlan = (id: string) => client.delete<never, ApiResponse<unknown>>(`${BASE}/plans/${id}`);
 
 export const apiPayrollSettings = () => client.get<never, ApiResponse<PayrollSettings>>(`${BASE}/settings`);
-export const apiSavePayrollSettings = (body: Partial<PayrollSettings>) => client.put<never, ApiResponse<PayrollSettings>>(`${BASE}/settings`, body);
+export const apiSavePayrollSettings = (body: PayrollSettingsInput) => client.put<never, ApiResponse<PayrollSettings>>(`${BASE}/settings`, body);
 
 export const apiPayEntries = (q: ListQuery) => client.get<never, ApiResponse<PayEntry[]>>(`${BASE}/entries`, params(q));
 export const apiAddPayEntry = (body: { adminId: string; month: string; ruleKey: string; units: number; note?: string | null }) => client.post<never, ApiResponse<PayEntry>>(`${BASE}/entries`, body);
@@ -127,3 +134,68 @@ export const apiLeave = (q: ListQuery) => client.get<never, ApiResponse<LeaveReq
 export const apiRequestLeave = (body: { typeKey: string; from: string; to: string; halfDay?: boolean; note?: string | null; adminId?: string }) => client.post<never, ApiResponse<LeaveRequest>>(`${BASE}/leave`, body);
 export const apiDecideLeave = (id: string, status: 'approved' | 'rejected', reason?: string | null) => client.patch<never, ApiResponse<unknown>>(`${BASE}/leave/${id}`, { status, reason });
 export const apiCancelLeave = (id: string) => client.post<never, ApiResponse<unknown>>(`${BASE}/leave/${id}/cancel`, {});
+
+// ── Phase 2: monthly runs, payslips, advances ────────────────────────────────
+
+export const RUN_STATUS_LABELS = { draft: 'Draft', pending_approval: 'Waiting for approval', approved: 'Approved', paid: 'Paid' } as const;
+export type RunStatus = keyof typeof RUN_STATUS_LABELS;
+export const ADJUSTMENT_KINDS = ['bonus', 'reimbursement', 'deduction', 'tax'] as const;
+export type AdjustmentKind = (typeof ADJUSTMENT_KINDS)[number];
+export const ADJUSTMENT_LABELS: Record<AdjustmentKind, string> = {
+  bonus: 'Extra bonus (taxed)', reimbursement: 'Reimbursement (not taxed)', deduction: 'Deduction', tax: 'Tax correction',
+};
+export interface RunTotals { people: number; grossPKR: number; taxPKR: number; eobiEmployeePKR: number; eobiEmployerPKR: number; deductionsPKR: number; netPKR: number; paidPKR: number; unpaid: number }
+export interface PayRunSummary { _id: string; month: string; status: RunStatus; calculatedAt: string | null; approvedAt: string | null; paidAt: string | null; totals?: RunTotals | null }
+export interface PayRun extends PayRunSummary {
+  createdByName: string | null; submittedByName: string | null; approvedByName: string | null; submittedAt: string | null; returnNote: string | null;
+}
+export interface PayAdjustment { _id: string; kind: AdjustmentKind; label: string; amountPKR: number; note: string | null; byAdminId: string | null }
+export interface PayDeduction { code: string; label: string; amountPKR: number; detail: string }
+export interface PayLine {
+  _id: string; adminId: string; month: string; runId?: string;
+  snapshot: { name?: string; designation?: string | null; department?: string | null; employeeCode?: string | null; cnic?: string | null; payMethod?: string; bankName?: string | null; accountTitle?: string | null; accountNumber?: string | null; eobi?: boolean };
+  earnings: EarningLine[]; adjustments: PayAdjustment[];
+  // Finance (and the payslip's owner) only:
+  deductions?: PayDeduction[]; grossPKR?: number; taxablePKR?: number; taxPKR?: number; eobiEmployeePKR?: number; eobiEmployerPKR?: number;
+  totalDeductionsPKR?: number; netPKR?: number; status?: 'unpaid' | 'paid'; paidOn?: string | null; paidMethod?: string | null; paidReference?: string | null;
+  notes: string[];
+  // A manager's view:
+  incentivesPKR?: number;
+  runStatus?: RunStatus;
+}
+export interface RunDetail { run: PayRun; lines: PayLine[]; view: 'finance' | 'manager' }
+export interface PayslipSummary { _id: string; runId: string; month: string; grossPKR: number; totalDeductionsPKR: number; netPKR: number; status: 'unpaid' | 'paid'; paidOn: string | null }
+export interface PayAdvance {
+  _id: string; adminId: string; name: string | null; kind: 'advance' | 'loan'; amountPKR: number; installmentPKR: number; recoveredPKR: number; remainingPKR: number;
+  givenOn: string; note: string | null; status: 'active' | 'closed'; recoveries: { runId: string; month: string; amountPKR: number }[];
+}
+
+export const apiPayRuns = () => client.get<never, ApiResponse<PayRunSummary[]>>(`${BASE}/runs`);
+export const apiPayRun = (id: string) => client.get<never, ApiResponse<RunDetail>>(`${BASE}/runs/${id}`);
+export const apiCreatePayRun = (month: string) => client.post<never, ApiResponse<RunDetail>>(`${BASE}/runs`, { month });
+export const apiRecalculatePayRun = (id: string) => client.post<never, ApiResponse<RunDetail>>(`${BASE}/runs/${id}/recalculate`, {});
+export const apiSubmitPayRun = (id: string) => client.post<never, ApiResponse<RunDetail>>(`${BASE}/runs/${id}/submit`, {});
+export const apiSendBackPayRun = (id: string, note: string | null) => client.post<never, ApiResponse<RunDetail>>(`${BASE}/runs/${id}/send-back`, { note });
+export const apiApprovePayRun = (id: string) => client.post<never, ApiResponse<RunDetail>>(`${BASE}/runs/${id}/approve`, {});
+export const apiMarkPaid = (id: string, body: { lineIds: string[]; paidOn: string; method: string; reference?: string | null }) =>
+  client.post<never, ApiResponse<RunDetail>>(`${BASE}/runs/${id}/pay`, body);
+export const apiAddAdjustment = (runId: string, lineId: string, body: { kind: AdjustmentKind; label: string; amountPKR: number; note?: string | null }) =>
+  client.post<never, ApiResponse<RunDetail>>(`${BASE}/runs/${runId}/lines/${lineId}/adjustments`, body);
+export const apiRemoveAdjustment = (runId: string, lineId: string, adjId: string) =>
+  client.delete<never, ApiResponse<RunDetail>>(`${BASE}/runs/${runId}/lines/${lineId}/adjustments/${adjId}`);
+export async function apiDownloadRunCsv(id: string, month: string) {
+  const blob = await client.get<never, Blob>(`${BASE}/runs/${id}/export`, { responseType: 'blob' });
+  downloadBlob(blob, `payroll-${month}.csv`);
+}
+
+export const apiMyPayslips = () => client.get<never, ApiResponse<PayslipSummary[]>>(`${BASE}/payslips/me`);
+export const apiPayslip = (lineId: string) => client.get<never, ApiResponse<PayLine>>(`${BASE}/payslips/${lineId}`);
+export async function apiDownloadPayslip(lineId: string, month: string) {
+  const blob = await client.get<never, Blob>(`${BASE}/payslips/${lineId}/pdf`, { responseType: 'blob' });
+  downloadBlob(blob, `payslip-${month}.pdf`);
+}
+
+export const apiAdvances = (adminId?: string) => client.get<never, ApiResponse<PayAdvance[]>>(`${BASE}/advances`, adminId ? { params: { adminId } } : undefined);
+export const apiAddAdvance = (body: { adminId: string; kind: 'advance' | 'loan'; amountPKR: number; installmentPKR: number; givenOn: string; note?: string | null }) =>
+  client.post<never, ApiResponse<PayAdvance>>(`${BASE}/advances`, body);
+export const apiCloseAdvance = (id: string) => client.post<never, ApiResponse<unknown>>(`${BASE}/advances/${id}/close`, {});

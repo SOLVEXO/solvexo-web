@@ -4,12 +4,12 @@ import { Badge, Button, EmptyState, Input, Modal, MetricCard, MonthField, Search
 import {
   RULE_TYPE_LABELS, WEEKDAYS, apiAddPayEntry, apiDecidePayEntry, apiDeletePayEntry, apiDeletePayPlan, apiPayEarnings, apiPayEntries, apiPayPlans,
   apiPayScores, apiPayrollSettings, apiPayrollStaff, apiPayrollTeam, apiSavePayScore, apiSavePayrollSettings,
-  type Earnings, type IncentivePlan, type LeaveType, type PayEntry, type PayrollSettings, type StaffRow, type TeamRow, type TeamSummary,
+  type Earnings, type IncentivePlan, type LeaveType, type PayEntry, type PayrollSettings, type StaffRow, type TaxBand, type TeamRow, type TeamSummary,
 } from '@/api/services/payroll';
 import { errMsg, useStableToast } from '../sales/sales.utils';
 import { PlanModal, ProfileModal } from './PayrollModals';
 import { EarningsBreakdown, StatusBadge } from './payroll.parts';
-import { formatPKR, monthLabel, thisMonth } from './payroll.utils';
+import { dateLabel, formatPKR, monthLabel, thisMonth } from './payroll.utils';
 
 // ── Overview ──────────────────────────────────────────────────────────────────
 
@@ -302,7 +302,7 @@ export function SettingsTab({ onSaved }: { onSaved: () => void }) {
   const setType = (i: number, patch: Partial<LeaveType>) => setS({ ...s, leaveTypes: s.leaveTypes.map((t, j) => (j === i ? { ...t, ...patch } : t)) });
   const save = async () => {
     setBusy(true);
-    try { const r = await apiSavePayrollSettings(s); setS(r.data); toast.success('Settings saved.'); onSaved(); }
+    try { const r = await apiSavePayrollSettings({ leaveTypes: s.leaveTypes, weeklyOff: s.weeklyOff, leaveYearStartMonth: s.leaveYearStartMonth }); setS(r.data); toast.success('Leave settings saved.'); onSaved(); }
     catch (e) { toast.error(errMsg(e, 'Could not save the settings.')); } finally { setBusy(false); }
   };
   return (
@@ -338,7 +338,68 @@ export function SettingsTab({ onSaved }: { onSaved: () => void }) {
           {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
         </Select>
       </section>
-      <div><Button loading={busy} onClick={save} disabled={!s.leaveTypes.length || s.leaveTypes.some(t => !t.label.trim())}>Save settings</Button></div>
+      <div><Button loading={busy} onClick={save} disabled={!s.leaveTypes.length || s.leaveTypes.some(t => !t.label.trim())}>Save leave settings</Button></div>
+      <TaxSettings s={s} onSaved={next => { setS(next); onSaved(); }} />
     </div>
+  );
+}
+
+/** Salary tax scale and EOBI amounts. Payroll cannot go for approval until finance confirms them. */
+function TaxSettings({ s, onSaved }: { s: PayrollSettings; onSaved: (next: PayrollSettings) => void }) {
+  const toast = useStableToast();
+  const [bands, setBands] = useState<TaxBand[]>(s.taxBands);
+  const [eobi, setEobi] = useState({ employee: String(s.eobiEmployeePKR), employer: String(s.eobiEmployerPKR) });
+  const [busy, setBusy] = useState<'save' | 'confirm' | null>(null);
+  const dirty = JSON.stringify(bands) !== JSON.stringify(s.taxBands) || Number(eobi.employee) !== s.eobiEmployeePKR || Number(eobi.employer) !== s.eobiEmployerPKR;
+  const send = async (kind: 'save' | 'confirm') => {
+    setBusy(kind);
+    try {
+      const r = await apiSavePayrollSettings({
+        taxBands: bands, eobiEmployeePKR: Number(eobi.employee) || 0, eobiEmployerPKR: Number(eobi.employer) || 0, ...(kind === 'confirm' ? { confirmTax: true } : {}),
+      });
+      onSaved(r.data);
+      toast.success(kind === 'confirm' ? 'Tax slabs and EOBI confirmed.' : 'Saved. Confirm them before the next payroll.');
+    } catch (e) { toast.error(errMsg(e, 'Could not save.')); } finally { setBusy(null); }
+  };
+  const setBand = (i: number, patch: Partial<TaxBand>) => setBands(bands.map((b, j) => (j === i ? { ...b, ...patch } : b)));
+  return (
+    <section className="flex flex-col gap-3 border-t border-bone pt-5">
+      <p className="text-[13px] font-semibold text-charcoal">Salary tax and EOBI</p>
+      {s.taxConfirmedAt
+        ? <p className="text-[12.5px] text-slate">Confirmed on {dateLabel(s.taxConfirmedAt)}. Check again whenever the budget changes the rates (usually July).</p>
+        : <p className="rounded-lg border border-warning/40 bg-warning-bg/50 px-3 py-2 text-[12.5px] text-charcoal">
+            {s.taxIsDefault ? 'These are the 2025-26 salaried slabs (Finance Act 2025). ' : ''}Check them and the EOBI amounts against the current Finance Act with your tax adviser, then confirm. Payroll cannot be sent for approval until you do.
+          </p>}
+      <p className="text-[12px] text-slate">Each slab taxes the yearly salary above its starting amount at its rate. Each month withholds one twelfth of the tax on that month’s taxable pay times twelve.</p>
+      <div className="flex flex-col gap-2 max-w-xl">
+        {bands.map((b, i) => (
+          <div key={i} className="grid grid-cols-[1fr_120px_auto] items-end gap-2">
+            <Input label={i === 0 ? 'Yearly salary above (PKR)' : undefined} aria-label={i === 0 ? undefined : `Yearly salary above, slab ${i + 1}`} inputMode="numeric" disabled={i === 0} value={String(b.fromPKR)} onChange={e => setBand(i, { fromPKR: Number(e.target.value.replace(/\D/g, '')) || 0 })} />
+            <Input label={i === 0 ? 'Rate %' : undefined} aria-label={i === 0 ? undefined : `Rate %, slab ${i + 1}`} inputMode="decimal" value={String(b.ratePct)} onChange={e => setBand(i, { ratePct: Number(e.target.value.replace(/[^\d.]/g, '')) || 0 })} />
+            <button type="button" aria-label={`Remove slab ${i + 1}`} disabled={i === 0} onClick={() => setBands(bands.filter((_, j) => j !== i))} className="mb-[18px] bg-transparent border-0 text-slate hover:text-error disabled:opacity-30 cursor-pointer"><Trash2 size={14} /></button>
+          </div>
+        ))}
+        <div><Button size="xs" variant="ghost" onClick={() => setBands([...bands, { fromPKR: (bands[bands.length - 1]?.fromPKR ?? 0) + 1_000_000, ratePct: 0 }])}><Plus size={12} /> Add a slab</Button></div>
+      </div>
+      {!dirty && (
+        <ul className="max-w-xl divide-y divide-bone rounded-lg border border-bone text-[12.5px]">
+          {s.taxTable.map(t => (
+            <li key={t.fromPKR} className="flex justify-between gap-3 px-3 py-1.5">
+              <span className="text-charcoal">{formatPKR(t.fromPKR)} – {t.toPKR == null ? 'and above' : formatPKR(t.toPKR)}</span>
+              <span className="text-slate">{formatPKR(t.fixedPKR)} + {t.ratePct}% above {formatPKR(t.fromPKR)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="grid max-w-xl grid-cols-2 gap-3">
+        <Input label="EOBI from the employee (PKR a month)" inputMode="numeric" value={eobi.employee} onChange={e => setEobi({ ...eobi, employee: e.target.value.replace(/\D/g, '') })} />
+        <Input label="EOBI from Solvexo (PKR a month)" inputMode="numeric" value={eobi.employer} onChange={e => setEobi({ ...eobi, employer: e.target.value.replace(/\D/g, '') })} />
+      </div>
+      <p className="text-[11.5px] text-slate">EOBI applies to people whose pay profile says they are registered with EOBI.</p>
+      <div className="flex flex-wrap gap-2">
+        {dirty && <Button variant="outline" loading={busy === 'save'} onClick={() => send('save')}>Save changes</Button>}
+        <Button loading={busy === 'confirm'} onClick={() => send('confirm')}>{dirty ? 'Save and confirm' : 'I have checked these — confirm'}</Button>
+      </div>
+    </section>
   );
 }

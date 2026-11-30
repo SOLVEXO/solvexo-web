@@ -7,6 +7,7 @@ import {
 } from '@/api/services/payroll';
 import { errMsg, useStableToast } from '../sales/sales.utils';
 import { ClaimModal, LeaveModal } from './PayrollModals';
+import { MyAdvances, MyPayslips } from './PayrollRunTabs';
 import { EarningsBreakdown, RejectModal, StatusBadge } from './payroll.parts';
 import { dayLabel, days, formatPKR, monthLabel, rangeLabel, today } from './payroll.utils';
 
@@ -56,8 +57,10 @@ export function MyPayTab({ me, onChanged }: { me: MyPay; onChanged: () => void }
         </section>
       </div>
 
+      <MyPayslips />
       <ClaimsList scope="mine" meId={p.adminId} tick={tick} />
       <LeaveList scope="mine" meId={p.adminId} types={me.leaveTypes} tick={tick} onChanged={onChanged} />
+      <MyAdvances meId={p.adminId} />
 
       {modal === 'claim' && <ClaimModal onClose={() => setModal(null)} onSaved={done} />}
       {modal === 'leave' && <LeaveModal types={me.leaveTypes} onClose={() => setModal(null)} onSaved={done} />}

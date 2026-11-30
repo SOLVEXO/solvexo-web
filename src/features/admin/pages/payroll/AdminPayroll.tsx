@@ -7,8 +7,9 @@ import { apiPayrollMe, apiPayrollStaff, type MyPay } from '@/api/services/payrol
 import { can } from '@/hooks/auth/useCan';
 import { ClaimsList, LeaveList, MyPayTab } from './PayrollSelfTabs';
 import { CountsTab, OverviewTab, PeopleTab, PlansTab, SettingsTab } from './PayrollTeamTabs';
+import { AdvancesTab, RunsTab } from './PayrollRunTabs';
 
-type TabId = 'mine' | 'overview' | 'claims' | 'leave' | 'counts' | 'people' | 'plans' | 'settings';
+type TabId = 'mine' | 'overview' | 'runs' | 'claims' | 'leave' | 'counts' | 'people' | 'plans' | 'advances' | 'settings';
 
 /**
  * Super Admin → People & Payroll, for Solvexo's own team.
@@ -29,8 +30,8 @@ export function AdminPayroll() {
   const team = isFinance || !!me?.isManager;
   const tabs: { id: TabId; label: string }[] = [
     { id: 'mine', label: 'My pay' },
-    ...(team ? [{ id: 'overview' as const, label: isFinance ? 'This month' : 'My team' }, { id: 'claims' as const, label: 'Claims' }, { id: 'leave' as const, label: 'Leave' }, { id: 'counts' as const, label: 'Counts & scores' }] : []),
-    ...(isFinance ? [{ id: 'people' as const, label: 'People' }, { id: 'plans' as const, label: 'Incentive plans' }, { id: 'settings' as const, label: 'Settings' }] : []),
+    ...(team ? [{ id: 'overview' as const, label: isFinance ? 'This month' : 'My team' }, { id: 'runs' as const, label: 'Payroll runs' }, { id: 'claims' as const, label: 'Claims' }, { id: 'leave' as const, label: 'Leave' }, { id: 'counts' as const, label: 'Counts & scores' }] : []),
+    ...(isFinance ? [{ id: 'people' as const, label: 'People' }, { id: 'plans' as const, label: 'Incentive plans' }, { id: 'advances' as const, label: 'Advances & loans' }, { id: 'settings' as const, label: 'Settings' }] : []),
   ];
   const wanted = (params.get('tab') as TabId) || 'mine';
   const tab = tabs.some(t => t.id === wanted) ? wanted : 'mine';
@@ -47,11 +48,13 @@ export function AdminPayroll() {
         {failed && <EmptyState icon={<Wallet size={28} className="text-slate/50" />} title="Could not load payroll" description="Check your connection and try again." action={{ label: 'Try again', onClick: load }} />}
         {me && tab === 'mine' && <MyPayTab me={me} onChanged={load} />}
         {me && tab === 'overview' && <OverviewTab isFinance={isFinance} onGo={go} />}
+        {me && tab === 'runs' && <RunsTab isFinance={isFinance} isOwner={!!me.isOwner} onTaxSettings={() => go('settings')} />}
         {me && tab === 'claims' && <ClaimsList scope="team" meId={me.profile.adminId} />}
         {me && tab === 'leave' && <TeamLeave me={me} />}
         {me && tab === 'counts' && <CountsTab meId={me.profile.adminId} />}
         {me && tab === 'people' && <PeopleTab />}
         {me && tab === 'plans' && <PlansTab />}
+        {me && tab === 'advances' && <AdvancesTab isFinance meId={me.profile.adminId} />}
         {me && tab === 'settings' && <SettingsTab onSaved={load} />}
       </div>
     </>
