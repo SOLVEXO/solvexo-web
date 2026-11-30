@@ -149,7 +149,8 @@ export function PricingPage() {
   // Country sites: the Solvexo Payments card rail is not available to Pakistani stores, so don't advertise it there.
   const isPk = typeof window !== 'undefined' && countryFromPathname(window.location.pathname) === 'pk';
   const { faqs: liveFaqs } = useFaqs('pricing');
-  const trialDays = trialDurationDays ?? 7;
+  // Page-level wording (hero, perks, FAQ, closing line) speaks about the standard entry trial = Basic's.
+  const trialDays = trialDaysForPlan(null, plans, trialDurationDays) ?? 7;
   // Admin-managed FAQs are written in English; the Arabic page shows its own translated set.
   const faqs = liveFaqs.length > 0 && pageLang === 'en' ? liveFaqs.map(f => ({ q: f.question, a: f.answer })) : t.faqs(trialDays, isPk);
   const save = maxYearlySavingsPercent(plans);

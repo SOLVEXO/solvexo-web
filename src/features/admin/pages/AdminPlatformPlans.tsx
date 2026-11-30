@@ -149,8 +149,9 @@ function TrialSettingsCard() {
                   <Toggle checked={paymentMethodRequired} onChange={setPaymentMethodRequired} ariaLabel="Require a payment method to start the trial" size="sm" />
                 </div>
                 <p className="text-[11px] text-slate leading-[1.5]">
-                  During the trial, a store gets full access to every module regardless of which plan it later
-                  chooses. When the trial ends, the seller is asked to choose a plan — nothing is auto-charged.
+                  Each plan has its own trial length (set in that plan's editor). A store gets the limits and features of the plan
+                  it starts on; if none is chosen, or that plan has no trial days, it gets the Basic trial. The days below are
+                  the default for plans with no days set. When the trial ends, the seller is asked to choose a plan.
                 </p>
               </>
             )}
