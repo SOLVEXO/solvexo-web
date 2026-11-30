@@ -48,7 +48,7 @@ export const PRICING_TEXT = siteText({
       { q: 'Does Solvexo take a commission on my sales?', a: isPk
         ? 'No. Solvexo takes no commission and no fee on cash on delivery, bank transfer or in-person sales. A small third-party transaction fee (lower on bigger plans — see the comparison above) applies only if you accept payments through a payment gateway such as Safepay.'
         : 'No. There is no commission on card payments processed through Solvexo Payments — you only pay the card processing fee — and no fee on cash on delivery, bank transfer or in-person sales. A small third-party transaction fee (lower on bigger plans — see the comparison above) applies only if you accept payments through another payment gateway with your own account, such as Stripe or PayPal.' },
-      { q: 'Is there a free trial?', a: `Yes — every new store gets a free ${trialDurationDays}-day trial with full platform access the moment it's created, no credit card required. Choose a plan whenever you're ready.` },
+      { q: 'Is there a free trial?', a: `Yes — every new store gets a free ${trialDurationDays}-day trial the moment it's created, no credit card required. The trial comes with the limits and features of the plan you start on. Choose a plan whenever you're ready.` },
       { q: 'What payment methods do you accept?', a: 'We accept all major credit and debit cards. Payments are processed securely by Stripe — we never see or store your card number.' },
     ],
     everyPlan: [
@@ -173,7 +173,7 @@ export const PRICING_TEXT = siteText({
       { q: 'هل تأخذ Solvexo عمولة على مبيعاتي؟', a: isPk
         ? 'لا. لا تأخذ Solvexo أي عمولة ولا رسوم على الدفع عند الاستلام أو التحويل البنكي أو البيع في المتجر. تُطبَّق رسوم معاملات صغيرة (أقل في الباقات الأكبر، راجع جدول المقارنة أعلاه) فقط إذا استقبلت المدفوعات عبر بوابة دفع مثل Safepay.'
         : 'لا. لا توجد عمولة على مدفوعات البطاقات عبر Solvexo Payments (تدفع رسوم معالجة البطاقة فقط)، ولا رسوم على الدفع عند الاستلام أو التحويل البنكي أو البيع في المتجر. تُطبَّق رسوم معاملات صغيرة (أقل في الباقات الأكبر، راجع جدول المقارنة أعلاه) فقط إذا استقبلت المدفوعات عبر بوابة دفع أخرى بحسابك الخاص مثل Stripe أو PayPal.' },
-      { q: 'هل توجد تجربة مجانية؟', a: `نعم. يحصل كل متجر جديد على تجربة مجانية لمدة ${arDays(trialDurationDays)} مع وصول كامل إلى المنصة فور إنشائه، دون الحاجة إلى بطاقة ائتمان. اختر باقتك متى أصبحت جاهزًا.` },
+      { q: 'هل توجد تجربة مجانية؟', a: `نعم. يحصل كل متجر جديد على تجربة مجانية لمدة ${arDays(trialDurationDays)} فور إنشائه، دون الحاجة إلى بطاقة ائتمان. تأتي التجربة بحدود وميزات الباقة التي تبدأ بها. اختر باقتك متى أصبحت جاهزًا.` },
       { q: 'ما طرق الدفع التي تقبلونها؟', a: 'نقبل جميع بطاقات الائتمان والخصم الرئيسية. تتم معالجة المدفوعات بأمان عبر Stripe، ولا نرى رقم بطاقتك ولا نحتفظ به.' },
     ],
     everyPlan: [

@@ -19,8 +19,8 @@ export function LedupMegaMenu({ items, activeId, onClose }: { items: ResolvedSto
   const groups = current ? current.children.filter(c => c.children.length > 0) : [];
   const loose = current ? current.children.filter(c => c.children.length === 0) : [];
   const columns = current ? [
-    ...(loose.length > 0 ? [{ id: 'loose', title: current.label, badge: current.badge, link: current.link, links: loose }] : []),
-    ...groups.map(g => ({ id: g.id, title: g.label, badge: g.badge, link: g.link, links: g.children })),
+    ...(loose.length > 0 ? [{ id: 'loose', title: current.label, badge: current.badge, link: current.link, style: current.style, links: loose }] : []),
+    ...groups.map(g => ({ id: g.id, title: g.label, badge: g.badge, link: g.link, style: g.style, links: g.children })),
   ] : [];
 
   return (
@@ -43,7 +43,7 @@ export function LedupMegaMenu({ items, activeId, onClose }: { items: ResolvedSto
           <div className="grid grid-cols-2 content-start gap-x-10 gap-y-8 xl:grid-cols-3" style={current.megaColumns ? { gridTemplateColumns: `repeat(${current.megaColumns}, minmax(0, 1fr))` } : undefined}>
             {columns.map(col => (
               <div key={col.id} className="flex flex-col gap-2">
-                <NavAnchor link={col.link} onClick={onClose} className="ld-childtitle" style={textCaseOf('megaHeading') ? { textTransform: 'none' } : undefined} tabIndex={visible ? 0 : -1}>{cased('megaHeading', col.title)}<NavBadge badge={col.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></NavAnchor>
+                <NavAnchor link={col.link} navStyle={col.style} onClick={onClose} className="ld-childtitle" style={textCaseOf('megaHeading') ? { textTransform: 'none' } : undefined} tabIndex={visible ? 0 : -1}>{cased('megaHeading', col.title)}<NavBadge badge={col.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></NavAnchor>
                 <ul className="m-0 mt-1 flex list-none flex-col gap-2.5 p-0">
                   {col.links.map(l => (
                     <li key={l.id}>

@@ -430,6 +430,12 @@ export function apiActivateTheme(storeId: string, installedThemeId: string) {
 
 export interface CarryContentResult { header: boolean; footer: boolean; pages: number; templates: number; skippedSections: number }
 
+export interface CarryPreviewResult { header: boolean; footer: boolean; pages: number; templates: number; sections: number; replacesPages: number; replacesTemplates: number; sourceIsEmpty: boolean }
+/** What the copy below would copy and replace; writes nothing. */
+export function apiPreviewCarryContent(storeId: string, installedThemeId: string, fromInstalledThemeId?: string) {
+  return client.post<never, ApiResponse<CarryPreviewResult>>(ENDPOINTS.STORE_THEME.CARRY_PREVIEW(storeId, installedThemeId), { fromInstalledThemeId });
+}
+
 /** Copies the seller's own content (logo, menus, links, texts, page and product layouts) from another installed theme into this one. The look stays the target theme's own. */
 export function apiCarryThemeContent(storeId: string, installedThemeId: string, fromInstalledThemeId?: string) {
   return client.post<never, ApiResponse<CarryContentResult>>(ENDPOINTS.STORE_THEME.CARRY_CONTENT(storeId, installedThemeId), { fromInstalledThemeId });
@@ -562,6 +568,15 @@ export function apiGetBrandKit(storeId: string) {
 }
 export function apiSaveBrandKit(storeId: string, payload: BrandKit, installedThemeId?: string) {
   return client.put<never, ApiResponse<{ brandKit: BrandKit; theme: StoreThemeData }>>(withInstance(ENDPOINTS.STORE_THEME.BRAND_KIT(storeId), installedThemeId), payload);
+}
+/** Earlier Brand Kits (newest first) the seller can go back to. */
+export interface BrandKitHistoryEntry { savedAt: string; kit: BrandKit }
+export function apiGetBrandKitHistory(storeId: string) {
+  return client.get<never, ApiResponse<BrandKitHistoryEntry[]>>(ENDPOINTS.STORE_THEME.BRAND_KIT_HISTORY(storeId));
+}
+/** Puts an earlier kit back into the draft (the kit it replaces is kept in the history). */
+export function apiRestoreBrandKit(storeId: string, savedAt: string, installedThemeId?: string) {
+  return client.post<never, ApiResponse<{ brandKit: BrandKit; theme: StoreThemeData }>>(withInstance(ENDPOINTS.STORE_THEME.BRAND_KIT_RESTORE(storeId), installedThemeId), { savedAt });
 }
 /** Flips only the lock flag of an already-saved kit; never touches any theme colours. */
 export function apiSetBrandKitLocked(storeId: string, locked: boolean) {

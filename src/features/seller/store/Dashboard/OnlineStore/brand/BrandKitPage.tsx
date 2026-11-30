@@ -1,10 +1,11 @@
 import '@/features/storefront-themes/editorThemes';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useBlocker } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, ImagePlus, Loader2, Lock, RotateCcw, Sparkles, Unlock, Wand2 } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { StorePageHeader, useStoreWorkspace } from '@/components/layouts/StoreLayout';
-import { ColorField, Select, SkeletonBox } from '@/components/comman/ui';
+import { ColorField, ImageUpload, Select, SkeletonBox } from '@/components/comman/ui';
+import { UnsavedChangesDialog } from '@/components/layouts/UnsavedChangesDialog';
 import {
   apiGetBrandKit, apiGetStoreTheme, apiListInstalledThemes, apiSaveBrandKit, apiUpdateStoreThemeColors, brandKitColors,
   BRAND_KIT_EXTRA_KEYS, type BrandKit, type StoreThemeData, type StorefrontColors,
@@ -12,9 +13,12 @@ import {
 import { apiUpdateStore } from '@/api/services/store';
 import { DEFAULT_THEME_ID } from '@/features/storefront-themes/registry';
 import { getThemeManifest } from '@/features/storefront-themes/themeManifest';
-import type { Section } from '@/api/services/storefrontTypes';
+import type { Block, Section } from '@/api/services/storefrontTypes';
 import { FontPicker } from '../themes/FontPicker';
 import { ThemeLivePreview } from '../themes/ThemeLivePreview';
+import { SocialLinksCard } from './SocialLinksCard';
+import { KitHistoryCard } from './KitHistoryCard';
+import { FontsCard } from './FontsCard';
 import { extractPalette } from '../themes/BrandKitCard';
 import { SECTION_PRESETS } from '../builder/sectionPresets';
 import { SECTION_META_BY_TYPE } from '../builder/sectionRegistry';
@@ -87,6 +91,21 @@ export function BrandKitPage() {
   const [tagline, setTagline] = useState('');
   const [identitySaving, setIdentitySaving] = useState(false);
   useEffect(() => { setBrandName(store?.name ?? ''); setTagline(store?.tagline ?? ''); }, [store?.name, store?.tagline]);
+  // The favicon is the seller's own upload (never derived from the logo or the kit); it saves straight to the live store like the brand name.
+  const [faviconSaving, setFaviconSaving] = useState(false);
+  const saveFavicon = async (url: string) => {
+    if (url === (store?.faviconUrl ?? '')) return;
+    setFaviconSaving(true);
+    try {
+      await apiUpdateStore({ storeId, faviconUrl: url });
+      refetchStore();
+      toast.success(url ? 'Favicon saved. It is live on your store now.' : 'Favicon removed.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not save your favicon.');
+    } finally {
+      setFaviconSaving(false);
+    }
+  };
   const identityDirty = brandName.trim() !== (store?.name ?? '') || tagline.trim() !== (store?.tagline ?? '');
   const saveIdentity = async () => {
     if (!brandName.trim()) { toast.error('Your brand name cannot be empty.'); return; }
@@ -166,6 +185,15 @@ export function BrandKitPage() {
 
   const dirty = !!kit && !sameKit(kit, saved ?? (draftColors ? emptyKit(draftColors) : null));
   const preset = kit ? matchingPreset(normalise(kit)) : null;
+
+  // Leaving with unsaved edits (another page, reload, closing the tab) asks first.
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
 
   const pickPreset = (id: string) => {
     const p = BRAND_PRESETS.find(x => x.id === id);
@@ -283,6 +311,13 @@ export function BrandKitPage() {
 
   return (
     <>
+      {blocker.state === 'blocked' && (
+        <UnsavedChangesDialog
+          message="Your Brand Kit changes are not saved yet. If you leave now, they will be discarded."
+          onConfirm={() => blocker.proceed()}
+          onCancel={() => blocker.reset()}
+        />
+      )}
       <StorePageHeader
         title="Brand Kit"
         subtitle="Set your brand once. Colours, fonts, buttons and corners follow it across the whole store."
@@ -382,6 +417,9 @@ export function BrandKitPage() {
             </div>
           </Card>
 
+          <Card title="Your fonts" hint="Upload your own brand font. It then shows under 'Your fonts' in every font picker.">
+            <FontsCard storeId={storeId} />
+          </Card>
           <Card title="Buttons and corners" hint="How rounded and how interactive the store feels.">
             <div className="grid grid-cols-2 gap-3">
               {select('Button style', 'buttonStyle', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']])}
@@ -411,18 +449,37 @@ export function BrandKitPage() {
             </div>
           </Card>
 
-          <Card title="Logo and favicon" hint="Your brand assets live in Settings. They are shown here so you can see them next to your colours.">
+          <Card title="Logo and favicon" hint="Your logo lives in Settings. The favicon (the small icon in the browser tab) can be changed right here.">
             <div className="flex items-center gap-4">
               <div className="h-14 min-w-14 max-w-[160px] rounded-lg border border-bone bg-cream flex items-center justify-center px-2">
                 {store?.logo ? <img src={store.logo} alt="Store logo" className="max-h-12 max-w-full object-contain" /> : <span className="text-[11px] text-slate">No logo</span>}
               </div>
-              <div className="h-10 w-10 rounded-lg border border-bone bg-cream flex items-center justify-center">
-                {store?.faviconUrl ? <img src={store.faviconUrl} alt="Favicon" className="max-h-8 max-w-8 object-contain" /> : <span className="text-[10px] text-slate">None</span>}
+              <Link to={`/store/${storeId}/settings`} className="ml-auto text-[12.5px] font-semibold text-brand-orange no-underline">Change logo in Settings</Link>
+            </div>
+            <div className="mt-4 rounded-xl border border-bone bg-cream/50 p-4">
+              <p className="m-0 text-[13px] font-semibold text-charcoal">Favicon</p>
+              <p className="mb-3 mt-0.5 text-[11.5px] text-slate">Square image, at least 32 x 32 px. Without one, your store's tab shows no icon.</p>
+              <div aria-busy={faviconSaving} className={faviconSaving ? 'opacity-60 pointer-events-none' : ''}>
+                <ImageUpload value={store?.faviconUrl ? [store.faviconUrl] : []} onChange={urls => void saveFavicon(urls[0] ?? '')} maxFiles={1} storeId={storeId} />
               </div>
-              <Link to={`/store/${storeId}/settings`} className="ml-auto text-[12.5px] font-semibold text-brand-orange no-underline">Change in Settings</Link>
             </div>
           </Card>
 
+          {theme && installedId && (
+            <Card title="Social links" hint="The icons shown in your footer. They save to your draft; publish from Customize when you are ready.">
+              <SocialLinksCard
+                key={installedId}
+                storeId={storeId}
+                installedId={installedId}
+                blocks={((theme as unknown as { draft?: { footer?: { blocks?: Block[] } } }).draft?.footer?.blocks ?? theme.footer?.blocks ?? [])}
+              />
+            </Card>
+          )}
+          {installedId && (
+            <Card title="Earlier versions" hint="Go back to a Brand Kit you saved before. The current one is kept, so you can switch back again.">
+              <KitHistoryCard storeId={storeId} installedId={installedId} refreshKey={JSON.stringify(saved ?? null)} blocked={dirty} onRestored={() => setReload(n => n + 1)} />
+            </Card>
+          )}
           <Card title="Keep my brand when I change theme">
             <button type="button" onClick={() => void toggleLock()} disabled={lockSaving} aria-pressed={kit.locked}
               className="flex items-start gap-2.5 text-left rounded-xl border p-3 cursor-pointer bg-white disabled:opacity-60" style={{ borderColor: kit.locked ? '#D97757' : '#E4DFD3' }}>

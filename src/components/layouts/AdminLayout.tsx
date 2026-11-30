@@ -8,7 +8,7 @@ import {
   PanelLeftClose, PanelLeftOpen, Image as ImageIcon, RefreshCw,
   BarChart3, Search, LogOut, Percent, Coins, Activity,
   TrendingUp, ChevronRight, ChevronDown, Palette, Smartphone, Mail,
-  Tag, Target, Handshake,
+  Tag, Target, Handshake, Wallet,
   MousePointerClick, ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -34,6 +34,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { id: 'visitors',      Icon: MousePointerClick, label: 'Website Visitors', path: '/admin/visitors'     },
   { id: 'sales',         Icon: Target,          label: 'Sales Ops',       path: '/admin/sales'         },
   { id: 'earnings',      Icon: Handshake,       label: 'My earnings',     path: '/admin/earnings'      },
+  { id: 'payroll',       Icon: Wallet,          label: 'People & Payroll', path: '/admin/payroll'     },
   // Moderation is a tab inside this page now (AdminClients.tsx), not its
   // own nav destination — see that file's own comment.
   { id: 'clients',       Icon: Users,           label: 'Clients Manage',  path: '/admin/clients'       },
@@ -147,6 +148,9 @@ export const ADMIN_MODULES: AdminModule[] = [
   // Leads, pipeline, follow-ups and email templates (SalesOpsModule). Reps
   // (sales.access) see only their own leads; managers see the whole team.
   { id: 'sales',     label: 'Sales Ops',             Icon: Target,          ids: ['sales', 'earnings'] },
+  // Solvexo's own team: pay profiles, commission and incentive plans, claims and leave. Open to every admin
+  // (their own pay); managers and finance (payroll.manage) see more inside the page.
+  { id: 'payroll',   label: 'People & Payroll',      Icon: Wallet,         ids: ['payroll'] },
   { id: 'finance',   label: 'Finance',               Icon: DollarSign,     ids: ['finance'] },
   { id: 'billing',   label: 'Billing',               Icon: RefreshCw,      ids: ['billing'] },
   // Just one destination now (Moderation moved inside it as a tab — see

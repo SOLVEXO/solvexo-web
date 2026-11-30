@@ -27,7 +27,7 @@ export interface OrderDocumentSettings {
   invoiceTerms: string | null; invoiceFooter: string | null;
 }
 
-export interface OrderDocumentStore { name: string; logo: string | null; contactEmail: string | null; phone: string | null; currency: string | null; taxId?: string | null; country?: string | null }
+export interface OrderDocumentStore { name: string; logo: string | null; contactEmail: string | null; phone: string | null; currency: string | null; taxId?: string | null; country?: string | null; brandColor?: string | null }
 
 export const DEFAULT_DOCUMENT_SETTINGS: OrderDocumentSettings = {
   companyName: null, addressText: null, phone: null, email: null, taxIdLabel: null, taxIdValue: null,
@@ -333,7 +333,9 @@ export function buildDocumentsHtml(
   kind: DocKind, orders: DocumentOrder[], settings: OrderDocumentSettings, store: OrderDocumentStore, opts: BuildOptions = {},
 ): string {
   const preview = opts.preview === true;
+  // No colour chosen in Order documents: follow the store's brand colour (Brand Kit / live theme).
   const s = { ...DEFAULT_DOCUMENT_SETTINGS, ...settings };
+  if (!s.accentColor && store.brandColor) s.accentColor = store.brandColor;
   const title = kind === 'invoice' ? (s.invoiceTitle || 'Invoice') : 'Packing slip';
   const body = `<div class="paper">${watermarkHtml(s, store)}${orders.map(o => slipHtml(kind, o, s, store)).join('')}</div>`;
   const printScript = preview ? '' : `<script>

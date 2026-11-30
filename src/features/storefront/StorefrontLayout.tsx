@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useState, useMemo, type ComponentType } from 'react';
 import { Outlet } from 'react-router-dom';
+import { useStoreFonts } from '@/utils/customFonts';
 import { useLocation } from 'react-router-dom';
 import { SkeletonBox } from '@/components/comman/ui';
 import { Store } from 'lucide-react';
@@ -105,6 +106,7 @@ export function StorefrontLayout() {
     return snapshot;
   });
   const [store, setStore] = useState<PublicStoreData | null>(() => boot?.store ?? null);
+  useStoreFonts(store?.storeId);
   const [theme, setTheme] = useState<StoreThemeData | null>(() => boot?.theme ?? null);
   // Set while rendering (not in an effect) so the very first price already follows the seller's format.
   setCurrencyDisplay(store?.currencyDisplay);

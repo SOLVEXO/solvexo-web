@@ -14,6 +14,7 @@ import { PLAN_FEATURES_TEXT } from './pricing/planFeatures.text';
 import { FeatureHelp } from './pricing/FeatureHelp';
 import { formatLocal, useLocalCurrency } from './pricing/localPrice';
 import { countryFromPathname } from '@/utils/countryPrefix';
+import { trialDaysForPlan } from '@/utils/planTrial';
 import { ltr } from './pricing/arabicCount';
 import { useSiteLang } from '@/i18n/site/siteLangContext';
 import { useSiteText } from '@/i18n/site/useSiteText';
@@ -148,7 +149,8 @@ export function PricingPage() {
   // Country sites: the Solvexo Payments card rail is not available to Pakistani stores, so don't advertise it there.
   const isPk = typeof window !== 'undefined' && countryFromPathname(window.location.pathname) === 'pk';
   const { faqs: liveFaqs } = useFaqs('pricing');
-  const trialDays = trialDurationDays ?? 7;
+  // Page-level wording (hero, perks, FAQ, closing line) speaks about the standard entry trial = Basic's.
+  const trialDays = trialDaysForPlan(null, plans, trialDurationDays) ?? 7;
   // Admin-managed FAQs are written in English; the Arabic page shows its own translated set.
   const faqs = liveFaqs.length > 0 && pageLang === 'en' ? liveFaqs.map(f => ({ q: f.question, a: f.answer })) : t.faqs(trialDays, isPk);
   const save = maxYearlySavingsPercent(plans);
@@ -164,14 +166,15 @@ export function PricingPage() {
   const introText = introPlan ? t.introText(price(introPlan.introPriceUSD!), introPlan.introDurationCycles!) : null;
   const feeRangeRaw = gatewayFeeRange(plans);
   const feeRange = feeRangeRaw && pageLang === 'ar' ? ltr(feeRangeRaw) : feeRangeRaw;
-  const trialCta = t.trialCta(trialDurationDays);
+  // Each plan shows ITS OWN trial length (admin sets it per plan); a plan without one shows Basic's.
+  const trialCta = (p: PlatformPlan) => t.trialCta(trialDaysForPlan(p, plans, trialDurationDays));
   const groups = compareGroups(t);
   const copy = (p: PlatformPlan) => planCopy(p, pageLang);
 
   const onCta = (plan: PlatformPlan) => plan.isCustomPricing
     ? window.location.assign(salesMailto(`${plan.name} Plan Inquiry`))
     : sellEntry.goWithPlan(plan._id, billing);
-  const ctaLabel = (p: PlatformPlan) => (p.isCustomPricing ? t.contactSales : trialCta);
+  const ctaLabel = (p: PlatformPlan) => (p.isCustomPricing ? t.contactSales : trialCta(p));
   const cols = { gridTemplateColumns: `minmax(0,1.5fr) repeat(${Math.max(plans.length, 1)}, minmax(0,1fr))` };
 
   return (

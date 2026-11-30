@@ -1,4 +1,5 @@
 import '@/features/storefront-themes/editorThemes';
+import { CarryPreview } from './CarryPreview';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, Trash2, Sparkles, ExternalLink, Settings2, PanelTop, Eye, Copy, Link2, Pencil, Check } from 'lucide-react';
@@ -6,7 +7,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import { SkeletonBox, Modal, Button } from '@/components/comman/ui';
 import {
-  apiListInstalledThemes, apiInstallTheme, apiActivateTheme, apiCarryThemeContent, apiUninstallTheme,
+  apiListInstalledThemes, apiInstallTheme, apiActivateTheme, apiCarryThemeContent, type CarryContentResult, apiUninstallTheme,
   apiDuplicateTheme, apiRenameTheme, apiCreatePreviewLink, apiRevokePreviewLink, apiGetBrandKit,
   brandKitColors, type StoreThemeData, type BrandKit,
 } from '@/api/services/storeTheme';
@@ -216,16 +217,23 @@ export function ThemeLibraryPage() {
     setBusyRowId(pendingActivate._id);
     try {
       const from = installed.find(r => r.status === 'active' && r._id !== pendingActivate._id);
+      let carried: CarryContentResult | null = null;
       if (from && carryContent) {
         try {
-          await apiCarryThemeContent(storeId, pendingActivate._id, from._id);
+          carried = (await apiCarryThemeContent(storeId, pendingActivate._id, from._id)).data;
         } catch (err) {
           toast.error(err instanceof Error ? err.message : 'Could not copy your content, so the theme was not switched.');
           return;
         }
       }
       await apiActivateTheme(storeId, pendingActivate._id);
-      toast.success(from && carryContent ? 'Theme activated — your content was copied to it.' : 'Theme activated — your storefront now uses it.');
+      if (from && carryContent) {
+        const n = carried ? carried.pages + carried.templates : 0;
+        const parts = carried ? [carried.header && 'header', carried.footer && 'footer', carried.pages > 0 && `${carried.pages} page${carried.pages === 1 ? '' : 's'}`, carried.templates > 0 && `${carried.templates} template${carried.templates === 1 ? '' : 's'}`].filter(Boolean) : [];
+        toast.success(n > 0 || parts.length > 0 ? `Theme activated — copied ${parts.join(', ')}. Sections from your old theme now use this theme's look.` : 'Theme activated — your old theme had no customised content, so this theme starts with its own defaults.');
+      } else {
+        toast.success('Theme activated — your storefront now uses it.');
+      }
       setPendingActivate(null);
       load();
     } catch (err) {
@@ -619,6 +627,7 @@ export function ThemeLibraryPage() {
                     <span className="block text-[12px] leading-relaxed text-slate">Nothing is deleted from {fromName}. Switch back any time.</span>
                   </label>
                 </div>
+                {carryContent && <CarryPreview storeId={storeId} targetId={pendingActivate._id} fromId={from._id} fromName={fromName} toName={toName} />}
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
                     <p className="m-0 mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate">Copied to {toName}</p>

@@ -342,7 +342,7 @@ export function resolveSectionColors(
 export function baseTypographyCss(scope: string): string {
   const t = baseTheme;
   const h = `${scope} :is(h1,h2,h3,h4)`;
-  const btn = `${scope} :is(.lb-pill,.lb-cta)`;
+  const btn = `${scope} :is(.lb-pill,.lb-cta,.lb-btn,.ld-btn-solid,.ld-btn-outline,.ld-pillbtn)`;
   const rules = [
     `${h}{font-weight:${t.headingWeight}}`,
     textCaseOf('heading') ? caseCss(h, textCaseOf('heading')) : t.headingCase === 'uppercase' ? `${h}{text-transform:uppercase}` : '',
@@ -354,7 +354,7 @@ export function baseTypographyCss(scope: string): string {
     t.bodyScale !== 'medium' ? `${scope} p{zoom:${BODY_ZOOM[t.bodyScale]}}` : '',
     t.linkUnderline !== 'auto' ? `${scope} :is(p,li,dd) a{text-decoration:${t.linkUnderline === 'always' ? 'underline' : 'none'}}` : '',
     t.linkColor ? `${scope} :is(p,li,dd) a{color:${t.linkColor}}` : '',
-    textCaseOf('button') ? buttonCaseCss('.lb-pill,.lb-cta', textCaseOf('button')) : t.buttonCase === 'uppercase' ? '.lb-pill,.lb-cta{text-transform:uppercase;letter-spacing:.06em;font-size:13px}' : '',
+    textCaseOf('button') ? buttonCaseCss('.lb-pill,.lb-cta,.lb-btn,.ld-btn-solid,.ld-btn-outline,.ld-pillbtn', textCaseOf('button')) : t.buttonCase === 'uppercase' ? '.lb-pill,.lb-cta,.lb-btn,.ld-btn-solid,.ld-btn-outline,.ld-pillbtn{text-transform:uppercase;letter-spacing:.06em;font-size:13px}' : '',
     t.buttonSize !== 'md' ? `${btn}{height:${BUTTON_HEIGHT[t.buttonSize]}}` : '',
     t.buttonHover === 'lift' ? `${btn}:hover:not([disabled]){transform:translateY(-2px)}` : '',
     t.buttonHover === 'grow' ? `${btn}:hover:not([disabled]){transform:scale(1.03)}` : '',

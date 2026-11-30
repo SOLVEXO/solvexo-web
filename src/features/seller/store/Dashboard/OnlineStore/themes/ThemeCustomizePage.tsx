@@ -1,5 +1,6 @@
 ﻿import '@/features/storefront-themes/editorThemes';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useStoreFonts } from '@/utils/customFonts';
 import { Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useToast } from '@/contexts/ToastContext';
@@ -137,6 +138,7 @@ export function ThemeCustomizePage() {
     urlParam('section') ? { section: urlParam('section'), block: urlParam('block') } : null);
   const wantTemplate = useRef<string | null>(urlParam('template'));
   const { storeId, loading: storeLoading, store: workspaceStore, refetch: refetchStore } = useStoreWorkspace();
+  useStoreFonts(storeId);
   const toast = useToast();
   const flash = (ok: boolean, text: string, onClick?: () => void) => { if (ok) toast.success(text); else toast.error(text, onClick); };
   // Server paths like `sections.1.settings…` become "Image Banner: …" (see builder/editorErrors.ts).
