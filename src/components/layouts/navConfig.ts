@@ -5,7 +5,7 @@ import {
   Settings, ClipboardList, Megaphone, Star, Search, Wallet, Inbox,
   Truck, MessageSquare, FolderTree, Undo2, AlertTriangle, Layers, Image as ImageIcon, FileText,
   LayoutGrid, Newspaper, Paintbrush, Palette, Percent, Gift, Smartphone, ListTree,
-  Store, TrendingUp, Landmark, LifeBuoy, Languages, Share2, Boxes, Mail,
+  Store, TrendingUp, Landmark, LifeBuoy, Languages, Boxes, Mail,
 } from 'lucide-react';
 import type { AppRole } from '@/api/services/auth';
 import type { EntitlementsSummary } from '@/api/services/platformPlans';
@@ -102,7 +102,8 @@ const RAW_NAV: { group: string; items: NavItem[]; collapsible?: boolean; groupIc
       { id: 'khata', Icon: Package, label: 'Khata', path: 'khata', requiredPermission: 'khata.view' },
       { id: 'sales-channels', Icon: Package, label: 'Sales channels', path: 'sales-channels', requiredPermission: 'products.view' },
       { id: 'developers', Icon: Package, label: 'Webhooks & API', path: 'developers', requiredPermission: 'settings.general.manage', requiredEntitlement: 'apiWebhooksAllowed' },
-      { id: 'connected-apps', Icon: Package, label: 'Connected apps', path: 'app-platform', requiredPermission: ['apps.view', 'apps.manage'], requiredEntitlement: 'apiWebhooksAllowed' },
+      // One "Apps" page: Solvexo POS + the store's own app (Mobile apps tab) and third-party Connected apps tab (plan-gated inside the page).
+      { id: 'apps', Icon: Smartphone, label: 'Apps', path: 'apps', requiredPermission: ['apps.view', 'apps.manage'] },
       { id: 'search-settings', Icon: Package, label: 'Search & discovery', path: 'search-settings', requiredPermission: 'onlinestore.themes.manage' },
       { id: 'security', Icon: Package, label: 'Security (2FA)', path: 'security' },
       { id: 'build-apps', Icon: Package, label: 'Build apps', path: 'build-apps' },
@@ -194,16 +195,6 @@ const RAW_NAV: { group: string; items: NavItem[]; collapsible?: boolean; groupIc
     items: [
       { id: 'finance', Icon: Wallet, label: 'Finance', path: 'finance', requiredPermission: 'finance.payouts.view' },
       { id: 'accounting', Icon: BookOpen, label: 'Accounting', path: 'accounting', requiredPermission: 'accounting.view' },
-    ],
-  },
-  {
-    // Own store's branded app request + Solvexo POS access — a real sales
-    // channel (how buyers reach this store), not store configuration, so it
-    // deliberately does NOT live inside Settings — matches Shopify's own
-    // treatment of Point of Sale as its own channel, never a Settings item.
-    group: 'Sales Channels',
-    items: [
-      { id: 'mobile-app', Icon: Smartphone, label: 'Mobile App', path: 'mobile-app' },
     ],
   },
   {
@@ -303,8 +294,8 @@ const LAYOUT: { group: string; ids: string[]; collapsible?: boolean; groupIcon?:
   { group: 'Discounts', ids: ['discounts'] },
   // Online Store = everything that builds and tunes the storefront; Sales channels = other places the products are sold (feeds, app).
   { group: 'Online Store', collapsible: true, groupIcon: Store, ids: ['online-store-themes', 'online-store-pages', 'online-store-menus', 'online-store-blog', 'online-store-files', 'online-store-translations', 'search-settings', 'experiments'] },
-  { group: 'Sales channels', collapsible: true, groupIcon: Share2, ids: ['sales-channels', 'mobile-app'] },
-  { group: 'Apps', ids: ['connected-apps'] },
+  { group: 'Sales channels', ids: ['sales-channels'] },
+  { group: 'Apps', ids: ['apps'] },
   { group: 'Finance', ids: ['finance', 'accounting'] },
   // Shipping, Checkout rules, COD protection and Webhooks & API are tabs of the Settings hub now (Shopify keeps them under Settings).
   { group: 'Settings', ids: ['settings', 'help'] },

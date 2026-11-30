@@ -154,7 +154,7 @@ const WholesaleHub = lazy(() => import('@/features/seller/store/Dashboard/StoreS
 const SubscriptionsHub = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/subscriptions/SubscriptionsHub'));
 const SocialCreatives = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/creatives/SocialCreatives'));
 const ExperimentsHub = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/experiments/ExperimentsHub'));
-const ConnectedAppsHub = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/appPlatform/ConnectedAppsHub'));
+const AppsHub = lazy(() => import('@/features/seller/store/Dashboard/Manage/AppsHub'));
 const AppAuthorizePage = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/appPlatform/AppAuthorizePage'));
 const AppEmbedPage = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/appPlatform/AppEmbedPage'));
 const BuildAppsPage = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/developers/BuildAppsPage'));
@@ -193,7 +193,6 @@ const StoreGiftCards = lazy(() => import('@/features/seller/store/Dashboard/Mana
 const ContactMessages = lazy(() => import('@/features/seller/store/Dashboard/Manage/ContactMessages'));
 const StoreHelp = lazy(() => import('@/features/seller/store/Dashboard/Manage/Help'));
 const StoreDocuments = lazy(() => import('@/features/seller/store/Dashboard/Manage/Documents'));
-const StoreMobileApp = lazy(() => import('@/features/seller/store/Dashboard/Manage/MobileApp'));
 const MetafieldDefinitionsPage = lazy(() => import('@/features/seller/store/Dashboard/Manage/MetafieldDefinitionsPage').then(m => ({ default: m.MetafieldDefinitionsPage })));
 const MetaobjectTypesPage = lazy(() => import('@/features/seller/store/Dashboard/Manage/Metaobjects/MetaobjectTypesPage').then(m => ({ default: m.MetaobjectTypesPage })));
 const MetaobjectEntriesPage = lazy(() => import('@/features/seller/store/Dashboard/Manage/Metaobjects/MetaobjectEntriesPage').then(m => ({ default: m.MetaobjectEntriesPage })));
@@ -448,7 +447,8 @@ const mainRouter = createBrowserRouter([
           { path: 'checkout-rules',                   element: <Navigate to="../settings/checkout" replace /> },
           { path: 'experiments',                      element: <ExperimentsHub /> },
           { path: 'creatives',                        element: <SocialCreatives /> },
-          { path: 'app-platform',                     element: <ConnectedAppsHub /> },
+          { path: 'apps',                             element: <AppsHub /> },
+          { path: 'app-platform',                     element: <Navigate to="../apps?tab=connected" replace /> },
           { path: 'app-platform/authorize',           element: <AppAuthorizePage /> },
           { path: 'app-platform/:installId',          element: <AppEmbedPage /> },
           { path: 'build-apps',                       element: <BuildAppsPage /> },
@@ -556,7 +556,7 @@ const mainRouter = createBrowserRouter([
           { path: 'gift-cards',                       element: <StoreGiftCards /> },
           { path: 'loyalty',                          element: FEATURES.loyalty ? <StoreLoyalty /> : <Navigate to="../dashboard" replace /> },
           { path: 'integrations',                     element: <StoreIntegrations /> },
-          { path: 'mobile-app',                       element: <StoreMobileApp /> },
+          { path: 'mobile-app',                       element: <Navigate to="../apps" replace /> },
           { path: 'activity',                         element: <Navigate to="../settings" replace /> },
           { path: 'followers',                        element: <Navigate to="../customer/list" replace /> },
           { path: 'pos-admin',                        element: <Navigate to="../dashboard" replace /> },

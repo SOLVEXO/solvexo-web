@@ -16,7 +16,7 @@ const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { date
 const randomState = () => { const b = new Uint8Array(12); crypto.getRandomValues(b); return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join(''); };
 
 /** Apps approved by Solvexo. Installing one shows what it may do (consent screen); it then gets its own API token with only those permissions. */
-export default function ConnectedAppsHub() {
+export default function ConnectedAppsHub({ embedded = false }: { embedded?: boolean } = {}) {
   const { storeId } = useStoreWorkspace();
   const navigate = useNavigate();
   const toast = useToast();
@@ -54,9 +54,17 @@ export default function ConnectedAppsHub() {
 
   return (
     <>
-      <StorePageHeader title="Connected apps" subtitle="Apps approved by Solvexo that can read or change store data. You decide what each one may do, and you can remove it at any time."
-        actions={isOwner ? <Button size="sm" variant="secondary" onClick={() => navigate(`/store/${storeId}/build-apps`)}>Build your own app</Button> : undefined} />
-      <div className="px-4 lg:px-7 pt-5 pb-10 w-full flex flex-col gap-5">
+      {!embedded && (
+        <StorePageHeader title="Connected apps" subtitle="Apps approved by Solvexo that can read or change store data. You decide what each one may do, and you can remove it at any time."
+          actions={isOwner ? <Button size="sm" variant="secondary" onClick={() => navigate(`/store/${storeId}/build-apps`)}>Build your own app</Button> : undefined} />
+      )}
+      <div className={embedded ? 'w-full flex flex-col gap-5' : 'px-4 lg:px-7 pt-5 pb-10 w-full flex flex-col gap-5'}>
+        {embedded && (
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <p className="text-[12.5px] text-slate m-0 max-w-[620px]">Apps approved by Solvexo that can read or change store data. You decide what each one may do, and you can remove it at any time.</p>
+            {isOwner && <Button size="sm" variant="secondary" onClick={() => navigate(`/store/${storeId}/build-apps`)}>Build your own app</Button>}
+          </div>
+        )}
         <TabBar tabs={TABS} active={tab} onChange={setTab} />
         {error ? <EmptyState icon={<Blocks size={22} />} title="Could not load" description={error} action={{ label: 'Retry', onClick: load }} />
           : loading ? <SkeletonBox className="h-24 w-full" />
