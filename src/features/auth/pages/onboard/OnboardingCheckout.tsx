@@ -370,6 +370,7 @@ const COMPARE: { group: keyof CheckoutText['groups']; rows: { key: keyof Checkou
     { key: 'mobileApp', get: ALL },
   ] },
   { group: 'support', rows: [
+    { key: 'pos', get: p => flag(p.limits.posAllowed) },
     { key: 'webhooksApi', get: p => flag(p.limits.apiWebhooksAllowed) },
     { key: 'prioritySupport', get: p => flag(p.limits.prioritySupport) },
     { key: 'accountManager', get: p => flag(p.limits.dedicatedAccountManager) },

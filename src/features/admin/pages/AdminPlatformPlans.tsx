@@ -28,6 +28,7 @@ const DEFAULT_LIMITS: PlatformPlanLimits = {
   calculatedShippingRatesAllowed: false, maxMarkets: 3,
   b2bWholesaleAllowed: false, maxB2BCatalogs: 1, monthlyEmailSends: 2000,
   digitalMembershipsAllowed: false, digitalLicensesAllowed: false, digitalCoursesAllowed: false,
+  posAllowed: false,
 };
 
 // Plans saved before these two fields existed get the same defaults the
@@ -74,6 +75,8 @@ const BOOL_FLAGS: { key: BooleanKeys<PlatformPlanLimits>; label: string; soon?: 
   { key: 'digitalCoursesAllowed', label: 'Courses' },
   // Gated in the seller dashboard (Developers page), so a plan can honestly sell it.
   { key: 'apiWebhooksAllowed', label: 'Webhooks & API' },
+  // POS is part of the plan (no separate POS purchase): gated in the web back office and on every POS route.
+  { key: 'posAllowed', label: 'Point of sale (POS)' },
 ];
 
 // ── Trial Settings — the ONE platform-wide "Solvexo Free Trial" policy.

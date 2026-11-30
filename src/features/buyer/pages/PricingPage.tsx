@@ -61,6 +61,7 @@ function compareGroups(t: PricingText): Group[] {
       { label: r.reports, get: p => p.limits.advancedAnalyticsAllowed ? t.advanced : t.standard },
       { label: r.support, get: p => p.limits.dedicatedAccountManager ? t.dedicatedManager : p.limits.prioritySupport ? t.prioritySupport : t.standardSupport },
       { label: r.webhooks, get: p => flag(p.limits.apiWebhooksAllowed) },
+      { label: r.pos, get: p => flag(p.limits.posAllowed) },
     ] },
     { title: g.online, rows: [
       { label: r.themesEditor, get: () => true },

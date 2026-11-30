@@ -93,6 +93,8 @@ const RAW_NAV: { group: string; items: NavItem[]; collapsible?: boolean; groupIc
       { id: 'orders',   Icon: Package,  label: 'Orders',       path: 'orders',  requiredPermission: 'orders.view' },
       { id: 'digital', Icon: Package, label: 'Digital', path: 'digital', requiredPermission: ['digital.view', 'members.manage', 'courses.manage', 'licenses.manage'] },
       { id: 'wholesale', Icon: Package, label: 'Wholesale', path: 'wholesale', requiredPermission: ['b2b.view', 'b2b.manage'], requiredEntitlement: 'b2bWholesaleAllowed' },
+      // Point of sale back office (the till itself is the POS app). Part of the plan from Grow up: hidden, blocked by URL and refused by the API on Basic.
+      { id: 'pos', Icon: Store, label: 'POS', path: 'pos', requiredPermission: 'pos.view', requiredEntitlement: 'posAllowed' },
       { id: 'subscriptions', Icon: Package, label: 'Subscriptions', path: 'subscriptions', requiredPermission: ['product_subscriptions.view', 'product_subscriptions.manage'] },
       { id: 'checkout-rules', Icon: Package, label: 'Checkout rules', path: 'checkout-rules', requiredPermission: ['checkout_rules.view', 'checkout_rules.manage'] },
       { id: 'experiments', Icon: Package, label: 'Experiments', path: 'experiments', requiredPermission: ['experiments.view', 'experiments.manage'] },
@@ -294,7 +296,7 @@ const LAYOUT: { group: string; ids: string[]; collapsible?: boolean; groupIcon?:
   { group: 'Discounts', ids: ['discounts'] },
   // Online Store = everything that builds and tunes the storefront; Sales channels = other places the products are sold (feeds, app).
   { group: 'Online Store', collapsible: true, groupIcon: Store, ids: ['online-store-themes', 'online-store-pages', 'online-store-menus', 'online-store-blog', 'online-store-files', 'online-store-translations', 'search-settings', 'experiments'] },
-  { group: 'Sales channels', ids: ['sales-channels'] },
+  { group: 'Sales channels', ids: ['sales-channels', 'pos'] },
   { group: 'Apps', ids: ['apps'] },
   { group: 'Finance', ids: ['finance', 'accounting'] },
   // Shipping, Checkout rules, COD protection and Webhooks & API are tabs of the Settings hub now (Shopify keeps them under Settings).

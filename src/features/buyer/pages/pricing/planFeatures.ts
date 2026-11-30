@@ -59,6 +59,7 @@ export function planFeatures(plan: PlatformPlan, prev?: PlatformPlan | null, lan
   const digital = ([['digitalMembershipsAllowed', t.digitalMemberships, t.digitalMembershipsWhat], ['digitalLicensesAllowed', t.digitalLicenses, t.digitalLicensesWhat], ['digitalCoursesAllowed', t.digitalCourses, t.digitalCoursesWhat]] as const)
     .filter(([k]) => on(k));
   for (const [, name, what] of digital) out.push({ title: t.sellDigital(name), hint: t.sellDigitalHint(what) });
+  if (on('posAllowed')) out.push({ title: t.pos, hint: t.posHint });
   if (on('apiWebhooksAllowed')) out.push({ title: t.webhooks, hint: t.webhooksHint });
   if (more(l.maxMarkets, p.maxMarkets)) {
     out.push({ title: unlimited(l.maxMarkets) ? t.unlimitedCurrencies : t.currencies(l.maxMarkets!),
