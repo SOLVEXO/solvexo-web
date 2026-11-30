@@ -4,7 +4,7 @@ import { Link, useBlocker } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, ImagePlus, Loader2, Lock, RotateCcw, Sparkles, Unlock, Wand2 } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { StorePageHeader, useStoreWorkspace } from '@/components/layouts/StoreLayout';
-import { ColorField, Select, SkeletonBox } from '@/components/comman/ui';
+import { ColorField, ImageUpload, Select, SkeletonBox } from '@/components/comman/ui';
 import { UnsavedChangesDialog } from '@/components/layouts/UnsavedChangesDialog';
 import {
   apiGetBrandKit, apiGetStoreTheme, apiListInstalledThemes, apiSaveBrandKit, apiUpdateStoreThemeColors, brandKitColors,
@@ -91,6 +91,21 @@ export function BrandKitPage() {
   const [tagline, setTagline] = useState('');
   const [identitySaving, setIdentitySaving] = useState(false);
   useEffect(() => { setBrandName(store?.name ?? ''); setTagline(store?.tagline ?? ''); }, [store?.name, store?.tagline]);
+  // The favicon is the seller's own upload (never derived from the logo or the kit); it saves straight to the live store like the brand name.
+  const [faviconSaving, setFaviconSaving] = useState(false);
+  const saveFavicon = async (url: string) => {
+    if (url === (store?.faviconUrl ?? '')) return;
+    setFaviconSaving(true);
+    try {
+      await apiUpdateStore({ storeId, faviconUrl: url });
+      refetchStore();
+      toast.success(url ? 'Favicon saved. It is live on your store now.' : 'Favicon removed.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not save your favicon.');
+    } finally {
+      setFaviconSaving(false);
+    }
+  };
   const identityDirty = brandName.trim() !== (store?.name ?? '') || tagline.trim() !== (store?.tagline ?? '');
   const saveIdentity = async () => {
     if (!brandName.trim()) { toast.error('Your brand name cannot be empty.'); return; }
@@ -434,15 +449,19 @@ export function BrandKitPage() {
             </div>
           </Card>
 
-          <Card title="Logo and favicon" hint="Your brand assets live in Settings. They are shown here so you can see them next to your colours.">
+          <Card title="Logo and favicon" hint="Your logo lives in Settings. The favicon (the small icon in the browser tab) can be changed right here.">
             <div className="flex items-center gap-4">
               <div className="h-14 min-w-14 max-w-[160px] rounded-lg border border-bone bg-cream flex items-center justify-center px-2">
                 {store?.logo ? <img src={store.logo} alt="Store logo" className="max-h-12 max-w-full object-contain" /> : <span className="text-[11px] text-slate">No logo</span>}
               </div>
-              <div className="h-10 w-10 rounded-lg border border-bone bg-cream flex items-center justify-center">
-                {store?.faviconUrl ? <img src={store.faviconUrl} alt="Favicon" className="max-h-8 max-w-8 object-contain" /> : <span className="text-[10px] text-slate">None</span>}
+              <Link to={`/store/${storeId}/settings`} className="ml-auto text-[12.5px] font-semibold text-brand-orange no-underline">Change logo in Settings</Link>
+            </div>
+            <div className="mt-4 rounded-xl border border-bone bg-cream/50 p-4">
+              <p className="m-0 text-[13px] font-semibold text-charcoal">Favicon</p>
+              <p className="mb-3 mt-0.5 text-[11.5px] text-slate">Square image, at least 32 x 32 px. Without one, your store's tab shows no icon.</p>
+              <div aria-busy={faviconSaving} className={faviconSaving ? 'opacity-60 pointer-events-none' : ''}>
+                <ImageUpload value={store?.faviconUrl ? [store.faviconUrl] : []} onChange={urls => void saveFavicon(urls[0] ?? '')} maxFiles={1} storeId={storeId} />
               </div>
-              <Link to={`/store/${storeId}/settings`} className="ml-auto text-[12.5px] font-semibold text-brand-orange no-underline">Change in Settings</Link>
             </div>
           </Card>
 
