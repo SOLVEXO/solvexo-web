@@ -8,6 +8,9 @@ import { usePreloadVariantCovers } from '../../core/product/usePreloadVariantCov
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Section } from '@/api/services/storefrontTypes';
 import { ProductTrustBadges } from '../../core/product/trustBadges';
+import { ProductQuestions } from '../../core/product/ProductQuestions';
+import { FrequentlyBought } from '../../core/product/FrequentlyBought';
+import { LedupBuyNow, LedupCollapsibleTab, LedupPickup, LedupShare, LedupSizeChart, LedupSku, LedupSpecs, LedupTextBlock, LedupWishlist } from '../components/product/LedupProductExtras';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
 import { useNavigate, useParams } from 'react-router-dom';
 import { VendorLink } from '@/features/storefront-themes/core/VendorLink';
@@ -170,10 +173,11 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   const description = product.description ? sanitizeHtml(product.description) : '';
   const short = product.shortDescription?.trim();
 
-  const add = async () => {
+  const add = async (goCheckout = false) => {
     if (embedded) return; // the editor preview never touches a real cart
     const ok = await addToCart(detail.product._id, variant._id, isDigital ? 'digital' : 'physical', safeQty);
-    if (ok && drawerMounted) openDrawer(); else if (ok) navigate('/cart');
+    if (!ok) return;
+    if (goCheckout) navigate('/checkout'); else if (drawerMounted) openDrawer(); else navigate('/cart');
   };
 
   const rowCls = 'grid grid-cols-[minmax(0,1fr)_2.2fr] items-center gap-4 border-b border-[#e2dedb] py-6 last:border-b-0';
@@ -280,12 +284,23 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
                 <span className="w-10 text-center text-sm font-semibold text-stone-900" aria-live="polite">{safeQty}</span>
                 <button type="button" aria-label={ts('product.increaseQty', 'Increase quantity')} disabled={safeQty >= rules.max} onClick={() => setQty(clampQty(safeQty + rules.step, rules))} className="p-1 text-stone-500 hover:text-stone-900 disabled:opacity-30"><Plus size={14} aria-hidden /></button>
               </div>
-              <LedupButton variant="primary" onClick={add} loading={busy} disabled={!canBuy} className="!h-12 !px-8 flex-1">
+              <LedupButton variant="primary" onClick={() => void add()} loading={busy} disabled={!canBuy} className="!h-12 !px-8 flex-1">
                 <ShoppingBag size={16} aria-hidden /> {!canBuy ? ts('product.soldOut', 'Sold out') : pre ? ts('product.preorder', 'Pre-order') : ts('product.addToCart', 'Add to cart')}
               </LedupButton>
             </div>}
 </>
 ),
+    product_buy_now: s => wholesale.locked ? null : <LedupBuyNow settings={s} disabled={!canBuy} loading={busy} onBuy={() => void add(true)} />,
+    product_wishlist: () => <LedupWishlist productId={detail.product._id} variantId={variant._id} />,
+    product_share: s => <LedupShare settings={s} title={product.name} image={product.images?.[0]} variantId={variants.length > 1 ? variant._id : undefined} />,
+    product_sku: () => <LedupSku sku={variant.sku} />,
+    product_specs: () => <LedupSpecs storeId={store.storeId} productId={detail.product._id} />,
+    product_collapsible_tab: s => <LedupCollapsibleTab settings={s} />,
+    product_size_chart: s => <LedupSizeChart settings={s} />,
+    product_pickup: s => <LedupPickup storeId={store.storeId} storeName={store.name} settings={s} available={canBuy && !isDigital} />,
+    product_text: s => typeof s.text === 'string' && s.text.trim() ? <LedupTextBlock settings={s} /> : null,
+    product_questions: s => <ProductQuestions preview={embedded} storeId={store.storeId} productId={detail.product._id} settings={s} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, radius: t.fieldRadiusPx, accent: t.colors.accent, accentInk: t.colors.accentInk, fontBody: t.fonts.body }} />,
+    product_frequently_bought: s => <FrequentlyBought preview={embedded} storeId={store.storeId} settings={s} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, radius: t.fieldRadiusPx, accent: t.colors.accent, accentInk: t.colors.accentInk, fontBody: t.fonts.body }} main={{ productId: detail.product._id, variantId: variant._id, type: isDigital ? 'digital' : 'physical', name: product.name, image: images[0] ?? null, price: variant.price, currency: base, canBuy }} />,
     product_trust_badges: s => <ProductTrustBadges settings={s} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, radius: t.fieldRadiusPx, fontBody: t.fonts.body }} />,
   };
 
