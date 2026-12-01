@@ -115,8 +115,9 @@ export function SettingsNavPanel({
   }, [groups, query]);
 
   return (
-    // The whole list is shown at its natural height and scrolls with the page (no inner scroll bar).
-    <div className={clsx('flex flex-col bg-white border border-bone rounded-2xl overflow-hidden', className)}>
+    // The panel stays fixed under the page header; when the list is taller than
+    // the screen only the list scrolls (search box stays on top).
+    <div className={clsx('flex flex-col bg-white border border-bone rounded-2xl overflow-hidden max-h-[calc(100dvh-88px-48px)]', className)}>
       {searchable && (
         <div className="shrink-0 p-3 border-b border-fog">
           <div className="relative">
@@ -133,7 +134,10 @@ export function SettingsNavPanel({
         </div>
       )}
 
-      <nav className="p-2">
+      <nav
+        data-lenis-prevent
+        className="p-2 flex-1 min-h-0 overflow-y-auto overscroll-contain scroll-smooth [scrollbar-width:thin] [scrollbar-color:#d9d4cf_transparent] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#d9d4cf] hover:[&::-webkit-scrollbar-thumb]:bg-[#bdb6af]"
+      >
         {visible.map(group => (
           <div key={group.label} className="mb-1 last:mb-0">
             <p className="px-2.5 pt-2.5 pb-1 text-[10px] font-bold text-slate uppercase tracking-[0.08em]">
