@@ -72,7 +72,7 @@ registerFashionSection('video', (section, _b, colors) => {
   return (
     <SectionShell colors={colors} heading={s.heading}>
       <div className="mx-auto max-w-[960px] overflow-hidden" style={{ aspectRatio: ratio, borderRadius: 24, background: colors.bgAlt }}>
-        {embed ? <iframe src={embed} title={s.heading || ts('pg.word_video', 'Video')} className="size-full border-0" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
+        {embed ? <iframe src={embed} title={s.heading || ts('pg.word_video', 'Video')} className="size-full border-0" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" loading="lazy" />
           : <video src={src} controls playsInline preload="metadata" className="size-full object-cover"><track kind="captions" /></video>}
       </div>
     </SectionShell>
