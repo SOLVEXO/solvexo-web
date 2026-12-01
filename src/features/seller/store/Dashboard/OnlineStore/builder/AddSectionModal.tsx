@@ -56,6 +56,46 @@ function Mock({ kind }: { kind: PresetMock }) {
   return <span className="flex items-center bg-white rounded-md border border-bone p-2" style={{ minHeight: 78 }}>{content}</span>;
 }
 
+/** A new section starts with a few example items (like Shopify's sample rows), so it is never an invisible empty section. */
+const SAMPLE_BLOCKS: Record<string, { type: string; settings: Record<string, unknown> }[]> = {
+  faq: [
+    { type: 'faq_item', settings: { question: 'How long does delivery take?', answer: 'Most orders arrive in 2–5 working days.' } },
+    { type: 'faq_item', settings: { question: 'What is your return policy?', answer: 'You can return unused items within 7 days of delivery.' } },
+  ],
+  feature_list: [
+    { type: 'feature_item', settings: { icon: 'truck', title: 'Fast delivery', description: 'Orders leave our shop within 24 hours.' } },
+    { type: 'feature_item', settings: { icon: 'shield', title: 'Secure payment', description: 'Pay online safely or on delivery.' } },
+    { type: 'feature_item', settings: { icon: 'refresh', title: 'Easy returns', description: 'Changed your mind? Return within 7 days.' } },
+  ],
+  multicolumn: [
+    { type: 'multicolumn_column', settings: { heading: 'Choose', body: 'Browse and add what you love to your cart.' } },
+    { type: 'multicolumn_column', settings: { heading: 'Order', body: 'Pay online or choose cash on delivery.' } },
+    { type: 'multicolumn_column', settings: { heading: 'Enjoy', body: 'We deliver to your door in a few days.' } },
+  ],
+  testimonials: [
+    { type: 'testimonial', settings: { quote: 'Great quality and fast delivery. I will order again.', author: 'A happy customer' } },
+    { type: 'testimonial', settings: { quote: 'Exactly as described. Friendly support too.', author: 'Another customer' } },
+  ],
+  trust_badges: [
+    { type: 'trust_badge_item', settings: { icon: 'truck', text: 'Free delivery' } },
+    { type: 'trust_badge_item', settings: { icon: 'shield', text: 'Secure payment' } },
+    { type: 'trust_badge_item', settings: { icon: 'refresh', text: 'Easy returns' } },
+  ],
+  stats_counter: [
+    { type: 'stat_item', settings: { value: '1,000+', label: 'Happy customers' } },
+    { type: 'stat_item', settings: { value: '4.8', label: 'Average rating' } },
+    { type: 'stat_item', settings: { value: '24h', label: 'Dispatch time' } },
+  ],
+  marquee: [
+    { type: 'marquee_item', settings: { text: 'Free delivery over a set amount' } },
+    { type: 'marquee_item', settings: { text: 'Easy 7-day returns' } },
+  ],
+  multirow: [
+    { type: 'multirow_row', settings: { heading: 'Designed with care', body: 'Tell your story here: what you make and why it matters.' } },
+  ],
+};
+const sampleBlocks = (type: string) => (SAMPLE_BLOCKS[type] ?? []).map(b => ({ ...b, settings: { ...b.settings } }));
+
 export function AddSectionModal({
   onPick, onClose, supportedTypes, layoutThemeId, layoutScope, library, onPickSaved, storeSections, builderPath, onRefreshMine, returnTo,
 }: {
@@ -253,10 +293,7 @@ export function AddSectionModal({
                 key={meta.type}
                 onClick={() => {
                   // A new FAQ starts with sample questions (like Shopify's sample rows) so it is never an invisible empty section.
-                  const sample = meta.type === 'faq' ? [
-                    { type: 'faq_item', settings: { question: 'How long does delivery take?', answer: 'Most orders arrive in 2–5 working days.' } },
-                    { type: 'faq_item', settings: { question: 'What is your return policy?', answer: 'You can return unused items within 7 days of delivery.' } },
-                  ] : [];
+                  const sample = sampleBlocks(meta.type);
                   onPick([{ type: meta.type, settings: { ...meta.defaultSettings }, blocks: sample } as never]); onClose();
                 }}
                 className="flex items-start gap-3 p-3.5 rounded-xl border border-bone bg-white text-left cursor-pointer transition-colors hover:border-brand-orange/50"
