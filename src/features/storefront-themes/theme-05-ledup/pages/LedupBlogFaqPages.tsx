@@ -12,6 +12,7 @@ import { useStoreTextIndex } from '@/features/storefront/storeTextContext';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicBlogPost, apiListPublicBlogPosts, type BlogPostSummary } from '@/api/services/storeBlog';
 import { apiListPublicStoreFaqs } from '@/api/services/storeFaq';
+import { apiGetPublicStorePage, apiPublicPageMayExist } from '@/api/services/storePages';
 import type { Block } from '@/api/services/storefrontTypes';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { useJsonLd } from '../../core/hooks/useJsonLd';
@@ -22,7 +23,7 @@ import { blogIndexPath, blogPostPath, formatPostDate, readingMinutes, relatedPos
 import { safeUrl } from '../../core/community/communityFormat';
 import { useLoad } from '../../core/pageHooks';
 import { LedupBox, LedupError, LedupSkeleton } from '../ui/ledupUi';
-import { LedupNotFoundPage } from './LedupContentPages';
+import { LedupCustomPage, LedupNotFoundPage } from './LedupContentPages';
 
 function PostCard({ post, blogSlug }: { post: BlogPostSummary; blogSlug?: string }) {
   const href = blogPostPath(blogSlug, handleOf(post));
@@ -190,8 +191,23 @@ export function LedupBlogPostPage() {
   );
 }
 
-/** `/faqs`: the questions the seller manages under Online Store, as an accordion. */
+/** `/faqs` - a seller-built page with slug `faqs` wins (only the seller's sections, no automatic title); otherwise the built-in list of questions. */
 export function LedupFaqsPage() {
+  const { store } = useStorefront();
+  const { data: sellerPage, loading } = useLoad(
+    async () => {
+      if (!(await apiPublicPageMayExist(store.storeId, 'faqs'))) return null;
+      return apiGetPublicStorePage(store.storeId, 'faqs').then(r => r.data ?? null).catch(() => null);
+    },
+    [store.storeId], `faqpage:${store.storeId}`,
+  );
+  if (loading) return <LedupBox><LedupSkeleton h={240} rows={2} /></LedupBox>;
+  if (sellerPage) return <LedupCustomPage slug="faqs" />;
+  return <LedupBuiltInFaqs />;
+}
+
+/** The questions the seller manages under Online Store > FAQs, as an accordion. */
+function LedupBuiltInFaqs() {
   const { store } = useStorefront();
   useStorefrontSeo({ title: ts('faq.title', 'Frequently asked questions') });
   const { data: source, loading, error, retry } = useLoad(() => apiListPublicStoreFaqs(store.storeId).then(r => r.data ?? []), [store.storeId], `faqs:${store.storeId}`);
