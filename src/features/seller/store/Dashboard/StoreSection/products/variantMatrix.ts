@@ -21,7 +21,7 @@ export interface VariantCombination {
 }
 
 /** Matches the backend's `MAX_OPTIONS_PER_VARIANT` (ProductVariant.options is capped at 3 attributes). */
-export const MAX_OPTION_TYPES = 3;
+export const MAX_OPTION_TYPES = 6;
 
 /** Matches Shopify's own documented ceiling — a sane bound so a seller can't accidentally generate an unusable four-digit matrix from a typo (e.g. pasting 40 values into one field). */
 export const MAX_VARIANT_COMBINATIONS = 100;
@@ -108,3 +108,4 @@ export function setSwatchColor(swatches: OptionSwatch[], option: string, value: 
   const rest = swatches.filter(s => !(s.option === option && s.value === value));
   return color ? [...rest, { option, value, color }] : rest;
 }
+
