@@ -6,7 +6,9 @@ import { parseProductVideo } from '@/utils/productVideo';
 const MAX_VIDEO_MB = 100;
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v'];
 
-export interface ProductVideoValue { videoUrl: string; videoFirst: boolean }
+export interface ProductVideoValue { videoUrl: string; videoFirst: boolean; moreVideos?: string[] }
+
+const MAX_MORE = 5;
 
 /** Optional product video, shown with the photos: upload a file or paste any https link. The seller decides whether it comes first (cover) in the gallery. */
 export function ProductVideoField({ value, onChange, bare = false, title = 'Video', hint }: {
@@ -68,7 +70,7 @@ export function ProductVideoField({ value, onChange, bare = false, title = 'Vide
             </div>
             <button
               type="button"
-              onClick={() => onChange({ videoUrl: '', videoFirst: false })}
+              onClick={() => { const more = value.moreVideos ?? []; onChange({ videoUrl: more[0] ?? '', videoFirst: false, moreVideos: more.slice(1) }); }}
               className="shrink-0 flex items-center gap-1 px-3 py-[7px] rounded-[9px] text-[12px] font-semibold border border-bone bg-white text-charcoal cursor-pointer"
             >
               <X size={12} /> Remove
@@ -81,6 +83,7 @@ export function ProductVideoField({ value, onChange, bare = false, title = 'Vide
             </label>
           )}
           {!bare && value.videoFirst && <p className="text-[11.5px] text-slate -mt-1">Shop pages and search results still use your first photo as the thumbnail.</p>}
+          {!bare && <MoreVideos value={value} onChange={onChange} />}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -113,6 +116,81 @@ export function ProductVideoField({ value, onChange, bare = false, title = 'Vide
         </div>
       )}
 
+      {(message || uploadError) && <p role="alert" className="mt-2 text-[12px] text-error">{message || uploadError}</p>}
+    </div>
+  );
+}
+
+/** Extra product videos after the first one: they sit in the gallery after the photos, in this order. */
+function MoreVideos({ value, onChange }: { value: ProductVideoValue; onChange: (v: ProductVideoValue) => void }) {
+  const more = value.moreVideos ?? [];
+  const { upload, uploading, error: uploadError, clearError } = useUpload('public');
+  const [link, setLink] = useState('');
+  const [message, setMessage] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+  const setMore = (next: string[]) => onChange({ ...value, moreVideos: next });
+  const add = (url: string) => { if (url === value.videoUrl || more.includes(url)) { setMessage('This video is already added.'); return; } setMore([...more, url]); };
+  const handleFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setMessage(''); clearError();
+    if (!VIDEO_TYPES.includes(file.type)) { setMessage('Please choose an MP4, WebM or MOV video.'); return; }
+    if (file.size > MAX_VIDEO_MB * 1024 * 1024) { setMessage(`The video is larger than ${MAX_VIDEO_MB} MB. Compress it, or paste a link to it instead.`); return; }
+    upload(file).then(data => add(data.url)).catch(() => {});
+  };
+  const addLink = () => {
+    setMessage('');
+    const text = link.trim();
+    if (!text) return;
+    if (!parseProductVideo(text)) { setMessage('The link must start with https:// — paste the full address of the video.'); return; }
+    add(text);
+    setLink('');
+  };
+  const move = (i: number, dir: -1 | 1) => {
+    const k = i + dir;
+    if (k < 0 || k >= more.length) return;
+    const next = [...more];
+    [next[i], next[k]] = [next[k], next[i]];
+    setMore(next);
+  };
+  return (
+    <div className="mt-1 pt-3 border-t border-bone">
+      <p className="text-[13px] font-semibold text-charcoal">More videos <span className="font-normal text-slate">({more.length}/{MAX_MORE})</span></p>
+      <p className="text-[12px] text-slate mb-2">Extra videos appear in the gallery after the photos, in this order.</p>
+      {more.length > 0 && (
+        <ul className="m-0 mb-3 flex list-none flex-col gap-2 p-0">
+          {more.map((u, i) => {
+            const p = parseProductVideo(u);
+            return (
+              <li key={u} className="flex items-center gap-3">
+                <div className="relative size-[56px] shrink-0 overflow-hidden rounded-lg border border-bone bg-black">
+                  {p?.poster && <img src={p.poster} alt="" className="size-full object-cover" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />}
+                  <span className="absolute inset-0 flex items-center justify-center"><span className="flex size-6 items-center justify-center rounded-full bg-black/60 text-white"><Play size={11} fill="currentColor" /></span></span>
+                </div>
+                <p className="m-0 min-w-0 flex-1 truncate text-[12px] text-slate">{u}</p>
+                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up" className="cursor-pointer rounded-md border border-bone bg-white px-2 py-1 text-[12px] disabled:opacity-40">↑</button>
+                <button type="button" onClick={() => move(i, 1)} disabled={i === more.length - 1} aria-label="Move down" className="cursor-pointer rounded-md border border-bone bg-white px-2 py-1 text-[12px] disabled:opacity-40">↓</button>
+                <button type="button" onClick={() => setMore(more.filter((_, j) => j !== i))} className="flex cursor-pointer items-center gap-1 rounded-[9px] border border-bone bg-white px-3 py-[6px] text-[12px] font-semibold text-charcoal"><X size={12} /> Remove</button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {more.length < MAX_MORE && (
+        <div className="flex flex-wrap items-end gap-2">
+          <input ref={fileRef} type="file" accept={VIDEO_TYPES.join(',')} onChange={handleFile} className="hidden" aria-label="Upload another product video" />
+          <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()}
+            className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-bone bg-white px-4 py-[9px] text-[12.5px] font-semibold text-charcoal disabled:opacity-60">
+            {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+            {uploading ? 'Uploading video…' : 'Upload another video'}
+          </button>
+          <input value={link} onChange={e => setLink(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addLink(); } }}
+            placeholder="Or paste a video link (https://…)" aria-label="Another video link"
+            className="min-w-[200px] flex-1 rounded-[10px] border border-bone bg-white px-3 py-[9px] text-[13px] text-charcoal outline-none focus:border-brand-orange" />
+          <button type="button" onClick={addLink} className="shrink-0 cursor-pointer rounded-[10px] border border-bone bg-white px-4 py-[9px] text-[12.5px] font-semibold text-charcoal">Add</button>
+        </div>
+      )}
       {(message || uploadError) && <p role="alert" className="mt-2 text-[12px] text-error">{message || uploadError}</p>}
     </div>
   );

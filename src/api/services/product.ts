@@ -153,6 +153,8 @@ export interface StoreProduct extends ProductSellingOptions {
   /** Optional gallery video (uploaded file or YouTube / Vimeo link). */
   videoUrl?:         string;
   videoFirst?:       boolean;
+  /** More gallery videos after `videoUrl` (up to 5). */
+  moreVideos?:       string[];
   tags:              string[];
   /** Shopify shipping profile (physical products); null/absent = General. */
   shippingProfileId?: string | null;
@@ -194,6 +196,8 @@ export interface CreatePhysicalPayload extends ProductSellingOptions {
   /** Optional gallery video (uploaded file or YouTube / Vimeo link). */
   videoUrl?:         string;
   videoFirst?:       boolean;
+  /** More gallery videos after `videoUrl` (up to 5). */
+  moreVideos?:       string[];
   tags:              string[];
   isListedOnSolvexo: boolean;
   status:            'draft' | 'active' | 'scheduled' | 'inactive';
@@ -223,6 +227,8 @@ export interface CreateDigitalPayload {
   /** Optional gallery video (uploaded file or YouTube / Vimeo link). */
   videoUrl?:         string;
   videoFirst?:       boolean;
+  /** More gallery videos after `videoUrl` (up to 5). */
+  moreVideos?:       string[];
   tags:              string[];
   isListedOnSolvexo: boolean;
   status:            'draft' | 'active' | 'scheduled' | 'inactive';
@@ -245,6 +251,8 @@ export interface EditPhysicalPayload extends ProductSellingOptions {
   /** Optional gallery video (uploaded file or YouTube / Vimeo link). */
   videoUrl?:         string;
   videoFirst?:       boolean;
+  /** More gallery videos after `videoUrl` (up to 5). */
+  moreVideos?:       string[];
   tags:              string[];
   isListedOnSolvexo: boolean;
   status:            'draft' | 'active' | 'scheduled' | 'inactive';
@@ -269,6 +277,7 @@ export interface EditDigitalPayload {
   subCategoryId:  string | null;
   videoUrl?:      string;
   videoFirst?:    boolean;
+  moreVideos?:    string[];
   educationLevel?: EducationLevel | null;
   customLevel?:   string | null;
   status:         'draft' | 'active' | 'scheduled' | 'inactive';

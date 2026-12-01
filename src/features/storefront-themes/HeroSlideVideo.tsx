@@ -38,8 +38,10 @@ function SlideVideo({ src, poster, active, className }: { src: string; poster?: 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    if (active) void v.play().catch(() => { /* autoplay blocked: the poster image stays */ });
-    else v.pause();
+    if (active) {
+      const started = v.play() as Promise<void> | undefined; // older browsers return nothing
+      started?.catch?.(() => { /* autoplay blocked: the poster image stays */ });
+    } else v.pause();
   }, [active]);
   return (
     <video

@@ -101,7 +101,7 @@ const blankPhys = {
   stock: '', sku: '', barcode: '', shippingWeight: '', length: '', width: '', height: '', countryOfOrigin: '', hsCode: '', customsDescription: '', taxable: 'yes', categoryId: '', subCategoryId: '',
   status: 'draft' as ProductStatus, isListedOnSolvexo: false,
   scheduledAt: '', tagInput: '', tags: [] as string[], images: [] as string[],
-  videoUrl: '', videoFirst: false,
+  videoUrl: '', videoFirst: false, moreVideos: [] as string[],
   shippingProfileId: '',
   supplierId: '',
   selling: initSellingOptions,
@@ -117,7 +117,7 @@ const blankDig = {
   name: '', description: '', shortDescription: '', tabs: [] as ProductTabInput[], price: '', compareAtPrice: '', categoryId: '', subCategoryId: '',
   status: 'draft' as ProductStatus, isListedOnSolvexo: false,
   scheduledAt: '', tagInput: '', tags: [] as string[], images: [] as string[],
-  videoUrl: '', videoFirst: false,
+  videoUrl: '', videoFirst: false, moreVideos: [] as string[],
   files: [] as DigitalFileRow[],
   licenseEnabled: false, licenseLimit: '1',
   downloadLimit: 'unlimited', linkExpiryDays: '',
@@ -146,7 +146,7 @@ function physFromEntry(p: StoreProduct, v: ProductVariant): PhysForm {
     subCategoryId: p.subCategoryId ?? '',
     status: p.status as ProductStatus, isListedOnSolvexo: p.isListedOnSolvexo,
     scheduledAt: '', tags: [...(p.tags ?? [])], tagInput: '', images: [...(p.images ?? [])],
-    videoUrl: p.videoUrl ?? '', videoFirst: !!p.videoFirst,
+    videoUrl: p.videoUrl ?? '', videoFirst: !!p.videoFirst, moreVideos: [...(p.moreVideos ?? [])],
     shippingProfileId: p.shippingProfileId ?? '',
     supplierId: p.supplierId ?? '',
     selling: sellingOptionsFromProduct(p),
@@ -202,7 +202,7 @@ function digFromEntry(p: StoreProduct, v: ProductVariant): DigForm {
     subCategoryId: p.subCategoryId ?? '',
     status: p.status as ProductStatus, isListedOnSolvexo: p.isListedOnSolvexo,
     scheduledAt: '', tags: [...(p.tags ?? [])], tagInput: '', images: [...(p.images ?? [])],
-    videoUrl: p.videoUrl ?? '', videoFirst: !!p.videoFirst,
+    videoUrl: p.videoUrl ?? '', videoFirst: !!p.videoFirst, moreVideos: [...(p.moreVideos ?? [])],
     files: rowsFromServer(d?.files),
     licenseEnabled: !!d?.licenseKeys?.enabled,
     licenseLimit: String(d?.licenseKeys?.activationLimit ?? 1),
@@ -350,7 +350,7 @@ export default function StoreEditProduct() {
         const res = await apiEditPhysicalProduct(productId, {
           productId, name: phys.name, description: phys.description, shortDescription: phys.shortDescription, tabs: phys.tabs, optionSwatches: pruneSwatches(phys.optionTypes, phys.optionSwatches),
           categoryId: phys.categoryId || null,
-          subCategoryId: phys.subCategoryId || null, images: phys.images, videoUrl: phys.videoUrl, videoFirst: phys.videoFirst, tags: phys.tags,
+          subCategoryId: phys.subCategoryId || null, images: phys.images, videoUrl: phys.videoUrl, videoFirst: phys.videoFirst, moreVideos: phys.moreVideos, tags: phys.tags,
           isListedOnSolvexo: phys.isListedOnSolvexo, status: finalStatus,
           scheduledAt: finalStatus === 'scheduled' ? phys.scheduledAt || null : null,
           templateKey,
@@ -433,7 +433,7 @@ export default function StoreEditProduct() {
           subCategoryId: dig.subCategoryId || null,
           educationLevel: pType === 'educational' ? (dig.educationLevel || null) : undefined,
           customLevel: pType === 'educational' && dig.educationLevel === 'other' ? dig.customLevel : undefined,
-          videoUrl: dig.videoUrl, videoFirst: dig.videoFirst,
+          videoUrl: dig.videoUrl, videoFirst: dig.videoFirst, moreVideos: dig.moreVideos,
           status: finalStatus,
           scheduledAt: finalStatus === 'scheduled' ? dig.scheduledAt || null : null,
           price: Number(dig.price),
@@ -601,10 +601,10 @@ export default function StoreEditProduct() {
               tags={pType === 'physical' ? Object.fromEntries(Object.entries(photoLabels(phys.variantRows)).map(([u, l]) => [u, tagText(l)])) : undefined}
             />
             <ProductVideoField
-              value={{ videoUrl: cur.videoUrl, videoFirst: cur.videoFirst }}
+              value={{ videoUrl: cur.videoUrl, videoFirst: cur.videoFirst, moreVideos: cur.moreVideos }}
               onChange={v => {
-                if (pType === 'physical') { sp('videoUrl', v.videoUrl); sp('videoFirst', v.videoFirst); }
-                else { sd('videoUrl', v.videoUrl); sd('videoFirst', v.videoFirst); }
+                if (pType === 'physical') { sp('videoUrl', v.videoUrl); sp('videoFirst', v.videoFirst); sp('moreVideos', v.moreVideos ?? []); }
+                else { sd('videoUrl', v.videoUrl); sd('videoFirst', v.videoFirst); sd('moreVideos', v.moreVideos ?? []); }
               }}
             />
           </Card>

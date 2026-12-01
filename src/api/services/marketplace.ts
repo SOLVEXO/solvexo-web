@@ -81,6 +81,7 @@ export interface MarketplaceProduct {
   /** Optional gallery video (uploaded file or YouTube / Vimeo link). */
   videoUrl?:         string;
   videoFirst?:       boolean;
+  moreVideos?:       string[];
   tags?:             string[];
   digital?:          DigitalProduct | null;
   viewCount:         number;

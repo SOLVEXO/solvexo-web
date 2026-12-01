@@ -132,14 +132,23 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
   }, [detail?.product._id, variants]);
 
   const images = useMemo(() => variantGallery(variant, variants, detail?.product.images), [variant, variants, detail?.product.images]);
-  // Optional product video: one more item in the gallery, first or last as the seller chose.
-  const video = useMemo(() => parseProductVideo(variant?.videoUrl || detail?.product.videoUrl), [variant?.videoUrl, detail?.product.videoUrl]);
-  const videoAt = video ? (detail?.product.videoFirst ? 0 : images.length) : -1;
-  const mediaCount = images.length + (video ? 1 : 0);
+  // Product videos (the first one, plus up to 5 more) sit in the gallery with the photos: the first video leads when the seller made it the cover, the rest follow the photos.
+  const videos = useMemo(() => [variant?.videoUrl || detail?.product.videoUrl, ...(detail?.product.moreVideos ?? [])].map(v => parseProductVideo(v)).filter((v): v is NonNullable<ReturnType<typeof parseProductVideo>> => !!v), [variant?.videoUrl, detail?.product.videoUrl, detail?.product.moreVideos]);
+  const media = useMemo(() => {
+    const m: Array<{ kind: 'photo'; photo: number } | { kind: 'video'; v: number }> = [];
+    const lead = videos.length > 0 && !!detail?.product.videoFirst;
+    if (lead) m.push({ kind: 'video', v: 0 });
+    images.forEach((_, photo) => m.push({ kind: 'photo', photo }));
+    videos.forEach((_, v) => { if (!(lead && v === 0)) m.push({ kind: 'video', v }); });
+    return m;
+  }, [videos, images, detail?.product.videoFirst]);
+  const mediaCount = media.length;
   const imageIndex = gallery.vid === (variant?._id ?? '') ? Math.min(gallery.i, Math.max(0, mediaCount - 1)) : 0;
-  const videoActive = !!video && imageIndex === videoAt;
-  const photoIndex = video && imageIndex > videoAt ? imageIndex - 1 : imageIndex; // position among the photos only
-  const mediaOfPhoto = (i: number) => (video && videoAt === 0 ? i + 1 : i);
+  const current = media[imageIndex];
+  const video = current?.kind === 'video' ? (videos[current.v] ?? null) : null; // the video on screen right now
+  const videoActive = !!video;
+  const photoIndex = current?.kind === 'photo' ? current.photo : 0; // position among the photos only
+  const mediaOfPhoto = (i: number) => Math.max(0, media.findIndex(m => m.kind === 'photo' && m.photo === i));
   const setImageIndex = (i: number) => setGallery({ vid: variant?._id ?? '', i });
 
   // Fetch every gallery photo up front so switching thumbnails or variants shows the next one at once.
@@ -312,7 +321,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
           {layout.mediaOn && (
             <div className="lg:sticky lg:top-24 lg:col-span-7">
-              {(layout.media.layout === 'grid' || layout.media.layout === 'stacked') && !video && images.length > 0 ? (
+              {(layout.media.layout === 'grid' || layout.media.layout === 'stacked') && videos.length === 0 && images.length > 0 ? (
                 <PhotoStack images={images} columns={layout.media.layout === 'grid' ? 2 : 1} aspect={layout.media.aspect ?? '4 / 5'} radius={24} background={t.colors.bgAlt} alt={product.name}
                   imgAttrs={(src, i) => imgProps(src, [480, 768, 1024], i === 0 ? '(min-width: 1024px) 58vw, 100vw' : '(min-width: 1024px) 29vw, 50vw')} onZoom={layout.media.zoom ? i => { setImageIndex(mediaOfPhoto(i)); setZoom(true); } : undefined} />
               ) : mediaCount === 0 ? <div style={{ aspectRatio: layout.media.aspect ?? '4 / 5', background: t.colors.bgAlt, borderRadius: 24 }} /> : (
@@ -343,11 +352,12 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
                     <div className={layout.media.layout === 'thumbs_bottom' ? '' : 'md:relative md:w-[84px] md:shrink-0'}>
                     <div className={`fx-hide-scroll flex gap-3 overflow-x-auto ${layout.media.layout === 'thumbs_bottom' ? '' : 'md:absolute md:inset-0 md:flex-col md:overflow-y-auto md:overflow-x-hidden'}`}>
                       {Array.from({ length: mediaCount }, (_, i) => {
-                        const isVideo = i === videoAt;
-                        const photo = video && i > videoAt ? i - 1 : i;
-                        const src = isVideo ? (video?.poster ?? images[0]) : images[photo];
+                        const m = media[i];
+                        const isVideo = m.kind === 'video';
+                        const photo = m.kind === 'photo' ? m.photo : 0;
+                        const src = m.kind === 'video' ? (videos[m.v]?.poster ?? images[0]) : images[photo];
                         return (
-                          <button key={(isVideo ? 'video' : src) + i} type="button" onClick={() => setImageIndex(i)} aria-label={isVideo ? tr('product.showVideo', 'Show video') : tr('product.showImageN', 'Show image {{n}}', { n: photo + 1 })} aria-current={i === imageIndex}
+                          <button key={(isVideo ? 'video' : src) + i} type="button" onClick={() => setImageIndex(i)} aria-label={isVideo ? (videos.length > 1 ? tr('product.showVideoN', 'Show video {{n}}', { n: (m.kind === 'video' ? m.v : 0) + 1 }) : tr('product.showVideo', 'Show video')) : tr('product.showImageN', 'Show image {{n}}', { n: photo + 1 })} aria-current={i === imageIndex}
                             className="relative size-20 shrink-0 cursor-pointer overflow-hidden p-0 md:size-[84px]" style={{ borderRadius: 14, background: isVideo ? '#000' : t.colors.bgAlt, border: `2px solid ${i === imageIndex ? t.colors.selected : 'transparent'}` }}>
                             {src && <img {...imgProps(src, [160, 240], '84px')} alt="" loading="lazy" className="size-full object-cover" />}
                             {isVideo && <span className="absolute inset-0 grid place-items-center"><span className="grid size-8 place-items-center rounded-full" style={{ background: 'rgba(0,0,0,0.6)', color: '#fff' }}><Play size={14} fill="currentColor" /></span></span>}

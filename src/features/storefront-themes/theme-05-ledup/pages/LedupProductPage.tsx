@@ -123,8 +123,10 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   }, [store.storeId, categoryId, productId]);
 
   const images = useMemo(() => variantGallery(variant, variants, detail?.product.images), [variant, variants, detail?.product.images]);
-  const video = useMemo(() => parseProductVideo(variant?.videoUrl || detail?.product.videoUrl), [variant?.videoUrl, detail?.product.videoUrl]);
-  const [videoOn, setVideoOn] = useState(false);
+  const videos = useMemo(() => [variant?.videoUrl || detail?.product.videoUrl, ...(detail?.product.moreVideos ?? [])].map(v => parseProductVideo(v)).filter((v): v is NonNullable<ReturnType<typeof parseProductVideo>> => !!v), [variant?.videoUrl, detail?.product.videoUrl, detail?.product.moreVideos]);
+  const [videoIdx, setVideoIdx] = useState<number | null>(null);
+  const video = videoIdx !== null ? (videos[videoIdx] ?? null) : null;
+  const videoOn = !!video;
   usePreloadVariantCovers(variants, detail?.product.images, src => ({ src }));
   const imageIndex = gallery.vid === (variant?._id ?? '') ? Math.min(gallery.i, Math.max(0, images.length - 1)) : 0;
 
@@ -317,22 +319,22 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
                 ? <img src={mainImage} alt={product.name} className="max-h-full max-w-full object-contain transition duration-300" />
                 : <div className="text-sm text-stone-300">{ts('ld.noImage', 'No image')}</div>}
             </div>
-            {(images.length > 1 || !!video) && (
+            {(images.length > 1 || videos.length > 0) && (
               <div className="flex items-center gap-3 overflow-x-auto pb-2 lg:max-w-[508px] lg:justify-center">
                 {images.map((img, i) => (
                   <button key={img + i} type="button" aria-label={ts('product.showImage', 'Show image {{n}}', { n: i + 1 })} aria-current={imageIndex === i}
-                    onClick={() => { setGallery({ vid: variant._id, i }); setVideoOn(false); }}
+                    onClick={() => { setGallery({ vid: variant._id, i }); setVideoIdx(null); }}
                     className={`relative h-[100px] w-[80px] shrink-0 rounded-xl border-0 bg-white p-2 shadow-md transition ${imageIndex === i ? 'ring-2 ring-[#9b8b80]' : 'opacity-80 hover:opacity-100'}`}>
                     <img src={img} alt="" className="h-full w-full object-contain" />
                   </button>
                 ))}
-                {video && (
-                  <button type="button" aria-label={ts('product.showVideo', 'Show video')} aria-current={videoOn} onClick={() => setVideoOn(true)}
-                    className={`relative grid h-[100px] w-[80px] shrink-0 place-items-center overflow-hidden rounded-xl border-0 bg-black p-0 shadow-md transition ${videoOn ? 'ring-2 ring-[#9b8b80]' : 'opacity-80 hover:opacity-100'}`}>
-                    {video.poster && <img src={video.poster} alt="" className="absolute inset-0 size-full object-cover opacity-70" />}
+                {videos.map((vd, vi) => (
+                  <button key={vd.src} type="button" aria-label={videos.length > 1 ? ts('product.showVideoN', 'Show video {{n}}', { n: vi + 1 }) : ts('product.showVideo', 'Show video')} aria-current={videoIdx === vi} onClick={() => setVideoIdx(vi)}
+                    className={`relative grid h-[100px] w-[80px] shrink-0 place-items-center overflow-hidden rounded-xl border-0 bg-black p-0 shadow-md transition ${videoIdx === vi ? 'ring-2 ring-[#9b8b80]' : 'opacity-80 hover:opacity-100'}`}>
+                    {vd.poster && <img src={vd.poster} alt="" className="absolute inset-0 size-full object-cover opacity-70" />}
                     <Play size={22} fill="#fff" color="#fff" className="relative" />
                   </button>
-                )}
+                ))}
               </div>
             )}
           </div>

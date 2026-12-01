@@ -130,8 +130,10 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   }, [detail?.product._id, variants]);
 
   const images = useMemo(() => variantGallery(variant, variants, detail?.product.images), [variant, variants, detail?.product.images]);
-  const video = useMemo(() => parseProductVideo(variant?.videoUrl || detail?.product.videoUrl), [variant?.videoUrl, detail?.product.videoUrl]);
-  const [videoOn, setVideoOn] = useState(false);
+  const videos = useMemo(() => [variant?.videoUrl || detail?.product.videoUrl, ...(detail?.product.moreVideos ?? [])].map(v => parseProductVideo(v)).filter((v): v is NonNullable<ReturnType<typeof parseProductVideo>> => !!v), [variant?.videoUrl, detail?.product.videoUrl, detail?.product.moreVideos]);
+  const [videoIdx, setVideoIdx] = useState<number | null>(null);
+  const video = videoIdx !== null ? (videos[videoIdx] ?? null) : null;
+  const videoOn = !!video;
   usePreloadVariantCovers(variants, detail?.product.images, src => imgProps(src, [480, 768, 1024], '(min-width: 1024px) 50vw, 100vw'));
   const imageIndex = gallery.vid === (variant?._id ?? '') ? Math.min(gallery.i, Math.max(0, images.length - 1)) : 0;
   const setImageIndex = (i: number) => setGallery({ vid: variant?._id ?? '', i });
@@ -324,19 +326,19 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
                       <img key={images[imageIndex]} {...imgProps(images[imageIndex], [480, 768, 1024], '(min-width: 1024px) 50vw, 100vw')} alt={product.name} className="size-full object-contain" fetchPriority="high" />
                       <span className="absolute bottom-3 end-3 grid size-9 place-items-center rounded-full opacity-0 transition-opacity group-hover:opacity-100" style={{ background: t.colors.bgAlt }}><ZoomIn size={16} /></span>
                     </button>
-                    {(images.length > 1 || !!video) && (
+                    {(images.length > 1 || videos.length > 0) && (
                       <div className={galleryLeft ? 'mt-3 lg:relative lg:mt-0 lg:w-16 lg:shrink-0' : 'mt-3'}>
                       <div className={`tx-hide-scroll flex gap-2 overflow-x-auto ${galleryLeft ? 'lg:absolute lg:inset-0 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden' : ''}`}>
                         {images.map((src, i) => (
-                          <button key={src + i} type="button" onClick={() => { setImageIndex(i); setVideoOn(false); }} aria-label={ts('product.showImageN', 'Show image {{n}}', { n: i + 1 })} aria-current={i === imageIndex} className={thumb} style={{ background: t.colors.bg, border: `2px solid ${i === imageIndex ? t.colors.accent : 'transparent'}` }}>
+                          <button key={src + i} type="button" onClick={() => { setImageIndex(i); setVideoIdx(null); }} aria-label={ts('product.showImageN', 'Show image {{n}}', { n: i + 1 })} aria-current={i === imageIndex} className={thumb} style={{ background: t.colors.bg, border: `2px solid ${i === imageIndex ? t.colors.accent : 'transparent'}` }}>
                             <img {...imgProps(src, [96, 160], '64px')} alt="" loading="lazy" className="size-full object-contain" />
                           </button>
                         ))}
-                        {video && (
-                          <button type="button" onClick={() => setVideoOn(true)} aria-label={ts('product.showVideo', 'Show video')} aria-current={videoOn} className={thumb} style={{ background: '#000', border: `2px solid ${videoOn ? t.colors.accent : 'transparent'}` }}>
-                            <span className="relative grid size-full place-items-center">{video.poster && <img src={video.poster} alt="" className="absolute inset-0 size-full object-cover opacity-70" />}<Play size={18} fill="#fff" color="#fff" className="relative" /></span>
+                        {videos.map((vd, vi) => (
+                          <button key={vd.src} type="button" onClick={() => setVideoIdx(vi)} aria-label={videos.length > 1 ? ts('product.showVideoN', 'Show video {{n}}', { n: vi + 1 }) : ts('product.showVideo', 'Show video')} aria-current={videoIdx === vi} className={thumb} style={{ background: '#000', border: `2px solid ${videoIdx === vi ? t.colors.accent : 'transparent'}` }}>
+                            <span className="relative grid size-full place-items-center">{vd.poster && <img src={vd.poster} alt="" className="absolute inset-0 size-full object-cover opacity-70" />}<Play size={18} fill="#fff" color="#fff" className="relative" /></span>
                           </button>
-                        )}
+                        ))}
                       </div>
                       </div>
                     )}
