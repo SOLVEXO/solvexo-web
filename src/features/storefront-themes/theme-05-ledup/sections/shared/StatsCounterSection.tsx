@@ -42,18 +42,18 @@ function CountUp({ value }: { value: string }) {
   );
 }
 
-/** "Stats counter": big numbers with a label under each (customers, orders, years). */
+/** "Stats counter", Ledup style: one big soft white panel with the numbers in a row, light weight type in the accent colour. */
 export function StatsCounterSection({ section, blocks, colors }: SharedSectionProps) {
   const stats = blocks.filter(b => b.settings.value);
   if (stats.length === 0) return null;
   return (
     <SectionShell colors={colors} heading={section.settings.heading} align="center">
-      <div className="grid gap-5" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 200px), 1fr))` }}>
+      <div className="sx-card grid gap-y-8 px-6 py-10 md:px-10" style={{ background: '#fff', borderRadius: t.sectionRadiusPx, gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 180px), 1fr))` }}>
         {stats.map((b, i) => (
           <PreviewBlock key={b._id ?? i} blockId={String(b._id ?? i)}>
-            <div className="sx-card flex h-full flex-col items-center justify-center gap-2 p-6 text-center" style={{ background: colors.bgAlt, borderRadius: t.productCardRadiusPx }}>
-              <p className="m-0 text-[clamp(36px,5vw,56px)] font-semibold leading-none tracking-tight" style={{ fontFamily: t.fonts.display, color: colors.ink }}><CountUp value={String(b.settings.value)} /></p>
-              {b.settings.label && <p className="m-0 text-sm font-medium" style={{ fontFamily: t.fonts.body, color: colors.inkMuted }}>{b.settings.label}</p>}
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+              <p className="m-0 text-[clamp(40px,5.4vw,64px)] font-light leading-none" style={{ fontFamily: t.fonts.display, color: colors.accent }}><CountUp value={String(b.settings.value)} /></p>
+              {b.settings.label && <p className="m-0 text-[15px] font-light" style={{ fontFamily: t.fonts.body, color: colors.inkMuted }}>{b.settings.label}</p>}
             </div>
           </PreviewBlock>
         ))}

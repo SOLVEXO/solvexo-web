@@ -42,18 +42,18 @@ function CountUp({ value }: { value: string }) {
   );
 }
 
-/** "Stats counter": big numbers with a label under each (customers, orders, years). */
+/** "Stats counter", Tech style: a joined bordered grid, a 2px accent rule on top of each cell, tabular numbers, uppercase labels. */
 export function StatsCounterSection({ section, blocks, colors }: SharedSectionProps) {
   const stats = blocks.filter(b => b.settings.value);
   if (stats.length === 0) return null;
   return (
-    <SectionShell colors={colors} heading={section.settings.heading} align="center">
-      <div className="grid gap-5" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 200px), 1fr))` }}>
+    <SectionShell colors={colors} heading={section.settings.heading} align="left">
+      <div className="grid overflow-hidden" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 200px), 1fr))`, border: `1px solid ${colors.border}`, borderRadius: t.productCardRadiusPx, gap: 1, background: colors.border }}>
         {stats.map((b, i) => (
           <PreviewBlock key={b._id ?? i} blockId={String(b._id ?? i)}>
-            <div className="sx-card flex h-full flex-col items-center justify-center gap-2 p-6 text-center" style={{ background: colors.bgAlt, borderRadius: t.productCardRadiusPx }}>
-              <p className="m-0 text-[clamp(36px,5vw,56px)] font-semibold leading-none tracking-tight" style={{ fontFamily: t.fonts.display, color: colors.ink }}><CountUp value={String(b.settings.value)} /></p>
-              {b.settings.label && <p className="m-0 text-sm font-medium" style={{ fontFamily: t.fonts.body, color: colors.inkMuted }}>{b.settings.label}</p>}
+            <div className="sx-card flex h-full flex-col gap-2 p-6" style={{ background: colors.bg, borderTop: `2px solid ${colors.accent}` }}>
+              <p className="m-0 text-[clamp(34px,4.4vw,52px)] font-semibold leading-none tracking-[-0.03em] [font-variant-numeric:tabular-nums]" style={{ fontFamily: t.fonts.display, color: colors.ink }}><CountUp value={String(b.settings.value)} /></p>
+              {b.settings.label && <p className="m-0 text-[12px] font-medium uppercase tracking-[0.08em]" style={{ fontFamily: t.fonts.body, color: colors.inkMuted }}>{b.settings.label}</p>}
             </div>
           </PreviewBlock>
         ))}

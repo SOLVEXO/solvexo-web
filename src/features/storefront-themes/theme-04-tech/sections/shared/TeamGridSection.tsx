@@ -10,19 +10,21 @@ function initials(name: string): string {
   return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
-function Member({ name, role, bio, imageUrl, colors, center }: { name: string; role: string; bio?: string; imageUrl?: string; colors: BaseColors; center: boolean }) {
+/** Tech: compact bordered rows, a small avatar beside name and role (like a staff directory). */
+function Member({ name, role, bio, imageUrl, colors }: { name: string; role: string; bio?: string; imageUrl?: string; colors: BaseColors; center: boolean }) {
   const [errored, setErrored] = useState(false);
+  const r = t.imageRadiusPx === '9999px' ? '9999px' : t.imageRadiusPx;
   return (
-    <div className={`sx-card flex h-full flex-col gap-4 p-5 ${center ? 'items-center text-center' : 'items-start'}`} style={{ background: colors.bgAlt, borderRadius: t.productCardRadiusPx }}>
+    <div className="flex h-full items-start gap-4 p-5" style={{ background: colors.bg, border: `1px solid ${colors.border}`, borderRadius: t.productCardRadiusPx }}>
       {imageUrl && !errored ? (
-        <img src={imageUrl} alt={name} loading="lazy" onError={() => setErrored(true)} className="w-full object-cover" style={{ aspectRatio: '1 / 1', borderRadius: Math.max(parseInt(t.imageRadiusPx) - 4, 0) }} />
+        <img src={imageUrl} alt={name} loading="lazy" onError={() => setErrored(true)} className="size-16 shrink-0 object-cover" style={{ borderRadius: r }} />
       ) : (
-        <span aria-hidden className="grid size-20 place-items-center rounded-full text-2xl font-semibold" style={{ background: colors.accent, color: colors.accentInk, fontFamily: t.fonts.display }}>{initials(name)}</span>
+        <span aria-hidden className="grid size-16 shrink-0 place-items-center text-lg font-semibold" style={{ background: colors.accent, color: colors.accentInk, fontFamily: t.fonts.display, borderRadius: r }}>{initials(name)}</span>
       )}
-      <div className="flex flex-col gap-1">
-        <h3 className="sx-h3 m-0" style={{ fontFamily: t.fonts.display, color: colors.ink }}>{name}</h3>
-        <p className="m-0 text-sm font-medium" style={{ fontFamily: t.fonts.body, color: colors.inkMuted }}>{role}</p>
-        {bio && <p className="m-0 mt-2 text-[15px] leading-[1.7]" style={{ fontFamily: t.fonts.body, color: colors.inkMuted }}>{bio}</p>}
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h3 className="m-0 text-[16px] font-semibold leading-[1.3]" style={{ fontFamily: t.fonts.display, color: colors.ink }}>{name}</h3>
+        {role && <p className="m-0 text-[12px] font-medium uppercase tracking-[0.08em]" style={{ fontFamily: t.fonts.body, color: colors.accent }}>{role}</p>}
+        {bio && <p className="m-0 mt-2 text-[14px] leading-[1.6]" style={{ fontFamily: t.fonts.body, color: colors.inkMuted }}>{bio}</p>}
       </div>
     </div>
   );
@@ -32,11 +34,11 @@ function Member({ name, role, bio, imageUrl, colors, center }: { name: string; r
 export function TeamGridSection({ section, blocks, colors }: SharedSectionProps) {
   const people = blocks.filter(b => b.settings.name);
   if (people.length === 0) return null;
-  const cols = columnCount(section.settings.columns, Math.min(Math.max(people.length, 2), 4));
-  const center = section.settings.textAlign !== 'left';
+  const cols = columnCount(section.settings.columns, Math.min(Math.max(people.length, 2), 3));
+  const center = false;
   return (
     <SectionShell colors={colors} heading={section.settings.heading} align={center ? 'center' : 'left'}>
-      <div className="grid gap-5" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${Math.floor(840 / cols)}px), 1fr))` }}>
+      <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${Math.floor(960 / cols)}px), 1fr))` }}>
         {people.map((b, i) => (
           <PreviewBlock key={b._id ?? i} blockId={String(b._id ?? i)}>
             <Member name={b.settings.name} role={b.settings.role ?? ''} bio={b.settings.bio} imageUrl={b.settings.imageUrl} colors={colors} center={center} />
