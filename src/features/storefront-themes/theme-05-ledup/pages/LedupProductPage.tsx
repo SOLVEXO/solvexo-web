@@ -188,7 +188,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   const info: Record<string, (s: Record<string, unknown>) => ReactNode> = {
     product_title: () => (
 <>
-            {detail.product.vendor && <p className="m-0 mb-1 text-xs font-medium uppercase tracking-wider text-stone-400"><VendorLink name={detail.product.vendor} /></p>}
+            {baseTheme.showVendor && detail.product.vendor && <p className="m-0 mb-1 text-xs font-medium uppercase tracking-wider text-stone-400"><VendorLink name={detail.product.vendor} /></p>}
             <h1 className="m-0 text-[clamp(28px,3.4vw,40px)] font-medium leading-tight tracking-normal" style={{ fontFamily: t.fonts.display, color: '#4b423b' }}>{cased('product', product.name, 'uppercase')}</h1>
             {short && <p className="mt-2 text-base font-normal leading-relaxed text-[#4b423b]">{short}</p>}
 </>
@@ -258,9 +258,9 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     product_quantity: () => null,
     product_buy_buttons: () => (
 <>
-            <p className="mt-4 text-xs font-medium" style={{ color: state === 'sold_out' ? t.colors.danger : t.colors.success }} aria-live="polite">
+            {baseTheme.showStockStatus && <p className="mt-4 text-xs font-medium" style={{ color: state === 'sold_out' ? t.colors.danger : t.colors.success }} aria-live="polite">
               {state === 'sold_out' ? ts('product.soldOut', 'Sold out') : state === 'low' ? ts('product.lowStock', 'Low stock') : state === 'preorder' ? ts('product.preorder', 'Pre-order') : ts('product.inStock', 'In stock')}
-            </p>
+            </p>}
 
             {wholesale.locked && (
               <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-stone-200 p-4">
@@ -310,7 +310,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     <div>
     <div className="ld-split-bg pb-14 pt-8">
       <LedupBox padY={false}>
-        <LedupBreadcrumbs items={[{ label: ts('pg.home', 'Home'), to: '/' }, { label: product.name }]} />
+        {baseTheme.showBreadcrumbs && <LedupBreadcrumbs items={[{ label: ts('pg.home', 'Home'), to: '/' }, { label: product.name }]} />}
 
         <div className="mt-6 grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
           <div className="flex flex-col gap-4 lg:col-span-6">

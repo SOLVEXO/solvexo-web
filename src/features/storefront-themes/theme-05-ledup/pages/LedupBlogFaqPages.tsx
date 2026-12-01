@@ -17,6 +17,7 @@ import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { useJsonLd } from '../../core/hooks/useJsonLd';
 import { articleJsonLd, blogJsonLd, breadcrumbJsonLd, pageUrlBuilder } from '../../core/seo/jsonLd';
 import { useBlogFeed } from '../../core/content/useBlogFeed';
+import { baseTheme } from '../theme.base';
 import { blogIndexPath, blogPostPath, formatPostDate, readingMinutes, relatedPosts } from '../../core/content/blogUtils';
 import { safeUrl } from '../../core/community/communityFormat';
 import { useLoad } from '../../core/pageHooks';
@@ -51,7 +52,7 @@ function PostCard({ post, blogSlug }: { post: BlogPostSummary; blogSlug?: string
 export function LedupBlogIndexPage() {
   const { blogSlug } = useParams<{ blogSlug?: string }>();
   const { store } = useStorefront();
-  const feed = useBlogFeed(store.storeId, blogSlug, 12);
+  const feed = useBlogFeed(store.storeId, blogSlug, baseTheme.pagination.postsPerPage);
   const title = feed.title ?? ts('blog.label', 'Blog');
   const desc = ts('pg.stories_guides_and_news_from_store', 'Stories, guides and news from {{store}}.', { store: store.name });
   useStorefrontSeo({ title, description: desc });
