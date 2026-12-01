@@ -28,7 +28,7 @@ registerTechSection('image_with_text', (section, blocks, colors) => {
         {pairs.map((b, i) => {
           const s = b.settings;
           const right = s.imagePosition === 'right';
-          const fit = imageFit(s.imageRatio, '4 / 5', s.focalPoint);
+          const fit = imageFit(s.imageRatio, '16 / 10', s.focalPoint);
           const eyebrow = showEyebrow(s) && typeof s.eyebrow === 'string' && s.eyebrow.trim() ? s.eyebrow : '';
           return (
             <PreviewBlock key={bid(b, i)} blockId={bid(b, i)}>
@@ -37,9 +37,9 @@ registerTechSection('image_with_text', (section, blocks, colors) => {
                   {s.imageUrl && <img src={s.imageUrl} alt={s.heading ?? ''} loading="lazy" style={fit.img} />}
                   <ImageLink settings={s} label={s.heading} />
                 </div>
-                <div className="max-w-[480px]">
+                <div className="max-w-[480px]" style={{ borderTop: `2px solid ${colors.accent}`, paddingTop: 20 }}>
                   {eyebrow && <p className="m-0 mb-3 text-sm font-medium" style={{ color: colors.inkMuted, fontFamily: t.fonts.body }}>{eyebrow}</p>}
-                  {s.heading && <h3 className="m-0 mb-5 text-[clamp(28px,3.2vw,42px)] leading-[1.1]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight }}>{s.heading}</h3>}
+                  {s.heading && <h3 className="m-0 mb-4 text-[clamp(24px,2.8vw,36px)] font-semibold leading-[1.15] tracking-[-0.02em]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight }}>{s.heading}</h3>}
                   {s.body && <div className="mb-8 text-[15px] leading-[1.8]" style={{ color: colors.inkMuted }}>{renderRichText(s.body)}</div>}
                   <LinkButton text={s.ctaText} link={s.ctaLink ?? { linkType: 'home' }} variant="outline" />
                 </div>

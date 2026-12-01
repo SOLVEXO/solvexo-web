@@ -39,7 +39,7 @@ registerFashionSection('image_with_text', (section, blocks, colors) => {
                 </div>
                 <div className="max-w-[480px]">
                   {eyebrow && <p className="m-0 mb-3 text-sm font-medium" style={{ color: colors.inkMuted, fontFamily: t.fonts.body }}>{eyebrow}</p>}
-                  {s.heading && <h3 className="m-0 mb-5 text-[clamp(28px,3.2vw,42px)] leading-[1.1]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight }}>{s.heading}</h3>}
+                  {s.heading && <h3 className="m-0 mb-6 text-[clamp(32px,4vw,56px)] font-light leading-[1.05] tracking-[-0.025em]" style={{ fontFamily: t.fonts.display }}>{s.heading}</h3>}
                   {s.body && <div className="mb-8 text-[15px] leading-[1.8]" style={{ color: colors.inkMuted }}>{renderRichText(s.body)}</div>}
                   <LinkButton text={s.ctaText} link={s.ctaLink ?? { linkType: 'home' }} variant="outline" />
                 </div>

@@ -32,14 +32,14 @@ registerLedupSection('image_with_text', (section, blocks, colors) => {
           const eyebrow = showEyebrow(s) && typeof s.eyebrow === 'string' && s.eyebrow.trim() ? s.eyebrow : '';
           return (
             <PreviewBlock key={bid(b, i)} blockId={bid(b, i)}>
-              <div className={`grid items-center gap-8 md:grid-cols-2 md:gap-16 ${right ? 'md:[&>*:first-child]:order-2' : ''}`}>
+              <div className={`sx-card grid items-center gap-8 p-6 md:grid-cols-2 md:gap-14 md:p-10 ${right ? 'md:[&>*:first-child]:order-2' : ''}`} style={{ background: '#fff', borderRadius: t.sectionRadiusPx }}>
                 <div className="sx-media relative overflow-hidden" style={{ ...fit.box, background: colors.bgAlt, borderRadius: t.imageRadiusPx }}>
                   {s.imageUrl && <img src={s.imageUrl} alt={s.heading ?? ''} loading="lazy" style={fit.img} />}
                   <ImageLink settings={s} label={s.heading} />
                 </div>
                 <div className="max-w-[480px]">
                   {eyebrow && <p className="m-0 mb-3 text-sm font-medium" style={{ color: colors.inkMuted, fontFamily: t.fonts.body }}>{eyebrow}</p>}
-                  {s.heading && <h3 className="m-0 mb-5 text-[clamp(28px,3.2vw,42px)] leading-[1.1]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight }}>{s.heading}</h3>}
+                  {s.heading && <h3 className="m-0 mb-5 text-[clamp(26px,3vw,40px)] font-light leading-[1.15]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight }}>{s.heading}</h3>}
                   {s.body && <div className="mb-8 text-[15px] leading-[1.8]" style={{ color: colors.inkMuted }}>{renderRichText(s.body)}</div>}
                   <LinkButton text={s.ctaText} link={s.ctaLink ?? { linkType: 'home' }} variant="outline" />
                 </div>

@@ -225,7 +225,7 @@ export function ContactFormSection({ section, colors }: SharedSectionProps) {
             </p>
           </div>
         ) : (
-          <form onSubmit={form.submit} className="flex flex-col gap-4 p-6 md:p-8" style={{ background: colors.bgAlt, borderRadius: t.sectionRadiusPx, color: colors.ink }}>
+          <form onSubmit={form.submit} className="flex flex-col gap-5 pb-2 pt-8" style={{ background: 'transparent', borderTop: `1px solid ${colors.ink}`, borderRadius: 0, color: colors.ink }}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
               {form.page.fields.map(renderField)}
             </div>
