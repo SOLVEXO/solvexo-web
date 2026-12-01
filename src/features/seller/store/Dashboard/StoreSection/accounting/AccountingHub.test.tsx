@@ -29,7 +29,7 @@ function route(map: Record<string, unknown>) {
 }
 
 beforeEach(() => { get.mockReset(); post.mockReset(); put.mockReset(); perms = { 'accounting.view': true, 'accounting.manage': true }; });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('accounting utils', () => {
   it('formats minor units and parses typed amounts', () => {
@@ -49,12 +49,16 @@ describe('AccountingHub', () => {
   });
 
   it('turns accounting on with the chosen go-live date', async () => {
+    // A fixed "today": the chosen go-live date must be in the allowed window whatever day the suite runs.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-15T12:00:00'));
     route({ '/settings': { enabled: false, settings: null, currency: 'PKR', exponent: 2 } });
     post.mockResolvedValue({});
     render(<AccountingHub />);
     fireEvent.change(await screen.findByLabelText('Books start on'), { target: { value: '2026-11-01' } });
     fireEvent.click(screen.getByRole('button', { name: 'Turn on accounting' }));
     await vi.waitFor(() => expect(post).toHaveBeenCalledWith('/api/accounting/s1/setup', { goLiveDate: '2026-11-01' }));
+    vi.useRealTimers();
   });
 
   it('staff who can only view are told to ask the owner instead of seeing the switch', async () => {
