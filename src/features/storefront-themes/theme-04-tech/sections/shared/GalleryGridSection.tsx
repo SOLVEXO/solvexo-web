@@ -17,7 +17,7 @@ function Photo({ block, colors, ratio }: { block: Block; colors: BaseColors; rat
   if (!s.imageUrl || errored) return null;
   const fit = imageFit(ratio, '1 / 1');
   const img = (
-    <div className="sx-media group overflow-hidden" style={{ ...fit.box, background: colors.bgAlt, borderRadius: t.imageRadiusPx }}>
+    <div className="sx-media group overflow-hidden" style={{ ...fit.box, background: colors.bgAlt, borderRadius: t.imageRadiusPx, border: `1px solid ${colors.border}` }}>
       <img src={s.imageUrl} alt={s.alt ?? ''} loading="lazy" onError={() => setErrored(true)} className="transition-transform duration-700 group-hover:scale-105" style={fit.img} />
     </div>
   );
@@ -25,7 +25,7 @@ function Photo({ block, colors, ratio }: { block: Block; colors: BaseColors; rat
   const linked = !target ? img : target.to ? <Link to={target.to} {...newTabProps(target)} className="block">{img}</Link>
     : <a href={target.href} className="block" {...(target.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{img}</a>;
   const caption = typeof s.caption === 'string' ? s.caption.trim() : '';
-  return caption ? <figure className="m-0">{linked}<figcaption className="mt-3 text-center text-sm leading-snug" style={{ color: colors.inkMuted, unicodeBidi: 'plaintext' }}>{caption}</figcaption></figure> : linked;
+  return caption ? <figure className="m-0">{linked}<figcaption className="mt-2 text-[12px] font-medium uppercase leading-snug tracking-[0.08em]" style={{ color: colors.inkMuted, unicodeBidi: 'plaintext' }}>{caption}</figcaption></figure> : linked;
 }
 
 export function GalleryGridSection({ section, blocks, colors }: SharedSectionProps) {
@@ -33,7 +33,7 @@ export function GalleryGridSection({ section, blocks, colors }: SharedSectionPro
   const cols = columnCount(section.settings.columns, 3);
   return (
     <SectionShell colors={colors} heading={section.settings.heading}>
-      <div className="grid gap-3 md:gap-4" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${Math.floor(1100 / cols)}px), 1fr))` }}>
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${Math.floor(1100 / cols)}px), 1fr))` }}>
         {blocks.map((b, i) => (
           <PreviewBlock key={b._id ?? i} blockId={String(b._id ?? i)}>
             <Photo block={b} colors={colors} ratio={section.settings.imageRatio} />

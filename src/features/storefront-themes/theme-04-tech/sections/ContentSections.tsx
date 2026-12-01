@@ -120,13 +120,15 @@ registerTechSection('trust_badges', (_section, blocks, colors) => {
   const items = blocks.filter(b => b.type === 'trust_badge_item' && b.settings.text);
   if (items.length === 0) return null;
   return (
-    <section style={{ padding: `32px ${t.layout.containerPadX}`, borderTop: `1px solid ${colors.border}`, borderBottom: `1px solid ${colors.border}`, background: colors.bg }}>
-      <ul className="mx-auto m-0 grid list-none grid-cols-2 gap-6 p-0 md:grid-cols-4" style={{ maxWidth: t.layout.maxWidth }}>
+    <section style={{ padding: `24px ${t.layout.containerPadX}`, background: colors.bg }}>
+      <ul className="mx-auto m-0 grid list-none overflow-hidden p-0" style={{ maxWidth: t.layout.maxWidth, gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 220px), 1fr))`, gap: 1, background: colors.border, border: `1px solid ${colors.border}`, borderRadius: t.productCardRadiusPx }}>
         {items.map((b, i) => {
           const Icon = ICONS[String(b.settings.icon)] ?? Check;
           return (
-            <li key={bid(b, i)}><PreviewBlock blockId={bid(b, i)}>
-              <div className="flex items-center justify-center gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] md:justify-start"><Icon size={20} strokeWidth={1.5} />{b.settings.text}</div>
+            <li key={bid(b, i)} style={{ background: colors.bgAlt }}><PreviewBlock blockId={bid(b, i)}>
+              <div className="flex items-center gap-3 px-5 py-4 text-[13px] font-semibold" style={{ color: colors.ink }}>
+                <span className="grid size-9 shrink-0 place-items-center" style={{ background: colors.accent, color: colors.accentInk, borderRadius: t.productCardRadiusPx === '9999px' ? '10px' : t.productCardRadiusPx }}><Icon size={18} /></span>{b.settings.text}
+              </div>
             </PreviewBlock></li>
           );
         })}
@@ -152,16 +154,16 @@ function Newsletter({ settings: s, colors }: { settings: Record<string, any>; co
     } catch { setState('error'); }
   };
   return (
-    <section style={{ background: colors.bgAlt, padding: `${t.layout.sectionPadY} ${t.layout.containerPadX}` }}>
+    <section style={{ background: colors.ink, color: colors.bg, padding: `${t.layout.sectionPadY} ${t.layout.containerPadX}` }}>
       <div className="mx-auto max-w-[620px] text-center">
-        {eyebrowText(s) && <p className="m-0 mb-3 text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: colors.inkMuted }}>{eyebrowText(s)}</p>}
-        <h2 className="sx-h2 m-0 mb-4 text-[clamp(28px,3.6vw,44px)] leading-[1.1]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight }}>{s.heading || ts('pg.stay_in_the_loop', 'Stay in the loop')}</h2>
-        {s.subtext && <p className="m-0 mb-8 text-[15px] leading-[1.7]" style={{ color: colors.inkMuted }}>{s.subtext}</p>}
+        {eyebrowText(s) && <p className="m-0 mb-3 text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: colors.bg, opacity: 0.7 }}>{eyebrowText(s)}</p>}
+        <h2 className="sx-h2 m-0 mb-4 text-[clamp(28px,3.6vw,44px)] leading-[1.1]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight, color: colors.bg }}>{s.heading || ts('pg.stay_in_the_loop', 'Stay in the loop')}</h2>
+        {s.subtext && <p className="m-0 mb-8 text-[15px] leading-[1.7]" style={{ color: colors.bg, opacity: 0.75 }}>{s.subtext}</p>}
         {state === 'done' ? <p role="status" className="m-0 text-[15px]" style={{ color: t.colors.success }}>{message}</p> : (
           <form onSubmit={submit} className="mt-8 flex flex-col gap-3 sm:flex-row">
             <label htmlFor="tx-nl" className="sr-only">{ts('auth.email', 'Email')}</label>
             <input id="tx-nl" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder={copyText(s, 'placeholder', 'Your email')}
-              className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-sm outline-none" style={{ border: `1px solid ${colors.ink}`, color: colors.ink, borderRadius: t.buttonRadiusPx, fontFamily: t.fonts.body }} />
+              className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-sm outline-none" style={{ border: `1px solid ${colors.bg}`, color: colors.bg, borderRadius: t.buttonRadiusPx, fontFamily: t.fonts.body }} />
             <button type="submit" disabled={state === 'loading'} className="cursor-pointer px-8 py-3.5 text-xs font-semibold tracking-[0.14em] disabled:opacity-60"
               style={{ background: colors.accent, color: colors.accentInk, border: `1px solid ${colors.accent}`, borderRadius: t.buttonRadiusPx, textTransform: t.buttonCase === 'uppercase' ? 'uppercase' : 'none', fontFamily: t.fonts.body }}>
               {state === 'loading' ? ts('pg.word_subscribing', 'Subscribing…') : copyText(s, 'buttonLabel', 'Subscribe')}

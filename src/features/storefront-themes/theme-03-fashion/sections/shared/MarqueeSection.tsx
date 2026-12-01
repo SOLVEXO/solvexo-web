@@ -20,7 +20,7 @@ export function MarqueeSection({ section, blocks, colors }: SharedSectionProps) 
   const px = Number(s.fontSizePx);
   const fontSize = Number.isFinite(px) && px >= 8 && px <= 300 ? `${px}px` : (FONT_SIZE[s.fontSize as keyof typeof FONT_SIZE] ?? FONT_SIZE.medium);
   const items = blocks.map((b, i) => {
-    const text = <span className="whitespace-nowrap font-medium tracking-tight" style={{ fontSize, fontFamily: t.fonts.display, color: colors.ink, unicodeBidi: 'plaintext' }}>{b.settings.text}</span>;
+    const text = <span className="whitespace-nowrap font-light italic tracking-tight" style={{ fontSize, fontFamily: t.fonts.display, color: colors.ink, unicodeBidi: 'plaintext' }}>{b.settings.text}</span>;
     const target = b.settings.link ? resolveLink(b.settings.link) : null;
     const inner = !target ? text : target.to ? <Link to={target.to} {...newTabProps(target)} className="no-underline">{text}</Link>
       : <a href={target.href} className="no-underline" {...(target.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{text}</a>;
@@ -33,7 +33,7 @@ export function MarqueeSection({ section, blocks, colors }: SharedSectionProps) 
   const cls = `fx-mq-${uid}`;
   return (
     // dir="ltr" must sit on the clipping container: an RTL parent would right-align the belt and push it off screen.
-    <section className={`${cls} overflow-hidden py-5`} style={{ background: colors.bgAlt }} dir="ltr">
+    <section className={`${cls} overflow-hidden py-6`} style={{ background: 'transparent', borderTop: `1px solid ${colors.ink}`, borderBottom: `1px solid ${colors.ink}` }} dir="ltr">
       <style>{`
         .${cls} .fx-mq-track{display:flex;width:max-content;animation:fx-mq ${speed}s linear infinite;animation-direction:${reverse ? 'reverse' : 'normal'}}
         ${pause ? `.${cls}:hover .fx-mq-track{animation-play-state:paused}` : ''}

@@ -25,7 +25,7 @@ function Photo({ block, colors, ratio }: { block: Block; colors: FashionColors; 
   const linked = !target ? img : target.to ? <Link to={target.to} {...newTabProps(target)} className="block">{img}</Link>
     : <a href={target.href} className="block" {...(target.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{img}</a>;
   const caption = typeof s.caption === 'string' ? s.caption.trim() : '';
-  return caption ? <figure className="m-0">{linked}<figcaption className="mt-3 text-center text-sm leading-snug" style={{ color: colors.inkMuted, unicodeBidi: 'plaintext' }}>{caption}</figcaption></figure> : linked;
+  return caption ? <figure className="m-0">{linked}<figcaption className="mt-3 text-[11px] font-semibold uppercase leading-snug tracking-[0.18em]" style={{ color: colors.inkMuted, unicodeBidi: 'plaintext' }}>{caption}</figcaption></figure> : linked;
 }
 
 export function GalleryGridSection({ section, blocks, colors }: SharedSectionProps) {
@@ -33,10 +33,10 @@ export function GalleryGridSection({ section, blocks, colors }: SharedSectionPro
   const cols = columnCount(section.settings.columns, 3);
   return (
     <SectionShell colors={colors} heading={section.settings.heading}>
-      <div className="grid gap-3 md:gap-4" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${Math.floor(1100 / cols)}px), 1fr))` }}>
+      <div className="grid gap-4 md:gap-6" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${Math.floor(1100 / cols)}px), 1fr))` }}>
         {blocks.map((b, i) => (
           <PreviewBlock key={b._id ?? i} blockId={String(b._id ?? i)}>
-            <Photo block={b} colors={colors} ratio={section.settings.imageRatio} />
+            <div style={{ gridColumn: i === 0 && blocks.length >= 3 ? 'span 2' : undefined }}><Photo block={b} colors={colors} ratio={section.settings.imageRatio} /></div>
           </PreviewBlock>
         ))}
       </div>

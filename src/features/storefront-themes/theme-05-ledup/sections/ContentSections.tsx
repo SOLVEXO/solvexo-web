@@ -121,13 +121,13 @@ registerLedupSection('trust_badges', (_section, blocks, colors) => {
   const items = blocks.filter(b => b.type === 'trust_badge_item' && b.settings.text);
   if (items.length === 0) return null;
   return (
-    <section style={{ padding: `32px ${t.layout.containerPadX}`, borderTop: `1px solid ${colors.border}`, borderBottom: `1px solid ${colors.border}`, background: colors.bg }}>
-      <ul className="mx-auto m-0 grid list-none grid-cols-2 gap-6 p-0 md:grid-cols-4" style={{ maxWidth: t.layout.maxWidth }}>
+    <section style={{ padding: `32px ${t.layout.containerPadX}` }}>
+      <ul className="mx-auto m-0 flex list-none flex-wrap items-center justify-center gap-3 p-0" style={{ maxWidth: t.layout.maxWidth }}>
         {items.map((b, i) => {
           const Icon = ICONS[String(b.settings.icon)] ?? Check;
           return (
             <li key={bid(b, i)}><PreviewBlock blockId={bid(b, i)}>
-              <div className="flex items-center justify-center gap-3 text-[14px] font-normal md:justify-start"><Icon size={20} strokeWidth={1.5} />{b.settings.text}</div>
+              <div className="sx-card flex items-center gap-3 rounded-full px-5 py-3 text-[14px] font-light" style={{ background: '#fff', color: colors.ink }}><Icon size={18} strokeWidth={1.5} style={{ color: colors.accent }} />{b.settings.text}</div>
             </PreviewBlock></li>
           );
         })}
@@ -154,7 +154,7 @@ function Newsletter({ settings: s, colors }: { settings: Record<string, any>; co
   };
   return (
     <section style={{ background: colors.bgAlt, padding: `${t.layout.sectionPadY} ${t.layout.containerPadX}` }}>
-      <div className="mx-auto max-w-[620px] text-center">
+      <div className="sx-card mx-auto max-w-[760px] bg-white px-8 py-12 text-center" style={{ borderRadius: t.sectionRadiusPx }}>
         {eyebrowText(s) && <p className="m-0 mb-3 text-[13px] font-medium" style={{ color: colors.inkMuted }}>{eyebrowText(s)}</p>}
         <h2 className="sx-h2 m-0 mb-4 text-[clamp(28px,3.6vw,44px)] leading-[1.1]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight }}>{s.heading || ts('pg.stay_in_the_loop', 'Stay in the loop')}</h2>
         {s.subtext && <p className="m-0 mb-8 text-[15px] leading-[1.7]" style={{ color: colors.inkMuted }}>{s.subtext}</p>}

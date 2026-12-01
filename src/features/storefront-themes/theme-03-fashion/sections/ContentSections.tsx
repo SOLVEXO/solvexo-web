@@ -120,13 +120,13 @@ registerFashionSection('trust_badges', (_section, blocks, colors) => {
   const items = blocks.filter(b => b.type === 'trust_badge_item' && b.settings.text);
   if (items.length === 0) return null;
   return (
-    <section style={{ padding: `32px ${t.layout.containerPadX}`, borderTop: `1px solid ${colors.border}`, borderBottom: `1px solid ${colors.border}`, background: colors.bg }}>
-      <ul className="mx-auto m-0 grid list-none grid-cols-2 gap-6 p-0 md:grid-cols-4" style={{ maxWidth: t.layout.maxWidth }}>
+    <section style={{ padding: `56px ${t.layout.containerPadX}`, borderTop: `1px solid ${colors.ink}`, background: 'transparent' }}>
+      <ul className="mx-auto m-0 grid list-none gap-y-8 p-0" style={{ maxWidth: t.layout.maxWidth, gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 180px), 1fr))` }}>
         {items.map((b, i) => {
           const Icon = ICONS[String(b.settings.icon)] ?? Check;
           return (
-            <li key={bid(b, i)}><PreviewBlock blockId={bid(b, i)}>
-              <div className="flex items-center justify-center gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] md:justify-start"><Icon size={20} strokeWidth={1.5} />{b.settings.text}</div>
+            <li key={bid(b, i)} style={{ borderInlineStart: i === 0 ? 'none' : `1px solid ${colors.border}` }}><PreviewBlock blockId={bid(b, i)}>
+              <div className="flex flex-col items-center gap-3 px-4 text-center text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: colors.ink }}><Icon size={22} strokeWidth={1.25} />{b.settings.text}</div>
             </PreviewBlock></li>
           );
         })}
@@ -152,16 +152,16 @@ function Newsletter({ settings: s, colors }: { settings: Record<string, any>; co
     } catch { setState('error'); }
   };
   return (
-    <section style={{ background: colors.bgAlt, padding: `${t.layout.sectionPadY} ${t.layout.containerPadX}` }}>
-      <div className="mx-auto max-w-[620px] text-center">
+    <section style={{ background: 'transparent', borderTop: `1px solid ${colors.ink}`, padding: `${t.layout.sectionPadY} ${t.layout.containerPadX}` }}>
+      <div className="mx-auto grid max-w-[1100px] items-end gap-10 md:grid-cols-2"><div>
         {eyebrowText(s) && <p className="m-0 mb-3 text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: colors.inkMuted }}>{eyebrowText(s)}</p>}
         <h2 className="sx-h2 m-0 mb-4 text-[clamp(28px,3.6vw,44px)] leading-[1.1]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight }}>{s.heading || ts('pg.stay_in_the_loop', 'Stay in the loop')}</h2>
-        {s.subtext && <p className="m-0 mb-8 text-[15px] leading-[1.7]" style={{ color: colors.inkMuted }}>{s.subtext}</p>}
+        {s.subtext && <p className="m-0 text-[15px] leading-[1.7]" style={{ color: colors.inkMuted }}>{s.subtext}</p>}</div><div>
         {state === 'done' ? <p role="status" className="m-0 text-[15px]" style={{ color: t.colors.success }}>{message}</p> : (
-          <form onSubmit={submit} className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
             <label htmlFor="fx-nl" className="sr-only">{ts('auth.email', 'Email')}</label>
             <input id="fx-nl" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder={copyText(s, 'placeholder', 'Your email')}
-              className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-sm outline-none" style={{ border: `1px solid ${colors.ink}`, color: colors.ink, borderRadius: t.buttonRadiusPx, fontFamily: t.fonts.body }} />
+              className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-sm outline-none" style={{ border: 0, borderBottom: `1px solid ${colors.ink}`, color: colors.ink, borderRadius: 0, fontFamily: t.fonts.body }} />
             <button type="submit" disabled={state === 'loading'} className="cursor-pointer px-8 py-3.5 text-xs font-semibold tracking-[0.14em] disabled:opacity-60"
               style={{ background: colors.accent, color: colors.accentInk, border: `1px solid ${colors.accent}`, borderRadius: t.buttonRadiusPx, textTransform: t.buttonCase === 'uppercase' ? 'uppercase' : 'none', fontFamily: t.fonts.body }}>
               {state === 'loading' ? ts('pg.word_subscribing', 'Subscribing…') : copyText(s, 'buttonLabel', 'Subscribe')}
@@ -169,7 +169,7 @@ function Newsletter({ settings: s, colors }: { settings: Record<string, any>; co
           </form>
         )}
         {state === 'error' && <p role="alert" className="mt-3 text-xs" style={{ color: t.colors.danger }}>{ts('pg.something_went_wrong_please_try_again', 'Something went wrong. Please try again.')}</p>}
-      </div>
+      </div></div>
     </section>
   );
 }

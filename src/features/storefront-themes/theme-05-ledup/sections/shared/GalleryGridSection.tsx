@@ -17,15 +17,15 @@ function Photo({ block, colors, ratio }: { block: Block; colors: BaseColors; rat
   if (!s.imageUrl || errored) return null;
   const fit = imageFit(ratio, '1 / 1');
   const img = (
-    <div className="sx-media group overflow-hidden" style={{ ...fit.box, background: colors.bgAlt, borderRadius: t.imageRadiusPx }}>
+    <div className="sx-media group overflow-hidden p-2.5" style={{ background: '#fff', borderRadius: t.productCardRadiusPx, boxShadow: '0 .1px 20px #efefef' }}><div className="overflow-hidden" style={{ ...fit.box, background: colors.bgAlt, borderRadius: t.imageRadiusPx }}>
       <img src={s.imageUrl} alt={s.alt ?? ''} loading="lazy" onError={() => setErrored(true)} className="transition-transform duration-700 group-hover:scale-105" style={fit.img} />
-    </div>
+    </div></div>
   );
   const target = s.link ? resolveLink(s.link) : null;
   const linked = !target ? img : target.to ? <Link to={target.to} {...newTabProps(target)} className="block">{img}</Link>
     : <a href={target.href} className="block" {...(target.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{img}</a>;
   const caption = typeof s.caption === 'string' ? s.caption.trim() : '';
-  return caption ? <figure className="m-0">{linked}<figcaption className="mt-3 text-center text-sm leading-snug" style={{ color: colors.inkMuted, unicodeBidi: 'plaintext' }}>{caption}</figcaption></figure> : linked;
+  return caption ? <figure className="m-0">{linked}<figcaption className="mt-3 text-center text-[15px] font-light leading-snug" style={{ color: colors.inkMuted, unicodeBidi: 'plaintext' }}>{caption}</figcaption></figure> : linked;
 }
 
 export function GalleryGridSection({ section, blocks, colors }: SharedSectionProps) {
