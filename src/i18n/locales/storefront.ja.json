@@ -1515,6 +1515,7 @@
     "showImage": "画像 {{n}} を表示",
     "showImageN": "画像 {{n}} を表示",
     "showVideo": "動画を表示",
+    "showVideoN": "動画を表示 {{n}}",
     "video": "商品動画",
     "sizeChart": "サイズ表",
     "sku": "SKU",

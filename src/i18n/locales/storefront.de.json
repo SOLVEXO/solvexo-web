@@ -1527,6 +1527,7 @@
     "showImage": "Bild {{n}} anzeigen",
     "showImageN": "Bild {{n}} anzeigen",
     "showVideo": "Video anzeigen",
+    "showVideoN": "Video anzeigen {{n}}",
     "video": "Produktvideo",
     "sizeChart": "Größentabelle",
     "sku": "Artikelnummer",

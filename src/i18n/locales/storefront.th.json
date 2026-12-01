@@ -1515,6 +1515,7 @@
     "showImage": "ดูรูปที่ {{n}}",
     "showImageN": "แสดงรูปที่ {{n}}",
     "showVideo": "แสดงวิดีโอ",
+    "showVideoN": "แสดงวิดีโอ {{n}}",
     "video": "วิดีโอสินค้า",
     "sizeChart": "ตารางไซส์",
     "sku": "SKU",

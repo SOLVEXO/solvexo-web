@@ -1527,6 +1527,7 @@
     "showImage": "{{n}}. görseli göster",
     "showImageN": "{{n}}. görseli göster",
     "showVideo": "Videoyu göster",
+    "showVideoN": "Videoyu göster {{n}}",
     "video": "Ürün videosu",
     "sizeChart": "Beden tablosu",
     "sku": "Stok kodu",

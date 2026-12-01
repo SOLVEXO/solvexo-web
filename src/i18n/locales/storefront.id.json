@@ -1515,6 +1515,7 @@
     "showImage": "Tampilkan gambar {{n}}",
     "showImageN": "Tampilkan gambar {{n}}",
     "showVideo": "Tampilkan video",
+    "showVideoN": "Tampilkan video {{n}}",
     "video": "Video produk",
     "sizeChart": "Panduan ukuran",
     "sku": "SKU",

@@ -1527,6 +1527,7 @@
     "showImage": "Toon afbeelding {{n}}",
     "showImageN": "Afbeelding {{n}} tonen",
     "showVideo": "Video tonen",
+    "showVideoN": "Video tonen {{n}}",
     "video": "Productvideo",
     "sizeChart": "Maattabel",
     "sku": "Artikelnummer",

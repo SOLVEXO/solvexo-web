@@ -1515,6 +1515,7 @@
     "showImage": "이미지 {{n}} 보기",
     "showImageN": "이미지 {{n}} 표시",
     "showVideo": "동영상 보기",
+    "showVideoN": "동영상 보기 {{n}}",
     "video": "상품 동영상",
     "sizeChart": "사이즈 가이드",
     "sku": "SKU",

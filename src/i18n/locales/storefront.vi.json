@@ -1515,6 +1515,7 @@
     "showImage": "Xem ảnh {{n}}",
     "showImageN": "Hiện hình {{n}}",
     "showVideo": "Hiện video",
+    "showVideoN": "Hiện video {{n}}",
     "video": "Video sản phẩm",
     "sizeChart": "Bảng kích cỡ",
     "sku": "SKU",

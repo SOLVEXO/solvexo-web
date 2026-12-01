@@ -1534,6 +1534,7 @@
     "showImage": "تصویر {{n}} دکھائیں",
     "showImageN": "تصویر {{n}} دکھائیں",
     "showVideo": "ویڈیو دکھائیں",
+    "showVideoN": "ویڈیو دکھائیں {{n}}",
     "video": "پروڈکٹ ویڈیو",
     "sizeChart": "سائز چارٹ",
     "sku": "SKU",

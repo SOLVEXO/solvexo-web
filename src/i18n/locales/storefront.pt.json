@@ -1539,6 +1539,7 @@
     "showImage": "Mostrar imagem {{n}}",
     "showImageN": "Mostrar imagem {{n}}",
     "showVideo": "Mostrar vídeo",
+    "showVideoN": "Mostrar vídeo {{n}}",
     "video": "Vídeo do produto",
     "sizeChart": "Tabela de medidas",
     "sku": "SKU",

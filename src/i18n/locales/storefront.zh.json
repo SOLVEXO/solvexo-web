@@ -1515,6 +1515,7 @@
     "showImage": "显示第 {{n}} 张图片",
     "showImageN": "显示第 {{n}} 张图片",
     "showVideo": "显示视频",
+    "showVideoN": "显示视频 {{n}}",
     "video": "商品视频",
     "sizeChart": "尺码表",
     "sku": "SKU",

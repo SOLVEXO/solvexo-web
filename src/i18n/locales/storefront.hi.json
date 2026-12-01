@@ -1527,6 +1527,7 @@
     "showImage": "छवि {{n}} दिखाएँ",
     "showImageN": "छवि {{n}} दिखाएँ",
     "showVideo": "वीडियो दिखाएँ",
+    "showVideoN": "वीडियो दिखाएँ {{n}}",
     "video": "उत्पाद वीडियो",
     "sizeChart": "साइज़ चार्ट",
     "sku": "SKU",
