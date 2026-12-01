@@ -6,6 +6,7 @@ import type { Block, Section } from '@/api/services/storefrontTypes';
 import { PreviewBlock } from './previewInspector';
 import { useInlineEdit } from './inlineEdit';
 import { useState } from 'react';
+import { VideoBody, resolveVideo } from './VideoSection';
 
 /** Free layout (no-code): a row of 1-6 columns; every item picks its column. Shared by all themes; uses the section's own colours. */
 type Colors = { ink: string; bg: string; inkMuted?: string };
@@ -31,6 +32,11 @@ function Item({ block, colors }: { block: Block; colors: Colors }) {
       return text ? <p style={{ margin: 0, lineHeight: 1.65, color: colors.ink, unicodeBidi: 'plaintext', whiteSpace: 'pre-line' }}>{text}</p> : null;
     case 'image':
       return s.imageUrl ? wrap(<img src={s.imageUrl} alt={s.alt ?? ''} loading="lazy" style={{ width: '100%', height: 'auto', display: 'block' }} />) : null;
+    case 'video': {
+      const { embed, file } = resolveVideo(s);
+      if (!embed && !file) return null;
+      return <VideoBody settings={{ ...s, width: 'full', corners: s.corners || 'medium' }} radius={16} background="#000" captionColor={colors.inkMuted ?? colors.ink} />;
+    }
     case 'button': {
       if (!s.buttonLabel) return null;
       const look = s.buttonStyle === 'outline' ? { border: `1.5px solid ${colors.ink}`, color: colors.ink, background: 'transparent' }

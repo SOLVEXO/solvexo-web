@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
+import { HeroSlideVideo } from '../../HeroSlideVideo';
 import { imgProps } from '../components/imgProps';
 import { HERO_SRCSET_WIDTHS } from '@/utils/cloudinaryImage';
 import { ts } from '@/utils/tStatic';
@@ -55,6 +56,7 @@ function Slide({ block, height, active, eager, below, whole }: { block: Block; h
             style={adapt || whole ? undefined : { objectPosition: focalOf(s.focalPoint) }} />
         </>
       )}
+      <HeroSlideVideo settings={s} active={active} reserveSpace={adapt && !s.imageUrl} />
       {s.imageOnly !== true && <div className="absolute inset-0" style={{ background: typeof s.overlayOpacity === 'number' ? `rgba(0,0,0,${Math.min(80, Math.max(0, s.overlayOpacity)) / 100})` : 'linear-gradient(90deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,.18) 55%, rgba(0,0,0,0) 100%)' }} />}
       {hasText(block) && (
         // "Below image" on phones: no text over the picture there (it appears under it instead, see Hero).

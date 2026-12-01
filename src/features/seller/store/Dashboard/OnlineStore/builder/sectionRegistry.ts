@@ -113,10 +113,10 @@ export const SECTION_META: SectionMeta[] = [
     ],
   },
   {
-    type: 'rich_text', label: 'Rich Text', description: 'Paragraphs, headings, images, quotes and lists.',
+    type: 'rich_text', label: 'Rich Text', description: 'Paragraphs, headings, images, videos, quotes and lists.',
     Icon: Type, color: '#6366F1',
     defaultSettings: { heading: '', alignment: 'left' },
-    allowedBlockTypes: ['heading', 'paragraph', 'image', 'quote', 'list', 'divider'], blockLabel: 'Block',
+    allowedBlockTypes: ['heading', 'paragraph', 'image', 'video', 'quote', 'list', 'divider'], blockLabel: 'Block',
     defaultBlockSettings: { text: '' },
     // Deliberately NOT `withHeading(...)` here — this section's own
     // `heading` setting is the one place (alongside `paragraph`/`heading`
@@ -954,7 +954,9 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'hours', kind: 'textarea', label: 'Opening hours', rows: 2, maxLength: 160, placeholder: 'Mon–Sat, 10am–8pm' },
   ],
   hero_slide: [
-    { key: 'imageUrl', kind: 'image', label: 'Image', required: true },
+    { key: 'imageUrl', kind: 'image', label: 'Image', required: true, hint: 'With a video below, this is the poster shown while the video loads, and for visitors who asked for less motion.' },
+    { key: 'videoUrl', kind: 'video', allowLink: true, label: 'Background video (optional)', hint: 'Plays muted on a loop behind the text. Upload an MP4/WebM or paste a direct .mp4 link. Keep it short and light.' },
+    { key: 'mobileVideoUrl', kind: 'video', allowLink: true, label: 'Different video on phones (optional)', hint: 'Shown on small screens instead of the video above — for example a portrait cut.', showIf: s => !!s.videoUrl },
     { key: 'focalPoint', kind: 'focalPoint', label: 'Image focal point', hint: 'The part of the image that must stay visible when it is cropped (small screens, fixed heights).' },
     { key: 'imageOnly', kind: 'checkbox', label: 'Show the image only (no text, button or dark layer)', defaultOff: true, hint: 'Use this when your picture already has its own words and button. Nothing is drawn on top of it and the dark layer is removed. Tip: turn on "Make the whole slide a link" so shoppers can click it.' },
     { key: 'heading', kind: 'text', label: 'Heading', showIf: s => s.imageOnly !== true },
@@ -1004,6 +1006,15 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'imageUrl', kind: 'image', label: 'Image' },
     { key: 'alt', kind: 'text', label: 'Alt text', hint: 'Describes the image for screen readers and search engines.' },
     { key: 'caption', kind: 'text', label: 'Caption (optional)' },
+  ],
+  video: [
+    { key: 'videoUrl', kind: 'url', label: 'Video link', placeholder: 'https://youtube.com/watch?v=…', hint: 'YouTube, Vimeo or a direct .mp4 link — or upload a file below.', showIf: s => !s.videoFileUrl },
+    { key: 'videoFileUrl', kind: 'video', label: 'Upload video file', hint: 'MP4 / WebM / MOV, up to 100MB. Replaces the link above.' },
+    { key: 'coverImageUrl', kind: 'image', label: 'Cover image (optional)', hint: 'Shown before the video plays.' },
+    { key: 'aspectRatio', kind: 'select', label: 'Aspect ratio', options: [{ value: '16:9', label: '16:9' }, { value: '21:9', label: '21:9' }, { value: '4:3', label: '4:3' }, { value: '1:1', label: '1:1' }, { value: '9:16', label: '9:16 (portrait)' }] },
+    { key: 'autoplay', kind: 'checkbox', label: 'Play automatically (muted)', defaultOff: true },
+    { key: 'loop', kind: 'checkbox', label: 'Repeat the video', defaultOff: true },
+    { key: 'caption', kind: 'text', label: 'Caption (optional)', maxLength: 200 },
   ],
   quote: [
     { key: 'text', kind: 'textarea', label: 'Quote', required: true, maxLength: 500 },
@@ -1108,7 +1119,7 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'link', kind: 'link', label: 'Link (optional)' },
   ],
   layout_item: [
-    { key: 'kind', kind: 'select', label: 'Item type', options: [{ value: 'heading', label: 'Heading' }, { value: 'text', label: 'Text' }, { value: 'button', label: 'Button' }, { value: 'image', label: 'Image' }, { value: 'spacer', label: 'Empty space' }, { value: 'divider', label: 'Divider line' }] },
+    { key: 'kind', kind: 'select', label: 'Item type', options: [{ value: 'heading', label: 'Heading' }, { value: 'text', label: 'Text' }, { value: 'button', label: 'Button' }, { value: 'image', label: 'Image' }, { value: 'video', label: 'Video' }, { value: 'spacer', label: 'Empty space' }, { value: 'divider', label: 'Divider line' }] },
     { key: 'column', kind: 'number', label: 'Which column (1, 2, 3...)', min: 1, max: 8 },
     { key: 'text', kind: 'textarea', label: 'Text (heading / text)', rows: 4, maxLength: 5000 },
     { key: 'headingTag', kind: 'select', label: 'Heading level', options: [{ value: 'h2', label: 'H2' }, { value: 'h1', label: 'H1' }, { value: 'h3', label: 'H3' }, { value: 'h4', label: 'H4' }] },
@@ -1118,6 +1129,12 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'buttonStyle', kind: 'select', label: 'Button style', options: [{ value: 'solid', label: 'Solid' }, { value: 'outline', label: 'Outline' }, { value: 'link', label: 'Text link' }] },
     { key: 'link', kind: 'link', label: 'Link (button / image)' },
     { key: 'height', kind: 'number', label: 'Height (px, empty space)', min: 0, max: 600 },
+    { key: 'videoUrl', kind: 'url', label: 'Video link (video)', placeholder: 'https://youtube.com/watch?v=…', hint: 'YouTube, Vimeo or a direct .mp4 link.', showIf: s => s.kind === 'video' && !s.videoFileUrl },
+    { key: 'videoFileUrl', kind: 'video', label: 'Or upload a video file (video)', hint: 'MP4 / WebM / MOV, up to 100MB.', showIf: s => s.kind === 'video' },
+    { key: 'coverImageUrl', kind: 'image', label: 'Cover image (video)', showIf: s => s.kind === 'video' },
+    { key: 'aspectRatio', kind: 'select', label: 'Aspect ratio (video)', showIf: s => s.kind === 'video', options: [{ value: '16:9', label: '16:9' }, { value: '21:9', label: '21:9' }, { value: '4:3', label: '4:3' }, { value: '1:1', label: '1:1' }, { value: '9:16', label: '9:16 (portrait)' }] },
+    { key: 'autoplay', kind: 'checkbox', label: 'Play automatically, muted (video)', defaultOff: true, showIf: s => s.kind === 'video' },
+    { key: 'loop', kind: 'checkbox', label: 'Repeat the video (video)', defaultOff: true, showIf: s => s.kind === 'video' },
   ],
   location_item: [
     { key: 'name', kind: 'text', label: 'Name', required: true, maxLength: 80, placeholder: 'Main branch' },

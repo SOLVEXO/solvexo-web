@@ -79,6 +79,8 @@ export interface FieldSchema {
   half?: boolean;
   /** 'checkbox' only — an unset value means OFF (default is ON). */
   defaultOff?: boolean;
+  /** 'video' only — also accept a pasted https video link (.mp4 / .webm), not just an uploaded file. */
+  allowLink?: boolean;
   /** 'select' only — store the chosen option as a Number (e.g. `columns`), not the raw string the <select> element gives back. */
   numeric?: boolean;
   /** Other settings keys to null out when this field changes — e.g. picking a category clears a previously-picked collection on the same "filter to" slot, matching the old hand-written mutual-exclusivity behavior. */
@@ -251,12 +253,13 @@ function MetafieldKeyPickerField({ value, storeId, ownerResource, onChange }: { 
 
 /** Upload a video file (public Cloudinary upload) and keep its URL — the
  *  alternative to pasting a YouTube/Vimeo link, like Shopify's Video section. */
-function VideoUploadField({ value, onChange, storeId }: { value: string | undefined; onChange: (url: string) => void; storeId: string }) {
+export function VideoUploadField({ value, onChange, storeId, allowLink = false }: { value: string | undefined; onChange: (url: string) => void; storeId: string; allowLink?: boolean }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const { upload, uploading: hookUploading, error } = useUpload('public');
   const [busy, setBusy] = useState(false);
   const [fileError, setFileError] = useState('');
   const uploading = hookUploading || busy;
+  const hasUploaded = !!value && (!allowLink || /^https:\/\/res\.cloudinary\.com\//i.test(value));
   const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -272,18 +275,23 @@ function VideoUploadField({ value, onChange, storeId }: { value: string | undefi
   };
   return (
     <div className="flex flex-col gap-2">
-      {value ? (
+      {hasUploaded ? (
         <>
           <video src={value} controls className="w-full rounded-lg bg-black max-h-[220px]" />
           <button type="button" onClick={() => onChange('')} className="text-[12px] font-semibold text-error bg-transparent border-none cursor-pointer text-left">Remove video</button>
         </>
       ) : (
-        <label className={`flex items-center justify-center py-6 rounded-lg border-2 border-dashed border-bone text-[13px] text-slate ${uploading ? 'cursor-wait opacity-60' : 'cursor-pointer hover:border-brand-orange'}`}>
-          {uploading ? 'Uploading video…' : 'Click to upload a video'}
-          <input type="file" accept="video/mp4,video/webm,video/quicktime" className="hidden" onChange={onFile} disabled={uploading} />
-        </label>
+        <>
+          {allowLink && (
+            <input type="url" className={inp} placeholder="Paste a video link (.mp4 or .webm)" defaultValue={value ?? ''} onBlur={e => { const v = e.target.value.trim(); if (v !== (value ?? '')) onChange(v); }} aria-label="Video link" />
+          )}
+          <label className={`flex items-center justify-center py-6 rounded-lg border-2 border-dashed border-bone text-[13px] text-slate ${uploading ? 'cursor-wait opacity-60' : 'cursor-pointer hover:border-brand-orange'}`}>
+            {uploading ? 'Uploading video…' : 'Click to upload a video'}
+            <input type="file" accept="video/mp4,video/webm,video/quicktime" className="hidden" onChange={onFile} disabled={uploading} />
+          </label>
+        </>
       )}
-      {!value && storeId && !uploading && (
+      {!hasUploaded && storeId && !uploading && (
         <button type="button" onClick={() => setPickerOpen(true)} className="self-start text-[11px] font-semibold text-brand-orange bg-transparent border-none cursor-pointer">Browse video library</button>
       )}
       {(fileError || error) && <p role="alert" className="text-[11px] text-error">{fileError || error}</p>}
@@ -473,7 +481,7 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
       return <ImageUpload value={value ? [value] : []} onChange={urls => set({ [field.key]: urls[0] ?? '' })} maxFiles={1} storeId={storeId} />;
 
     case 'video':
-      return <VideoUploadField value={value} onChange={url => set({ [field.key]: url })} storeId={storeId} />;
+      return <VideoUploadField value={value} onChange={url => set({ [field.key]: url })} storeId={storeId} allowLink={field.allowLink} />;
 
     case 'link':
       return (

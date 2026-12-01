@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { Plus, Trash2, Copy, ChevronUp, ChevronDown, Type, Heading as HeadingIcon, Image as ImageIcon, Quote, List, Minus } from 'lucide-react';
+import { Plus, Trash2, Copy, ChevronUp, ChevronDown, Type, Heading as HeadingIcon, Image as ImageIcon, Quote, List, Minus, Video as VideoIcon } from 'lucide-react';
 import type { Block } from '@/api/services/storefrontTypes';
 import { Field, Select } from '@/components/comman/ui';
 import { BlockStylePanel } from './BlockStylePanel';
@@ -12,6 +12,7 @@ const BLOCK_TYPES: { type: string; label: string; icon: typeof Type }[] = [
   { type: 'paragraph', label: 'Paragraph', icon: Type },
   { type: 'heading', label: 'Heading', icon: HeadingIcon },
   { type: 'image', label: 'Image', icon: ImageIcon },
+  { type: 'video', label: 'Video', icon: VideoIcon },
   { type: 'quote', label: 'Quote', icon: Quote },
   { type: 'list', label: 'List', icon: List },
   { type: 'divider', label: 'Divider', icon: Minus },

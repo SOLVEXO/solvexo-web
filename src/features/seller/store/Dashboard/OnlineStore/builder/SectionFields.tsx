@@ -61,7 +61,7 @@ const V2_FIELDS: FieldSchema[] = [
   { key: 'gradientFrom', kind: 'color', label: 'Gradient: from colour', half: true, hint: 'Pick both colours to turn the gradient on.' },
   { key: 'gradientTo', kind: 'color', label: 'Gradient: to colour', half: true },
   { key: 'gradientAngle', kind: 'number', label: 'Gradient direction (degrees)', min: 0, max: 360, step: 15, showIf: s => !!s.gradientFrom && !!s.gradientTo, hint: '180 = top to bottom, 90 = left to right.' },
-  { key: 'backgroundVideoUrl', kind: 'text', label: 'Background video (link)', maxLength: 2000, placeholder: 'https://… .mp4 or .webm', hint: 'Plays muted on a loop behind the section. Keep it short and small (under 5 MB). Hidden for visitors who asked their device for less motion; the background image is shown instead.' },
+  { key: 'backgroundVideoUrl', kind: 'video', allowLink: true, label: 'Background video', hint: 'Plays muted on a loop behind the section. Keep it short and small (under 5 MB). Hidden for visitors who asked their device for less motion; the background image is shown instead.' },
   { key: 'textAlign', kind: 'select', label: 'Text alignment', options: ALIGN_OPTIONS, half: true },
   { key: 'textAlignMobile', kind: 'select', label: 'Text alignment on phone', options: ALIGN_OPTIONS, half: true },
   { key: 'textColor', kind: 'color', label: 'Text colour', half: true, hint: 'Paragraph and list text. Buttons keep their own colours.' },

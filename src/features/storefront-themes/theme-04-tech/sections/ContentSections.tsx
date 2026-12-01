@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
+import { VideoBody, resolveVideo } from '../../VideoSection';
 import { ImageLink } from '../../HeroSlideLink';
 import { ts } from '@/utils/tStatic';
 import { useState, type FormEvent } from 'react';
@@ -83,7 +84,10 @@ registerTechSection('rich_text', (section, blocks, colors, dynamic) => {
               {bs.caption && <figcaption className="mt-2 text-center text-sm" style={{ color: colors.inkMuted }}>{bs.caption}</figcaption>}
             </figure>
           );
-          else if (b.type === 'list') {
+          else if (b.type === 'video') {
+            const v = resolveVideo(bs);
+            if (v.embed || v.file) node = <div className="my-6"><VideoBody settings={{ ...bs, width: 'full', corners: bs.corners || 'medium' }} radius={16} background="#000" captionColor={colors.inkMuted} /></div>;
+          } else if (b.type === 'list') {
             const items: string[] = Array.isArray(bs.items) ? (bs.items as string[]) : String(text ?? '').split('\n').filter(Boolean);
             const List = bs.style === 'numbered' ? 'ol' : 'ul';
             node = <List className={`my-4 pl-6 leading-[1.85] ${List === 'ol' ? 'list-decimal' : 'list-disc'}`} style={{ color: colors.inkMuted }}>{items.map((x, k) => <li key={k}>{x}</li>)}</List>;

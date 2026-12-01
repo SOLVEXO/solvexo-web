@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- article block settings are seller-authored JSON */
+import { VideoBody, resolveVideo } from '../../VideoSection';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
 import { useMemo } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
@@ -117,6 +118,11 @@ function ArticleBlocks({ blocks }: { blocks: Block[] }) {
                 {s.caption && <figcaption className="mt-3 text-center text-xs text-stone-500">{s.caption}</figcaption>}
               </figure>
             );
+          }
+          case 'video': {
+            const v = resolveVideo(s);
+            if (!v.embed && !v.file) return null;
+            return <div key={key} className="my-2"><VideoBody settings={{ ...s, width: 'full', corners: s.corners || 'medium' }} radius={16} background="#000" captionColor="#78716c" /></div>;
           }
           case 'quote':
             return <blockquote key={key} className="m-0 my-3 rounded-2xl bg-stone-50 px-8 py-6"><p className="m-0 text-xl leading-snug text-stone-800">“{s.text}”</p>{s.author && <footer className="mt-3 text-sm font-medium text-stone-500">{s.author}</footer>}</blockquote>;

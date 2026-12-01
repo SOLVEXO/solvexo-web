@@ -5,6 +5,7 @@ import { renderRichText } from '@/utils/richText';
 import { PreviewBlock, BlockStyleProvider } from '../../../previewInspector';
 import { BLOCK_STYLE_CSS } from '../../../blockStyle';
 import { fashionTheme as t } from '../../theme.config';
+import { VideoBody, resolveVideo } from '../../../VideoSection';
 import { safeUrl } from '../../../core/community/communityFormat';
 
 /** Text a block shows: the bound metafield value when the seller linked one, otherwise its own text. */
@@ -43,6 +44,11 @@ export function BlogContentBlocks({ blocks, dynamicSourceValues = {} }: { blocks
                 </figure>
               </PreviewBlock>
             );
+          }
+          case 'video': {
+            const v = resolveVideo(s);
+            if (!v.embed && !v.file) return null;
+            return <PreviewBlock key={id} blockId={id}><div className="my-2"><VideoBody settings={{ ...s, width: 'full', corners: s.corners || 'large' }} radius={24} background="#000" captionColor={t.colors.inkMuted} /></div></PreviewBlock>;
           }
           case 'quote':
             return (

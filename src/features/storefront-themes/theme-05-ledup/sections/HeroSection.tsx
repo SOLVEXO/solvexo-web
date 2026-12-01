@@ -1,4 +1,5 @@
 ﻿/* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
+import { HeroSlideVideo, slideHasVideo } from '../../HeroSlideVideo';
 import { imgProps } from '../components/imgProps';
 import { HERO_SRCSET_WIDTHS } from '@/utils/cloudinaryImage';
 import { ts } from '@/utils/tStatic';
@@ -47,6 +48,7 @@ function Slide({ block, height, active, eager, below, whole }: { block: Block; h
             style={adapt || whole ? undefined : { objectPosition: focalOf(s.focalPoint) }} />
         </>
       )}
+      <HeroSlideVideo settings={s} active={active} reserveSpace={adapt && !s.imageUrl} />
       {s.imageOnly !== true && typeof s.overlayOpacity === 'number' && s.overlayOpacity > 0 && <div className="absolute inset-0" style={{ background: `rgba(0,0,0,${Math.min(80, Math.max(0, s.overlayOpacity)) / 100})` }} />}
       {hasText(block) && (
         // "Below image" on phones: no text over the picture there (it appears under it instead, see Hero).
@@ -87,7 +89,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
   const nav = heroNavLook(settings, 'right');
   const drag = useHeroDrag(go, dx => swipeStep(dx, rtl), n > 1);
 
-  if (n === 0 || slides.every(b => !b.settings.imageUrl && !hasText(b))) return null; // slides with no picture and no text: nothing to show (the editor then shows its empty-section placeholder)
+  if (n === 0 || slides.every(b => !b.settings.imageUrl && !hasText(b) && !slideHasVideo(b.settings))) return null; // slides with no picture and no text: nothing to show (the editor then shows its empty-section placeholder)
   const desk = (settings.heightPreset ?? 'large') as HeightPreset;
   const mob = mobileHeightOf(desk, settings.mobileHeightPreset);
   // Small / Medium / Large, or the seller's own height in px ("Custom"); the phone height falls back to the desktop one.
