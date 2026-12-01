@@ -11,7 +11,7 @@ export function PromoCardsSection({ section, blocks, colors }: SharedSectionProp
     <SectionShell colors={colors} heading={section.settings.heading}>
       <PromoCardsGrid settings={section.settings} blocks={blocks} tokens={{
         fontDisplay: t.fonts.display, fontBody: t.fonts.body, buttonRadius: t.buttonRadiusPx, cardRadius,
-        ink: colors.ink, inkMuted: colors.inkMuted, panelBg: colors.bgAlt, accent: colors.accent, accentInk: colors.accentInk,
+        ink: colors.ink, inkMuted: colors.inkMuted, panelBg: '#fff', accent: colors.accent, accentInk: colors.accentInk,
       }} />
     </SectionShell>
   );

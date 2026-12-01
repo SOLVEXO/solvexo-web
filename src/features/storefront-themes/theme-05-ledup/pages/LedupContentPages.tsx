@@ -64,14 +64,8 @@ export function LedupCustomPage({ slug }: { slug?: string } = {}) {
   if (error) return <LedupBox><LedupError message={ts('pg.we_couldn_t_load_this_page', "We couldn't load this page.")} onRetry={retry} /></LedupBox>;
   if (!page) return <LedupNotFoundPage />;
 
-  return (
-    <div className="py-12">
-      <LedupBox>
-        <h1 className="mb-8 text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">{page.title}</h1>
-      </LedupBox>
-      {page.sections && page.sections.length > 0 && <LedupSectionRenderer sections={page.sections} />}
-    </div>
-  );
+  // Same as the other themes: the page is made only of the seller's sections (no automatic title above them).
+  return <LedupSectionRenderer sections={page.sections ?? []} />;
 }
 
 export function LedupNotFoundPage() {

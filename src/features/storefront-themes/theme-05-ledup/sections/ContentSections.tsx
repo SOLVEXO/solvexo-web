@@ -60,7 +60,7 @@ registerLedupSection('rich_text', (section, blocks, colors, dynamic) => {
   return (
     <SectionShell colors={colors}>
       <div className="mx-auto max-w-[760px]" style={{ textAlign: align }}>
-        {heading && <h2 className="sx-h2 m-0 mb-6 text-[clamp(28px,3.4vw,44px)] leading-[1.12]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight }}>{heading}</h2>}
+        {heading && <h2 className="sx-h2 m-0 mb-6 text-[clamp(28px,3.4vw,46px)] font-light leading-[1.12]" style={{ fontFamily: t.fonts.display }}>{heading}</h2>}
         {blocks.map((b, i) => {
           const bs = b.settings;
           const text = (bs.dynamicSourceKey && dynamic[bs.dynamicSourceKey]) || bs.text;
@@ -73,7 +73,7 @@ registerLedupSection('rich_text', (section, blocks, colors, dynamic) => {
           }
           else if (b.type === 'paragraph') node = <RichContent text={text} headingColor={colors.ink} headingFont={t.fonts.display} className="mb-4 text-base leading-[1.85]" style={{ color: colors.inkMuted }} />;
           else if (b.type === 'quote') node = (
-            <blockquote className="my-8 border-l-2 pl-6 text-xl italic" style={{ fontFamily: t.fonts.display, borderColor: colors.ink }}>
+            <blockquote className="sx-card my-8 p-6 text-xl font-light italic" style={{ fontFamily: t.fonts.display, background: '#fff', borderRadius: t.productCardRadiusPx }}>
               {text}
               {bs.author && <footer className="mt-3 text-sm not-italic" style={{ fontFamily: t.fonts.body, color: colors.inkMuted }}>— {bs.author}</footer>}
             </blockquote>

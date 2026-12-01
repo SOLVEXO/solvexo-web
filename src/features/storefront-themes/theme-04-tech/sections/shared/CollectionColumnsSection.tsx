@@ -10,7 +10,7 @@ export function CollectionColumnsSection({ section, blocks, colors }: SharedSect
     <SectionShell colors={colors} heading={section.settings.heading}>
       <CollectionColumnsGrid settings={section.settings} blocks={blocks} tokens={{
         fontDisplay: t.fonts.display, fontBody: t.fonts.body, ink: colors.ink, inkMuted: colors.inkMuted, border: colors.border,
-        panelBg: colors.bgAlt, accent: colors.accent, radius: (t as { sectionRadiusPx?: string }).sectionRadiusPx ?? '8px',
+        panelBg: colors.bg, accent: colors.accent, radius: (t as { sectionRadiusPx?: string }).sectionRadiusPx ?? '8px',
       }} />
     </SectionShell>
   );
