@@ -6,7 +6,8 @@ import { ENDPOINTS } from '@/api/endpoints';
 import { isStaffSession } from '@/hooks/auth/useCan';
 import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
-import { Badge, Button, Card, CopyIconButton, Input } from '@/components/comman/ui';
+import { Badge, Button, Card, CopyIconButton, Input, Toggle } from '@/components/comman/ui';
+import { PasswordToggleButton } from '@/components/comman/ui/PasswordField';
 import { ErrorLine } from '../wholesale/ErrorLine';
 import { useApi } from '../wholesale/wholesaleUtils';
 
@@ -22,6 +23,7 @@ export default function SecurityPage({ embedded = false }: { embedded?: boolean 
   const [setup, setSetup] = useState<Setup['data'] | null>(null);
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [codes, setCodes] = useState<string[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const policy = useApi<{ data: { requireStaffTwoFactor: boolean; graceDays: number; graceEndsAt: string | null } }>(M.POLICY(storeId));
@@ -76,7 +78,7 @@ export default function SecurityPage({ embedded = false }: { embedded?: boolean 
               <div className="flex flex-col gap-3">
                 <p className="m-0 text-[13px] text-slate">{status.data?.data.recoveryCodesLeft ?? 0} recovery code(s) left. To turn it off or make new recovery codes, confirm with your password and a current code.</p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <Input label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <Input label="Password" type={showPw ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} rightIcon={<PasswordToggleButton visible={showPw} onToggle={() => setShowPw((v) => !v)} />} />
                   <Input label="Current code" inputMode="numeric" autoComplete="one-time-code" maxLength={11} value={code} onChange={(e) => setCode(e.target.value)} />
                 </div>
                 <div className="flex gap-2"><Button variant="outline" loading={busy === 'regen'} disabled={!password || !code} onClick={() => void regen()}>New recovery codes</Button><Button variant="outline" loading={busy === 'disable'} disabled={!password || !code} onClick={() => void disable()}>Turn off</Button></div>
@@ -86,14 +88,23 @@ export default function SecurityPage({ embedded = false }: { embedded?: boolean 
         )}
         {owner && (
           <Card padding="md">
-            <h3 className="m-0 mb-1 text-[15px] font-semibold text-carbon">Staff</h3>
-            <p className="mt-0 text-[13px] text-slate">Require two-factor for everyone on your staff. They get a grace period to set it up (the app sends them to this page after sign-in); after that, a staff member without two-factor cannot open the dashboard until they turn it on. If someone loses their phone, reset theirs from the Staff page.</p>
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={policyOn} disabled={busy === 'policy'} onChange={(e) => void savePolicy(e.target.checked)} />Require two-factor for staff</label>
-              <div className="w-40"><Input label="Grace period (days, 0-30)" type="number" min={0} max={30} value={graceValue} onChange={(e) => setGraceDays(e.target.value)} /></div>
-              {policyOn && <Button size="sm" variant="outline" loading={busy === 'policy'} onClick={() => void savePolicy(true)}>Save grace period</Button>}
+            <div className="mb-1 flex items-center gap-2"><h3 className="m-0 text-[15px] font-semibold text-carbon">Staff</h3><Badge color={policyOn ? 'green' : 'gray'} size="sm">{policyOn ? 'Required' : 'Optional'}</Badge></div>
+            <p className="mt-0 text-[13px] text-slate">Make two-factor sign-in mandatory for your team. If someone loses their phone, reset theirs from the Staff page.</p>
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-bone p-4">
+              <div className="min-w-0">
+                <div className="text-[14px] font-medium text-carbon">Require two-factor for staff</div>
+                <div className="mt-0.5 text-[13px] text-slate">After the grace period, staff without two-factor cannot open the dashboard until they turn it on.</div>
+              </div>
+              <Toggle checked={policyOn} disabled={busy === 'policy'} onChange={(v) => void savePolicy(v)} ariaLabel="Require two-factor for staff" />
             </div>
-            {policyOn && policy.data?.data.graceEndsAt && <p className="mb-0 mt-2 text-xs text-slate">{new Date(policy.data.data.graceEndsAt) > new Date() ? `Staff without two-factor are blocked from ${new Date(policy.data.data.graceEndsAt).toLocaleString()}.` : 'The grace period is over: staff without two-factor are blocked until they set it up.'}</p>}
+            {policyOn && (
+              <div className="mt-3 flex flex-wrap items-end gap-3 rounded-xl border border-bone p-4">
+                <div className="w-full sm:w-56"><Input label="Grace period (days, 0-30)" type="number" min={0} max={30} value={graceValue} onChange={(e) => setGraceDays(e.target.value)} /></div>
+                <Button variant="outline" loading={busy === 'policy'} onClick={() => void savePolicy(true)}>Save grace period</Button>
+                <p className="m-0 basis-full text-[12px] text-slate">Staff are sent to this page after sign-in to set it up during the grace period.</p>
+              </div>
+            )}
+            {policyOn && policy.data?.data.graceEndsAt && <p className="mb-0 mt-3 text-xs text-slate">{new Date(policy.data.data.graceEndsAt) > new Date() ? `Staff without two-factor are blocked from ${new Date(policy.data.data.graceEndsAt).toLocaleString()}.` : 'The grace period is over: staff without two-factor are blocked until they set it up.'}</p>}
           </Card>
         )}
       </div>
