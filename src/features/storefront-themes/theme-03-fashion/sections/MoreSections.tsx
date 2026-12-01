@@ -28,6 +28,7 @@ import { ImageMosaicSection } from './shared/ImageMosaicSection';
 import { TeamGridSection } from './shared/TeamGridSection';
 import { StatsCounterSection } from './shared/StatsCounterSection';
 import { ts } from '@/utils/tStatic';
+import { VideoEmbed } from '../../VideoEmbed';
 
 registerFashionSection('multicolumn', (section, blocks, colors) => <MulticolumnSection section={section} blocks={blocks} colors={colors} />);
 registerFashionSection('image_mosaic', (section, blocks, colors) => <ImageMosaicSection section={section} blocks={blocks} colors={colors} />);
@@ -72,7 +73,7 @@ registerFashionSection('video', (section, _b, colors) => {
   return (
     <SectionShell colors={colors} heading={s.heading}>
       <div className="mx-auto max-w-[960px] overflow-hidden" style={{ aspectRatio: ratio, borderRadius: 24, background: colors.bgAlt }}>
-        {embed ? <iframe src={embed} title={s.heading || ts('pg.word_video', 'Video')} className="size-full border-0" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" loading="lazy" />
+        {embed ? <VideoEmbed src={embed} title={s.heading || ts('pg.word_video', 'Video')} />
           : <video src={src} controls playsInline preload="metadata" className="size-full object-cover"><track kind="captions" /></video>}
       </div>
     </SectionShell>

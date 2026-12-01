@@ -153,6 +153,20 @@ function AssetDetailModal({ asset, storeId, onClose, onSaved, onDeleted }: {
 // Product/Category/Collection/Store/Banner/Page/Theme references before
 // removing anything). Populated automatically by every `ImageUpload` call
 // site that was given this store's `storeId`, plus direct uploads here.
+
+/** Real frame of a Cloudinary video (first second) as a still; falls back to the icon when the URL is not a Cloudinary one or fails to load. */
+function VideoThumb({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  const still = url.includes('/video/upload/') ? url.replace('/video/upload/', '/video/upload/so_0,w_480,c_fill,q_auto/').replace(/\.[a-z0-9]+(\?.*)?$/i, '.jpg') : null;
+  if (!still || failed) return <div className="w-full h-full flex items-center justify-center"><Video size={24} className="text-slate" /></div>;
+  return (
+    <div className="relative w-full h-full">
+      <img src={still} alt="" className="w-full h-full object-cover" loading="lazy" onError={() => setFailed(true)} />
+      <span className="absolute inset-0 grid place-items-center"><span className="grid size-9 place-items-center rounded-full bg-black/55 text-white"><Video size={16} /></span></span>
+    </div>
+  );
+}
+
 export default function FilesLibrary() {
   const { storeId } = useStoreWorkspace();
   const toast = useToast();
@@ -241,7 +255,7 @@ export default function FilesLibrary() {
             <Button icon={uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />} size="sm" onClick={() => fileRef.current?.click()} disabled={uploading}>
               {uploading ? 'Uploading…' : 'Upload files'}
             </Button>
-            <PasteImageUrl upload={url => apiUploadMediaAssetFromUrl(storeId, url).then(res => res.data)} onUploaded={load} />
+            <PasteImageUrl placeholder="Paste image or video URL" upload={url => apiUploadMediaAssetFromUrl(storeId, url).then(res => res.data)} onUploaded={load} />
           </div>
         }
       />
@@ -311,7 +325,7 @@ export default function FilesLibrary() {
               <button type="button" onClick={() => setSelected(item)}
                 className={`group relative w-full aspect-square rounded-lg overflow-hidden border ${picked.has(item._id) ? 'border-brand-orange ring-2 ring-brand-orange/30' : 'border-bone'} hover:border-brand-orange transition-colors bg-cream text-left`}>
                 {item.resourceType === 'video' ? (
-                  <div className="w-full h-full flex items-center justify-center"><Video size={24} className="text-slate" /></div>
+                  <VideoThumb url={item.url} />
                 ) : item.resourceType === 'image' ? (
                   <img src={item.url} alt={item.altText} className="w-full h-full object-cover" loading="lazy" />
                 ) : (

@@ -359,11 +359,12 @@ export function ImageUpload({
 // resulting URL.
 interface PasteImageUrlProps {
   upload: (url: string) => Promise<{ url: string }>;
+  placeholder?: string;
   onUploaded: (url: string) => void;
   className?: string;
 }
 
-export function PasteImageUrl({ upload, onUploaded, className }: PasteImageUrlProps) {
+export function PasteImageUrl({ upload, onUploaded, className, placeholder = 'Paste image URL' }: PasteImageUrlProps) {
   const [mode, setMode] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (mode) inputRef.current?.focus(); }, [mode]);
@@ -405,7 +406,7 @@ export function PasteImageUrl({ upload, onUploaded, className }: PasteImageUrlPr
           value={value}
           onChange={e => setValue(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } if (e.key === 'Escape') reset(); }}
-          placeholder="Paste image URL"
+          placeholder={placeholder}
           disabled={submitting}
           className="flex-1 min-w-0 px-2.5 py-[6px] text-[12px] border border-bone rounded-md outline-none text-charcoal bg-white box-border focus:border-brand-orange"
         />
