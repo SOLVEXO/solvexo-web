@@ -367,7 +367,7 @@ function VerifyBusinessForm({ storeId, v, reload, requirementsFromApi }: {
   );
 
   return (
-    <div className="px-4 lg:px-7 py-6 flex flex-col gap-4 max-w-[860px]">
+    <div className="px-4 lg:px-7 py-6 flex flex-col gap-4 w-full">
       <div className="max-lg:hidden">
         <h2 className="text-[16px] font-semibold text-charcoal">Verify your business</h2>
         <p className="text-[12.5px] text-slate mt-0.5">
