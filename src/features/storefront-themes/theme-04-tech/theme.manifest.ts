@@ -244,6 +244,8 @@ export const techThemeManifest: ThemeManifest = {
 
   templates: baseManifest.templates,
   themeSettingsFields: [...inherited, ...techFields],
+  // Tech's corners come from its Shape; with Shape = Brand Kit (set when the kit saves a radius) these five kit values drive them.
+  brandKitExtraKeys: ['buttonRadius', 'imageRadius', 'sectionRadius', 'inputRadius', 'productCardRadius'],
 };
 
 registerThemeManifest(techThemeManifest);

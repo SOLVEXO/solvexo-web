@@ -239,6 +239,8 @@ export interface ThemeManifest {
   customSections?: ThemeCustomSectionDef[];
   templates: ThemeTemplateScopeDef[];
   themeSettingsFields: ThemeSettingsFieldDef[];
+  /** Brand Kit settings this theme reads even though they are not in `themeSettingsFields` (so the Brand Kit page does not say "not used"). */
+  brandKitExtraKeys?: string[];
   /** Every editable setting at the theme's own default: what "Reset to default" applies. */
   defaultSettings?: Partial<StorefrontColors>;
   /** One-click complete looks; applied as a bundle over the current settings. */

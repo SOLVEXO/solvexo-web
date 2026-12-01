@@ -146,7 +146,8 @@ export function BrandKitPage() {
   }, [storeId, reload]);
 
   const manifest = useMemo(() => (theme ? getThemeManifest(theme.themeDefinitionId, DEFAULT_THEME_ID) : null), [theme]);
-  const supported = useMemo(() => new Set<string>((manifest?.themeSettingsFields ?? []).map(f => String(f.key))), [manifest]);
+  // heading/button case are read by the shared settings engine of every theme, whatever its field list says
+  const supported = useMemo(() => new Set<string>([...(manifest?.themeSettingsFields ?? []).map(f => String(f.key)), ...(manifest?.brandKitExtraKeys ?? []), 'headingCase', 'buttonCase']), [manifest]);
   const themeName = manifest?.name ?? 'this theme';
   /** Small badge for a setting the active theme does not read. */
   const unsupportedNote = (key: string) => (manifest && !supported.has(key) ? `${themeName} does not use this setting.` : undefined);
