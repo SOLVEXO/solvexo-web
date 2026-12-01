@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ShopifyMove, ShopifyMoveApi } from '@/api/services/shopifyMigration';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
@@ -71,10 +71,26 @@ describe('Move from Shopify', () => {
     await waitFor(() => expect(api.start).toHaveBeenLastCalledWith(true));
   });
 
+  it('asks before disconnecting', async () => {
+    const api = fakeApi({ get: vi.fn(async () => connected), disconnect: vi.fn(async () => ({ connected: false })) });
+    render(<ShopifyMovePanel api={api} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
+    expect(api.disconnect).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Disconnect' }));
+    await waitFor(() => expect(api.disconnect).toHaveBeenCalled());
+    expect(await screen.findByText('Connect your Shopify store')).toBeInTheDocument();
+  });
+
+  it('speaks to the Solvexo team on the admin page', async () => {
+    render(<ShopifyMovePanel api={fakeApi()} forSeller={false} />);
+    expect(await screen.findByText('Connect the seller\u2019s Shopify store')).toBeInTheDocument();
+  });
+
   it('offers a retry when loading fails', async () => {
     const api = fakeApi({ get: vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ connected: false }) });
     render(<ShopifyMovePanel api={api} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('Connect your Shopify store')).toBeInTheDocument();
   });
 });

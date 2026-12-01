@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, ArrowRightLeft, CheckCircle2, Gift, ListChecks, Loader2, Plug, TriangleAlert } from 'lucide-react';
-import { Badge, Button, Input, Table, type TableColumn } from '@/components/comman/ui';
-import { SettingsCard } from '@/components/comman/settings';
+import { Badge, Button, Input, Modal, Table, type TableColumn } from '@/components/comman/ui';
+import { SettingsCard, SettingsGroupLabel } from '@/components/comman/settings';
+import { currencySymbol, fmt2 } from '@/utils/currency';
 import { useToast } from '@/contexts/ToastContext';
 import { MOVE_STEPS, type MoveStep, type ShopifyMove, type ShopifyMoveApi } from '@/api/services/shopifyMigration';
 import type { BadgeColor } from '@/types';
@@ -17,11 +18,14 @@ const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString(undefi
  * Move from Shopify: connect the seller's Shopify store, start the move, watch each step, then see what could not come
  * over. Used by the seller (Settings → Move from Shopify) and by Super Admin acting for a store; only `api` differs.
  */
-export function ShopifyMovePanel({ api }: { api: ShopifyMoveApi }) {
+/** `forSeller`: the seller's own words ("your store"); false on the admin page, where a Solvexo team member acts for them. */
+export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveApi; forSeller?: boolean }) {
   const toast = useToast();
   const [move, setMove] = useState<ShopifyMove | null>(null);
   const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState<'start' | 'catchUp' | 'disconnect' | null>(null);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+  const [pollFailed, setPollFailed] = useState(false);
 
   const fetchMove = useCallback(() => api.get().then(m => { setMove(m); setLoadError(''); }).catch(e => setLoadError(errMsg(e, 'Could not load the move.'))), [api]);
   useEffect(() => { void fetchMove(); }, [fetchMove]);
@@ -31,14 +35,14 @@ export function ShopifyMovePanel({ api }: { api: ShopifyMoveApi }) {
   const running = move?.status === 'queued' || move?.status === 'running';
   useEffect(() => {
     if (!running) return;
-    const t = setInterval(() => { api.get().then(setMove).catch(() => undefined); }, 4000);
+    const t = setInterval(() => { api.get().then(m => { setMove(m); setPollFailed(false); }).catch(() => setPollFailed(true)); }, 4000);
     return () => clearInterval(t);
   }, [running, api]);
 
   const act = async (kind: 'start' | 'catchUp' | 'disconnect') => {
     setBusy(kind);
     try {
-      if (kind === 'disconnect') { setMove(await api.disconnect()); toast.success('Shopify disconnected.'); }
+      if (kind === 'disconnect') { setMove(await api.disconnect()); setConfirmDisconnect(false); toast.success('Shopify disconnected.'); }
       else { setMove(await api.start(kind === 'catchUp')); toast.success(kind === 'catchUp' ? 'Catch-up started.' : 'The move has started.'); }
     } catch (e) {
       toast.error(errMsg(e, 'That did not work. Try again.'));
@@ -52,12 +56,12 @@ export function ShopifyMovePanel({ api }: { api: ShopifyMoveApi }) {
       <div role="alert" className="flex items-center gap-3 rounded-2xl border border-bone bg-white p-4 text-[13px] text-charcoal">
         <AlertCircle size={16} className="shrink-0 text-error" />
         <span className="flex-1">{loadError}</span>
-        <Button variant="secondary" size="sm" onClick={load}>Try again</Button>
+        <Button variant="secondary" size="sm" onClick={load}>Retry</Button>
       </div>
     );
   }
   if (!move) return <div className="h-48 rounded-xl bg-cream animate-pulse" />;
-  if (!move.connected) return <ConnectCard api={api} onConnected={setMove} />;
+  if (!move.connected) return <ConnectCard api={api} onConnected={setMove} forSeller={forSeller} />;
 
   const counts = move.shop?.counts;
   const hasRun = !!move.startedAt;
@@ -68,14 +72,14 @@ export function ShopifyMovePanel({ api }: { api: ShopifyMoveApi }) {
         icon={<Plug size={14} />}
         description={`${move.shopDomain}${move.shop?.currencyCode ? ` · sells in ${move.shop.currencyCode}` : ''}${move.shop?.plan ? ` · ${move.shop.plan} plan` : ''}`}
       >
-        <div className="px-5 pb-5 flex flex-col gap-3">
+        <div className="flex flex-col gap-3">
           {counts && (
             <p className="m-0 text-[12.5px] text-slate">
               In Shopify: {fmt(counts.products)} products · {fmt(counts.customers)} customers · {fmt(counts.orders)} orders
             </p>
           )}
           {move.storeCurrency && move.shop?.currencyCode && move.storeCurrency !== move.shop.currencyCode && (
-            <Note>Your Shopify store sells in {move.shop.currencyCode} but this store uses {move.storeCurrency}. Prices come over as numbers, unchanged; old orders keep {move.shop.currencyCode}.</Note>
+            <Note>{forSeller ? 'Your' : 'The'} Shopify store sells in {move.shop.currencyCode} but this store uses {move.storeCurrency}. Prices come over as numbers, unchanged; old orders keep {move.shop.currencyCode}.</Note>
           )}
           {!!move.missingOptional?.length && (
             <Note>
@@ -92,7 +96,7 @@ export function ShopifyMovePanel({ api }: { api: ShopifyMoveApi }) {
                 Catch up on new orders and customers
               </Button>
             )}
-            <Button variant="ghost" onClick={() => act('disconnect')} disabled={running || busy !== null} loading={busy === 'disconnect'}>Disconnect</Button>
+            <Button variant="ghost" onClick={() => setConfirmDisconnect(true)} disabled={running || busy !== null}>Disconnect</Button>
           </div>
           <p className="m-0 text-[12px] text-slate leading-relaxed">
             Running it again is safe: what came over before is updated, never copied twice. Stock is only set when a product first comes over.
@@ -101,9 +105,23 @@ export function ShopifyMovePanel({ api }: { api: ShopifyMoveApi }) {
         </div>
       </SettingsCard>
 
-      {hasRun && <ProgressCard move={move} running={running} />}
+      {hasRun && <ProgressCard move={move} running={running} forSeller={forSeller} pollFailed={pollFailed} />}
       {!!move.problems?.length && <ProblemsCard problems={move.problems} />}
       {!!move.giftCardsToReissue?.length && <GiftCardsCard cards={move.giftCardsToReissue} />}
+      {confirmDisconnect && (
+        <Modal
+          title="Disconnect Shopify?"
+          onClose={() => setConfirmDisconnect(false)}
+          footer={(
+            <>
+              <Button variant="ghost" onClick={() => setConfirmDisconnect(false)} disabled={busy !== null}>Cancel</Button>
+              <Button variant="primary" onClick={() => act('disconnect')} loading={busy === 'disconnect'}>Disconnect</Button>
+            </>
+          )}
+        >
+          <p className="text-[12.5px] text-slate m-0">The saved Client ID and secret are deleted. Everything already brought over stays. To move again later, connect again: records that came over before are updated, not copied.</p>
+        </Modal>
+      )}
     </div>
   );
 }
@@ -119,7 +137,7 @@ function Note({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ConnectCard({ api, onConnected }: { api: ShopifyMoveApi; onConnected: (m: ShopifyMove) => void }) {
+function ConnectCard({ api, onConnected, forSeller }: { api: ShopifyMoveApi; onConnected: (m: ShopifyMove) => void; forSeller: boolean }) {
   const toast = useToast();
   const [shopDomain, setShopDomain] = useState('');
   const [clientId, setClientId] = useState('');
@@ -145,26 +163,26 @@ function ConnectCard({ api, onConnected }: { api: ShopifyMoveApi; onConnected: (
 
   return (
     <SettingsCard
-      title="Connect your Shopify store"
+      title={forSeller ? 'Connect your Shopify store' : 'Connect the seller\u2019s Shopify store'}
       icon={<Plug size={14} />}
-      description="Bring your products, customers, order history, pages, blog posts and discount codes over in one go."
+      description={`Bring ${forSeller ? 'your' : 'their'} products, customers, order history, pages, blog posts and discount codes over in one go.`}
     >
-      <div className="px-5 pb-5 flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate m-0 mb-2">In Shopify (about 3 minutes)</p>
+          <SettingsGroupLabel className="mb-2">{forSeller ? 'In Shopify (about 3 minutes)' : 'The seller does this in Shopify (about 3 minutes)'}</SettingsGroupLabel>
           <ol className="m-0 pl-5 flex flex-col gap-1.5 text-[12.5px] text-charcoal leading-relaxed">
-            <li>In your Shopify admin, open <b>Settings → Apps → Develop apps</b> and choose <b>Build apps in Dev Dashboard</b>.</li>
+            <li>In the Shopify admin, open <b>Settings → Apps → Develop apps</b> and choose <b>Build apps in Dev Dashboard</b>.</li>
             <li>Create an app (name it "Solvexo move"). Under <b>Access</b>, give it these read permissions: <b>products, customers, orders, all orders, content, online store pages, discounts, gift cards, inventory</b>.</li>
             <li>Release a version, then <b>install the app on this store</b>.</li>
             <li>Copy the app's <b>Client ID</b> and <b>Client secret</b> from its settings and paste them below.</li>
           </ol>
-          <p className="m-0 mt-2 text-[12px] text-slate">Already have an older custom app with an Admin API access token (it starts with <code>shpat_</code>)? Leave Client ID empty and paste the token as the secret.</p>
+          <p className="m-0 mt-2 text-[12px] text-slate">Already have an older custom app with an Admin API access token (it starts with <code className="font-mono text-[11.5px] bg-cream rounded px-1">shpat_</code>)? Leave Client ID empty and paste the token as the secret.</p>
         </div>
         <Input label="Shopify store address" placeholder="your-store.myshopify.com" value={shopDomain} onChange={e => setShopDomain(e.target.value)} autoComplete="off" />
         <Input label="Client ID" placeholder="Leave empty if you paste an access token" value={clientId} onChange={e => setClientId(e.target.value)} autoComplete="off" />
         <Input label="Client secret or access token" type="password" value={secret} onChange={e => setSecret(e.target.value)} autoComplete="new-password" />
-        <p className="m-0 text-[12px] text-slate">It is stored encrypted and only used to read your Shopify store. Nothing in Shopify is changed. You can delete the app in Shopify after the move.</p>
-        {error && <p role="alert" className="m-0 text-[12.5px] text-error">{error}</p>}
+        <p className="m-0 text-[12px] text-slate">It is stored encrypted and only used to read the Shopify store. Nothing in Shopify is changed. You can delete the app in Shopify after the move.</p>
+        {error && <p role="alert" className="m-0 text-[12.5px] text-error bg-error-bg border border-error-border rounded-md px-3 py-2">{error}</p>}
         <div>
           <Button onClick={connect} disabled={!ready || saving} loading={saving}>Connect</Button>
         </div>
@@ -173,20 +191,22 @@ function ConnectCard({ api, onConnected }: { api: ShopifyMoveApi; onConnected: (
   );
 }
 
-function ProgressCard({ move, running }: { move: ShopifyMove; running: boolean }) {
-  const title = running ? 'Moving your store' : move.status === 'failed' ? 'The move stopped' : 'Move finished';
+function ProgressCard({ move, running, forSeller, pollFailed }: { move: ShopifyMove; running: boolean; forSeller: boolean; pollFailed: boolean }) {
+  const title = running ? (forSeller ? 'Moving your store' : 'Moving the store') : move.status === 'failed' ? 'The move stopped' : 'Move finished';
   return (
     <SettingsCard
       title={title}
+      tone={!running && move.status === 'failed' ? 'danger' : 'default'}
       icon={running ? <Loader2 size={14} className="animate-spin" /> : move.status === 'failed' ? <AlertCircle size={14} /> : <CheckCircle2 size={14} />}
       description={[
         move.startedAt && `Started ${when(move.startedAt)}${move.startedBy?.kind === 'admin' ? ` by ${move.startedBy.name ?? 'Solvexo'} (Solvexo team)` : ''}`,
         move.finishedAt && !running && `finished ${when(move.finishedAt)}`,
       ].filter(Boolean).join(', ')}
     >
-      <div className="px-5 pb-5 flex flex-col gap-2">
-        {move.error && <p role="alert" className="m-0 text-[12.5px] text-error">{move.error}</p>}
-        <ul className="m-0 p-0 list-none divide-y divide-fog">
+      <div className="flex flex-col gap-2">
+        {move.error && <p role="alert" className="m-0 text-[12.5px] text-error bg-error-bg border border-error-border rounded-md px-3 py-2">{move.error}</p>}
+        {pollFailed && running && <p role="alert" className="m-0 text-[12.5px] text-error bg-error-bg border border-error-border rounded-md px-3 py-2">Progress could not be refreshed. The move keeps running; this page tries again every few seconds.</p>}
+        <ul role="status" aria-live="polite" className="m-0 p-0 list-none divide-y divide-fog">
           {MOVE_STEPS.map(s => {
             const st = move.steps?.[s.id];
             if (!st) return null;
@@ -196,7 +216,7 @@ function ProgressCard({ move, running }: { move: ShopifyMove; running: boolean }
               : [st.created && `${st.created.toLocaleString()} added`, st.updated && `${st.updated.toLocaleString()} updated`, st.failed && `${st.failed.toLocaleString()} not brought over`].filter(Boolean).join(' · ');
             return (
               <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                <span className="w-32 shrink-0 text-[13px] font-medium text-charcoal">{s.label}</span>
+                <span className="w-28 sm:w-32 shrink-0 text-[13px] font-medium text-charcoal">{s.label}</span>
                 <Badge color={meta.color} size="sm">{meta.label}</Badge>
                 <span className="text-[12.5px] text-slate">{nums}</span>
                 {st.note && <span className="basis-full text-[12px] text-slate">{st.note}</span>}
@@ -219,7 +239,7 @@ function ProblemsCard({ problems }: { problems: Problem[] }) {
   ];
   return (
     <SettingsCard title={`${problems.length.toLocaleString()} thing${problems.length === 1 ? '' : 's'} to check`} icon={<ListChecks size={14} />} description="Records that did not come over, or came over with a change. Fix them in Shopify and run the move again, or add them here by hand.">
-      <div className="px-5 pb-5">
+      <div>
         <Table columns={columns} data={problems} keyExtractor={(_p, i) => i} />
       </div>
     </SettingsCard>
@@ -230,13 +250,13 @@ type GiftCardRow = NonNullable<ShopifyMove['giftCardsToReissue']>[number];
 function GiftCardsCard({ cards }: { cards: GiftCardRow[] }) {
   const columns: TableColumn<GiftCardRow>[] = [
     { key: 'code', header: 'Code ends in', render: g => <span className="font-mono">…{g.lastCharacters}</span> },
-    { key: 'balance', header: 'Balance', align: 'right', render: g => `${g.currency} ${g.balance.toLocaleString(undefined, { maximumFractionDigits: 2 })}` },
+    { key: 'balance', header: 'Balance', align: 'right', render: g => `${currencySymbol(g.currency)}${fmt2(g.balance)}` },
     { key: 'customer', header: 'Customer', render: g => g.customerEmail ?? '—' },
     { key: 'expires', header: 'Expires', render: g => (g.expiresOn ? new Date(g.expiresOn).toLocaleDateString() : 'Never') },
   ];
   return (
     <SettingsCard title="Gift cards to reissue" icon={<Gift size={14} />} description="Shopify never shows full gift card codes, so these cannot be copied. Issue each customer a new card for the balance from Gift cards, then disable the old one in Shopify.">
-      <div className="px-5 pb-5">
+      <div>
         <Table columns={columns} data={cards} keyExtractor={(_g, i) => i} />
       </div>
     </SettingsCard>
