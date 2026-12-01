@@ -48,7 +48,7 @@ export function CollectionListSection({ section, blocks, colors }: SharedSection
   }
   return (
     <SectionShell colors={colors} heading={section.settings.heading} eyebrow={eyebrow}>
-      <div className="grid gap-x-5 gap-y-9" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${Math.floor(840 / cols)}px), 1fr))` }}>
+      <div className="grid gap-x-6 gap-y-12" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${Math.floor(840 / cols)}px), 1fr))` }}>
         {tiles.map(tile)}
       </div>
       {panel}

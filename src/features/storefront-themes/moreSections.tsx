@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- exports a helper next to section components */
 import { ImageLink } from './HeroSlideLink';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { newTabProps } from '@/features/storefront-themes/linkTarget';
 import { columnCount } from '@/features/storefront/browse/gridLayout';
 import { tt } from '@/utils/tStatic';
@@ -40,14 +40,19 @@ function Row({ block, index, colors, theme, ratio, alternate }: { block: Block; 
   const [errored, setErrored] = useState(false);
   const fit = imageFit(ratio, '4 / 3', s.focalPoint);
   const imageRight = alternate ? index % 2 === 1 : false;
+  const look = theme.look ?? 'soft';
+  const wrap: CSSProperties = look === 'spec' ? { border: `1px solid ${colors.border}`, borderRadius: theme.imageRadiusPx, padding: 20, background: colors.bg }
+    : look === 'soft' ? { background: '#fff', borderRadius: theme.imageRadiusPx, padding: 24, boxShadow: '0 .1px 20px #efefef' }
+    : { borderTop: `1px solid ${colors.ink}`, paddingTop: 28 };
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 items-center">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 items-center" style={wrap}>
       <div className={`sx-media ${imageRight ? 'md:order-2' : ''}`} style={{ ...fit.box, background: colors.bgAlt, borderRadius: theme.imageRadiusPx, overflow: 'hidden', position: 'relative' }}>
         {s.imageUrl && !errored && <img src={s.imageUrl} alt={s.heading ?? ''} loading="lazy" onError={() => setErrored(true)} style={fit.img} />}
         <ImageLink settings={s} label={s.heading} />
       </div>
-      <div>
-        {s.heading && <h3 style={{ fontFamily: theme.fonts.display, fontSize: 'clamp(22px, 2.6vw, 30px)', fontWeight: 600, color: colors.ink, marginBottom: '12px' }}>{s.heading}</h3>}
+      <div style={look === 'spec' ? { borderInlineStart: `3px solid ${colors.accent}`, paddingInlineStart: 18 } : undefined}>
+        {look === 'editorial' && <p dir="ltr" style={{ margin: '0 0 14px', fontSize: 12, letterSpacing: '0.22em', color: colors.accent, fontFamily: theme.fonts.body }}>{String(index + 1).padStart(2, '0')}</p>}
+        {s.heading && <h3 style={{ fontFamily: theme.fonts.display, fontSize: look === 'editorial' ? 'clamp(28px, 3.4vw, 44px)' : 'clamp(22px, 2.6vw, 30px)', fontWeight: look === 'editorial' ? 300 : look === 'soft' ? 500 : 600, letterSpacing: look === 'editorial' ? '-0.025em' : undefined, color: colors.ink, marginBottom: '12px' }}>{s.heading}</h3>}
         {s.body && <RichContent text={s.body} headingColor={colors.ink} headingFont={theme.fonts.display} style={{ fontFamily: theme.fonts.body, fontSize: '14.5px', color: colors.inkMuted, lineHeight: 1.75, marginBottom: s.ctaText ? '20px' : 0 }} />}
         <CtaButton text={s.ctaText} link={s.ctaLink} theme={theme} />
       </div>
@@ -79,11 +84,19 @@ function CollageTile({ block, big, colors, theme }: { block: Block; big: boolean
   const inner = (
     <div className="sx-media relative h-full w-full" style={{ background: colors.bgAlt, borderRadius: theme.imageRadiusPx, overflow: 'hidden', minHeight: big ? '360px' : '200px' }}>
       {s.imageUrl && !errored && <img src={s.imageUrl} alt={s.heading ?? ''} loading="lazy" onError={() => setErrored(true)} className="absolute inset-0 w-full h-full" style={{ objectFit: 'cover' }} />}
-      {s.heading && (
-        <div className="absolute inset-x-0 bottom-0" style={{ padding: '18px', background: 'linear-gradient(transparent, rgba(0,0,0,0.55))' }}>
-          <span style={{ fontFamily: theme.fonts.display, fontSize: big ? '24px' : '18px', fontWeight: 600, color: '#FFFFFF' }}>{s.heading}</span>
+      {s.heading && (theme.look === 'spec' ? (
+        <div className="absolute inset-x-0 bottom-0" style={{ padding: '10px 14px', background: colors.ink }}>
+          <span style={{ fontFamily: theme.fonts.display, fontSize: 13, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: colors.bg }}>{s.heading}</span>
         </div>
-      )}
+      ) : theme.look === 'editorial' ? (
+        <div className="absolute inset-x-0 bottom-0" style={{ padding: '22px', background: 'linear-gradient(transparent, rgba(0,0,0,0.5))' }}>
+          <span style={{ fontFamily: theme.fonts.display, fontSize: big ? '34px' : '22px', fontWeight: 300, fontStyle: 'italic', color: '#FFFFFF' }}>{s.heading}</span>
+        </div>
+      ) : (
+        <div className="absolute bottom-3 left-3 right-3" style={{ padding: '10px 16px', background: 'rgba(255,255,255,0.92)', borderRadius: 9999 }}>
+          <span style={{ fontFamily: theme.fonts.display, fontSize: big ? '19px' : '15px', fontWeight: 500, color: colors.ink }}>{s.heading}</span>
+        </div>
+      ))}
     </div>
   );
   if (!s.link) return inner;
@@ -102,7 +115,7 @@ export function CollageSection({ section, blocks, colors, theme }: Props) {
     <div style={box(theme)}>
       <div className="mx-auto" style={{ maxWidth: theme.layout.maxWidth }}>
         <Heading text={section.settings.heading} theme={theme} colors={colors} />
-        <div className={`grid grid-cols-1 gap-4 ${rest.length ? 'md:grid-cols-2' : ''}`}>
+        <div className={`grid grid-cols-1 ${theme.look === 'spec' ? 'gap-2' : theme.look === 'editorial' ? 'gap-6' : 'gap-4'} ${rest.length ? 'md:grid-cols-2' : ''}`}>
           <div className={bigRight ? 'md:order-2' : ''}>
             <PreviewBlock blockId={String(first._id ?? 0)}><CollageTile block={first} big colors={colors} theme={theme} /></PreviewBlock>
           </div>

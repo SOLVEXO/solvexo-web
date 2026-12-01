@@ -16,7 +16,7 @@ export function CollectionListSection({ section, blocks, colors }: SharedSection
   const cols = columnCount(section.settings.columns, 3);
   const opts = tileOptions(section.settings);
   const eyebrow = typeof section.settings.eyebrow === 'string' && section.settings.eyebrow.trim() ? section.settings.eyebrow.trim() : undefined;
-  const arrow = <span className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-45" style={{ background: colors.bg, color: colors.ink }}><ArrowUpRight size={16} className="lb-flip-rtl" aria-hidden /></span>;
+  const arrow = <span className="absolute bottom-3 right-3 grid size-11 place-items-center rounded-full transition-transform duration-300 group-hover:scale-110" style={{ background: '#fff', color: colors.accent, boxShadow: '0 4px 16px rgba(0,0,0,.12)' }}><ArrowUpRight size={18} aria-hidden /></span>;
   const tile = (c: CollectionTileData) => (
     <CollectionTileCard key={c.key} tile={c} colors={colors as BaseColors} fonts={t.fonts} imageRadius={t.imageRadiusPx} buttonRadius={t.buttonRadiusPx} opts={opts} arrow={arrow} fallbackClass="lb-serif"
       onSelect={pick.enabled && c.collectionId ? () => pick.select(c.collectionId as string) : undefined} selected={pick.selected?.collectionId === c.collectionId} />
@@ -45,7 +45,7 @@ export function CollectionListSection({ section, blocks, colors }: SharedSection
   }
   return (
     <SectionShell colors={colors} heading={section.settings.heading} eyebrow={eyebrow}>
-      <div className="grid gap-x-5 gap-y-9" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${Math.floor(840 / cols)}px), 1fr))` }}>
+      <div className="grid gap-6" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${Math.floor(840 / cols)}px), 1fr))` }}>
         {tiles.map(tile)}
       </div>
       {panel}

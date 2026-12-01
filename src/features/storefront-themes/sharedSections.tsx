@@ -26,6 +26,8 @@ export interface SharedThemeTokens {
   fonts: { display: string; body: string };
   layout: { maxWidth: string; sectionPadY: string; containerPadX: string };
   imageRadiusPx: string;
+  /** How the theme dresses shared library sections: Maison 'editorial', Tech 'spec', Ledup 'soft'. Missing = 'soft'. */
+  look?: 'editorial' | 'spec' | 'soft';
   Button: ComponentType<{ variant?: 'primary' | 'outline'; children?: ReactNode }>;
   /** The theme's own product card — used by sections that list products. */
   ProductCard?: ComponentType<{ product: PublicStoreProduct; currency: string }>;
