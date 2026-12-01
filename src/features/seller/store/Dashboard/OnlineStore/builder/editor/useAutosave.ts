@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
  * nothing is saving/publishing; `version` changes on every edit, so the timer restarts while they are still typing.
  * Autosave only ever writes the DRAFT (never publishes), and a failed save is not retried until the next edit.
  */
-export function useAutosave({ active, version, save, delayMs = 3000 }: { active: boolean; version: unknown; save: () => void; delayMs?: number }) {
+export function useAutosave({ active, version, save, delayMs = 1200 }: { active: boolean; version: unknown; save: () => void; delayMs?: number }) {
   const latest = useRef(save);
   useEffect(() => { latest.current = save; });
   useEffect(() => {

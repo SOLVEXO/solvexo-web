@@ -253,13 +253,22 @@ function MetafieldKeyPickerField({ value, storeId, ownerResource, onChange }: { 
  *  alternative to pasting a YouTube/Vimeo link, like Shopify's Video section. */
 function VideoUploadField({ value, onChange, storeId }: { value: string | undefined; onChange: (url: string) => void; storeId: string }) {
   const [pickerOpen, setPickerOpen] = useState(false);
-  const { upload, uploading, error } = useUpload('public');
+  const { upload, uploading: hookUploading, error } = useUpload('public');
+  const [busy, setBusy] = useState(false);
+  const [fileError, setFileError] = useState('');
+  const uploading = hookUploading || busy;
   const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file || !file.type.startsWith('video/')) return;
+    if (!file) return;
+    if (!file.type.startsWith('video/')) { setFileError('Please choose a video file (MP4, WebM or MOV).'); return; }
+    if (file.size > 100 * 1024 * 1024) { setFileError('This video is larger than 100 MB. Compress it or use a YouTube/Vimeo link.'); return; }
+    setFileError('');
+    setBusy(true);
     (storeId ? apiUploadMediaAsset(storeId, file).then(res => ({ url: res.data.url })) : upload(file))
-      .then(d => onChange(d.url)).catch(() => {});
+      .then(d => { if (d?.url) onChange(d.url); else setFileError('Upload finished but no video link came back. Try again.'); })
+      .catch((err: unknown) => setFileError(err instanceof Error && err.message ? err.message : 'Video upload failed. Check your connection and try again.'))
+      .finally(() => setBusy(false));
   };
   return (
     <div className="flex flex-col gap-2">
@@ -277,7 +286,7 @@ function VideoUploadField({ value, onChange, storeId }: { value: string | undefi
       {!value && storeId && !uploading && (
         <button type="button" onClick={() => setPickerOpen(true)} className="self-start text-[11px] font-semibold text-brand-orange bg-transparent border-none cursor-pointer">Browse video library</button>
       )}
-      {error && <p className="text-[11px] text-error">{error}</p>}
+      {(fileError || error) && <p role="alert" className="text-[11px] text-error">{fileError || error}</p>}
       {pickerOpen && <Suspense fallback={null}><MediaLibraryPickerModal open onClose={() => setPickerOpen(false)} storeId={storeId} mediaType="video" onSelect={url => { onChange(url); setPickerOpen(false); }} /></Suspense>}
     </div>
   );

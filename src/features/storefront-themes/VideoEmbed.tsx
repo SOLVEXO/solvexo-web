@@ -23,3 +23,25 @@ export function VideoEmbed({ src, title, referrerPolicy = 'strict-origin-when-cr
     </div>
   );
 }
+
+/** Adds a time fragment so the browser paints the first frame as the poster (a bare preload="metadata" video often stays a black box). */
+export function videoStill(src: string): string {
+  return /#/.test(src) ? src : src + '#t=0.1';
+}
+
+/** True for a link a <video> tag can actually play: a direct video file or an uploaded (Cloudinary) video. A web page such as a stock-video site page is not. */
+export function isDirectVideo(url: string): boolean {
+  if (!/^https:\/\//i.test(url)) return false;
+  return /\.(mp4|webm|mov|m4v|ogv)$/i.test(url.split(/[?#]/)[0]) || /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\//i.test(url);
+}
+
+/** Editor-only notice for a Video URL that is a web page, not a video. Nothing on the live store. */
+export function VideoUnsupported() {
+  const editing = useInlineEditActive();
+  if (!editing) return null;
+  return (
+    <div className="mx-auto grid max-w-[960px] place-items-center rounded-xl border border-dashed border-current/30 p-8 text-center text-sm opacity-80" style={{ aspectRatio: '16 / 9' }}>
+      <p className="m-0 max-w-[420px]">This link is a web page, not a video. Use a YouTube or Vimeo link, a direct .mp4 link, or upload the video file.</p>
+    </div>
+  );
+}

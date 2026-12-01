@@ -28,7 +28,7 @@ import { ImageMosaicSection } from './shared/ImageMosaicSection';
 import { TeamGridSection } from './shared/TeamGridSection';
 import { StatsCounterSection } from './shared/StatsCounterSection';
 import { ts } from '@/utils/tStatic';
-import { VideoEmbed } from '../../VideoEmbed';
+import { VideoEmbed, VideoUnsupported, videoStill, isDirectVideo } from '../../VideoEmbed';
 
 registerLedupSection('multicolumn', (section, blocks, colors) => <MulticolumnSection section={section} blocks={blocks} colors={colors} />);
 registerLedupSection('image_mosaic', (section, blocks, colors) => <ImageMosaicSection section={section} blocks={blocks} colors={colors} />);
@@ -68,13 +68,13 @@ registerLedupSection('video', (section, _b, colors) => {
   const s = section.settings;
   const ratio = s.aspectRatio === '4:3' ? '4 / 3' : s.aspectRatio === '1:1' ? '1 / 1' : '16 / 9';
   const embed = s.videoUrl ? embedUrl(String(s.videoUrl)) : null;
-  const src = s.videoFileUrl || (!embed && /^https:\/\//i.test(String(s.videoUrl ?? '')) ? s.videoUrl : null);
-  if (!embed && !src) return null;
+  const src = s.videoFileUrl || (!embed && isDirectVideo(String(s.videoUrl ?? '')) ? s.videoUrl : null);
+  if (!embed && !src) return s.videoUrl ? <SectionShell colors={colors} heading={s.heading}><VideoUnsupported /></SectionShell> : null;
   return (
     <SectionShell colors={colors} heading={s.heading}>
       <div className="mx-auto max-w-[960px] overflow-hidden" style={{ aspectRatio: ratio, borderRadius: t.productCardRadiusPx, background: colors.bgAlt }}>
         {embed ? <VideoEmbed src={embed} title={s.heading || ts('pg.word_video', 'Video')} />
-          : <video src={src} controls playsInline preload="metadata" className="size-full object-cover"><track kind="captions" /></video>}
+          : <video src={videoStill(String(src))} controls playsInline preload="metadata" className="size-full object-cover"><track kind="captions" /></video>}
       </div>
     </SectionShell>
   );
