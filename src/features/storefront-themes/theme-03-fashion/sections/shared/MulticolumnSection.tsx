@@ -14,7 +14,7 @@ function Column({ block, colors, ratio, center }: { block: Block; colors: Fashio
   const [errored, setErrored] = useState(false);
   const fit = imageFit(ratio, '4 / 3');
   return (
-    <div className={`sx-card flex h-full min-w-0 flex-col gap-4 overflow-hidden p-4 [overflow-wrap:anywhere] ${center ? 'items-center text-center' : 'items-start'}`} style={{ background: colors.bgAlt, borderRadius: 24 }}>
+    <div className={`sx-card flex h-full min-w-0 flex-col gap-4 overflow-hidden p-4 [overflow-wrap:anywhere] ${center ? 'items-center text-center' : 'items-start'}`} style={{ background: colors.bgAlt, borderRadius: t.productCardRadiusPx }}>
       {s.imageUrl && !errored && (
         <div className="relative w-full overflow-hidden" style={{ ...fit.box, background: colors.bg, borderRadius: Math.max(parseInt(t.imageRadiusPx) - 4, 0) }}>
           <img src={s.imageUrl} alt={s.heading ?? ''} loading="lazy" onError={() => setErrored(true)} style={fit.img} />

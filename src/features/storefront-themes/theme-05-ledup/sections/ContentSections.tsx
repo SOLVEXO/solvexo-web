@@ -108,7 +108,7 @@ registerLedupSection('testimonials', (section, blocks, colors) => {
       <TestimonialsSection section={section} blocks={blocks} tokens={{
         ink: colors.ink, inkMuted: colors.inkMuted, bg: colors.bg, bgAlt: colors.bgAlt,
         accent: colors.accent, displayFont: t.fonts.display, bodyFont: t.fonts.body,
-        cardBackground: '#fff', cardRadius: 24, cardShadow: '0 8px 40px rgba(75,66,59,.06)', t: ts,
+        cardBackground: '#fff', cardRadius: parseInt(String(t.productCardRadiusPx), 10) || 0, cardShadow: '0 8px 40px rgba(75,66,59,.06)', t: ts,
       }} />
     </SectionShell>
   );
@@ -164,7 +164,7 @@ function Newsletter({ settings: s, colors }: { settings: Record<string, any>; co
             <input id="lb-nl" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder={copyText(s, 'placeholder', 'Your email')}
               className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-sm outline-none" style={{ border: '1px solid #ebe8e5', background: '#f7f6f5', color: colors.ink, borderRadius: 9999, fontFamily: t.fonts.body }} />
             <button type="submit" disabled={state === 'loading'} className="cursor-pointer px-8 py-3.5 text-[13px] font-medium disabled:opacity-60"
-              style={{ background: colors.accent, color: colors.accentInk, border: `1px solid ${colors.accent}`, borderRadius: 9999, fontFamily: t.fonts.body }}>
+              style={{ background: colors.accent, color: colors.accentInk, border: `1px solid ${colors.accent}`, borderRadius: t.buttonRadiusPx, fontFamily: t.fonts.body }}>
               {state === 'loading' ? ts('pg.word_subscribing', 'Subscribing…') : copyText(s, 'buttonLabel', 'Subscribe')}
             </button>
           </form>

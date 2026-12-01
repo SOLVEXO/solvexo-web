@@ -107,7 +107,7 @@ registerFashionSection('testimonials', (section, blocks, colors) => {
     <SectionShell colors={colors} heading={section.settings.heading} align={section.settings.textAlign === 'left' ? 'left' : 'center'}>
       <TestimonialsSection section={section} blocks={blocks} tokens={{
         ink: colors.ink, inkMuted: colors.inkMuted, bg: colors.bg, bgAlt: colors.bgAlt,
-        accent: colors.accent, displayFont: t.fonts.display, bodyFont: t.fonts.body, t: ts, cardRadius: 24,
+        accent: colors.accent, displayFont: t.fonts.display, bodyFont: t.fonts.body, t: ts, cardRadius: parseInt(String(t.productCardRadiusPx), 10) || 0,
       }} />
     </SectionShell>
   );
@@ -162,8 +162,8 @@ function Newsletter({ settings: s, colors }: { settings: Record<string, any>; co
             <label htmlFor="fx-nl" className="sr-only">{ts('auth.email', 'Email')}</label>
             <input id="fx-nl" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder={copyText(s, 'placeholder', 'Your email')}
               className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-sm outline-none" style={{ border: `1px solid ${colors.ink}`, color: colors.ink, borderRadius: t.buttonRadiusPx, fontFamily: t.fonts.body }} />
-            <button type="submit" disabled={state === 'loading'} className="cursor-pointer px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] disabled:opacity-60"
-              style={{ background: colors.accent, color: colors.accentInk, border: `1px solid ${colors.accent}`, borderRadius: t.buttonRadiusPx, fontFamily: t.fonts.body }}>
+            <button type="submit" disabled={state === 'loading'} className="cursor-pointer px-8 py-3.5 text-xs font-semibold tracking-[0.14em] disabled:opacity-60"
+              style={{ background: colors.accent, color: colors.accentInk, border: `1px solid ${colors.accent}`, borderRadius: t.buttonRadiusPx, textTransform: t.buttonCase === 'uppercase' ? 'uppercase' : 'none', fontFamily: t.fonts.body }}>
               {state === 'loading' ? ts('pg.word_subscribing', 'Subscribing…') : copyText(s, 'buttonLabel', 'Subscribe')}
             </button>
           </form>

@@ -95,6 +95,9 @@ export type LedupColors = typeof ledupTheme.colors;
 
 export function applyMerchantThemeOverrides(colors: BaseMerchantColors | null | undefined): void {
   applyBase(colors);
+  ledupTheme.buttonRadiusPx = baseTheme.buttonRadiusPx;
+  ledupTheme.cardRadiusPx = baseTheme.productCardRadiusPx;
+  ledupTheme.imageRadiusPx = baseTheme.imageRadiusPx;
   // One page line for the whole theme: the sections that read `baseTheme.layout` and the ones that read `ledupTheme.layout` must never differ.
   ledupTheme.layout.maxWidth = baseTheme.layout.maxWidth;
   ledupTheme.layout.containerPadX = baseTheme.layout.containerPadX;

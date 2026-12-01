@@ -15,7 +15,7 @@ const TEMPLATES: Record<string, number[]> = {
 };
 const CSS = '.lg-grid{display:grid;grid-template-columns:var(--lg-cols);gap:var(--lg-gap)}.lg-col{display:flex;flex-direction:column;gap:var(--lg-gap);min-width:0}@media (max-width:749px){.lg-stack{grid-template-columns:1fr!important}}';
 
-function Item({ block, colors }: { block: Block; colors: Colors }) {
+function Item({ block, colors, displayFont }: { block: Block; colors: Colors; displayFont?: string }) {
   const { resolveLink } = useStorefront();
   const s = block.settings as Record<string, any>;
   const text = typeof s.text === 'string' ? s.text : '';
@@ -26,7 +26,7 @@ function Item({ block, colors }: { block: Block; colors: Colors }) {
   switch (s.kind) {
     case 'heading': {
       const Tag = (['h1', 'h2', 'h3', 'h4'].includes(s.headingTag) ? s.headingTag : 'h2') as 'h2';
-      return text ? <Tag style={{ margin: 0, fontSize: 'clamp(24px,3.4vw,44px)', lineHeight: 1.15, color: colors.ink, unicodeBidi: 'plaintext', whiteSpace: 'pre-line' }}>{text}</Tag> : null;
+      return text ? <Tag style={{ margin: 0, fontSize: 'clamp(24px,3.4vw,44px)', lineHeight: 1.15, color: colors.ink, unicodeBidi: 'plaintext', whiteSpace: 'pre-line', ...(displayFont ? { fontFamily: displayFont } : {}) }}>{text}</Tag> : null;
     }
     case 'text':
       return text ? <p style={{ margin: 0, lineHeight: 1.65, color: colors.ink, unicodeBidi: 'plaintext', whiteSpace: 'pre-line' }}>{text}</p> : null;
@@ -51,7 +51,7 @@ function Item({ block, colors }: { block: Block; colors: Colors }) {
   }
 }
 
-export function LayoutGridSection({ section, blocks, colors }: { section: Section; blocks: Block[]; colors: Colors }) {
+export function LayoutGridSection({ section, blocks, colors, displayFont }: { section: Section; blocks: Block[]; colors: Colors; displayFont?: string }) {
   const st = section.settings as Record<string, any>;
   const n = Math.max(1, Math.min(6, Math.round(Number(st.columns) || 2)));
   const widths = TEMPLATES[st.template as string] ?? [];
@@ -80,7 +80,7 @@ export function LayoutGridSection({ section, blocks, colors }: { section: Sectio
                 onDragStart={edit ? (e: React.DragEvent) => { e.dataTransfer.setData('text/x-lg-block', String(b._id ?? i)); e.dataTransfer.effectAllowed = 'move'; } : undefined}
                 style={edit ? { cursor: 'grab' } : undefined}>
                 <PreviewBlock blockId={String(b._id ?? i)}>
-                  <Item block={b} colors={colors} />
+                  <Item block={b} colors={colors} displayFont={displayFont} />
                 </PreviewBlock>
               </div>
             ))}

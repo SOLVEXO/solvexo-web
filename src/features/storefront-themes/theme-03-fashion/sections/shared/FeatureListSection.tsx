@@ -18,7 +18,7 @@ export function FeatureListSection({ section, blocks, colors }: SharedSectionPro
           const Icon = featureIcon(b.settings.icon);
           return (
             <PreviewBlock key={b._id ?? i} blockId={String(b._id ?? i)}>
-              <div className={`sx-card flex h-full flex-col gap-4 p-6 ${center ? 'items-center text-center' : 'items-start'}`} style={{ background: colors.bgAlt, borderRadius: 24 }}>
+              <div className={`sx-card flex h-full flex-col gap-4 p-6 ${center ? 'items-center text-center' : 'items-start'}`} style={{ background: colors.bgAlt, borderRadius: t.productCardRadiusPx }}>
                 <span className="grid size-12 place-items-center rounded-full" style={{ background: colors.accent, color: colors.accentInk }}><Icon size={22} aria-hidden /></span>
                 <div className="flex flex-col gap-2">
                   {b.settings.title && <h3 className="sx-h3 m-0" style={{ fontFamily: t.fonts.display, color: colors.ink }}>{b.settings.title}</h3>}

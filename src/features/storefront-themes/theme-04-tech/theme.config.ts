@@ -11,6 +11,8 @@ export const TECH_SHAPES = {
   pill: { button: '9999px', field: '22px', card: '14px', image: '14px', badge: '9999px', maison: { button: 'full', input: 'large', card: 'medium', image: 'medium', section: 'large' } },
   rounded: { button: '12px', field: '12px', card: '16px', image: '16px', badge: '8px', maison: { button: 'medium', input: 'medium', card: 'large', image: 'large', section: 'medium' } },
   square: { button: '0px', field: '0px', card: '0px', image: '0px', badge: '0px', maison: { button: 'none', input: 'none', card: 'none', image: 'none', section: 'none' } },
+  /** "Brand Kit": corners come from the seller's Brand Kit radii (the values below are only the fallback). */
+  brand: { button: '9999px', field: '4px', card: '4px', image: '4px', badge: '4px', maison: { button: 'full', input: 'small', card: 'none', image: 'none', section: 'none' } },
 } as const;
 export type TechShapeId = keyof typeof TECH_SHAPES;
 
@@ -127,11 +129,13 @@ function withTechDefaults(c: TechMerchantColors | null | undefined): TechMerchan
     borderColor: c?.borderColor || d.colors.border,
     starColor: c?.starColor || d.colors.star,
     successColor: c?.successColor || d.colors.success,
-    buttonRadius: shape.button,
-    productCardRadius: shape.card,
-    imageRadius: shape.image,
-    sectionRadius: shape.section,
-    inputRadius: shape.input,
+    ...(shapeOf(c) === 'brand' ? {} : {
+      buttonRadius: shape.button,
+      productCardRadius: shape.card,
+      imageRadius: shape.image,
+      sectionRadius: shape.section,
+      inputRadius: shape.input,
+    }),
     cardRating: c?.cardRating || 'show',
     cardTag: c?.cardTag || 'hide',
     headingWeight: c?.headingWeight || 'semibold',
@@ -181,6 +185,13 @@ export function applyMerchantThemeOverrides(c: TechMerchantColors | null | undef
   techTheme.fieldRadiusPx = shape.field;
   techTheme.imageRadiusPx = shape.image;
   techTheme.badgeRadiusPx = shape.badge;
+  if (techTheme.shape === 'brand') {
+    techTheme.buttonRadiusPx = baseTheme.buttonRadiusPx;
+    techTheme.cardRadiusPx = baseTheme.productCardRadiusPx;
+    techTheme.fieldRadiusPx = baseTheme.inputRadiusPx;
+    techTheme.imageRadiusPx = baseTheme.imageRadiusPx;
+    techTheme.badgeRadiusPx = baseTheme.buttonRadiusPx;
+  }
   techTheme.buttonHeightPx = BUTTON_HEIGHT[c?.buttonSize ?? 'md'] ?? BUTTON_HEIGHT.md;
   techTheme.layout.maxWidth = TECH_WIDTH[widthKey];
   techTheme.layout.containerPadX = baseTheme.layout.containerPadX;
