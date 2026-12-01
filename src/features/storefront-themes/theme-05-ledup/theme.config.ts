@@ -95,6 +95,10 @@ export type LedupColors = typeof ledupTheme.colors;
 
 export function applyMerchantThemeOverrides(colors: BaseMerchantColors | null | undefined): void {
   applyBase(colors);
+  // One page line for the whole theme: the sections that read `baseTheme.layout` and the ones that read `ledupTheme.layout` must never differ.
+  ledupTheme.layout.maxWidth = baseTheme.layout.maxWidth;
+  ledupTheme.layout.containerPadX = baseTheme.layout.containerPadX;
+  ledupTheme.layout.sectionPadY = baseTheme.layout.sectionPadY;
   Object.assign(ledupTheme.colors, DEFAULT_COLORS);
   const ts = (colors as { themeSettings?: Record<string, unknown> } | null | undefined)?.themeSettings;
   const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null);

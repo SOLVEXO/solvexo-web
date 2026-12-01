@@ -107,9 +107,10 @@ const STATIC_DEFAULTS = {
     cardBg: '#FFFFFF',
   },
   layout: {
-    maxWidth: '1280px',
-    sectionPadY: 'clamp(48px, 6vw, 96px)',
-    containerPadX: 'clamp(16px, 4vw, 56px)',
+    // Ledup's own page line. theme.config.ts (`ledupTheme.layout`) copies these after every apply, so every section reads ONE width.
+    maxWidth: '1380px',
+    sectionPadY: 'clamp(40px, 6vw, 80px)',
+    containerPadX: 'clamp(16px, 4vw, 48px)',
   },
   buttonStyle: 'solid' as 'solid' | 'outline' | 'soft',
   buttonRadiusPx: '9999px',
@@ -141,7 +142,7 @@ const SPACING: Record<'compact' | 'comfortable' | 'spacious', string> = {
   comfortable: STATIC_DEFAULTS.layout.sectionPadY,
   spacious: 'clamp(72px, 9vw, 140px)',
 };
-const WIDTH: Record<'narrow' | 'standard' | 'wide', string> = { narrow: '1080px', standard: STATIC_DEFAULTS.layout.maxWidth, wide: '1560px' };
+const WIDTH: Record<'narrow' | 'standard' | 'wide', string> = { narrow: '1140px', standard: STATIC_DEFAULTS.layout.maxWidth, wide: '1600px' };
 
 export function mixHex(hex: string, target: 'black' | 'white', amount: number): string {
   const h = hex.replace('#', '');
