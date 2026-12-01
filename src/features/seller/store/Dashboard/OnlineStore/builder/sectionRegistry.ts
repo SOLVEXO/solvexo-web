@@ -242,15 +242,29 @@ export const SECTION_META: SectionMeta[] = [
   {
     type: 'video', label: 'Video', description: 'A video link (YouTube, Vimeo, any .mp4 link) or an uploaded video file.',
     Icon: Video, color: '#EF4444',
-    defaultSettings: { heading: '', videoUrl: '', videoFileUrl: '', aspectRatio: '16:9' },
+    defaultSettings: { heading: '', videoUrl: '', videoFileUrl: '', aspectRatio: '16:9', width: 'standard', showControls: true },
     allowedBlockTypes: [], blockLabel: '',
     defaultBlockSettings: {},
     settingsSchema: withHeading([
       { key: 'videoUrl', kind: 'url', label: 'Video URL', hint: 'Any video link (YouTube, Vimeo, or a direct .mp4 link) — or upload a file below', placeholder: 'https://…', showIf: s => !s.videoFileUrl },
       { key: 'videoFileUrl', kind: 'video', label: 'Upload video file', hint: 'MP4 / WebM / MOV, up to 100MB. Replaces the link above.' },
-      { key: 'aspectRatio', kind: 'select', label: 'Aspect ratio', options: [
-        { value: '16:9', label: '16:9' }, { value: '4:3', label: '4:3' }, { value: '1:1', label: '1:1' },
+      { key: 'coverImageUrl', kind: 'image', label: 'Cover image', hint: 'Shown before the video plays. For a YouTube/Vimeo link the video loads only when the visitor clicks it.' },
+      { key: 'width', kind: 'select', label: 'Video width', options: [
+        { value: 'narrow', label: 'Narrow (720 px)' }, { value: 'standard', label: 'Standard (960 px)' }, { value: 'wide', label: 'Wide (1200 px)' }, { value: 'full', label: 'Full width' },
       ] },
+      { key: 'aspectRatio', kind: 'select', label: 'Aspect ratio', options: [
+        { value: '16:9', label: '16:9 (widescreen)' }, { value: '21:9', label: '21:9 (cinema)' }, { value: '4:3', label: '4:3' }, { value: '1:1', label: '1:1 (square)' }, { value: '9:16', label: '9:16 (portrait)' },
+      ] },
+      { key: 'corners', kind: 'select', label: 'Corners', options: [
+        { value: '', label: 'Theme default' }, { value: 'none', label: 'Square' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' },
+      ] },
+      { key: 'fit', kind: 'select', label: 'Video fit (uploaded file)', hint: 'Fill crops the edges to cover the box. Contain shows the whole video.', options: [
+        { value: 'cover', label: 'Fill the box' }, { value: 'contain', label: 'Show whole video' },
+      ] },
+      { key: 'autoplay', kind: 'checkbox', label: 'Play automatically (muted)', defaultOff: true },
+      { key: 'loop', kind: 'checkbox', label: 'Repeat the video', defaultOff: true },
+      { key: 'showControls', kind: 'checkbox', label: 'Show player controls' },
+      { key: 'caption', kind: 'text', label: 'Caption (optional)', placeholder: 'Shown under the video', maxLength: 200 },
     ]),
   },
   {

@@ -28,7 +28,8 @@ import { ImageMosaicSection } from './shared/ImageMosaicSection';
 import { TeamGridSection } from './shared/TeamGridSection';
 import { StatsCounterSection } from './shared/StatsCounterSection';
 import { ts } from '@/utils/tStatic';
-import { VideoEmbed, VideoUnsupported, videoStill, isDirectVideo } from '../../VideoEmbed';
+import { VideoUnsupported } from '../../VideoEmbed';
+import { VideoBody, resolveVideo } from '../../VideoSection';
 
 registerTechSection('multicolumn', (section, blocks, colors) => <MulticolumnSection section={section} blocks={blocks} colors={colors} />);
 registerTechSection('image_mosaic', (section, blocks, colors) => <ImageMosaicSection section={section} blocks={blocks} colors={colors} />);
@@ -58,24 +59,13 @@ registerTechSection('divider', (section, _b, colors) => {
 });
 
 // ── Video ─────────────────────────────────────────────────────────────────────
-function embedUrl(url: string): string | null {
-  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
-  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
-  const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  return vm ? `https://player.vimeo.com/video/${vm[1]}` : null;
-}
 registerTechSection('video', (section, _b, colors) => {
   const s = section.settings;
-  const ratio = s.aspectRatio === '4:3' ? '4 / 3' : s.aspectRatio === '1:1' ? '1 / 1' : '16 / 9';
-  const embed = s.videoUrl ? embedUrl(String(s.videoUrl)) : null;
-  const src = s.videoFileUrl || (!embed && isDirectVideo(String(s.videoUrl ?? '')) ? s.videoUrl : null);
-  if (!embed && !src) return s.videoUrl ? <SectionShell colors={colors} heading={s.heading}><VideoUnsupported /></SectionShell> : null;
+  const { embed, file } = resolveVideo(s);
+  if (!embed && !file) return s.videoUrl ? <SectionShell colors={colors} heading={s.heading}><VideoUnsupported /></SectionShell> : null;
   return (
     <SectionShell colors={colors} heading={s.heading}>
-      <div className="mx-auto max-w-[960px] overflow-hidden" style={{ aspectRatio: ratio, borderRadius: t.productCardRadiusPx, background: colors.bgAlt }}>
-        {embed ? <VideoEmbed src={embed} title={s.heading || ts('pg.word_video', 'Video')} />
-          : <video src={videoStill(String(src))} controls playsInline preload="metadata" className="size-full object-cover"><track kind="captions" /></video>}
-      </div>
+      <VideoBody settings={s} radius={t.productCardRadiusPx} background={colors.bgAlt} captionColor={colors.inkMuted} />
     </SectionShell>
   );
 });
