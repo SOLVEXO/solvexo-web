@@ -131,6 +131,7 @@ const StoreDashboard = lazy(() => import('@/features/seller/store/Dashboard/Stor
 const StoreNotFound = lazy(() => import('@/features/seller/store/Dashboard/StoreNotFound'));
 const StoreProductList = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/products/StoreProductList'));
 const StoreAddProduct = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/products/StoreAddProduct'));
+const StoreBulkEditor = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/products/bulk-editor/BulkEditorPage'));
 const StoreEditProduct = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/products/StoreEditProduct'));
 const StoreProductDetail = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/products/StoreProductDetail'));
 const StoreCustomerList = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/customer/CustomerList'));
@@ -471,6 +472,7 @@ const mainRouter = createBrowserRouter([
           { path: 'reorder-suggestions',               element: <ReorderSuggestions /> },
           { path: 'products',                         element: <StoreProductList /> },
           { path: 'products/add',                     element: <StoreAddProduct /> },
+          { path: 'products/bulk-editor',              element: <StoreBulkEditor /> },
           { path: 'products/edit/:productId',         element: <StoreEditProduct /> },
           { path: 'products/detail/:productId',       element: <StoreProductDetail /> },
           // Shopify has no separate subscribers screen: it is the Customers list filtered by email-marketing status.

@@ -39,10 +39,15 @@ export interface BulkImportData {
   columns: string[];
   /** Optional lines for the result screen (e.g. "Tax Exempt is not used yet"). */
   notices?: string[];
+  /** Non-blocking problems the seller should review (e.g. "Row 4 — image link broken"). */
+  warnings?: string[];
 }
 
-export function apiGetImportTemplate(basePath: string) {
-  return client.get<never, { success: boolean; data: BulkTemplate }>(`${basePath}/import-template`);
+export function apiGetImportTemplate(basePath: string, simple = false) {
+  return client.get<never, { success: boolean; data: BulkTemplate }>(
+    `${basePath}/import-template`,
+    { params: simple ? { simple: 'true' } : undefined },
+  );
 }
 
 export function apiRunBulkImport(basePath: string, file: File, extraFields?: Record<string, string>) {
@@ -53,6 +58,19 @@ export function apiRunBulkImport(basePath: string, file: File, extraFields?: Rec
     `${basePath}/import`,
     formData,
     // Rows are saved one by one server-side, so this can outlast the default 15 s.
+    { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 300_000 },
+  );
+}
+
+/** Dry-run: validates the file and returns counts + errors WITHOUT saving anything. */
+export function apiPreviewBulkImport(basePath: string, file: File, extraFields?: Record<string, string>) {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('dryRun', 'true');
+  if (extraFields) for (const [k, v] of Object.entries(extraFields)) formData.append(k, v);
+  return client.post<never, { success: boolean; message: string; data: BulkImportData }>(
+    `${basePath}/import`,
+    formData,
     { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 300_000 },
   );
 }
