@@ -17,6 +17,7 @@ import { FashionCookieBanner } from './theme-03-fashion/components/FashionCookie
 import { FashionBootSkeleton } from './theme-03-fashion/layout/FashionBootSkeleton';
 import { TechBootSkeleton } from './theme-04-tech/layout/TechBootSkeleton';
 import { LedupBootSkeleton } from './theme-05-ledup/layout/LedupBootSkeleton';
+import { FreshcartBootSkeleton } from './theme-06-freshcart/layout/FreshcartBootSkeleton';
 import type { BootSkeletonProps } from './core/bootPalette';
 import { FashionAuthGateModal } from './theme-03-fashion/components/FashionAuthGateModal';
 // Pages a visitor rarely opens first (checkout, account, orders, blog, auth...) load on demand so the storefront opens faster.
@@ -146,6 +147,52 @@ const LazyLedupAuthGate = lazy(() => import('./theme-05-ledup/components/LedupAu
 const LedupCookie: ComponentType<CookieBannerProps> = props => createElement(Suspense, { fallback: null }, createElement(LazyLedupCookie, props));
 const LedupAuthGate: ComponentType = () => createElement(Suspense, { fallback: null }, createElement(LazyLedupAuthGate));
 const LedupGate: NewThemeImpl['GatePage'] = props => createElement(Suspense, { fallback: null }, createElement(LazyLedupGate, props));
+
+// Freshcart (theme-06-freshcart) - Grocery & Supermarket
+const FreshcartLayout = lazy(() => import('./theme-06-freshcart/layout/FreshcartLayout').then(m => ({ default: m.FreshcartLayout })));
+const FreshcartHomePage = lazy(() => import('./theme-06-freshcart/pages/FreshcartContentPages').then(m => ({ default: m.FreshcartHomePage })));
+const FreshcartCustomPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartContentPages').then(m => ({ default: m.FreshcartCustomPage })));
+const FreshcartCollectionPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartListingPages').then(m => ({ default: m.FreshcartCollectionPage })));
+const FreshcartCategoryPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartListingPages').then(m => ({ default: m.FreshcartCategoryPage })));
+const FreshcartSearchPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartListingPages').then(m => ({ default: m.FreshcartSearchPage })));
+const FreshcartProductPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartProductPage').then(m => ({ default: m.FreshcartProductPage })));
+const FreshcartCartPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartCartPage').then(m => ({ default: m.FreshcartCartPage })));
+const FreshcartCheckoutPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartCheckoutPage').then(m => ({ default: m.FreshcartCheckoutPage })));
+const FreshcartCheckoutReturnPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartCheckoutReturnPage').then(m => ({ default: m.FreshcartCheckoutReturnPage })));
+const FreshcartLoginPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartAuthPages').then(m => ({ default: m.FreshcartLoginPage })));
+const FreshcartRegisterPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartAuthPages').then(m => ({ default: m.FreshcartRegisterPage })));
+const FreshcartVerifyOtpPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartAuthPages').then(m => ({ default: m.FreshcartVerifyOtpPage })));
+const FreshcartForgotPasswordPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartAuthPages').then(m => ({ default: m.FreshcartForgotPasswordPage })));
+const FreshcartNewPasswordPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartAuthPages').then(m => ({ default: m.FreshcartNewPasswordPage })));
+const FreshcartAccountPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartAccountPages').then(m => ({ default: m.FreshcartAccountPage })));
+const FreshcartOrdersPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartAccountPages').then(m => ({ default: m.FreshcartOrdersPage })));
+const FreshcartAddressesPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartAccountPages').then(m => ({ default: m.FreshcartAddressesPage })));
+const FreshcartOrderDetailPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartOrderDetailPage').then(m => ({ default: m.FreshcartOrderDetailPage })));
+const FreshcartOrderStatusPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartOrderStatusPage').then(m => ({ default: m.FreshcartOrderStatusPage })));
+const FreshcartReturnsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartReturnsPage').then(m => ({ default: m.FreshcartReturnsPage })));
+const FreshcartWishlistPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartWishlistPage').then(m => ({ default: m.FreshcartWishlistPage })));
+const FreshcartMyReviewsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartMyReviewsPage').then(m => ({ default: m.FreshcartMyReviewsPage })));
+const FreshcartGiftCardsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartGiftCardsPage').then(m => ({ default: m.FreshcartGiftCardsPage })));
+const FreshcartGiftCardViewPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartGiftCardViewPage').then(m => ({ default: m.FreshcartGiftCardViewPage })));
+const FreshcartStoreCreditPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartStoreCreditPage').then(m => ({ default: m.FreshcartStoreCreditPage })));
+const FreshcartLoyaltyPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartLoyaltyPage').then(m => ({ default: m.FreshcartLoyaltyPage })));
+const FreshcartMessagesPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartMessagesPage').then(m => ({ default: m.FreshcartMessagesPage })));
+const FreshcartNotificationsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartNotificationsPage').then(m => ({ default: m.FreshcartNotificationsPage })));
+const FreshcartBlogIndexPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartBlogFaqPages').then(m => ({ default: m.FreshcartBlogIndexPage })));
+const FreshcartBlogPostPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartBlogFaqPages').then(m => ({ default: m.FreshcartBlogPostPage })));
+const FreshcartFaqsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartBlogFaqPages').then(m => ({ default: m.FreshcartFaqsPage })));
+const FreshcartCollectionsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartCollectionsPage').then(m => ({ default: m.FreshcartCollectionsPage })));
+const FreshcartNotFoundPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartContentPages').then(m => ({ default: m.FreshcartNotFoundPage })));
+const FreshcartLibraryPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartDigitalPages').then(m => ({ default: m.FreshcartLibraryPage })));
+const FreshcartMembershipsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartDigitalPages').then(m => ({ default: m.FreshcartMembershipsPage })));
+const FreshcartLicensesPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartDigitalPages').then(m => ({ default: m.FreshcartLicensesPage })));
+const FreshcartLearnPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartDigitalPages').then(m => ({ default: m.FreshcartLearnPage })));
+const LazyFreshcartGate = lazy(() => import('./theme-06-freshcart/pages/FreshcartStorefrontGate').then(m => ({ default: m.FreshcartStorefrontGate })));
+const LazyFreshcartCookie = lazy(() => import('./theme-06-freshcart/components/FreshcartCookieBanner').then(m => ({ default: m.FreshcartCookieBanner })));
+const LazyFreshcartAuthGate = lazy(() => import('./theme-06-freshcart/components/FreshcartAuthGateModal').then(m => ({ default: m.FreshcartAuthGateModal })));
+const FreshcartCookie: ComponentType<CookieBannerProps> = props => createElement(Suspense, { fallback: null }, createElement(LazyFreshcartCookie, props));
+const FreshcartAuthGate: ComponentType = () => createElement(Suspense, { fallback: null }, createElement(LazyFreshcartAuthGate));
+const FreshcartGate: NewThemeImpl['GatePage'] = props => createElement(Suspense, { fallback: null }, createElement(LazyFreshcartGate, props));
 
 /** Every storefront route a theme can implement. A route a theme does not cover falls back to the default theme's page, so a theme that is still being built never renders a blank screen. */
 export type StorefrontRouteKey =
@@ -364,6 +411,67 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
       font: 'Poppins',
       buttonStyle: 'solid',
       buttonRadius: 'full',
+    },
+  },
+  'theme-06-freshcart': {
+    Layout: FreshcartLayout,
+    GatePage: FreshcartGate,
+    BootSkeleton: FreshcartBootSkeleton,
+    CookieBanner: FreshcartCookie,
+    AuthGateModal: FreshcartAuthGate,
+    pages: {
+      home: FreshcartHomePage,
+      product: FreshcartProductPage,
+      cart: FreshcartCartPage,
+      collection: FreshcartCollectionPage,
+      category: FreshcartCategoryPage,
+      search: FreshcartSearchPage,
+      customPage: FreshcartCustomPage,
+      checkout: FreshcartCheckoutPage,
+      checkoutReturn: FreshcartCheckoutReturnPage,
+      login: FreshcartLoginPage,
+      register: FreshcartRegisterPage,
+      verifyOtp: FreshcartVerifyOtpPage,
+      forgotPassword: FreshcartForgotPasswordPage,
+      newPassword: FreshcartNewPasswordPage,
+      account: FreshcartAccountPage,
+      orders: FreshcartOrdersPage,
+      addresses: FreshcartAddressesPage,
+      orderDetail: FreshcartOrderDetailPage,
+      orderStatus: FreshcartOrderStatusPage,
+      returns: FreshcartReturnsPage,
+      wishlist: FreshcartWishlistPage,
+      myReviews: FreshcartMyReviewsPage,
+      giftCards: FreshcartGiftCardsPage,
+      giftCardView: FreshcartGiftCardViewPage,
+      storeCredit: FreshcartStoreCreditPage,
+      loyalty: FreshcartLoyaltyPage,
+      messages: FreshcartMessagesPage,
+      notifications: FreshcartNotificationsPage,
+      blogIndex: FreshcartBlogIndexPage,
+      blogPost: FreshcartBlogPostPage,
+      faqs: FreshcartFaqsPage,
+      collections: FreshcartCollectionsPage,
+      notFound: FreshcartNotFoundPage,
+      library: FreshcartLibraryPage,
+      memberships: FreshcartMembershipsPage,
+      licenses: FreshcartLicensesPage,
+      learn: FreshcartLearnPage,
+    },
+    display: {
+      name: 'Freshcart',
+      description: 'Grocery and supermarket storefront: fresh green accents, white product cards with category labels, ratings and quick add-to-cart, plus a deep green footer.',
+      builtRouteCount: 37,
+      totalRouteCount: 37,
+      categories: ['food', 'general'],
+    },
+    installDefaults: {
+      primaryColor: '#16A34A',
+      bgColor: '#FFFFFF',
+      textColor: '#1F2937',
+      font: 'Poppins',
+      buttonStyle: 'solid',
+      buttonRadius: 'medium',
     },
   },
 };
