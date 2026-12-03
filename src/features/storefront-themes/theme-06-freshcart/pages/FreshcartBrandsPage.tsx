@@ -34,7 +34,7 @@ export function FreshcartBrandsPage() {
       <div className="mx-auto w-full max-w-screen-xl px-4 py-10">
         <h1 className="m-0 mb-8 text-center text-3xl font-bold" style={{ color: t.colors.ink }}>{ts('pg.brands', 'Brands')}</h1>
         {vendors === null ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-square animate-pulse rounded-full" style={{ background: t.colors.bgAlt }} />)}</div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-square animate-pulse rounded-full bg-gray-100" />)}</div>
         ) : error ? (
           <p className="text-center" style={{ color: t.colors.inkMuted }}>{error}</p>
         ) : vendors.length === 0 ? (
@@ -42,8 +42,8 @@ export function FreshcartBrandsPage() {
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {vendors.map(v => (
-              <Link key={v} to={`/search?q=${encodeURIComponent(v)}`} className="flex aspect-square items-center justify-center rounded-full p-4 text-center text-sm font-semibold no-underline transition hover:scale-105"
-                style={{ background: t.colors.bgAlt, color: t.colors.ink }}>
+              <Link key={v} to={`/search?q=${encodeURIComponent(v)}`} className="flex aspect-square items-center justify-center rounded-full bg-gray-100 p-4 text-center text-sm font-semibold no-underline transition hover:scale-105"
+                style={{ color: t.colors.ink }}>
                 {v}
               </Link>
             ))}

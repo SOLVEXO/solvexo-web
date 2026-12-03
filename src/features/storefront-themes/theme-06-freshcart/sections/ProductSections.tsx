@@ -81,31 +81,14 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
       {error ? (
         <p className="m-0 text-sm" role="alert" style={{ color: colors.inkMuted }}>{ts('pg.we_couldn_t_load_categories', 'We couldn\'t load categories.')} <button type="button" onClick={refetch} className="cursor-pointer border-0 bg-transparent p-0 underline" style={{ color: colors.ink }}>{ts('checkout.tryAgain', 'Try again')}</button></p>
       ) : loading ? <Skeleton n={n} columns={n} /> : (
-        <div className="relative"><ul ref={rowRef} className="m-0 grid list-none gap-4 p-0" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
+        <div className="relative"><ul ref={rowRef} className="m-0 grid list-none gap-6 p-0" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
           {shown.map(c => {
             const name = localize.collection(c).name ?? c.name;
-            if (s.tileStyle === 'simple') {
-              const ratio = ({ portrait: '3 / 4', square: '1 / 1', landscape: '4 / 3' } as Record<string, string>)[String(s.imageRatio)] ?? '4 / 5';
-              return (
-                <li key={c._id} className="w-[260px] max-w-[70vw] shrink-0">
-                  <Link to={`/category/${c.slug || c._id}`} className="group block no-underline" style={{ color: colors.ink, textAlign: s.textAlign === 'left' ? 'left' : 'center' }}>
-                    <div className="relative overflow-hidden" style={{ aspectRatio: ratio, background: colors.bgAlt, borderRadius: 16 }}>
-                      {c.image && <img src={c.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
-                    </div>
-                    <p className="m-0 mt-3 text-base font-medium">{name}</p>
-                    {c.productCount != null && s.showCount !== false && <p className="m-0 mt-0.5 text-sm" style={{ color: colors.inkMuted }}>{ts('pg.products_items', '{{count}} items', { count: c.productCount })}</p>}
-                  </Link>
-                </li>
-              );
-            }
             return (
               <li key={c._id} className="w-full">
-                <Link to={`/category/${c.slug || c._id}`} className="group block no-underline" style={{ color: colors.ink }}>
-                  <div className="relative w-full overflow-hidden" style={{ height: 200, background: colors.bgAlt }}>
-                    {c.image && <img src={c.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
-                  </div>
-                  <p className="m-0 mt-2 truncate text-center text-sm" style={{ fontFamily: 'serif' }}>{name}</p>
-                  {c.productCount != null && s.showCount !== false && <p className="m-0 mt-0.5 text-center text-xs" style={{ color: colors.inkMuted }}>{ts('pg.products_items', '{{count}} items', { count: c.productCount })}</p>}
+                <Link to={`/category/${c.slug || c._id}`} className="block rounded-3xl bg-gray-200 p-4 shadow-lg no-underline transition-transform hover:scale-105" style={{ color: colors.ink }}>
+                  {c.image && <img src={c.image} alt="" loading="lazy" className="mb-3 w-full rounded-3xl object-cover" />}
+                  <h4 className="m-0 text-center text-lg font-semibold text-gray-700">{name}</h4>
                 </Link>
               </li>
             );

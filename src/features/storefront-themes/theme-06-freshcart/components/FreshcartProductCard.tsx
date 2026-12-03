@@ -1,11 +1,7 @@
 import { useFilteredVariant } from '../../core/product/filteredVariant';
-import { useCardOverrides } from '../../core/product/cardOverrides';
 import type { MouseEvent } from 'react';
 import { cased } from '../../textCase';
 import { Link } from 'react-router-dom';
-import { cardBadgeBox, cardBadgeOf, cardInfoText } from '../../productCardExtras';
-import { badgeAccent } from '../../cardBadgeTheme';
-import { VendorLink } from '@/features/storefront-themes/core/VendorLink';
 import { Heart, Plus, Star } from 'lucide-react';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { ts } from '@/utils/tStatic';
@@ -16,7 +12,6 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useLocalize } from '@/hooks/useLocalize';
 import { displayMoney, saleInfo } from '../../core/money';
-import { baseTheme as b } from '../theme.base';
 import { freshcartTheme as t } from '../theme.config';
 import { useCartDrawer } from '../../cartDrawerContext';
 
@@ -26,6 +21,11 @@ export interface FreshcartProductCardProps {
   className?: string;
 }
 
+/**
+ * FreshCart (theme-1) ProductItem, exactly: natural-height image (`w-full`), green category
+ * heading, two-word title, price + star row, heart in normal flow under the content, and the
+ * green add button that slides in from the inline-end on hover.
+ */
 export function FreshcartProductCard({ product, currency, className = '' }: FreshcartProductCardProps) {
   const { store } = useStorefront();
   const { convert, canConvert, fixedPriceFor, currency: prefCurrency } = useCurrencyPreference();
@@ -37,7 +37,6 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
 
   const shown = currency ?? prefCurrency;
   const base = String(store.baseCurrency ?? shown);
-  const ov = useCardOverrides();
   const filtered = useFilteredVariant(product.variants);
   const to = `/product/${handleOf(product)}${filtered.variantId ? `?variant=${filtered.variantId}` : ''}`;
   const image = filtered.image ?? product.images?.[0];
@@ -46,11 +45,6 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
   const inStock = product.inStock !== false;
   const ref = { productId: product._id, variantId: product.variantId };
   const sale = saleInfo({ currency: shown, convert, canConvert, fixedPriceFor }, price, product.compareAtPrice, base, ref);
-  const chip = { padding: '3px 10px', fontSize: 11, fontWeight: 600, color: '#fff', borderRadius: b.badgeStyle === 'square' ? 6 : 999 } as const;
-
-  const infoText = cardInfoText(product, b.cardInfoLine);
-  const ownBadge = cardBadgeOf(product, badgeAccent(b.cardBadgeColor, { bg: t.colors.accent, ink: '#FFFFFF' }));
-  const badgeOnPhoto = b.cardBadgePosition.startsWith('bottom');
 
   const wished = product.variantId ? isWishlisted(product._id, product.variantId) : false;
   const heart = async (e: MouseEvent) => {
@@ -58,10 +52,6 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
     e.stopPropagation();
     if (product.variantId) await toggleWishlist(product._id, product.variantId);
   };
-  const center = b.cardTextAlign === 'center';
-  const rating = Math.round(product.averageRating ?? 0);
-  // FreshCart shows the category/vendor label in green above the title.
-  const categoryLabel = infoText;
 
   const quickAdd = async (e: MouseEvent) => {
     e.preventDefault();
@@ -71,64 +61,59 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
     if (ok && drawerMounted) openDrawer();
   };
 
+  const categoryLabel = product.vendor ?? '';
+
   return (
-    <article className={`fc-product-card group relative overflow-hidden ${className}`}>
-      <Link to={to} className="block no-underline">
-        <div className="relative mx-auto mb-1 block aspect-square w-full overflow-hidden bg-gray-50">
-          {image ? (
-            <img src={image} alt={p.name} loading="lazy" className="h-full w-full object-contain transition-transform duration-[350ms] ease-out group-hover:scale-[1.05]" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-gray-300"><span className="text-xs">{ts('ld.noImage', 'No image')}</span></div>
-          )}
-          {ownBadge && badgeOnPhoto && (
-            <span data-card-badge style={{ ...cardBadgeBox(b.cardBadgePosition, 4), ...chip, background: ownBadge.bg, color: ownBadge.ink }}>{cased('badge', ownBadge.text)}</span>
-          )}
-        </div>
-        <div className={center ? 'text-center' : undefined}>
-          {b.cardTag && categoryLabel && (
-            <h2 className="m-0 mt-3 truncate text-[15px] font-medium" style={{ color: t.colors.accent }}>
-              {b.cardInfoLine === 'vendor' ? <VendorLink name={product.vendor ?? ''} plain /> : categoryLabel}
-            </h2>
-          )}
-          <p className="m-0 mt-1 line-clamp-2 font-semibold leading-snug" style={{ color: t.colors.ink }} title={p.name}>
-            {cased('product', p.name.split(' ').slice(0, 2).join(' '))}
-          </p>
-          <div className="mt-3 mb-1 flex items-center justify-between gap-2">
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              {hasPrice ? (
-                <>
-                  {sale.onSale && <span className="text-sm line-through" style={{ color: t.colors.danger }}>{displayMoney({ currency: shown, convert, canConvert }, sale.compareAmount, base, { ...ref, compare: true })}</span>}
-                  <span className="text-[15px] font-semibold" style={{ color: sale.onSale ? t.colors.accent : t.colors.ink }}>{displayMoney({ currency: shown, convert, canConvert }, price, base, ref)}</span>
-                </>
-              ) : (
-                <span className="text-xs font-medium" style={{ color: t.colors.inkMuted }}>{ts('pg.view', 'View')}</span>
-              )}
-            </div>
-            {(ov.rating ?? b.cardRating) && rating > 0 && (
-              <span className="flex shrink-0 items-center gap-1 text-[13px]" style={{ color: t.colors.inkMuted }} aria-label={ts('reviews.outOf5', '{{value}} out of 5 stars', { value: rating })}>
-                <Star size={14} fill={t.colors.star} stroke={t.colors.star} aria-hidden /> <bdi>{(product.averageRating ?? 0).toFixed(1)}</bdi>
-              </span>
+    <div className={`group relative overflow-hidden ${className}`}>
+      <Link to={to} className="no-underline">
+        {image ? (
+          <img src={image} alt={p.name} loading="lazy" className="w-full" />
+        ) : (
+          <div className="flex aspect-square w-full items-center justify-center bg-gray-50 text-gray-300"><span className="text-xs">{ts('ld.noImage', 'No image')}</span></div>
+        )}
+        {categoryLabel && (
+          <h2 className="mt-3 truncate text-base font-medium" style={{ color: t.colors.accent }}>{cased('product', categoryLabel)}</h2>
+        )}
+        <p className="font-semibold" style={{ color: t.colors.ink }}>{cased('product', p.name.split(' ').slice(0, 2).join(' '))}</p>
+        <div className="mb-1 mt-3 flex items-center justify-between">
+          <h5>
+            {hasPrice ? (
+              <>
+                {sale.onSale && <span className="me-2 text-red-600 line-through">{displayMoney({ currency: shown, convert, canConvert }, sale.compareAmount, base, { ...ref, compare: true })}</span>}
+                <span style={{ color: t.colors.ink }}>{displayMoney({ currency: shown, convert, canConvert }, price, base, ref)}</span>
+              </>
+            ) : (
+              <span className="text-sm" style={{ color: t.colors.inkMuted }}>{ts('pg.view', 'View')}</span>
             )}
-          </div>
+          </h5>
+          {(product.averageRating ?? 0) > 0 && (
+            <div className="flex items-center justify-center">
+              <Star size={16} fill={t.colors.star} stroke={t.colors.star} aria-hidden />
+              <h5 className="ms-2 text-gray-600">{(product.averageRating ?? 0).toFixed(1)}</h5>
+            </div>
+          )}
         </div>
       </Link>
-      {(ov.wishlist ?? b.cardWishlist) && product.variantId && (
-        <button type="button" onClick={heart} aria-pressed={wished}
-          aria-label={wished ? ts('pg.remove_from_wishlist', 'Remove from wishlist') : ts('pg.add_to_wishlist', 'Add to wishlist')}
-          className="mt-2 flex h-8 w-8 items-center justify-center transition hover:scale-110">
-          <Heart size={20} fill={wished ? t.colors.danger : 'none'} style={{ color: t.colors.danger }} />
-        </button>
+      {product.variantId && (
+        <span>
+          <Heart
+            onClick={heart}
+            size={20}
+            className="cursor-pointer"
+            style={{ color: t.colors.danger, fill: wished ? t.colors.danger : 'none' }}
+            aria-label={wished ? ts('pg.remove_from_wishlist', 'Remove from wishlist') : ts('pg.add_to_wishlist', 'Add to wishlist')}
+          />
+        </span>
       )}
-      {ownBadge && !badgeOnPhoto && (
-        <span data-card-badge style={{ ...chip, background: ownBadge.bg, color: ownBadge.ink, position: 'absolute', left: 8, top: 8 }}>{cased('badge', ownBadge.text)}</span>
-      )}
-      {(ov.button ?? b.cardButton) && (
-        <button type="button" onClick={quickAdd} disabled={!inStock || !product.variantId}
-          aria-label={ts('ld.addToCart', 'Add to cart')}
-          className="absolute end-2 top-2 z-[3] flex h-10 w-10 translate-x-[160%] items-center justify-center rounded-2xl bg-green-600 text-white transition duration-300 hover:bg-green-700 disabled:opacity-40 group-hover:translate-x-0">
-          <Plus size={18} />
-        </button>
-      )}
-    </article>
+      <button
+        type="button"
+        onClick={quickAdd}
+        disabled={!inStock || !product.variantId}
+        aria-label={ts('ld.addToCart', 'Add to cart')}
+        className="absolute end-2 top-2 flex translate-x-[150%] items-center justify-center rounded-2xl bg-green-600 px-3 py-4 text-white transition duration-300 hover:bg-green-700 disabled:opacity-40 group-hover:translate-x-0"
+      >
+        <Plus size={18} />
+      </button>
+    </div>
   );
 }
