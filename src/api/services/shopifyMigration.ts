@@ -73,3 +73,15 @@ export const adminShopifyMoveApi = (storeId: string): ShopifyMoveApi => {
     sendInvites: () => call(client.post(`${base}/invites`, {}, { toast: false })),
   };
 };
+
+/** Super Admin → Sales Ops → Store moves: every store's move. */
+export interface ShopifyMoveRow {
+  storeId: string; storeName: string | null; shopDomain: string; shopName: string | null;
+  status: 'connected' | 'queued' | 'running' | 'done' | 'failed'; stuck: boolean;
+  startedAt: string | null; finishedAt: string | null; updatedAt: string | null;
+  startedBy: { kind: 'seller' | 'admin'; name: string | null } | null;
+  brought: number; notBrought: number; problems: number; giftCardsToReissue: number;
+  invites: { status: string; sent: number; total: number } | null;
+  caughtUpAt: string | null; error: string | null;
+}
+export const apiShopifyMoves = () => client.get('/api/admin/shopify-migrations') as unknown as Promise<ShopifyMoveRow[]>;
