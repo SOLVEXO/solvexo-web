@@ -28,7 +28,7 @@ const RESERVED_FIRST_SEGMENTS = new Set([
   'blog', 'blogs', 'cart', 'discount', 'checkout', 'login', 'register', 'verify-otp', 'forgot-password', 'new-password', 'account',
   'wishlist', 'loyalty', 'messages', 'notifications', 'returns', 'gift-cards', 'store-credit', 'orders', 'library', 'memberships',
   'licenses', 'learn', 'wholesale', 'subscriptions', 'cod-confirm', 'messaging-preferences', 'order-status', 'addresses', 'reviews',
-  'category', 'collections', 'faqs', 'product', 'search', 'collection',
+  'category', 'collections', 'faqs', 'product', 'search', 'collection', 'offline-catalog',
 ]);
 
 /** The server-rendered route an address belongs to, or null (the normal app serves it). */

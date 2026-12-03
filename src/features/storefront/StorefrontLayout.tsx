@@ -24,6 +24,7 @@ import { apiGetPublicHomePage, apiListPublicStorePages } from '@/api/services/st
 import { apiGetPublicCollections } from '@/api/services/collections';
 import { apiGetPublicStoreMarkets } from '@/api/services/markets';
 import { useFavicon } from '@/hooks/useFavicon';
+import { setPwaManifest } from '@/utils/pwaManifest';
 import { apiGetPublicTrackingPixelSettings } from '@/api/services/trackingPixels';
 import { loadPixelScripts, trackPixelEvent, type CookieConsentCategories } from '@/utils/trackingPixels';
 import { setStorefrontAnalyticsConsent, trackStorefrontPageView } from '@/utils/storefrontAnalytics';
@@ -254,6 +255,14 @@ export function StorefrontLayout() {
   };
 
   useFavicon(store?.faviconUrl, null, { blankWhenMissing: true });
+
+  // "Add to Home Screen" opens this store with its own name and logo.
+  const storeName = store?.name;
+  const storeIcon = store?.faviconUrl || store?.logo || null;
+  const pageColor = (theme?.theme as { bgColor?: string } | undefined)?.bgColor ?? null;
+  useEffect(() => {
+    if (storeName) setPwaManifest({ name: storeName, iconUrl: storeIcon, themeColor: pageColor, backgroundColor: pageColor });
+  }, [storeName, storeIcon, pageColor]);
 
   // Shopify-style: every non-primary domain redirects to the primary one.
   const redirectUrl = store ? canonicalRedirectUrl(store.canonicalHost) : null;

@@ -13,6 +13,11 @@ import { reloadOnceForChunkError } from '@/components/comman/ErrorBoundary';
 import { i18nReady } from './i18n';
 import { HOME_HERO_SHELL_ID } from '@/seo/homeHeroShell';
 import { captureSsrSnapshot } from '@/utils/ssrSnapshot';
+import { registerServiceWorker } from '@/utils/registerServiceWorker';
+import { applyLightDataClass } from '@/utils/netStatus';
+import '@/utils/offlineQueue';
+import { setPwaManifest } from '@/utils/pwaManifest';
+import { hostMode } from '@/utils/platformHost';
 import './index.css';
 
 // Phase 9 — Merchant Acquisition Tracking. Must run here, once, on the
@@ -21,6 +26,12 @@ import './index.css';
 // on ANY page, not only /register — has that touch captured immediately.
 // Read back later, at seller-registration submit time, by RegisterPage.tsx.
 captureSellerAcquisitionAttribution();
+
+// Weak connections: quiet animations on 2G/3G or Data Saver, and keep stores + the dashboard working offline (public/sw.js).
+applyLightDataClass();
+registerServiceWorker();
+if (hostMode() === 'seller') setPwaManifest({ name: 'Solvexo Seller', shortName: 'Solvexo', themeColor: '#ffffff', description: 'Run your store from your phone.' });
+if (hostMode() === 'superadmin') setPwaManifest({ name: 'Solvexo Admin', shortName: 'Admin', themeColor: '#ffffff' });
 
 // Vite fires this when a lazy chunk/CSS fails to load (typically right after a deploy replaced the old files).
 window.addEventListener('vite:preloadError', (e) => {

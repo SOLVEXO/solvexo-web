@@ -1,0 +1,197 @@
+/* Solvexo service worker: makes stores and the seller dashboard open fast and keep working on a weak or dropped connection.
+ *
+ * What it does (all on the visitor's own device):
+ *   - build files (/assets, /fonts): cache first, they never change under the same name
+ *   - page loads: network first with a short wait, then the copy from the last visit (so a store opens offline)
+ *   - public store data from the API (products, pages, theme...): network first with a wait, then the last copy
+ *   - product / store images: cache first, refreshed in the background
+ *
+ * What it never touches: anything with an Authorization header (the dashboard keeps its own per-person copy),
+ * anything that is not a GET, payment and analytics hosts, and the API's own non-public routes.
+ */
+const VERSION = 'v1';
+const STATIC = 'sx-static-' + VERSION;
+const PAGES = 'sx-pages-' + VERSION;
+const DATA = 'sx-data-' + VERSION;
+const IMAGES = 'sx-images-' + VERSION;
+const ALL = [STATIC, PAGES, DATA, IMAGES];
+
+const MAX_STATIC = 400;
+const MAX_PAGES = 40;
+const MAX_DATA = 160;
+const MAX_IMAGES = 260;
+const DATA_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+const PAGE_WAIT_MS = 3500;
+const DATA_WAIT_MS = 6000;
+
+const params = new URL(self.location.href).searchParams;
+let API_ORIGIN = '';
+try { API_ORIGIN = new URL(params.get('api') || '').origin; } catch (e) { API_ORIGIN = ''; }
+
+// Public, visitor-independent reads only. Everything else on the API goes straight to the network.
+const PUBLIC_API = /^\/api\/(public\/|store\/public\/|products\/getProductById\/|products\/getVariantById\/|categories\/|collections\/public|store-markets\/public|storefront-seo\/)/;
+
+self.addEventListener('install', () => { self.skipWaiting(); });
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter((n) => n.indexOf('sx-') === 0 && ALL.indexOf(n) === -1).map((n) => caches.delete(n)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (data.type === 'CLEAR') event.waitUntil(Promise.all(ALL.map((n) => caches.delete(n))));
+});
+
+async function trim(cacheName, max) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length <= max) return;
+  await Promise.all(keys.slice(0, keys.length - max).map((k) => cache.delete(k)));
+}
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+  });
+}
+
+function stamped(response) {
+  // Remember when the copy was saved so very old copies are not shown.
+  const headers = new Headers(response.headers);
+  headers.set('x-sx-saved-at', String(Date.now()));
+  return response.blob().then((body) => new Response(body, { status: response.status, statusText: response.statusText, headers }));
+}
+
+function cacheable(response) {
+  if (!response || !response.ok || response.type === 'opaque') return false;
+  const cc = (response.headers.get('cache-control') || '').toLowerCase();
+  if (cc.indexOf('no-store') !== -1 || cc.indexOf('private') !== -1) return false;
+  if (response.headers.get('set-cookie')) return false;
+  return true;
+}
+
+/* ── build files: cache first ── */
+async function staticFirst(request) {
+  const cache = await caches.open(STATIC);
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const res = await fetch(request);
+  if (res.ok && res.type !== 'opaque') {
+    cache.put(request, res.clone()).then(() => trim(STATIC, MAX_STATIC));
+  }
+  return res;
+}
+
+/* ── page loads: network first, short wait, then the last copy ── */
+async function page(request) {
+  const cache = await caches.open(PAGES);
+  const key = new Request(request.url, { method: 'GET' });
+  try {
+    const res = await withTimeout(fetch(request), PAGE_WAIT_MS);
+    if (res.ok && (res.headers.get('content-type') || '').indexOf('text/html') !== -1 && cacheable(res)) {
+      cache.put(key, res.clone()).then(() => trim(PAGES, MAX_PAGES));
+    }
+    return res;
+  } catch (e) {
+    const hit = await cache.match(key);
+    if (hit) {
+      // The network may still answer: let it refresh the copy for next time.
+      fetch(request).then((res) => { if (res.ok && cacheable(res)) cache.put(key, res); }).catch(() => {});
+      return hit;
+    }
+    // A page never opened before: the shell of any earlier page still starts the app (it loads its own data).
+    const any = await cache.match(new Request(new URL('/', request.url).href));
+    if (any) return any;
+    // Last resort: try the network without a wait (a very slow connection may still make it).
+    try { return await fetch(request); } catch (err) { return offlinePage(); }
+  }
+}
+
+function offlinePage() {
+  const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title>'
+    + '<body style="margin:0;font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;background:#fafafa;color:#222;text-align:center;padding:24px">'
+    + '<div><h1 style="font-size:22px;margin:0 0 8px">No internet connection</h1>'
+    + '<p style="margin:0 0 16px;color:#666">This page was not saved on your device yet. Connect once to open it, and it will work offline next time.</p>'
+    + '<button onclick="location.reload()" style="padding:10px 18px;border-radius:999px;border:0;background:#222;color:#fff;font-size:15px">Try again</button></div></body>';
+  return new Response(html, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+
+/* ── public store data: network first with a wait, then the last copy ── */
+async function data(request) {
+  const cache = await caches.open(DATA);
+  try {
+    const res = await withTimeout(fetch(request), DATA_WAIT_MS);
+    if (cacheable(res)) {
+      stamped(res.clone()).then((copy) => cache.put(request, copy)).then(() => trim(DATA, MAX_DATA)).catch(() => {});
+    }
+    return res;
+  } catch (e) {
+    const hit = await cache.match(request);
+    if (hit) {
+      const savedAt = Number(hit.headers.get('x-sx-saved-at') || 0);
+      if (!savedAt || Date.now() - savedAt < DATA_MAX_AGE_MS) {
+        // Keep trying in the background so the next load is fresh.
+        fetch(request).then((res) => { if (cacheable(res)) return stamped(res).then((copy) => cache.put(request, copy)); }).catch(() => {});
+        return hit;
+      }
+    }
+    return fetch(request);
+  }
+}
+
+/* ── images: cache first, refreshed in the background ── */
+async function image(request) {
+  const cache = await caches.open(IMAGES);
+  const hit = await cache.match(request.url);
+  const refresh = (async () => {
+    try {
+      // Asking again with CORS gives a readable (small) copy; an image host without CORS is simply not saved.
+      const res = await fetch(request.url, { mode: 'cors', credentials: 'omit' });
+      if (res.ok) { await cache.put(request.url, res.clone()); trim(IMAGES, MAX_IMAGES); }
+      return res;
+    } catch (e) { return null; }
+  })();
+  if (hit) { refresh.catch(() => {}); return hit; }
+  const fresh = await refresh;
+  if (fresh) return fresh;
+  return fetch(request);
+}
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET' || request.headers.has('range')) return;
+  if (request.headers.has('authorization')) return;
+  let url;
+  try { url = new URL(request.url); } catch (e) { return; }
+  if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname.indexOf('.localhost') === -1) return;
+
+  const sameOrigin = url.origin === self.location.origin;
+
+  if (request.mode === 'navigate') {
+    if (url.search.indexOf('__ssr=') !== -1 || url.pathname.indexOf('/api/') === 0) return;
+    event.respondWith(page(request));
+    return;
+  }
+
+  if (sameOrigin) {
+    if (url.pathname.indexOf('/assets/') === 0 || url.pathname.indexOf('/fonts/') === 0 || url.pathname.indexOf('/brand/') === 0) {
+      event.respondWith(staticFirst(request));
+    }
+    return;
+  }
+
+  if (API_ORIGIN && url.origin === API_ORIGIN) {
+    if (PUBLIC_API.test(url.pathname)) event.respondWith(data(request));
+    return;
+  }
+
+  if (request.destination === 'image' && /(^|\.)res\.cloudinary\.com$/.test(url.hostname)) {
+    event.respondWith(image(request));
+  }
+});

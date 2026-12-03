@@ -252,7 +252,8 @@ export function apiMarkOrderPaid(storeId: string, orderId: string) {
 }
 
 export function apiUpdateOrderStatus(payload: UpdateStatusPayload) {
-  return client.put<never, OrderActionResponse>(ENDPOINTS.ORDERS.UPDATE_STATUS, payload);
+  // Safe to send later (forward-only status machine, same status allowed): kept on the device when the network is down.
+  return client.put<never, OrderActionResponse>(ENDPOINTS.ORDERS.UPDATE_STATUS, payload, { queueOffline: true, queueLabel: `Order status: ${payload.status}` });
 }
 
 export interface FulfilOrderPayload {
@@ -543,7 +544,7 @@ export function apiAddOrderComment(storeId: string, orderId: string, message: st
 
 /** PATCH /api/orders/note/:storeId/:orderId */
 export function apiUpdateOrderNote(storeId: string, orderId: string, note: string) {
-  return client.patch<never, OrderApiResponse<{ note: string }>>(ENDPOINTS.ORDERS.NOTE(storeId, orderId), { note });
+  return client.patch<never, OrderApiResponse<{ note: string }>>(ENDPOINTS.ORDERS.NOTE(storeId, orderId), { note }, { queueOffline: true, queueLabel: 'Order note' });
 }
 
 export interface OrderShippingAddressPayload {

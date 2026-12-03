@@ -11,11 +11,24 @@ import { getCurrentStorefrontStoreId, getStorefrontToken } from '@/utils/current
 import { getStoreSlugFromHost, isCustomDomainCandidate } from '@/utils/storefrontUrl';
 import { emitAutoToast, lastManualToast } from '@/utils/toastBridge';
 import { describeError, isQuietPath, isWorkspacePath, shouldToastError, successMessage } from '@/utils/apiToast';
+import { noteRequestDone, noteRetrying, noteSavedCopy } from '@/utils/netStatus';
+import { isCacheable, readSaved, saveRead } from '@/utils/offlineReadCache';
+import { enqueue, newKey, registerReplay } from '@/utils/offlineQueue';
 
 // Per-call switch: `client.post(url, body, { toast: false })` keeps the automatic success/error toast away.
 declare module 'axios' {
-  interface AxiosRequestConfig { toast?: boolean }
-  interface InternalAxiosRequestConfig { toastStartedAt?: number }
+  interface AxiosRequestConfig {
+    toast?: boolean;
+    /** Seller dashboard only: when the network is down, keep this change on the device and send it later (see utils/offlineQueue.ts). */
+    queueOffline?: boolean;
+    /** Name shown to the seller for a queued change. */
+    queueLabel?: string;
+  }
+  interface InternalAxiosRequestConfig {
+    toastStartedAt?: number;
+    _retryCount?: number;
+    _idem?: string;
+  }
 }
 
 /** Automatic feedback only for a signed-in person in the seller / staff / admin workspace, never on storefronts or the marketing site. */
@@ -79,7 +92,8 @@ if (!API_BASE_URL) {
 const client = axios.create({
   baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
-  timeout: 15_000,
+  // Slow mobile networks routinely need more than 15 s; reads are repeated automatically (see the response interceptor).
+  timeout: 30_000,
 });
 
 // ── Request interceptor — attach Bearer token automatically ───────────────────
@@ -101,6 +115,11 @@ client.interceptors.request.use(
       config.params = { ...(config.params ?? {}), locale: language };
     }
     config.toastStartedAt = Date.now();
+    // Only calls that may be queued offline carry a key (kept across the offline replay, so a change that already reached the server is never applied twice). Every other request is sent exactly as before.
+    if (config.queueOffline && config.headers && !config.headers['Idempotency-Key']) {
+      config._idem = config._idem ?? newKey();
+      config.headers['Idempotency-Key'] = config._idem;
+    }
     if (stepUp && stepUp.exp > Date.now()) config.headers['x-step-up'] = stepUp.value;
     const token = getAuthCookie('accessToken');
     if (token && config.headers) {
@@ -158,6 +177,79 @@ function redirectToSignIn() {
   window.location.assign(`${loginPath}?redirect=${encodeURIComponent(pathname + search)}&expired=1`);
 }
 
+// ── Weak network ─────────────────────────────────────────────────────────────
+// A dropped or very slow connection is not an error to show at once: repeat reads a few times with a growing pause,
+// and when that fails show the last saved copy (dashboard) or keep the change for later (opted-in dashboard writes).
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+
+function weakNetworkRecovery(err: AxiosError<ApiErrorBody>, cfg: (InternalAxiosRequestConfig & { _authRetried?: boolean }) | undefined): Promise<unknown> | null {
+  if (!cfg || typeof window === 'undefined' || err.code === 'ERR_CANCELED') return null;
+  const status = err.response?.status;
+  const noAnswer = !err.response;
+  const gateway = status === 502 || status === 504 || (status === 503 && err.response?.data?.maintenanceMode !== true);
+  if (!noAnswer && !gateway) return null;
+  const method = (cfg.method ?? 'get').toLowerCase();
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const inWorkspace = isWorkspacePath(window.location.pathname) && !!cfg.headers?.Authorization;
+
+  if (method === 'get' || method === 'head') {
+    // A timeout already waited 30 s: one more try is enough. Anything else gets three.
+    const max = err.code === 'ECONNABORTED' ? 1 : 3;
+    const done = cfg._retryCount ?? 0;
+    if (!offline && done < max) {
+      cfg._retryCount = done + 1;
+      noteRetrying();
+      return sleep(900 * 2 ** done + Math.random() * 400).then(() => client(cfg));
+    }
+    if (inWorkspace && isCacheable(cfg.url)) {
+      const saved = readSaved(cfg.url ?? '', cfg.params);
+      if (saved !== undefined) { noteSavedCopy(); return Promise.resolve(saved); }
+    }
+    return null;
+  }
+
+  if (noAnswer && cfg.queueOffline && inWorkspace && !(cfg.data instanceof FormData)) {
+    let body: unknown = cfg.data;
+    if (typeof body === 'string') { try { body = JSON.parse(body); } catch { return null; } }
+    const saved = enqueue({
+      method: method as 'post' | 'put' | 'patch' | 'delete',
+      url: cfg.url ?? '',
+      data: body,
+      params: cfg.params,
+      idempotencyKey: cfg._idem ?? newKey(),
+      label: cfg.queueLabel ?? 'Change',
+    });
+    if (saved) {
+      return Promise.resolve({
+        success: true,
+        queued: true,
+        message: 'Saved on this device. It will be sent when the internet is back.',
+        data: undefined,
+      });
+    }
+  }
+  return null;
+}
+
+registerReplay(async (change) => {
+  try {
+    await client.request({
+      method: change.method,
+      url: change.url,
+      data: change.data,
+      params: change.params,
+      headers: { 'Idempotency-Key': change.idempotencyKey },
+      toast: false,
+    });
+    return { ok: true, retry: false };
+  } catch (e) {
+    const x = e as { isNetworkError?: boolean; status?: number; message?: string };
+    // No answer, signed out, throttled or a server fault: keep it and try again later. Anything else the server really refused.
+    if (x.isNetworkError || x.status === 401 || x.status === 408 || x.status === 429 || (x.status !== undefined && x.status >= 500)) return { ok: false, retry: true };
+    return { ok: false, retry: false, message: x.message };
+  }
+}, (variant, message) => emitAutoToast(variant, message));
+
 // ── Response interceptor — normalize errors, handle 401 ──────────────────────
 client.interceptors.response.use(
   (res: AxiosResponse) => {
@@ -178,11 +270,18 @@ client.interceptors.response.use(
       queueAutoToast(res.config?.toastStartedAt, 'success', successMessage(method, res.data), `ok:${method}:${res.config?.url}`, 1500);
     }
     repairMojibakeDeep(res.data);   // names saved as garbled text ("Ø¹Ø«Ù…Ø§Ù†") show correctly everywhere
+    if (res.config?.toastStartedAt) noteRequestDone(Date.now() - res.config.toastStartedAt);
+    // Keep the last good dashboard read on this device so a dropped connection shows data instead of an error.
+    if (method === 'get' && res.config?.url && typeof window !== 'undefined' && isWorkspacePath(window.location.pathname) && isCacheable(res.config.url) && res.config.headers?.Authorization) {
+      saveRead(res.config.url, res.config.params, res.data);
+    }
     return res.data;   // unwrap → caller gets { success, message, data } (or module-specific equivalent)
   },
   (err: AxiosError<ApiErrorBody>) => {
     const cfg = err.config as (InternalAxiosRequestConfig & { _authRetried?: boolean }) | undefined;
     const sentToken = !!cfg?.headers?.Authorization;
+    const weak = weakNetworkRecovery(err, cfg);
+    if (weak) return weak;
     const attempt = AUTH_ATTEMPT_PATHS.some(p => cfg?.url?.includes(p)) || !!cfg?.url?.includes(REFRESH_PATH);
     if (err.response?.status === 401 && cfg && sentToken && !attempt && !cfg._authRetried) {
       cfg._authRetried = true;

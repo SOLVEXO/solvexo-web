@@ -84,6 +84,7 @@ const StartPage      = lazy(() => import('@/features/buyer/pages/StartPage').the
 const PartnersPage   = lazy(() => import('@/features/buyer/pages/PartnersPage').then(m => ({ default: m.PartnersPage })));
 
 // ── Public / Buyer ────────────────────────────────────────────────────────────
+const OfflineCatalogPage = lazy(() => import('@/features/storefront/OfflineCatalogPage').then(m => ({ default: m.OfflineCatalogPage })));
 const StorefrontLayout = lazy(() => import('@/features/storefront/StorefrontLayout').then(m => ({ default: m.StorefrontLayout })));
 const ThemedRoute = lazy(() => import('@/features/storefront-themes/ThemedRoute').then(m => ({ default: m.ThemedRoute })));
 // On a store host, start both chunks at boot, in parallel, instead of only when the router first renders them
@@ -116,6 +117,7 @@ const MenuManagerPage = lazy(() => import('@/features/seller/store/Dashboard/Man
 const TranslationsPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/translations/TranslationsPage').then(m => ({ default: m.TranslationsPage })));
 const BlogPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/blog/BlogPage').then(m => ({ default: m.BlogPage })));
 const AppsPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/apps/AppsPage').then(m => ({ default: m.AppsPage })));
+const OfflineCatalogManager = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/offline/OfflineCatalogManager').then(m => ({ default: m.OfflineCatalogManager })));
 const BrandKitPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/brand/BrandKitPage').then(m => ({ default: m.BrandKitPage })));
 const ThemeLibraryPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/themes/ThemeLibraryPage').then(m => ({ default: m.ThemeLibraryPage })));
 const ThemeCustomizePage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/themes/ThemeCustomizePage').then(m => ({ default: m.ThemeCustomizePage })));
@@ -251,6 +253,8 @@ const storefrontRouter = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
+      // Standalone on purpose (no theme header/footer): a salesman's offline copy of the whole store, see OfflineCatalogPage.
+      { path: '/offline-catalog', element: <OfflineCatalogPage /> },
       {
         path: '/',
         element: <StorefrontLayout />,
@@ -508,6 +512,7 @@ const mainRouter = createBrowserRouter([
           { path: 'storebuilder',                     element: <Navigate to="online-store/themes" replace /> },
           { path: 'online-store/themes',               element: <ThemeLibraryPage /> },
           { path: 'online-store/brand-kit',            element: <BrandKitPage /> },
+          { path: 'online-store/offline-catalog',      element: <OfflineCatalogManager /> },
           // `:themeId` is carried in the URL for a real reason now — it used
           // to be a hardcoded theme name unconditionally, even while
           // editing another theme (or any other) store's theme, which is exactly

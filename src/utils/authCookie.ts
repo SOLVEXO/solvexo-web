@@ -70,6 +70,15 @@ export function getAuthCookie(name: string): string | null {
 
 /** Deletes the cookie on this host AND (apex only) any legacy domain-wide copy. */
 export function clearAuthCookie(name: string): void {
+  // The session is over: the dashboard's saved offline copy (see offlineReadCache.ts) must not outlive it.
+  if (name === 'accessToken') {
+    try {
+      const s = window.localStorage;
+      const doomed: string[] = [];
+      for (let i = 0; i < s.length; i++) { const k = s.key(i); if (k && k.startsWith('sx:oc:')) doomed.push(k); }
+      doomed.forEach(k => s.removeItem(k));
+    } catch { /* storage unavailable */ }
+  }
   deleteAuthCookie(name, 'host');
   deleteAuthCookie(name, 'shared');
 }

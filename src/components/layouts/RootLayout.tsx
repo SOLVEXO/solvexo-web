@@ -7,6 +7,7 @@ import { scrollRootRef, scrollRootToTop, lenisRef } from '@/utils/scrollRoot';
 import { SmoothScroll } from '@/components/comman/motion/SmoothScroll';
 import { AuthGateModal } from '@/components/comman/ui/AuthGateModal';
 import { ToastContainer } from '@/components/comman/ui/ToastContainer';
+import { NetStatusBanner } from '@/components/comman/NetStatusBanner';
 import { GoogleOneTapPrompt } from '@/components/comman/ui/GoogleOneTapPrompt';
 import { SiteAnalyticsTracker } from '@/components/comman/SiteAnalyticsTracker';
 import { SeoHead } from '@/components/comman/SeoHead';
@@ -70,6 +71,7 @@ export function RootLayout() {
       <TopProgressBar />
       <AuthGateModal />
       <ToastContainer />
+      <NetStatusBanner />
       <GoogleOneTapPrompt />
       <SiteAnalyticsTracker />
       <SeoHead />

@@ -148,7 +148,8 @@ export function StoreOrderDetail() {
     if (busy) return;
     setBusyAction(action);
     apiUpdateOrderStatus({ orderId, storeId, status })
-      .then(load)
+      // A change saved offline is sent later; reloading now would only show the old status again.
+      .then((r) => ((r as { queued?: boolean }).queued ? undefined : load()))
       .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Failed to update status.'))
       .finally(() => setBusyAction(null));
   };

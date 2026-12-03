@@ -29,7 +29,7 @@ export function OrderNotesCard({ storeId, orderId, note, canEdit, onSaved }: Pro
     setBusy(true);
     setError('');
     apiUpdateOrderNote(storeId, orderId, draft.trim())
-      .then(res => { onSaved(res.data.note ?? draft.trim()); toast.success('Note saved'); setOpen(false); })
+      .then(res => { onSaved(res.data?.note ?? draft.trim()); toast.success((res as { queued?: boolean }).queued ? 'Note saved on this device. It will be sent when the internet is back.' : 'Note saved'); setOpen(false); })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Failed to save note.'))
       .finally(() => setBusy(false));
   };
