@@ -253,7 +253,7 @@ const storefrontRouter = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
-      // Standalone on purpose (no theme header/footer): a salesman's offline copy of the whole store, see OfflineCatalogPage.
+      // Standalone on purpose (no theme header/footer): the offline copy of the whole store, see OfflineCatalogPage.
       { path: '/offline-catalog', element: <OfflineCatalogPage /> },
       {
         path: '/',

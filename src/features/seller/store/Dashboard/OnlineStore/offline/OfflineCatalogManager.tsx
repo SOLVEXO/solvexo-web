@@ -12,7 +12,7 @@ import { sizeLabel } from './catalogStorage';
 
 /**
  * Online Store -> Offline catalog.
- * 1) A link for salesmen: opened once with internet, the whole store is kept on their device and opens without signal after that
+ * 1) A shareable link: opened once with internet, the whole store is kept on their device and opens without signal after that
  *    (works on iPhone and Android, because it is a real web address, not a file).
  * 2) A file for computers/Android: one HTML page with everything inside, made on demand as often as the seller wants.
  */
@@ -115,7 +115,7 @@ export function OfflineCatalogManager() {
 
         <section className="rounded-2xl border border-gray-200 bg-white p-5">
           <div className="flex items-center gap-2 mb-1"><Smartphone size={18} /><h2 className="text-[16px] font-semibold">Your real store, offline (works on any phone or computer)</h2></div>
-          <p className="text-[13px] text-gray-600 mb-4">Your salesman opens this link once with internet. Your actual store website (your theme, pages, collections and products) is saved on their device and then opens with no internet, exactly as customers see it online.</p>
+          <p className="text-[13px] text-gray-600 mb-4">Share this link. Once it is opened with internet, your actual store website (your theme, pages, collections and products) is saved on that device. After that it opens with no internet, exactly as it looks online.</p>
           <div className="flex items-center gap-2 rounded-xl bg-gray-50 border border-gray-200 px-3 py-2 mb-3">
             <input readOnly value={link} aria-label="Offline catalog link" className="flex-1 min-w-0 bg-transparent text-[13px] outline-none" onFocus={e => e.currentTarget.select()} />
           </div>
@@ -125,7 +125,7 @@ export function OfflineCatalogManager() {
             <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[13px] px-3 min-h-[40px] rounded-lg border border-gray-200 hover:bg-gray-50"><ExternalLink size={15} /> Open</a>
           </div>
           <ol className="list-decimal ps-5 space-y-1.5 text-[13px] text-gray-700">
-            <li>Send this link to your salesman (WhatsApp is fine).</li>
+            <li>Share this link (WhatsApp is fine).</li>
             <li>They open it <b>once with internet</b> and wait until it says the store is saved (it visits your pages one by one).</li>
             <li>Then in the browser menu choose <b>Add to Home Screen</b> (iPhone: Share, then Add to Home Screen).</li>
             <li>From the icon your real store opens <b>with no internet</b> and updates itself whenever there is signal.</li>

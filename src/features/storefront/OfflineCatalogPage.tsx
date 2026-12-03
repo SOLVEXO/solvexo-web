@@ -14,7 +14,7 @@ import { isInstalledApp, readSavedMarker, saveStoreForOffline, savedStoreNeedsRe
  */
 const T = {
   en: {
-    title: 'Use this store without internet', sub: 'Save it once. Open it anywhere, even with no signal.',
+    eyebrow: 'Offline store', title: 'Use this store without internet', sub: 'Save it once. Open it anywhere, even with no signal.',
     s1: 'Save the store', s1d: 'Your pages, products and pictures are saved on this device.', s2: 'Add to home screen', s2d: 'One icon for the whole store.', s3: 'Open it offline', s3d: 'Works with no internet, and updates itself when there is signal.',
     saving: 'Saving the store', keep: 'Keep this page open until it finishes.', pages: 'pages', done: 'Saved', doneHint: 'The store is saved on this device.', open: 'Open the store',
     install: 'Add to home screen', iphone: 'Tap the Share button, then "Add to Home Screen".', android: 'Open the browser menu (three dots), then "Add to Home screen".', installed: 'Added to your home screen',
@@ -22,7 +22,7 @@ const T = {
     unsupported: 'This browser cannot keep a store offline. Open the link in Chrome (Android) or Safari (iPhone).', savedOn: 'Last saved', private: 'This store is private right now.', needs: 'Needs internet: cart, checkout and payment.',
   },
   ur: {
-    title: 'اس اسٹور کو بغیر انٹرنیٹ استعمال کریں', sub: 'ایک بار محفوظ کریں۔ سگنل نہ ہو تب بھی کہیں بھی کھولیں۔',
+    eyebrow: 'آف لائن اسٹور', title: 'اس اسٹور کو بغیر انٹرنیٹ استعمال کریں', sub: 'ایک بار محفوظ کریں۔ سگنل نہ ہو تب بھی کہیں بھی کھولیں۔',
     s1: 'اسٹور محفوظ کریں', s1d: 'آپ کے صفحات، پروڈکٹس اور تصاویر اس ڈیوائس میں محفوظ ہوتی ہیں۔', s2: 'ہوم اسکرین پر شامل کریں', s2d: 'پورے اسٹور کا ایک ہی آئیکن۔', s3: 'آف لائن کھولیں', s3d: 'انٹرنیٹ کے بغیر چلتا ہے، اور سگنل ملنے پر خود اپ ڈیٹ ہوتا ہے۔',
     saving: 'اسٹور محفوظ ہو رہا ہے', keep: 'مکمل ہونے تک یہ صفحہ کھلا رکھیں۔', pages: 'صفحات', done: 'محفوظ', doneHint: 'اسٹور اس ڈیوائس میں محفوظ ہو گیا۔', open: 'اسٹور کھولیں',
     install: 'ہوم اسکرین پر شامل کریں', iphone: 'Share دبائیں، پھر "Add to Home Screen"۔', android: 'براؤزر مینو (تین نقطے)، پھر "Add to Home screen"۔', installed: 'ہوم اسکرین پر شامل ہو گیا',
@@ -106,60 +106,64 @@ export function OfflineCatalogPage() {
   const saved = !!marker && !busy;
   const step = busy || !saved ? 1 : installed ? 3 : 2;
 
-  const stepRow = (n: number, title: string, desc: string) => {
+  const stepCard = (n: number, title: string, desc: string) => {
     const complete = n < step || (n === 1 && saved) || (n === 2 && installed);
     const active = n === step;
     return (
-      <li key={n} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', opacity: complete || active ? 1 : 0.5, textAlign: 'start' }}>
-        <span style={{ flex: 'none', width: 28, height: 28, borderRadius: 999, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13, background: complete ? '#16a34a' : active ? accent : '#e5e7eb', color: complete || active ? '#fff' : '#6b7280' }}>
-          {complete ? '✓' : n}
+      <li key={n} style={{ flex: '1 1 180px', display: 'flex', gap: 12, alignItems: 'flex-start', padding: '16px 16px', borderRadius: 18, background: '#fff', border: `1.5px solid ${active ? accent : '#ece8df'}`, opacity: complete || active ? 1 : 0.55, textAlign: 'start' }}>
+        <span style={{ flex: 'none', width: 30, height: 30, borderRadius: 999, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13.5, background: complete ? '#16a34a' : active ? accent : '#e5e7eb', color: complete || active ? '#fff' : '#6b7280' }}>
+          {complete ? '\u2713' : n}
         </span>
-        <span><b style={{ display: 'block', fontSize: 14.5 }}>{title}</b><span style={{ color: '#6b7280', fontSize: 13 }}>{desc}</span></span>
+        <span><b style={{ display: 'block', fontSize: 15 }}>{title}</b><span style={{ color: '#6b7280', fontSize: 13 }}>{desc}</span></span>
       </li>
     );
   };
 
+  // Same frame as the plan gate: dark top bar with the logo, a cream sheet with a rounded top, content centred in the sheet.
   return (
-    <div dir={rtl ? 'rtl' : 'ltr'} style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px', background: `linear-gradient(160deg, ${accent}22, #f6f6f6 55%)`, font: '15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif', color: '#111827' }}>
-      <div style={{ width: '100%', maxWidth: 460, background: '#fff', borderRadius: 24, padding: '30px 24px 26px', boxShadow: '0 12px 40px rgba(0,0,0,.08)' }}>
-        <div style={{ textAlign: 'center', marginBottom: 20 }}>
-          {store?.logo ? <img src={store.logo} alt="" style={{ height: 54, maxWidth: 160, objectFit: 'contain', marginBottom: 10 }} /> : null}
-          <div style={{ fontWeight: 700, fontSize: 19 }}>{store?.name ?? ''}</div>
-          <h1 style={{ fontSize: 16, fontWeight: 600, margin: '10px 0 2px' }}>{t.title}</h1>
-          <p style={{ margin: 0, color: '#6b7280', fontSize: 13.5 }}>{t.sub}</p>
-        </div>
+    <div dir={rtl ? 'rtl' : 'ltr'} style={{ position: 'fixed', inset: 0, background: '#1a1a1a', font: '15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif', color: '#111827' }}>
+      <div style={{ height: 64, padding: '0 24px', display: 'flex', alignItems: 'center', gap: 12, color: '#fff' }}>
+        {store?.logo ? <img src={store.logo} alt="" style={{ height: 34, maxWidth: 140, objectFit: 'contain', borderRadius: 6 }} /> : null}
+        <b style={{ fontSize: 17, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{store?.name ?? ''}</b>
+      </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 64, bottom: 0, background: '#faf9f5', borderTopLeftRadius: 28, borderTopRightRadius: 28, overflowY: 'auto', display: 'flex', justifyContent: 'center', padding: '48px 20px 40px' }}>
+        <section style={{ width: '100%', maxWidth: 760, margin: 'auto 0', textAlign: 'center' }}>
+          <p style={{ margin: '0 0 14px', fontSize: 12, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: accent }}>{t.eyebrow}</p>
+          <h1 style={{ margin: '0 0 14px', fontSize: 'clamp(28px, 5vw, 42px)', fontWeight: 800, lineHeight: 1.12, letterSpacing: '-0.01em' }}>{t.title}</h1>
+          <p style={{ margin: '0 auto 30px', maxWidth: 480, color: '#6b7280', fontSize: 16, lineHeight: 1.65 }}>{t.sub}</p>
 
-        <ol style={{ listStyle: 'none', margin: '0 0 20px', padding: 0, display: 'grid', gap: 14 }}>
-          {stepRow(1, t.s1, t.s1d)}
-          {stepRow(2, t.s2, t.s2d)}
-          {stepRow(3, t.s3, t.s3d)}
-        </ol>
+          <ol style={{ listStyle: 'none', margin: '0 0 30px', padding: 0, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            {stepCard(1, t.s1, t.s1d)}
+            {stepCard(2, t.s2, t.s2d)}
+            {stepCard(3, t.s3, t.s3d)}
+          </ol>
 
-        {state === 'locked' ? <p style={{ textAlign: 'center' }}>{t.private}</p>
-          : state === 'unsupported' ? <p style={{ textAlign: 'center' }}>{t.unsupported}</p>
-          : state === 'failed' ? (<div style={{ textAlign: 'center' }}><p style={{ color: '#b91c1c' }}>{t.failed}</p><button type="button" onClick={() => { void run(); }} style={btn(accent)}>{t.retry}</button></div>)
-          : busy ? (
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 34, fontWeight: 700, lineHeight: 1 }}>{pct}%</div>
-              <div style={{ height: 10, borderRadius: 999, background: '#e5e7eb', overflow: 'hidden', margin: '12px 0 8px' }}><div style={{ width: `${pct}%`, height: '100%', background: accent, transition: 'width .3s' }} /></div>
-              <div style={{ color: '#6b7280', fontSize: 13 }}>{t.saving}: {save.done} / {save.total || '...'} {t.pages}</div>
-              <div style={{ color: '#6b7280', fontSize: 12.5, marginTop: 4 }}>{t.keep}</div>
-            </div>
-          )
-          : saved ? (
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ color: '#15803d', fontWeight: 600, marginBottom: 12 }}>{t.doneHint}</div>
-              {!installed && (installEvent
-                ? <button type="button" onClick={() => { void installEvent.prompt(); setInstallEvent(null); }} style={{ ...btn(accent), width: '100%', marginBottom: 10 }}>{t.install}</button>
-                : <p style={{ background: '#f3f4f6', borderRadius: 12, padding: '10px 12px', fontSize: 13, margin: '0 0 10px', color: '#374151' }}>{isIos ? t.iphone : t.android}</p>)}
-              {installed && <p style={{ color: '#15803d', fontSize: 13, margin: '0 0 10px' }}>{t.installed}</p>}
-              <a href="/" style={{ ...btn(installed || installEvent ? '#374151' : accent), display: 'block', textDecoration: 'none', lineHeight: '22px' }}>{t.open}</a>
-              <p style={{ color: '#9ca3af', fontSize: 12, margin: '12px 0 0' }}>{t.savedOn}: {marker ? new Date(marker.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''} · {marker?.pages} {t.pages}</p>
-              <p style={{ color: '#9ca3af', fontSize: 12, margin: '4px 0 0' }}>{t.needs}</p>
-              {!net.offline && <button type="button" onClick={() => { void run(); }} style={{ border: 0, background: 'none', color: '#6b7280', textDecoration: 'underline', marginTop: 8, cursor: 'pointer', fontSize: 12.5 }}>{t.again}</button>}
-            </div>
-          )
-          : <p style={{ textAlign: 'center', color: '#6b7280' }}>{net.offline || !store ? t.offlineNew : ''}</p>}
+          {state === 'locked' ? <p>{t.private}</p>
+            : state === 'unsupported' ? <p>{t.unsupported}</p>
+            : state === 'failed' ? (<div><p style={{ color: '#b91c1c' }}>{t.failed}</p><button type="button" onClick={() => { void run(); }} style={btn(accent)}>{t.retry}</button></div>)
+            : busy ? (
+              <div style={{ maxWidth: 460, margin: '0 auto' }}>
+                <div style={{ fontSize: 48, fontWeight: 800, lineHeight: 1 }}>{pct}%</div>
+                <div style={{ height: 12, borderRadius: 999, background: '#e5e7eb', overflow: 'hidden', margin: '14px 0 10px' }}><div style={{ width: `${pct}%`, height: '100%', background: accent, transition: 'width .3s' }} /></div>
+                <div style={{ color: '#6b7280', fontSize: 14 }}>{t.saving}: {save.done} / {save.total || '...'} {t.pages}</div>
+                <div style={{ color: '#9ca3af', fontSize: 13, marginTop: 4 }}>{t.keep}</div>
+              </div>
+            )
+            : saved ? (
+              <div style={{ maxWidth: 460, margin: '0 auto' }}>
+                <div style={{ color: '#15803d', fontWeight: 700, fontSize: 17, marginBottom: 14 }}>{t.doneHint}</div>
+                {!installed && (installEvent
+                  ? <button type="button" onClick={() => { void installEvent.prompt(); setInstallEvent(null); }} style={{ ...btn(accent), width: '100%', marginBottom: 10 }}>{t.install}</button>
+                  : <p style={{ background: '#fff', border: '1px solid #ece8df', borderRadius: 14, padding: '12px 14px', fontSize: 14, margin: '0 0 12px', color: '#374151' }}>{isIos ? t.iphone : t.android}</p>)}
+                {installed && <p style={{ color: '#15803d', fontSize: 14, margin: '0 0 12px' }}>{t.installed}</p>}
+                <a href="/" style={{ ...btn(installed || installEvent ? '#374151' : accent), display: 'block', textDecoration: 'none', lineHeight: '22px' }}>{t.open}</a>
+                <p style={{ color: '#9ca3af', fontSize: 12.5, margin: '16px 0 0' }}>{t.savedOn}: {marker ? new Date(marker.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''} {'\u00b7'} {marker?.pages} {t.pages}</p>
+                <p style={{ color: '#9ca3af', fontSize: 12.5, margin: '4px 0 0' }}>{t.needs}</p>
+                {!net.offline && <button type="button" onClick={() => { void run(); }} style={{ border: 0, background: 'none', color: '#6b7280', textDecoration: 'underline', marginTop: 8, cursor: 'pointer', fontSize: 13 }}>{t.again}</button>}
+              </div>
+            )
+            : <p style={{ color: '#6b7280' }}>{net.offline || !store ? t.offlineNew : ''}</p>}
+        </section>
       </div>
     </div>
   );

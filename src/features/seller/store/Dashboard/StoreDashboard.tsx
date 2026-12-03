@@ -1070,7 +1070,7 @@ export default function StoreDashboard() {
       {!staff && (
         <div className="px-4 lg:px-7 pt-4">
           <Link to={`/store/${storeId}/online-store/offline-catalog`} className="flex items-center justify-between gap-3 rounded-xl border border-bone bg-white px-4 py-3 text-[13px] hover:bg-cream">
-            <span><b>Show your store without internet.</b> <span className="text-slate">Send your salesmen a link that keeps the whole store on their phone.</span></span>
+            <span><b>Use your store without internet.</b> <span className="text-slate">Share one link to save your whole store on any device and open it offline.</span></span>
             <span className="font-semibold text-brand-orange whitespace-nowrap">Offline catalog</span>
           </Link>
         </div>
