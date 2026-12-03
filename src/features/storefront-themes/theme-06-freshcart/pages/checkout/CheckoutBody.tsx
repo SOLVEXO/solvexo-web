@@ -1,4 +1,3 @@
-import { Check } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { CheckoutBrandBar, CheckoutBrandFooter } from '../../../core/checkout/CheckoutBranding';
 import { ts } from '@/utils/tStatic';
@@ -164,25 +163,13 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
   const paymentStep = step;
 
   return (
-    <div style={{ background: t.colors.bgAlt }}>
+    <div className="min-h-screen bg-gray-100 px-4 py-8">
     <Page>
-      <div className="sx-checkout-brand mx-auto w-full max-w-[720px] rounded-[28px] bg-white px-5 py-8 sm:rounded-[50px] sm:px-11 sm:py-10">
+      <div className="sx-checkout-brand mx-auto w-full max-w-lg rounded-lg bg-white px-5 py-8 shadow-sm sm:px-8">
       <CheckoutBrandBar tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border }} />
-      <h1 className="m-0 mb-6 text-center text-[28px] font-semibold" style={{ color: t.colors.accent }}>{ts('h.secure_checkout', 'Secure *checkout*').replace(/\*/g, '')}</h1>
-      {/* Real progress: Cart is done once you are here; Details until address + delivery (+ contact for a guest) are ready; then Payment. */}
-      <ol className="m-0 mb-8 flex list-none items-center justify-center gap-4 p-0" aria-label={ts('checkout.stepsAria', 'Checkout steps')}>
-        {[ts('checkout.stepCart', 'Cart'), ts('checkout.stepDetails', 'Details'), ts('checkout.stepPayment', 'Payment')].map((l, i) => {
-          const current = (checkout && ready ? 2 : 1) === i;
-          const done = i < (checkout && ready ? 2 : 1);
-          return (
-            <li key={i} aria-current={current ? 'step' : undefined} className="flex items-center gap-2 text-sm" style={{ color: current || done ? t.colors.accent : t.colors.inkMuted }}>
-              <span className="inline-flex size-9 items-center justify-center rounded-full text-sm font-medium" style={{ background: current ? t.colors.accent : done ? `color-mix(in srgb, ${t.colors.accent} 70%, ${t.colors.bg})` : t.colors.border, color: current || done ? t.colors.accentInk : t.colors.inkMuted }}>{done ? <Check size={16} aria-hidden /> : i + 1}</span>{l}
-            </li>
-          );
-        })}
-      </ol>
-      <div className="grid items-start gap-6">
-        <div className="order-2 flex min-w-0 flex-col gap-5">
+      <h1 className="m-0 mb-6 text-center text-2xl font-semibold" style={{ color: t.colors.accent }}>{ts('h.secure_checkout', 'Secure *checkout*').replace(/\*/g, '')}</h1>
+      <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           {checkout && checkout.currency !== displayCurrency && (
             <Notice>{ts('pg.this_store_charges_in_currency_so_the', 'This store charges in {{currency}}, so the amounts at checkout are shown in {{currency}}.', { currency: checkout.currency })}</Notice>
           )}

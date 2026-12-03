@@ -15,10 +15,9 @@ import { FreshcartBox } from '../ui/freshcartUi';
 import { baseTheme as t } from '../theme.base';
 import { registerFreshcartSection, resolveFreshcartSection } from './freshcartSectionRegistry';
 import { convertForeignSection, isForeignThemeKey } from '../../storeSections/foreignSection';
-import { Bento, LinkOrDiv, Projects, Simulation, Stacked, Statement } from './freshcartSignature';
+import { LinkOrDiv } from './freshcartSignature';
 import { FreshcartSectionShell } from './freshcartSectionsPort';
 import { renderStoreSection } from '../../storeSections/renderStoreSection';
-import { Collage, ContactReveal, Districts, Mission, TimelineCarousel } from './freshcartSignature2';
 
 const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
 
@@ -209,19 +208,9 @@ registerFreshcartSection('hero_banner', categoryTabs);
 registerFreshcartSection('theme_section', (sec, blocks, col, dynamic) => {
   const key = String(sec.settings?.sectionKey || '');
   if (key === 'freshcart.category_tabs') return categoryTabs();
-  if (key === 'freshcart.projects') return <Projects settings={sec.settings} blocks={blocks} />;
   if (key === 'freshcart.switcher') return <Switcher settings={sec.settings} blocks={blocks} />;
-  if (key === 'freshcart.stacked') return <Stacked settings={sec.settings} blocks={blocks} />;
-  if (key === 'freshcart.bento') return <Bento settings={sec.settings} blocks={blocks} />;
-  if (key === 'freshcart.simulation') return <Simulation settings={sec.settings} blocks={blocks} />;
-  if (key === 'freshcart.timeline') return <TimelineCarousel settings={sec.settings} blocks={blocks} />;
   if (key === 'freshcart.documents') return <Documents settings={sec.settings} blocks={blocks} />;
   if (key === 'freshcart.highlights') return <FeatureList settings={sec.settings} blocks={blocks} />;
-  if (key === 'freshcart.statement') return <Statement settings={sec.settings} />;
-  if (key === 'freshcart.collage') return <Collage settings={sec.settings} blocks={blocks} />;
-  if (key === 'freshcart.mission') return <Mission settings={sec.settings} blocks={blocks} />;
-  if (key === 'freshcart.districts') return <Districts settings={sec.settings} blocks={blocks} />;
-  if (key === 'freshcart.contact') return <ContactReveal section={sec} />;
   // another theme's section: shown through this theme's own matching section instead of being dropped
   if (isForeignThemeKey(key, 'freshcart.')) {
     const c = convertForeignSection(sec, blocks);
