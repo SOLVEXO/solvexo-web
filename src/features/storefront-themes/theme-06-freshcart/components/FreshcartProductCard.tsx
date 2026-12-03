@@ -101,7 +101,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
                   <span className="text-[15px] font-semibold" style={{ color: sale.onSale ? t.colors.accent : t.colors.ink }}>{displayMoney({ currency: shown, convert, canConvert }, price, base, ref)}</span>
                 </>
               ) : (
-                <span className="text-xs font-medium" style={{ color: t.colors.inkMuted }}>{ts('ld.datasheet', 'View')}</span>
+                <span className="text-xs font-medium" style={{ color: t.colors.inkMuted }}>{ts('pg.view', 'View')}</span>
               )}
             </div>
             {(ov.rating ?? b.cardRating) && rating > 0 && (
