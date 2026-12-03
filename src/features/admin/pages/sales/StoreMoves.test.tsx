@@ -36,9 +36,10 @@ describe('Sales Ops → Store moves', () => {
     api.apiShopifyMoves.mockResolvedValue([row(), row({ storeId: 's2', storeName: 'Ink House', status: 'running', stuck: true, problems: 0, invites: null, startedBy: { kind: 'seller', name: null } })]);
     renderTab();
     expect((await screen.findAllByText('Paper Mill')).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('No progress for 20 min').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('No progress for 20 minutes').length).toBeGreaterThan(0);
     expect(screen.getAllByText('40 of 40').length).toBeGreaterThan(0);
-    await waitFor(() => expect(screen.getByText('Need a look').parentElement).toHaveTextContent(/^Need a look2/));
+    await waitFor(() => expect(screen.getByText('Needs a look').parentElement).toHaveTextContent(/^Needs a look2/));
+    expect(screen.getAllByRole('link', { name: 'Ink House' })[0]).toHaveAttribute('href', '/admin/shopify-move/s2'); // reachable from the keyboard
     fireEvent.click(screen.getAllByText('Ink House')[0]);
     expect(await screen.findByText('Move page')).toBeInTheDocument();
   });
@@ -46,7 +47,7 @@ describe('Sales Ops → Store moves', () => {
   it('says so when nothing is connected yet, and offers a retry when loading fails', async () => {
     api.apiShopifyMoves.mockRejectedValueOnce(new Error('offline')).mockResolvedValue([]);
     renderTab();
-    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('No store has connected Shopify yet')).toBeInTheDocument();
   });
 });
