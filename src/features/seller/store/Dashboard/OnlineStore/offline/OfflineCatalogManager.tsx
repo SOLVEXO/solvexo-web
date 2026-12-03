@@ -12,7 +12,7 @@ import { sizeLabel } from './catalogStorage';
 
 /**
  * Online Store -> Offline catalog.
- * 1) A link for salesmen: opened once with internet, the whole store is kept on their phone and opens without signal after that
+ * 1) A link for salesmen: opened once with internet, the whole store is kept on their device and opens without signal after that
  *    (works on iPhone and Android, because it is a real web address, not a file).
  * 2) A file for computers/Android: one HTML page with everything inside, made on demand as often as the seller wants.
  */
@@ -114,8 +114,8 @@ export function OfflineCatalogManager() {
       <div className="px-4 lg:px-7 pt-5 pb-10 w-full grid gap-5 grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start">
 
         <section className="rounded-2xl border border-gray-200 bg-white p-5">
-          <div className="flex items-center gap-2 mb-1"><Smartphone size={18} /><h2 className="text-[16px] font-semibold">Your real store, offline (best for phones)</h2></div>
-          <p className="text-[13px] text-gray-600 mb-4">Your salesman opens this link once with internet. Your actual store website (your theme, pages, collections and products) is saved on their phone and then opens with no internet, exactly as customers see it online.</p>
+          <div className="flex items-center gap-2 mb-1"><Smartphone size={18} /><h2 className="text-[16px] font-semibold">Your real store, offline (works on any phone or computer)</h2></div>
+          <p className="text-[13px] text-gray-600 mb-4">Your salesman opens this link once with internet. Your actual store website (your theme, pages, collections and products) is saved on their device and then opens with no internet, exactly as customers see it online.</p>
           <div className="flex items-center gap-2 rounded-xl bg-gray-50 border border-gray-200 px-3 py-2 mb-3">
             <input readOnly value={link} aria-label="Offline catalog link" className="flex-1 min-w-0 bg-transparent text-[13px] outline-none" onFocus={e => e.currentTarget.select()} />
           </div>

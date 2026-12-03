@@ -7,7 +7,7 @@ import { setPwaManifest } from '@/utils/pwaManifest';
 import { readSavedMarker, saveStoreForOffline, savedStoreNeedsRefresh, type SavedMarker, type SyncProgress } from '@/utils/offlineStoreSync';
 
 /**
- * `/offline-catalog` on a store's own address: keeps the store's REAL website (its theme, pages, collections, products, blog) on this phone.
+ * `/offline-catalog` on a store's own address: keeps the store's REAL website (its theme, pages, collections, products, blog) on this device.
  * A salesman opens the link ONCE with internet; the page visits the store's pages in hidden frames so everything they need is saved
  * by the service worker (see utils/offlineStoreSync.ts). After "Add to Home Screen" the icon opens the real store, which then works
  * with no internet for everything that was saved, and refreshes itself in the background whenever there is signal.
@@ -15,16 +15,16 @@ import { readSavedMarker, saveStoreForOffline, savedStoreNeedsRefresh, type Save
  */
 const T = {
   en: {
-    title: 'Offline store', saving: 'Saving the store on this phone', pages: 'Pages saved', keep: 'Keep this page open until it finishes.',
-    done: 'The store is saved on this phone', doneHint: 'It now opens without internet, and updates itself when there is signal.', open: 'Open the store',
-    again: 'Save again now', offlineNew: 'Open this link once with internet to save the store on this phone.', failed: 'Could not save the store. Check the internet and try again.',
+    title: 'Offline store', saving: 'Saving the store on this device', pages: 'Pages saved', keep: 'Keep this page open until it finishes.',
+    done: 'The store is saved on this device', doneHint: 'It now opens without internet, and updates itself when there is signal.', open: 'Open the store',
+    again: 'Save again now', offlineNew: 'Open this link once with internet to save the store on this device.', failed: 'Could not save the store. Check the internet and try again.',
     retry: 'Try again', install: 'Add to home screen', iphone: 'iPhone: tap Share, then Add to Home Screen. Android: browser menu, then Add to Home screen.',
     unsupported: 'This browser cannot keep a store offline. Open the link in Chrome (Android) or Safari (iPhone).', savedOn: 'Saved', private: 'This store is private right now.',
   },
   ur: {
-    title: 'آف لائن اسٹور', saving: 'اسٹور اس فون میں محفوظ ہو رہا ہے', pages: 'محفوظ صفحات', keep: 'مکمل ہونے تک یہ صفحہ کھلا رکھیں۔',
-    done: 'اسٹور اس فون میں محفوظ ہو گیا', doneHint: 'اب یہ انٹرنیٹ کے بغیر کھلے گا اور سگنل ملنے پر خود اپ ڈیٹ ہو گا۔', open: 'اسٹور کھولیں',
-    again: 'ابھی دوبارہ محفوظ کریں', offlineNew: 'اسٹور کو اس فون میں محفوظ کرنے کے لیے یہ لنک ایک بار انٹرنیٹ کے ساتھ کھولیں۔', failed: 'اسٹور محفوظ نہیں ہو سکا۔ انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔',
+    title: 'آف لائن اسٹور', saving: 'اسٹور اس ڈیوائس میں محفوظ ہو رہا ہے', pages: 'محفوظ صفحات', keep: 'مکمل ہونے تک یہ صفحہ کھلا رکھیں۔',
+    done: 'اسٹور اس ڈیوائس میں محفوظ ہو گیا', doneHint: 'اب یہ انٹرنیٹ کے بغیر کھلے گا اور سگنل ملنے پر خود اپ ڈیٹ ہو گا۔', open: 'اسٹور کھولیں',
+    again: 'ابھی دوبارہ محفوظ کریں', offlineNew: 'اسٹور کو اس ڈیوائس میں محفوظ کرنے کے لیے یہ لنک ایک بار انٹرنیٹ کے ساتھ کھولیں۔', failed: 'اسٹور محفوظ نہیں ہو سکا۔ انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔',
     retry: 'دوبارہ کوشش', install: 'ہوم اسکرین پر شامل کریں', iphone: 'آئی فون: Share دبائیں، پھر Add to Home Screen۔ اینڈرائیڈ: براؤزر مینو، پھر Add to Home screen۔',
     unsupported: 'یہ براؤزر اسٹور آف لائن نہیں رکھ سکتا۔ لنک کو Chrome (اینڈرائیڈ) یا Safari (آئی فون) میں کھولیں۔', savedOn: 'محفوظ', private: 'یہ اسٹور فی الحال پرائیویٹ ہے۔',
   },

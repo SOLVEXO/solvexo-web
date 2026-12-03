@@ -14,7 +14,7 @@ import { apiListPublicBlogPosts } from '@/api/services/storeBlog';
  */
 export const OFFLINE_SYNC_FRAME_NAME = 'sx-offline-sync';
 const SAVED_KEY = (host: string) => `sx:offline-saved:${host}`;
-const MAX_PAGES = 72;
+const MAX_PAGES = 60;
 const REFRESH_AFTER_MS = 12 * 60 * 60 * 1000;
 
 export interface SyncProgress { done: number; total: number; path: string }
@@ -95,10 +95,21 @@ function loadInFrame(path: string, signal?: AbortSignal): Promise<string[]> {
       frame.remove();
       resolve(links);
     };
-    const cap = setTimeout(done, 12_000);
+    const cap = setTimeout(done, 8_000);
     frame.addEventListener('load', () => {
-      // The page's own scripts and data requests start after `load`: give them a moment to finish and be saved.
-      setTimeout(done, 3000);
+      // The page's own scripts and data requests start after `load`. Finish as soon as the page stopped asking for new files
+      // (about 0.7 s of quiet), instead of always waiting the full time.
+      const started = Date.now();
+      let last = -1;
+      let quiet = 0;
+      const poll = setInterval(() => {
+        if (finished) { clearInterval(poll); return; }
+        let count = last;
+        try { count = frame.contentWindow?.performance.getEntriesByType('resource').length ?? last; } catch { /* not readable: fall back to the cap */ }
+        quiet = count === last ? quiet + 1 : 0;
+        last = count;
+        if ((quiet >= 3 && Date.now() - started > 900) || Date.now() - started > 6000) { clearInterval(poll); done(); }
+      }, 250);
     });
     signal?.addEventListener('abort', done, { once: true });
     frame.src = path;
@@ -135,7 +146,7 @@ export async function saveStoreForOffline(args: { storeId: string; onProgress?: 
   const seen = new Set(queue);
   let done = 0;
   onProgress?.({ done, total: queue.length, path: queue[0] ?? '/' });
-  // Two frames at a time: faster, and still gentle on a weak connection.
+  // Three frames at a time: faster, and still gentle on a weak connection.
   let next = 0;
   const worker = async () => {
     while (next < queue.length && !signal?.aborted) {
@@ -146,7 +157,7 @@ export async function saveStoreForOffline(args: { storeId: string; onProgress?: 
       onProgress?.({ done, total: queue.length, path });
     }
   };
-  await Promise.all([worker(), worker()]);
+  await Promise.all([worker(), worker(), worker()]);
   if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
   writeSavedMarker(window.location.hostname, { at: Date.now(), pages: queue.length });
   return { pages: queue.length };
