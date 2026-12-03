@@ -46,7 +46,6 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
   const inStock = product.inStock !== false;
   const ref = { productId: product._id, variantId: product.variantId };
   const sale = saleInfo({ currency: shown, convert, canConvert, fixedPriceFor }, price, product.compareAtPrice, base, ref);
-  const pct = product.compareAtPrice && price && product.compareAtPrice > price ? Math.round((1 - price / product.compareAtPrice) * 100) : 0;
   const chip = { padding: '3px 10px', fontSize: 11, fontWeight: 600, color: '#fff', borderRadius: b.badgeStyle === 'square' ? 6 : 999 } as const;
 
   const infoText = cardInfoText(product, b.cardInfoLine);
@@ -73,77 +72,63 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
   };
 
   return (
-    <article className={`fc-product-card group relative flex flex-col p-4 sm:p-5 ${className}`}>
-      <div className="absolute left-3 top-3 z-[1] flex flex-col items-start gap-1">
-        {!inStock && b.soldOutBadge && <span style={{ ...chip, background: t.colors.inkMuted }}>{ts('product.soldOut', 'Sold out')}</span>}
-        {inStock && b.saleBadge && sale.onSale && pct > 0 && <span style={{ ...chip, background: t.colors.danger }}>{b.saleBadgeText === 'label' ? ts('pg.sale', 'Sale') : `-${pct}%`}</span>}
-      </div>
-      {ownBadge && !badgeOnPhoto && (
-        <span data-card-badge style={{ ...cardBadgeBox(b.cardBadgePosition, 12, b.cardBadgePosition === 'top-left' && ((!inStock && b.soldOutBadge) || (inStock && b.saleBadge && sale.onSale && pct > 0)) ? 28 : b.cardBadgePosition === 'top-right' && b.cardWishlist && product.variantId ? 38 : 0), ...chip, background: ownBadge.bg, color: ownBadge.ink }}>{cased('badge', ownBadge.text)}</span>
-      )}
+    <article className={`fc-product-card group relative overflow-hidden ${className}`}>
       {(ov.wishlist ?? b.cardWishlist) && product.variantId && (
         <button type="button" onClick={heart} aria-pressed={wished}
           aria-label={wished ? ts('pg.remove_from_wishlist', 'Remove from wishlist') : ts('pg.add_to_wishlist', 'Add to wishlist')}
-          className="absolute right-3 top-3 z-[1] flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white transition hover:border-[var(--fc-accent)]">
-          <Heart size={15} fill={wished ? t.colors.danger : 'none'} style={wished ? { color: t.colors.danger } : { color: t.colors.danger }} />
+          className="absolute end-2 top-2 z-[2] flex h-9 w-9 items-center justify-center bg-white/85 transition hover:scale-110">
+          <Heart size={20} fill={wished ? t.colors.danger : 'none'} style={{ color: t.colors.danger }} />
         </button>
       )}
-      <Link to={to} className="relative mx-auto mb-3 block aspect-square w-full max-w-[160px] overflow-hidden">
-        {image ? (
-          <img
-            src={image}
-            alt={p.name}
-            loading="lazy"
-            className="h-full w-full object-contain transition-transform duration-[350ms] ease-out group-hover:scale-[1.04]"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-gray-300">
-            <span className="text-xs">{ts('ld.noImage', 'No image')}</span>
-          </div>
-        )}
-        {ownBadge && badgeOnPhoto && (
-          <span data-card-badge style={{ ...cardBadgeBox(b.cardBadgePosition, 4), ...chip, background: ownBadge.bg, color: ownBadge.ink }}>{cased('badge', ownBadge.text)}</span>
-        )}
-      </Link>
-
-      <div className="flex flex-1 flex-col justify-between">
+      <Link to={to} className="block no-underline">
+        <div className="relative mx-auto mb-1 block aspect-square w-full overflow-hidden bg-gray-50">
+          {image ? (
+            <img src={image} alt={p.name} loading="lazy" className="h-full w-full object-contain transition-transform duration-[350ms] ease-out group-hover:scale-[1.05]" />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-gray-300"><span className="text-xs">{ts('ld.noImage', 'No image')}</span></div>
+          )}
+          {ownBadge && badgeOnPhoto && (
+            <span data-card-badge style={{ ...cardBadgeBox(b.cardBadgePosition, 4), ...chip, background: ownBadge.bg, color: ownBadge.ink }}>{cased('badge', ownBadge.text)}</span>
+          )}
+        </div>
         <div className={center ? 'text-center' : undefined}>
           {b.cardTag && categoryLabel && (
-            <p className="m-0 mb-1 truncate text-[12px] font-medium" style={{ color: t.colors.accent }}>
+            <h2 className="m-0 mt-3 truncate text-[15px] font-medium" style={{ color: t.colors.accent }}>
               {b.cardInfoLine === 'vendor' ? <VendorLink name={product.vendor ?? ''} plain /> : categoryLabel}
-            </p>
+            </h2>
           )}
-          <h3 className="m-0 line-clamp-2 break-words text-[15px] font-semibold leading-snug" style={{ color: t.colors.ink }} title={p.name}>
-            <Link to={to} className="text-inherit no-underline">{cased('product', p.name)}</Link>
-          </h3>
-          {(ov.rating ?? b.cardRating) && rating > 0 && (
-            <p className="m-0 mt-1.5 flex items-center gap-1 text-[12px]" style={{ color: t.colors.inkMuted, justifyContent: center ? 'center' : undefined }} aria-label={ts('reviews.outOf5', '{{value}} out of 5 stars', { value: rating })}>
-              <Star size={13} fill={t.colors.star} stroke={t.colors.star} aria-hidden /> <bdi>{(product.averageRating ?? 0).toFixed(1)}</bdi>
-            </p>
-          )}
+          <p className="m-0 mt-1 line-clamp-2 font-semibold leading-snug" style={{ color: t.colors.ink }} title={p.name}>
+            {cased('product', p.name)}
+          </p>
+          <div className="mt-3 mb-1 flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              {hasPrice ? (
+                <>
+                  {sale.onSale && <span className="text-sm line-through" style={{ color: t.colors.danger }}>{displayMoney({ currency: shown, convert, canConvert }, sale.compareAmount, base, { ...ref, compare: true })}</span>}
+                  <span className="text-[15px] font-semibold" style={{ color: sale.onSale ? t.colors.accent : t.colors.ink }}>{displayMoney({ currency: shown, convert, canConvert }, price, base, ref)}</span>
+                </>
+              ) : (
+                <span className="text-xs font-medium" style={{ color: t.colors.inkMuted }}>{ts('ld.datasheet', 'View')}</span>
+              )}
+            </div>
+            {(ov.rating ?? b.cardRating) && rating > 0 && (
+              <span className="flex shrink-0 items-center gap-1 text-[13px]" style={{ color: t.colors.inkMuted }} aria-label={ts('reviews.outOf5', '{{value}} out of 5 stars', { value: rating })}>
+                <Star size={14} fill={t.colors.star} stroke={t.colors.star} aria-hidden /> <bdi>{(product.averageRating ?? 0).toFixed(1)}</bdi>
+              </span>
+            )}
+          </div>
         </div>
-
-        <div className={`mt-3 flex items-center ${(ov.button ?? b.cardButton) ? 'justify-between' : center ? 'justify-center' : 'justify-start'}`}>
-          {hasPrice ? (
-            <span className="flex flex-wrap items-baseline gap-x-2 text-[15px] font-semibold" style={{ color: t.colors.price }}>
-              <span>{displayMoney({ currency: shown, convert, canConvert }, price, base, ref)}</span>
-              {sale.onSale && <s className="text-xs font-normal" style={{ color: t.colors.inkMuted }}>{displayMoney({ currency: shown, convert, canConvert }, sale.compareAmount, base, { ...ref, compare: true })}</s>}
-            </span>
-          ) : (
-            <span className="text-xs font-medium" style={{ color: t.colors.inkMuted }}>{ts('ld.datasheet', 'View')}</span>
-          )}
-          {(ov.button ?? b.cardButton) && <button
-            type="button"
-            onClick={quickAdd}
-            disabled={!inStock || !product.variantId}
-            aria-label={ts('ld.addToCart', 'Add to cart')}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm transition hover:brightness-110 disabled:opacity-40"
-            style={{ background: t.colors.accent }}
-          >
-            <Plus size={16} />
-          </button>}
-        </div>
-      </div>
+      </Link>
+      {ownBadge && !badgeOnPhoto && (
+        <span data-card-badge style={{ ...chip, background: ownBadge.bg, color: ownBadge.ink, position: 'absolute', left: 8, top: 8 }}>{cased('badge', ownBadge.text)}</span>
+      )}
+      {(ov.button ?? b.cardButton) && (
+        <button type="button" onClick={quickAdd} disabled={!inStock || !product.variantId}
+          aria-label={ts('ld.addToCart', 'Add to cart')}
+          className="absolute end-2 top-2 z-[3] flex h-10 w-10 translate-x-[160%] items-center justify-center rounded-2xl bg-green-600 text-white transition duration-300 hover:bg-green-700 disabled:opacity-40 group-hover:translate-x-0">
+          <Plus size={18} />
+        </button>
+      )}
     </article>
   );
 }

@@ -30,10 +30,11 @@ export function FreshcartHomePage() {
   if (loading) return <FreshcartBox><FreshcartSkeleton h={320} rows={3} /></FreshcartBox>;
   if (error || !data) return <FreshcartBox><FreshcartError message={ts('pg.we_couldn_t_load_this_page', "We couldn't load this page.")} onRetry={retry} /></FreshcartBox>;
 
-  // A store that has not built its home yet shows a plain starter: category tabs, then its newest products.
+  // A store that has not built its home yet shows a plain FreshCart starter: a hero slider, a category strip, then its newest products in a 6-up grid.
   const starter: Section[] = [
     { _id: 'hero', type: 'hero_banner', settings: {}, blocks: [] } as unknown as Section,
-    { _id: 'featured', type: 'featured_products', settings: { heading: ts('ld.newProducts', 'New products'), limit: 8 }, blocks: [] } as unknown as Section,
+    { _id: 'categories', type: 'featured_category_grid', settings: { heading: ts('ld.shopByCategory', 'Shop by category'), columns: 6 }, blocks: [] } as unknown as Section,
+    { _id: 'featured', type: 'featured_products', settings: { heading: ts('ld.newProducts', 'New products'), limit: 12, columns: 6 }, blocks: [] } as unknown as Section,
   ];
   const sections = data.sections && data.sections.length > 0 ? data.sections : starter;
 

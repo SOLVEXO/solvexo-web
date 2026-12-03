@@ -44,7 +44,7 @@ export function FreshcartLayout({ children }: { children: ReactNode }) {
         <style>{baseTypographyCss('main')}{cardBorderCss('.fc-product-card', baseTheme.cardBorder, t.colors.border)}</style>
         <FreshcartPreloader />
         <FreshcartNavbar />
-        <main className="flex-1 w-full">{children}</main>
+        <main className="mx-auto my-8 w-full max-w-screen-xl flex-1 px-4 sm:px-6">{children}</main>
         <FreshcartFooter />
       </div>
       <FreshcartToaster />

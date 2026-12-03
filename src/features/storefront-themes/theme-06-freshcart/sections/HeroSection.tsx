@@ -121,7 +121,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
       onTouchStart={e => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={e => { if (touch.current != null) { const d = e.changedTouches[0].clientX - touch.current; const s = swipeStep(d, rtl); if (s) go(s); touch.current = null; } }}>
       <style>{`.fc-herobox{--h:${hm ?? 'auto'}}@media(min-width:768px){.fc-herobox{--h:${hd ?? 'auto'}}}.fc-herobox .fc-h{height:var(--h)!important}`}</style>
-      <div className="fc-herobox fc-hero overflow-hidden" style={{ borderRadius: '0 0 3.125rem 3.125rem', ...(maxW ? { maxWidth: maxW, marginInline: 'auto' } : null) }}>
+      <div className="fc-herobox fc-hero overflow-hidden" style={{ ...(maxW ? { maxWidth: maxW, marginInline: 'auto' } : null) }}>
         {fade ? (
           <div className="relative">
             {slides.map((b, k) => (
