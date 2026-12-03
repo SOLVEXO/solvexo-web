@@ -11,3 +11,6 @@ import './theme-05-ledup/theme.demoPreview';
 import './theme-06-freshcart/theme.manifest';
 import './theme-06-freshcart/theme.preview';
 import './theme-06-freshcart/theme.demoPreview';
+import './theme-07-gravity/theme.manifest';
+import './theme-07-gravity/theme.preview';
+import './theme-07-gravity/theme.demoPreview';

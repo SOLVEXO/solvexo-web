@@ -18,6 +18,7 @@ import { FashionBootSkeleton } from './theme-03-fashion/layout/FashionBootSkelet
 import { TechBootSkeleton } from './theme-04-tech/layout/TechBootSkeleton';
 import { LedupBootSkeleton } from './theme-05-ledup/layout/LedupBootSkeleton';
 import { FreshcartBootSkeleton } from './theme-06-freshcart/layout/FreshcartBootSkeleton';
+import { GravityBootSkeleton } from './theme-07-gravity/layout/GravityBootSkeleton';
 import type { BootSkeletonProps } from './core/bootPalette';
 import { FashionAuthGateModal } from './theme-03-fashion/components/FashionAuthGateModal';
 // Pages a visitor rarely opens first (checkout, account, orders, blog, auth...) load on demand so the storefront opens faster.
@@ -194,6 +195,53 @@ const LazyFreshcartAuthGate = lazy(() => import('./theme-06-freshcart/components
 const FreshcartCookie: ComponentType<CookieBannerProps> = props => createElement(Suspense, { fallback: null }, createElement(LazyFreshcartCookie, props));
 const FreshcartAuthGate: ComponentType = () => createElement(Suspense, { fallback: null }, createElement(LazyFreshcartAuthGate));
 const FreshcartGate: NewThemeImpl['GatePage'] = props => createElement(Suspense, { fallback: null }, createElement(LazyFreshcartGate, props));
+
+// Gravity (theme-07-gravity) - Fashion (Gravity)
+const GravityLayout = lazy(() => import('./theme-07-gravity/layout/GravityLayout').then(m => ({ default: m.GravityLayout })));
+const GravityHomePage = lazy(() => import('./theme-07-gravity/pages/GravityContentPages').then(m => ({ default: m.GravityHomePage })));
+const GravityCustomPage = lazy(() => import('./theme-07-gravity/pages/GravityContentPages').then(m => ({ default: m.GravityCustomPage })));
+const GravityCollectionPage = lazy(() => import('./theme-07-gravity/pages/GravityListingPages').then(m => ({ default: m.GravityCollectionPage })));
+const GravityCategoryPage = lazy(() => import('./theme-07-gravity/pages/GravityListingPages').then(m => ({ default: m.GravityCategoryPage })));
+const GravitySearchPage = lazy(() => import('./theme-07-gravity/pages/GravityListingPages').then(m => ({ default: m.GravitySearchPage })));
+const GravityProductPage = lazy(() => import('./theme-07-gravity/pages/GravityProductPage').then(m => ({ default: m.GravityProductPage })));
+const GravityCartPage = lazy(() => import('./theme-07-gravity/pages/GravityCartPage').then(m => ({ default: m.GravityCartPage })));
+const GravityCheckoutPage = lazy(() => import('./theme-07-gravity/pages/GravityCheckoutPage').then(m => ({ default: m.GravityCheckoutPage })));
+const GravityCheckoutReturnPage = lazy(() => import('./theme-07-gravity/pages/GravityCheckoutReturnPage').then(m => ({ default: m.GravityCheckoutReturnPage })));
+const GravityLoginPage = lazy(() => import('./theme-07-gravity/pages/GravityAuthPages').then(m => ({ default: m.GravityLoginPage })));
+const GravityRegisterPage = lazy(() => import('./theme-07-gravity/pages/GravityAuthPages').then(m => ({ default: m.GravityRegisterPage })));
+const GravityVerifyOtpPage = lazy(() => import('./theme-07-gravity/pages/GravityAuthPages').then(m => ({ default: m.GravityVerifyOtpPage })));
+const GravityForgotPasswordPage = lazy(() => import('./theme-07-gravity/pages/GravityAuthPages').then(m => ({ default: m.GravityForgotPasswordPage })));
+const GravityNewPasswordPage = lazy(() => import('./theme-07-gravity/pages/GravityAuthPages').then(m => ({ default: m.GravityNewPasswordPage })));
+const GravityAccountPage = lazy(() => import('./theme-07-gravity/pages/GravityAccountPages').then(m => ({ default: m.GravityAccountPage })));
+const GravityOrdersPage = lazy(() => import('./theme-07-gravity/pages/GravityAccountPages').then(m => ({ default: m.GravityOrdersPage })));
+const GravityAddressesPage = lazy(() => import('./theme-07-gravity/pages/GravityAccountPages').then(m => ({ default: m.GravityAddressesPage })));
+const GravityOrderDetailPage = lazy(() => import('./theme-07-gravity/pages/GravityOrderDetailPage').then(m => ({ default: m.GravityOrderDetailPage })));
+const GravityOrderStatusPage = lazy(() => import('./theme-07-gravity/pages/GravityOrderStatusPage').then(m => ({ default: m.GravityOrderStatusPage })));
+const GravityReturnsPage = lazy(() => import('./theme-07-gravity/pages/GravityReturnsPage').then(m => ({ default: m.GravityReturnsPage })));
+const GravityWishlistPage = lazy(() => import('./theme-07-gravity/pages/GravityWishlistPage').then(m => ({ default: m.GravityWishlistPage })));
+const GravityMyReviewsPage = lazy(() => import('./theme-07-gravity/pages/GravityMyReviewsPage').then(m => ({ default: m.GravityMyReviewsPage })));
+const GravityGiftCardsPage = lazy(() => import('./theme-07-gravity/pages/GravityGiftCardsPage').then(m => ({ default: m.GravityGiftCardsPage })));
+const GravityGiftCardViewPage = lazy(() => import('./theme-07-gravity/pages/GravityGiftCardViewPage').then(m => ({ default: m.GravityGiftCardViewPage })));
+const GravityStoreCreditPage = lazy(() => import('./theme-07-gravity/pages/GravityStoreCreditPage').then(m => ({ default: m.GravityStoreCreditPage })));
+const GravityLoyaltyPage = lazy(() => import('./theme-07-gravity/pages/GravityLoyaltyPage').then(m => ({ default: m.GravityLoyaltyPage })));
+const GravityMessagesPage = lazy(() => import('./theme-07-gravity/pages/GravityMessagesPage').then(m => ({ default: m.GravityMessagesPage })));
+const GravityNotificationsPage = lazy(() => import('./theme-07-gravity/pages/GravityNotificationsPage').then(m => ({ default: m.GravityNotificationsPage })));
+const GravityBlogIndexPage = lazy(() => import('./theme-07-gravity/pages/GravityBlogFaqPages').then(m => ({ default: m.GravityBlogIndexPage })));
+const GravityBlogPostPage = lazy(() => import('./theme-07-gravity/pages/GravityBlogFaqPages').then(m => ({ default: m.GravityBlogPostPage })));
+const GravityFaqsPage = lazy(() => import('./theme-07-gravity/pages/GravityBlogFaqPages').then(m => ({ default: m.GravityFaqsPage })));
+const GravityCollectionsPage = lazy(() => import('./theme-07-gravity/pages/GravityCollectionsPage').then(m => ({ default: m.GravityCollectionsPage })));
+const GravityNotFoundPage = lazy(() => import('./theme-07-gravity/pages/GravityContentPages').then(m => ({ default: m.GravityNotFoundPage })));
+const GravityLibraryPage = lazy(() => import('./theme-07-gravity/pages/GravityDigitalPages').then(m => ({ default: m.GravityLibraryPage })));
+const GravityMembershipsPage = lazy(() => import('./theme-07-gravity/pages/GravityDigitalPages').then(m => ({ default: m.GravityMembershipsPage })));
+const GravityLicensesPage = lazy(() => import('./theme-07-gravity/pages/GravityDigitalPages').then(m => ({ default: m.GravityLicensesPage })));
+const GravityLearnPage = lazy(() => import('./theme-07-gravity/pages/GravityDigitalPages').then(m => ({ default: m.GravityLearnPage })));
+const GravityBrandsPage = lazy(() => import('./theme-07-gravity/pages/GravityBrandsPage').then(m => ({ default: m.GravityBrandsPage })));
+const LazyGravityGate = lazy(() => import('./theme-07-gravity/pages/GravityStorefrontGate').then(m => ({ default: m.GravityStorefrontGate })));
+const LazyGravityCookie = lazy(() => import('./theme-07-gravity/components/GravityCookieBanner').then(m => ({ default: m.GravityCookieBanner })));
+const LazyGravityAuthGate = lazy(() => import('./theme-07-gravity/components/GravityAuthGateModal').then(m => ({ default: m.GravityAuthGateModal })));
+const GravityCookie: ComponentType<CookieBannerProps> = props => createElement(Suspense, { fallback: null }, createElement(LazyGravityCookie, props));
+const GravityAuthGate: ComponentType = () => createElement(Suspense, { fallback: null }, createElement(LazyGravityAuthGate));
+const GravityGate: NewThemeImpl['GatePage'] = props => createElement(Suspense, { fallback: null }, createElement(LazyGravityGate, props));
 
 /** Every storefront route a theme can implement. A route a theme does not cover falls back to the default theme's page, so a theme that is still being built never renders a blank screen. */
 export type StorefrontRouteKey =
@@ -474,6 +522,68 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
       font: 'Poppins',
       buttonStyle: 'solid',
       buttonRadius: 'medium',
+    },
+  },
+  'theme-07-gravity': {
+    Layout: GravityLayout,
+    GatePage: GravityGate,
+    BootSkeleton: GravityBootSkeleton,
+    CookieBanner: GravityCookie,
+    AuthGateModal: GravityAuthGate,
+    pages: {
+      home: GravityHomePage,
+      product: GravityProductPage,
+      cart: GravityCartPage,
+      collection: GravityCollectionPage,
+      category: GravityCategoryPage,
+      search: GravitySearchPage,
+      customPage: GravityCustomPage,
+      checkout: GravityCheckoutPage,
+      checkoutReturn: GravityCheckoutReturnPage,
+      login: GravityLoginPage,
+      register: GravityRegisterPage,
+      verifyOtp: GravityVerifyOtpPage,
+      forgotPassword: GravityForgotPasswordPage,
+      newPassword: GravityNewPasswordPage,
+      account: GravityAccountPage,
+      orders: GravityOrdersPage,
+      addresses: GravityAddressesPage,
+      orderDetail: GravityOrderDetailPage,
+      orderStatus: GravityOrderStatusPage,
+      returns: GravityReturnsPage,
+      wishlist: GravityWishlistPage,
+      myReviews: GravityMyReviewsPage,
+      giftCards: GravityGiftCardsPage,
+      giftCardView: GravityGiftCardViewPage,
+      storeCredit: GravityStoreCreditPage,
+      loyalty: GravityLoyaltyPage,
+      messages: GravityMessagesPage,
+      notifications: GravityNotificationsPage,
+      blogIndex: GravityBlogIndexPage,
+      blogPost: GravityBlogPostPage,
+      faqs: GravityFaqsPage,
+      brands: GravityBrandsPage,
+      collections: GravityCollectionsPage,
+      notFound: GravityNotFoundPage,
+      library: GravityLibraryPage,
+      memberships: GravityMembershipsPage,
+      licenses: GravityLicensesPage,
+      learn: GravityLearnPage,
+    },
+    display: {
+      name: 'Gravity',
+      description: 'Bold fashion storefront: sharp corners, a floating pill header, glass product cards, outline marquee headlines, editorial sections and a charcoal footer. Built for clothing brands with large catalogs.',
+      builtRouteCount: 38,
+      totalRouteCount: 38,
+      categories: ['fashion', 'general'],
+    },
+    installDefaults: {
+      primaryColor: '#252525',
+      bgColor: '#FFFFFF',
+      textColor: '#252525',
+      font: 'Figtree',
+      buttonStyle: 'solid',
+      buttonRadius: 'none',
     },
   },
 };

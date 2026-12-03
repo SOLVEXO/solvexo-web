@@ -1,0 +1,56 @@
+/* Gravity product card. Measured on the demo: photo ratio about 322x460, glass panel color-mix(#252525 58%) + blur(10px)
+   with 16px padding and a 10px inset, badge padding 6px 20px, title 16px/400, price 18px/400, image zoom 1.05 on hover.
+   Prefix gxc-, all under .gv-root. Written from scratch. */
+.gv-root .gxc-card { position: relative; overflow: hidden; background: #fff; color: #fff; }
+.gv-root .gxc-media { position: relative; display: block; aspect-ratio: 322 / 460; overflow: hidden; background: #f5f5f5; }
+.gv-root .gxc-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease, opacity .4s ease; }
+.gv-root .gxc-img2 { opacity: 0; }
+.gv-root .gxc-card:hover .gxc-img { transform: scale(1.05); }
+.gv-root .gxc-card:hover .gxc-img2 { opacity: 1; }
+.gv-root .gxc-noimg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9a9a9a; font-size: 13px; }
+
+.gv-root .gxc-badges { position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
+.gv-root .gxc-badge { padding: 6px 20px; font-size: 12px; font-weight: 400; line-height: 1.3; text-transform: uppercase; }
+.gv-root .gxc-badge.is-light { background: #fff; color: #252525; }
+.gv-root .gxc-badge.is-dark { background: color-mix(in srgb, #252525 58%, transparent); color: #fff; -webkit-backdrop-filter: blur(10.4px); backdrop-filter: blur(10.4px); }
+
+.gv-root .gxc-actions { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+.gv-root .gxc-act {
+  width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none;
+  background: #252525; color: #fff; border: 1px solid #252525; transition: background .3s ease, color .3s ease;
+}
+.gv-root .gxc-act:hover:not(:disabled) { background: #fff; color: #252525; }
+.gv-root .gxc-act:disabled { background: #c9c9c9; border-color: #c9c9c9; cursor: not-allowed; }
+.gv-root .gxc-heart { background: #fff; color: #252525; border-color: #fff; opacity: 0; transform: translateY(-4px); transition: opacity .3s ease, transform .3s ease, background .3s, color .3s; }
+.gv-root .gxc-card:hover .gxc-heart, .gv-root .gxc-heart.is-on, .gv-root .gxc-heart:focus-visible { opacity: 1; transform: none; }
+.gv-root .gxc-heart.is-on { color: #e10600; }
+@media (hover: none) { .gv-root .gxc-heart { opacity: 1; transform: none; } }
+
+.gv-root .gxc-info { text-decoration: none; color: inherit; display: block; }
+.gv-root .gxc-name { display: block; font-size: 16px; line-height: 25.6px; font-weight: 400; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.gv-root .gxc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.gv-root .gxc-price { font-size: 18px; line-height: 1; font-weight: 400; display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.gv-root .gxc-price s { opacity: .6; font-size: .85em; }
+.gv-root .gxc-dots { display: inline-flex; align-items: center; gap: 4px; }
+.gv-root .gxc-dots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,.7); display: block; }
+.gv-root .gxc-dots b { font-size: 12px; font-weight: 400; }
+
+/* glass panel over the photo (home sections) */
+.gv-root .gxc-glass .gxc-info {
+  position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 16px; z-index: 2;
+  background: color-mix(in srgb, #252525 58%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+/* plain text under the photo (collection pages) */
+.gv-root .gxc-below { background: transparent; color: #252525; overflow: visible; }
+.gv-root .gxc-below .gxc-media { background: #f5f5f5; }
+.gv-root .gxc-below .gxc-info { padding: 14px 0 0; }
+.gv-root .gxc-below .gxc-dots i { border-color: rgba(0,0,0,.25); }
+.gv-root .gxc-below .gxc-media { overflow: hidden; }
+
+@media (max-width: 640px) {
+  .gv-root .gxc-name { font-size: 14px; line-height: 22px; }
+  .gv-root .gxc-price { font-size: 16px; }
+  .gv-root .gxc-glass .gxc-info { position: static; background: #252525; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 12px; }
+  .gv-root .gxc-card { overflow: visible; }
+  .gv-root .gxc-media { overflow: hidden; }
+}

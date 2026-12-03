@@ -1,0 +1,18 @@
+/* Gravity inner-page banner. Measured: about 410px high at 1440 (1920x546 ratio), title 50px/500 white, 34px at 820, 30px at 390. */
+.gv-root .gx-pb { position: relative; overflow: hidden; background: #252525; color: #fff; min-height: var(--gx-pb-h, auto); aspect-ratio: 1920 / 546; display: flex; }
+.gv-root .gx-pb[style*='--gx-pb-h: auto'] { min-height: 0; }
+.gv-root .gx-pb:not([style*='--gx-pb-h: auto']) { aspect-ratio: auto; }
+.gv-root .gx-pb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.gv-root .gx-pb-shade { position: absolute; inset: 0; background: rgba(0,0,0,var(--gx-pb-shade, .2)); pointer-events: none; }
+.gv-root .gx-pb-in { position: relative; z-index: 2; width: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 113px 24px 40px; }
+.gv-root .gx-pb-in h1 { margin: 0; font-size: 50px; line-height: 60px; font-weight: 500; color: #fff; }
+/* the banner reaches up behind the announcement bar like the hero does */
+.gv-root:has(.gx-ann) .gx-pb { margin-top: -46px; }
+@media (max-width: 989px) { .gv-root .gx-pb-in h1 { font-size: 34px; line-height: 42px; } }
+@media (max-width: 640px) {
+  .gv-root .gx-pb { aspect-ratio: auto; min-height: var(--gx-pb-hm, 33svh); }
+  .gv-root .gx-pb[style*='--gx-pb-hm: auto'] { min-height: 240px; }
+  .gv-root:has(.gx-ann) .gx-pb { margin-top: 0; }
+  .gv-root .gx-pb-in { padding: 40px 15px; }
+  .gv-root .gx-pb-in h1 { font-size: 30px; line-height: 36px; }
+}

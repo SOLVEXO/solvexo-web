@@ -1,0 +1,47 @@
+/* Gravity collection browser: toolbar, filters drawer, grid and numbered pagination. Written from scratch from the measured demo. */
+.gv-root .gxbr-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 30px; }
+.gv-root .gxbr-bar-l { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.gv-root .gxbr-filterbtn { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: #000; cursor: pointer; text-transform: uppercase; }
+.gv-root .gxbr-filterbtn b { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9999px; background: #252525; color: #fff; font-size: 11px; font-weight: 500; line-height: 18px; text-align: center; }
+.gv-root .gxbr-count-text { margin: 0; font-size: 14px; color: #000; }
+.gv-root .gxbr-sort { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: #000; }
+.gv-root .gxbr-sort select { appearance: auto; border: 1px solid #e6e6e6; background: #fff; color: #000; font: inherit; font-size: 14px; padding: 9px 12px; border-radius: 0; cursor: pointer; }
+.gv-root .gxbr-grid { display: grid; grid-template-columns: repeat(var(--gxbr-cols, 3), minmax(0, 1fr)); gap: 17px; }
+.gv-root .gxbr-skel { aspect-ratio: 322 / 460; background: #f5f5f5; }
+.gv-root .gxbr-empty { margin: 40px 0; padding: 60px 20px; text-align: center; background: #f5f5f5; color: #6b6b6b; }
+@media (max-width: 1499px) { .gv-root .gxbr-grid { grid-template-columns: repeat(min(var(--gxbr-cols, 3), 4), minmax(0, 1fr)); } }
+@media (max-width: 989px) { .gv-root .gxbr-grid { grid-template-columns: repeat(min(var(--gxbr-cols, 3), 3), minmax(0, 1fr)); } }
+@media (max-width: 768px) { .gv-root .gxbr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+
+/* numbered pagination: a dark round current page */
+.gv-root .gxbr-pages { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 56px; }
+.gv-root .gxbr-pages button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid transparent; background: transparent; color: #252525; font: inherit; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .3s, color .3s, border-color .3s; }
+.gv-root .gxbr-pages button:hover:not(:disabled):not(.is-on) { border-color: #252525; }
+.gv-root .gxbr-pages button.is-on { background: #252525; color: #fff; }
+.gv-root .gxbr-pages button:disabled { opacity: .3; cursor: default; }
+.gv-root .gxbr-gap { width: 24px; text-align: center; color: #6b6b6b; }
+
+/* filters drawer content (lives inside .gv-root wrappers because the drawer is portaled) */
+.gv-root .gxbr-filters { display: flex; flex-direction: column; }
+.gv-root .gxbr-group { border-bottom: 1px solid #e6e6e6; padding: 4px 0; }
+.gv-root .gxbr-group summary { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 0; cursor: pointer; font-size: 16px; font-weight: 500; color: #252525; }
+.gv-root .gxbr-group summary::-webkit-details-marker { display: none; }
+.gv-root .gxbr-group summary svg { transition: transform .3s ease; }
+.gv-root .gxbr-group[open] summary svg { transform: rotate(180deg); }
+.gv-root .gxbr-group-body { display: flex; flex-direction: column; gap: 4px; padding-bottom: 14px; }
+.gv-root .gxbr-check { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; color: #252525; cursor: pointer; }
+.gv-root .gxbr-check input { position: absolute; opacity: 0; width: 0; height: 0; }
+.gv-root .gxbr-box { width: 18px; height: 18px; border: 1px solid #252525; flex: none; display: inline-flex; align-items: center; justify-content: center; transition: background .2s; }
+.gv-root .gxbr-check input:checked + .gxbr-box { background: #252525; }
+.gv-root .gxbr-check input:checked + .gxbr-box::after { content: ''; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.gv-root .gxbr-check input:focus-visible + .gxbr-box { outline: 2px solid #252525; outline-offset: 2px; }
+.gv-root .gxbr-lab { flex: 1; }
+.gv-root .gxbr-count { color: #6b6b6b; }
+.gv-root .gxbr-price { display: flex; gap: 10px; }
+.gv-root .gxbr-price label { flex: 1; display: flex; align-items: center; gap: 6px; border: 1px solid #e6e6e6; background: #f5f5f5; padding: 0 10px; }
+.gv-root .gxbr-price input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 11px 0; font: inherit; font-size: 14px; outline: 0; }
+.gv-root .gxbr-foot { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.gv-root .gxbr-clear { background: none; border: 0; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; color: #252525; cursor: pointer; }
+.gv-root .gxbr-clear:disabled { opacity: .4; cursor: default; }
+.gv-root .gxbr-apply { background: #252525; color: #fff; border-color: #252525; flex: 1; }
+.gv-root .gxbr-apply:hover { background: #fff; color: #252525; }
