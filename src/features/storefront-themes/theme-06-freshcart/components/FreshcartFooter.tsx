@@ -38,6 +38,29 @@ export function FreshcartFooter() {
     newsletterHeading: ts('pg.sign_up_to_our_newsletter', 'Sign up to our newsletter.'), blogLabel: opts.blogLabel,
   };
 
+  const hasContent = blocks.length > 0 || (theme?.footer?.sections?.length ?? 0) > 0;
+
+  // FreshCart's default footer: the "Get the FreshCart app" banner. The rich footer appears once the seller adds footer blocks.
+  if (!hasContent) {
+    return (
+      <footer className="w-full p-5" style={{ fontFamily: t.fonts.body, color: t.colors.ink }}>
+        <h4 className="m-0 text-base font-bold md:text-lg">{ts('pg.get_the_app', 'Get the {{app}} app', { app: ts('pg.freshcart', 'FreshCart') })}</h4>
+        <p className="px-4 text-gray-500">{ts('pg.we_will_send_you_a_link', 'We will send you a link, open it in your phone to download the app.')}</p>
+        <div className="my-2 flex flex-col md:flex-row md:items-center md:justify-between">
+          <form className="my-2 w-full md:w-[70%]" onSubmit={e => e.preventDefault()}>
+            <div className="relative">
+              <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5">
+                <svg className="h-4 w-4 text-gray-500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 16"><path d="m10.036 8.278 9.258-7.79A1.979 1.979 0 0 0 18 0H2A1.987 1.987 0 0 0 .641.541l9.395 7.737Z" /><path d="M11.241 9.817c-.36.275-.801.425-1.255.427-.428 0-.845-.138-1.187-.395L0 2.6V14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V2.5l-8.759 7.317Z" /></svg>
+              </div>
+              <input type="text" aria-label={ts('auth.email', 'Email')} className="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 ps-10 text-sm text-gray-900 focus:border-green-600 focus:ring-green-600" placeholder="name@mail.com" />
+            </div>
+          </form>
+          <button type="button" className="rounded-xl bg-green-900 px-3 py-2 text-center text-white">{ts('pg.share_app_link', 'Share App Link')}</button>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <>
       {(theme?.footer?.sections?.length ?? 0) > 0 && <FreshcartSectionRenderer sections={theme?.footer?.sections ?? []} />}

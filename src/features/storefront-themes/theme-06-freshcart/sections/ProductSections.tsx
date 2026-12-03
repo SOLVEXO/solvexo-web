@@ -81,7 +81,7 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
       {error ? (
         <p className="m-0 text-sm" role="alert" style={{ color: colors.inkMuted }}>{ts('pg.we_couldn_t_load_categories', 'We couldn\'t load categories.')} <button type="button" onClick={refetch} className="cursor-pointer border-0 bg-transparent p-0 underline" style={{ color: colors.ink }}>{ts('checkout.tryAgain', 'Try again')}</button></p>
       ) : loading ? <Skeleton n={n} columns={n} /> : (
-        <div className="relative"><ul ref={rowRef} className="lb-hide-scroll m-0 flex list-none gap-5 overflow-x-auto scroll-smooth p-0 pb-1">
+        <div className="relative"><ul ref={rowRef} className="m-0 grid list-none gap-4 p-0" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
           {shown.map(c => {
             const name = localize.collection(c).name ?? c.name;
             if (s.tileStyle === 'simple') {
@@ -99,15 +99,13 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
               );
             }
             return (
-              <li key={c._id} className="w-[270px] max-w-[80vw] shrink-0">
-                <Link to={`/category/${c.slug || c._id}`} className="group flex items-center overflow-hidden no-underline transition-colors hover:border-current" style={{ border: `1px solid ${colors.border}`, borderRadius: t.productCardRadiusPx, background: colors.bg, color: colors.ink }}>
-                  <div className="relative size-24 shrink-0 overflow-hidden" style={{ background: colors.bgAlt, borderRight: `1px solid ${colors.border}` }}>
-                    {c.image && <img src={c.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />}
+              <li key={c._id} className="w-full">
+                <Link to={`/category/${c.slug || c._id}`} className="group block no-underline" style={{ color: colors.ink }}>
+                  <div className="relative w-full overflow-hidden" style={{ height: 200, background: colors.bgAlt }}>
+                    {c.image && <img src={c.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
                   </div>
-                  <div className="min-w-0 flex-1 p-5">
-                    <p className="m-0 truncate text-base font-medium">{name}</p>
-                    {c.productCount != null && s.showCount !== false && <p className="m-0 mt-0.5 text-sm" style={{ color: colors.inkMuted }}>{ts('pg.products_items', '{{count}} items', { count: c.productCount })}</p>}
-                  </div>
+                  <p className="m-0 mt-2 truncate text-center text-sm" style={{ fontFamily: 'serif' }}>{name}</p>
+                  {c.productCount != null && s.showCount !== false && <p className="m-0 mt-0.5 text-center text-xs" style={{ color: colors.inkMuted }}>{ts('pg.products_items', '{{count}} items', { count: c.productCount })}</p>}
                 </Link>
               </li>
             );

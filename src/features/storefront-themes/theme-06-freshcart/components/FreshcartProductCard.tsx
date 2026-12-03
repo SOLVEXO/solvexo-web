@@ -98,7 +98,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
             </h2>
           )}
           <p className="m-0 mt-1 line-clamp-2 font-semibold leading-snug" style={{ color: t.colors.ink }} title={p.name}>
-            {cased('product', p.name)}
+            {cased('product', p.name.split(' ').slice(0, 2).join(' '))}
           </p>
           <div className="mt-3 mb-1 flex items-center justify-between gap-2">
             <div className="flex flex-wrap items-baseline gap-x-2">

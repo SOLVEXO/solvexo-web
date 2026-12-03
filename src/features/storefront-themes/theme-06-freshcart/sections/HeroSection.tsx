@@ -117,7 +117,8 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
   );
 
   return (
-    <section aria-roledescription="carousel" aria-label={ts('browse.sort.featured', 'Featured')} className="relative" style={{ padding: 0 }} {...drag} onMouseEnter={() => settings.pauseOnHover !== false && setHover(true)} onMouseLeave={() => setHover(false)}
+    <div className="grid grid-cols-12">
+    <section aria-roledescription="carousel" aria-label={ts('browse.sort.featured', 'Featured')} className="relative col-span-12 md:col-span-8" style={{ padding: 0 }} {...drag} onMouseEnter={() => settings.pauseOnHover !== false && setHover(true)} onMouseLeave={() => setHover(false)}
       onTouchStart={e => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={e => { if (touch.current != null) { const d = e.changedTouches[0].clientX - touch.current; const s = swipeStep(d, rtl); if (s) go(s); touch.current = null; } }}>
       <style>{`.fc-herobox{--h:${hm ?? 'auto'}}@media(min-width:768px){.fc-herobox{--h:${hd ?? 'auto'}}}.fc-herobox .fc-h{height:var(--h)!important}`}</style>
@@ -163,6 +164,12 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
         </div>
       )}
     </section>
+      <div className="col-span-12 md:col-span-4 hidden md:block">
+        {slides.filter(b => b.settings.imageUrl).slice(1, 3).map((b, k) => (
+          <img key={b._id ?? k} src={b.settings.imageUrl as string} alt="" aria-hidden className="w-full h-[150px] object-cover" />
+        ))}
+      </div>
+    </div>
   );
 }
 

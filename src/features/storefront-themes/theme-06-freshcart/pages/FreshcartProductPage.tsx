@@ -313,7 +313,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
         {baseTheme.showBreadcrumbs && <FreshcartBreadcrumbs items={[{ label: ts('pg.home', 'Home'), to: '/' }, { label: product.name }]} />}
 
         <div className="mt-6 grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-6">
+          <div className="flex flex-col gap-4 lg:col-span-4">
             <div className="relative flex aspect-[5/5.9] w-full items-center justify-center rounded-3xl bg-white p-8 sm:p-12 lg:max-w-[508px]">
               {videoOn && video ? <FreshcartVideoBox video={video} poster={images[0]} /> : mainImage
                 ? <img src={mainImage} alt={product.name} className="max-h-full max-w-full object-contain transition duration-300" />
@@ -339,7 +339,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             )}
           </div>
 
-          <div className="flex flex-col lg:col-span-6">
+          <div className="flex flex-col lg:col-span-8">
             <style>{BLOCK_STYLE_CSS}</style>
             {layout.infoItems.map(item => {
               const node = info[item.type]?.(item.settings);
@@ -357,7 +357,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             <div className="mb-8 inline-block">
               <span className="inline-flex rounded-full bg-[var(--fc-accent)] px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white">{ts('ld.relatedProducts', 'Related products')}</span>
             </div>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6">
               {related.map(p => <FreshcartProductCard key={p._id} product={p} currency={currency} />)}
             </div>
           </div>
