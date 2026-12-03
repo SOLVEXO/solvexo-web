@@ -53,6 +53,29 @@ export function Field({ label, hint, error, required, children }: FieldProps) {
 export function TextInput({ invalid, style, ...rest }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
   return <input {...rest} style={{ ...controlStyle(invalid), ...style }} />;
 }
+
+/** theme-1 floating-label input: underline only, label floats up on focus / when filled. Must be used inside `FloatingField`. */
+export function FloatingInput({ invalid, style, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
+  const border = invalid ? 'border-red-400 focus:border-red-500' : 'border-gray-300 focus:border-green-600';
+  return <input {...rest} placeholder={rest.placeholder ?? ' '} className={`peer w-full border-0 border-b-2 bg-transparent px-0 pb-1 pt-5 text-sm text-gray-900 outline-none transition-colors ${border} ${className ?? ''}`.trim()} style={style} />;
+}
+
+interface FloatingFieldProps { label: string; hint?: ReactNode; error?: string | null; required?: boolean; children: (props: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => ReactNode }
+/** theme-1 floating label + underline control + hint/error, wired for screen readers. */
+export function FloatingField({ label, hint, error, required, children }: FloatingFieldProps) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="relative">
+        {children({ id, 'aria-invalid': !!error, 'aria-describedby': error || hint ? `${id}-note` : undefined })}
+        <label htmlFor={id} className="pointer-events-none absolute start-0 top-4 text-sm text-gray-500 transition-all peer-focus:top-0 peer-focus:text-xs peer-focus:text-green-600 peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs">
+          {label}{required && <span aria-hidden style={{ color: t.colors.danger }}> *</span>}
+        </label>
+      </div>
+      {(error || hint) && <p id={`${id}-note`} role={error ? 'alert' : undefined} className="m-0 text-xs" style={{ color: error ? t.colors.danger : t.colors.inkMuted }}>{error ?? hint}</p>}
+    </div>
+  );
+}
 export function SelectInput({ invalid, style, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
   return <select {...rest} style={{ ...controlStyle(invalid), ...style }}>{children}</select>;
 }

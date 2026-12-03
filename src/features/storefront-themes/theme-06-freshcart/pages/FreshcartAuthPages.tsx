@@ -15,24 +15,14 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { OTP_LENGTH, withRedirect } from '../../core/auth/authLinks';
 import { useStoreResetPassword } from '../../core/auth/useStoreResetPassword';
-import { Field, Notice, PillButton, TextInput } from '../ui/freshcartForm';
-import { FreshcartOtpBoxes, FreshcartPageFrame, FreshcartPanel, FreshcartPasswordInput, FreshcartPhoneField, FreshcartResendTimer, FreshcartSocialSignIn } from '../ui/freshcartAuth';
+import { Field, FloatingField, FloatingInput, Notice, PillButton, TextInput } from '../ui/freshcartForm';
+import { FreshcartAuthFrame, FreshcartFloatingPassword, FreshcartOtpBoxes, FreshcartPageFrame, FreshcartPanel, FreshcartPasswordInput, FreshcartPhoneField, FreshcartResendTimer, FreshcartSocialSignIn } from '../ui/freshcartAuth';
 import { WithPageSections } from '../ui/freshcartPageSections';
 import { freshcartTheme as t } from '../theme.config';
 
 const linkStyle = { color: t.colors.accent } as const;
 
-/** Why an account is worth having: every line is something the store really does (checkout, address book, order tracking). */
-function Benefits() {
-  const items = [ts('auth.benefitCheckout', 'Check out faster'), ts('auth.benefitAddresses', 'Keep more than one address'), ts('auth.benefitTrack', 'Track orders and more')];
-  return (
-    <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-sm">
-      {items.map(i => <li key={i} className="flex items-center gap-2.5"><Check size={15} aria-hidden style={{ color: t.colors.accent }} />{i}</li>)}
-    </ul>
-  );
-}
-
-/** `/login` (`?redirect=`, `?social_code=` / `?social_error=` come back from Google/Facebook). Two panels, like the design: sign in, and why to create an account. */
+/** `/login` (`?redirect=`, `?social_code=` / `?social_error=` come back from Google/Facebook). One centred card, theme-1 style. */
 export function FreshcartLoginPage() {
   return <WithPageSections pageKey="login"><LoginContent /></WithPageSections>;
 }
@@ -48,26 +38,21 @@ function LoginContent() {
   const error = login.error || social.error;
   const submit = (e: FormEvent) => { e.preventDefault(); void login.execute({ email: email.trim(), password, role: 'user', storeId: store.storeId }, redirectTo); };
   return (
-    <FreshcartPageFrame crumb={ts('auth.signInLink', 'Sign in')} title={ts('auth.customerLogin', 'Customer login')}>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <FreshcartPanel heading={ts('auth.registeredCustomers', 'Registered customers')} intro={ts('auth.registeredIntro', 'If you have an account, sign in with your email address.')}>
-          {error && <div className="mb-4"><Notice tone="error">{error}</Notice></div>}
-          <form onSubmit={submit} className="flex flex-col gap-4">
-            <Field label={ts('auth.email', 'Email')} required>{p => <TextInput {...p} type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />}</Field>
-            <Field label={ts('auth.password', 'Password')} required>{p => <FreshcartPasswordInput {...p} required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />}</Field>
-            <div className="flex flex-wrap items-center gap-5">
-              <PillButton type="submit" loading={login.loading}>{ts('auth.signInLink', 'Sign in')}</PillButton>
-              <Link to="/forgot-password" className="text-sm font-medium no-underline hover:underline" style={linkStyle}>{ts('auth.forgotPassword', 'Forgot password?')}</Link>
-            </div>
-          </form>
-          <FreshcartSocialSignIn providers={social.providers} onStart={social.start} loading={social.loading} disabled={login.loading} dividerText={ts('auth.or', 'or')} />
-        </FreshcartPanel>
-        <FreshcartPanel heading={ts('auth.newCustomer', 'New customer?')} intro={ts('auth.newCustomerIntro', 'Creating an account has many benefits:')}>
-          <Benefits />
-          <div className="mt-6"><Link to={withRedirect('/register', redirectTo)} className="lb-btn no-underline" style={{ background: t.colors.accent, color: t.colors.accentInk, borderColor: t.colors.accent, borderRadius: t.buttonRadiusPx }}>{ts('auth.createAnAccount', 'Create an account')}</Link></div>
-        </FreshcartPanel>
-      </div>
-    </FreshcartPageFrame>
+    <FreshcartAuthFrame title={ts('auth.customerLogin', 'Customer login')} intro={ts('auth.registeredIntro', 'If you have an account, sign in with your email address.')}>
+      {error && <div className="mb-4"><Notice tone="error">{error}</Notice></div>}
+      <form onSubmit={submit} className="flex flex-col gap-5">
+        <FloatingField label={ts('auth.email', 'Email')} required>{p => <FloatingInput {...p} type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />}</FloatingField>
+        <FloatingField label={ts('auth.password', 'Password')} required>{p => <FreshcartFloatingPassword {...p} required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />}</FloatingField>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <PillButton type="submit" loading={login.loading}>{ts('auth.signInLink', 'Sign in')}</PillButton>
+          <Link to="/forgot-password" className="text-sm font-medium no-underline hover:underline" style={linkStyle}>{ts('auth.forgotPassword', 'Forgot password?')}</Link>
+        </div>
+      </form>
+      <FreshcartSocialSignIn providers={social.providers} onStart={social.start} loading={social.loading} disabled={login.loading} dividerText={ts('auth.or', 'or')} />
+      <p className="m-0 mt-6 text-center text-sm" style={{ color: t.colors.inkMuted }}>
+        {ts('auth.newCustomer', 'New customer?')} <Link to={withRedirect('/register', redirectTo)} className="font-medium no-underline hover:underline" style={linkStyle}>{ts('auth.createAnAccount', 'Create an account')}</Link>
+      </p>
+    </FreshcartAuthFrame>
   );
 }
 
@@ -94,28 +79,21 @@ function RegisterContent() {
     void register.execute({ name: form.name.trim(), email: form.email.trim(), password: form.password, phone: form.phone, address: form.address.trim(), role: 'user', storeId: store.storeId });
   };
   return (
-    <FreshcartPageFrame crumb={ts('orders.createAccountBtn', 'Create account')} title={ts('auth.createYourAccount', 'Create your account')}>
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_380px]">
-        <FreshcartPanel intro={ts('pg.join_store_to_track_orders_and_check', 'Join {{store}} to track orders and check out faster.', { store: store.name })}>
-          {error && <div className="mb-4"><Notice tone="error">{error}</Notice></div>}
-          <form onSubmit={submit} className="flex flex-col gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={ts('checkout.fullName', 'Full name')} required>{p => <TextInput {...p} required autoComplete="name" value={form.name} onChange={e => set({ name: e.target.value })} />}</Field>
-              <Field label={ts('auth.email', 'Email')} required>{p => <TextInput {...p} type="email" required autoComplete="email" value={form.email} onChange={e => set({ email: e.target.value })} />}</Field>
-            </div>
-            <FreshcartPhoneField required value={form.phone} onChange={v => set({ phone: v })} defaultCountry={country} error={phoneError} />
-            <Field label={ts('auth.address', 'Address')} required>{p => <TextInput {...p} required autoComplete="street-address" value={form.address} onChange={e => set({ address: e.target.value })} />}</Field>
-            <Field label={ts('auth.password', 'Password')} required>{p => <FreshcartPasswordInput {...p} required autoComplete="new-password" value={form.password} onChange={e => set({ password: e.target.value })} />}</Field>
-            <div><PillButton type="submit" loading={register.loading}>{ts('orders.createAccountBtn', 'Create account')}</PillButton></div>
-          </form>
-          <FreshcartSocialSignIn providers={social.providers} onStart={social.start} loading={social.loading} disabled={register.loading} dividerText={ts('auth.orSignUpWith', 'or sign up with')} />
-        </FreshcartPanel>
-        <FreshcartPanel heading={ts('auth.haveAccountHeading', 'Already registered?')} intro={ts('auth.haveAccountIntro', 'Sign in to use your saved details.')}>
-          <Benefits />
-          <div className="mt-6"><Link to={withRedirect('/login', redirectTo)} className="lb-btn no-underline" style={{ background: 'transparent', color: t.colors.accent, borderColor: t.colors.accent, borderRadius: t.buttonRadiusPx }}>{ts('auth.signInLink', 'Sign in')}</Link></div>
-        </FreshcartPanel>
-      </div>
-    </FreshcartPageFrame>
+    <FreshcartAuthFrame title={ts('auth.createYourAccount', 'Create your account')} intro={ts('pg.join_store_to_track_orders_and_check', 'Join {{store}} to track orders and check out faster.', { store: store.name })}>
+      {error && <div className="mb-4"><Notice tone="error">{error}</Notice></div>}
+      <form onSubmit={submit} className="flex flex-col gap-5">
+        <FloatingField label={ts('checkout.fullName', 'Full name')} required>{p => <FloatingInput {...p} required autoComplete="name" value={form.name} onChange={e => set({ name: e.target.value })} />}</FloatingField>
+        <FloatingField label={ts('auth.email', 'Email')} required>{p => <FloatingInput {...p} type="email" required autoComplete="email" value={form.email} onChange={e => set({ email: e.target.value })} />}</FloatingField>
+        <FreshcartPhoneField required value={form.phone} onChange={v => set({ phone: v })} defaultCountry={country} error={phoneError} />
+        <FloatingField label={ts('auth.address', 'Address')} required>{p => <FloatingInput {...p} required autoComplete="street-address" value={form.address} onChange={e => set({ address: e.target.value })} />}</FloatingField>
+        <FloatingField label={ts('auth.password', 'Password')} required>{p => <FreshcartFloatingPassword {...p} required autoComplete="new-password" value={form.password} onChange={e => set({ password: e.target.value })} />}</FloatingField>
+        <PillButton type="submit" full loading={register.loading}>{ts('orders.createAccountBtn', 'Create account')}</PillButton>
+      </form>
+      <FreshcartSocialSignIn providers={social.providers} onStart={social.start} loading={social.loading} disabled={register.loading} dividerText={ts('auth.orSignUpWith', 'or sign up with')} />
+      <p className="m-0 mt-6 text-center text-sm" style={{ color: t.colors.inkMuted }}>
+        {ts('auth.haveAccountHeading', 'Already registered?')} <Link to={withRedirect('/login', redirectTo)} className="font-medium no-underline hover:underline" style={linkStyle}>{ts('auth.signInLink', 'Sign in')}</Link>
+      </p>
+    </FreshcartAuthFrame>
   );
 }
 

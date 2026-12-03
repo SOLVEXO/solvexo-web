@@ -19,6 +19,7 @@ export const SSR_ROUTES: SsrRoute[] = [
   { path: '/blog/:postSlug', key: 'blogPost' },
   { path: '/blogs/:blogSlug/:postSlug', key: 'blogPost' },
   { path: '/faqs', key: 'faqs' },
+  { path: '/brands', key: 'brands' },
   // Last: any other single segment is a seller-made page - unless it is one of the app's own routes (see RESERVED_FIRST_SEGMENTS).
   { path: '/:pageSlug', key: 'customPage' },
 ];
@@ -28,7 +29,7 @@ const RESERVED_FIRST_SEGMENTS = new Set([
   'blog', 'blogs', 'cart', 'discount', 'checkout', 'login', 'register', 'verify-otp', 'forgot-password', 'new-password', 'account',
   'wishlist', 'loyalty', 'messages', 'notifications', 'returns', 'gift-cards', 'store-credit', 'orders', 'library', 'memberships',
   'licenses', 'learn', 'wholesale', 'subscriptions', 'cod-confirm', 'messaging-preferences', 'order-status', 'addresses', 'reviews',
-  'category', 'collections', 'faqs', 'product', 'search', 'collection', 'offline-catalog',
+  'category', 'collections', 'faqs', 'product', 'search', 'collection', 'offline-catalog', 'brands',
 ]);
 
 /** The server-rendered route an address belongs to, or null (the normal app serves it). */

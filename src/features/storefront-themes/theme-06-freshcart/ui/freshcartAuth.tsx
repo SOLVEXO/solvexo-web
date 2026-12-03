@@ -9,7 +9,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { OTP_LENGTH } from '../../core/auth/authLinks';
 import { freshcartTheme as t } from '../theme.config';
-import { Field, TextInput } from './freshcartForm';
+import { Field, FloatingInput, TextInput } from './freshcartForm';
 import { freshcartControlStyle } from './freshcartStylePort';
 import { FreshcartBox, FreshcartBreadcrumbs } from './freshcartUiPort';
 
@@ -50,6 +50,21 @@ export function FreshcartPanel({ heading, intro, children, className = '' }: { h
   );
 }
 
+/** theme-1 style: ONE centred white card on a gray page, store wordmark + green title. Used by login / register. */
+export function FreshcartAuthFrame({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
+  const { store } = useStorefront();
+  return (
+    <div className="bg-gray-100 px-4 py-10" style={{ fontFamily: t.fonts.body, color: t.colors.ink }}>
+      <div className="mx-auto w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+        <p className="m-0 text-center text-lg font-extrabold uppercase" style={{ letterSpacing: '.2em', color: t.colors.accent }}><bdi>{store.name}</bdi></p>
+        <h1 className="m-0 mt-3 text-center text-2xl font-semibold" style={{ fontFamily: t.fonts.display, color: t.colors.accent }}>{title}</h1>
+        {intro && <p className="m-0 mt-2 text-center text-sm leading-relaxed" style={{ color: t.colors.inkMuted }}>{intro}</p>}
+        <div className="mt-6">{children}</div>
+      </div>
+    </div>
+  );
+}
+
 /** Password box with its own show/hide eye (each box toggles independently). */
 export function FreshcartPasswordInput({ invalid, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { invalid?: boolean }) {
   const [show, setShow] = useState(false);
@@ -59,6 +74,20 @@ export function FreshcartPasswordInput({ invalid, ...rest }: Omit<InputHTMLAttri
       <button type="button" onClick={() => setShow(s => !s)} aria-label={show ? ts('auth.hidePassword', 'Hide password') : ts('auth.showPassword', 'Show password')} aria-pressed={show}
         className="absolute inset-y-0 end-0 flex w-12 cursor-pointer items-center justify-center border-0 bg-transparent" style={{ color: t.colors.inkMuted }}>
         {show ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+      </button>
+    </div>
+  );
+}
+
+/** Floating-underline password box with its own show/hide eye. Use inside `FloatingField`. */
+export function FreshcartFloatingPassword({ invalid, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { invalid?: boolean }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <FloatingInput {...rest} invalid={invalid} type={show ? 'text' : 'password'} style={{ paddingInlineEnd: 40, ...rest.style }} />
+      <button type="button" onClick={() => setShow(s => !s)} aria-label={show ? ts('auth.hidePassword', 'Hide password') : ts('auth.showPassword', 'Show password')} aria-pressed={show}
+        className="absolute inset-y-0 end-0 flex w-10 cursor-pointer items-center justify-center border-0 bg-transparent" style={{ color: t.colors.inkMuted }}>
+        {show ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
       </button>
     </div>
   );

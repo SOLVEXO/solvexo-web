@@ -315,6 +315,7 @@ const storefrontRouter = createBrowserRouter([
           { path: 'category/:slugOrId', element: <ThemedRoute routeKey="category" /> },
           { path: 'collections', element: <ThemedRoute routeKey="collections" /> },
           { path: 'faqs', element: <ThemedRoute routeKey="faqs" /> },
+          { path: 'brands', element: <ThemedRoute routeKey="brands" /> },
           { path: 'collections/:slugOrId', element: <ThemedRoute routeKey="collection" /> },
           { path: 'product/:slug', element: <ThemedRoute routeKey="product" /> },
           { path: 'search', element: <ThemedRoute routeKey="search" /> },

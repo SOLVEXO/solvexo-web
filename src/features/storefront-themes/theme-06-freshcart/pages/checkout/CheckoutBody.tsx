@@ -166,7 +166,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
   return (
     <div style={{ background: t.colors.bgAlt }}>
     <Page>
-      <div className="sx-checkout-brand mx-auto w-full max-w-[1100px] rounded-[28px] bg-white px-5 py-8 sm:rounded-[50px] sm:px-11 sm:py-10">
+      <div className="sx-checkout-brand mx-auto w-full max-w-[720px] rounded-[28px] bg-white px-5 py-8 sm:rounded-[50px] sm:px-11 sm:py-10">
       <CheckoutBrandBar tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border }} />
       <h1 className="m-0 mb-6 text-center text-[28px] font-semibold" style={{ color: t.colors.accent }}>{ts('h.secure_checkout', 'Secure *checkout*').replace(/\*/g, '')}</h1>
       {/* Real progress: Cart is done once you are here; Details until address + delivery (+ contact for a guest) are ready; then Payment. */}
@@ -181,8 +181,8 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
           );
         })}
       </ol>
-      <div className={`grid items-start gap-6 lg:gap-10 ${t.checkoutSummary === 'left' ? 'lg:grid-cols-[400px_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_400px]'}`}>
-        <div className={`order-2 flex min-w-0 flex-col gap-5 ${t.checkoutSummary === 'left' ? 'lg:order-2' : 'lg:order-1'}`}>
+      <div className="grid items-start gap-6">
+        <div className="order-2 flex min-w-0 flex-col gap-5">
           {checkout && checkout.currency !== displayCurrency && (
             <Notice>{ts('pg.this_store_charges_in_currency_so_the', 'This store charges in {{currency}}, so the amounts at checkout are shown in {{currency}}.', { currency: checkout.currency })}</Notice>
           )}
@@ -212,7 +212,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
             </p>
           )}
         </div>
-        <div className={`order-1 min-w-0 ${t.checkoutSummary === 'left' ? 'lg:order-1' : 'lg:order-2'}`}>
+        <div className="order-1 min-w-0">
           <OrderSummary
             currency={currency} lines={lines} itemCount={itemCount} storeName={storeName} subtotal={subtotal} shippingText={shippingText}
             tax={rows.tax} includedTax={summary?.includedTaxAmount ?? 0} coupon={coupon} giftCard={giftCard} storeCredit={storeCredit}

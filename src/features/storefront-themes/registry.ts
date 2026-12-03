@@ -187,6 +187,7 @@ const FreshcartLibraryPage = lazy(() => import('./theme-06-freshcart/pages/Fresh
 const FreshcartMembershipsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartDigitalPages').then(m => ({ default: m.FreshcartMembershipsPage })));
 const FreshcartLicensesPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartDigitalPages').then(m => ({ default: m.FreshcartLicensesPage })));
 const FreshcartLearnPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartDigitalPages').then(m => ({ default: m.FreshcartLearnPage })));
+const FreshcartBrandsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartBrandsPage').then(m => ({ default: m.FreshcartBrandsPage })));
 const LazyFreshcartGate = lazy(() => import('./theme-06-freshcart/pages/FreshcartStorefrontGate').then(m => ({ default: m.FreshcartStorefrontGate })));
 const LazyFreshcartCookie = lazy(() => import('./theme-06-freshcart/components/FreshcartCookieBanner').then(m => ({ default: m.FreshcartCookieBanner })));
 const LazyFreshcartAuthGate = lazy(() => import('./theme-06-freshcart/components/FreshcartAuthGateModal').then(m => ({ default: m.FreshcartAuthGateModal })));
@@ -199,7 +200,7 @@ export type StorefrontRouteKey =
   | 'home' | 'product' | 'category' | 'collection' | 'collections' | 'faqs' | 'search'
   | 'cart' | 'checkout' | 'checkoutReturn' | 'login' | 'register' | 'verifyOtp' | 'account' | 'wishlist'
   | 'loyalty' | 'messages' | 'notifications' | 'returns' | 'giftCards' | 'giftCardView' | 'storeCredit' | 'orders' | 'orderDetail' | 'library' | 'memberships' | 'licenses' | 'learn' | 'wholesale' | 'subscriptions' | 'codConfirm' | 'messagingPrefs' | 'orderStatus' | 'addresses' | 'myReviews'
-  | 'blogIndex' | 'blogPost' | 'customPage'
+  | 'blogIndex' | 'blogPost' | 'customPage' | 'brands'
   | 'forgotPassword' | 'newPassword' | 'notFound';
 
 /** The theme-specific colour defaults sent at install time; they match what the theme's own `applyMerchantThemeOverrides` reads. */
@@ -451,6 +452,7 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
       blogIndex: FreshcartBlogIndexPage,
       blogPost: FreshcartBlogPostPage,
       faqs: FreshcartFaqsPage,
+      brands: FreshcartBrandsPage,
       collections: FreshcartCollectionsPage,
       notFound: FreshcartNotFoundPage,
       library: FreshcartLibraryPage,
@@ -461,8 +463,8 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
     display: {
       name: 'Freshcart',
       description: 'Grocery and supermarket storefront: fresh green accents, white product cards with category labels, ratings and quick add-to-cart, plus a deep green footer.',
-      builtRouteCount: 37,
-      totalRouteCount: 37,
+      builtRouteCount: 38,
+      totalRouteCount: 38,
       categories: ['food', 'general'],
     },
     installDefaults: {
