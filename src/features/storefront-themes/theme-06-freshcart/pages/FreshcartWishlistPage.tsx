@@ -53,7 +53,7 @@ function FreshcartWishlistPageContent() {
               <PillButton onClick={() => void clearAll()} loading={clearing} style={{ height: 40, padding: '0 18px', background: t.colors.danger, borderColor: t.colors.danger, color: '#fff' }}>{ts('browse.removeAll', 'Remove all')}</PillButton>
             </div>
           )}
-          <ul className="m-0 grid grid-cols-2 gap-4 p-0 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6" aria-label={ts('pg.saved_products', 'Saved products')}>
+          <ul className="m-0 grid gap-4 p-0" aria-label={ts('pg.saved_products', 'Saved products')}>
             {wishlistItems.map(item => <WishlistItemCard key={item.product._id} item={item} />)}
           </ul>
         </>

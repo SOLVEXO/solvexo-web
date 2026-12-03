@@ -127,12 +127,12 @@ export function FreshcartProductBrowser({ categoryId, collectionId, search, sync
           {error ? (
             <FreshcartError message={error} onRetry={retry} />
           ) : products === null ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <FreshcartSkeleton key={i} h={320} />)}</div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6">{Array.from({ length: 12 }).map((_, i) => <FreshcartSkeleton key={i} h={320} />)}</div>
           ) : products.length === 0 ? (
             <div className="rounded-2xl border border-stone-200 bg-gray-50 p-12 text-center text-gray-500">{emptyText ?? ts('browse.noProducts', 'No products found.')}</div>
           ) : (
             <>
-              <div className={`grid gap-5 ${columns ? responsiveGridColumnsClass(columnCount(columns, 4)) : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'}`}>
+              <div className={`grid gap-5 ${columns ? responsiveGridColumnsClass(columnCount(columns, 6)) : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-6'}`}>
                 {products.map(p => <FreshcartProductCard key={p._id} product={p} currency={currency} />)}
               </div>
               {canMore && (

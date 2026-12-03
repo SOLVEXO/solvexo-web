@@ -73,13 +73,6 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
 
   return (
     <article className={`fc-product-card group relative overflow-hidden ${className}`}>
-      {(ov.wishlist ?? b.cardWishlist) && product.variantId && (
-        <button type="button" onClick={heart} aria-pressed={wished}
-          aria-label={wished ? ts('pg.remove_from_wishlist', 'Remove from wishlist') : ts('pg.add_to_wishlist', 'Add to wishlist')}
-          className="absolute end-2 top-2 z-[2] flex h-9 w-9 items-center justify-center bg-white/85 transition hover:scale-110">
-          <Heart size={20} fill={wished ? t.colors.danger : 'none'} style={{ color: t.colors.danger }} />
-        </button>
-      )}
       <Link to={to} className="block no-underline">
         <div className="relative mx-auto mb-1 block aspect-square w-full overflow-hidden bg-gray-50">
           {image ? (
@@ -119,6 +112,13 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
           </div>
         </div>
       </Link>
+      {(ov.wishlist ?? b.cardWishlist) && product.variantId && (
+        <button type="button" onClick={heart} aria-pressed={wished}
+          aria-label={wished ? ts('pg.remove_from_wishlist', 'Remove from wishlist') : ts('pg.add_to_wishlist', 'Add to wishlist')}
+          className="mt-2 flex h-8 w-8 items-center justify-center transition hover:scale-110">
+          <Heart size={20} fill={wished ? t.colors.danger : 'none'} style={{ color: t.colors.danger }} />
+        </button>
+      )}
       {ownBadge && !badgeOnPhoto && (
         <span data-card-badge style={{ ...chip, background: ownBadge.bg, color: ownBadge.ink, position: 'absolute', left: 8, top: 8 }}>{cased('badge', ownBadge.text)}</span>
       )}
