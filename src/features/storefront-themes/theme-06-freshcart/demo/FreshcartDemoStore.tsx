@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
-import { Search, ShoppingBag, User } from 'lucide-react';
+import { Search, ShoppingCart, Heart, User, Mail } from 'lucide-react';
 import type { Section } from '@/api/services/storefrontTypes';
 import { FreshcartSectionRenderer } from '../sections';
 import { freshcartTheme as t, applyMerchantThemeOverrides } from '../theme.config';
 import { FRESHCART_DEMO_STORE } from './freshcartDemoData';
 
 const DEMO_PRODUCTS = [
-  { name: 'ALCOR Dimável IP65 3CCT', ref: 'LDP-331-010-X', power: '10.5W', cct: '3CCT (3000K/4000K/6500K)', price: '24,50 €' },
-  { name: 'ALCOR Dimável IP65 3CCT Slim', ref: 'LDP-331-005-X', power: '6.7W', cct: '3CCT (3000K/4000K/6500K)', price: '19,80 €' },
-  { name: 'ALGOR Orientável PRO', ref: 'LDP-332-155-2', power: '20W', cct: '4000K (Branco Neutro)', price: '38,20 €' },
-  { name: 'ALZIR 3CCT IP65 Encastrar', ref: 'LDP-331-020-X', power: '6.5W', cct: '3CCT', price: '16,90 €' },
+  { name: 'Fresh Bananas', ref: '1 kg', price: '$1.20' },
+  { name: 'Organic Avocados', ref: 'pack of 4', price: '$3.50' },
+  { name: 'Whole Milk', ref: '1 L', price: '$0.95' },
+  { name: 'Sourdough Bread', ref: '400 g', price: '$2.40' },
 ];
 
 function DemoProducts({ heading }: { heading: string }) {
@@ -17,23 +17,19 @@ function DemoProducts({ heading }: { heading: string }) {
     <section className="py-12" style={{ padding: `${t.layout.sectionPadY} ${t.layout.containerPadX}`, fontFamily: t.fonts.body }}>
       <div className="mx-auto" style={{ maxWidth: t.layout.maxWidth }}>
         <h2 className="m-0 mb-6 text-2xl font-bold tracking-tight text-gray-900">{heading}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6">
           {DEMO_PRODUCTS.map(p => (
-            <article key={p.ref} className="fc-product-card p-5 bg-white flex flex-col justify-between">
-              <div className="aspect-square w-full rounded-2xl bg-gray-50 flex items-center justify-center p-4 mb-4">
-                <span className="text-xs font-semibold text-stone-400">FRESHCART FIXTURE</span>
+            <article key={p.ref} className="fc-product-card p-4 bg-white flex flex-col justify-between">
+              <div className="mb-3 flex aspect-square w-full items-center justify-center rounded-2xl bg-gray-50 p-3">
+                <span className="text-[10px] font-semibold text-stone-400">IMAGE</span>
               </div>
               <div>
-                <h3 className="m-0 text-sm font-semibold text-gray-900 leading-snug">{p.name}</h3>
-                <p className="mt-1 text-[11px] font-mono text-stone-400">{p.ref}</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  <span className="rounded-md border border-stone-200 px-2 py-0.5 text-[10px] font-semibold text-gray-600">{p.power}</span>
-                  <span className="rounded-md border border-stone-200 px-2 py-0.5 text-[10px] font-medium text-gray-500">{p.cct}</span>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3">
+                <h3 className="m-0 text-sm font-semibold leading-snug text-gray-900">{p.name}</h3>
+                <p className="mt-1 text-[11px] text-stone-400">{p.ref}</p>
+                <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-3">
                   <span className="text-sm font-bold text-gray-900">{p.price}</span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-stone-100 text-gray-700">
-                    <ShoppingBag size={13} />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-600 text-white">
+                    <ShoppingCart size={13} />
                   </span>
                 </div>
               </div>
@@ -62,27 +58,45 @@ export function FreshcartDemoRenderer({ sections }: { sections: Section[] }) {
 export function FreshcartDemoChrome({ children }: { children: ReactNode }) {
   applyMerchantThemeOverrides(null);
   return (
-    <div className="fc-root min-h-screen flex flex-col bg-white">
-      {/* Demo Header */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-stone-100 px-6 py-4 flex items-center justify-between">
-        <span className="text-xl font-bold tracking-tight text-gray-900">{FRESHCART_DEMO_STORE.name}</span>
-        <div className="hidden md:flex items-center gap-1 rounded-full bg-[#F3F4F6] px-5 py-2 text-xs font-medium text-gray-700">
-          <span className="px-3 py-1 bg-white rounded-full text-gray-900 shadow-xs">Products</span>
-          <span className="px-3 py-1">Datasheets</span>
-          <span className="px-3 py-1">About</span>
-          <span className="px-3 py-1">Where to buy</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-gray-700"><Search size={15} /></span>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-gray-700"><User size={15} /></span>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-gray-700"><ShoppingBag size={15} /></span>
+    <div className="fc-root flex min-h-screen flex-col bg-white">
+      {/* FreshCart-style white navbar */}
+      <header className="border-b border-gray-200 bg-white">
+        <div className="mx-auto flex max-w-screen-xl flex-wrap items-center gap-5 p-4">
+          <span className="shrink-0 text-2xl font-extrabold tracking-tight text-green-600">{FRESHCART_DEMO_STORE.name}</span>
+          <nav className="hidden items-center gap-5 text-gray-900 md:flex">
+            <span className="hover:text-green-700">Home</span>
+            <span className="hover:text-green-700">Products</span>
+            <span className="hover:text-green-700">Categories</span>
+            <span className="hover:text-green-700">Brands</span>
+          </nav>
+          <div className="ms-auto flex items-center gap-4">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700"><Search size={18} /></span>
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-full text-red-400">
+              <Heart size={18} />
+              <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-400 px-1 text-[9px] font-bold text-white">2</span>
+            </span>
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-full text-green-600">
+              <ShoppingCart size={18} />
+              <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-400 px-1 text-[9px] font-bold text-white">3</span>
+            </span>
+            <span className="flex items-center gap-1 text-sm font-medium text-gray-900"><User size={16} /> Login</span>
+          </div>
         </div>
       </header>
       <main className="flex-1">{children}</main>
-      {/* Demo Footer */}
-      <footer className="fc-footer-wrapper text-white mt-12 px-8 py-16 text-center">
-        <h2 className="fc-footer-title text-3xl font-light mb-4">A confiança que ilumina os seus projetos.</h2>
-        <p className="text-xs text-white/60">FRESHCART Portugal · Todos os direitos reservados.</p>
+      {/* FreshCart-style footer */}
+      <footer className="mt-12 bg-white p-5 text-gray-700">
+        <div className="mx-auto flex max-w-screen-xl flex-col items-center gap-3 text-center">
+          <h2 className="text-xl font-bold text-gray-900">Get the FreshCart app</h2>
+          <p className="text-sm text-gray-500">Fresh groceries delivered to your door.</p>
+          <div className="flex w-full max-w-md items-center gap-2">
+            <span className="flex h-11 flex-1 items-center gap-2 rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-500">
+              <Mail size={16} /> Enter your email
+            </span>
+            <span className="flex h-11 items-center rounded-lg bg-green-900 px-5 text-sm font-semibold text-white">Subscribe</span>
+          </div>
+          <p className="mt-2 text-xs text-gray-400">FRESHCART · All rights reserved.</p>
+        </div>
       </footer>
     </div>
   );
