@@ -114,8 +114,8 @@ export function OfflineCatalogManager() {
       <div className="px-4 lg:px-7 pt-5 pb-10 w-full grid gap-5 grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start">
 
         <section className="rounded-2xl border border-gray-200 bg-white p-5">
-          <div className="flex items-center gap-2 mb-1"><Smartphone size={18} /><h2 className="text-[16px] font-semibold">Link for your salesmen (best for phones)</h2></div>
-          <p className="text-[13px] text-gray-600 mb-4">Works on iPhone and Android. They open it once with internet, and the whole store stays on their phone.</p>
+          <div className="flex items-center gap-2 mb-1"><Smartphone size={18} /><h2 className="text-[16px] font-semibold">Your real store, offline (best for phones)</h2></div>
+          <p className="text-[13px] text-gray-600 mb-4">Your salesman opens this link once with internet. Your actual store website (your theme, pages, collections and products) is saved on their phone and then opens with no internet, exactly as customers see it online.</p>
           <div className="flex items-center gap-2 rounded-xl bg-gray-50 border border-gray-200 px-3 py-2 mb-3">
             <input readOnly value={link} aria-label="Offline catalog link" className="flex-1 min-w-0 bg-transparent text-[13px] outline-none" onFocus={e => e.currentTarget.select()} />
           </div>
@@ -126,16 +126,16 @@ export function OfflineCatalogManager() {
           </div>
           <ol className="list-decimal ps-5 space-y-1.5 text-[13px] text-gray-700">
             <li>Send this link to your salesman (WhatsApp is fine).</li>
-            <li>They open it <b>once with internet</b> and wait until it says the store is saved.</li>
+            <li>They open it <b>once with internet</b> and wait until it says the store is saved (it visits your pages one by one).</li>
             <li>Then in the browser menu choose <b>Add to Home Screen</b> (iPhone: Share, then Add to Home Screen).</li>
-            <li>From the icon it opens <b>with no internet</b> and updates itself whenever there is signal.</li>
+            <li>From the icon your real store opens <b>with no internet</b> and updates itself whenever there is signal.</li>
           </ol>
-          <p className="text-[12.5px] text-gray-500 mt-3">It shows products, photos and prices as of the last time it was updated. Customers cannot pay by card offline; the cart becomes an order request on WhatsApp.</p>
+          <p className="text-[12.5px] text-gray-500 mt-3">Only pages that were saved open offline (home, your pages, collections, best-selling products, blog), as of the last update. Adding to cart and paying need internet. For taking orders with no signal, use the simple product list on the right.</p>
         </section>
 
         <section className="rounded-2xl border border-gray-200 bg-white p-5">
-          <div className="flex items-center gap-2 mb-1"><FileText size={18} /><h2 className="text-[16px] font-semibold">Catalog file (computer, or Android)</h2></div>
-          <p className="text-[13px] text-gray-600 mb-4">One file with everything inside. Make a new one whenever your products change.</p>
+          <div className="flex items-center gap-2 mb-1"><FileText size={18} /><h2 className="text-[16px] font-semibold">Simple product list file (with WhatsApp orders)</h2></div>
+          <p className="text-[13px] text-gray-600 mb-4">A plain, light list of all your products in one file. It works with no internet on computers and Android, and the cart turns into an order message on WhatsApp. It does not look like your store theme.</p>
 
           <div className="grid gap-3 mb-4">
             <div className="text-[13px]">

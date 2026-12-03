@@ -4,31 +4,29 @@ import { readBootSnapshot } from '@/utils/storefrontBootCache';
 import { getStoreSlugFromHost } from '@/utils/storefrontUrl';
 import { useNetStatus } from '@/utils/netStatus';
 import { setPwaManifest } from '@/utils/pwaManifest';
-import { buildCatalogHtml } from '@/features/seller/store/Dashboard/OnlineStore/offline/catalogHtml';
-import { collectCatalog, toWhatsappNumber, type CollectProgress } from '@/features/seller/store/Dashboard/OnlineStore/offline/catalogData';
-import { readSavedCatalog, sizeLabel, writeSavedCatalog, type SavedCatalog } from '@/features/seller/store/Dashboard/OnlineStore/offline/catalogStorage';
+import { readSavedMarker, saveStoreForOffline, savedStoreNeedsRefresh, type SavedMarker, type SyncProgress } from '@/utils/offlineStoreSync';
 
 /**
- * `/offline-catalog` on a store's own address: the store's whole catalog, kept on this phone.
- * A salesman opens the link ONCE with internet; the page saves every product and picture on the device and can be put on the
- * home screen. From then on it opens with no internet at all (page shell: public/sw.js, catalog: IndexedDB) and refreshes
- * itself whenever there is signal. Real web page on a real address, so it works the same on iPhone, Android and computers
- * (a downloaded .html file does not open reliably from WhatsApp on phones).
+ * `/offline-catalog` on a store's own address: keeps the store's REAL website (its theme, pages, collections, products, blog) on this phone.
+ * A salesman opens the link ONCE with internet; the page visits the store's pages in hidden frames so everything they need is saved
+ * by the service worker (see utils/offlineStoreSync.ts). After "Add to Home Screen" the icon opens the real store, which then works
+ * with no internet for everything that was saved, and refreshes itself in the background whenever there is signal.
+ * A real web address, so it behaves the same on iPhone, Android and computers.
  */
-const REFRESH_AFTER_MS = 12 * 60 * 60 * 1000;
-
 const T = {
   en: {
-    title: 'Offline catalog', saving: 'Saving the store on this phone', photos: 'Pictures', products: 'Products', saved: 'Saved', update: 'Update now',
-    updating: 'Updating...', ready: 'New version ready', show: 'Show it', offlineNoSave: 'Open this link once with internet to save the store on this phone.',
-    failed: 'Could not save the store. Check the internet and try again.', retry: 'Try again', install: 'Install app', iphone: 'iPhone: tap Share, then Add to Home Screen.',
-    keepOpen: 'Keep this page open until it finishes.', empty: 'This store has no products to show yet.', private: 'This store is private right now.', items: 'products',
+    title: 'Offline store', saving: 'Saving the store on this phone', pages: 'Pages saved', keep: 'Keep this page open until it finishes.',
+    done: 'The store is saved on this phone', doneHint: 'It now opens without internet, and updates itself when there is signal.', open: 'Open the store',
+    again: 'Save again now', offlineNew: 'Open this link once with internet to save the store on this phone.', failed: 'Could not save the store. Check the internet and try again.',
+    retry: 'Try again', install: 'Add to home screen', iphone: 'iPhone: tap Share, then Add to Home Screen. Android: browser menu, then Add to Home screen.',
+    unsupported: 'This browser cannot keep a store offline. Open the link in Chrome (Android) or Safari (iPhone).', savedOn: 'Saved', private: 'This store is private right now.',
   },
   ur: {
-    title: 'آف لائن کیٹلاگ', saving: 'اسٹور اس فون میں محفوظ ہو رہا ہے', photos: 'تصاویر', products: 'پروڈکٹس', saved: 'محفوظ', update: 'ابھی اپ ڈیٹ کریں',
-    updating: 'اپ ڈیٹ ہو رہا ہے...', ready: 'نیا ورژن تیار ہے', show: 'دکھائیں', offlineNoSave: 'اسٹور کو اس فون میں محفوظ کرنے کے لیے یہ لنک ایک بار انٹرنیٹ کے ساتھ کھولیں۔',
-    failed: 'اسٹور محفوظ نہیں ہو سکا۔ انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔', retry: 'دوبارہ کوشش', install: 'ایپ انسٹال کریں', iphone: 'آئی فون: Share دبائیں، پھر Add to Home Screen۔',
-    keepOpen: 'مکمل ہونے تک یہ صفحہ کھلا رکھیں۔', empty: 'اس اسٹور میں ابھی دکھانے کو پروڈکٹ نہیں ہے۔', private: 'یہ اسٹور فی الحال پرائیویٹ ہے۔', items: 'پروڈکٹس',
+    title: 'آف لائن اسٹور', saving: 'اسٹور اس فون میں محفوظ ہو رہا ہے', pages: 'محفوظ صفحات', keep: 'مکمل ہونے تک یہ صفحہ کھلا رکھیں۔',
+    done: 'اسٹور اس فون میں محفوظ ہو گیا', doneHint: 'اب یہ انٹرنیٹ کے بغیر کھلے گا اور سگنل ملنے پر خود اپ ڈیٹ ہو گا۔', open: 'اسٹور کھولیں',
+    again: 'ابھی دوبارہ محفوظ کریں', offlineNew: 'اسٹور کو اس فون میں محفوظ کرنے کے لیے یہ لنک ایک بار انٹرنیٹ کے ساتھ کھولیں۔', failed: 'اسٹور محفوظ نہیں ہو سکا۔ انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔',
+    retry: 'دوبارہ کوشش', install: 'ہوم اسکرین پر شامل کریں', iphone: 'آئی فون: Share دبائیں، پھر Add to Home Screen۔ اینڈرائیڈ: براؤزر مینو، پھر Add to Home screen۔',
+    unsupported: 'یہ براؤزر اسٹور آف لائن نہیں رکھ سکتا۔ لنک کو Chrome (اینڈرائیڈ) یا Safari (آئی فون) میں کھولیں۔', savedOn: 'محفوظ', private: 'یہ اسٹور فی الحال پرائیویٹ ہے۔',
   },
 } as const;
 
@@ -39,14 +37,10 @@ export function OfflineCatalogPage() {
   const boot = useMemo(() => readBootSnapshot(), []);
   const [store, setStore] = useState<PublicStoreData | null>(boot?.store ?? null);
   const [accent, setAccent] = useState<string>(((boot?.theme?.theme as { primaryColor?: string } | undefined)?.primaryColor) ?? '#111111');
-  const [saved, setSaved] = useState<SavedCatalog | null>(null);
-  const [loadedSaved, setLoadedSaved] = useState(false);
-  const [fresh, setFresh] = useState<SavedCatalog | null>(null);
+  const [marker, setMarker] = useState<SavedMarker | null>(() => readSavedMarker(host));
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [empty, setEmpty] = useState(false);
-  const [locked, setLocked] = useState(false);
-  const [progress, setProgress] = useState<CollectProgress | null>(null);
+  const [state, setState] = useState<'idle' | 'failed' | 'unsupported' | 'locked'>('idle');
+  const [progress, setProgress] = useState<SyncProgress | null>(null);
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
   const net = useNetStatus();
   const started = useRef(false);
@@ -55,29 +49,24 @@ export function OfflineCatalogPage() {
   const t = T[lang];
   const rtl = ['ur', 'ar', 'fa', 'he'].includes((store?.defaultLanguage ?? 'en').toLowerCase());
 
-  // What this device already holds (works with no internet: keyed by this address, not by store id).
+  // The store's own details whenever there is signal (a saved copy needs none: the page opens from the device).
   useEffect(() => {
     let alive = true;
-    void readSavedCatalog(host).then(s => { if (alive) { setSaved(s); setLoadedSaved(true); } });
-    return () => { alive = false; };
-  }, [host]);
-
-  // The store's own details, whenever there is signal.
-  useEffect(() => {
-    let alive = true;
-    apiGetStorefrontBootstrap(getStoreSlugFromHost() ? { slug: getStoreSlugFromHost() } : { host })
+    const slug = getStoreSlugFromHost();
+    apiGetStorefrontBootstrap(slug ? { slug } : { host })
       .then(b => {
         if (!alive) return;
         setStore(b.data.store);
         const colour = (b.data.theme as { theme?: { primaryColor?: string } } | null)?.theme?.primaryColor;
         if (colour) setAccent(colour);
       })
-      .catch(err => { if (alive && err?.status === 403) setLocked(true); });
+      .catch(err => { if (alive && err?.status === 403) setState('locked'); });
     return () => { alive = false; };
   }, [host]);
 
+  // The home-screen icon opens the real store.
   useEffect(() => {
-    if (store) setPwaManifest({ name: store.name, iconUrl: store.faviconUrl || store.logo, themeColor: accent, startUrl: `${window.location.origin}/offline-catalog` });
+    if (store) setPwaManifest({ name: store.name, iconUrl: store.faviconUrl || store.logo, themeColor: accent, startUrl: `${window.location.origin}/` });
   }, [store, accent]);
 
   useEffect(() => {
@@ -86,84 +75,68 @@ export function OfflineCatalogPage() {
     return () => window.removeEventListener('beforeinstallprompt', onPrompt);
   }, []);
 
-  const build = useCallback(async () => {
+  const save = useCallback(async () => {
     if (!store || busy) return;
-    setBusy(true); setFailed(false); setEmpty(false); setProgress(null);
+    setBusy(true); setState('idle'); setProgress(null);
     try {
-      const input = await collectCatalog({
-        store: { storeId: store.storeId, name: store.name, logo: store.logo, tagline: store.tagline, baseCurrency: store.baseCurrency, contactPhone: store.contactPhone, defaultLanguage: store.defaultLanguage },
-        storeUrl: window.location.origin,
-        accent,
-        whatsapp: toWhatsappNumber(store.contactPhone, (store as { country?: string }).country),
-        options: { photos: 1, includeOutOfStock: true },
-        onProgress: setProgress,
-      });
-      if (input.products.length === 0) { setEmpty(true); return; }
-      const html = buildCatalogHtml(input);
-      const entry: SavedCatalog = { storeId: host, html, createdAt: input.createdAt, productCount: input.products.length, bytes: new Blob([html]).size };
-      await writeSavedCatalog(entry);
-      // First save: show it at once. A refresh of an older copy waits until the person taps, so a page never changes under their hands.
-      if (saved) setFresh(entry); else setSaved(entry);
+      await saveStoreForOffline({ storeId: store.storeId, onProgress: setProgress });
+      setMarker(readSavedMarker(host));
     } catch (err) {
-      if ((err as { status?: number })?.status === 403) setLocked(true); else setFailed(true);
+      setState((err as Error)?.message === 'NO_SERVICE_WORKER' ? 'unsupported' : 'failed');
     } finally {
       setBusy(false);
     }
-  }, [store, busy, accent, host, saved]);
+  }, [store, busy, host]);
 
-  // First visit (nothing saved) or an old copy: refresh in the background while there is signal.
+  // First visit, or a copy older than 12 hours: save (again) while there is signal.
   useEffect(() => {
-    if (started.current || !loadedSaved || !store || net.offline) return;
-    const old = !saved || Date.now() - new Date(saved.createdAt).getTime() > REFRESH_AFTER_MS;
-    if (!old) return;
+    if (started.current || !store || net.offline || state !== 'idle') return;
+    if (marker && !savedStoreNeedsRefresh(host)) return;
     started.current = true;
-    // Starting the background save is the point of this effect (it mirrors "is the saved copy old?"); build() sets its own busy state.
+    // Starting the save is the point of this effect; save() sets its own busy state.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    void build();
-  }, [loadedSaved, store, saved, net.offline, build]);
+    void save();
+  }, [store, net.offline, marker, state, host, save]);
 
-  const shown = fresh ?? saved;
-  const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const bar = progress ? Math.round((progress.done / Math.max(1, progress.total)) * 100) : 0;
+  const pct = progress ? Math.round((progress.done / Math.max(1, progress.total)) * 100) : 0;
 
   return (
-    <div dir={rtl ? 'rtl' : 'ltr'} style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', background: '#f6f6f6', font: '14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif', color: '#1a1a1a' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: '#fff', borderBottom: '1px solid #e5e5e5', minHeight: 46, flexWrap: 'wrap' }}>
-        <b style={{ flex: '1 1 140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{store?.name ?? ''} <span style={{ color: '#888', fontWeight: 400 }}>{t.title}</span></b>
-        {shown && <span style={{ color: '#666', fontSize: 12.5 }}>{t.saved}: {new Date(shown.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {shown.productCount} {t.items} · {sizeLabel(shown.bytes)}</span>}
-        {fresh && <button type="button" onClick={() => { setSaved(fresh); setFresh(null); }} style={chip('#16a34a')}>{t.ready}: {t.show}</button>}
-        {installEvent && <button type="button" onClick={() => { void installEvent.prompt(); setInstallEvent(null); }} style={chip(accent)}>{t.install}</button>}
-        {shown && !busy && !net.offline && !fresh && <button type="button" onClick={() => { void build(); }} style={chip('#444')}>{t.update}</button>}
-        {busy && shown && <span style={{ color: '#666', fontSize: 12.5 }}>{t.updating}</span>}
-      </div>
-      {isIos && shown && !window.matchMedia('(display-mode: standalone)').matches && <div style={{ padding: '6px 12px', background: '#eef6ff', color: '#25508a', fontSize: 12.5 }}>{t.iphone}</div>}
+    <div dir={rtl ? 'rtl' : 'ltr'} style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: '#f6f6f6', font: '15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif', color: '#1a1a1a' }}>
+      <div style={{ maxWidth: 400, width: '100%', background: '#fff', borderRadius: 20, padding: '28px 24px', textAlign: 'center', boxShadow: '0 4px 24px rgba(0,0,0,.06)' }}>
+        <div style={{ fontWeight: 700, fontSize: 18 }}>{store?.name ?? ''}</div>
+        <div style={{ color: '#888', fontSize: 13, marginBottom: 18 }}>{t.title}</div>
 
-      {shown ? (
-        <iframe title={t.title} srcDoc={shown.html} style={{ flex: 1, width: '100%', border: 0, background: '#fff' }} />
-      ) : (
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center' }}>
-          <div style={{ maxWidth: 360, width: '100%' }}>
-            {locked ? <p>{t.private}</p>
-              : empty ? <p>{t.empty}</p>
-              : failed ? (<><p>{t.failed}</p><button type="button" onClick={() => { void build(); }} style={chip(accent)}>{t.retry}</button></>)
-              : net.offline || !store ? <p>{t.offlineNoSave}</p>
-              : (
-                <>
-                  <h1 style={{ fontSize: 18, margin: '0 0 6px' }}>{t.saving}</h1>
-                  <p style={{ color: '#666', margin: '0 0 14px' }}>{t.keepOpen}</p>
-                  <div style={{ height: 10, borderRadius: 999, background: '#e5e5e5', overflow: 'hidden' }}><div style={{ width: `${bar}%`, height: '100%', background: accent, transition: 'width .2s' }} /></div>
-                  <p style={{ color: '#666', marginTop: 8 }}>{progress ? `${progress.stage === 'products' ? t.products : t.photos}: ${progress.done} / ${progress.total}` : ''}</p>
-                </>
-              )}
-          </div>
-        </div>
-      )}
+        {state === 'locked' ? <p>{t.private}</p>
+          : state === 'unsupported' ? <p>{t.unsupported}</p>
+          : state === 'failed' ? (<><p>{t.failed}</p><button type="button" onClick={() => { void save(); }} style={btn(accent)}>{t.retry}</button></>)
+          : busy ? (
+            <>
+              <h1 style={{ fontSize: 17, margin: '0 0 6px' }}>{t.saving}</h1>
+              <p style={{ color: '#666', margin: '0 0 14px', fontSize: 13.5 }}>{t.keep}</p>
+              <div style={{ height: 10, borderRadius: 999, background: '#e5e5e5', overflow: 'hidden' }}><div style={{ width: `${pct}%`, height: '100%', background: accent, transition: 'width .3s' }} /></div>
+              <p style={{ color: '#666', marginTop: 8, fontSize: 13 }}>{progress ? `${t.pages}: ${progress.done} / ${progress.total}` : ''}</p>
+            </>
+          )
+          : marker ? (
+            <>
+              <h1 style={{ fontSize: 17, margin: '0 0 6px', color: '#15803d' }}>{t.done}</h1>
+              <p style={{ color: '#666', margin: '0 0 6px', fontSize: 13.5 }}>{t.doneHint}</p>
+              <p style={{ color: '#999', margin: '0 0 16px', fontSize: 12.5 }}>{t.savedOn}: {new Date(marker.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {marker.pages} {t.pages.toLowerCase()}</p>
+              <a href="/" style={{ ...btn(accent), display: 'block', textDecoration: 'none', lineHeight: '22px' }}>{t.open}</a>
+              {installEvent
+                ? <button type="button" onClick={() => { void installEvent.prompt(); setInstallEvent(null); }} style={{ ...btn('#444'), marginTop: 10, width: '100%' }}>{t.install}</button>
+                : <p style={{ color: '#666', fontSize: 12.5, marginTop: 14 }}>{t.iphone}</p>}
+              {!net.offline && <button type="button" onClick={() => { void save(); }} style={{ border: 0, background: 'none', color: '#666', textDecoration: 'underline', marginTop: 10, cursor: 'pointer', fontSize: 13 }}>{t.again}</button>}
+            </>
+          )
+          : <p>{net.offline || !store ? t.offlineNew : ''}</p>}
+      </div>
     </div>
   );
 }
 
-function chip(background: string): React.CSSProperties {
-  return { border: 0, borderRadius: 999, padding: '7px 14px', background, color: '#fff', font: '600 13px system-ui', cursor: 'pointer', minHeight: 34 };
+function btn(background: string): React.CSSProperties {
+  return { border: 0, borderRadius: 999, padding: '12px 20px', background, color: '#fff', font: '600 15px system-ui', cursor: 'pointer', minHeight: 44 };
 }
 
 export default OfflineCatalogPage;

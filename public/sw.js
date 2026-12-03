@@ -9,18 +9,19 @@
  * What it never touches: anything with an Authorization header (the dashboard keeps its own per-person copy),
  * anything that is not a GET, payment and analytics hosts, and the API's own non-public routes.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC = 'sx-static-' + VERSION;
 const PAGES = 'sx-pages-' + VERSION;
 const DATA = 'sx-data-' + VERSION;
 const IMAGES = 'sx-images-' + VERSION;
 const ALL = [STATIC, PAGES, DATA, IMAGES];
 
+const TRACKER_HOST = /(facebook|fbcdn|google-analytics|googletagmanager|doubleclick|analytics|tiktok|hotjar|clarity\.ms|pinterest|snapchat)/i;
 const MAX_STATIC = 400;
-const MAX_PAGES = 40;
-const MAX_DATA = 160;
-const MAX_IMAGES = 260;
-const DATA_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+const MAX_PAGES = 140;
+const MAX_DATA = 700;
+const MAX_IMAGES = 900;
+const DATA_MAX_AGE_MS = 21 * 24 * 60 * 60 * 1000;
 const PAGE_WAIT_MS = 3500;
 const DATA_WAIT_MS = 6000;
 
@@ -29,7 +30,7 @@ let API_ORIGIN = '';
 try { API_ORIGIN = new URL(params.get('api') || '').origin; } catch (e) { API_ORIGIN = ''; }
 
 // Public, visitor-independent reads only. Everything else on the API goes straight to the network.
-const PUBLIC_API = /^\/api\/(public\/|store\/public\/|products\/getProductById\/|products\/getVariantById\/|categories\/|collections\/public|store-markets\/public|storefront-seo\/)/;
+const PUBLIC_API = /^\/api\/(public\/|store\/public\/|products\/(getProductById|getVariantById|store)\/|categories\/|collections\/public|store-markets\/public|storefront-seo\/|rating\/)/;
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 
@@ -44,6 +45,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('message', (event) => {
   const data = event.data || {};
   if (data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (data.type === 'CACHE_SHELL') event.waitUntil(cacheShell());
   if (data.type === 'CLEAR') event.waitUntil(Promise.all(ALL.map((n) => caches.delete(n))));
 });
 
@@ -88,6 +90,17 @@ async function staticFirst(request) {
   return res;
 }
 
+/* The bare app (no page data in it): lets a page that was never opened before still start offline. */
+async function cacheShell() {
+  try {
+    const res = await fetch('/index.html', { cache: 'reload' });
+    if (res.ok && (res.headers.get('content-type') || '').indexOf('text/html') !== -1) {
+      const cache = await caches.open(PAGES);
+      await cache.put(new Request(self.location.origin + '/__shell'), res);
+    }
+  } catch (e) { /* offline right now: the next save tries again */ }
+}
+
 /* ── page loads: network first, short wait, then the last copy ── */
 async function page(request) {
   const cache = await caches.open(PAGES);
@@ -106,6 +119,8 @@ async function page(request) {
       return hit;
     }
     // A page never opened before: the shell of any earlier page still starts the app (it loads its own data).
+    const shell = await cache.match(new Request(new URL('/__shell', request.url).href));
+    if (shell) return shell;
     const any = await cache.match(new Request(new URL('/', request.url).href));
     if (any) return any;
     // Last resort: try the network without a wait (a very slow connection may still make it).
@@ -125,8 +140,17 @@ function offlinePage() {
 /* ── public store data: network first with a wait, then the last copy ── */
 async function data(request) {
   const cache = await caches.open(DATA);
+  // The same public read asked again within 90 s (every saved page asks for the store, theme and menus) is answered from the copy:
+  // far fewer requests, and a salesman's phone never trips the server's per-address request limit while saving a whole store.
+  const recent = await cache.match(request);
+  if (recent && Date.now() - Number(recent.headers.get('x-sx-saved-at') || 0) < 90_000) return recent;
   try {
-    const res = await withTimeout(fetch(request), DATA_WAIT_MS);
+    let res = await withTimeout(fetch(request), DATA_WAIT_MS);
+    // The server limits how many reads one address may make per minute (saving a whole store makes many): wait and ask again.
+    for (let tries = 0; res.status === 429 && tries < 3; tries++) {
+      await new Promise((r) => setTimeout(r, 2500 * (tries + 1)));
+      res = await withTimeout(fetch(request), DATA_WAIT_MS);
+    }
     if (cacheable(res)) {
       stamped(res.clone()).then((copy) => cache.put(request, copy)).then(() => trim(DATA, MAX_DATA)).catch(() => {});
     }
@@ -163,6 +187,18 @@ async function image(request) {
   return fetch(request);
 }
 
+/* ── Google Fonts used by store themes: cache first (a readable copy through CORS, so it stays small) ── */
+async function font(request) {
+  const cache = await caches.open(STATIC);
+  const hit = await cache.match(request.url);
+  if (hit) return hit;
+  try {
+    const res = await fetch(request.url, { mode: 'cors', credentials: 'omit' });
+    if (res.ok) { cache.put(request.url, res.clone()).then(() => trim(STATIC, MAX_STATIC)); return res; }
+  } catch (e) { /* offline */ }
+  return fetch(request);
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('range')) return;
@@ -191,7 +227,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (request.destination === 'image' && /(^|\.)res\.cloudinary\.com$/.test(url.hostname)) {
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(font(request));
+    return;
+  }
+
+  // Store pictures from any host (Cloudinary, Pexels, ...). Trackers are never kept.
+  if (request.destination === 'image' && !TRACKER_HOST.test(url.hostname)) {
     event.respondWith(image(request));
   }
 });

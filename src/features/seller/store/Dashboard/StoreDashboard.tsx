@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   TrendingUp, TrendingDown, ShoppingBag, Package, Users,
   CheckCircle, Clock, Globe, ExternalLink,
@@ -1066,6 +1066,15 @@ export default function StoreDashboard() {
         title="Dashboard"
         subtitle="Monitor and manage your store."
       />
+
+      {!staff && (
+        <div className="px-4 lg:px-7 pt-4">
+          <Link to={`/store/${storeId}/online-store/offline-catalog`} className="flex items-center justify-between gap-3 rounded-xl border border-bone bg-white px-4 py-3 text-[13px] hover:bg-cream">
+            <span><b>Show your store without internet.</b> <span className="text-slate">Send your salesmen a link that keeps the whole store on their phone.</span></span>
+            <span className="font-semibold text-brand-orange whitespace-nowrap">Offline catalog</span>
+          </Link>
+        </div>
+      )}
 
       {/* One-time nudge on first dashboard landing — see useTestimonialPrompt's own doc comment. */}
       {testimonialPrompt.show && !staff && (

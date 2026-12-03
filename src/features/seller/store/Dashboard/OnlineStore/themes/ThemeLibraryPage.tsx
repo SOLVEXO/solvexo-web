@@ -329,10 +329,15 @@ export function ThemeLibraryPage() {
     <div className="bg-[#FAF9F5] min-h-full">
       <StorePageHeader
         actions={
+          <div className="flex items-center gap-2">
+          <Link to={`/store/${storeId}/online-store/offline-catalog`} className="px-3.5 py-2 rounded-lg text-[12.5px] font-semibold border border-bone bg-white text-charcoal hover:bg-cream">
+            Offline catalog
+          </Link>
           <button type="button" onClick={() => { const target = installed.find(r => r.status === 'active') ?? installed[0]; if (target) setZipForThemeId(target._id); else toast.error('Install a theme first, then you can upload your own theme files onto it.'); }}
             className="px-3.5 py-2 rounded-lg text-[12.5px] font-semibold border border-bone bg-white text-charcoal cursor-pointer hover:bg-cream">
             Upload theme (ZIP)
           </button>
+          </div>
         }
         title="Themes"
         subtitle={activeThemeName ? `Active theme: ${activeThemeName} — browse, install, and switch between complete storefront themes.` : 'Browse, install, and switch between complete storefront themes.'}

@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '@/api/client';
+import { isOfflineSyncFrame } from '@/utils/offlineSyncFrame';
 
 /**
  * First-party online-store analytics (Shopify-style sessions). A visit ("session") ends after 30 minutes without
@@ -67,7 +68,8 @@ function currentSessionId(storeId: string): string | null {
 let consented = false;
 /** Set by StorefrontLayout once the visitor's analytics consent is known. */
 export function setStorefrontAnalyticsConsent(allowed: boolean) {
-  consented = allowed;
+  // The hidden frames of "save this store for offline" are not visitors: they never count.
+  consented = allowed && !isOfflineSyncFrame();
 }
 
 /** True once the visitor allowed analytics (or the store has no cookie banner). */

@@ -25,6 +25,7 @@ import { apiGetPublicCollections } from '@/api/services/collections';
 import { apiGetPublicStoreMarkets } from '@/api/services/markets';
 import { useFavicon } from '@/hooks/useFavicon';
 import { setPwaManifest } from '@/utils/pwaManifest';
+import { isOfflineSyncFrame } from '@/utils/offlineSyncFrame';
 import { apiGetPublicTrackingPixelSettings } from '@/api/services/trackingPixels';
 import { loadPixelScripts, trackPixelEvent, type CookieConsentCategories } from '@/utils/trackingPixels';
 import { setStorefrontAnalyticsConsent, trackStorefrontPageView } from '@/utils/storefrontAnalytics';
@@ -218,6 +219,7 @@ export function StorefrontLayout() {
   // visitor accepts (real Customer-Privacy enforcement, not cosmetic).
   useEffect(() => {
     if (!store?.storeId || !cookieConsent) return;
+    if (isOfflineSyncFrame()) return; // a page visited only to be saved for offline use is not a visitor
     if (!cookieConsent.analytics && !cookieConsent.marketing) return; // rejected: nothing to load
     let cancelled = false;
     apiGetPublicTrackingPixelSettings(store.storeId)
@@ -255,6 +257,18 @@ export function StorefrontLayout() {
   };
 
   useFavicon(store?.faviconUrl, null, { blankWhenMissing: true });
+
+  // A device that saved this store for offline use keeps the copy fresh in the background (every 12 h, only with signal).
+  const syncStoreId = store?.storeId;
+  useEffect(() => {
+    if (!syncStoreId || isOfflineSyncFrame() || typeof navigator === 'undefined' || !navigator.onLine) return;
+    const t = setTimeout(() => {
+      void import('@/utils/offlineStoreSync')
+        .then(m => (m.savedStoreNeedsRefresh() ? m.saveStoreForOffline({ storeId: syncStoreId }) : undefined))
+        .catch(() => undefined);
+    }, 8000);
+    return () => clearTimeout(t);
+  }, [syncStoreId]);
 
   // "Add to Home Screen" opens this store with its own name and logo.
   const storeName = store?.name;
