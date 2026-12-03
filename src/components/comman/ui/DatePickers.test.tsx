@@ -8,7 +8,7 @@ import {
   addDays, addMonths, defaultRangePresets, monthCells, parseDateString, parseTimeString, to12h, to24h, toDateString,
 } from './dateUtils';
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('dateUtils', () => {
   it('parses real dates and refuses impossible ones', () => {
@@ -164,6 +164,9 @@ function RangeHarness() {
 
 describe('DateRangePicker', () => {
   it('picks two days in either order and applies', () => {
+    // Mid-month, so the current month has more than one pickable day (on the 1st only one is: the test used to fail then).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-15T12:00:00'));
     render(<RangeHarness />);
     fireEvent.click(screen.getByRole('button', { name: /Period/ }));
     const dlg = screen.getByRole('dialog');
@@ -172,6 +175,7 @@ describe('DateRangePicker', () => {
     fireEvent.click(cells[0]);
     fireEvent.click(within(dlg).getByRole('button', { name: 'Apply' }));
     const [from, to] = screen.getByTestId('out').textContent!.split('|');
+    vi.useRealTimers();
     expect(from < to).toBe(true);
   });
   it('a preset applies at once', () => {
