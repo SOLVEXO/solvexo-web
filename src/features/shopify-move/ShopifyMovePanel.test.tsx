@@ -16,8 +16,13 @@ const connected: ShopifyMove = {
   steps: {}, problems: [], giftCardsToReissue: [], missingRequired: [], missingOptional: [{ scope: 'read_gift_cards', what: 'gift card balances' }],
   startedAt: null, finishedAt: null, syncedFrom: null, error: null, startedBy: null, storeCurrency: 'PKR',
 };
+const report = {
+  rows: [{ id: 'products', label: 'Products', shopify: 120, solvexo: 118 }, { id: 'orders', label: 'Orders', shopify: 900, solvexo: 900 }, { id: 'redirects', label: 'Old links redirected', shopify: null, solvexo: 130 }],
+  sales: { shopify: { PKR: 1250.5 }, solvexo: { PKR: 1250.5 } }, problems: 1, giftCardsToReissue: 1,
+};
 const fakeApi = (over: Partial<ShopifyMoveApi> = {}): ShopifyMoveApi => ({
-  get: vi.fn(async () => ({ connected: false })), connect: vi.fn(), start: vi.fn(), disconnect: vi.fn(), ...over,
+  get: vi.fn(async () => ({ connected: false })), connect: vi.fn(), start: vi.fn(), disconnect: vi.fn(),
+  report: vi.fn(async () => report), invitePreview: vi.fn(), sendInvites: vi.fn(), ...over,
 });
 
 describe('Move from Shopify', () => {
@@ -92,5 +97,37 @@ describe('Move from Shopify', () => {
     render(<ShopifyMovePanel api={api} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('Connect your Shopify store')).toBeInTheDocument();
+  });
+
+  it('after a finished move: the check report, a CSV of things to check, and customer invites after a preview', async () => {
+    const done: ShopifyMove = {
+      ...connected, status: 'done', startedAt: '2026-12-01T10:00:00Z', finishedAt: '2026-12-01T10:20:00Z', syncedFrom: '2026-12-01T10:00:00Z',
+      steps: { redirects: { status: 'done', seen: 130, created: 128, updated: 2, failed: 0, note: null } },
+      problems: [{ step: 'products', ref: 'Blue Pen, "big"', message: 'SKU PEN-B is used more than once.' }],
+    };
+    const sending: ShopifyMove = { ...done, invites: { status: 'sending', total: 40, sent: 0, failed: 0, startedAt: '2026-12-01T11:00:00Z', finishedAt: null } };
+    const api = fakeApi({
+      get: vi.fn(async () => done),
+      invitePreview: vi.fn(async () => ({ count: 40, subject: 'Pens has a new home: set your password', html: '<p>Hi</p>', link: 'https://pens.solvexo.store/forgot-password' })),
+      sendInvites: vi.fn(async () => sending),
+    });
+    const blobs: Blob[] = [];
+    const created = vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { blobs.push(b as Blob); return 'blob:x'; });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    render(<ShopifyMovePanel api={api} />);
+    expect(await screen.findByText('128 added · 2 already there')).toBeInTheDocument();
+    expect((await screen.findAllByText('2 missing')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('All here').length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /Download list/ }));
+    expect(created).toHaveBeenCalled();
+    expect(await blobs[0].text()).toBe('Part,Record,What happened\nProducts,"Blue Pen, ""big""",SKU PEN-B is used more than once.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Preview and send' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByTitle('Invite email preview')).toHaveAttribute('sandbox', '');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send 40 emails' }));
+    await waitFor(() => expect(api.sendInvites).toHaveBeenCalled());
+    expect(await screen.findByText('Sending: 0 of 40 sent')).toBeInTheDocument();
   });
 });

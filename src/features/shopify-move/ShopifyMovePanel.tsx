@@ -6,6 +6,7 @@ import { currencySymbol, fmt2 } from '@/utils/currency';
 import { useToast } from '@/contexts/ToastContext';
 import { MOVE_STEPS, type MoveStep, type ShopifyMove, type ShopifyMoveApi } from '@/api/services/shopifyMigration';
 import type { BadgeColor } from '@/types';
+import { InvitesCard, ProblemsDownload, ReportCard } from './ShopifyMoveSwitchover';
 
 const STATUS: Record<MoveStep['status'], { label: string; color: BadgeColor }> = {
   pending: { label: 'Waiting', color: 'gray' }, running: { label: 'Moving', color: 'blue' }, done: { label: 'Done', color: 'green' },
@@ -33,11 +34,12 @@ export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveAp
 
   // While a move runs, refresh every few seconds.
   const running = move?.status === 'queued' || move?.status === 'running';
+  const inviting = move?.invites?.status === 'queued' || move?.invites?.status === 'sending';
   useEffect(() => {
-    if (!running) return;
+    if (!running && !inviting) return;
     const t = setInterval(() => { api.get().then(m => { setMove(m); setPollFailed(false); }).catch(() => setPollFailed(true)); }, 4000);
     return () => clearInterval(t);
-  }, [running, api]);
+  }, [running, inviting, api]);
 
   const act = async (kind: 'start' | 'catchUp' | 'disconnect') => {
     setBusy(kind);
@@ -106,8 +108,10 @@ export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveAp
       </SettingsCard>
 
       {hasRun && <ProgressCard move={move} running={running} forSeller={forSeller} pollFailed={pollFailed} />}
+      {hasRun && !running && <ReportCard api={api} refreshKey={move.finishedAt ?? ''} />}
       {!!move.problems?.length && <ProblemsCard problems={move.problems} />}
       {!!move.giftCardsToReissue?.length && <GiftCardsCard cards={move.giftCardsToReissue} />}
+      {hasRun && !running && move.status === 'done' && <InvitesCard api={api} move={move} onChanged={setMove} forSeller={forSeller} />}
       {confirmDisconnect && (
         <Modal
           title="Disconnect Shopify?"
@@ -213,6 +217,8 @@ function ProgressCard({ move, running, forSeller, pollFailed }: { move: ShopifyM
             const meta = STATUS[st.status] ?? STATUS.pending;
             const nums = s.id === 'giftCards'
               ? (st.created ? `${st.created} to reissue` : '')
+              : s.id === 'redirects'
+              ? [st.created && `${st.created.toLocaleString()} added`, st.updated && `${st.updated.toLocaleString()} already there`, st.failed && `${st.failed.toLocaleString()} not added`].filter(Boolean).join(' · ')
               : [st.created && `${st.created.toLocaleString()} added`, st.updated && `${st.updated.toLocaleString()} updated`, st.failed && `${st.failed.toLocaleString()} not brought over`].filter(Boolean).join(' · ');
             return (
               <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
@@ -239,7 +245,8 @@ function ProblemsCard({ problems }: { problems: Problem[] }) {
   ];
   return (
     <SettingsCard title={`${problems.length.toLocaleString()} thing${problems.length === 1 ? '' : 's'} to check`} icon={<ListChecks size={14} />} description="Records that did not come over, or came over with a change. Fix them in Shopify and run the move again, or add them here by hand.">
-      <div>
+      <div className="flex flex-col gap-3">
+        <div><ProblemsDownload problems={problems} /></div>
         <Table columns={columns} data={problems} keyExtractor={(_p, i) => i} />
       </div>
     </SettingsCard>
