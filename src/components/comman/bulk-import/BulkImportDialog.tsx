@@ -4,6 +4,7 @@ import { Modal } from '@/components/comman/ui/Modal';
 import { Button } from '@/components/comman/ui/Button';
 import {
   apiGetImportTemplate,
+  apiPreviewBulkImport,
   apiRunBulkImport,
   type BulkImportData,
   type BulkTemplate,
@@ -22,6 +23,8 @@ export interface BulkImportDialogProps {
   onImported?: (data: BulkImportData) => void;
   /** Extra one-line rules for this module, shown above the file picker. */
   notes?: string[];
+  /** Show the Simple / Advanced template switch (only modules whose backend supports a `?simple=1` template, e.g. products). */
+  allowSimpleTemplate?: boolean;
   /** When set, a required checkbox gates the Import button and `consentConfirmed=true` is sent as an extra form field.
    *  `optional`: the box does not gate the import — `consentConfirmed=true` is sent only when it is ticked. */
   consent?: { label: string; optional?: boolean };
@@ -35,13 +38,17 @@ const MAX_SHOWN_FAILURES = 100;
  * downloaded as a corrected-ready file (only the failed rows + an Error column)
  * so the seller fixes just those and uploads the same file again.
  */
-export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImported, notes, consent }: BulkImportDialogProps) {
+export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImported, notes, consent, allowSimpleTemplate = false }: BulkImportDialogProps) {
   const [consentChecked, setConsentChecked] = useState(false);
   const consentBlocks = !!consent && !consent.optional && !consentChecked;
   const [template, setTemplate] = useState<BulkTemplate | null>(null);
   const [templateError, setTemplateError] = useState('');
+  // Beginner template (few columns) is the default; the full template is one click away.
+  const [simpleTemplate, setSimpleTemplate] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  const [preview, setPreview] = useState<BulkImportData | null>(null);
   const [error, setError] = useState('');
   const [result, setResult] = useState<BulkImportData | null>(null);
   const [showColumns, setShowColumns] = useState(false);
@@ -50,13 +57,13 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
   const [templateTry, setTemplateTry] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    apiGetImportTemplate(basePath)
+    apiGetImportTemplate(basePath, allowSimpleTemplate && simpleTemplate)
       .then(res => { if (!cancelled) { setTemplate(res.data); setTemplateError(''); } })
       .catch((err: unknown) => {
         if (!cancelled) setTemplateError(err instanceof Error ? err.message : 'Could not load the template.');
       });
     return () => { cancelled = true; };
-  }, [basePath, templateTry]);
+  }, [basePath, templateTry, simpleTemplate, allowSimpleTemplate]);
   const loadTemplate = () => setTemplateTry(n => n + 1);
 
   const downloadTemplate = () => {
@@ -65,6 +72,7 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
 
   const pickFile = (f: File | undefined | null) => {
     setError('');
+    setPreview(null);
     if (!f) return;
     if (!f.name.toLowerCase().endsWith('.csv')) {
       setFile(null);
@@ -72,6 +80,21 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
       return;
     }
     setFile(f);
+  };
+
+  const runPreview = async () => {
+    if (!file || consentBlocks) return;
+    setPreviewing(true);
+    setError('');
+    setPreview(null);
+    try {
+      const res = await apiPreviewBulkImport(basePath, file, consent && consentChecked ? { consentConfirmed: 'true' } : undefined);
+      setPreview(res.data);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Could not read this file. Please check the template.');
+    } finally {
+      setPreviewing(false);
+    }
   };
 
   const runImport = async () => {
@@ -190,24 +213,45 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
       width={520}
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={uploading}>Cancel</Button>
-          <Button variant="primary" icon={<Upload size={14} />} onClick={runImport} disabled={!file || uploading || consentBlocks} loading={uploading}>
-            {uploading ? 'Importing…' : 'Import'}
+          <Button variant="outline" onClick={onClose} disabled={uploading || previewing}>Cancel</Button>
+          <Button variant="outline" icon={<FileSpreadsheet size={14} />} onClick={runPreview} disabled={!file || uploading || previewing || consentBlocks} loading={previewing}>
+            {previewing ? 'Checking…' : 'Preview'}
+          </Button>
+          <Button variant="primary" icon={<Upload size={14} />} onClick={runImport} disabled={!file || uploading || previewing || consentBlocks} loading={uploading}>
+            {uploading ? 'Importing…' : preview ? `Import ${preview.created + preview.updated}` : 'Import'}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
         <ol className="text-[13px] text-charcoal flex flex-col gap-1.5 list-decimal pl-5">
-          <li>Download the template and fill in your {entityLabel} (delete the example row).</li>
-          <li>Upload the CSV file. Valid rows are saved; rows with problems are skipped and listed.</li>
-          <li>Fix only the failed rows and upload again.</li>
+          <li>Download the template (Simple is enough for most stores) and fill in your {entityLabel}.</li>
+          <li>Choose the CSV file, then click <b>Preview</b> to see new / update / errors before anything is saved.</li>
+          <li>Click <b>Import</b>. Fix only the failed rows and upload again — saved rows are not duplicated.</li>
         </ol>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" icon={<Download size={14} />} onClick={downloadTemplate} disabled={!template}>
             {template ? 'Download template' : templateError ? 'Template unavailable' : 'Loading template…'}
           </Button>
+          <div className="inline-flex rounded-[8px] border border-bone overflow-hidden text-[12px]" role="group" aria-label="Template type" style={{ display: allowSimpleTemplate ? undefined : 'none' }}>
+            <button
+              type="button"
+              onClick={() => setSimpleTemplate(true)}
+              aria-pressed={simpleTemplate}
+              className={`px-2.5 py-1.5 cursor-pointer border-0 ${simpleTemplate ? 'bg-brand-orange text-white' : 'bg-white text-charcoal hover:bg-cream'}`}
+            >
+              Simple
+            </button>
+            <button
+              type="button"
+              onClick={() => setSimpleTemplate(false)}
+              aria-pressed={!simpleTemplate}
+              className={`px-2.5 py-1.5 cursor-pointer border-0 border-l border-bone ${!simpleTemplate ? 'bg-brand-orange text-white' : 'bg-white text-charcoal hover:bg-cream'}`}
+            >
+              Advanced
+            </button>
+          </div>
           {template && (
             <button
               type="button"
@@ -273,6 +317,47 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
             onChange={e => { pickFile(e.target.files?.[0]); e.target.value = ''; }}
           />
         </label>
+
+        {preview && (
+          <div className="border border-bone rounded-[10px] p-3 flex flex-col gap-2" role="status" aria-live="polite">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <Stat label="New" value={preview.created} tone="success" />
+              <Stat label="Update" value={preview.updated} tone="success" />
+              <Stat label="Unchanged" value={preview.skipped} tone="muted" />
+              <Stat label="Errors" value={preview.failedCount} tone={preview.failedCount ? 'error' : 'muted'} />
+            </div>
+            <p className="text-[12px] text-charcoal">
+              {preview.created + preview.updated > 0
+                ? `${preview.created + preview.updated} of ${preview.total} ${entityLabel} will be saved. Nothing has been saved yet.`
+                : preview.total === 0
+                  ? `No ${entityLabel} found — the template's example row is ignored.`
+                  : `No ${entityLabel} will be saved.`}
+            </p>
+            {preview.failedCount > 0 && (
+              <div className="flex flex-col gap-1 max-h-[140px] overflow-y-auto" aria-label="Errors to fix">
+                {preview.failed.slice(0, 50).map(f => (
+                  <div key={f.row} className="flex items-start gap-2 text-[12px]">
+                    <XCircle size={13} className="text-error shrink-0 mt-[1px]" />
+                    <span className="text-slate">Row {f.row} — {f.error}</span>
+                  </div>
+                ))}
+                {preview.failedCount > 50 && (
+                  <p className="text-[12px] text-slate">…and {preview.failedCount - 50} more.</p>
+                )}
+              </div>
+            )}
+            {preview.warnings && preview.warnings.length > 0 && (
+              <div className="flex flex-col gap-1 max-h-[120px] overflow-y-auto" aria-label="Warnings">
+                {preview.warnings.slice(0, 50).map((w, i) => (
+                  <div key={i} className="flex items-start gap-2 text-[12px]">
+                    <Info size={13} className="text-brand-orange shrink-0 mt-[1px]" />
+                    <span className="text-slate">{w}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {consent && (
           <label className="flex items-start gap-2 text-[12px] text-charcoal cursor-pointer">

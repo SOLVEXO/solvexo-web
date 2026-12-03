@@ -7,3 +7,7 @@ import './theme-04-tech/theme.demoPreview';
 import './theme-05-ledup/theme.manifest';
 import './theme-05-ledup/theme.preview';
 import './theme-05-ledup/theme.demoPreview';
+
+import './theme-06-freshcart/theme.manifest';
+import './theme-06-freshcart/theme.preview';
+import './theme-06-freshcart/theme.demoPreview';

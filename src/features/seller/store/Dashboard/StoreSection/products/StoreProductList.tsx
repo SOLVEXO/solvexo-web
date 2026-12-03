@@ -123,6 +123,7 @@ export default function StoreProductList() {
   }, [storeId, page, refreshKey, debouncedSearch, statusFilter, serverSort]);
 
   const goAdd    = () => navigate(`/store/${storeId}/products/add`);
+  const goBulk   = () => navigate(`/store/${storeId}/products/bulk-editor`);
   const goEdit   = (p: InventoryProduct) => navigate(`/store/${storeId}/products/edit/${p.productId}`);
   const goDetail = (p: InventoryProduct) => navigate(`/store/${storeId}/products/detail/${p.productId}`);
 
@@ -311,6 +312,7 @@ export default function StoreProductList() {
                 <BulkImportButton
                   entityLabel="products"
                   basePath={`/api/products/store-products/${storeId}`}
+                  allowSimpleTemplate
                   onImported={() => setRefreshKey(k => k + 1)}
                   notes={[
                     'Single CSV (Shopify format): group rows by Handle — first row = product data, all rows = variants with Option1-6 Name/Value.',
@@ -327,6 +329,12 @@ export default function StoreProductList() {
             >
               <Download size={14} />
               <span className="hidden sm:inline">{exporting ? 'Exporting…' : 'Export'}</span>
+            </button>}
+            {canCreate && <button
+              onClick={goBulk}
+              className="flex items-center gap-1.5 bg-white text-graphite border border-bone rounded-[9px] px-2.5 sm:px-4 py-[9px] text-[13px] font-medium cursor-pointer transition-colors duration-150 hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50"
+            >
+              <Copy size={14} /> <span className="hidden sm:inline">Bulk add</span>
             </button>}
             {canCreate && <button
               onClick={goAdd}
