@@ -201,8 +201,8 @@
 
 /* ───────── freshcart.pt chrome: floating glass header, mega menu, search panel, preloader ───────── */
 .fc-root { --fc-accent-hover: color-mix(in srgb, var(--fc-accent) 82%, #000); --fc-glass: 0.64; }
-.fc-header { position: sticky; top: 0; z-index: 100; padding: 1.25rem 1rem .5rem; transition: background-color .3s ease, backdrop-filter .3s ease; }
-@media (min-width: 1024px) { .fc-header { padding: 1.25rem 2.5rem .75rem; } }
+.fc-header { position: static; top: auto; z-index: auto; padding: 0; background: #FFFFFF; transition: none; }
+@media (min-width: 1024px) { .fc-header { padding: 0; } }
 .fc-header--menu { background: #FFFFFF; }
 .fc-header--glass { background: rgba(255,255,255,var(--fc-glass)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .fc-header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 1440px; margin: 0 auto; }
@@ -258,8 +258,8 @@
 @keyframes fc-pre-bar { to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .fc-preloader { display: none; } .fc-backdrop { animation: none; opacity: 1; } .fc-mega, .fc-search-panel { transition: none; } }
 
-/* Hero: full-bleed, rounded bottom, sits under the floating header like freshcart.pt */
-.fc-root main > div:first-of-type section[aria-roledescription="carousel"] { margin-top: -5.25rem; }
+/* Hero: sits below the navbar like FreshCart (theme-1) */
+.fc-root main > div:first-of-type section[aria-roledescription="carousel"] { margin-top: 0; }
 .fc-hero h1 { font-weight: 400 !important; letter-spacing: -0.01em; }
 
 /* freshcart.pt catalogue look */
@@ -306,7 +306,7 @@
 @media (min-width: 640px) { .fc-cta-desktop { display: inline-flex; } }
 @media (min-width: 1024px) { .fc-burger { display: none; } }
 @media (max-width: 1023px) {
-  .fc-root main > div:first-of-type section[aria-roledescription="carousel"] { margin-top: -4.4rem; }
+  .fc-root main > div:first-of-type section[aria-roledescription="carousel"] { margin-top: 0; }
   .fc-banner-wrap { margin-top: -4.4rem; }
   .fc-banner { padding-top: 6rem; border-radius: 1.5rem; }
   .fc-header { padding-top: 1rem; }

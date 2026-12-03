@@ -54,8 +54,8 @@ export function FreshcartPanel({ heading, intro, children, className = '' }: { h
 export function FreshcartAuthFrame({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
   const { store } = useStorefront();
   return (
-    <div className="bg-gray-100 px-4 py-10" style={{ fontFamily: t.fonts.body, color: t.colors.ink }}>
-      <div className="mx-auto w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+    <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-10" style={{ fontFamily: t.fonts.body, color: t.colors.ink }}>
+      <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-lg">
         <p className="m-0 text-center text-lg font-extrabold uppercase" style={{ letterSpacing: '.2em', color: t.colors.accent }}><bdi>{store.name}</bdi></p>
         <h1 className="m-0 mt-3 text-center text-2xl font-semibold" style={{ fontFamily: t.fonts.display, color: t.colors.accent }}>{title}</h1>
         {intro && <p className="m-0 mt-2 text-center text-sm leading-relaxed" style={{ color: t.colors.inkMuted }}>{intro}</p>}
