@@ -49,50 +49,66 @@ export function FreshcartCartPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-            <div className="flex flex-col divide-y divide-stone-200 rounded-3xl border border-stone-200/70 bg-white p-6 sm:p-8 lg:col-span-8">
-              {items.map(item => {
-                const key = `${item.productId}:${item.productVariantId}`;
-                const img = item.image?.[0] ?? item.images?.[0];
-                const rules = cartLineRules(item);
-                const hint = cartQtyHint(item);
-                const prev = stepQty(item.quantity, -1, rules);
-                const next = stepQty(item.quantity, 1, rules);
-                const busy = adding === item.productVariantId;
-                return (
-                  <div key={key} className="flex flex-col items-start justify-between gap-4 py-5 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-4">
-                      <Link to={`/product/${item.productId}`} className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-stone-100 bg-gray-50 p-2">
-                        {img ? <img src={img} alt={item.name} className="h-full w-full object-contain" /> : <ShoppingBag size={20} className="text-stone-300" aria-hidden />}
-                      </Link>
-                      <div className="min-w-0">
-                        <Link to={`/product/${item.productId}`} className="text-base font-semibold text-gray-900 no-underline hover:underline">{item.name}</Link>
-                        {item.options && item.options.length > 0 && (
-                          <p className="mt-0.5 text-xs text-gray-500">{item.options.map(o => `${o.name}: ${o.value}`).join(' · ')}</p>
-                        )}
-                        <p className="mt-1 text-sm font-bold text-gray-900">{displayMoney(conv, unit(item), item.currency ?? base, { productId: item.productId, variantId: item.productVariantId })}</p>
-                        {hint && <p className="mt-1 text-[11px] text-stone-400">{hint}</p>}
-                        {item.unavailable && <p role="alert" className="mt-1 text-xs font-medium text-red-600">{ts('cart.itemUnavailable', 'No longer available')}</p>}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4 self-end sm:self-center">
-                      <div className="flex items-center rounded-full border border-stone-200 px-3 py-1">
-                        <button type="button" disabled={busy || prev == null} aria-label={ts('cart.decrease', 'Decrease quantity')} onClick={() => prev != null && setQty(item.productId, item.productVariantId, prev)} className="p-1 text-stone-400 hover:text-gray-900 disabled:opacity-30">
-                          <Minus size={13} aria-hidden />
-                        </button>
-                        <span className="w-8 text-center text-xs font-semibold text-gray-900" aria-live="polite">{item.quantity}</span>
-                        <button type="button" disabled={busy || next == null} aria-label={ts('cart.increase', 'Increase quantity')} onClick={() => next != null && setQty(item.productId, item.productVariantId, next)} className="p-1 text-stone-400 hover:text-gray-900 disabled:opacity-30">
-                          <Plus size={13} aria-hidden />
-                        </button>
-                      </div>
-                      <span className="hidden w-24 text-end text-sm font-semibold text-gray-900 sm:block">{displayMoneyLine(conv, lineOf(item))}</span>
-                      <button type="button" disabled={busy} aria-label={ts('cart.remove', 'Remove')} onClick={() => removeItem(item.productId, item.productVariantId)} className="p-1 text-stone-400 transition hover:text-red-500">
-                        <Trash2 size={16} aria-hidden />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="overflow-x-auto rounded-3xl border border-stone-200/70 bg-white lg:col-span-8">
+              <table className="w-full min-w-[640px] border-collapse text-start">
+                <thead>
+                  <tr className="border-b border-stone-200 text-[13px] font-medium text-stone-500">
+                    <th className="p-4 text-start font-medium">{ts('cart.product', 'Product')}</th>
+                    <th className="p-4 text-start font-medium">{ts('cart.price', 'Price')}</th>
+                    <th className="p-4 text-start font-medium">{ts('cart.quantity', 'Quantity')}</th>
+                    <th className="p-4 text-start font-medium">{ts('cart.total', 'Total')}</th>
+                    <th className="p-4 text-start font-medium"><span className="sr-only">{ts('cart.remove', 'Remove')}</span></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {items.map(item => {
+                    const key = `${item.productId}:${item.productVariantId}`;
+                    const img = item.image?.[0] ?? item.images?.[0];
+                    const rules = cartLineRules(item);
+                    const hint = cartQtyHint(item);
+                    const prev = stepQty(item.quantity, -1, rules);
+                    const next = stepQty(item.quantity, 1, rules);
+                    const busy = adding === item.productVariantId;
+                    return (
+                      <tr key={key} className="align-middle">
+                        <td className="p-4">
+                          <div className="flex items-center gap-4">
+                            <Link to={`/product/${item.productId}`} className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-stone-100 bg-gray-50 p-2">
+                              {img ? <img src={img} alt={item.name} className="h-full w-full object-contain" /> : <ShoppingBag size={20} className="text-stone-300" aria-hidden />}
+                            </Link>
+                            <div className="min-w-0">
+                              <Link to={`/product/${item.productId}`} className="text-base font-semibold text-gray-900 no-underline hover:underline">{item.name}</Link>
+                              {item.options && item.options.length > 0 && (
+                                <p className="mt-0.5 text-xs text-gray-500">{item.options.map(o => `${o.name}: ${o.value}`).join(' · ')}</p>
+                              )}
+                              {hint && <p className="mt-1 text-[11px] text-stone-400">{hint}</p>}
+                              {item.unavailable && <p role="alert" className="mt-1 text-xs font-medium text-red-600">{ts('cart.itemUnavailable', 'No longer available')}</p>}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="p-4 text-sm font-semibold text-gray-900">{displayMoney(conv, unit(item), item.currency ?? base, { productId: item.productId, variantId: item.productVariantId })}</td>
+                        <td className="p-4">
+                          <div className="flex w-fit items-center rounded-full border border-stone-200 px-3 py-1">
+                            <button type="button" disabled={busy || prev == null} aria-label={ts('cart.decrease', 'Decrease quantity')} onClick={() => prev != null && setQty(item.productId, item.productVariantId, prev)} className="p-1 text-stone-400 hover:text-gray-900 disabled:opacity-30">
+                              <Minus size={13} aria-hidden />
+                            </button>
+                            <span className="w-8 text-center text-xs font-semibold text-gray-900" aria-live="polite">{item.quantity}</span>
+                            <button type="button" disabled={busy || next == null} aria-label={ts('cart.increase', 'Increase quantity')} onClick={() => next != null && setQty(item.productId, item.productVariantId, next)} className="p-1 text-stone-400 hover:text-gray-900 disabled:opacity-30">
+                              <Plus size={13} aria-hidden />
+                            </button>
+                          </div>
+                        </td>
+                        <td className="p-4 text-sm font-semibold text-gray-900">{displayMoneyLine(conv, lineOf(item))}</td>
+                        <td className="p-4">
+                          <button type="button" disabled={busy} aria-label={ts('cart.remove', 'Remove')} onClick={() => removeItem(item.productId, item.productVariantId)} className="p-1 text-stone-400 transition hover:text-red-500">
+                            <Trash2 size={16} aria-hidden />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
 
             <div className="flex flex-col gap-6 rounded-3xl border border-stone-200/70 bg-gray-50/60 p-8 lg:col-span-4">
