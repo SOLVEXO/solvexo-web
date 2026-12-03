@@ -11,9 +11,7 @@ import { FreshcartToaster } from '../components/FreshcartToaster';
 import { freshcartTheme as t, applyMerchantThemeOverrides } from '../theme.config';
 import { freshcartCssVars } from '../ui/freshcartStyle';
 import '../freshcart.css';
-import { freshcartCssVars as txCssVars } from '../ui/freshcartStylePort';
 import '../freshcart-base.css';
-import '../freshcart-signature.css';
 
 export function FreshcartLayout({ children }: { children: ReactNode }) {
   const { theme } = useStorefront();
@@ -34,7 +32,6 @@ export function FreshcartLayout({ children }: { children: ReactNode }) {
         className="fc-root lb-root flex min-h-screen flex-col"
         style={{
           ...freshcartCssVars(),
-          ...txCssVars(),
           ...pageBackgroundCss(t.colors.bg, baseTheme.pageBg),
           color: t.colors.ink,
           fontFamily: t.fonts.body,

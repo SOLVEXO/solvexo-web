@@ -65,10 +65,10 @@ export function FreshcartFooter() {
     <>
       {(theme?.footer?.sections?.length ?? 0) > 0 && <FreshcartSectionRenderer sections={theme?.footer?.sections ?? []} />}
       <footer className="w-full pt-16" style={{ fontFamily: t.fonts.body }}>
-        <div className="fc-footer-wrapper" data-fc-dark style={{ color: fg, ...(opts.bgColor ? { background: opts.bgColor } : {}) }}>
+        <div className="bg-green-900" data-fc-dark style={{ color: fg, ...(opts.bgColor ? { background: opts.bgColor } : {}) }}>
           {t.footerVideo && <video src={t.footerVideo} autoPlay muted loop playsInline aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-70" />}
           <div className="relative mx-auto max-w-[1440px] px-6 pb-6 pt-16 sm:px-10 lg:px-[115px] lg:pt-[110px]">
-            {!blocks.some(b => b.type === 'footer_brand') && <h2 className="fc-footer-title m-0 mb-[72px] text-[clamp(30px,4vw,56px)] font-light leading-[1.15]"><bdi>{store.tagline?.trim() || store.name}</bdi></h2>}
+            {!blocks.some(b => b.type === 'footer_brand') && <h2 className="m-0 mb-[72px] text-[clamp(30px,4vw,56px)] font-light leading-[1.15]"><bdi>{store.tagline?.trim() || store.name}</bdi></h2>}
             <FooterNewsletterStrip tokens={tokens} maxWidth="100%" padX="0px" line={line} />
             <div className="flex flex-wrap gap-x-12 gap-y-10 pb-14 pt-8">
               <FooterColumns tokens={tokens} />

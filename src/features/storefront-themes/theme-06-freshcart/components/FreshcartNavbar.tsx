@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { cased } from '../../textCase';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, User, Menu, X, Phone, ShoppingCart, Heart } from 'lucide-react';
-import { HeaderIconStyles, } from '../../navigation/headerIcons';
+import { HeaderIconStyles } from '../../navigation/headerIcons';
 import { ts } from '@/utils/tStatic';
 import { TokenStorage } from '@/api/services/auth';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
@@ -17,7 +17,7 @@ import { FreshcartSearchPanel } from './FreshcartSearchPanel';
 import { FreshcartAuthPopover } from './FreshcartAuthPopover';
 import { useFreshcartNav } from './useFreshcartNav';
 
-/** FreshCart-style white navbar: logo, plain menu links, then search / wishlist / cart / account on the right. */
+/** theme-1 FreshCart navbar: white bar, logo, plain menu links, then search / wishlist / cart / account on the right. */
 export function FreshcartNavbar() {
   const { store, theme, resolveLink } = useStorefront();
   const navigate = useNavigate();
@@ -64,17 +64,17 @@ export function FreshcartNavbar() {
           displayFont={freshcartTheme.fonts.display} borderColor={freshcartTheme.colors.border} buttonRadius={freshcartTheme.buttonRadiusPx}
           popup={{ variant: 'glass' }} />
       )}
-      <header className="fc-header bg-white border-b border-gray-200">
+      <header className="bg-white border-b border-gray-200">
         <div className="mx-auto flex max-w-screen-xl flex-wrap items-center gap-5 p-4">
           <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex shrink-0 items-center no-underline">
             {logoUrl
               ? <img src={logoUrl} alt={store.name} className={logo.className} style={logo.style} />
-              : <span className="whitespace-nowrap text-2xl font-bold tracking-tight" style={{ color: 'var(--fc-accent)' }}>{store.name}</span>}
+              : <span className="whitespace-nowrap text-2xl font-bold tracking-tight text-green-600">{store.name}</span>}
           </NavAnchor>
 
           <nav className="hidden lg:flex items-center gap-8" aria-label={ts('nav.main', 'Main')}>
             {items.map(it => (
-              <NavAnchor key={it.id} link={it.link} navStyle={it.style} className="fc-navlink text-gray-900 hover:text-green-700">
+              <NavAnchor key={it.id} link={it.link} navStyle={it.style} className="text-gray-900 hover:text-green-700">
                 {cased('menu', it.label)}
               </NavAnchor>
             ))}
@@ -83,25 +83,25 @@ export function FreshcartNavbar() {
           <div className="ms-auto flex items-center gap-4">
             {o.showSearch && (
               <button type="button" aria-label={ts('nav.search', 'Search')} onClick={() => { setSearchOpen(v => !v); setMobileOpen(false); }}
-                className="fc-iconbtn text-gray-600 hover:text-green-700">
+                className="text-gray-600 hover:text-green-700">
                 {searchOpen ? <X size={22} aria-hidden /> : <Search size={22} aria-hidden />}
               </button>
             )}
             {o.showAccount && (
               loggedIn
-                ? <Link to="/account" aria-label={ts('nav.account', 'Account')} className="fc-iconbtn text-gray-600 hover:text-green-700"><User size={22} aria-hidden /></Link>
+                ? <Link to="/account" aria-label={ts('nav.account', 'Account')} className="text-gray-600 hover:text-green-700"><User size={22} aria-hidden /></Link>
                 : <div className="relative hidden lg:block">
-                    <button type="button" aria-label={ts('nav.signIn', 'Sign in')} aria-expanded={authOpen} onClick={() => setAuthOpen(v => !v)} className="fc-iconbtn text-gray-600 hover:text-green-700"><User size={22} aria-hidden /></button>
+                    <button type="button" aria-label={ts('nav.signIn', 'Sign in')} aria-expanded={authOpen} onClick={() => setAuthOpen(v => !v)} className="text-gray-600 hover:text-green-700"><User size={22} aria-hidden /></button>
                     <FreshcartAuthPopover isOpen={authOpen} onClose={() => setAuthOpen(false)} />
                   </div>
             )}
             {o.showWishlist && (
-              <Link to="/wishlist" aria-label={ts('nav.wishlist', 'Wishlist')} className="fc-iconbtn relative text-red-600 hover:scale-110">
+              <Link to="/wishlist" aria-label={ts('nav.wishlist', 'Wishlist')} className="relative text-red-600 hover:scale-110">
                 <Heart size={22} aria-hidden />{badge(wishlistCount)}
               </Link>
             )}
             {o.showCart && (
-              <button type="button" onClick={openCart} aria-label={ts('nav.cartAria', 'Cart, {{count}} items', { count: cartCount })} className="fc-iconbtn relative text-green-600 hover:scale-110">
+              <button type="button" onClick={openCart} aria-label={ts('nav.cartAria', 'Cart, {{count}} items', { count: cartCount })} className="relative text-green-600 hover:scale-110">
                 <ShoppingCart size={24} aria-hidden />{badge(cartCount)}
               </button>
             )}
@@ -111,7 +111,7 @@ export function FreshcartNavbar() {
                 <Link to="/register" className="text-gray-900 hover:text-green-700 no-underline">{ts('auth.register', 'Register')}</Link>
               </div>
             )}
-            <button type="button" className="fc-iconbtn lg:hidden text-gray-700" aria-expanded={mobileOpen} aria-label={ts('nav.openMenu', 'Open menu')} onClick={() => { setSearchOpen(false); setMobileOpen(v => !v); }}>
+            <button type="button" className="lg:hidden text-gray-700" aria-expanded={mobileOpen} aria-label={ts('nav.openMenu', 'Open menu')} onClick={() => { setSearchOpen(false); setMobileOpen(v => !v); }}>
               {mobileOpen ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
             </button>
           </div>
@@ -120,36 +120,36 @@ export function FreshcartNavbar() {
         <FreshcartSearchPanel visible={searchOpen} onClose={closeAll} suggestions={items.filter(i => i.link.to || i.link.href)} />
 
         {mobileOpen && (
-          <div className="fc-mobile-panel lg:hidden" role="dialog" aria-modal="true" aria-label={ts('nav.openMenu', 'Open menu')}>
+          <div className="lg:hidden border-t border-gray-200 bg-white px-4 py-4" role="dialog" aria-modal="true" aria-label={ts('nav.openMenu', 'Open menu')}>
             <div className="flex justify-end">
               <button type="button" onClick={closeAll} aria-label={ts('common.close', 'Close')} className="cursor-pointer border-0 bg-transparent p-1 text-gray-500"><X size={28} strokeWidth={1.5} aria-hidden /></button>
             </div>
             <ul className="m-0 mt-4 flex list-none flex-col gap-1 p-0">
               {items.map(it => (
                 <li key={it.id}>
-                  <NavAnchor link={it.link} navStyle={it.style} onClick={closeAll} className="fc-mobile-item">{cased('mobile', it.label)}</NavAnchor>
+                  <NavAnchor link={it.link} navStyle={it.style} onClick={closeAll} className="block py-2 text-gray-900 hover:text-green-700">{cased('mobile', it.label)}</NavAnchor>
                   {it.children.length > 0 && (
                     <div className="mb-2 ps-3">
-                      {it.children.map(c => <NavAnchor key={c.id} link={c.link} navStyle={c.style} onClick={closeAll} className="fc-mobile-sub">{cased('mobile', c.label)}</NavAnchor>)}
+                      {it.children.map(c => <NavAnchor key={c.id} link={c.link} navStyle={c.style} onClick={closeAll} className="block py-1 text-sm text-gray-600 hover:text-green-700">{cased('mobile', c.label)}</NavAnchor>)}
                     </div>
                   )}
                 </li>
               ))}
             </ul>
             <div className="mt-4 flex items-center gap-3 border-t border-gray-100 pt-5">
-              {store.contactPhone && <a href={`tel:${store.contactPhone}`} className="fc-iconbtn text-green-600" style={{ width: '2.9rem', height: '2.9rem' }} aria-label={ts('ld.callUs', 'Call us')}><Phone size={18} aria-hidden /></a>}
-              <Link to="/wishlist" onClick={closeAll} className="fc-iconbtn relative text-red-600" style={{ width: '2.9rem', height: '2.9rem' }} aria-label={ts('nav.wishlist', 'Wishlist')}><Heart size={20} aria-hidden />{badge(wishlistCount)}</Link>
+              {store.contactPhone && <a href={`tel:${store.contactPhone}`} className="text-green-600" aria-label={ts('ld.callUs', 'Call us')}><Phone size={18} aria-hidden /></a>}
+              <Link to="/wishlist" onClick={closeAll} className="relative text-red-600" aria-label={ts('nav.wishlist', 'Wishlist')}><Heart size={20} aria-hidden />{badge(wishlistCount)}</Link>
               {loggedIn ? (
-                <Link to="/account" onClick={closeAll} className="flex h-[2.9rem] flex-1 items-center justify-between rounded-full px-6 text-base text-white no-underline" style={{ background: 'var(--fc-accent)' }}>
+                <Link to="/account" onClick={closeAll} className="flex h-11 flex-1 items-center justify-between rounded-lg bg-green-600 px-6 text-base text-white no-underline">
                   {ts('nav.account', 'Account')}<User size={18} aria-hidden />
                 </Link>
               ) : (
-                <button type="button" aria-expanded={mobileAuth} onClick={() => setMobileAuth(v => !v)} className="flex h-[2.9rem] flex-1 cursor-pointer items-center justify-between rounded-full border-0 px-6 text-base text-white" style={{ background: 'var(--fc-accent)' }}>
+                <button type="button" aria-expanded={mobileAuth} onClick={() => setMobileAuth(v => !v)} className="flex h-11 flex-1 cursor-pointer items-center justify-between rounded-lg border-0 bg-green-600 px-6 text-base text-white">
                   {ts('auth.signInBtn', 'Sign In')}<User size={18} aria-hidden />
                 </button>
               )}
             </div>
-            {!loggedIn && mobileAuth && <div ref={el => { el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }}><FreshcartAuthPopover isOpen inline onClose={() => setMobileAuth(false)} /></div>}
+            {!loggedIn && mobileAuth && <div className="mt-4" ref={el => { el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }}><FreshcartAuthPopover isOpen inline onClose={() => setMobileAuth(false)} /></div>}
           </div>
         )}
         <style>{headerPopupCss(o, { bg: '#16A34A', ink: '#ffffff' })}</style>
