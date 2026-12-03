@@ -36,6 +36,9 @@ export default function middleware(request: Request) {
     if (file) return rewrite(new URL(file, request.url));
   }
   if (pathname.startsWith('/_solvexo/')) return next(); // platform marker script — must never be rewritten to the HTML shell
+  // The service worker file and the bare app shell are static build files: on a store's own host they must not become the store's HTML
+  // page, or the service worker never registers there ("This browser cannot keep a store offline") and the shell it saves is a store page.
+  if (pathname === '/sw.js' || pathname === '/index.html') return next();
   if (!hostname || isPlatformHost(hostname) || hostname.endsWith('.vercel.app') || hostname === 'localhost' || pathname.startsWith('/api/') || pathname.startsWith('/assets/') || pathname === '/favicon.ico' || pathname === '/favicon.png') {
     return next();
   }
