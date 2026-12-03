@@ -103,7 +103,7 @@ describe('Move from Shopify', () => {
     const done: ShopifyMove = {
       ...connected, status: 'done', startedAt: '2026-12-01T10:00:00Z', finishedAt: '2026-12-01T10:20:00Z', syncedFrom: '2026-12-01T10:00:00Z',
       steps: { redirects: { status: 'done', seen: 130, created: 128, updated: 2, failed: 0, note: null } },
-      problems: [{ step: 'products', ref: 'Blue Pen, "big"', message: 'SKU PEN-B is used more than once.' }],
+      problems: [{ step: 'products', ref: 'Blue Pen, "big"', message: 'SKU PEN-B is used more than once.' }, { step: 'products', ref: '=HYPERLINK("x")', message: 'Shown as text.' }],
     };
     const sending: ShopifyMove = { ...done, invites: { status: 'sending', total: 40, sent: 0, failed: 0, startedAt: '2026-12-01T11:00:00Z', finishedAt: null } };
     const api = fakeApi({
@@ -121,7 +121,8 @@ describe('Move from Shopify', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Download list/ }));
     expect(created).toHaveBeenCalled();
-    expect(await blobs[0].text()).toBe('Part,Record,What happened\nProducts,"Blue Pen, ""big""",SKU PEN-B is used more than once.');
+    const csvText = new TextDecoder('utf-8', { ignoreBOM: true }).decode(await blobs[0].arrayBuffer());
+    expect(csvText).toBe('\uFEFFPart,Record,What happened\nProducts,"Blue Pen, ""big""",SKU PEN-B is used more than once.\nProducts,"\'=HYPERLINK(""x"")",Shown as text.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Preview and send' }));
     const dialog = await screen.findByRole('dialog');
