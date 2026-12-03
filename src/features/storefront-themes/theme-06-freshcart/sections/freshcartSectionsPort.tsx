@@ -1,10 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
 import { applyBlockStyle } from '../../blockStyle';
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CardOverridesProvider } from '../../core/product/cardOverrides';
 import { newTabProps } from '@/features/storefront-themes/linkTarget';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import type { Block, Section } from '@/api/services/storefrontTypes';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
@@ -50,26 +49,19 @@ const queryFor = (s: Record<string, unknown>): PublicStoreProductsParams => feat
 function ProductRow({ settings: s, colors }: { settings: Record<string, any>; colors: BaseColors }) {
   const { store } = useStorefront();
   const { currency } = useCurrencyPreference();
-  const scroller = useRef<HTMLDivElement>(null);
   const key = JSON.stringify(queryFor(s));
   const { data: items, error, retry } = useLoad(() => apiGetPublicStoreProducts(store.storeId, JSON.parse(key) as PublicStoreProductsParams).then(r => r.data?.products ?? []), [store.storeId, key], `products:${store.storeId}:${key}`);
   const viewAll = useViewAll(s, ts('pg.see_all', 'See all'), featuredViewAllPath(s));
   if (items && items.length === 0) return null;
-  const nudge = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * (scroller.current.clientWidth * 0.8) * (document.dir === 'rtl' ? -1 : 1), behavior: 'smooth' });
-  const arrow = 'absolute top-1/2 z-10 hidden size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 md:grid';
   return (
     <FreshcartSectionShell colors={colors} heading={s.heading} link={viewAll ?? undefined}>
       {error ? (
         <p role="alert" className="m-0 text-sm" style={{ color: colors.inkMuted }}>{ts('pg.we_couldn_t_load_these_products', "We couldn't load these products.")} <button type="button" onClick={retry} className="cursor-pointer border-0 bg-transparent p-0 underline" style={{ color: colors.ink }}>{ts('checkout.tryAgain', 'Try again')}</button></p>
       ) : (
-        <div className="relative">
-          <button type="button" aria-label={ts('pg.previous', 'Previous')} onClick={() => nudge(-1)} className={`${arrow} start-0 -translate-x-1/2`} style={{ background: colors.bgAlt, color: colors.ink }}><ChevronLeft size={18} className="lb-flip-rtl" /></button>
-          <div ref={scroller} className="lb-hide-scroll flex snap-x gap-3 overflow-x-auto" aria-busy={items === null}>
-            {items === null
-              ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-[340px] w-[200px] shrink-0 animate-pulse" style={{ background: colors.bgAlt }} />)
-              : items.map(p => <div key={p._id} className="w-[200px] shrink-0 snap-start sm:w-[220px]"><FreshcartProductCard product={p} currency={currency} /></div>)}
-          </div>
-          <button type="button" aria-label={ts('pg.next', 'Next')} onClick={() => nudge(1)} className={`${arrow} end-0 translate-x-1/2`} style={{ background: colors.bgAlt, color: colors.ink }}><ChevronRight size={18} className="lb-flip-rtl" /></button>
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6" aria-busy={items === null}>
+          {items === null
+            ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-[340px] animate-pulse" style={{ background: colors.bgAlt }} />)
+            : items.map(p => <FreshcartProductCard key={p._id} product={p} currency={currency} />)}
         </div>
       )}
     </FreshcartSectionShell>
