@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { apiListPublicStorePages } from '@/api/services/storePages';
 import { apiGetPublicCollections } from '@/api/services/collections';
 import { apiGetPublicStoreProducts } from '@/api/services/store';
@@ -136,8 +137,18 @@ async function keepShell(): Promise<void> {
   } catch { /* no service worker: the store still works online as always */ }
 }
 
-export async function saveStoreForOffline(args: { storeId: string; onProgress?: (p: SyncProgress) => void; signal?: AbortSignal }): Promise<{ pages: number }> {
-  const { storeId, onProgress, signal } = args;
+/** Live state of a save in progress: one at a time per page, shared by the "Offline store" page and the small chip inside the store. */
+export interface SaveState { running: boolean; done: number; total: number; finishedAt: number | null; failed: boolean }
+let state: SaveState = { running: false, done: 0, total: 0, finishedAt: null, failed: false };
+const listeners = new Set<() => void>();
+const setState = (patch: Partial<SaveState>) => { state = { ...state, ...patch }; listeners.forEach(l => l()); };
+export const getSaveState = () => state;
+export const subscribeSave = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+export function useOfflineSave(): SaveState { return useSyncExternalStore(subscribeSave, getSaveState, getSaveState); }
+
+let current: Promise<{ pages: number }> | null = null;
+
+async function run(storeId: string, onProgress?: (p: SyncProgress) => void, signal?: AbortSignal): Promise<{ pages: number }> {
   if (!(await serviceWorkerReady())) throw new Error('NO_SERVICE_WORKER');
   await keepShell();
   const paths = await listStorePaths(storeId);
@@ -145,7 +156,8 @@ export async function saveStoreForOffline(args: { storeId: string; onProgress?: 
   const queue = [...paths];
   const seen = new Set(queue);
   let done = 0;
-  onProgress?.({ done, total: queue.length, path: queue[0] ?? '/' });
+  const report = (path: string) => { setState({ done, total: queue.length }); onProgress?.({ done, total: queue.length, path }); };
+  report(queue[0] ?? '/');
   // Three frames at a time: faster, and still gentle on a weak connection.
   let next = 0;
   const worker = async () => {
@@ -154,11 +166,41 @@ export async function saveStoreForOffline(args: { storeId: string; onProgress?: 
       const links = await loadInFrame(path, signal);
       for (const l of links) if (queue.length < MAX_PAGES && !seen.has(l)) { seen.add(l); queue.push(l); }
       done += 1;
-      onProgress?.({ done, total: queue.length, path });
+      report(path);
     }
   };
   await Promise.all([worker(), worker(), worker()]);
   if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
   writeSavedMarker(window.location.hostname, { at: Date.now(), pages: queue.length });
   return { pages: queue.length };
+}
+
+/** Saves the whole store on this device. Asked twice at once, both callers share the one running save. */
+export function saveStoreForOffline(args: { storeId: string; onProgress?: (p: SyncProgress) => void; signal?: AbortSignal }): Promise<{ pages: number }> {
+  if (current) return current;
+  setState({ running: true, done: 0, total: 0, failed: false });
+  current = run(args.storeId, args.onProgress, args.signal)
+    .then(r => { setState({ running: false, finishedAt: Date.now(), failed: false }); return r; })
+    .catch(err => { setState({ running: false, failed: true }); throw err; })
+    .finally(() => { current = null; });
+  return current;
+}
+
+/** True when the store was added to the home screen and is opened like an app. */
+export function isInstalledApp(): boolean {
+  if (typeof window === 'undefined') return false;
+  try { return window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true; } catch { return false; }
+}
+
+/**
+ * Called from inside the store: a device that installed the store (or saved it before) keeps the whole copy complete and fresh by itself,
+ * whichever single page it opened first. Ordinary visitors in a browser tab are never made to download the store.
+ */
+export function autoSaveStoreIfWanted(storeId: string): void {
+  if (typeof navigator === 'undefined' || !navigator.onLine) return;
+  const marker = readSavedMarker();
+  const wants = isInstalledApp() || !!marker;
+  if (!wants) return;
+  if (marker && !savedStoreNeedsRefresh()) return;
+  void saveStoreForOffline({ storeId }).catch(() => undefined);
 }

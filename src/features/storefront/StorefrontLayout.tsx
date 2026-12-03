@@ -262,12 +262,12 @@ export function StorefrontLayout() {
   const syncStoreId = store?.storeId;
   useEffect(() => {
     if (!syncStoreId || isOfflineSyncFrame() || typeof navigator === 'undefined' || !navigator.onLine) return;
-    const t = setTimeout(() => {
-      void import('@/utils/offlineStoreSync')
-        .then(m => (m.savedStoreNeedsRefresh() ? m.saveStoreForOffline({ storeId: syncStoreId }) : undefined))
-        .catch(() => undefined);
-    }, 8000);
-    return () => clearTimeout(t);
+    // Installed to the home screen (or saved before): the whole store is kept complete by itself, whichever page was opened first.
+    const t = setTimeout(() => { void import('@/utils/offlineStoreSync').then(m => m.autoSaveStoreIfWanted(syncStoreId)).catch(() => undefined); }, 6000);
+    // The moment the store is added to the home screen, save all of it (the app's first opening would otherwise start from one page).
+    const onInstalled = () => { void import('@/utils/offlineStoreSync').then(m => m.saveStoreForOffline({ storeId: syncStoreId })).catch(() => undefined); };
+    window.addEventListener('appinstalled', onInstalled);
+    return () => { clearTimeout(t); window.removeEventListener('appinstalled', onInstalled); };
   }, [syncStoreId]);
 
   // "Add to Home Screen" opens this store with its own name and logo.
