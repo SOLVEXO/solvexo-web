@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import type { ResolvedStorefrontNavItem } from '@/features/storefront/StorefrontContext';
 
-/** Search under the header, like freshcart.pt: a frosted panel with one big underlined field and a round arrow button. Quick links are the store's own top menu entries. */
+/** Search bar under the header (theme-1 style): a white panel with one bordered field and a green button. Quick links are the store's own top menu entries. */
 export function FreshcartSearchPanel({ visible, onClose, suggestions }: { visible: boolean; onClose: () => void; suggestions: ResolvedStorefrontNavItem[] }) {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -25,19 +25,25 @@ export function FreshcartSearchPanel({ visible, onClose, suggestions }: { visibl
     onClose();
   };
 
+  if (!visible) return null;
+
   return (
-    <div className={`fc-search-panel ${visible ? 'is-visible' : ''}`} aria-hidden={!visible}>
-      <form onSubmit={submit} role="search" className="fc-search-inner" style={{ flexWrap: 'wrap', paddingTop: 24, paddingBottom: 24 }}>
-        <input ref={inputRef} tabIndex={visible ? 0 : -1} type="search" value={query} onChange={e => setQuery(e.target.value)} className="fc-search-input"
+    <div className="border-t border-gray-200 bg-white">
+      <form onSubmit={submit} role="search" className="mx-auto flex max-w-screen-xl flex-wrap items-center gap-3 p-4">
+        <input ref={inputRef} type="search" value={query} onChange={e => setQuery(e.target.value)}
+          className="h-11 flex-1 rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-900 placeholder:text-gray-400 focus:border-green-600 focus:outline-none"
           placeholder={ts('ld.searchPlaceholder', 'Search by name, reference…')} aria-label={ts('nav.search', 'Search')} autoComplete="off" />
-        <button type="submit" tabIndex={visible ? 0 : -1} className="fc-search-go" aria-label={ts('nav.search', 'Search')}><ArrowUpRight size={30} aria-hidden /></button>
+        <button type="submit" className="flex h-11 items-center gap-2 rounded-lg bg-green-600 px-5 text-sm font-medium text-white transition hover:bg-green-700" aria-label={ts('nav.search', 'Search')}>
+          <Search size={18} aria-hidden /> {ts('nav.search', 'Search')}
+        </button>
         {suggestions.length > 0 && (
-          <div className="flex w-full flex-wrap gap-2 pt-2">
+          <div className="flex w-full flex-wrap gap-2 pt-1">
             {suggestions.slice(0, 8).map(s => {
               const to = s.link.to;
+              const cls = 'rounded-full border border-green-600 px-4 py-1.5 text-xs font-medium text-green-700 no-underline transition hover:bg-green-50';
               return to
-                ? <Link key={s.id} to={to} tabIndex={visible ? 0 : -1} onClick={onClose} className="fc-pillbtn">{s.label}</Link>
-                : <a key={s.id} href={s.link.href} tabIndex={visible ? 0 : -1} className="fc-pillbtn">{s.label}</a>;
+                ? <Link key={s.id} to={to} onClick={onClose} className={cls}>{s.label}</Link>
+                : <a key={s.id} href={s.link.href} className={cls}>{s.label}</a>;
             })}
           </div>
         )}

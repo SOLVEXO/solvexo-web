@@ -64,15 +64,15 @@ export function FreshcartAuthPopover({ isOpen, onClose, inline = false }: { isOp
     setSignedIn(false);
   };
 
-  const row = 'flex items-center justify-between rounded-lg px-2 py-2 text-sm text-gray-700 no-underline transition hover:bg-gray-50 hover:text-gray-900';
-  const input = 'h-10 w-full rounded-[10px] border border-[#e6e3e0] bg-white px-3 text-[13px] text-[#1F2937] placeholder:text-stone-400 focus:border-[#6B7280] focus:outline-none';
+  const row = 'flex items-center justify-between rounded-lg px-3 py-2 text-sm text-gray-700 no-underline transition hover:bg-gray-50 hover:text-gray-900';
+  const input = 'h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-green-600 focus:outline-none';
 
   return (
-    <div ref={popoverRef} className={inline ? 'fc-pop mt-3 w-full text-[#1F2937]' : 'fc-pop absolute end-0 top-full z-50 mt-3 w-[250px] rounded-2xl bg-white p-3 text-[#1F2937] shadow-[0_8px_30px_rgba(75,66,59,.14)]'}>
+    <div ref={popoverRef} className={inline ? 'mt-3 w-full text-gray-900' : 'absolute end-0 top-full z-50 mt-3 w-[260px] rounded-lg border border-gray-200 bg-white p-4 text-gray-900 shadow-lg'}>
       {signedIn ? (
         <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-3 border-b border-stone-100 pb-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 text-gray-700"><User size={20} aria-hidden /></div>
+          <div className="flex items-center gap-3 border-b border-gray-100 pb-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-700"><User size={20} aria-hidden /></div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-gray-900">{user?.name || user?.email}</p>
               {user?.name && <p className="truncate text-xs text-gray-500"><bdi>{user.email}</bdi></p>}
@@ -80,7 +80,7 @@ export function FreshcartAuthPopover({ isOpen, onClose, inline = false }: { isOp
           </div>
           <Link to="/account" onClick={onClose} className={row}>{ts('nav.account', 'Account')}</Link>
           <Link to="/orders" onClick={onClose} className={row}>{ts('account.orders', 'Orders')}</Link>
-          <button type="button" onClick={handleLogout} className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border border-stone-200 py-2.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">
+          <button type="button" onClick={handleLogout} className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border border-gray-200 py-2.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">
             <LogOut size={14} aria-hidden /> {ts('account.logout', 'Log out')}
           </button>
         </div>
@@ -100,12 +100,12 @@ export function FreshcartAuthPopover({ isOpen, onClose, inline = false }: { isOp
               </button>
             </div>
           </div>
-          <button type="submit" disabled={loading} className="flex h-9 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-[#6B7280] text-sm font-medium text-white transition hover:bg-[#1F2937] disabled:opacity-50">
+          <button type="submit" disabled={loading} className="flex h-9 w-full cursor-pointer items-center justify-center rounded-lg border-0 bg-green-600 text-sm font-medium text-white transition hover:bg-green-700 disabled:opacity-50">
             {loading ? ts('auth.signingIn', 'Signing in…') : ts('auth.signIn', 'Sign in')}
           </button>
-          <div className="flex flex-col items-center gap-1 text-xs text-[#6B7280]">
-            <Link to="/forgot-password" onClick={onClose} className="underline hover:text-[#1F2937]">{ts('auth.forgotPassword', 'Forgot your password?')}</Link>
-            <Link to="/register" onClick={onClose} className="underline hover:text-[#1F2937]">{ts('auth.createAccount', 'Create account')}</Link>
+          <div className="flex flex-col items-center gap-1 text-xs text-gray-500">
+            <Link to="/forgot-password" onClick={onClose} className="underline hover:text-gray-900">{ts('auth.forgotPassword', 'Forgot your password?')}</Link>
+            <Link to="/register" onClick={onClose} className="underline hover:text-gray-900">{ts('auth.createAccount', 'Create account')}</Link>
           </div>
         </form>
       )}
