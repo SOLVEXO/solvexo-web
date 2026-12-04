@@ -30,6 +30,7 @@ import { yearlyTotal, yearlyMonthlyEquivalent, yearlySavingsPercent } from '@/ut
 import { PlatformTaxNote } from '@/components/comman/PlatformTaxNote';
 import { salesMailto } from '@/utils/contact';
 import { FeeBillPayment } from './FeeBillPayment';
+import { PlanBankTransferCard } from './PlanBankTransferCard';
 const PlanCheckoutFlow = lazy(() => import('@/components/layouts/PlanCheckoutFlow'));
 
 
@@ -517,6 +518,8 @@ export default function StorePlanBilling({ embedded = false }: { embedded?: bool
           </div>
           {local && <p className="mt-4 text-[11.5px] leading-[1.5] text-slate">{localPriceNote(local)}</p>}
         </SettingsCard>
+
+        <PlanBankTransferCard storeId={storeId} canManage={canManage} mayBeOffered={!store?.country || store.country === 'PK'} onPlanChanged={load} />
 
         <SettingsCard
           title="Billing activity & invoices"
