@@ -19,6 +19,15 @@ export function GravitySearchPanel({ open, onClose, suggestions }: { open: boole
   const [results, setResults] = useState<PublicStoreProduct[] | null>(null);
   const [busy, setBusy] = useState(false);
   const seq = useRef(0);
+  const [popular, setPopular] = useState<PublicStoreProduct[]>([]);
+  useEffect(() => {
+    if (!open || !gravityCfg.search.productsShow || popular.length > 0) return;
+    let off = false;
+    apiGetPublicStoreProducts(store.storeId, { sort: 'best_selling', limit: 4 })
+      .then(r => { if (!off) setPopular(r.data?.products ?? []); })
+      .catch(() => { /* suggestions are optional */ });
+    return () => { off = true; };
+  }, [open, store.storeId, popular.length]);
 
   useEffect(() => {
     const q = query.trim();
@@ -59,6 +68,22 @@ export function GravitySearchPanel({ open, onClose, suggestions }: { open: boole
             ? <Link key={s.id} to={s.link.to} onClick={onClose}>{s.label}</Link>
             : <a key={s.id} href={s.link.href}>{s.label}</a>))}
         </div>
+        </>
+      )}
+
+      {results === null && gravityCfg.search.productsShow && popular.length > 0 && (
+        <>
+          <p className="gx-search-h">{gravityCfg.search.productsHeading}</p>
+          <ul className="gx-search-res">
+            {popular.map(p => (
+              <li key={p._id}>
+                <Link to={`/product/${handleOf(p)}`} onClick={onClose}>
+                  {p.images?.[0] ? <img src={p.images[0]} alt="" loading="lazy" /> : <span style={{ width: 64, height: 86, background: '#f5f5f5' }} />}
+                  <span><b>{p.name}</b><small>{typeof p.defaultVariantPrice === 'number' ? displayMoney({ currency, convert, canConvert }, p.defaultVariantPrice, base, { productId: p._id, variantId: p.variantId }) : ''}</small></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </>
       )}
 

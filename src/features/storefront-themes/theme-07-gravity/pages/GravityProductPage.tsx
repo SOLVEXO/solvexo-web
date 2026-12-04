@@ -277,15 +277,15 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
         <GravityStickyAtc targetId="gxp-buy-anchor" image={images[0]} title={product.name} price={show(variant.price)} variantLabel={variants.length > 1 ? (variant.options ?? []).map(o => o.value).join(' / ') : undefined}
           disabled={!canBuy} busy={busy} label={pre ? ts('product.preorder', 'Pre-order') : ts('product.addToCart', 'Add to cart')} onAdd={() => void add()} />
       )}
-      {related.length > 0 && (
+      {gravityCfg.pdp.related && related.length > 0 && (
         <section className="gxh-sec" style={{ paddingTop: 80, paddingBottom: 40 }}>
-          <div className="gxh-head"><h3 style={{ textTransform: "none" }}>{ts("gv.youMayLike", "You May Also Like")}</h3></div>
+          <div className="gxh-head"><h3 style={{ textTransform: "none" }}>{gravityCfg.pdp.relatedHeading}</h3></div>
           <div className="gxfc-grid" style={{ ['--gxfc-cols' as string]: 4, ['--gxfc-mob' as string]: 2 }}>
-            {related.slice(0, 4).map(p => <GravityProductCard key={p._id} product={p} currency={currency} panel="glass" />)}
+            {related.slice(0, gravityCfg.pdp.relatedCount).map(p => <GravityProductCard key={p._id} product={p} currency={currency} panel="glass" />)}
           </div>
         </section>
       )}
-      {!embedded && viewedId && <GravityRecentlyViewed currentId={viewedId} />}
+      {!embedded && viewedId && gravityCfg.pdp.recent && <GravityRecentlyViewed currentId={viewedId} />}
     </div>
   );
 }

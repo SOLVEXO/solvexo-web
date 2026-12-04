@@ -27,7 +27,7 @@ export interface GravitySettings {
   header: { width: 'custom' | 'full'; maxPx: number; topMargin: boolean; separator: boolean; menuWeight: number; overlay: boolean };
   ann: { width: 'custom' | 'full'; maxPx: number; size: number; mode: 'marquee' | 'static' | 'slider'; autoplay: boolean; delay: number; effect: 'slide' | 'fade'; arrows: boolean; speed: number; reverse: boolean; topMargin: boolean; padTop: number; padBottom: number };
   footer: { bgImage: string; overlay: number; logoPos: 'left' | 'center' | 'right'; logoWidth: number; marquee: string; border: boolean; headingWeight: number; payment: boolean; social: boolean; bottomLogo: string; padTop: number; padBottom: number };
-  pdp: { sticky: boolean; payment: boolean; paymentHeading: string; countdown: boolean; countdownHeading: string; countdownEnd: number | null };
+  pdp: { sticky: boolean; payment: boolean; paymentHeading: string; countdown: boolean; countdownHeading: string; countdownEnd: number | null; related: boolean; relatedHeading: string; relatedCount: number; recent: boolean };
   css: string;
 }
 
@@ -156,6 +156,10 @@ export function readGravitySettings(ts: Ts): GravitySettings {
       paymentHeading: str(t.pdpPaymentHeading, 'Secure checkout with', 60),
       countdown: on(t.pdpCountdown, false),
       countdownHeading: str(t.pdpCountdownHeading, 'Hurry! Offer ends in', 60),
+      related: on(t.pdpRelated, true),
+      relatedHeading: str(t.pdpRelatedHeading, 'You May Also Like', 60),
+      relatedCount: num(t.pdpRelatedCount, 4, 2, 4),
+      recent: on(t.pdpRecent, true),
       countdownEnd: (() => { const v = typeof t.pdpCountdownEnd === 'string' ? Date.parse(t.pdpCountdownEnd.trim().replace(' ', 'T')) : NaN; return Number.isFinite(v) ? v : null; })(),
     },
     css: typeof t.themeCss === 'string' ? sanitizeThemeCss(t.themeCss) : '',
@@ -316,5 +320,9 @@ export const GRAVITY_SETTINGS_FIELDS: ThemeSettingsFieldDef[] = [
   txt('promoLink', 'Button link', 'Promo popup', 200, '/collections', 'Where the button goes (a page on your store such as /collections, or an https link).'),
   numF('promoDelay', 'Show after (seconds)', 'Promo popup', 0, 120, '5', 'How long a visitor is on the page before the popup opens.'),
   numF('promoDays', 'Show again after (days)', 'Promo popup', 1, 90, '7', 'A visitor who closes it sees it again after this many days.'),
+  sel('pdpRelated', 'Product recommendations', 'Product page', SHOW_HIDE, 'The "You may also like" row under the product.'),
+  txt('pdpRelatedHeading', 'Recommendations heading', 'Product page', 60, 'You May Also Like', 'Title of the recommendations row.'),
+  numF('pdpRelatedCount', 'Recommendations to show', 'Product page', 2, 4, '4', 'How many products the row shows (2 to 4).'),
+  sel('pdpRecent', 'Recently viewed row', 'Product page', SHOW_HIDE, 'Products this shopper looked at before, under the product.'),
   txt('themeCss', 'Custom CSS', 'Custom CSS', 6000, '.gv-root h1 { letter-spacing: 0; }', 'Your own CSS for the whole store. Imports and scripts are removed.', true),
 ];
