@@ -93,3 +93,46 @@
   .gv-root .gxe-ab-item:not(.is-on) .gxe-ab-title { writing-mode: initial; transform: none; }
   .gv-root .gxe-ql { padding-inline: 15px; }
 }
+
+/* Timeline slider, premium hero, luxury marquee, testimonial with image, featured blog */
+.gv-root .gxe-tl-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.gv-root .gxe-tl-head > span { display: flex; gap: 8px; margin-bottom: 8px; }
+.gv-root .gxe-tl-head button { width: 40px; height: 40px; border: 1px solid #252525; background: #fff; color: #252525; display: grid; place-items: center; cursor: pointer; }
+.gv-root .gxe-tl-head button:disabled { opacity: .3; cursor: default; }
+.gv-root .gxe-tl { display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-top: 10px; }
+.gv-root .gxe-tl::-webkit-scrollbar { display: none; }
+.gv-root .gxe-tl-item { flex: 0 0 min(320px, 78%); scroll-snap-align: start; }
+.gv-root .gxe-tl-item b { display: block; font-size: 40px; font-weight: 300; line-height: 1; }
+.gv-root .gxe-tl-item i { display: block; height: 1px; background: #252525; margin: 14px 0 18px; position: relative; }
+.gv-root .gxe-tl-item i::before { content: ''; position: absolute; left: 0; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: #252525; }
+.gv-root .gxe-tl-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 14px; }
+.gv-root .gxe-tl-item h3 { margin: 0 0 8px; font-size: 20px; font-weight: 400; color: inherit; }
+.gv-root .gxe-tl-item p { margin: 0; font-size: 14px; line-height: 22px; }
+.gv-root .gxe-ph { position: relative; display: flex; align-items: center; color: #fff; overflow: hidden; }
+.gv-root .gxe-ph > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gv-root .gxe-ph-shade { position: absolute; inset: 0; }
+.gv-root .gxe-ph-copy { position: relative; width: 100%; max-width: 1720px; margin: 0 auto; padding: 120px 50px 80px; display: flex; flex-direction: column; gap: 14px; }
+.gv-root .gxe-ph-copy small { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.gv-root .gxe-ph-copy h1 { margin: 0; max-width: 820px; font-size: clamp(36px, 5vw, 72px); line-height: 1.08; font-weight: 400; color: #fff; }
+.gv-root .gxe-ph-copy p { margin: 0; max-width: 520px; font-size: 16px; line-height: 26px; }
+.gv-root .gxe-ph-copy > div { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.gv-root .gxe-lm { position: relative; overflow: hidden; background: #252525 center / cover; color: #fff; }
+.gv-root .gxe-lm-track { display: flex; width: max-content; animation: gx-marquee var(--gxe-speed, 40s) linear infinite; }
+.gv-root .gxe-lm-track span { padding-inline: 30px; font-size: clamp(60px, 11vw, 190px); line-height: 1; font-weight: 300; white-space: nowrap; -webkit-text-stroke: 1px #fff; color: transparent; }
+.gv-root .gxe-lm-copy { position: relative; display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 36px; padding-inline: 20px; }
+.gv-root .gxe-lm-copy p { margin: 0; font-size: 15px; max-width: 440px; }
+.gv-root .gxe-ti { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: center; }
+.gv-root .gxe-ti.has-img { grid-template-columns: minmax(0, 420px) 1fr; }
+.gv-root .gxe-ti img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.gv-root .gxe-ti figure { margin: 0; }
+.gv-root .gxe-ti blockquote { margin: 0 0 22px; font-size: clamp(22px, 2.6vw, 36px); line-height: 1.35; font-weight: 300; }
+.gv-root .gxe-ti figcaption { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.gv-root .gxe-fb { display: grid; grid-template-columns: repeat(var(--gxe-cols, 3), 1fr); gap: 28px; }
+.gv-root .gxe-fb-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #f0f0f0; margin-bottom: 12px; }
+.gv-root .gxe-fb-img img { width: 100%; height: 100%; object-fit: cover; }
+.gv-root .gxe-fb small { display: block; margin-bottom: 8px; font-size: 12px; }
+.gv-root .gxe-fb h3 { margin: 0 0 10px; font-size: 20px; line-height: 28px; font-weight: 400; color: inherit; }
+.gv-root .gxe-fb h3 a { color: inherit; text-decoration: none; }
+.gv-root .gxe-fb p { margin: 0 0 16px; font-size: 13px; line-height: 21px; }
+@media (max-width: 1099px) { .gv-root .gxe-fb { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 749px) { .gv-root .gxe-fb { grid-template-columns: 1fr; } .gv-root .gxe-ti.has-img { grid-template-columns: 1fr; } .gv-root .gxe-ph-copy { padding: 90px 15px 50px; } }

@@ -6,6 +6,7 @@ import { registerGravitySection, resolveGravitySection } from './gravitySectionR
 import { GravityHero } from './gravityHero';
 import { GravityTrending } from './gravityTrending';
 import { GravityCountdown } from './gravityCountdown';
+import { GravityFeaturedBlog, GravityLuxuryMarquee, GravityPremiumHero, GravityTestimonialImage, GravityTimelineSlider } from './gravityExtras3';
 import { GravityAccordionBanner, GravityFeatureGrid, GravityHoverGrid, GravityQuickLinks, GravitySectionHeading } from './gravityExtras2';
 import { GravityBeforeAfter, GravityContactInfo, GravityMap, GravityPress, GravityPromoTiles, GravityRichText } from './gravityExtras';
 import { GravityCollectionList, GravityScrollList } from './gravityStrips';
@@ -43,6 +44,11 @@ const OWN: Record<string, Render> = {
   'gravity.hover_grid': (sec, blocks) => <GravityHoverGrid settings={sec.settings} blocks={blocks} />,
   'gravity.accordion_banner': (sec, blocks) => <GravityAccordionBanner settings={sec.settings} blocks={blocks} />,
   'gravity.quick_links': (sec, blocks) => <GravityQuickLinks settings={sec.settings} blocks={blocks} />,
+  'gravity.timeline_slider': (sec, blocks) => <GravityTimelineSlider settings={sec.settings} blocks={blocks} />,
+  'gravity.premium_hero': sec => <GravityPremiumHero settings={sec.settings} />,
+  'gravity.luxury_marquee': sec => <GravityLuxuryMarquee settings={sec.settings} />,
+  'gravity.testimonial_image': sec => <GravityTestimonialImage settings={sec.settings} />,
+  'gravity.featured_blog': sec => <GravityFeaturedBlog settings={sec.settings} />,
   'gravity.countdown': (sec, blocks) => <GravityCountdown settings={sec.settings} blocks={blocks} />,
 };
 
