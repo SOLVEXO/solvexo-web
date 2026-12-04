@@ -56,8 +56,8 @@ function FeaturedCategories({ settings, blocks }: { settings: Record<string, any
             const id = String(b._id ?? i);
             const card = (
               <div className="group h-full rounded-lg border border-gray-300 bg-white py-8 text-center transition hover:border-green-600 hover:shadow-md">
-                {text(s.imageUrl) && <img src={text(s.imageUrl)} alt={text(s.title)} loading="lazy" className="mx-auto mb-3 h-16 w-16 rounded-full object-cover" />}
-                <span className="text-base font-medium text-gray-900">{text(s.title)}</span>
+                {text(s.imageUrl) && <img src={text(s.imageUrl)} alt={text(s.title)} loading="lazy" className="mx-auto mb-3 h-20 w-20 object-cover" />}
+                <span className="text-base text-gray-900">{text(s.title)}</span>
               </div>
             );
             return (
