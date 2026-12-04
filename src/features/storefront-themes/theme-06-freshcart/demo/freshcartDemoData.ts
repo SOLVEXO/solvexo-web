@@ -28,6 +28,16 @@ export const FRESHCART_DEMO_SECTIONS: Section[] = [
       { _id: 'dp2', type: 'promo_card', settings: { heading: 'Freshly Baked Buns', subheading: 'Get Upto 25% Off', ctaText: 'Shop Now' } },
     ],
   },
+  {
+    _id: 'd-exclusive',
+    type: 'promo_cards',
+    settings: { display: 'slider', columns: 3, layout: 'image-top', cardHeight: 0, contentAlign: 'left', contentPosition: 'top', headingSize: 26 },
+    blocks: [
+      { _id: 'de1', type: 'promo_card', settings: { eyebrow: 'Exclusive Offer 15%', heading: 'Best Online Deals, Free Stuff', body: 'Only on this week... Don’t miss\nStart from $5.99', ctaText: 'Get Best Deal', ctaStyle: 'solid' } },
+      { _id: 'de2', type: 'promo_card', settings: { eyebrow: 'Exclusive Offer 35%', heading: 'Chocozay wafer-rolls Deals', body: 'Only on this week... Don’t miss\nStart from $34.99', ctaText: 'Shop Deals Now', ctaStyle: 'solid' } },
+      { _id: 'de3', type: 'promo_card', settings: { eyebrow: 'Exclusive Offer 20%', heading: 'Cokoladni Kolutici Lasta', body: 'Only on this week... Don’t miss\nStart from $5.99', ctaText: 'Shop This Week Offer', ctaStyle: 'solid' } },
+    ],
+  },
   { _id: 'demo-products', type: 'featured_products', settings: { heading: 'Popular Products' }, blocks: [] },
   {
     _id: 'd-daily-best',

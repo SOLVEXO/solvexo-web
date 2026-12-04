@@ -146,6 +146,15 @@ export const SECTION_PRESETS: SectionPreset[] = [
       settings: { columns: 4, gap: 32, showHeadingLine: true, showImage: true, imagePosition: 'left', imageSize: 100, titleLines: 3, showOldPrice: true },
       blocks: ['First range', 'Second range', 'Third range', 'Fourth range'].map(heading => ({ type: 'collection_column', settings: { source: 'newArrivals', heading, limit: 3 } })),
     }) },
+  { id: 'exclusive-offers-slider', type: 'promo_cards', category: 'marketing', name: 'Exclusive offers (slider)', description: 'A single swipeable row of "Exclusive Offer" deal cards — label, heading, "Start from" line and a button, like the FreshCart Creative home', mock: 'tiles',
+    build: () => ({
+      settings: { heading: '', columns: 3, display: 'slider', layout: 'image-top', cardHeight: 0, gap: 20, contentAlign: 'left', contentPosition: 'top', headingSize: 26 },
+      blocks: [
+        { type: 'promo_card', settings: { eyebrow: 'Exclusive Offer 15%', heading: 'Best Online Deals, Free Stuff', body: 'Only on this week... Don’t miss\nStart from $5.99', ctaText: 'Get Best Deal', ctaLink: shopLink, ctaStyle: 'solid' } },
+        { type: 'promo_card', settings: { eyebrow: 'Exclusive Offer 35%', heading: 'Chocozay wafer-rolls Deals', body: 'Only on this week... Don’t miss\nStart from $34.99', ctaText: 'Shop Deals Now', ctaLink: shopLink, ctaStyle: 'solid' } },
+        { type: 'promo_card', settings: { eyebrow: 'Exclusive Offer 20%', heading: 'Cokoladni Kolutici Lasta', body: 'Only on this week... Don’t miss\nStart from $5.99', ctaText: 'Shop This Week Offer', ctaLink: shopLink, ctaStyle: 'solid' } },
+      ],
+    }) },
   { id: 'deal-cards-2', type: 'promo_cards', category: 'marketing', name: 'Today\'s deals (2 cards)', description: 'Two cards side by side: photo, label, heading, text and a button — each with its own colours', mock: 'tiles',
     build: () => ({
       settings: { heading: 'Today\'s deals', columns: 2, layout: 'image-left', cardHeight: 380, imageWidth: 50, gap: 20, contentPosition: 'spread' },

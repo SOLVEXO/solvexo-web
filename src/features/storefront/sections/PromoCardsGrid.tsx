@@ -30,6 +30,9 @@ const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T):
 
 const CSS = `
 .pc-grid{display:grid;grid-template-columns:repeat(var(--pc-cols),minmax(0,1fr));gap:var(--pc-gap)}
+.pc-slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:var(--pc-gap);padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.pc-slider .pc-cell{flex:0 0 var(--pc-card-w);scroll-snap-align:start}
+.pc-slider .pc-card{height:100%}
 .pc-cell{container-type:inline-size;min-width:0;grid-column:span var(--pc-span,1)}
 @media (max-width:1100px){.pc-grid:not([data-cols="1"]):not([data-cols="2"]){grid-template-columns:repeat(2,minmax(0,1fr))}.pc-grid:not([data-cols="1"]):not([data-cols="2"]) .pc-cell{grid-column:auto}}
 @media (max-width:700px){.pc-grid{grid-template-columns:minmax(0,1fr)}.pc-cell{grid-column:auto}}
@@ -86,6 +89,7 @@ function PromoButton({ text, link, style, look, c, tokens, resolve }: {
 export function PromoCardsGrid({ settings, blocks, tokens }: { settings: Record<string, any>; blocks: Block[]; tokens: PromoTokens }) {
   const resolve = useLinkProps();
   const cols = num(settings.columns, 1, 12, 2);
+  const display = pick(settings.display, ['grid', 'slider'] as const, 'grid');
   const sectionLayout = pick(settings.layout, LAYOUTS, 'image-left');
   const sectionHeight = num(settings.cardHeight, 0, 2000, 380);
   const imgPct = num(settings.imageWidth, 10, 90, 50);
@@ -174,7 +178,11 @@ export function PromoCardsGrid({ settings, blocks, tokens }: { settings: Record<
   return (
     <>
       <style>{CSS}</style>
-      <div className="pc-grid" data-cols={cols} style={{ ['--pc-cols' as string]: cols, ['--pc-gap' as string]: `${gap}px` } as CSSProperties}>{cards}</div>
+      {display === 'slider' ? (
+        <div className="pc-slider" data-cols={cols} data-lenis-prevent style={{ ['--pc-cols' as string]: cols, ['--pc-gap' as string]: `${gap}px`, ['--pc-card-w' as string]: `max(260px, calc((100% - ${cols - 1} * var(--pc-gap)) / ${cols}))` } as CSSProperties}>{cards}</div>
+      ) : (
+        <div className="pc-grid" data-cols={cols} style={{ ['--pc-cols' as string]: cols, ['--pc-gap' as string]: `${gap}px` } as CSSProperties}>{cards}</div>
+      )}
     </>
   );
 }

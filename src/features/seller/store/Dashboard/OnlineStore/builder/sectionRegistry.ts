@@ -404,10 +404,13 @@ export const SECTION_META: SectionMeta[] = [
   {
     type: 'promo_cards', label: 'Promo Cards', description: 'Free-form cards — an image with a text panel, a background image, any size, any colours. Deals, offers, categories, features: you decide the look.',
     Icon: LayoutDashboard, color: '#EA580C',
-    defaultSettings: { heading: '', columns: 2, layout: 'image-left', cardHeight: 380, imageWidth: 50, gap: 20, contentAlign: 'left', contentPosition: 'spread', headingSize: 28, bodySize: 15 },
+    defaultSettings: { heading: '', columns: 2, display: 'grid', layout: 'image-left', cardHeight: 380, imageWidth: 50, gap: 20, contentAlign: 'left', contentPosition: 'spread', headingSize: 28, bodySize: 15 },
     allowedBlockTypes: ['promo_card'], blockLabel: 'Card',
     defaultBlockSettings: { imageUrl: '', eyebrow: '', heading: 'Your heading', body: '', ctaText: 'Shop now', ctaStyle: 'solid' },
     settingsSchema: withHeading([
+      { key: 'display', kind: 'select', label: 'Display', options: [
+        { value: 'grid', label: 'Grid (cards wrap into rows)' }, { value: 'slider', label: 'Slider (one row you swipe/scroll)' },
+      ], hint: 'Slider keeps every card in a single horizontal row — like the "Exclusive Offer" deals on the FreshCart Creative home.' },
       { key: 'columns', kind: 'number', label: 'Columns', min: 1, max: 12, half: true, hint: 'Any number from 1 to 12. A card can take more than one column (set on the card).' },
       { key: 'gap', kind: 'number', label: 'Space between cards (px)', min: 0, max: 200, half: true },
       { key: 'layout', kind: 'select', label: 'Card layout', options: [
