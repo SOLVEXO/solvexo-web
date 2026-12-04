@@ -19,7 +19,7 @@ export function FreshcartFooter() {
   const pages = usePublicPages(store.storeId);
 
   const opts = readFooterOptions(theme?.footer, ts('blog.label', 'Blog'));
-  const fg = opts.textColor ?? t.colors.footerInk;
+  const fg = opts.textColor ?? (opts.bgColor ? t.colors.footerInk : '#1F2937');
   const muted = `color-mix(in srgb, ${fg} 70%, transparent)`;
   const line = `color-mix(in srgb, ${fg} 16%, transparent)`;
   const blocks = visibleFooterBlocks(theme?.footer);
@@ -34,7 +34,7 @@ export function FreshcartFooter() {
     linkSize: '16px', brandWeight: 600,
     input: { fontFamily: t.fonts.body, fontSize: 14, color: fg, border: `1px solid ${line}`, padding: '12px 18px', borderRadius: 9999, background: 'transparent' },
     button: { fontFamily: t.fonts.body, fontSize: 14, fontWeight: 500, background: t.colors.accent, color: t.colors.accentInk, padding: '12px 24px', borderRadius: 9999 },
-    doneColor: '#86EFAC', errorColor: '#FCA5A5', idPrefix: 'ld',
+    doneColor: '#16A34A', errorColor: '#DC2626', idPrefix: 'ld',
     newsletterHeading: ts('pg.sign_up_to_our_newsletter', 'Sign up to our newsletter.'), blogLabel: opts.blogLabel,
   };
 
@@ -43,7 +43,7 @@ export function FreshcartFooter() {
   // FreshCart's default footer: the "Get the FreshCart app" banner. The rich footer appears once the seller adds footer blocks.
   if (!hasContent) {
     return (
-      <footer className="w-full p-5" style={{ fontFamily: t.fonts.body, color: t.colors.ink }}>
+      <footer className="w-full bg-gray-200 p-5" style={{ fontFamily: t.fonts.body, color: t.colors.ink }}>
         <h4 className="m-0 text-base font-bold md:text-lg">{ts('pg.get_the_app', 'Get the {{app}} app', { app: ts('pg.freshcart', 'FreshCart') })}</h4>
         <p className="px-4 text-gray-500">{ts('pg.we_will_send_you_a_link', 'We will send you a link, open it in your phone to download the app.')}</p>
         <div className="my-2 flex flex-col md:flex-row md:items-center md:justify-between">
@@ -55,7 +55,7 @@ export function FreshcartFooter() {
               <input type="text" aria-label={ts('auth.email', 'Email')} className="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 ps-10 text-sm text-gray-900 focus:border-green-600 focus:ring-green-600" placeholder="name@mail.com" />
             </div>
           </form>
-          <button type="button" className="rounded-xl bg-green-900 px-3 py-2 text-center text-white">{ts('pg.share_app_link', 'Share App Link')}</button>
+          <button type="button" className="rounded-xl bg-green-600 px-3 py-2 text-center text-white">{ts('pg.share_app_link', 'Share App Link')}</button>
         </div>
       </footer>
     );
@@ -65,7 +65,7 @@ export function FreshcartFooter() {
     <>
       {(theme?.footer?.sections?.length ?? 0) > 0 && <FreshcartSectionRenderer sections={theme?.footer?.sections ?? []} />}
       <footer className="w-full pt-16" style={{ fontFamily: t.fonts.body }}>
-        <div className="bg-green-900" data-fc-dark style={{ color: fg, ...(opts.bgColor ? { background: opts.bgColor } : {}) }}>
+        <div className="bg-gray-200" data-fc-dark style={{ color: fg, ...(opts.bgColor ? { background: opts.bgColor } : {}) }}>
           {t.footerVideo && <video src={t.footerVideo} autoPlay muted loop playsInline aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-70" />}
           <div className="relative mx-auto max-w-[1440px] px-6 pb-6 pt-16 sm:px-10 lg:px-[115px] lg:pt-[110px]">
             {!blocks.some(b => b.type === 'footer_brand') && <h2 className="m-0 mb-[72px] text-[clamp(30px,4vw,56px)] font-light leading-[1.15]"><bdi>{store.tagline?.trim() || store.name}</bdi></h2>}
