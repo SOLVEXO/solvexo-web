@@ -7,18 +7,37 @@ export const FRESHCART_DEMO_STORE = {
   description: 'Your everyday supermarket for fresh produce, pantry staples and more.',
 };
 
-// FreshCart (theme-1) home = MainSlider (8-col slider + 4-col two banners) + CategorySlider (6-up) + RecentProducts (6-col grid).
+// FreshCart Home Default: full-width hero slider → Featured Categories → 2 promo cards → Popular Products → Daily Best Sells → features strip.
 export const FRESHCART_DEMO_SECTIONS: Section[] = [
   {
     _id: 'd-hero',
     type: 'hero',
-    settings: { heightPreset: 'small', autoplay: true, pagination: 'dots', showArrows: false },
+    settings: { heightPreset: 'default', autoplay: true, pagination: 'dots', showArrows: false },
     blocks: [
-      { _id: 'hs1', type: 'hero_slide', settings: { heading: 'Fresh groceries, delivered daily', subheading: 'Farm-fresh produce, pantry staples and household essentials at great prices.', ctaText: 'Shop now', contentAlign: 'left', imageOnly: false } },
-      { _id: 'hs2', type: 'hero_slide', settings: { heading: 'Up to 40% off this week', subheading: 'Save on seasonal fruit and vegetables.', ctaText: 'Shop offers', contentAlign: 'left' } },
-      { _id: 'hs3', type: 'hero_slide', settings: { heading: 'Free delivery over $35', subheading: 'Straight to your door, chilled and fresh.', ctaText: 'Start shopping', contentAlign: 'left' } },
+      { _id: 'hs1', type: 'hero_slide', settings: { badge: 'Opening Sale Discount 50%', heading: 'SuperMarket For Fresh Grocery', subheading: 'Introduced a new model for online grocery shopping and convenient home delivery.', ctaText: 'Shop Now', contentAlign: 'left' } },
+      { _id: 'hs2', type: 'hero_slide', settings: { badge: 'Free Shipping - orders over $100', heading: 'Free Shipping on orders over $100', subheading: 'Free Shipping to First-Time Customers Only, after promotions and discounts are applied.', ctaText: 'Shop Now', contentAlign: 'left' } },
     ],
   },
-  { _id: 'd-category', type: 'theme_section', settings: { sectionKey: 'freshcart.category_tabs' }, blocks: [] },
-  { _id: 'demo-products', type: 'featured_products', settings: { heading: 'Featured products', subheading: 'This week’s freshest picks.' }, blocks: [] },
+  { _id: 'd-category', type: 'featured_category_grid', settings: { heading: 'Featured Categories', columns: 6 }, blocks: [] },
+  {
+    _id: 'd-promo',
+    type: 'promo_cards',
+    settings: { columns: 2 },
+    blocks: [
+      { _id: 'dp1', type: 'promo_card', settings: { heading: 'Fruits & Vegetables', subheading: 'Get Upto 30% Off', ctaText: 'Shop Now' } },
+      { _id: 'dp2', type: 'promo_card', settings: { heading: 'Freshly Baked Buns', subheading: 'Get Upto 25% Off', ctaText: 'Shop Now' } },
+    ],
+  },
+  { _id: 'demo-products', type: 'featured_products', settings: { heading: 'Popular Products' }, blocks: [] },
+  {
+    _id: 'd-features',
+    type: 'feature_list',
+    settings: { heading: '' },
+    blocks: [
+      { _id: 'ft1', type: 'feature_item', settings: { icon: 'clock', title: '10 minute grocery now', description: 'Get your order delivered to your doorstep at the earliest from FreshCart pickup stores near you.' } },
+      { _id: 'ft2', type: 'feature_item', settings: { icon: 'gift', title: 'Best Prices & Offers', description: 'Cheaper prices than your local supermarket, great cashback offers to top it off.' } },
+      { _id: 'ft3', type: 'feature_item', settings: { icon: 'package', title: 'Wide Assortment', description: 'Choose from 5000+ products across food, personal care, household, bakery and more.' } },
+      { _id: 'ft4', type: 'feature_item', settings: { icon: 'refresh', title: 'Easy Returns', description: 'Not satisfied with a product? Return it at the doorstep and get a refund within hours.' } },
+    ],
+  },
 ] as unknown as Section[];

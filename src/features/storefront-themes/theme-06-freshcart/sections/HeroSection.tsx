@@ -10,7 +10,7 @@ import { PreviewBlock } from '../../previewInspector';
 import { registerFreshcartSection } from './freshcartSectionRegistry';
 import { HeroSlideLink } from '../../HeroSlideLink';
 
-/** theme-1 FreshCart MainSlider: a simple image carousel (col-8) with two stacked pictures beside it (col-4). */
+/** FreshCart Home Default hero: a full-width image slider (fade, autoplay, dot pagination) with a yellow badge, big heading, light sub-text and a dark "Shop Now" button over each image. */
 function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Block[] }) {
   const slides = blocks.filter(b => b.type === 'hero_slide' && b.settings.imageUrl);
   const [i, setI] = useState(0);
@@ -32,36 +32,62 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
 
   if (n === 0) return null;
 
+  const height = settings.heightPreset === 'large' ? 'h-[300px] sm:h-[420px] lg:h-[520px]' : settings.heightPreset === 'small' ? 'h-[220px] sm:h-[260px]' : 'h-[260px] sm:h-[340px] lg:h-[420px]';
+
   return (
-    <div className="grid grid-cols-12 gap-4">
-      <section aria-roledescription="carousel" aria-label={ts('browse.sort.featured', 'Featured')} className="relative col-span-12 md:col-span-8"
-        onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-        onTouchStart={e => { touch.current = e.touches[0].clientX; }}
-        onTouchEnd={e => { if (touch.current != null) { const d = e.changedTouches[0].clientX - touch.current; const s = swipeStep(d, rtl); if (s) go(s); touch.current = null; } }}>
-        <div className="relative h-[175px] w-full overflow-hidden rounded-lg sm:h-[300px]">
-          {slides.map((b, k) => (
-            <div key={b._id ?? k} className="absolute inset-0 transition-opacity duration-500" style={{ opacity: k === cur ? 1 : 0, pointerEvents: k === cur ? 'auto' : 'none' }}>
+    <section aria-roledescription="carousel" aria-label={ts('browse.sort.featured', 'Featured')}
+      className="relative w-full"
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+      onTouchStart={e => { touch.current = e.touches[0].clientX; }}
+      onTouchEnd={e => { if (touch.current != null) { const d = e.changedTouches[0].clientX - touch.current; const s = swipeStep(d, rtl); if (s) go(s); touch.current = null; } }}>
+      <div className={`relative w-full overflow-hidden rounded-lg ${height}`}>
+        {slides.map((b, k) => {
+          const active = k === cur;
+          const badge = b.settings.badge as string | undefined;
+          const heading = b.settings.heading as string | undefined;
+          const sub = b.settings.subheading as string | undefined;
+          const cta = (b.settings.ctaText as string | undefined) ?? ts('sections.shop_now', 'Shop Now');
+          return (
+            <div key={b._id ?? k} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: active ? 1 : 0, pointerEvents: active ? 'auto' : 'none' }} aria-hidden={!active}>
               <PreviewBlock blockId={b._id ?? String(k)}>
-                <img {...imgProps(b.settings.imageUrl as string, HERO_SRCSET_WIDTHS, '100vw')} alt={b.settings.heading ?? ''} loading={k === 0 ? 'eager' : 'lazy'}
-                  className="h-full w-full object-cover" />
+                <img {...imgProps(b.settings.imageUrl as string, HERO_SRCSET_WIDTHS, '100vw')} alt={heading ?? ''} loading={k === 0 ? 'eager' : 'lazy'} className="h-full w-full object-cover" />
               </PreviewBlock>
-              <HeroSlideLink settings={b.settings} label={b.settings.heading} focusable={k === cur} />
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12">
+                  <div className="max-w-full sm:max-w-[58%] lg:max-w-[42%]">
+                    {badge && <span className="inline-block p-2 text-sm align-baseline leading-none rounded-lg bg-yellow-500 text-gray-900 font-semibold">{badge}</span>}
+                    {(heading || sub) && (
+                      <div className="my-4 sm:my-7 flex flex-col gap-2">
+                        {heading && <h2 className="text-gray-900 text-xl lg:text-5xl font-bold leading-tight">{heading}</h2>}
+                        {sub && <p className="text-md font-light text-gray-800">{sub}</p>}
+                      </div>
+                    )}
+                    <span className="btn inline-flex items-center gap-x-2 bg-gray-800 text-white border-gray-800 hover:text-white hover:bg-gray-900 hover:border-gray-900 rounded-lg px-4 py-2 text-sm font-medium">
+                      {cta}
+                      <svg xmlns="http://www.w3.org/2000/svg" className="icon icon-tabler icon-tabler-arrow-right inline-block" width="14" height="14" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" /></svg>
+                    </span>
+                    <HeroSlideLink settings={{ ...b.settings, ctaText: cta }} label={heading ?? cta} focusable={active} />
+                  </div>
+                </div>
+              </div>
             </div>
+          );
+        })}
+      </div>
+      {n > 1 && settings.showArrows === true && (
+        <>
+          <button type="button" aria-label={ts('sections.prevSlide', 'Previous slide')} onClick={() => go(-1)} className="absolute start-3 top-1/2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-white/90 text-gray-800 shadow"><ChevronLeft size={18} className="lb-flip-rtl" /></button>
+          <button type="button" aria-label={ts('sections.nextSlide', 'Next slide')} onClick={() => go(1)} className="absolute end-3 top-1/2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-white/90 text-gray-800 shadow"><ChevronRight size={18} className="lb-flip-rtl" /></button>
+        </>
+      )}
+      {n > 1 && settings.pagination !== 'none' && (
+        <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
+          {slides.map((b, k) => (
+            <button key={b._id ?? k} type="button" aria-label={`${ts('sections.slide', 'Slide')} ${k + 1}`} onClick={() => setI(k)} className="h-2 w-2 cursor-pointer rounded-full border-0 p-0" style={{ background: k === cur ? '#16A34A' : 'rgba(255,255,255,0.7)' }} />
           ))}
         </div>
-        {n > 1 && settings.showArrows === true && (
-          <>
-            <button type="button" aria-label={ts('sections.prevSlide', 'Previous slide')} onClick={() => go(-1)} className="absolute start-3 top-1/2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-white/90 text-gray-800 shadow"><ChevronLeft size={18} className="lb-flip-rtl" /></button>
-            <button type="button" aria-label={ts('sections.nextSlide', 'Next slide')} onClick={() => go(1)} className="absolute end-3 top-1/2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-white/90 text-gray-800 shadow"><ChevronRight size={18} className="lb-flip-rtl" /></button>
-          </>
-        )}
-      </section>
-      <div className="col-span-4 hidden md:block">
-        {slides.filter(b => b.settings.imageUrl).slice(1, 3).map((b, k) => (
-          <img key={b._id ?? k} src={b.settings.imageUrl as string} alt="" aria-hidden className="mb-4 h-[150px] w-full rounded-lg object-cover last:mb-0" />
-        ))}
-      </div>
-    </div>
+      )}
+    </section>
   );
 }
 
