@@ -23,7 +23,7 @@ interface Pending { id: string; src: string }
  * Every click is applied at once to the form (nothing to save here); "Back to variants" just returns.
  */
 export function VariantPhotosScreen({
-  rows, onRowsChange, rowKey, optionName, productImages, onProductImagesChange, storeId, onBack,
+  rows, onRowsChange, rowKey, optionName, productImages, onProductImagesChange, storeId, onBack, showVideo = true,
 }: {
   rows: VariantRow[];
   onRowsChange: (next: VariantRow[]) => void;
@@ -33,6 +33,8 @@ export function VariantPhotosScreen({
   onProductImagesChange?: (next: string[]) => void;
   storeId?: string;
   onBack: () => void;
+  /** The product form keeps a video per colour; screens that cannot store one (bulk add) turn it off. */
+  showVideo?: boolean;
 }) {
   const row = rows.find(r => r.key === rowKey);
   const groupKeys = useMemo(() => (row ? sameGroupKeys(rows, row, optionName) : []), [rows, row, optionName]);
@@ -250,6 +252,7 @@ export function VariantPhotosScreen({
         {linkedList.length} {linkedList.length === 1 ? 'photo is' : 'photos are'} linked to {groupLabel}. Photos not linked to any variant (for example a box or size chart) are shown to every shopper.
       </p>
 
+      {showVideo && (
       <div className="rounded-xl border border-bone bg-white p-4">
         <ProductVideoField
           bare
@@ -259,6 +262,7 @@ export function VariantPhotosScreen({
           onChange={v => setVideo(v.videoUrl)}
         />
       </div>
+      )}
 
       {storeId && libraryOpen && (
         <Suspense fallback={null}>

@@ -40,6 +40,8 @@ export interface BulkEditorState {
 
   setCell: (id: string, key: string, value: string) => void;
   setCells: (id: string, patch: Record<string, string>) => void;
+  /** Several cell changes in ONE undo step: { rowId: { column: value } }. */
+  patchRows: (updates: Record<string, Record<string, string>>) => void;
   /** Paste a TSV block starting at (rowId, colKey); appends rows as needed. Atomic. */
   pasteBlock: (rowId: string, colKey: string, matrix: string[][]) => void;
   addRow: (afterId?: string) => string;
@@ -124,6 +126,21 @@ export function useBulkEditor(storeId: string): BulkEditorState {
     const next = cur.slice();
     next[idx] = { ...next[idx], cells: { ...next[idx].cells, ...patch } };
     commit(next);
+  }, [commit]);
+
+  /** Several cell changes in ONE undo step: { rowId: { column: value } }. */
+  const patchRows = useCallback((updates: Record<string, Record<string, string>>) => {
+    const cur = rowsRef.current;
+    let changed = false;
+    const next = cur.map(r => {
+      const p = updates[r.id];
+      if (!p) return r;
+      const differs = Object.entries(p).some(([k, v]) => (r.cells[k] ?? '') !== v);
+      if (!differs) return r;
+      changed = true;
+      return { ...r, cells: { ...r.cells, ...p } };
+    });
+    if (changed) commit(next);
   }, [commit]);
 
   const pasteBlock = useCallback((rowId: string, colKey: string, matrix: string[][]) => {
@@ -300,7 +317,7 @@ export function useBulkEditor(storeId: string): BulkEditorState {
     storeId, rows, columns, advanced, setAdvanced,
     selected, setSelected, selectRow, selectAll, clearSelection,
     dirty, canUndo: past.length > 0, canRedo: future.length > 0,
-    setCell, setCells, pasteBlock, addRow, addRows, duplicateRow, duplicateSelected,
+    setCell, setCells, patchRows, pasteBlock, addRow, addRows, duplicateRow, duplicateSelected,
     deleteRow, deleteSelected, replaceRows, bulkEdit, undo, redo,
     csv, duplicateCombos, rowCount: rows.length,
     saveDraft, clearDraft, hasDraft: draftSavedAt !== null, draftSavedAt,

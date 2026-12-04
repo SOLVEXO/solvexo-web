@@ -7,12 +7,14 @@ interface Props {
   error: string;
   /** Row number → error message, so the grid can mark the offending rows. */
   onErrors?: (byRow: Map<number, string>) => void;
+  /** 'result' = these numbers come from a real import (rows were saved), not from a preview. */
+  mode?: 'preview' | 'result';
 }
 
 const MAX_SHOWN = 100;
 
 /** Inline validation / preview panel fed by a dry-run of the current CSV. */
-export function ValidationPanel({ data, loading, error }: Props) {
+export function ValidationPanel({ data, loading, error, mode = 'preview' }: Props) {
   if (loading) {
     return (
       <div className="flex items-center gap-2 text-[13px] text-slate px-1 py-2">
@@ -30,18 +32,21 @@ export function ValidationPanel({ data, loading, error }: Props) {
   if (!data) return null;
 
   const saved = data.created + data.updated;
+  const result = mode === 'result';
 
   return (
     <div className="flex flex-col gap-2" role="status" aria-live="polite">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-        <Stat label="New" value={data.created} tone="success" />
+        <Stat label={result ? 'Added' : 'New'} value={data.created} tone="success" />
         <Stat label="Update" value={data.updated} tone="success" />
         <Stat label="Unchanged" value={data.skipped} tone="muted" />
-        <Stat label="Errors" value={data.failedCount} tone={data.failedCount ? 'error' : 'muted'} />
+        <Stat label={result ? 'Need fixing' : 'Errors'} value={data.failedCount} tone={data.failedCount ? 'error' : 'muted'} />
       </div>
 
       <p className="text-[12px] text-charcoal">
-        {saved > 0
+        {result
+          ? `${saved} saved. ${data.failedCount} ${data.failedCount === 1 ? 'row needs' : 'rows need'} fixing: marked in red in the table. Fix and press Import again (products already saved are not duplicated).`
+          : saved > 0
           ? `${saved} of ${data.total} product${data.total !== 1 ? 's' : ''} will be saved. Nothing has been saved yet.`
           : data.total === 0
             ? 'No products found — add at least one row with a Title and Price.'
@@ -53,7 +58,7 @@ export function ValidationPanel({ data, loading, error }: Props) {
           {data.failed.slice(0, MAX_SHOWN).map(f => (
             <div key={f.row} className="flex items-start gap-2 text-[12px]">
               <XCircle size={13} className="text-error shrink-0 mt-[1px]" />
-              <span className="text-slate">Row {f.row} — {f.error}</span>
+              <span className="text-slate">Row {Math.max(1, f.row - 1)}{f.values?.['Title'] ? ` (${f.values['Title']})` : ''} — {f.error}</span>
             </div>
           ))}
           {data.failedCount > MAX_SHOWN && (

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Eye, Save, Trash2, Upload } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
@@ -11,8 +11,16 @@ import { ImportProgress } from './ImportProgress';
 import { PlanLimitGate } from './PlanLimitGate';
 import { VariantMatrix } from './VariantMatrix';
 import { ImageManager } from './ImageManager';
+import { useProductLists } from './useProductLists';
+import { BulkVariantPhotos } from './BulkVariantPhotos';
+import { PhotoDropRows } from './PhotoDropRows';
+import { NewCategoryModal } from './NewCategoryModal';
+import { ApplyToSelectedBar } from './ApplyToSelectedBar';
 import { apiPreviewProductsCsv, apiCreateProductImportJob, type PlanLimit } from '@/api/services/bulkEditor';
+import { apiAddCategory } from '@/api/services/categories';
+import { useToast } from '@/contexts/ToastContext';
 import type { BulkImportData } from '@/api/services/bulkImport';
+import type { ImportJob } from '@/api/services/bulkEditor';
 import { groupByHandle, rowOptions, optionKey, type EditorRow } from './types';
 
 /**
@@ -25,11 +33,45 @@ export default function BulkEditorPage() {
   const navigate = useNavigate();
   const { storeId } = useStoreWorkspace();
   const ed = useBulkEditor(storeId);
+  const lists = useProductLists(storeId);
+  const toast = useToast();
+
+  // Create a category (or a subcategory of the row's category) without leaving the grid, then pick it in that cell.
+  const [ask, setAsk] = useState<{ kind: 'category' | 'subcategory'; rowId: string } | null>(null);
+  const parentOf = (rowId: string) => {
+    const row = ed.rows.find(r => r.id === rowId);
+    const name = (row?.cells['Product Category'] ?? '').trim();
+    return { name, cat: lists.categories.find(c => c.name.trim().toLowerCase() === name.toLowerCase()) };
+  };
+  const openCreate = (rawName: string, kind: 'category' | 'subcategory', rowId: string) => {
+    if (kind === 'subcategory' && !parentOf(rowId).cat) { toast.error('Pick a category first, then create its subcategory.'); return; }
+    if (rawName.trim()) { void createCategory(rawName, kind, rowId); return; }
+    setAsk({ kind, rowId }); // the dropdown has no typed name (short lists have no search box): ask for it
+  };
+  const createCategory = async (rawName: string, kind: 'category' | 'subcategory', rowId: string): Promise<boolean> => {
+    const name = rawName.trim();
+    if (!name) return false;
+    const parent = kind === 'subcategory' ? parentOf(rowId).cat : undefined;
+    if (kind === 'subcategory' && !parent) { toast.error('Pick a category first, then create its subcategory.'); return false; }
+    try {
+      await apiAddCategory({ name, storeId, parentId: parent?.id });
+      lists.reload();
+      ed.setCell(rowId, kind === 'category' ? 'Product Category' : 'Subcategory', name);
+      if (kind === 'category') ed.setCell(rowId, 'Subcategory', '');
+      toast.success((kind === 'category' ? 'Category "' : 'Subcategory "') + name + '" created.');
+      return true;
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Could not create it. Please try again.');
+      return false;
+    }
+  };
+
   const [limit, setLimit] = useState<PlanLimit | null>(null);
 
   const [preview, setPreview] = useState<BulkImportData | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [previewError, setPreviewError] = useState('');
+  const [panelIsResult, setPanelIsResult] = useState(false);
 
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
@@ -38,6 +80,21 @@ export default function BulkEditorPage() {
 
   const [variantHandle, setVariantHandle] = useState<string | null>(null);
   const [imageHandle, setImageHandle] = useState<string | null>(null);
+  const [variantPhotosHandle, setVariantPhotosHandle] = useState<string | null>(null);
+
+  // Autosave: the draft is saved by itself shortly after every change, so closing the tab never loses work.
+  const { dirty, saveDraft } = ed;
+  useEffect(() => {
+    if (!dirty) return;
+    const t = setTimeout(saveDraft, 1500);
+    return () => clearTimeout(t);
+  }, [dirty, ed.rows, saveDraft]);
+
+  // Photos dropped on the page: each becomes a product row. A grid that only holds blank rows is replaced.
+  const addPhotoRows = (newRows: typeof ed.rows) => {
+    const isBlank = (r: (typeof ed.rows)[number]) => Object.values(r.cells).every(v => !String(v ?? '').trim());
+    ed.replaceRows([...ed.rows.filter(r => !isBlank(r)), ...newRows]);
+  };
 
   const onLimit = useCallback((l: PlanLimit | null) => setLimit(l), []);
 
@@ -68,7 +125,7 @@ export default function BulkEditorPage() {
   const dupBlock = ed.duplicateCombos.length > 0;
 
   const runPreview = async () => {
-    setPreviewing(true); setPreviewError(''); setPreview(null);
+    setPreviewing(true); setPreviewError(''); setPreview(null); setPanelIsResult(false);
     try {
       const res = await apiPreviewProductsCsv(storeId, ed.csv);
       setPreview(res.data);
@@ -91,7 +148,31 @@ export default function BulkEditorPage() {
     } finally { setImporting(false); }
   };
 
-  const onSettled = useCallback(() => { setHistoryKey(k => k + 1); }, []);
+  // When an import ends: tell the seller plainly, and on a clean run empty the grid + draft so the same rows are not
+  // saved again by accident. If some rows failed, keep the grid so they can be fixed and imported again.
+  const { clearDraft, replaceRows } = ed;
+  const onSettled = useCallback((job: ImportJob) => {
+    setHistoryKey(k => k + 1);
+    if (job.status === 'failed') {
+      toast.error(job.error || 'The import failed. Nothing was lost: your rows are still here.');
+      return;
+    }
+    const done = job.created + job.updated;
+    if (job.failedCount > 0) {
+      // Show the failed rows in red + in the result panel so they can be fixed and imported again.
+      setPanelIsResult(true);
+      setPreview({
+        total: job.total, created: job.created, updated: job.updated, skipped: job.skipped, failedCount: job.failedCount,
+        failed: job.failedRows.map(r => ({ ...r, values: r.values ?? {} })), skippedRows: [], columns: [], warnings: job.warnings,
+      });
+      toast.error(done + ' saved' + (job.skipped ? ', ' + job.skipped + ' already saved' : '') + ', ' + job.failedCount + (job.failedCount === 1 ? ' row needs' : ' rows need') + ' fixing. Fix the red rows and import again.');
+      return;
+    }
+    setPreview(null);
+    toast.success(done + (done === 1 ? ' product' : ' products') + ' saved' + (job.skipped ? ' (' + job.skipped + ' unchanged)' : '') + '.');
+    clearDraft();
+    replaceRows([]);
+  }, [toast, clearDraft, replaceRows]);
 
   // ── Variant matrix ───────────────────────────────────────────────────────────
   const openVariants = (handle: string) => setVariantHandle(handle);
@@ -170,6 +251,14 @@ export default function BulkEditorPage() {
           </div>
         )}
 
+        {/* Drop photos -> product rows */}
+        <PhotoDropRows storeId={storeId} columns={ed.columns} onRows={addPhotoRows} />
+
+        {/* Apply one choice to many selected products */}
+        {ed.selected.size > 0 && (
+          <ApplyToSelectedBar count={ed.selected.size} lists={lists} onApply={ed.bulkEdit} onClear={ed.clearSelection} />
+        )}
+
         {/* Grid */}
         <ProductGrid
           rows={ed.rows}
@@ -189,10 +278,13 @@ export default function BulkEditorPage() {
           onBulkEdit={ed.bulkEdit}
           onOpenVariants={openVariants}
           onOpenImages={setImageHandle}
+          onOpenVariantPhotos={setVariantPhotosHandle}
+          lists={lists}
+          onCreateCategory={openCreate}
         />
 
         {/* Validation / preview */}
-        <ValidationPanel data={preview} loading={previewing} error={previewError} />
+        <ValidationPanel data={preview} loading={previewing} error={previewError} mode={panelIsResult ? 'result' : 'preview'} />
 
         {/* Import history */}
         <ImportProgress storeId={storeId} activeJobId={activeJobId} onSettled={onSettled} refreshKey={historyKey} />
@@ -215,6 +307,27 @@ export default function BulkEditorPage() {
           existingKeys={existingKeysFor(variantHandle)}
           onClose={() => setVariantHandle(null)}
           onApply={applyVariants}
+        />
+      )}
+
+      {/* Ask for a name when "Create category" is chosen without one typed */}
+      {ask && (
+        <NewCategoryModal
+          kind={ask.kind}
+          parentName={parentOf(ask.rowId).name || undefined}
+          onClose={() => setAsk(null)}
+          onCreate={name => createCategory(name, ask.kind, ask.rowId)}
+        />
+      )}
+
+      {/* Variant photos modal (same screen as the product form) */}
+      {variantPhotosHandle !== null && (
+        <BulkVariantPhotos
+          storeId={storeId}
+          handle={variantPhotosHandle}
+          rows={ed.rows}
+          onPatch={ed.patchRows}
+          onClose={() => setVariantPhotosHandle(null)}
         />
       )}
 
