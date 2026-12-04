@@ -1,8 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this file registers renderers, it exports none */
-import { applyBlockStyle } from '../../blockStyle';
-import { useState } from 'react';
 import { newTabProps } from '@/features/storefront-themes/linkTarget';
-import { Download, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { renderRichText } from '@/utils/richText';
@@ -15,9 +12,9 @@ import { FreshcartBox } from '../ui/freshcartUi';
 import { baseTheme as t } from '../theme.base';
 import { registerFreshcartSection, resolveFreshcartSection } from './freshcartSectionRegistry';
 import { convertForeignSection, isForeignThemeKey } from '../../storeSections/foreignSection';
-import { LinkOrDiv } from './freshcartSignature';
 import { FreshcartSectionShell } from './freshcartSectionsPort';
 import { renderStoreSection } from '../../storeSections/renderStoreSection';
+import { renderFreshcartGrocerySection } from './freshcartGrocerySections';
 
 const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
 
@@ -103,102 +100,6 @@ function FeatureList({ settings, blocks }: { settings: Record<string, any>; bloc
   );
 }
 
-// ── Photo switcher: one big photo with toggle buttons ──
-function Switcher({ settings, blocks }: { settings: Record<string, any>; blocks: Block[] }) {
-  const [on, setOn] = useState(0);
-  if (blocks.length === 0) return null;
-  const cur = Math.min(on, blocks.length - 1);
-  return (
-    <section className="lds" style={{ padding: '40px 0' }}>
-      <div className="fcs-sim-frame" style={{ borderRadius: 50 }}>
-        <div className="fcs-sim-scene" style={{ width: '100%', borderRadius: 0, aspectRatio: '16 / 8' }}>
-          {blocks.map((b, i) => {
-            const img = text(((b.settings ?? {}) as Record<string, any>).imageUrl);
-            return img ? <img key={String(b._id ?? i)} src={img} alt="" loading="lazy" style={{ opacity: i === cur ? 1 : 0, transition: 'opacity .7s ease' }} /> : null;
-          })}
-        </div>
-        {text(settings.label) && <p className="fcs-sim-label">{text(settings.label)}</p>}
-        <div className="fcs-sim-row">
-          {blocks.map((b, i) => {
-            const s = (b.settings ?? {}) as Record<string, any>;
-            const id = String(b._id ?? i);
-            return (
-              <PreviewBlock key={id} blockId={id}>
-                <button type="button" aria-pressed={i === cur} onClick={() => setOn(i)} className="fcs-pill" style={i === cur ? { background: '#1F2937', color: '#fff' } : undefined}>{text(s.title) || String(i + 1)}</button>
-              </PreviewBlock>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ── Documents: brochure cards (photo + circle arrow) and a searchable datasheet table ──
-function Documents({ settings, blocks }: { settings: Record<string, any>; blocks: Block[] }) {
-  const { resolveLink } = useStorefront();
-  const [q, setQ] = useState('');
-  if (blocks.length === 0) return null;
-  const cards = blocks.filter(b => text((b.settings as any)?.imageUrl));
-  const rows = blocks.filter(b => !text((b.settings as any)?.imageUrl)).filter(b => {
-    const s = (b.settings ?? {}) as Record<string, any>;
-    return `${text(s.title)} ${text(s.kind)}`.toLowerCase().includes(q.trim().toLowerCase());
-  });
-  const hrefOf = (s: Record<string, any>) => { const target = s.link ? resolveLink(s.link) : null; return { href: target?.href ?? target?.to ?? '#', blank: target?.newTab !== false }; };
-  return (
-    <section className="lds" style={{ padding: '110px 0 40px' }}>
-      <div className="fcs-wrap" style={{ maxWidth: 1430 }}>
-        <div style={{ background: '#fff', borderRadius: 50, padding: '40px 44px 56px' }}>
-          {text(settings.heading) && <h2 className="fcs-h2" style={{ marginBottom: 40 }}>{text(settings.heading)}</h2>}
-          {cards.length > 0 && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: 28 }}>
-              {cards.map((b, i) => {
-                const s = (b.settings ?? {}) as Record<string, any>;
-                const id = String(b._id ?? i);
-                return (
-                  <PreviewBlock key={id} blockId={id}>
-                    <LinkOrDiv link={s.link} className="fcs-tile fcs-tile--photo" style={{ height: 260, gridColumn: 'auto' }}>
-                      <img src={text(s.imageUrl)} alt="" loading="lazy" />
-                      <div className="fcs-tile-foot"><span className="fcs-tile-title" style={{ fontSize: 18 }}>{text(s.title)}</span><span className="fcs-circ" aria-hidden><ArrowUpRight size={22} strokeWidth={1.4} /></span></div>
-                    </LinkOrDiv>
-                  </PreviewBlock>
-                );
-              })}
-            </div>
-          )}
-          {blocks.length > cards.length && (
-            <div style={{ marginTop: cards.length ? 64 : 0 }}>
-              <label className="fcs-search" style={{ marginBottom: 28 }}>
-                <input value={q} onChange={e => setQ(e.target.value)} placeholder={text(settings.searchPlaceholder) || 'Search by name or reference'} aria-label={text(settings.searchPlaceholder) || 'Search by name or reference'} />
-                <Search size={18} color="#6B7280" aria-hidden />
-              </label>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
-                <thead><tr style={{ textAlign: 'left', color: '#1F2937' }}><th style={{ padding: '14px 8px', fontWeight: 400, background: 'transparent' }}>{text(settings.nameLabel) || 'Name'}</th><th style={{ padding: '14px 8px', fontWeight: 400, background: 'transparent', textAlign: 'center' }}>{text(settings.refLabel) || 'Reference'}</th><th style={{ background: 'transparent' }} /></tr></thead>
-                <tbody>
-                  {rows.map((b, i) => {
-                    const s = (b.settings ?? {}) as Record<string, any>;
-                    const id = String(b._id ?? i);
-                    const h = hrefOf(s);
-                    return (
-                      applyBlockStyle(<tr key={id} style={{ borderTop: '1px solid #1F2937' }}>
-                          <td style={{ padding: '14px 8px' }}>{text(s.title)}</td>
-                          <td style={{ padding: '14px 8px', textAlign: 'center' }}><bdi>{text(s.kind)}</bdi></td>
-                          <td style={{ padding: '10px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                            <a href={h.href} {...(h.blank ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="fcs-pill fcs-pill--solid" style={{ padding: '6px 18px', marginRight: 8 }}>Download <Download size={14} aria-hidden /></a>
-                          </td>
-                        </tr>, s.style)
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ── Registration ────────────────────────────────────────────────────────────
 const categoryTabs = () => <section className="pb-6 pt-2"><FreshcartHeroCategoryBanner /></section>;
 
@@ -208,9 +109,9 @@ registerFreshcartSection('hero_banner', categoryTabs);
 registerFreshcartSection('theme_section', (sec, blocks, col, dynamic) => {
   const key = String(sec.settings?.sectionKey || '');
   if (key === 'freshcart.category_tabs') return categoryTabs();
-  if (key === 'freshcart.switcher') return <Switcher settings={sec.settings} blocks={blocks} />;
-  if (key === 'freshcart.documents') return <Documents settings={sec.settings} blocks={blocks} />;
   if (key === 'freshcart.highlights') return <FeatureList settings={sec.settings} blocks={blocks} />;
+  const grocery = renderFreshcartGrocerySection(key, sec, blocks);
+  if (grocery) return grocery;
   // another theme's section: shown through this theme's own matching section instead of being dropped
   if (isForeignThemeKey(key, 'freshcart.')) {
     const c = convertForeignSection(sec, blocks);

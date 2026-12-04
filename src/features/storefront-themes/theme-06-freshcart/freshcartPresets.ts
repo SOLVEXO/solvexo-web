@@ -1,96 +1,122 @@
 import type { ThemeCustomSectionPreset } from '../themeManifest';
 
-/** One-click starting points for the freshcart.pt style sections (shown as cards in Add section). Copy is neutral on purpose: the seller replaces it. */
+/** One-click starting points for the Freshcart grocery sections (shown as cards in Add section). Copy is neutral on purpose: the seller replaces it. */
 export const FRESHCART_PRESETS: Record<string, ThemeCustomSectionPreset[]> = {
-  'freshcart.bento': [{
-    id: 'highlights',
-    name: 'Highlights grid',
-    description: 'Photo tiles with round arrows, white product cards and one copper number tile, like the freshcart.pt home page.',
-    settings: { eyebrow: 'Highlights', heading: 'The right information at the right time.', text: 'Quick access to datasheets, catalogues and news. Clear, organised documentation for informed decisions.' },
+  'freshcart.featured_categories': [{
+    id: 'six-up',
+    name: 'Six categories',
+    description: 'A 6-up grid of category cards (photo + name), like the Freshcart home page.',
+    settings: { heading: 'Featured Categories', style: 'grid' },
     blocks: [
-      { title: 'Datasheets', size: 'medium', tone: 'photo', height: 'medium' },
-      { title: 'Featured product', size: 'normal', tone: 'light', height: 'tall' },
-      { title: '100', caption: 'Stores nationwide', size: 'small', tone: 'stat', height: 'compact' },
-      { title: 'Resellers', size: 'normal', tone: 'photo', height: 'short' },
-      { title: 'Product one', size: 'normal', tone: 'light', height: 'standard' },
-      { title: 'Catalogue', size: 'wide', tone: 'photo', height: 'standard' },
-      { title: 'Product two', size: 'normal', tone: 'light', height: 'standard' },
+      { title: 'Vegetables' }, { title: 'Fruits' }, { title: 'Dairy' },
+      { title: 'Bakery' }, { title: 'Beverages' }, { title: 'Snacks' },
     ],
   }],
-  'freshcart.projects': [{
-    id: 'projects',
-    name: 'Projects carousel',
-    description: 'A white panel with a drag carousel of project photos and the rotating "drag" badge.',
-    settings: { eyebrow: 'Projects', heading: 'Ideas that light the way.', text: 'Explore tailored solutions, designed to answer the needs of each space with precision.', dragText: 'Drag to see more amazing projects' },
-    blocks: [{ title: '' }, { title: '' }, { title: '' }, { title: '' }],
-  }],
-  'freshcart.stacked': [{
-    id: 'values',
-    name: 'Five values',
-    description: 'A dark card with five stacked layers; click a layer to open its text and photos.',
-    settings: {},
+  'freshcart.promo_banners': [
+    {
+      id: 'two-up',
+      name: 'Two promo banners',
+      description: 'Two wide promo cards side by side with a dark Shop Now button.',
+      settings: { columns: '2' },
+      blocks: [
+        { heading: 'Fresh Fruits & Vegetables', text: 'Get Upto 40% Off', ctaText: 'Shop Now' },
+        { heading: 'Freshly Baked Buns', text: 'Get Upto 30% Off', ctaText: 'Shop Now' },
+      ],
+    },
+    {
+      id: 'three-up',
+      name: 'Three promo banners',
+      description: 'Three promo cards in a row.',
+      settings: { columns: '3' },
+      blocks: [
+        { heading: 'Daily Best Sells', text: 'Up to 25% Off', ctaText: 'Shop Now' },
+        { heading: 'Special Offers', text: 'Up to 50% Off', ctaText: 'Shop Now' },
+        { heading: 'New Arrivals', text: 'Fresh this week', ctaText: 'Shop Now' },
+      ],
+    },
+  ],
+  'freshcart.deal_of_day': [{
+    id: 'deal',
+    name: 'Deal of the day',
+    description: 'Deal cards with a photo, price and a live countdown.',
+    settings: { heading: 'Deal of the Day', countdownHours: '8' },
     blocks: [
-      { title: 'INNOVATION', heading: 'For those who demand more from lighting', text: 'We turn light into innovative solutions that make a difference, anticipating needs with technology.' },
-      { title: 'QUALITY', heading: 'For those who never give up excellence', text: 'Quality in every detail, from the first sketch to the finished product.' },
-      { title: 'EFFICIENCY', heading: 'For those who value every resource', text: 'Performance and energy savings thought through for every project.' },
-      { title: 'EXPERTISE', heading: 'For those who look for solutions in the right hands', text: 'A specialised team ready to advise you.' },
-      { title: 'SUSTAINABILITY', heading: 'For those for whom sustainability is a principle', text: 'Responsible choices that last.' },
+      { title: 'Organic Apples', price: '$4.99', compareAt: '$6.99', ctaText: 'Shop Now' },
+      { title: 'Fresh Milk', price: '$2.49', compareAt: '$3.49', ctaText: 'Shop Now' },
+      { title: 'Whole Wheat Bread', price: '$1.99', compareAt: '$2.99', ctaText: 'Shop Now' },
+      { title: 'Free Range Eggs', price: '$3.99', compareAt: '$4.99', ctaText: 'Shop Now' },
     ],
   }],
-  'freshcart.simulation': [{
-    id: 'zones',
-    name: 'Five light zones',
-    description: 'A scene with five switches. Add the "lights off" photo and an "all lights on" photo; the glow follows the switches.',
-    settings: { label: 'Switches' },
-    blocks: [{ title: 'ZONE 1' }, { title: 'ZONE 2' }, { title: 'ZONE 3' }, { title: 'ZONE 4' }, { title: 'ZONE 5' }],
-  }],
-  'freshcart.timeline': [{
-    id: 'journey',
-    name: 'Company timeline',
-    description: 'A copper carousel: one year per slide with a large watermark.',
-    settings: {},
+  'freshcart.features_strip': [{
+    id: 'four-features',
+    name: 'Four features',
+    description: 'A row of icon + title + text features (shipping, returns, support).',
+    settings: { style: 'plain' },
     blocks: [
-      { year: '2026', title: 'New website', text: 'A more intuitive, modern and functional online platform with easy access to our catalogue.' },
-      { year: '2020', title: 'New range', text: 'We launched our latest range.' },
-      { year: '2014', title: 'Our beginning', text: 'The company was founded with a clear goal: better light.' },
+      { icon: 'truck', title: 'Free Shipping', description: 'On all orders over $50.' },
+      { icon: 'refresh', title: 'Easy Returns', description: '30-day return policy.' },
+      { icon: 'shield', title: 'Secure Checkout', description: 'Safe & encrypted payments.' },
+      { icon: 'headphones', title: 'Support', description: 'Here to help you 24/7.' },
     ],
   }],
-  'freshcart.mission': [{
-    id: 'mvv',
-    name: 'Mission, vision, values',
-    description: 'A tilted oval photo with three frosted cards.',
-    settings: {},
+  'freshcart.testimonials': [{
+    id: 'three-reviews',
+    name: 'Three testimonials',
+    description: 'Three customer quote cards with a star rating.',
+    settings: { heading: 'What our customers say' },
     blocks: [
-      { icon: 'sparkles', eyebrow: 'Mission', title: 'Light that answers the need.', text: 'To deliver reliable solutions that respond to what each project asks for.' },
-      { icon: 'star', eyebrow: 'Vision', title: 'Develop solutions with criteria.', text: 'To keep growing as a brand professionals trust: more performance, more rigour, more return.' },
-      { icon: 'shield', eyebrow: 'Values', title: 'Quality, innovation and commitment.', text: 'We believe in applied quality, technological evolution and human commitment.' },
+      { quote: 'Great quality and always fresh. My go-to grocery store.', author: 'Ayesha K.', role: 'Lahore' },
+      { quote: 'Fast delivery and the best prices in town.', author: 'Bilal R.', role: 'Karachi' },
+      { quote: 'Love the wide range of organic options.', author: 'Fatima S.', role: 'Islamabad' },
     ],
   }],
-  'freshcart.collage': [{
-    id: 'about-hero',
-    name: 'About page opening',
-    description: 'Six photos around a big headline that grows while you scroll.',
-    settings: { heading: 'The future of lighting goes through us.' },
-    blocks: [{}, {}, {}, {}, {}, {}],
+  'freshcart.app_download': [{
+    id: 'app-band',
+    name: 'App download band',
+    description: 'A dark band with a heading, a line, store buttons and a phone photo.',
+    settings: { heading: 'Shop on the go', style: 'dark' },
+    blocks: [
+      { title: 'App Store' }, { title: 'Google Play' },
+    ],
   }],
-  'freshcart.districts': [{
-    id: 'finder',
-    name: 'Reseller finder',
-    description: 'District slider, towns and shop cards. Replace the sample shop with your own.',
-    settings: {},
-    blocks: [{ district: 'District one', town: 'Town one', title: 'Your shop name', phone: '', email: '', address: '', website: '' }],
+  'freshcart.newsletter': [{
+    id: 'newsletter',
+    name: 'Newsletter band',
+    description: 'A dark band with an email sign-up box.',
+    settings: { heading: 'Stay in the loop', placeholder: 'Enter your email', ctaText: 'Subscribe' },
+    blocks: [],
   }],
-  'freshcart.documents': [{
-    id: 'catalogues',
-    name: 'Catalogues and datasheets',
-    description: 'A searchable table of datasheets with Download buttons. Add a cover photo to any item to turn it into a big card.',
-    settings: { heading: 'Datasheets' },
-    blocks: [{ title: 'Product datasheet', kind: 'REF-0001' }, { title: 'Another datasheet', kind: 'REF-0002' }],
+  'freshcart.blog_recipes': [{
+    id: 'three-posts',
+    name: 'Three articles',
+    description: 'Three article cards (photo + title + text + link).',
+    settings: { heading: 'From the blog' },
+    blocks: [
+      { title: '5 Easy Summer Recipes', text: 'Quick and healthy meals for the season.', ctaText: 'Read more' },
+      { title: 'How to Store Fresh Produce', text: 'Tips to keep your vegetables fresh longer.', ctaText: 'Read more' },
+      { title: 'The Benefits of Organic Food', text: 'Why organic is worth it.', ctaText: 'Read more' },
+    ],
   }],
-  'freshcart.statement': [{
-    id: 'excellence',
-    name: 'Commitment statement',
-    description: 'Centred statement, outlined button and a wide photo.',
-    settings: { eyebrow: 'About us', heading: 'A commitment to excellence', text: 'For over 10 years a reference in the market: technical strength, clear communication and solutions aligned with the demands of our partners and customers.', ctaText: 'Learn more' },
+  'freshcart.stores': [{
+    id: 'three-stores',
+    name: 'Three stores',
+    description: 'Three store cards (photo + name + address + phone).',
+    settings: { heading: 'Stores in your area' },
+    blocks: [
+      { name: 'Downtown Store', address: '12 Main Street, Lahore', phone: '+92 42 111 000 111' },
+      { name: 'Northside Store', address: '45 Garden Road, Karachi', phone: '+92 21 111 000 222' },
+      { name: 'West End Store', address: '7 Hill Road, Islamabad', phone: '+92 51 111 000 333' },
+    ],
+  }],
+  'freshcart.areas': [{
+    id: 'areas',
+    name: 'Delivery areas',
+    description: 'A row of rounded chips listing your delivery areas.',
+    settings: { heading: 'Areas we deliver to' },
+    blocks: [
+      { title: 'Lahore' }, { title: 'Karachi' }, { title: 'Islamabad' },
+      { title: 'Rawalpindi' }, { title: 'Faisalabad' }, { title: 'Multan' },
+      { title: 'Peshawar' }, { title: 'Quetta' },
+    ],
   }],
 };
