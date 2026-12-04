@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ImageOff, Truck, X } from 'lucide-react';
+import { ImageOff, Trash2, Truck, X } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { useCartContext } from '@/contexts/CartContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicStoreProducts, type PublicStoreProduct } from '@/api/services/store';
 import { apiGetShippingZones } from '@/api/services/shipping';
-import { displayMoney, displayMoneySum, moneyText, type MoneyLine } from '../../core/money';
+import { displayMoney, moneyText, type MoneyLine } from '../../core/money';
 import { cartLineNotes } from '../../core/merchandising/purchaseNotes';
 import { CartDrawerContext } from '../../cartDrawerContext';
 import { useDialogFocus } from '../../core/hooks/useDialogFocus';
@@ -74,7 +74,7 @@ function MiniCartUpsell({ inCart, onAdded }: { inCart: string[]; onAdded: () => 
 
 /** Free-delivery progress from the store's own shipping zones (the smallest active free-shipping threshold);
  *  shows nothing when the store has no threshold or a line's currency can't be converted, so it never invents a number. */
-function MiniCartFreeShipping({ lines }: { lines: MoneyLine[] }) {
+function MiniCartFreeShipping({ lines, onCheckout }: { lines: MoneyLine[]; onCheckout: () => void }) {
   const { store } = useStorefront();
   const { currency, convert, canConvert } = useCurrencyPreference();
   const [threshold, setThreshold] = useState<number | null>(null);
@@ -99,6 +99,16 @@ function MiniCartFreeShipping({ lines }: { lines: MoneyLine[] }) {
   const remaining = target - subtotal;
   const pct = target > 0 ? Math.min(Math.max((subtotal / target) * 100, 0), 100) : 100;
   const unlocked = remaining <= 0;
+  if (unlocked) {
+    return (
+      <div className="px-6 pb-3">
+        <div role="status" className="rounded-lg p-4 text-sm" style={{ background: 'rgba(239,68,68,.25)', color: '#991B1B' }}>
+          {ts('cart.freeDeliveryAlert', 'You’ve got FREE delivery. Start')}{' '}
+          <button type="button" onClick={onCheckout} className="cursor-pointer border-0 bg-transparent p-0 font-medium underline" style={{ color: '#991B1B' }}>{ts('cart.checkoutNow', 'checkout now!')}</button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="px-6 pb-3" role="status" aria-live="polite">
       <p className="m-0 mb-2 flex items-center gap-2 text-xs font-medium" style={{ color: unlocked ? t.colors.accent : '#1F2937' }}>
@@ -119,7 +129,7 @@ function MiniCart({ onClose }: { onClose: () => void }) {
   useDialogFocus(ref, onClose);
   const navigate = useNavigate();
   const { store } = useStorefront();
-  const { cart, loading, removeItem, error } = useCartContext();
+  const { cart, loading, removeItem, setQty, error } = useCartContext();
   const { currency, convert, canConvert } = useCurrencyPreference();
   const [busy, setBusy] = useState<string | null>(null);
   const items = cart?.items ?? [];
@@ -133,6 +143,12 @@ function MiniCart({ onClose }: { onClose: () => void }) {
     setBusy(variantId);
     try { await removeItem(productId, variantId); } finally { setBusy(null); }
   };
+  const changeQty = async (i: (typeof items)[number], delta: number) => {
+    const next = i.quantity + delta;
+    if (next < 1) return;
+    setBusy(i.productVariantId);
+    try { await setQty(i.productId, i.productVariantId, next); } finally { setBusy(null); }
+  };
 
   return (
     <div className="fixed inset-0 z-[200]">
@@ -141,13 +157,12 @@ function MiniCart({ onClose }: { onClose: () => void }) {
         style={{ background: '#fff', color: '#1F2937', fontFamily: t.fonts.body, boxShadow: '-12px 0 40px -16px rgba(0,0,0,.3)' }}>
         <div className="flex items-center justify-between gap-3 px-6 pb-4 pt-6">
           <div>
-            <h2 className="m-0 text-[18px] font-semibold">{ts('cart.myCart', 'My cart')}</h2>
+            <h2 className="m-0 text-[18px] font-semibold">{ts('cart.shopCart', 'Shop Cart')}</h2>
             {count > 0 && <p className="m-0 mt-0.5 text-xs" style={{ color: '#6B7280' }}>{count === 1 ? ts('cart.itemInCart', '1 item in cart') : ts('cart.itemsInCart', '{{count}} items in cart', { count })}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label={ts('cart.close', 'Close cart')} className="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent transition hover:bg-[#f1efed]" style={{ color: '#1F2937' }}><X size={20} strokeWidth={1.4} /></button>
         </div>
-        {items.length > 0 && <div className="px-6 pb-3"><FreshcartButton variant="outline" block onClick={() => go('/cart')}>{ts('cart.viewEdit', 'View or edit your cart')}</FreshcartButton></div>}
-        {items.length > 0 && <MiniCartFreeShipping lines={lines} />}
+        {items.length > 0 && <MiniCartFreeShipping lines={lines} onCheckout={() => go('/checkout')} />}
         {error && <p role="alert" className="m-0 px-4 pb-2 text-xs" style={{ color: t.colors.danger }}>{error}</p>}
         <ul className="m-0 flex-1 list-none overflow-y-auto p-0" style={{ borderTop: items.length ? `1px solid ${t.colors.border}` : 'none' }}>
           {loading && !cart && <li className="p-4 text-sm" style={{ color: t.colors.inkMuted }}>{ts('pg.loading', 'Loading')}</li>}
@@ -159,28 +174,46 @@ function MiniCart({ onClose }: { onClose: () => void }) {
           )}
           {items.map(i => {
             const img = i.image?.[0] ?? i.images?.[0];
+            const price = unit(i) * i.quantity;
+            const compare = null;
+            const variant = (i.options ?? []).map(o => o.value).join(' · ');
             return (
-              <li key={`${i.productId}:${i.productVariantId}`} className="flex items-center gap-3 p-4" style={{ borderBottom: `1px solid ${t.colors.border}` }}>
-                <span className="text-sm">{i.quantity}×</span>
-                <Link to={`/product/${i.productId}`} onClick={onClose} className="grid size-14 shrink-0 place-items-center overflow-hidden" style={{ background: t.colors.bgAlt }}>
-                  {img ? <img {...imgProps(img, [96, 160], '56px')} alt={i.name} className="size-full object-contain" /> : <ImageOff size={18} aria-hidden style={{ color: t.colors.inkMuted }} />}
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <p className="m-0 line-clamp-2 text-xs font-medium leading-snug">{i.name}</p>
-                  <p className="m-0 mt-1 text-xs font-semibold">{displayMoney(conv, unit(i) * i.quantity, i.currency ?? base, { productId: i.productId, variantId: i.productVariantId })}</p>
-                  {i.isBundle && <p className="m-0 text-[11px]" style={{ color: t.colors.inkMuted }}>{ts('product.bundleBadge', 'Bundle')}</p>}
-                  {cartLineNotes(i).preorder &&<p role="status" className="m-0 text-[11px]" style={{ color: t.colors.inkMuted }}>{cartLineNotes(i).preorder}</p>}
-                  {(i.unavailable || i.b2bError) && <p role="alert" className="m-0 text-[11px]" style={{ color: t.colors.danger }}>{i.b2bError ?? ts('cart.itemUnavailableShort', 'No longer available')}</p>}
+              <li key={`${i.productId}:${i.productVariantId}`} className="flex items-center gap-3 px-6 py-3" style={{ borderBottom: `1px solid ${t.colors.border}` }}>
+                <div className="flex min-w-0 flex-1 items-center">
+                  <Link to={`/product/${i.productId}`} onClick={onClose} className="grid size-16 shrink-0 place-items-center overflow-hidden" style={{ background: t.colors.bgAlt }}>
+                    {img ? <img {...imgProps(img, [96, 160], '64px')} alt={i.name} className="size-full object-contain" /> : <ImageOff size={18} aria-hidden style={{ color: t.colors.inkMuted }} />}
+                  </Link>
+                  <div className="ml-3 min-w-0 flex-1">
+                    <Link to={`/product/${i.productId}`} onClick={onClose} className="text-inherit no-underline"><h6 className="m-0 text-sm font-semibold leading-snug">{i.name}</h6></Link>
+                    {variant && <span className="block"><small style={{ color: t.colors.inkMuted }}>{variant}</small></span>}
+                    <div className="mt-2 leading-none">
+                      <button type="button" onClick={() => remove(i.productId, i.productVariantId)} disabled={busy === i.productVariantId} aria-label={ts('cart.removeItem', 'Remove {{name}}', { name: i.name })} className="flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 disabled:opacity-40" style={{ color: t.colors.accent }}>
+                        <Trash2 size={14} aria-hidden />
+                        <span className="text-sm" style={{ color: t.colors.inkMuted }}>{ts('cart.remove', 'Remove')}</span>
+                      </button>
+                    </div>
+                    {i.isBundle && <p className="m-0 mt-1 text-[11px]" style={{ color: t.colors.inkMuted }}>{ts('product.bundleBadge', 'Bundle')}</p>}
+                    {cartLineNotes(i).preorder && <p role="status" className="m-0 mt-1 text-[11px]" style={{ color: t.colors.inkMuted }}>{cartLineNotes(i).preorder}</p>}
+                    {(i.unavailable || i.b2bError) && <p role="alert" className="m-0 mt-1 text-[11px]" style={{ color: t.colors.danger }}>{i.b2bError ?? ts('cart.itemUnavailableShort', 'No longer available')}</p>}
+                  </div>
                 </div>
-                <button type="button" onClick={() => remove(i.productId, i.productVariantId)} disabled={busy === i.productVariantId} aria-label={ts('cart.removeItem', 'Remove {{name}}', { name: i.name })} className="lb-icon-btn disabled:opacity-40"><X size={14} aria-hidden /></button>
+                <div className="flex w-1/5 shrink-0 items-center justify-between rounded-lg" style={{ border: `1px solid ${t.colors.border}` }}>
+                  <button type="button" onClick={() => changeQty(i, -1)} disabled={busy === i.productVariantId} aria-label={ts('cart.decreaseQty', 'Decrease quantity')} className="cursor-pointer border-0 bg-transparent py-1 disabled:opacity-40" style={{ width: 32, borderRight: `1px solid ${t.colors.border}` }}>−</button>
+                  <input type="number" step={1} min={1} value={i.quantity} readOnly aria-label={ts('cart.quantity', 'Quantity')} className="h-7 bg-transparent px-2 text-center" style={{ width: 36, border: 0 }} />
+                  <button type="button" onClick={() => changeQty(i, 1)} disabled={busy === i.productVariantId} aria-label={ts('cart.increaseQty', 'Increase quantity')} className="cursor-pointer border-0 bg-transparent py-1 disabled:opacity-40" style={{ width: 32, borderLeft: `1px solid ${t.colors.border}` }}>+</button>
+                </div>
+                <div className="w-1/5 shrink-0 text-center">
+                  <span className="text-sm font-bold" style={{ color: compare ? t.colors.danger : '#1F2937' }}>{displayMoney(conv, price, i.currency ?? base, { productId: i.productId, variantId: i.productVariantId })}</span>
+                  {compare != null && compare > price && <div className="text-xs line-through" style={{ color: t.colors.inkMuted }}>{displayMoney(conv, compare, i.currency ?? base, { productId: i.productId, variantId: i.productVariantId })}</div>}
+                </div>
               </li>
             );
           })}
         </ul>
         {t.cartUpsell && items.length > 0 && <MiniCartUpsell inCart={items.map(i => i.productId)} onAdded={() => undefined} />}
-        {items.length > 0 && <div className="flex flex-col gap-3 p-6" style={{ borderTop: `1px solid ${t.colors.border}` }}>
-          <p className="m-0 text-center text-sm"><span style={{ color: t.colors.inkMuted }}>{ts('cart.subtotal', 'Subtotal')}: </span><b className="text-lg">{displayMoneySum(conv, lines)}</b></p>
-          <FreshcartButton block disabled={items.length === 0 || items.some(i => i.unavailable)} onClick={() => go('/checkout')}>{ts('cart.goToCheckout', 'Go to checkout')}</FreshcartButton>
+        {items.length > 0 && <div className="flex items-center justify-between gap-3 p-6" style={{ borderTop: `1px solid ${t.colors.border}` }}>
+          <FreshcartButton onClick={() => go('/search')}>{ts('cart.continueShopping', 'Continue Shopping')}</FreshcartButton>
+          <FreshcartButton variant="dark" onClick={() => go('/cart')}>{ts('cart.updateCart', 'Update Cart')}</FreshcartButton>
         </div>}
       </div>
     </div>
