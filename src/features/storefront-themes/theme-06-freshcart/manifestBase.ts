@@ -182,6 +182,32 @@ export const baseManifest: ThemeManifest = {
       initialBlocks: 2,
     },
     {
+      key: 'freshcart.daily_best_sells', label: 'Daily best sells', color: '#1F2937',
+      description: 'A horizontal row of product cards with an optional promo banner as the first cell (photo + heading + line + green button).',
+      fields: [
+        { key: 'eyebrow', kind: 'text', label: 'Small label above', maxLength: 60 },
+        { key: 'heading', kind: 'text', label: 'Heading', maxLength: 120 },
+        { key: 'promoHeading', kind: 'text', label: 'Promo heading (optional)', maxLength: 80 },
+        { key: 'promoText', kind: 'textarea', label: 'Promo text (optional)', rows: 2, maxLength: 200 },
+        { key: 'promoImageUrl', kind: 'image', label: 'Promo background photo (optional)' },
+        { key: 'promoCtaText', kind: 'text', label: 'Promo button text', maxLength: 30 },
+        { key: 'promoCtaLink', kind: 'link', label: 'Promo button link' },
+      ],
+      defaults: { heading: 'Daily Best Sells', promoCtaText: 'Shop Now' },
+      block: {
+        key: 'product', label: 'Product',
+        fields: [
+          { key: 'imageUrl', kind: 'image', label: 'Photo' },
+          { key: 'title', kind: 'text', label: 'Name', maxLength: 80 },
+          { key: 'price', kind: 'text', label: 'Price', maxLength: 20 },
+          { key: 'compareAt', kind: 'text', label: 'Compare-at price (optional)', maxLength: 20 },
+          { key: 'ctaText', kind: 'text', label: 'Button text', maxLength: 30 },
+          { key: 'ctaLink', kind: 'link', label: 'Button link' },
+        ],
+      },
+      initialBlocks: 3,
+    },
+    {
       key: 'freshcart.deal_of_day', label: 'Deal of the day', color: '#1F2937',
       description: 'Deal cards with a photo, price, a live countdown and a green button.',
       fields: [

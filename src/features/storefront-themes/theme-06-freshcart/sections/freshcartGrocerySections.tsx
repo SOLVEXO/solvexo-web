@@ -151,6 +151,55 @@ function DealOfDay({ settings, blocks }: { settings: Record<string, any>; blocks
   );
 }
 
+// ── 3b. Daily best sells (horizontal scroll: promo lead + product cards) ─────
+function DailyBestSells({ settings, blocks }: { settings: Record<string, any>; blocks: Block[] }) {
+  const promoImage = text(settings.promoImageUrl);
+  const promoHeading = text(settings.promoHeading);
+  const promoText = text(settings.promoText);
+  const hasPromo = promoImage || promoHeading || promoText;
+  if (!hasPromo && blocks.length === 0) return null;
+  return (
+    <section className="py-2">
+      <FreshcartBox padY={false}>
+        <Head heading={text(settings.heading)} eyebrow={text(settings.eyebrow)} />
+        <div className="w-full overflow-x-auto pb-6">
+          <div className="flex flex-nowrap items-stretch gap-4">
+            {hasPromo && (
+              <div
+                className="flex h-[470px] w-[300px] shrink-0 flex-col rounded-lg bg-gray-800 bg-cover bg-center px-6 pt-8"
+                style={promoImage ? { backgroundImage: `url(${promoImage})` } : undefined}
+              >
+                {promoHeading && <h3 className="m-0 text-lg font-semibold text-white">{promoHeading}</h3>}
+                {promoText && <p className="mt-2 text-sm text-white/90">{renderRichText(promoText)}</p>}
+                <CtaLink label={text(settings.promoCtaText) || 'Shop Now'} link={settings.promoCtaLink} className={greenBtn + ' mt-4 self-start'} />
+              </div>
+            )}
+            {blocks.map((b, i) => {
+              const s = (b.settings ?? {}) as Record<string, any>;
+              const id = String(b._id ?? i);
+              return (
+                <PreviewBlock key={id} blockId={id}>
+                  <div className="flex h-full w-[300px] shrink-0 flex-col rounded-lg border border-gray-300 bg-white p-4 transition hover:shadow-md">
+                    {text(s.imageUrl) && <img src={text(s.imageUrl)} alt={text(s.title)} loading="lazy" className="mx-auto mb-3 h-40 w-full rounded object-cover" />}
+                    {text(s.title) && <h3 className="truncate text-base font-medium text-gray-900">{text(s.title)}</h3>}
+                    {(text(s.price) || text(s.compareAt)) && (
+                      <div className="mt-1 flex items-center gap-2">
+                        {text(s.price) && <span className="font-semibold text-gray-900">{text(s.price)}</span>}
+                        {text(s.compareAt) && <span className="text-sm text-gray-500 line-through">{text(s.compareAt)}</span>}
+                      </div>
+                    )}
+                    <CtaLink label={text(s.ctaText) || 'Add'} link={s.ctaLink} className={greenBtn + ' mt-3 w-full justify-center'} />
+                  </div>
+                </PreviewBlock>
+              );
+            })}
+          </div>
+        </div>
+      </FreshcartBox>
+    </section>
+  );
+}
+
 // ── 4. Features strip (plain / bordered) ─────────────────────────────────────
 function FeaturesStrip({ settings, blocks }: { settings: Record<string, any>; blocks: Block[] }) {
   if (blocks.length === 0) return null;
@@ -353,6 +402,7 @@ export function renderFreshcartGrocerySection(key: string, sec: any, blocks: Blo
     case 'freshcart.featured_categories': return <FeaturedCategories settings={settings} blocks={blocks} />;
     case 'freshcart.promo_banners': return <PromoBanners settings={settings} blocks={blocks} />;
     case 'freshcart.deal_of_day': return <DealOfDay settings={settings} blocks={blocks} />;
+    case 'freshcart.daily_best_sells': return <DailyBestSells settings={settings} blocks={blocks} />;
     case 'freshcart.features_strip': return <FeaturesStrip settings={settings} blocks={blocks} />;
     case 'freshcart.testimonials': return <Testimonials settings={settings} blocks={blocks} />;
     case 'freshcart.app_download': return <AppDownload settings={settings} blocks={blocks} />;

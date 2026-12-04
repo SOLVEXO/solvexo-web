@@ -30,6 +30,22 @@ export const FRESHCART_DEMO_SECTIONS: Section[] = [
   },
   { _id: 'demo-products', type: 'featured_products', settings: { heading: 'Popular Products' }, blocks: [] },
   {
+    _id: 'd-daily-best',
+    type: 'theme_section',
+    settings: {
+      sectionKey: 'freshcart.daily_best_sells',
+      heading: 'Daily Best Sells',
+      promoHeading: '100% Organic Coffee Beans',
+      promoText: 'Get Upto 30% Off',
+      promoCtaText: 'Shop Now',
+    },
+    blocks: [
+      { _id: 'db1', type: 'product', settings: { title: 'Organic Apples', price: '$4.99', compareAt: '$6.99', ctaText: 'Add' } },
+      { _id: 'db2', type: 'product', settings: { title: 'Fresh Milk', price: '$2.49', compareAt: '$3.49', ctaText: 'Add' } },
+      { _id: 'db3', type: 'product', settings: { title: 'Whole Wheat Bread', price: '$1.99', compareAt: '$2.99', ctaText: 'Add' } },
+    ],
+  },
+  {
     _id: 'd-features',
     type: 'feature_list',
     settings: { heading: '' },

@@ -35,6 +35,17 @@ export const FRESHCART_PRESETS: Record<string, ThemeCustomSectionPreset[]> = {
       ],
     },
   ],
+  'freshcart.daily_best_sells': [{
+    id: 'daily-best-sells',
+    name: 'Daily best sells',
+    description: 'A horizontal row of product cards with a promo banner as the first cell, like the Freshcart home page.',
+    settings: { heading: 'Daily Best Sells', promoHeading: '100% Organic Coffee Beans', promoText: 'Get Upto 30% Off', promoCtaText: 'Shop Now' },
+    blocks: [
+      { title: 'Organic Apples', price: '$4.99', compareAt: '$6.99', ctaText: 'Add' },
+      { title: 'Fresh Milk', price: '$2.49', compareAt: '$3.49', ctaText: 'Add' },
+      { title: 'Whole Wheat Bread', price: '$1.99', compareAt: '$2.99', ctaText: 'Add' },
+    ],
+  }],
   'freshcart.deal_of_day': [{
     id: 'deal',
     name: 'Deal of the day',
