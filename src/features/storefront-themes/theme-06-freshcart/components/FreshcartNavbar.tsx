@@ -17,6 +17,7 @@ import { freshcartTheme } from '../theme.config';
 import { FreshcartSearchPanel } from './FreshcartSearchPanel';
 import { FreshcartAuthPopover } from './FreshcartAuthPopover';
 import { FreshcartLanguageSwitcher } from './FreshcartLocaleControls';
+import { FreshcartMegaMenu } from './FreshcartMegaMenu';
 import { useFreshcartNav } from './useFreshcartNav';
 
 /** theme-1 FreshCart navbar: white bar, logo, plain menu links, then search / wishlist / cart / account on the right. */
@@ -41,7 +42,7 @@ export function FreshcartNavbar() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- close the open panels when the route changes
-    setSearchOpen(false); setMobileOpen(false); setAuthOpen(false); setMobileAuth(false);
+    setSearchOpen(false); setMobileOpen(false); setAuthOpen(false); setMobileAuth(false); setMega(null);
   }, [pathname]);
   useEffect(() => {
     if (!searchOpen) return;
@@ -53,6 +54,8 @@ export function FreshcartNavbar() {
   const openCart = () => (drawerMounted ? openDrawer() : navigate('/cart'));
   const loggedIn = TokenStorage.isLoggedIn();
   const closeAll = () => { setSearchOpen(false); setMobileOpen(false); };
+  const [mega, setMega] = useState<string | null>(null);
+  const parents = items.filter(i => i.children.length > 0);
 
   const badge = (n: number) => n > 0
     ? <span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-400 px-1 text-[10px] font-bold text-white">{n > 99 ? '99+' : n}</span>
@@ -60,11 +63,22 @@ export function FreshcartNavbar() {
 
   return (
     <>
-      {o.topBar && (
+      {o.topBar ? (
         <ChromeTopStrip bar={o.topBar} fallbackBg={freshcartTheme.colors.dark} fallbackColor={freshcartTheme.colors.darkInk}
           fontFamily={freshcartTheme.fonts.body} maxWidth={freshcartTheme.layout.maxWidth} padX={freshcartTheme.layout.containerPadX} radius="20px"
           displayFont={freshcartTheme.fonts.display} borderColor={freshcartTheme.colors.border} buttonRadius={freshcartTheme.buttonRadiusPx}
           popup={{ variant: 'glass' }} />
+      ) : (
+        <div className="border-b border-gray-200 bg-gray-100 py-1">
+          <div className="mx-auto flex max-w-screen-xl flex-wrap items-center px-4">
+            <div className="w-full text-center md:w-1/2 md:text-left">
+              <span className="text-xs text-gray-700">{ts('nav.announcement', 'Super Value Deals - Save more with coupons')}</span>
+            </div>
+            <div className="hidden w-1/2 text-right lg:block">
+              <div className="flex justify-end"><FreshcartLanguageSwitcher /></div>
+            </div>
+          </div>
+        </div>
       )}
       <header className="bg-white border-b border-gray-200">
         <div className="mx-auto flex max-w-screen-xl flex-wrap items-center gap-5 p-4">
@@ -74,16 +88,25 @@ export function FreshcartNavbar() {
               : <span className="whitespace-nowrap text-2xl font-bold tracking-tight text-green-600">{store.name}</span>}
           </NavAnchor>
 
+          {parents.length > 0 && (
+            <button type="button" className="hidden lg:inline-flex items-center gap-2 rounded-lg border border-green-600 bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:border-green-700 hover:bg-green-700"
+              aria-expanded={mega !== null} onClick={() => setMega(m => (m ? null : parents[0].id))} onMouseEnter={() => setMega(m => m ?? parents[0].id)}>
+              <Menu size={16} aria-hidden /> {ts('nav.allDepartments', 'All Departments')}
+            </button>
+          )}
+
           <nav className="hidden lg:flex items-center gap-8" aria-label={ts('nav.main', 'Main')}>
             {items.map(it => (
-              <NavAnchor key={it.id} link={it.link} navStyle={it.style} className="text-gray-900 hover:text-green-700">
+              <NavAnchor key={it.id} link={it.link} navStyle={it.style}
+                onMouseEnter={it.children.length > 0 ? () => setMega(it.id) : undefined}
+                onFocus={it.children.length > 0 ? () => setMega(it.id) : undefined}
+                className="text-gray-900 hover:text-green-700">
                 {cased('menu', it.label)}
               </NavAnchor>
             ))}
           </nav>
 
           <div className="ms-auto flex items-center gap-4">
-            <span className="hidden lg:flex"><FreshcartLanguageSwitcher /></span>
             {o.showSearch && (
               <button type="button" aria-label={ts('nav.search', 'Search')} onClick={() => { setSearchOpen(v => !v); setMobileOpen(false); }}
                 className="text-gray-600 hover:text-green-700">
@@ -152,6 +175,8 @@ export function FreshcartNavbar() {
             {!loggedIn && mobileAuth && <div className="mt-4" ref={el => { el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }}><FreshcartAuthPopover isOpen inline onClose={() => setMobileAuth(false)} /></div>}
           </div>
         )}
+        <FreshcartMegaMenu items={items} activeId={mega} onClose={() => setMega(null)} />
+        {mega !== null && <button type="button" aria-label={ts('common.close', 'Close')} onClick={() => setMega(null)} className="fixed inset-0 z-[1] cursor-default border-0 bg-transparent" />}
         <style>{headerPopupCss(o, { bg: '#16A34A', ink: '#ffffff' })}</style>
         <HeaderIconStyles />
       </header>
