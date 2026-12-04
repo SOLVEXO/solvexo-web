@@ -12,6 +12,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavBadge } from '../../navigation/NavBadge';
+import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { NavScrollRow } from '../../navigation/NavScrollRow';
 import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
 import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
@@ -142,16 +143,12 @@ export function LedupNavbar() {
               <button type="button" onClick={closeAll} aria-label={ts('common.close', 'Close')} className="cursor-pointer border-0 bg-transparent p-1" style={{ color: 'var(--ld-banner)' }}><X size={30} strokeWidth={1.25} aria-hidden /></button>
             </div>
             <ul className="m-0 mt-4 flex list-none flex-col gap-1 p-0">
-              {items.map(it => (
-                <li key={it.id}>
-                  <NavAnchor link={it.link} navStyle={it.style} onClick={closeAll} className="ld-mobile-item">{cased('mobile', it.label)}<NavBadge badge={it.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></NavAnchor>
-                  {it.children.length > 0 && (
-                    <div className="mb-2 ps-3">
-                      {it.children.map(c => <NavAnchor key={c.id} link={c.link} navStyle={c.style} onClick={closeAll} className="ld-mobile-sub">{cased('mobile', c.label)}<NavBadge badge={c.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></NavAnchor>)}
-                    </div>
-                  )}
-                </li>
-              ))}
+              <MobileAccordion flat={mobileMenuOptions.phoneFlat} items={items} onNavigate={closeAll} look={{
+                label: it => <>{cased('mobile', it.label)}<NavBadge badge={it.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></>,
+                link: d => ({ className: d === 0 ? 'ld-mobile-item' : 'ld-mobile-sub' }),
+                toggle: { className: 'grid size-11 shrink-0 cursor-pointer place-items-center border-0 bg-transparent', style: { color: 'var(--ld-banner)' } },
+                panel: () => ({ paddingInlineStart: 12, marginBottom: 8 }),
+              }} />
             </ul>
             <div className="mt-4 flex items-center gap-3 border-t border-[#efeded] pt-5">
               {store.contactPhone && <a href={`tel:${store.contactPhone}`} className="ld-iconbtn" style={{ width: '2.9rem', height: '2.9rem' }} aria-label={ts('ld.callUs', 'Call us')}><Phone size={18} aria-hidden /></a>}

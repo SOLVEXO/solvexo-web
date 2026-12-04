@@ -775,6 +775,7 @@
     "shop": "商店",
     "shopMenuAria": "浏览分类和系列",
     "signIn": "登录",
+    "viewAll": "查看全部",
     "wishlist": "心愿单",
     "wishlistAria_other": "心愿单，{{count}} 件商品"
   },

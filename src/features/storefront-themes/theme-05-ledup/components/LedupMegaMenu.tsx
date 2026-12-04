@@ -6,6 +6,15 @@ import type { ResolvedStorefrontNavItem } from '@/features/storefront/Storefront
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavBadge } from '../../navigation/NavBadge';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
+import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
+
+const accordionLook = {
+  label: (it: ResolvedStorefrontNavItem) => <>{cased('megaLink', it.label)}<NavBadge badge={it.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></>,
+  link: (d: number) => ({ className: d === 0 ? 'ld-childtitle' : 'ld-grand', style: d > 1 ? { paddingInlineStart: (d - 1) * 14 } : undefined }),
+  toggle: { className: 'grid size-9 shrink-0 cursor-pointer place-items-center border-0 bg-transparent', style: { color: '#4b423b' } },
+  row: () => ({ className: 'py-1.5' }),
+  panel: () => ({ paddingInlineStart: 14, paddingBottom: 6 }),
+};
 
 /** Mega menu like ledup.pt: parent items on the left (underline slides in on hover), the chosen parent's groups in the middle (a link's arrow fades in on hover), its photo on the right. Always mounted so it can fade in/out. */
 export function LedupMegaMenu({ items, activeId, onClose }: { items: ResolvedStorefrontNavItem[]; activeId: string | null; onClose: () => void }) {
@@ -40,7 +49,9 @@ export function LedupMegaMenu({ items, activeId, onClose }: { items: ResolvedSto
           </div>
 
           <div className={`flex flex-col ps-10 ${current.imageUrl && !current.promos?.length ? 'w-3/5' : 'flex-1'}`}>
-          <div className="grid grid-cols-2 content-start gap-x-10 gap-y-8 xl:grid-cols-3" style={current.megaColumns ? { gridTemplateColumns: `repeat(${current.megaColumns}, minmax(0, 1fr))` } : undefined}>
+          {mobileMenuOptions.desktopAccordion ? (
+            <ul key={current.id} className="m-0 flex list-none flex-col p-0"><MobileAccordion items={current.children} parent={current} onNavigate={onClose} look={accordionLook} /></ul>
+          ) : <div className="grid grid-cols-2 content-start gap-x-10 gap-y-8 xl:grid-cols-3" style={current.megaColumns ? { gridTemplateColumns: `repeat(${current.megaColumns}, minmax(0, 1fr))` } : undefined}>
             {columns.map(col => (
               <div key={col.id} className="flex flex-col gap-2">
                 <NavAnchor link={col.link} navStyle={col.style} onClick={onClose} className="ld-childtitle" style={textCaseOf('megaHeading') ? { textTransform: 'none' } : undefined} tabIndex={visible ? 0 : -1}>{cased('megaHeading', col.title)}<NavBadge badge={col.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></NavAnchor>
@@ -55,7 +66,7 @@ export function LedupMegaMenu({ items, activeId, onClose }: { items: ResolvedSto
                 </ul>
               </div>
             ))}
-          </div>
+          </div>}
           {(current.link.to || current.link.href) && (
             <NavAnchor link={current.link} navStyle={current.style} onClick={onClose} className="ld-pillbtn mt-10" tabIndex={visible ? 0 : -1}>
               {ts('ld.viewAllIn', 'View all in {{name}}', { name: current.label })} <ArrowUpRight size={14} aria-hidden />

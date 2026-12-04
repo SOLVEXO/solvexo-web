@@ -9,6 +9,7 @@ import { setVendorPrefix } from '../core/VendorLink';
 import { readProductsPerPage } from '../themeManifest';
 import { DEFAULT_SPECS_LOOK, readSpecsLook, type SpecsLook } from '../specsLook';
 import { readCardBorder, readPageBg, pageBackgroundCss, DEFAULT_PAGE_BG, type PageBg } from '../pageBackground';
+import { readMobileMenu } from '../navigation/mobileMenu';
 import { asCardBadgePosition, asCardInfoLine, setAutoCardBadges } from '../productCardExtras';
 import { badgeThemeColor } from '../cardBadgeTheme';
 
@@ -70,6 +71,8 @@ const STATIC_DEFAULTS = {
   colorSwatches: true,
   soldOutBadge: true,
   cardStyle: 'theme' as 'theme' | 'flat' | 'outlined' | 'elevated',
+  /** Phone menu; seller settings `custom.mobileMenu*`. */
+  mobileMenu: { onlyOneOpen: true, viewAll: true },
   /** Pop-up messages ("Added to bag"); seller settings `custom.toast*`. `color` null = the accent. */
   toast: {
     style: 'dark' as 'dark' | 'light',
@@ -235,6 +238,9 @@ export function applyMerchantThemeOverrides(c: FashionMerchantColors | null | un
   fashionTheme.toast.color = typeof toastColor === 'string' && HEX6.test(toastColor) ? toastColor : null;
   fashionTheme.toast.position = ts?.toastPosition === 'bottom-center' || ts?.toastPosition === 'top-right' || ts?.toastPosition === 'top-center' ? ts.toastPosition : 'bottom-right';
   fashionTheme.toast.progress = ts?.toastProgress !== 'hide';
+  fashionTheme.mobileMenu.onlyOneOpen = ts?.mobileMenuOpen !== 'many';
+  fashionTheme.mobileMenu.viewAll = ts?.mobileMenuViewAll !== 'hide';
+  readMobileMenu(ts);
   const oneOf = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T => (typeof v === 'string' && (allowed as readonly string[]).includes(v) ? (v as T) : fallback);
   fashionTheme.cardBorder = readCardBorder(ts);
   fashionTheme.pageBg = readPageBg(ts);

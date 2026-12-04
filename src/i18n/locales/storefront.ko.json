@@ -775,6 +775,7 @@
     "shop": "쇼핑",
     "shopMenuAria": "카테고리와 컬렉션 둘러보기",
     "signIn": "로그인",
+    "viewAll": "모두 보기",
     "wishlist": "위시리스트",
     "wishlistAria_other": "위시리스트, {{count}}개 상품"
   },

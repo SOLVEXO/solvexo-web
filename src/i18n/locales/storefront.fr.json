@@ -783,6 +783,7 @@
     "shop": "Boutique",
     "shopMenuAria": "Parcourir les catégories et les collections",
     "signIn": "Se connecter",
+    "viewAll": "Tout voir",
     "wishlist": "Liste d'envies",
     "wishlistAria_many": "Liste d'envies, {{count}} articles",
     "wishlistAria_one": "Liste d'envies, {{count}} article",

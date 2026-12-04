@@ -16,6 +16,7 @@ import { TokenStorage } from '@/api/services/auth';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { buildNavImageLookup, isMegaItem, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
 import { NavBadge } from '../../navigation/NavBadge';
+import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
 import { useNavRuleContext } from '../../navigation/useNavRuleContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
@@ -44,6 +45,12 @@ function maisonNoLinkNavCss(scope: string, o: { navFontSize: 'sm' | 'md' | 'lg';
 }
 
 /** A menu link's own Style (Header editor -> link -> Style), merged onto the link: no wrapper, the menu layout is untouched. */
+const deskLook = {
+  label: (it: ResolvedStorefrontNavItem) => <>{cased('megaLink', it.label)}<NavBadge badge={it.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></>,
+  link: (d: number) => ({ className: d === 0 ? 'block rounded-xl px-4 py-2.5 text-sm no-underline hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]' : 'block rounded-xl py-1.5 text-[13px] no-underline hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]', style: d === 0 ? { color: t.colors.ink } : { color: t.colors.inkMuted, paddingInlineStart: 16 + d * 12 } }),
+  toggle: { className: 'grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent', style: { color: t.colors.ink } },
+};
+
 function styledNav(raw: unknown, className: string, style: React.CSSProperties) {
   const bs = blockStyle(raw);
   return { className: `${className} ${bs?.className ?? ''}`.trim(), style: { ...style, ...bs?.style } };
@@ -228,8 +235,8 @@ export function FashionNavbar() {
                   })()}
                   {item.children.length > 0 && !isMegaItem(item) && (
                     <div data-nav-panel className="invisible absolute left-0 top-full z-50 min-w-[220px] pt-3 opacity-0 transition-all duration-200 group-data-[open=true]:visible group-data-[open=true]:opacity-100 group-hover:visible group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100 group-data-[dismissed=true]:invisible! group-data-[dismissed=true]:opacity-0!">
-                      <ul data-nav-card className="m-0 list-none p-2" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, borderRadius: 16 }}>
-                        {item.children.map(c => (
+                      <ul data-nav-card className="m-0 list-none p-2" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, borderRadius: 16, ...(mobileMenuOptions.desktopAccordion ? { maxHeight: '70vh', overflowY: 'auto', minWidth: 260 } : {}) }}>
+                        {mobileMenuOptions.desktopAccordion ? <MobileAccordion items={item.children} parent={item} onNavigate={() => undefined} look={deskLook} /> : item.children.map(c => (
                           <li key={c.id}>
                             <NavAnchor link={c.link} navStyle={c.style} className="block rounded-xl px-4 py-2.5 text-sm no-underline hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]" style={{ color: t.colors.ink }}>{cased('megaLink', c.label)}<NavBadge badge={c.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
                             {c.children.map(g => (

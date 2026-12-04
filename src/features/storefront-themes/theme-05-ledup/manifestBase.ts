@@ -2,6 +2,7 @@ import type { ThemeManifest, ThemeStylePreset } from '../themeManifest';
 import { LEDUP_ICON_SETS } from './headerIconSets';
 import { TEXT_CASE_FIELDS } from '../textCaseFields';
 import { CARD_BORDER_FIELDS, PAGE_BG_FIELDS } from '../pageBackground';
+import { mobileMenuFields } from '../navigation/mobileMenu';
 import { SPECS_FIELDS } from '../specsLook';
 import { FEATURE_ICON_OPTIONS } from '../featureIcons';
 import type { StorefrontColors } from '@/api/services/storeTheme';
@@ -308,6 +309,7 @@ export const baseManifest: ThemeManifest = {
   themeSettingsFields: [
     ...TEXT_CASE_FIELDS,
     ...PAGE_BG_FIELDS,
+    ...mobileMenuFields(true),
     ...SPECS_FIELDS,
     ...CARD_BORDER_FIELDS,
     { key: 'cardTag', label: 'Info line above the name', group: 'Product cards', control: { kind: 'select', options: [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }] }, helpText: 'Show a small line (vendor or category) above the product name.' },

@@ -1,6 +1,7 @@
 import { registerThemeManifest, type ThemeManifest, type ThemeStylePreset } from '../themeManifest';
 import { TEXT_CASE_FIELDS } from '../textCaseFields';
 import { CARD_BORDER_FIELDS, PAGE_BG_FIELDS } from '../pageBackground';
+import { mobileMenuFields } from '../navigation/mobileMenu';
 import { SPECS_FIELDS } from '../specsLook';
 import { MAISON_ICON_SETS } from './headerIconSets';
 import type { StorefrontColors } from '@/api/services/storeTheme';
@@ -182,6 +183,7 @@ export const fashionThemeManifest: ThemeManifest = {
     { key: 'custom.toastColor', label: 'Icon & progress colour', group: 'Pop-up messages', control: { kind: 'color', optional: { fallback: '#09090B' } }, helpText: 'The round icon and the timer line. Auto uses your Buttons & accent colour. Errors always use the Sale & alert colour.' },
     { key: 'custom.toastPosition', label: 'Position', group: 'Pop-up messages', control: { kind: 'select', options: [{ value: 'bottom-right', label: 'Bottom right' }, { value: 'bottom-center', label: 'Bottom centre' }, { value: 'top-right', label: 'Top right' }, { value: 'top-center', label: 'Top centre' }] }, helpText: 'On phones messages always sit at the bottom centre (top centre if you pick a top position).' },
     { key: 'custom.toastProgress', label: 'Timer line', group: 'Pop-up messages', control: { kind: 'select', options: SHOW_HIDE }, helpText: 'A thin line that shows how long the message stays.' },
+    ...mobileMenuFields(true),
     { key: 'custom.authTitle', label: 'Heading', group: 'Login popup', control: { kind: 'text', maxLength: 60, placeholder: 'Sign in to continue' }, helpText: 'The title of the sign-in pop-up shown when a guest taps the wishlist, follow or message buttons. Leave empty for the default.' },
     { key: 'custom.authButton', label: 'Button text', group: 'Login popup', control: { kind: 'text', maxLength: 30, placeholder: 'Sign In' }, helpText: 'The text on the sign-in button. Leave empty for the default.' },
     { key: 'custom.authSize', label: 'Width', group: 'Login popup', control: { kind: 'select', options: [{ value: 'compact', label: 'Compact' }, { value: 'standard', label: 'Standard' }, { value: 'large', label: 'Large' }] }, helpText: 'How wide the sign-in pop-up opens.' },

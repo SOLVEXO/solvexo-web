@@ -775,6 +775,7 @@
     "shop": "ショップ",
     "shopMenuAria": "カテゴリとコレクションを見る",
     "signIn": "ログイン",
+    "viewAll": "すべて見る",
     "wishlist": "ウィッシュリスト",
     "wishlistAria_other": "ウィッシュリスト、{{count}}点"
   },

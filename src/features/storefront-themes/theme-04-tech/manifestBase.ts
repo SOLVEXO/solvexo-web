@@ -4,6 +4,7 @@ import { TEXT_CASE_FIELDS } from '../textCaseFields';
 import type { ThemeManifest, ThemeStylePreset } from '../themeManifest';
 import { TECH_ICON_SETS } from './headerIconSets';
 import { CARD_BORDER_FIELDS, PAGE_BG_FIELDS } from '../pageBackground';
+import { mobileMenuFields } from '../navigation/mobileMenu';
 import { SPECS_FIELDS } from '../specsLook';
 import type { StorefrontColors } from '@/api/services/storeTheme';
 
@@ -146,6 +147,7 @@ export const baseManifest: ThemeManifest = {
     { key: 'custom.authSocial', label: 'Social sign-in buttons', group: 'Login popup', control: { kind: 'select', options: SHOW_HIDE }, helpText: 'Google / Facebook buttons, when you have connected them.' },
     { key: 'custom.quickViewSize', label: 'Quick view size', group: 'Product cards', control: { kind: 'select', options: [{ value: 'compact', label: 'Compact' }, { value: 'standard', label: 'Standard' }, { value: 'large', label: 'Large' }] }, helpText: 'How wide the quick view pop-up opens (when Quick view is on).' },
     ...PAGE_BG_FIELDS,
+    ...mobileMenuFields(true),
     ...SPECS_FIELDS,
     ...CARD_BORDER_FIELDS,
     { key: 'custom.productsPerPage', label: 'Products per page', group: 'Pagination', control: { kind: 'number', min: 4, max: 100, placeholder: '12' }, helpText: 'How many products show at once on collection, category and search pages: any number from 4 to 100. Default 12.' },

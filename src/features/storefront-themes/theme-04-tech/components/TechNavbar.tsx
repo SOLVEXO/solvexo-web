@@ -17,6 +17,7 @@ import { buildNavImageLookup, isMegaItem, navHasSchedule, normalizeNavItems } fr
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavScrollRow } from '../../navigation/NavScrollRow';
 import { NavBadge } from '../../navigation/NavBadge';
+import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
 import { useNavRuleContext } from '../../navigation/useNavRuleContext';
 import { useInlineEditActive } from '../../inlineEdit';
@@ -114,8 +115,13 @@ function MegaSidebar({ item }: { item: ResolvedStorefrontNavItem }) {
   );
 }
 
+const deskLook = {
+  label: (it: ResolvedStorefrontNavItem) => <>{cased('megaLink', it.label)}<NavBadge badge={it.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></>,
+  link: (d: number) => ({ className: d === 0 ? 'block px-4 py-2.5 text-sm no-underline hover:underline' : 'block py-1.5 text-[13px] no-underline hover:underline', style: d === 0 ? { color: t.colors.ink } : { color: t.colors.inkMuted, paddingInlineStart: 16 + d * 12 } }),
+  toggle: { className: 'grid size-8 shrink-0 cursor-pointer place-items-center border-0 bg-transparent', style: { color: t.colors.ink } },
+};
+
 function MobileNav({ open, onClose, items, logo, accountTo, wishlistCount }: { open: boolean; onClose: () => void; items: ResolvedStorefrontNavItem[]; logo: React.ReactNode; accountTo: string; wishlistCount: number }) {
-  const [expanded, setExpanded] = useState<string | null>(null);
   const { pathname } = useLocation();
   const first = useRef(pathname);
   useEffect(() => { if (first.current !== pathname) { first.current = pathname; onClose(); } }, [pathname, onClose]);
@@ -135,28 +141,13 @@ function MobileNav({ open, onClose, items, logo, accountTo, wishlistCount }: { o
           <button type="button" onClick={onClose} aria-label={ts('nav.closeMenu', 'Close menu')} className="grid size-10 cursor-pointer place-items-center border-0 bg-transparent" style={{ color: 'inherit' }}><X size={22} /></button>
         </div>
         <ul className="m-0 list-none p-0">
-          {items.map(it => (
-            <li key={it.id} style={{ borderBottom: `1px solid ${t.colors.border}` }}>
-              <div className="flex items-center">
-                <NavAnchor link={it.link} navStyle={it.style} onClick={it.children.length === 0 ? onClose : undefined} className="block flex-1 px-5 py-3.5 text-[15px] font-medium no-underline" style={{ color: t.colors.ink }}>{cased('mobile', it.label)}<NavBadge badge={it.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
-                {it.children.length > 0 && (
-                  <button type="button" aria-expanded={expanded === it.id} aria-label={ts('pg.open_label_menu', 'Open {{label}} menu', { label: it.label })} onClick={() => setExpanded(e => (e === it.id ? null : it.id))} className="grid size-12 cursor-pointer place-items-center border-0 bg-transparent" style={{ color: t.colors.ink }}>
-                    <ChevronDown size={18} aria-hidden className={expanded === it.id ? 'rotate-180' : ''} />
-                  </button>
-                )}
-              </div>
-              {expanded === it.id && (
-                <ul className="m-0 list-none p-0 pb-2" style={{ background: t.colors.bgAlt }}>
-                  {it.children.map(c => (
-                    <li key={c.id}>
-                      <NavAnchor link={c.link} navStyle={c.style} onClick={onClose} className="block px-8 py-2.5 text-sm font-medium no-underline" style={{ color: t.colors.ink }}>{cased('mobile', c.label)}<NavBadge badge={c.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
-                      {c.children.map(g => <NavAnchor key={g.id} link={g.link} navStyle={g.style} onClick={onClose} className="block px-12 py-2 text-[13px] no-underline" style={{ color: t.colors.inkMuted }}>{cased('mobile', g.label)}<NavBadge badge={g.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
+          <MobileAccordion flat={mobileMenuOptions.phoneFlat} items={items} onNavigate={onClose} look={{
+            label: it =><>{cased('mobile', it.label)}<NavBadge badge={it.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></>,
+            link: d => d === 0 ? { className: 'block px-5 py-3.5 text-[15px] font-medium no-underline', style: { color: t.colors.ink } } : d === 1 ? { className: 'block px-8 py-2.5 text-sm font-medium no-underline', style: { color: t.colors.ink } } : { className: 'block py-2 text-[13px] no-underline', style: { color: t.colors.inkMuted, paddingInlineStart: 24 + d * 12 } },
+            toggle: { className: 'grid size-12 cursor-pointer place-items-center border-0 bg-transparent', style: { color: t.colors.ink } },
+            panel: d => ({ background: t.colors.bgAlt, paddingBottom: d === 0 ? 8 : 0 }),
+            row: d => d === 0 ? { style: { borderBottom: `1px solid ${t.colors.border}` } } : {},
+          }} />
         </ul>
         <div className="mt-auto flex flex-col gap-2 p-5">
           <Link to={accountTo} onClick={onClose} className="no-underline" style={{ color: t.colors.ink }}><User size={16} className="me-2 inline" aria-hidden />{ts('nav.account', 'Account')}</Link>
@@ -235,8 +226,8 @@ export function TechNavbar() {
           {item.children.length > 0 && (
             <div data-nav-panel className={`invisible absolute start-0 top-full z-50 pt-1 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${isMegaItem(item) ? 'w-[min(920px,92vw)]' : 'min-w-[220px]'}`}>
               {isMegaItem(item) ? <MegaPanel item={item} /> : (
-                <ul data-nav-card className="tx-pop m-0 list-none p-2" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)' }}>
-                  {item.children.map(c => (
+                <ul data-nav-card className="tx-pop m-0 list-none p-2" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', ...(mobileMenuOptions.desktopAccordion ? { maxHeight: '70vh', overflowY: 'auto', minWidth: 260 } : {}) }}>
+                  {mobileMenuOptions.desktopAccordion ? <MobileAccordion items={item.children} parent={item} onNavigate={() => undefined} look={deskLook} /> : item.children.map(c => (
                     <li key={c.id}>
                       <NavAnchor link={c.link} navStyle={c.style} className="block px-4 py-2.5 text-sm no-underline hover:underline" style={{ color: t.colors.ink }}>{cased('megaLink', c.label)}<NavBadge badge={c.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
                       {c.children.map(g => <NavAnchor key={g.id} link={g.link} navStyle={g.style} className="block px-4 py-1.5 ps-7 text-[13px] no-underline hover:underline" style={{ color: t.colors.inkMuted }}>{cased('megaLink', g.label)}<NavBadge badge={g.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>)}

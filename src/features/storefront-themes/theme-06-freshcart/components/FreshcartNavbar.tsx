@@ -10,6 +10,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
+import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
 import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
 import { freshcartTheme } from '../theme.config';
@@ -127,16 +128,12 @@ export function FreshcartNavbar() {
               <button type="button" onClick={closeAll} aria-label={ts('common.close', 'Close')} className="cursor-pointer border-0 bg-transparent p-1 text-gray-500"><X size={28} strokeWidth={1.5} aria-hidden /></button>
             </div>
             <ul className="m-0 mt-4 flex list-none flex-col gap-1 p-0">
-              {items.map(it => (
-                <li key={it.id}>
-                  <NavAnchor link={it.link} navStyle={it.style} onClick={closeAll} className="block py-2 text-gray-900 hover:text-green-700">{cased('mobile', it.label)}</NavAnchor>
-                  {it.children.length > 0 && (
-                    <div className="mb-2 ps-3">
-                      {it.children.map(c => <NavAnchor key={c.id} link={c.link} navStyle={c.style} onClick={closeAll} className="block py-1 text-sm text-gray-600 hover:text-green-700">{cased('mobile', c.label)}</NavAnchor>)}
-                    </div>
-                  )}
-                </li>
-              ))}
+              <MobileAccordion flat={mobileMenuOptions.phoneFlat} items={items} onNavigate={closeAll} look={{
+                label: it => cased('mobile', it.label),
+                link: d => ({ className: d === 0 ? 'block py-2 text-gray-900 hover:text-green-700' : 'block py-1.5 text-sm text-gray-600 hover:text-green-700' }),
+                toggle: { className: 'grid size-10 shrink-0 cursor-pointer place-items-center border-0 bg-transparent text-gray-600' },
+                panel: () => ({ paddingInlineStart: 12, marginBottom: 8 }),
+              }} />
             </ul>
             <div className="mt-4 flex items-center gap-3 border-t border-gray-100 pt-5">
               <FreshcartLanguageSwitcher />

@@ -42,6 +42,8 @@ function Panel({ onClose, storeName, brand, items, shop, showSearch, onSearch, s
   const { t: tr } = useTranslation('storefront');
   const ref = useRef<HTMLDivElement>(null);
   useDialogFocus(ref, onClose);
+  const [openIds, setOpenIds] = useState<string[]>([]);
+  const toggleTop = (id: string) => setOpenIds(cur => cur.includes(id) ? cur.filter(x => x !== id) : t.mobileMenu.onlyOneOpen ? [id] : [...cur, id]);
 
   const quick: CSSProperties = {
     display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'start', border: 'none', cursor: 'pointer', textDecoration: 'none',
@@ -70,7 +72,7 @@ function Panel({ onClose, storeName, brand, items, shop, showSearch, onSearch, s
 
         <nav className="flex flex-col px-5" aria-label={tr('nav.mobile', 'Mobile')}>
           {shop && <ShopGroup shop={shop} onNavigate={onClose} />}
-          {items.map(item => <MobileNavItem key={item.id} item={item} onNavigate={onClose} />)}
+          {items.map(item => <MobileNavItem key={item.id} item={item} onNavigate={onClose} open={openIds.includes(item.id)} onToggle={() => toggleTop(item.id)} />)}
         </nav>
 
         {(showAccount || showWishlist) && (
