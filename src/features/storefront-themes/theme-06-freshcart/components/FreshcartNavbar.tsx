@@ -15,6 +15,7 @@ import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
 import { freshcartTheme } from '../theme.config';
 import { FreshcartSearchPanel } from './FreshcartSearchPanel';
 import { FreshcartAuthPopover } from './FreshcartAuthPopover';
+import { FreshcartLanguageSwitcher } from './FreshcartLocaleControls';
 import { useFreshcartNav } from './useFreshcartNav';
 
 /** theme-1 FreshCart navbar: white bar, logo, plain menu links, then search / wishlist / cart / account on the right. */
@@ -81,6 +82,7 @@ export function FreshcartNavbar() {
           </nav>
 
           <div className="ms-auto flex items-center gap-4">
+            <span className="hidden lg:flex"><FreshcartLanguageSwitcher /></span>
             {o.showSearch && (
               <button type="button" aria-label={ts('nav.search', 'Search')} onClick={() => { setSearchOpen(v => !v); setMobileOpen(false); }}
                 className="text-gray-600 hover:text-green-700">
@@ -137,6 +139,7 @@ export function FreshcartNavbar() {
               ))}
             </ul>
             <div className="mt-4 flex items-center gap-3 border-t border-gray-100 pt-5">
+              <FreshcartLanguageSwitcher />
               {store.contactPhone && <a href={`tel:${store.contactPhone}`} className="text-green-600" aria-label={ts('ld.callUs', 'Call us')}><Phone size={18} aria-hidden /></a>}
               <Link to="/wishlist" onClick={closeAll} className="relative text-red-600" aria-label={ts('nav.wishlist', 'Wishlist')}><Heart size={20} aria-hidden />{badge(wishlistCount)}</Link>
               {loggedIn ? (
