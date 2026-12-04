@@ -60,6 +60,30 @@ const STYLES: ThemeStylePreset[] = [
     description: 'Bold night-market look with high contrast and bright green accents.',
     settings: { ...DEFAULTS, bgColor: '#14532D', textColor: '#F9FAFB', primaryColor: '#4ADE80', borderColor: '#166534' },
   },
+  {
+    id: 'modern',
+    name: 'Modern',
+    description: 'FreshCart Modern home: clean white canvas, emerald accents and a bright, airy feel.',
+    settings: { ...DEFAULTS, primaryColor: '#059669', bgColor: '#FFFFFF', headingFont: 'Poppins', headingWeight: 'semibold', sectionSpacing: 'comfortable' },
+  },
+  {
+    id: 'creative',
+    name: 'Creative',
+    description: 'FreshCart Creative home: playful lime accents, rounded cards and bold headings.',
+    settings: { ...DEFAULTS, primaryColor: '#65A30D', bgColor: '#FAFAF9', headingWeight: 'bold', productCardRadius: 'large', buttonRadius: 'full', sectionRadius: 'large' },
+  },
+  {
+    id: 'local-store',
+    name: 'Local Store',
+    description: 'FreshCart Local Store home: warm amber accents and a friendly neighbourhood grocer feel.',
+    settings: { ...DEFAULTS, primaryColor: '#D97706', bgColor: '#FFFBEB', headingWeight: 'bold', cardStyle: 'elevated', buttonRadius: 'medium' },
+  },
+  {
+    id: 'minimalist',
+    name: 'Minimalist',
+    description: 'FreshCart Minimalist home: monochrome base with a single green accent and square edges.',
+    settings: { ...DEFAULTS, primaryColor: '#16A34A', bgColor: '#FFFFFF', textColor: '#111827', headingWeight: 'medium', buttonRadius: 'none', productCardRadius: 'none', sectionRadius: 'none', imageRadius: 'none', cardStyle: 'outlined' },
+  },
 ];
 
 export const baseManifest: ThemeManifest = {
