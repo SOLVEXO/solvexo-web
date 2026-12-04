@@ -2,6 +2,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { AdminPageHeader } from '@/components/comman/ui';
 import { AdminPlatformPlans } from './AdminPlatformPlans';
 import { ComplimentaryPlansPanel } from './ComplimentaryPlansPanel';
+import { PlanBankTransfersPanel } from './billing/PlanBankTransfersPanel';
 
 // ── Billing — SELLERS paying Solvexo itself for platform access
 // (Basic/Pro/Enterprise SaaS tiers). This is Solvexo's OWN money, so its
@@ -13,6 +14,7 @@ export function AdminBilling() {
   return (
     <>
       <AdminPageHeader title="Billing" subtitle="Seller-to-Solvexo platform plans." />
+      <PlanBankTransfersPanel />
       <ComplimentaryPlansPanel />
       <AdminPlatformPlans embedded />
     </>

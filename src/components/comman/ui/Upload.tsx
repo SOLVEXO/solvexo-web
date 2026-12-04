@@ -453,6 +453,9 @@ export function FileDropSelect({
         <div className="flex items-center gap-3 px-4 py-3 bg-[#f0fdf4] border border-[#bbf7d0] rounded-lg">
           {value.type.startsWith('video/') ? (
             <video src={URL.createObjectURL(value)} muted className="w-10 h-10 rounded-md object-cover shrink-0 border border-bone" />
+          ) : !value.type.startsWith('image/') ? (
+            // A PDF or other document has no thumbnail: show a file icon instead of a broken image.
+            <span className="w-10 h-10 rounded-md shrink-0 border border-bone bg-white flex items-center justify-center"><FileIcon size={18} className="text-success" /></span>
           ) : (
             <img loading="lazy" decoding="async" src={URL.createObjectURL(value)} alt="" className="w-10 h-10 rounded-md object-cover shrink-0 border border-bone" />
           )}
@@ -463,6 +466,7 @@ export function FileDropSelect({
           <button
             type="button"
             onClick={() => onChange(null)}
+            aria-label={`Remove ${value.name}`}
             className="w-6 h-6 rounded-full bg-white border border-bone flex items-center justify-center text-slate hover:text-error hover:border-error transition-colors shrink-0"
           >
             <X size={12} />
