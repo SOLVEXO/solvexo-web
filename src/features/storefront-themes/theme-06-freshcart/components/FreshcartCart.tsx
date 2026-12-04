@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ImageOff, X } from 'lucide-react';
+import { ImageOff, Truck, X } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { useCartContext } from '@/contexts/CartContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicStoreProducts, type PublicStoreProduct } from '@/api/services/store';
-import { displayMoney, displayMoneySum, type MoneyLine } from '../../core/money';
+import { apiGetShippingZones } from '@/api/services/shipping';
+import { displayMoney, displayMoneySum, moneyText, type MoneyLine } from '../../core/money';
 import { cartLineNotes } from '../../core/merchandising/purchaseNotes';
 import { CartDrawerContext } from '../../cartDrawerContext';
 import { useDialogFocus } from '../../core/hooks/useDialogFocus';
@@ -71,6 +72,48 @@ function MiniCartUpsell({ inCart, onAdded }: { inCart: string[]; onAdded: () => 
   );
 }
 
+/** Free-delivery progress from the store's own shipping zones (the smallest active free-shipping threshold);
+ *  shows nothing when the store has no threshold or a line's currency can't be converted, so it never invents a number. */
+function MiniCartFreeShipping({ lines }: { lines: MoneyLine[] }) {
+  const { store } = useStorefront();
+  const { currency, convert, canConvert } = useCurrencyPreference();
+  const [threshold, setThreshold] = useState<number | null>(null);
+  useEffect(() => {
+    let off = false;
+    apiGetShippingZones(store.storeId, currency)
+      .then(r => {
+        if (off) return;
+        const zones = (r.data ?? []).filter(z => z.zoneType === 'shipping' && z.status === 'active' && !z.isDelete);
+        const ths = zones.map(z => z.freeShippingThreshold).filter((v): v is number => v != null && v > 0);
+        setThreshold(ths.length ? Math.min(...ths) : null);
+      })
+      .catch(() => { if (!off) setThreshold(null); });
+    return () => { off = true; };
+  }, [store.storeId, currency]);
+  if (!threshold || lines.length === 0) return null;
+  if (!lines.every(l => canConvert(l.from, currency))) return null;
+  const base = String(store.baseCurrency ?? currency);
+  const target = convert(threshold, base);
+  const value = (l: MoneyLine) => (l.unit != null && l.qty != null ? convert(l.unit, l.from) * l.qty : convert(l.amount, l.from));
+  const subtotal = lines.reduce((s, l) => s + value(l), 0);
+  const remaining = target - subtotal;
+  const pct = target > 0 ? Math.min(Math.max((subtotal / target) * 100, 0), 100) : 100;
+  const unlocked = remaining <= 0;
+  return (
+    <div className="px-6 pb-3" role="status" aria-live="polite">
+      <p className="m-0 mb-2 flex items-center gap-2 text-xs font-medium" style={{ color: unlocked ? t.colors.accent : '#1F2937' }}>
+        <Truck size={16} aria-hidden className="shrink-0" />
+        <span>{unlocked
+          ? ts('cart.freeShippingUnlocked', "You've unlocked free shipping!")
+          : ts('cart.freeShippingAway', 'You are {{amount}} away from free shipping', { amount: moneyText(remaining, currency) })}</span>
+      </p>
+      <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ background: t.colors.bgAlt }} aria-hidden>
+        <div className="h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, background: t.colors.accent }} />
+      </div>
+    </div>
+  );
+}
+
 function MiniCart({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useDialogFocus(ref, onClose);
@@ -104,6 +147,7 @@ function MiniCart({ onClose }: { onClose: () => void }) {
           <button type="button" onClick={onClose} aria-label={ts('cart.close', 'Close cart')} className="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent transition hover:bg-[#f1efed]" style={{ color: '#1F2937' }}><X size={20} strokeWidth={1.4} /></button>
         </div>
         {items.length > 0 && <div className="px-6 pb-3"><FreshcartButton variant="outline" block onClick={() => go('/cart')}>{ts('cart.viewEdit', 'View or edit your cart')}</FreshcartButton></div>}
+        {items.length > 0 && <MiniCartFreeShipping lines={lines} />}
         {error && <p role="alert" className="m-0 px-4 pb-2 text-xs" style={{ color: t.colors.danger }}>{error}</p>}
         <ul className="m-0 flex-1 list-none overflow-y-auto p-0" style={{ borderTop: items.length ? `1px solid ${t.colors.border}` : 'none' }}>
           {loading && !cart && <li className="p-4 text-sm" style={{ color: t.colors.inkMuted }}>{ts('pg.loading', 'Loading')}</li>}
