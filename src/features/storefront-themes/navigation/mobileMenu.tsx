@@ -17,14 +17,14 @@ export function readMobileMenu(ts: Record<string, unknown> | undefined | null, p
   mobileMenuOptions.phoneFlat = (phone === 'flat' || phone === 'accordion' ? phone : phoneDefault) === 'flat';
 }
 
-const DESKTOP_FIELD: ThemeSettingsFieldDef = { key: 'custom.menuStyleDesktop', label: 'Dropdown style (large screens)', group: 'Header', control: { kind: 'select', options: [{ value: 'normal', label: 'Normal dropdown' }, { value: 'accordion', label: 'Accordion list (tap the arrow to open)' }] }, helpText: 'How a menu item with sub-items opens on computers. Accordion shows only the main names; each arrow opens just its own sub-items (any depth). Mega menu items keep their own layout.' };
+const DESKTOP_FIELD: ThemeSettingsFieldDef = { key: 'custom.menuStyleDesktop', label: 'Dropdown style (large screens)', group: 'Mega menu', control: { kind: 'select', options: [{ value: 'normal', label: 'Normal dropdown' }, { value: 'accordion', label: 'Accordion list (tap the arrow to open)' }] }, helpText: 'How a menu item with sub-items opens on computers. Accordion shows only the main names; each arrow opens just its own sub-items (any depth). Mega menu items keep their own layout.' };
 
 /** `desktop`: add the large-screen dropdown choice (only for themes whose desktop menu has a plain dropdown). */
 export const mobileMenuFields = (desktop: boolean, phone = true): ThemeSettingsFieldDef[] => [
   ...(desktop ? [DESKTOP_FIELD] : []),
-  ...(phone ? [{ key: 'custom.mobileMenuStyle', label: 'Phone menu style', group: 'Header', control: { kind: 'select', options: [{ value: 'accordion', label: 'Accordion (tap the arrow to open)' }, { value: 'flat', label: 'Flat list (everything visible)' }] }, helpText: 'Accordion keeps the phone menu short: each arrow opens only its own sub-items. Flat shows every item at once.' } as ThemeSettingsFieldDef] : []),
-  { key: 'custom.mobileMenuOpen', label: 'Accordion: open sections', group: 'Header', control: { kind: 'select', options: [{ value: 'one', label: 'One at a time' }, { value: 'many', label: 'Several at once' }] }, helpText: 'Used when the menu is an accordion (phone, or large screens if you chose it). "One at a time" closes the others when one opens.' },
-  { key: 'custom.mobileMenuViewAll', label: 'Accordion: "View all" link', group: 'Header', control: { kind: 'select', options: [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }] }, helpText: 'Adds a "View all" link at the top of each opened section (only for items that have their own link).' },
+  ...(phone ? [{ key: 'custom.mobileMenuStyle', label: 'Phone menu style', group: 'Mega menu', control: { kind: 'select', options: [{ value: 'accordion', label: 'Accordion (tap the arrow to open)' }, { value: 'flat', label: 'Flat list (everything visible)' }] }, helpText: 'Accordion keeps the phone menu short: each arrow opens only its own sub-items. Flat shows every item at once.' } as ThemeSettingsFieldDef] : []),
+  { key: 'custom.mobileMenuOpen', label: 'Accordion: open sections', group: 'Mega menu', control: { kind: 'select', options: [{ value: 'one', label: 'One at a time' }, { value: 'many', label: 'Several at once' }] }, helpText: 'Used when the menu is an accordion (phone, or large screens if you chose it). "One at a time" closes the others when one opens.' },
+  { key: 'custom.mobileMenuViewAll', label: 'Accordion: "View all" link', group: 'Mega menu', control: { kind: 'select', options: [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }] }, helpText: 'Adds a "View all" link at the top of each opened section (only for items that have their own link).' },
 ];
 
 const hasLink = (i: ResolvedStorefrontNavItem) => !!(i.link.to || i.link.href);
