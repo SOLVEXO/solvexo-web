@@ -1218,7 +1218,7 @@ export function ThemeCustomizePage() {
               supportedSectionTypes={effectiveSupportedSectionTypes}
               layoutThemeId={draftTheme?.themeDefinitionId ?? DEFAULT_THEME_ID}
               layoutScope={scope}
-              colorSchemes={draftTheme?.draft?.theme?.colorSchemes ?? draftTheme?.theme.colorSchemes ?? []}
+              colorSchemes={[...(manifest.builtInColorSchemes ?? []), ...(draftTheme?.draft?.theme?.colorSchemes ?? draftTheme?.theme.colorSchemes ?? []).filter(s => !(manifest.builtInColorSchemes ?? []).some(b => b.id === s.id))]}
               helperText={SCOPE_HELPER_TEXT[scope]}
               installedApps={installedApps}
               ownerResource={dynamicSourceOwnerResource}

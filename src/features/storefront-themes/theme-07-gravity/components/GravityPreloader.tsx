@@ -4,7 +4,7 @@ import { gravityTheme as t } from '../theme.config';
 
 const SEEN_KEY = 'gravity:preloader';
 
-/** Intro screen: the FreshCart line-drawn cart animation (like theme-1's Loading), then a fade away. The seller picks when it shows, the background, the video and how long it stays (Theme settings > Effects). */
+/** Intro screen: the logo (or store name) on a dark screen, then a fade away. The seller picks when it shows, the background, the video and how long it stays (Theme settings > Effects). */
 export function GravityPreloader() {
   const { store } = useStorefront();
   const cfg = t.preloader;

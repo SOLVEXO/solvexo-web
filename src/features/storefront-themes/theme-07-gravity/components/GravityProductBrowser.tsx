@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { visibleSorts } from '@/features/storefront/browse/filterConfig';
@@ -51,7 +51,16 @@ function Check({ label, count, checked, onToggle }: { label: string; count?: num
 export function GravityProductBrowser({ categoryId, collectionId, search, syncUrl = true, emptyText, heading, defaultSort, showFilters = true, columns, onProducts }: { categoryId?: string; collectionId?: string; search?: string; syncUrl?: boolean; emptyText?: string; heading?: ReactNode; defaultSort?: BrowseSort; showFilters?: boolean; columns?: number | string; onProducts?: (p: { slug: string; name: string; images?: string[] }[]) => void }) {
   const pageSize = clampPageSize(gravityTheme.pagination.productsPerPage);
   const browseCfg = useBrowseConfig();
-  const { state, update, products, total, totalPages, facets, priceRange, error, retry, currency } = useProductBrowse({ categoryId, collectionId, search, syncUrl, pageSize, accumulate: false, defaultSort });
+  const { state, update, products, total, totalPages, facets, priceRange, error, retry, currency } = useProductBrowse({ categoryId, collectionId, search, syncUrl, pageSize, accumulate: gravityTheme.pagination.mode !== 'pages', defaultSort });
+  const sentinel = useRef<HTMLDivElement>(null);
+  const loadMode = gravityTheme.pagination.mode;
+  useEffect(() => {
+    if (loadMode !== 'infinite' || !sentinel.current || state.page >= totalPages) return;
+    const el = sentinel.current;
+    const io = new IntersectionObserver(entries => { if (entries[0]?.isIntersecting) update(s => (s.page >= totalPages ? s : { ...s, page: s.page + 1 })); }, { rootMargin: '400px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [loadMode, state.page, totalPages, update, products?.length]);
   useEffect(() => { if (products && onProducts) onProducts(products.map(p => ({ slug: p.slug, name: p.name, images: p.images }))); }, [products, onProducts]);
 
   const [open, setOpen] = useState(false);
@@ -95,7 +104,11 @@ export function GravityProductBrowser({ categoryId, collectionId, search, syncUr
             <div className="gxbr-grid" style={{ ['--gxbr-cols' as string]: cols }}>
               {products.map(p => <GravityProductCard key={p._id} product={p} currency={currency} panel={gravityTheme.cardInfo === 'over' ? 'glass' : 'below'} />)}
             </div>
-            {totalPages > 1 && (
+            {loadMode === 'infinite' && state.page < totalPages && <div ref={sentinel} aria-hidden style={{ height: 1 }} />}
+            {loadMode === 'more' && state.page < totalPages && (
+              <div style={{ display: 'flex', justifyContent: 'center', marginTop: 36 }}><button type="button" className="gxl-btn" style={{ height: 44, padding: '0 32px' }} onClick={() => update(s => ({ ...s, page: s.page + 1 }))}>{ts('gv.loadMore', 'Load more')}</button></div>
+            )}
+            {loadMode === 'pages' && totalPages > 1 && (
               <nav className="gxbr-pages" aria-label={ts('gv.pagination', 'Pagination')}>
                 <button type="button" disabled={state.page <= 1} onClick={() => goto(state.page - 1)} aria-label={ts('gv.prev', 'Previous')}><ChevronLeft size={16} aria-hidden /></button>
                 {pageList(state.page, totalPages).map((n, i) => n === '…'

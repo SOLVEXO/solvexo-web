@@ -56,8 +56,8 @@ export function GravityCheckoutReturnPage() {
     return (
       <Page narrow>
         <div role="alert" className="flex flex-col items-center gap-4 text-center">
-          <span className="grid size-16 place-items-center rounded-full" style={{ background: `color-mix(in srgb, ${t.colors.danger} 12%, transparent)`, color: t.colors.danger }}><XCircle size={30} aria-hidden /></span>
-          <h1 className="m-0 text-[clamp(26px,3.6vw,40px)] font-medium leading-[1.1] tracking-tight"><AccentText text={ts('h.payment_not_completed', 'Payment wasn\'t *completed*')} size="1em" /></h1>
+          <span className="grid size-16 place-items-center rounded-none" style={{ background: `color-mix(in srgb, ${t.colors.danger} 12%, transparent)`, color: t.colors.danger }}><XCircle size={30} aria-hidden /></span>
+          <h1 className="m-0 text-[clamp(26px,3.6vw,40px)] font-normal leading-[1.1] tracking-tight"><AccentText text={ts('h.payment_not_completed', 'Payment wasn\'t *completed*')} size="1em" /></h1>
           <p className="m-0 max-w-[440px] text-base" style={{ color: t.colors.inkMuted }}>{ts('pg.nothing_was_charged_for_an_order_your', 'Nothing was charged for an order - your cart is still here, so you can try again or pick a different payment method.')}</p>
           <Link to="/checkout" className="lb-btn" style={{ background: t.colors.accent, color: t.colors.accentInk, borderRadius: t.buttonRadiusPx }}>{ts('pg.back_to_checkout', 'Back to checkout')}</Link>
         </div>

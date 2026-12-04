@@ -107,7 +107,7 @@ const GROUP_GRID: Record<number, string> = {
  *  can be — a theme's manifest can list its fields in any order; they
  *  always render grouped into these sections, in this order, and a group
  *  with zero fields for the active theme is simply skipped. */
-const GROUP_ORDER: ThemeSettingsFieldDef['group'][] = ['Colors', 'Page background', 'Typography', 'Text case', 'Buttons', 'Layout & Spacing', 'Images', 'Product cards', 'Product page', 'Effects', 'Cart', 'Specifications table', 'Pop-up messages', 'Login popup', 'Share popup', 'Mega menu', 'Pagination'];
+const GROUP_ORDER: ThemeSettingsFieldDef['group'][] = ['Colors', 'Page background', 'Typography', 'Text case', 'Buttons', 'Layout & Spacing', 'Images', 'Product cards', 'Product page', 'Effects', 'Cart', 'Specifications table', 'Pop-up messages', 'Login popup', 'Share popup', 'Mega menu', 'Pagination', 'Scroll to top', 'Quick add drawer', 'Swatches', 'Social media', 'Search drawer', 'Gift wrapping', 'Age verification', 'Custom CSS', 'Header', 'Announcement bar', 'Footer', 'Promo popup'];
 
 /** Renders one manifest-declared field against the theme's live working
  *  copy — a `color` control becomes a `ColorField`, a `select` control
@@ -153,7 +153,9 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
     return (
       <div className="flex flex-col gap-1.5">
         <Field heading={field.label}>
-          <input className={inp} type="text" maxLength={c.maxLength} placeholder={c.placeholder} value={value} onChange={e => onChange(themeSettingPatch(colors, field, e.target.value.trim() === '' ? null : e.target.value))} />
+          {c.multiline
+            ? <textarea className={inp} rows={4} maxLength={c.maxLength} placeholder={c.placeholder} value={value} onChange={e => onChange(themeSettingPatch(colors, field, e.target.value.trim() === '' ? null : e.target.value))} />
+            : <input className={inp} type="text" maxLength={c.maxLength} placeholder={c.placeholder} value={value} onChange={e => onChange(themeSettingPatch(colors, field, e.target.value.trim() === '' ? null : e.target.value))} />}
         </Field>
         {field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}
       </div>

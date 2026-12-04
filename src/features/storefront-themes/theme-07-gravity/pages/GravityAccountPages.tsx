@@ -79,7 +79,7 @@ function PasswordForm({ onDone }: { onDone: () => void }) {
 function OrdersTable({ orders }: { orders: OrderSummary[] }) {
   const th = 'whitespace-nowrap px-3 py-3 text-start text-[13px] font-medium';
   return (
-    <div className="overflow-x-auto" style={{ border: '1px solid #F3F4F6', borderRadius: 16 }}>
+    <div className="overflow-x-auto" style={{ border: '1px solid #E6E6E6', borderRadius: 0 }}>
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{ts('account.orders', 'My orders')}</caption>
         <thead style={{ background: t.colors.bgAlt, color: t.colors.inkMuted }}>

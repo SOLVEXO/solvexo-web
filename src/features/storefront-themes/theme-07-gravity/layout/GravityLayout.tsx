@@ -2,6 +2,9 @@ import { useEffect, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { GravityBackToTop } from '../components/GravityBackToTop';
+import { GravityAgeGate } from '../components/GravityAgeGate';
+import { GravityPromoPopup } from '../components/GravityPromoPopup';
+import { gravityCfg, gravitySettingsCss } from '../gravitySettings';
 import { GravityPageBanner, hasPageBanner } from '../components/GravityPageBanner';
 import { GravityPageTitleProvider } from '../ui/gravityPageTitle';
 import { baseTypographyCss, baseTheme } from '../theme.base';
@@ -47,7 +50,7 @@ export function GravityLayout({ children }: { children: ReactNode }) {
         }}
       >
         <PageBgLayer bg={t.colors.bg} p={baseTheme.pageBg} />
-        <style>{baseTypographyCss('main')}{cardBorderCss('.gv-product-card', baseTheme.cardBorder, t.colors.border)}</style>
+        <style>{gravitySettingsCss(gravityCfg)}{baseTypographyCss('main')}{cardBorderCss('.gv-product-card', baseTheme.cardBorder, t.colors.border)}</style>
         <GravityPageTitleProvider>
           <GravityNavbar />
           <GravityPageBanner />
@@ -57,6 +60,8 @@ export function GravityLayout({ children }: { children: ReactNode }) {
         <GravityFooter />
       </div>
       <GravityBackToTop />
+      <GravityAgeGate />
+      <GravityPromoPopup />
       <GravityToaster />
     </GravityCartProvider>
   );

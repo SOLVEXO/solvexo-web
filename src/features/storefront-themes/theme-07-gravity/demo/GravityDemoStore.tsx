@@ -1,41 +1,25 @@
 import type { ReactNode } from 'react';
-import { Search, ShoppingCart, Heart, User, Mail } from 'lucide-react';
+import { Search, ShoppingBag, User } from 'lucide-react';
 import type { Section } from '@/api/services/storefrontTypes';
 import { GravitySectionRenderer } from '../sections';
-import { gravityTheme as t, applyMerchantThemeOverrides } from '../theme.config';
-import { GRAVITY_DEMO_STORE } from './gravityDemoData';
+import { applyMerchantThemeOverrides } from '../theme.config';
+import { GRAVITY_DEMO_PRODUCTS, GRAVITY_DEMO_STORE } from './gravityDemoData';
 
-const DEMO_PRODUCTS = [
-  { name: 'Fresh Bananas', ref: '1 kg', price: '$1.20' },
-  { name: 'Organic Avocados', ref: 'pack of 4', price: '$3.50' },
-  { name: 'Whole Milk', ref: '1 L', price: '$0.95' },
-  { name: 'Sourdough Bread', ref: '400 g', price: '$2.40' },
-];
-
+/** Glass product cards like the real storefront: tall photo with a frosted name + price panel. */
 function DemoProducts({ heading }: { heading: string }) {
   return (
-    <section className="py-12" style={{ padding: `${t.layout.sectionPadY} ${t.layout.containerPadX}`, fontFamily: t.fonts.body }}>
-      <div className="mx-auto" style={{ maxWidth: t.layout.maxWidth }}>
-        <h2 className="m-0 mb-6 text-2xl font-bold tracking-tight text-gray-900">{heading}</h2>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6">
-          {DEMO_PRODUCTS.map(p => (
-            <article key={p.ref} className="gv-product-card p-4 bg-white flex flex-col justify-between">
-              <div className="mb-3 flex aspect-square w-full items-center justify-center rounded-2xl bg-gray-50 p-3">
-                <span className="text-[10px] font-semibold text-stone-400">IMAGE</span>
-              </div>
-              <div>
-                <h3 className="m-0 text-sm font-semibold leading-snug text-gray-900">{p.name}</h3>
-                <p className="mt-1 text-[11px] text-stone-400">{p.ref}</p>
-                <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-3">
-                  <span className="text-sm font-bold text-gray-900">{p.price}</span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-600 text-white">
-                    <ShoppingCart size={13} />
-                  </span>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+    <section style={{ padding: '56px 50px', fontFamily: 'Figtree, system-ui, sans-serif' }}>
+      <h2 style={{ margin: '0 0 24px', fontSize: 34, fontWeight: 400, color: '#252525' }}>{heading}</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 17 }}>
+        {GRAVITY_DEMO_PRODUCTS.map(p => (
+          <article key={p.name} style={{ position: 'relative', aspectRatio: '7 / 10', overflow: 'hidden', background: '#e6e6e6' }}>
+            <img src={p.img} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+            <div style={{ position: 'absolute', left: 10, right: 10, bottom: 10, padding: '12px 14px', color: '#fff', background: 'color-mix(in srgb, #252525 58%, transparent)', backdropFilter: 'blur(10px)' }}>
+              <div style={{ fontSize: 15 }}>{p.name}</div>
+              <div style={{ fontSize: 15, marginTop: 4 }}>{p.price}</div>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -46,7 +30,7 @@ export function GravityDemoRenderer({ sections }: { sections: Section[] }) {
     <>
       {sections.map(s =>
         s._id === 'demo-products' ? (
-          <DemoProducts key={s._id} heading={String(s.settings?.heading ?? 'Featured products')} />
+          <DemoProducts key={s._id} heading={String(s.settings?.heading ?? 'TRENDING // NOW')} />
         ) : (
           <GravitySectionRenderer key={s._id} sections={[s]} />
         ),
@@ -55,48 +39,27 @@ export function GravityDemoRenderer({ sections }: { sections: Section[] }) {
   );
 }
 
+/** A floating dark header pill under a dark announcement pill, a white page and the charcoal footer with a white card. */
 export function GravityDemoChrome({ children }: { children: ReactNode }) {
   applyMerchantThemeOverrides(null);
+  const nav = ['MEN', 'WOMEN', 'PRESETS', 'PAGES', 'FEATURES'];
   return (
-    <div className="gv-root flex min-h-screen flex-col bg-white">
-      {/* FreshCart-style white navbar */}
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-screen-xl flex-wrap items-center gap-5 p-4">
-          <span className="shrink-0 text-2xl font-extrabold tracking-tight text-green-600">{GRAVITY_DEMO_STORE.name}</span>
-          <nav className="hidden items-center gap-5 text-gray-900 md:flex">
-            <span className="hover:text-green-700">Home</span>
-            <span className="hover:text-green-700">Products</span>
-            <span className="hover:text-green-700">Categories</span>
-            <span className="hover:text-green-700">Brands</span>
-          </nav>
-          <div className="ms-auto flex items-center gap-4">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700"><Search size={18} /></span>
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-full text-red-400">
-              <Heart size={18} />
-              <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-400 px-1 text-[9px] font-bold text-white">2</span>
-            </span>
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-full text-green-600">
-              <ShoppingCart size={18} />
-              <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-400 px-1 text-[9px] font-bold text-white">3</span>
-            </span>
-            <span className="flex items-center gap-1 text-sm font-medium text-gray-900"><User size={16} /> Login</span>
-          </div>
-        </div>
-      </header>
+    <div className="gv-root flex min-h-screen flex-col" style={{ background: '#fff', fontFamily: 'Figtree, system-ui, sans-serif' }}>
+      <div style={{ padding: '7px 0 0' }}>
+        <div style={{ maxWidth: 940, margin: '0 auto', height: 39, background: '#252525', color: '#fff', fontSize: 12, display: 'grid', placeItems: 'center' }}>Fast Delivery, Secure Payments, Easy Returns Guaranteed</div>
+      </div>
+      <div style={{ maxWidth: 1020, margin: '7px auto 0', width: '100%', height: 60, background: '#252525', color: '#fff', display: 'flex', alignItems: 'center', gap: 28, padding: '0 22px' }}>
+        <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: '.18em' }}>{GRAVITY_DEMO_STORE.name}</span>
+        <nav style={{ display: 'flex', gap: 22, fontSize: 13, fontWeight: 700 }}>{nav.map(n => <span key={n}>{n}</span>)}</nav>
+        <span style={{ marginInlineStart: 'auto', display: 'flex', gap: 16 }}><Search size={18} /><User size={18} /><ShoppingBag size={18} /></span>
+      </div>
       <main className="flex-1">{children}</main>
-      {/* FreshCart-style footer */}
-      <footer className="mt-12 bg-white p-5 text-gray-700">
-        <div className="mx-auto flex max-w-screen-xl flex-col items-center gap-3 text-center">
-          <h2 className="text-xl font-bold text-gray-900">Get the FreshCart app</h2>
-          <p className="text-sm text-gray-500">Fresh groceries delivered to your door.</p>
-          <div className="flex w-full max-w-md items-center gap-2">
-            <span className="flex h-11 flex-1 items-center gap-2 rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-500">
-              <Mail size={16} /> Enter your email
-            </span>
-            <span className="flex h-11 items-center rounded-lg bg-green-900 px-5 text-sm font-semibold text-white">Subscribe</span>
-          </div>
-          <p className="mt-2 text-xs text-gray-400">GRAVITY · All rights reserved.</p>
+      <footer style={{ background: '#282828', color: '#fff', padding: '40px 50px 0', marginTop: 40 }}>
+        <div style={{ background: '#fff', color: '#252525', padding: '36px 40px', textAlign: 'center' }}>
+          <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: '.18em' }}>{GRAVITY_DEMO_STORE.name}</div>
+          <p style={{ margin: '10px 0 0', fontSize: 13 }}>{GRAVITY_DEMO_STORE.tagline}</p>
         </div>
+        <p style={{ margin: 0, padding: '18px 0', fontSize: 12, opacity: .7, textAlign: 'center' }}>© GRAVITY. All rights reserved.</p>
       </footer>
     </div>
   );

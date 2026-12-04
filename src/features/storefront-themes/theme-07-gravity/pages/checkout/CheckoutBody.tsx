@@ -166,9 +166,9 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
   return (
     <div style={{ background: t.colors.bgAlt }}>
     <Page>
-      <div className="sx-checkout-brand mx-auto w-full max-w-[720px] rounded-[28px] bg-white px-5 py-8 sm:rounded-[50px] sm:px-11 sm:py-10">
+      <div className="sx-checkout-brand mx-auto w-full max-w-[720px] border border-[#E6E6E6] bg-white px-5 py-8 sm:px-11 sm:py-10">
       <CheckoutBrandBar tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border }} />
-      <h1 className="m-0 mb-6 text-center text-[28px] font-semibold" style={{ color: t.colors.accent }}>{ts('h.secure_checkout', 'Secure *checkout*').replace(/\*/g, '')}</h1>
+      <h1 className="m-0 mb-6 text-center text-[28px] font-normal" style={{ color: t.colors.accent }}>{ts('h.secure_checkout', 'Secure *checkout*').replace(/\*/g, '')}</h1>
       {/* Real progress: Cart is done once you are here; Details until address + delivery (+ contact for a guest) are ready; then Payment. */}
       <ol className="m-0 mb-8 flex list-none items-center justify-center gap-4 p-0" aria-label={ts('checkout.stepsAria', 'Checkout steps')}>
         {[ts('checkout.stepCart', 'Cart'), ts('checkout.stepDetails', 'Details'), ts('checkout.stepPayment', 'Payment')].map((l, i) => {
@@ -176,7 +176,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
           const done = i < (checkout && ready ? 2 : 1);
           return (
             <li key={i} aria-current={current ? 'step' : undefined} className="flex items-center gap-2 text-sm" style={{ color: current || done ? t.colors.accent : t.colors.inkMuted }}>
-              <span className="inline-flex size-9 items-center justify-center rounded-full text-sm font-medium" style={{ background: current ? t.colors.accent : done ? `color-mix(in srgb, ${t.colors.accent} 70%, ${t.colors.bg})` : t.colors.border, color: current || done ? t.colors.accentInk : t.colors.inkMuted }}>{done ? <Check size={16} aria-hidden /> : i + 1}</span>{l}
+              <span className="inline-flex size-9 items-center justify-center rounded-none text-sm font-medium" style={{ background: current ? t.colors.accent : done ? `color-mix(in srgb, ${t.colors.accent} 70%, ${t.colors.bg})` : t.colors.border, color: current || done ? t.colors.accentInk : t.colors.inkMuted }}>{done ? <Check size={16} aria-hidden /> : i + 1}</span>{l}
             </li>
           );
         })}

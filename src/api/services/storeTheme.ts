@@ -136,6 +136,8 @@ export interface ColorScheme {
   mutedColor?:  string | null;
   borderColor?: string | null;
   saleColor?:   string | null;
+  /** Extra colour roles for themes with richer schemes (key -> hex). */
+  extra?:       Record<string, string> | null;
 }
 
 /**

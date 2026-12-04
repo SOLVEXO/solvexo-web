@@ -5,6 +5,7 @@
 
 import { readProductsPerPage } from '../themeManifest';
 import { setVendorPrefix } from '../core/VendorLink';
+import { applyGravitySettings } from './gravitySettings';
 import { applyMerchantThemeOverrides as applyBase, baseTheme,  relativeLuminance, type BaseMerchantColors } from './theme.base';
 
 export const GRAVITY_SHAPES = {
@@ -80,7 +81,7 @@ const STATIC_DEFAULTS = {
   checkoutSummary: 'right' as 'right' | 'left',
   cartUpsell: true,
   /** Products per page on collection/category/search; seller settings `custom.productsPerPage` / `custom.productShowAll`. */
-  pagination: { productsPerPage: 12 },
+  pagination: { productsPerPage: 12, mode: 'pages' as 'pages' | 'more' | 'infinite' },
 };
 
 /** Blend two #rrggbb colours: weight = share of the first. */
@@ -135,7 +136,9 @@ export function applyMerchantThemeOverrides(colors: BaseMerchantColors | null | 
   };
   const themeSettings = (colors as { themeSettings?: Record<string, unknown> } | null | undefined)?.themeSettings;
   gravityTheme.pagination.productsPerPage = readProductsPerPage(themeSettings).pageSize;
+  gravityTheme.pagination.mode = baseTheme.pagination.mode;
   setVendorPrefix(themeSettings?.vendorPrefix);
+  applyGravitySettings(themeSettings);
   gravityTheme.fonts.body = baseTheme.fonts.body;
   gravityTheme.fonts.display = baseTheme.fonts.display;
 

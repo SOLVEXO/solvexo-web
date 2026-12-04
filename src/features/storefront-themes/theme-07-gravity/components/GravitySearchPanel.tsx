@@ -8,6 +8,7 @@ import { useStorefront, type ResolvedStorefrontNavItem } from '@/features/storef
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { displayMoney } from '../../core/money';
 import { GravityDrawer } from '../ui/GravityDrawer';
+import { gravityCfg } from '../gravitySettings';
 
 /** The search drawer: one underlined field, quick links from the menu, and live results after 300ms of typing. */
 export function GravitySearchPanel({ open, onClose, suggestions }: { open: boolean; onClose: () => void; suggestions: ResolvedStorefrontNavItem[] }) {
@@ -49,12 +50,16 @@ export function GravitySearchPanel({ open, onClose, suggestions }: { open: boole
         <button type="submit" aria-label={ts('nav.search', 'Search')}><ArrowUpRight size={22} aria-hidden /></button>
       </form>
 
-      {results === null && suggestions.length > 0 && (
+      {results === null && gravityCfg.search.keywordsShow && (gravityCfg.search.keywords.length > 0 || suggestions.length > 0) && (
+        <>
+        <p className="gx-search-h">{gravityCfg.search.keywordsHeading}</p>
         <div className="gx-search-chips">
-          {suggestions.slice(0, 8).map(s => (s.link.to
+          {gravityCfg.search.keywords.length > 0 && gravityCfg.search.keywords.map(k => <Link key={k} to={`/search?q=${encodeURIComponent(k)}`} onClick={onClose}>{k}</Link>)}
+          {gravityCfg.search.keywords.length === 0 && suggestions.slice(0, 8).map(s => (s.link.to
             ? <Link key={s.id} to={s.link.to} onClick={onClose}>{s.label}</Link>
             : <a key={s.id} href={s.link.href}>{s.label}</a>))}
         </div>
+        </>
       )}
 
       {busy && <p style={{ marginTop: 18, color: '#6b6b6b', fontSize: 14 }}>{ts('common.loading', 'Loading')}…</p>}

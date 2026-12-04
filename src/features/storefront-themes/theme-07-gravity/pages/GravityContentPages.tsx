@@ -1,5 +1,4 @@
 import { useParams, Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import type { Section } from '@/api/services/storefrontTypes';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
@@ -12,6 +11,7 @@ import { siteOrigin } from '@/utils/siteOrigin';
 import { GravitySectionRenderer } from '../sections';
 import { GravityBox, GravitySkeleton, GravityError } from '../ui/gravityUi';
 import { useGravityPageTitle } from '../ui/gravityPageTitle';
+import '../gravity-content.css';
 
 export function GravityHomePage() {
   const { store } = useStorefront();
@@ -31,7 +31,7 @@ export function GravityHomePage() {
   if (loading) return <GravityBox><GravitySkeleton h={320} rows={3} /></GravityBox>;
   if (error || !data) return <GravityBox><GravityError message={ts('pg.we_couldn_t_load_this_page', "We couldn't load this page.")} onRetry={retry} /></GravityBox>;
 
-  // A store that has not built its home yet shows a plain FreshCart starter: a hero slider, a category strip, then its newest products in a 6-up grid.
+  // A store that has not built its home yet shows a plain starter: a hero slider, a category strip, then its newest products in a 6-up grid.
   const starter: Section[] = [
     { _id: 'hero', type: 'hero_banner', settings: {}, blocks: [] } as unknown as Section,
     { _id: 'categories', type: 'featured_category_grid', settings: { heading: ts('ld.shopByCategory', 'Shop by category'), columns: 6 }, blocks: [] } as unknown as Section,
@@ -72,17 +72,14 @@ export function GravityCustomPage({ slug }: { slug?: string } = {}) {
 }
 
 export function GravityNotFoundPage() {
+  useGravityPageTitle('404');
   return (
-    <div className="py-24 text-center">
+    <div className="gxl-404">
       <GravityBox narrow>
-        <span className="text-6xl font-light text-[var(--gv-accent)]">404</span>
-        <h1 className="mt-4 text-3xl font-bold text-gray-900">{ts('pg.page_not_found', 'Page not found')}</h1>
-        <p className="mt-3 text-sm text-gray-500">{ts('pg.the_page_you_are_looking_for_does_not_exist', 'The page you are looking for does not exist or has moved.')}</p>
-        <div className="mt-8">
-          <Link to="/" className="inline-flex items-center gap-2 rounded-full bg-[var(--gv-accent)] px-6 py-3 text-sm font-medium text-white no-underline transition hover:bg-[var(--gv-accent-hover)]">
-            {ts('pg.back_to_home', 'Back to home')} <ArrowUpRight size={14} aria-hidden />
-          </Link>
-        </div>
+        <b aria-hidden>404</b>
+        <h1>{ts('pg.oops_page_not_found', 'Oops!! Page not found.')}</h1>
+        <p>{ts('pg.the_page_you_are_looking_for_may_have_moved', "The page you're looking for doesn't exist or may have been moved. Don't worry, let's get you back to discovering something great.")}</p>
+        <Link to="/search" className="gxl-btn" style={{ height: 44, padding: '0 28px', fontSize: 14 }}>{ts('cart.continueShopping', 'Continue shopping')}</Link>
       </GravityBox>
     </div>
   );

@@ -226,3 +226,65 @@
 /* no newsletter block = no dark box: the link columns take the whole width */
 .gv-root .gx-ft-grid:not(:has(.gx-ft-news input)) { grid-template-columns: 1fr; }
 .gv-root .gx-ft-grid:not(:has(.gx-ft-news input)) .gx-ft-news { display: none; }
+
+/* Colour schemes: a section's scheme sets --gv-* variables on its wrapper; sharp Gravity buttons/links/inputs read them.
+   With no scheme variables the fallbacks keep the theme look unchanged. */
+.gv-root [data-sx] .gv-btn-solid {
+  border-radius: var(--btn-border-radius, 0);
+  background: var(--gv-btn-bg, var(--gv-accent));
+  color: var(--gv-btn-text, #fff);
+  border-color: var(--gv-btn-border, transparent);
+}
+.gv-root [data-sx] .gv-btn-solid:hover {
+  background: var(--gv-btn-hover-bg, var(--gv-accent-hover));
+  color: var(--gv-btn-hover-text, #fff);
+  border-color: var(--gv-btn-hover-border, transparent);
+}
+.gv-root [data-sx] a:not([class]) { color: var(--gv-link, inherit); }
+.gv-root [data-sx] a:not([class]):hover { color: var(--gv-link-hover, inherit); }
+.gv-root [data-sx] :is(input, textarea, select):not([type=checkbox]):not([type=radio]) {
+  background: var(--gv-input-bg, revert-layer);
+  color: var(--gv-input-text, revert-layer);
+  border-radius: var(--input-border-radius, 0);
+}
+.gv-root [data-sx] :is(h1, h2, h3, h4) { color: var(--gv-heading, inherit); }
+
+/* Theme settings: scroll to top light variant + radius, search drawer heading/radius, age verification popup */
+.gx-btt { border-radius: var(--gv-btt-radius, 50px); }
+.gx-btt.is-light { background: #fff; color: #252525; border-color: #252525; }
+.gx-search-form input { border-radius: var(--gv-search-radius, 30px); }
+.gx-search-h { margin: 18px 0 0; font-size: 14px; font-weight: 600; color: #252525; }
+.gx-age { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.72); backdrop-filter: blur(6px); }
+.gx-age-box { width: min(520px, 100%); padding: 44px 36px; text-align: center; background: #252525; color: #fff; }
+.gx-age.is-light .gx-age-box { background: #fff; color: #252525; }
+.gx-age h2 { margin: 0 0 14px; font-size: 28px; font-weight: 600; letter-spacing: .02em; }
+.gx-age p { margin: 0 0 26px; font-size: 15px; line-height: 1.6; opacity: .85; }
+.gx-age-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.gx-age button { min-width: 120px; height: 46px; padding: 0 28px; border: 1px solid currentColor; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; background: transparent; color: inherit; }
+.gx-age-yes { background: #fff !important; color: #252525 !important; border-color: #fff !important; }
+.gx-age.is-light .gx-age-yes { background: #252525 !important; color: #fff !important; border-color: #252525 !important; }
+
+/* Announcement bar: slider / static modes, footer marquee */
+.gv-root .gx-ann-one { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 12px; overflow: hidden; }
+.gv-root .gx-ann-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gv-root .gx-ann-msg a { color: inherit; text-decoration: underline; }
+.gv-root .gx-ann-msg.is-slide { animation: gx-ann-in .45s ease both; }
+.gv-root .gx-ann-msg.is-fade { animation: gx-ann-fade .45s ease both; }
+.gv-root .gx-ann-arrow { border: 0; background: transparent; color: inherit; display: inline-flex; cursor: pointer; padding: 4px; }
+@keyframes gx-ann-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes gx-ann-fade { from { opacity: 0; } to { opacity: 1; } }
+.gv-root .gx-ft-marq { overflow: hidden; margin-bottom: 40px; background: #f7f7f7; color: #000; }
+.gv-root .gx-ft-marq-track { display: flex; width: max-content; animation: gx-marquee 30s linear infinite; }
+.gv-root .gx-ft-marq-track span { padding: 14px 40px; font-size: 28px; font-weight: 600; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .gv-root .gx-ft-marq-track, .gv-root .gx-ann-msg { animation: none; } }
+
+/* Promo popup */
+.gx-promo { position: fixed; inset: 0; z-index: 1900; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
+.gx-promo-box { position: relative; display: grid; width: min(820px, 100%); background: #fff; color: #252525; }
+.gx-promo-box.has-img { grid-template-columns: 1fr 1fr; }
+.gx-promo-box img { width: 100%; height: 100%; min-height: 320px; object-fit: cover; display: block; }
+.gx-promo-body { padding: 48px 40px; display: flex; flex-direction: column; justify-content: center; gap: 14px; align-items: flex-start; }
+.gx-promo-body h2 { margin: 0; font-size: 32px; font-weight: 400; line-height: 1.2; }
+.gx-promo-body p { margin: 0; font-size: 14px; line-height: 22px; }
+.gx-promo-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 32px; height: 32px; border: 0; background: #fff; color: #252525; display: grid; place-items: center; cursor: pointer; }
+@media (max-width: 700px) { .gx-promo-box.has-img { grid-template-columns: 1fr; } .gx-promo-box img { min-height: 200px; max-height: 240px; } .gx-promo-body { padding: 28px 22px; } }

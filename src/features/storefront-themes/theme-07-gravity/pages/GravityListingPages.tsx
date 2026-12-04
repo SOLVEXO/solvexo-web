@@ -1,4 +1,5 @@
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
+import '../gravity-content.css';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { GravitySectionRenderer } from '../sections';
 import { splitAround, useLoad, useTemplateSections } from '../../core/pageHooks';
@@ -71,10 +72,10 @@ export function GravityCategoryPage() {
       <GravityBox padY={false} className="mt-8">
         <h1 className="sr-only">{category.name}</h1>
         {category.children?.length > 0 && (
-          <ul className="m-0 mb-10 flex list-none flex-wrap justify-center gap-4 p-0">
-            <li><span aria-current="page" className="inline-block rounded-full border border-[#9CA3AF] bg-[#9CA3AF] px-6 py-3 text-[16px] font-normal text-white">{category.name}</span></li>
+          <ul className="m-0 mb-10 flex list-none flex-wrap justify-start gap-2 p-0">
+            <li><span aria-current="page" className="gxl-chip is-on inline-block">{category.name}</span></li>
             {category.children.map(c => (
-              <li key={c._id}><a href={`/category/${c.slug || c._id}`} className="inline-block rounded-full border border-[#6B7280] bg-transparent px-6 py-3 text-[16px] font-normal text-[#6B7280] no-underline transition hover:border-[#1F2937] hover:text-[#1F2937] md:px-7 md:py-[18px] md:text-[18px]">{c.name}</a></li>
+              <li key={c._id}><a href={`/category/${c.slug || c._id}`} className="gxl-chip inline-block">{c.name}</a></li>
             ))}
           </ul>
         )}

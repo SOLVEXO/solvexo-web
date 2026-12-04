@@ -27,7 +27,7 @@ function CodeForm({ label, value, onChange, onApply, busy, msg, appliedCode, onR
   return (
     <div className="flex flex-col gap-2">
       {appliedCode ? (
-        <div className="flex items-center justify-between gap-3 rounded-full px-4 py-2.5 text-sm" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}` }}>
+        <div className="flex items-center justify-between gap-3 rounded-none px-4 py-2.5 text-sm" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}` }}>
           <span className="min-w-0 truncate">{label}: <strong>{appliedCode}</strong></span>
           <TextLinkButton danger onClick={onRemove} disabled={busy}>{ts('checkout.remove', 'Remove')}</TextLinkButton>
         </div>

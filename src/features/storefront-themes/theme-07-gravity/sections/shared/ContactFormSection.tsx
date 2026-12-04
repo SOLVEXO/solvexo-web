@@ -225,7 +225,7 @@ export function ContactFormSection({ section, colors }: SharedSectionProps) {
             </p>
           </div>
         ) : (
-          <form onSubmit={form.submit} className="sx-card flex flex-col gap-4 p-7 md:p-10" style={{ background: '#fff', borderRadius: t.sectionRadiusPx, color: colors.ink }}>
+          <form onSubmit={form.submit} className="gx-cf-form flex flex-col gap-4" style={{ color: colors.ink }}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
               {form.page.fields.map(renderField)}
             </div>
@@ -246,7 +246,7 @@ export function ContactFormSection({ section, colors }: SharedSectionProps) {
               <input id={`${uid}-website`} tabIndex={-1} autoComplete="off" value={form.website} onChange={e => form.setWebsite(e.target.value)} />
             </div>
             {form.status === 'error' && <p role="alert" className="m-0 text-sm" style={{ color: t.colors.danger }}>{form.error}</p>}
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="gx-cf-actions flex flex-wrap items-center gap-3">
               {form.stepIndex > 0 && <button type="button" onClick={form.back} className="lb-pill" style={{ background: 'transparent', color: colors.ink, border: `1px solid ${t.colors.border}`, borderRadius: t.buttonRadiusPx, minWidth: 120 }}>{tt('sections.contactBack', 'Back')}</button>}
               {form.isLast ? (
               <button type="submit" disabled={form.status === 'sending'} aria-busy={form.status === 'sending' || undefined} className="lb-pill"
@@ -277,12 +277,18 @@ export function ContactFormSection({ section, colors }: SharedSectionProps) {
     );
   }
 
+  const imageRaw = String((s as Record<string, unknown>).image ?? '');
+  const image = imageRaw.startsWith('https://') ? imageRaw : '';
   return (
-    <SectionShell colors={colors} heading={s.heading} align="center">
-      <div className="mx-auto max-w-[680px]" style={{ fontFamily: t.fonts.body }}>
-        {s.intro && <p className="m-0 mb-8 text-center text-base leading-relaxed" style={{ color: colors.inkMuted }}>{s.intro}</p>}
-        {formBlock}
+    <div className="gx-cf-wrap" style={{ fontFamily: t.fonts.body }}>
+      <div className={`gx-cf ${image ? 'has-img' : ''}`}>
+        {image && <div className="gx-cf-img"><img src={image} alt="" loading="lazy" decoding="async" /></div>}
+        <div className="gx-cf-body">
+          {s.heading && <h2>{s.heading}</h2>}
+          {s.intro && <p className="gx-cf-intro">{s.intro}</p>}
+          {formBlock}
+        </div>
       </div>
-    </SectionShell>
+    </div>
   );
 }

@@ -31,6 +31,10 @@ import { GravityMediaStack, GravityOptions, GravityQtyBuy, GravityShortText } fr
 import '../gravity-home.css';
 import '../gravity-shelves.css';
 import '../gravity-product.css';
+import { GravityPaymentRow, GravityPdpCountdown, GravityGiftWrapBox, addGiftWrapProduct, GravityStickyAtc, GravityRecentlyViewed } from '../components/product/GravityPdpExtras';
+import { gravityCfg } from '../gravitySettings';
+import { variantAvailable } from '../../variantAvailability';
+import { recordRecentlyViewed } from '../../moreSections';
 import { displayMoney, saleInfo } from '../../core/money';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { useJsonLd } from '../../core/hooks/useJsonLd';
@@ -125,6 +129,9 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   // Wholesale gate + price: hooks stay above the early return below.
   const wholesale = useWholesaleGate();
   const wholesalePrice = useWholesalePrice(variant?._id, qty, wholesale.approved);
+  const [giftWrap, setGiftWrap] = useState(false);
+  const viewedId = detail?.product?._id;
+  useEffect(() => { if (viewedId && !embedded) recordRecentlyViewed(store.storeId, viewedId); }, [viewedId, embedded, store.storeId]);
 
   const origin = siteOrigin(); const pathname = sitePathname();
   const pageUrl = `${origin}${pathname}`;
@@ -155,7 +162,10 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   const conv = { currency, convert, canConvert };
   const show = (n: number, compare = false) => displayMoney(conv, n, base, { ...ref, compare });
   const sale = saleInfo({ ...conv, fixedPriceFor }, variant.price, variant.compareAtPrice, base, ref);
-  const state = stockState(variant, isDigital, store.lowStockThreshold);
+  const avail = variantAvailable(variant, isDigital);
+  const lowAt = gravityCfg.quickAdd.thresholdAt > 0 ? gravityCfg.quickAdd.thresholdAt : store.lowStockThreshold;
+  const state = stockState(variant, isDigital, lowAt);
+  const lowText = Number.isFinite(avail) && avail > 0 ? ts('gv.onlyLeft', 'Only {{count}} left', { count: avail }) : ts('product.lowStock', 'Low stock');
   const canBuy = variantCanBuy(variant, isDigital);
   // Shared parity pieces (same behaviour as Maison / Tech): pre-order note, wholesale gate + price.
   const pre = productPreorderNote(detail.product, variant);
@@ -169,6 +179,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     if (embedded) return; // the editor preview never touches a real cart
     const ok = await addToCart(detail.product._id, variant._id, isDigital ? 'digital' : 'physical', safeQty);
     if (!ok) return;
+    if (giftWrap) await addGiftWrapProduct(addToCart);
     if (goCheckout) navigate('/checkout'); else if (drawerMounted) openDrawer(); else navigate('/cart');
   };
 
@@ -192,6 +203,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
               </div>
             )}
             {!wholesale.locked && <p className="gxp-ship">{ts('gv.shipCalc', 'Shipping calculated at checkout.')}</p>}
+            {!wholesale.locked && <GravityPdpCountdown />}
 </>
 ),
     product_variant_picker: () => (
@@ -203,7 +215,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     product_buy_buttons: () => (
 <>
             {baseTheme.showStockStatus && <p className={`gxp-stock ${state === 'sold_out' ? 'is-out' : state === 'low' ? 'is-low' : ''}`} aria-live="polite">
-              {state === 'sold_out' ? ts('product.soldOut', 'Sold out') : state === 'low' ? ts('product.lowStock', 'Low stock') : state === 'preorder' ? ts('product.preorder', 'Pre-order') : ts('product.inStock', 'In stock')}
+              {state === 'sold_out' ? ts('product.soldOut', 'Sold out') : state === 'low' ? lowText : state === 'preorder' ? ts('product.preorder', 'Pre-order') : ts('product.inStock', 'In stock')}
             </p>}
 
             {wholesale.locked && (
@@ -224,10 +236,12 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             {!wholesale.locked && <div className="mt-3"><BundleIncludes bundle={detail.bundle} ink={t.colors.ink} inkMuted={t.colors.inkMuted} /></div>}
             {!wholesale.locked && <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />}
 
+            {!wholesale.locked && <GravityGiftWrapBox checked={giftWrap} onChange={setGiftWrap} />}
             {!wholesale.locked && (
               <GravityQtyBuy qty={safeQty} min={rules.min} max={rules.max} step={rules.step} onQty={n => setQty(clampQty(n, rules))} canBuy={canBuy} busy={busy}
                 preorder={!!pre} soldOut={!canBuy} onAdd={() => void add()} onBuyNow={() => void add(true)} showBuyNow={hasBuyNow} />
             )}
+            {!wholesale.locked && <GravityPaymentRow />}
 </>
 ),
     product_buy_now: () => null,
@@ -259,6 +273,10 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           <GravityProductTabs tabs={detail.product.tabs} shared={storeTabs} />
         </div>
       </div>
+      {!embedded && canBuy && (
+        <GravityStickyAtc targetId="gxp-buy-anchor" image={images[0]} title={product.name} price={show(variant.price)} variantLabel={variants.length > 1 ? (variant.options ?? []).map(o => o.value).join(' / ') : undefined}
+          disabled={!canBuy} busy={busy} label={pre ? ts('product.preorder', 'Pre-order') : ts('product.addToCart', 'Add to cart')} onAdd={() => void add()} />
+      )}
       {related.length > 0 && (
         <section className="gxh-sec" style={{ paddingTop: 80, paddingBottom: 40 }}>
           <div className="gxh-head"><h3 style={{ textTransform: "none" }}>{ts("gv.youMayLike", "You May Also Like")}</h3></div>
@@ -267,6 +285,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           </div>
         </section>
       )}
+      {!embedded && viewedId && <GravityRecentlyViewed currentId={viewedId} />}
     </div>
   );
 }

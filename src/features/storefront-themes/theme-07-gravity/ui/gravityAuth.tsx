@@ -11,53 +11,58 @@ import { OTP_LENGTH } from '../../core/auth/authLinks';
 import { gravityTheme as t } from '../theme.config';
 import { Field, FloatingInput, TextInput } from './gravityForm';
 import { gravityControlStyle } from './gravityStylePort';
-import { GravityBox, GravityBreadcrumbs } from './gravityUiPort';
+import { GravityBox } from './gravityUiPort';
+import { useGravityPageTitle } from './gravityPageTitle';
+import '../gravity-content.css';
 
-/** Page frame for the customer pages: breadcrumb, big title, then the panels. */
-export function GravityPageFrame({ crumb, title, children, narrow }: { crumb: string; title: string; children: ReactNode; narrow?: boolean }) {
+/** Page frame for the customer pages: the page banner carries the title, the panels follow. */
+export function GravityPageFrame({ title, children, narrow }: { crumb?: string; title: string; children: ReactNode; narrow?: boolean }) {
   const { store } = useStorefront();
-  // Short account steps (forgot / verify / new password) are ONE centred card with the store wordmark, like gravity.pt "Recuperar Password".
+  useGravityPageTitle(title);
+  // Short account steps (forgot / verify / new password) are ONE centred sharp card with the store wordmark.
   if (narrow) {
     return (
-      <GravityBox>
-        <div className="mx-auto w-full max-w-[480px] rounded-3xl border border-[#F3F4F6] bg-white px-6 py-9 text-center sm:px-9" style={{ color: '#1F2937' }}>
-          <p className="m-0 text-[17px] font-bold uppercase" style={{ letterSpacing: '.22em' }}><bdi>{store.name}</bdi></p>
-          <h1 className="m-0 mt-4 text-[24px] font-semibold leading-tight" style={{ fontFamily: t.fonts.display }}>{title}</h1>
-          <div className="gv-flat mt-5 text-start">{children}</div>
-        </div>
-      </GravityBox>
+      <div className="gxl-wrap">
+        <GravityBox>
+          <div className="mx-auto w-full max-w-[480px] border border-[#E6E6E6] bg-white px-6 py-9 text-center sm:px-9" style={{ color: '#252525' }}>
+            <p className="m-0 text-[17px] font-bold uppercase" style={{ letterSpacing: '.22em' }}><bdi>{store.name}</bdi></p>
+            <h1 className="m-0 mt-4 text-[24px] font-normal leading-tight" style={{ fontFamily: t.fonts.display }}>{title}</h1>
+            <div className="gv-flat mt-5 text-start">{children}</div>
+          </div>
+        </GravityBox>
+      </div>
     );
   }
   return (
-    <GravityBox narrow={narrow}>
-      <div className="gv-copper-gradient mb-8 rounded-[28px] px-6 py-9 md:rounded-[50px] md:px-12 md:py-12">
-        <GravityBreadcrumbs onDark items={[{ label: ts('pg.home', 'Home'), to: '/' }, { label: crumb }]} />
-        <h1 className="m-0 text-[clamp(28px,4vw,48px)] font-light leading-tight text-white" style={{ fontFamily: t.fonts.display }}>{title}</h1>
-      </div>
-      {children}
-    </GravityBox>
+    <div className="gxl-wrap">
+      <GravityBox narrow={narrow}>
+        <h1 className="sr-only">{title}</h1>
+        {children}
+      </GravityBox>
+    </div>
   );
 }
 
 /** Soft-blue panel with its own heading, as in the design's login page. */
 export function GravityPanel({ heading, intro, children, className = '' }: { heading?: string; intro?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`p-6 md:p-10 ${className}`} style={{ background: '#fff', borderRadius: 24, boxShadow: '0 8px 40px rgba(75,66,59,.06)' }}>
-      {heading && <h2 className="m-0 text-[24px] font-semibold" style={{ fontFamily: t.fonts.display, color: '#1F2937' }}>{heading}</h2>}
+    <section className={`p-6 md:p-10 ${className}`} style={{ background: '#fff', border: '1px solid #E6E6E6', borderRadius: 0 }}>
+      {heading && <h2 className="m-0 text-[28px] font-normal" style={{ fontFamily: t.fonts.display, color: '#252525' }}>{heading}</h2>}
       {intro && <p className="m-0 mt-3 text-sm leading-relaxed" style={{ color: '#6B7280' }}>{intro}</p>}
       <div className={heading || intro ? 'mt-6' : ''}>{children}</div>
     </section>
   );
 }
 
-/** theme-1 style: ONE centred white card on a gray page, store wordmark + green title. Used by login / register. */
+/** Login / register: ONE centred sharp grey card with the store wordmark, under the page banner. */
 export function GravityAuthFrame({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
   const { store } = useStorefront();
+  useGravityPageTitle(title);
   return (
-    <div className="bg-gray-100 px-4 py-10" style={{ fontFamily: t.fonts.body, color: t.colors.ink }}>
-      <div className="mx-auto w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-sm sm:p-8">
-        <p className="m-0 text-center text-lg font-extrabold uppercase" style={{ letterSpacing: '.2em', color: t.colors.accent }}><bdi>{store.name}</bdi></p>
-        <h1 className="m-0 mt-3 text-center text-2xl font-semibold" style={{ fontFamily: t.fonts.display, color: t.colors.accent }}>{title}</h1>
+    <div className="gxl-wrap" style={{ fontFamily: t.fonts.body, color: '#252525' }}>
+      <div className="mx-auto w-full max-w-[520px] border border-[#E6E6E6] bg-white p-6 sm:p-10">
+        <p className="m-0 text-center text-lg font-bold uppercase" style={{ letterSpacing: '.2em' }}><bdi>{store.name}</bdi></p>
+        <h1 className="m-0 mt-3 text-center text-[28px] font-normal" style={{ fontFamily: t.fonts.display }}>{title}</h1>
         {intro && <p className="m-0 mt-2 text-center text-sm leading-relaxed" style={{ color: t.colors.inkMuted }}>{intro}</p>}
         <div className="mt-6">{children}</div>
       </div>

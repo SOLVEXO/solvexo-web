@@ -12,11 +12,11 @@ export function StepCard({ step, title, done, aside, children }: { step: number;
       <Card>
         <div className="mb-5 flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold"
+            <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-none text-sm font-semibold"
               style={{ background: done ? t.colors.success : t.colors.accent, color: done ? '#FFFFFF' : t.colors.accentInk }}>
               {done ? <Check size={16} /> : step}
             </span>
-            <h2 id={id} className="m-0 text-lg font-semibold tracking-tight">{title}</h2>
+            <h2 id={id} className="m-0 text-xl font-normal tracking-tight">{title}</h2>
             {done && <span className="sr-only">{ts('pg.word_completed_2', '(completed)')}</span>}
           </div>
           {aside}

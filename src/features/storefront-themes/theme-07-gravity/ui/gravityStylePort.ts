@@ -18,5 +18,5 @@ export function gravityCssVars(): CSSProperties {
 /** Shared look of text inputs, selects and textareas (also used by the phone field). */
 export function gravityControlStyle(invalid?: boolean): CSSProperties {
   // gravity.pt forms: soft grey field, hairline border, 12 px corners (never a pill).
-  return { width: '100%', minHeight: 44, padding: '10px 14px', borderRadius: 12, background: '#F9FAFB', color: '#1F2937', fontFamily: t.fonts.body, fontSize: 14, outline: 'none', border: `1px solid ${invalid ? t.colors.danger : '#F3F4F6'}` };
+  return { width: '100%', minHeight: 46, padding: '10px 14px', borderRadius: 'var(--gv-radius-input, 0px)', background: '#F5F5F5', color: '#000', fontFamily: t.fonts.body, fontSize: 14, outline: 'none', border: `1px solid ${invalid ? t.colors.danger : '#F5F5F5'}` };
 }

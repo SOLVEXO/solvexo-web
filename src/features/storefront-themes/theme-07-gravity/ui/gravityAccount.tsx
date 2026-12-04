@@ -8,7 +8,9 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import type { BadgeTone, OrderBadgeInfo } from '../../orderUi';
 import { gravityTheme as t } from '../theme.config';
 import { PillButton } from './gravityForm';
-import { GravityBox, GravityBreadcrumbs } from './gravityUiPort';
+import { GravityBox } from './gravityUiPort';
+import { useGravityPageTitle } from './gravityPageTitle';
+import '../gravity-content.css';
 
 interface NavItem { to: string; label: string; end?: boolean }
 
@@ -40,40 +42,37 @@ function buildGroups(digital: boolean): NavItem[][] {
   ];
 }
 
-/** Shell for every signed-in account page: a soft panel menu with a blue bar on the active item (a scrolling tab strip on phones). */
-export function GravityAccountLayout({ title, crumb, subtitle, actions, children }: { title: string; crumb?: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+/** Shell for every signed-in account page: the page banner (title from the layout), a sharp tab strip, then the content. */
+export function GravityAccountLayout({ title, subtitle, actions, children }: { title: string; crumb?: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const { store } = useStorefront();
   const logout = useLogout();
   const groups = buildGroups(!!store.sellsDigital);
   const flat = groups.flat();
+  useGravityPageTitle(title);
   return (
-    <div style={{ background: '#F3F4F6' }}>
-    <GravityBox>
-      <GravityBreadcrumbs items={[{ label: ts('pg.home', 'Home'), to: '/' }, { label: crumb ?? title }]} />
-      {/* gravity.pt /account: one white card (radius 50), 28px/600 title, underline tab strip, content below. */}
-      <div className="mx-auto w-full max-w-[1100px] rounded-[28px] bg-white px-5 py-8 sm:rounded-[50px] sm:px-11 sm:py-10">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="m-0 text-[28px] font-semibold leading-tight" style={{ fontFamily: t.fonts.display, color: '#1F2937' }}>{title}</h1>
-            {subtitle && <p className="m-0 mt-2 max-w-[620px] text-sm" style={{ color: t.colors.inkMuted }}>{subtitle}</p>}
+    <div className="gxl-wrap">
+      <GravityBox>
+        <h1 className="sr-only">{title}</h1>
+        {(subtitle || actions) && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            {subtitle ? <p className="m-0 max-w-[620px] text-sm" style={{ color: t.colors.inkMuted }}>{subtitle}</p> : <span />}
+            {actions}
           </div>
-          {actions}
-        </div>
+        )}
         <nav aria-label={ts('nav.account', 'Account')} className="mb-8">
-          <ul className="lb-hide-scroll m-0 flex list-none gap-6 overflow-x-auto p-0" style={{ borderBottom: '1px solid #F3F4F6' }}>
+          <ul className="lb-hide-scroll m-0 flex list-none gap-2 overflow-x-auto p-0">
             {flat.map(i => (
               <li key={i.to} className="shrink-0">
-                <NavLink to={i.to} end={i.end} className="block whitespace-nowrap px-0.5 pb-3 text-sm no-underline" style={({ isActive }) => ({ color: isActive ? '#1F2937' : '#6B7280', fontWeight: isActive ? 600 : 400, borderBottom: `2px solid ${isActive ? '#1F2937' : 'transparent'}`, marginBottom: -1 })}>{i.label}</NavLink>
+                <NavLink to={i.to} end={i.end} className="gxl-chip block whitespace-nowrap no-underline" style={({ isActive }) => (isActive ? { background: '#252525', color: '#fff' } : undefined)}>{i.label}</NavLink>
               </li>
             ))}
             <li className="ms-auto shrink-0">
-              <button type="button" onClick={() => void logout('/')} className="flex cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 pb-3 text-sm" style={{ color: '#6B7280' }}><LogOut size={14} aria-hidden />{ts('account.logout', 'Log out')}</button>
+              <button type="button" onClick={() => void logout('/')} className="gxl-chip flex cursor-pointer items-center gap-2 border-0"><LogOut size={14} aria-hidden />{ts('account.logout', 'Log out')}</button>
             </li>
           </ul>
         </nav>
         <div className="min-w-0">{children}</div>
-      </div>
-    </GravityBox>
+      </GravityBox>
     </div>
   );
 }
@@ -82,8 +81,8 @@ export function GravityAccountLayout({ title, crumb, subtitle, actions, children
 export function GravitySection({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
     <section className="mb-9">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 pb-3" style={{ borderBottom: '1px solid #1F293733' }}>
-        <h2 className="m-0 text-[22px] font-medium" style={{ fontFamily: t.fonts.display, color: '#1F2937' }}>{title}</h2>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 pb-3" style={{ borderBottom: '1px solid #E6E6E6' }}>
+        <h2 className="m-0 text-[22px] font-normal" style={{ fontFamily: t.fonts.display, color: '#252525' }}>{title}</h2>
         {aside}
       </div>
       {children}

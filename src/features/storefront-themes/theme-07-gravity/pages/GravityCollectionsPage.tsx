@@ -1,42 +1,64 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { handleOf } from '@/utils/activeStoreText';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicCollections } from '@/api/services/collections';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { useLoad } from '../../core/pageHooks';
+import { useGravityPageTitle } from '../ui/gravityPageTitle';
 import { GravityBox, GravityError, GravitySkeleton } from '../ui/gravityUi';
+import '../gravity-content.css';
 
-/** `/collections`: every collection of the store. */
+const PER_PAGE = 16;
+
+/** Numbered round pager (dark = current page, arrow for the next one). */
+export function GravityPager({ page, pages, onPage }: { page: number; pages: number; onPage: (p: number) => void }) {
+  if (pages <= 1) return null;
+  return (
+    <nav className="gxl-pager" aria-label={ts('pg.pagination', 'Pagination')}>
+      {Array.from({ length: pages }, (_, i) => i + 1).map(n => (
+        <button key={n} type="button" className={n === page ? 'is-on' : ''} aria-current={n === page ? 'page' : undefined} onClick={() => onPage(n)}>{n}</button>
+      ))}
+      <button type="button" disabled={page >= pages} aria-label={ts('pg.next_page', 'Next page')} onClick={() => onPage(page + 1)}><ChevronRight size={14} aria-hidden /></button>
+    </nav>
+  );
+}
+
+/** `/collections`: a grid of portrait photo tiles, each with a frosted name bar, 16 per page. */
 export function GravityCollectionsPage() {
   const { store } = useStorefront();
+  const [page, setPage] = useState(1);
   useStorefrontSeo({ title: ts('nav.collections', 'Collections') });
+  useGravityPageTitle(ts('nav.collections', 'Collections'));
   const { data, loading, error, retry } = useLoad(() => apiGetPublicCollections(store.storeId).then(r => r.data ?? []), [store.storeId], `collections:${store.storeId}`);
+  const pages = data ? Math.max(1, Math.ceil(data.length / PER_PAGE)) : 1;
+  const shown = data ? data.slice((page - 1) * PER_PAGE, page * PER_PAGE) : [];
 
   return (
-    <div className="py-16">
+    <div className="gxl-wrap">
       <GravityBox>
-        <h1 className="mb-10 text-3xl font-bold tracking-tight text-gray-900 md:text-5xl">{ts('nav.collections', 'Collections')}</h1>
         {loading ? (
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map(i => <GravitySkeleton key={i} h={220} />)}</div>
+          <ul className="gxl-cols">{[0, 1, 2, 3].map(i => <li key={i}><GravitySkeleton h={460} /></li>)}</ul>
         ) : error ? (
           <GravityError message={ts('pg.we_couldn_t_load_this_collection', "We couldn't load this collection.")} onRetry={retry} />
         ) : !data || data.length === 0 ? (
-          <div className="rounded-2xl border border-stone-200 bg-gray-50 p-12 text-center text-gray-500">{ts('pg.nothing_here_yet', 'Nothing here yet.')}</div>
+          <div className="gxl-empty">{ts('pg.nothing_here_yet', 'Nothing here yet.')}</div>
         ) : (
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {data.map(c => (
-              <Link key={c._id} to={`/collections/${handleOf(c)}`} className="gv-product-card group flex flex-col justify-between p-8 no-underline">
-                <div>
-                  {c.image && <div className="mb-5 aspect-[4/3] overflow-hidden rounded-xl bg-gray-50"><img src={c.image} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /></div>}
-                  <h2 className="m-0 mb-2 text-xl font-bold text-gray-900">{c.name}</h2>
-                  {c.description && <p className="m-0 line-clamp-2 text-sm text-gray-500">{c.description}</p>}
-                </div>
-                <span className="mt-6 inline-flex items-center gap-2 border-t border-stone-100 pt-4 text-xs font-semibold text-[var(--gv-accent)]">{ts('ld.viewAllProducts', 'View all products')} <ArrowUpRight size={14} aria-hidden /></span>
-              </Link>
-            ))}
-          </div>
+          <>
+            <ul className="gxl-cols">
+              {shown.map(c => (
+                <li key={c._id}>
+                  <Link to={`/collections/${handleOf(c)}`} className="gxl-col">
+                    {c.image ? <img src={c.image} alt="" loading="lazy" decoding="async" /> : <span className="gxl-col-empty" aria-hidden>{c.name.slice(0, 1)}</span>}
+                    <span className="gxl-col-name">{c.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <GravityPager page={page} pages={pages} onPage={setPage} />
+          </>
         )}
       </GravityBox>
     </div>

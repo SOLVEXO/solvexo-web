@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { gravityTheme as t } from '../theme.config';
 import { gravityButtonStyle, gravityControlStyle } from './gravityStylePort';
+import { useGravityPageTitle } from './gravityPageTitle';
 
 /* Form kit for the Tech checkout and customer pages. Same names and props as the shared storefront kit, drawn in Tech's own
    look (square-ish corners, blue accent, pill buttons). Colours, radii and fonts all come from `gravityTheme`. */
@@ -20,12 +21,14 @@ export function Page({ children, narrow, wide, padY = true }: { children: ReactN
 }
 
 export function PageTitle({ children, subtitle, actions }: { children: ReactNode; accent?: string; subtitle?: ReactNode; actions?: ReactNode }) {
-  // Gravity look: every customer page opens with the bronze banner, white title on it.
+  // Gravity: the page banner (from the layout) carries the title; here it is only the heading for screen readers plus the subtitle / actions.
+  const plain = typeof children === 'string' ? children.replace(/\*/g, '') : null;
+  useGravityPageTitle(plain);
   return (
-    <header className="gv-copper-gradient mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[28px] px-6 py-8 text-white sm:rounded-[50px] sm:px-12 sm:py-12">
+    <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="m-0 text-[clamp(26px,4vw,48px)] font-light leading-tight tracking-normal text-white" style={{ fontFamily: t.fonts.display }}>{typeof children === 'string' ? children.replace(/\*/g, '') : children}</h1>
-        {subtitle && <p className="m-0 mt-2 max-w-[620px] text-sm text-white/85">{subtitle}</p>}
+        <h1 className="sr-only">{plain ?? children}</h1>
+        {subtitle && <p className="m-0 max-w-[620px] text-sm" style={{ color: t.colors.inkMuted }}>{subtitle}</p>}
       </div>
       {actions}
     </header>
@@ -34,7 +37,7 @@ export function PageTitle({ children, subtitle, actions }: { children: ReactNode
 
 /** Bordered surface; `tone="soft"` uses the soft blue panel colour instead of a border. */
 export function Card({ children, tone = 'line', pad = true, style, className = '' }: { children: ReactNode; tone?: 'line' | 'soft'; pad?: boolean; style?: CSSProperties; className?: string }) {
-  return <div className={className} style={{ borderRadius: 24, padding: pad ? 'clamp(18px, 2.2vw, 28px)' : 0, background: tone === 'soft' ? '#F3F4F6' : '#fff', border: 'none', boxShadow: tone === 'soft' ? 'none' : '0 8px 40px rgba(75,66,59,.06)', ...style }}>{children}</div>;
+  return <div className={className} style={{ borderRadius: 0, padding: pad ? 'clamp(18px, 2.2vw, 28px)' : 0, background: tone === 'soft' ? '#F5F5F5' : '#fff', border: tone === 'soft' ? 'none' : '1px solid #E6E6E6', ...style }}>{children}</div>;
 }
 
 interface FieldProps { label: string; hint?: ReactNode; error?: string | null; required?: boolean; children: (props: { id: string; 'aria-invalid': boolean; 'aria-describedby'?: string }) => ReactNode }
@@ -56,7 +59,7 @@ export function TextInput({ invalid, style, ...rest }: InputHTMLAttributes<HTMLI
 
 /** theme-1 floating-label input: underline only, label floats up on focus / when filled. Must be used inside `FloatingField`. */
 export function FloatingInput({ invalid, style, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
-  const border = invalid ? 'border-red-400 focus:border-red-500' : 'border-gray-300 focus:border-green-600';
+  const border = invalid ? 'border-red-400 focus:border-red-500' : 'border-gray-300 focus:border-[#252525]';
   return <input {...rest} placeholder={rest.placeholder ?? ' '} className={`peer w-full border-0 border-b-2 bg-transparent px-0 pb-1 pt-5 text-sm text-gray-900 outline-none transition-colors ${border} ${className ?? ''}`.trim()} style={style} />;
 }
 
@@ -68,7 +71,7 @@ export function FloatingField({ label, hint, error, required, children }: Floati
     <div className="flex flex-col gap-1">
       <div className="relative">
         {children({ id, 'aria-invalid': !!error, 'aria-describedby': error || hint ? `${id}-note` : undefined })}
-        <label htmlFor={id} className="pointer-events-none absolute start-0 top-4 text-sm text-gray-500 transition-all peer-focus:top-0 peer-focus:text-xs peer-focus:text-green-600 peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs">
+        <label htmlFor={id} className="pointer-events-none absolute start-0 top-4 text-sm text-gray-500 transition-all peer-focus:top-0 peer-focus:text-xs peer-focus:text-[#252525] peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs">
           {label}{required && <span aria-hidden style={{ color: t.colors.danger }}> *</span>}
         </label>
       </div>
@@ -98,7 +101,7 @@ export function Notice({ tone = 'info', children, action }: { tone?: 'info' | 's
 
 export function EmptyState({ icon, title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="grid place-items-center gap-3 px-6 py-14 text-center" style={{ background: '#F9FAFB', borderRadius: 24 }}>
+    <div className="grid place-items-center gap-3 px-6 py-14 text-center" style={{ background: '#F5F5F5', borderRadius: 0 }}>
       {icon && <span className="grid size-14 place-items-center rounded-full" style={{ background: t.colors.bg }}>{icon}</span>}
       <p className="m-0 text-lg font-medium">{title}</p>
       {text && <p className="m-0 max-w-[420px] text-sm" style={{ color: t.colors.inkMuted }}>{text}</p>}
@@ -124,14 +127,14 @@ export function SkeletonBlock({ h = 96, rows = 1 }: { h?: number; rows?: number 
 export function PillButton({ children, variant = 'primary', loading, full, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'outline' | 'ghost'; loading?: boolean; full?: boolean }) {
   const style: CSSProperties = variant === 'ghost' ? { background: 'transparent', color: t.colors.ink, borderColor: 'transparent' } : gravityButtonStyle(variant === 'outline' ? 'outline' : 'primary');
   return (
-    <button type="button" {...rest} data-variant={variant === 'outline' ? 'outline' : variant === 'ghost' ? 'ghost' : 'primary'} disabled={rest.disabled || loading} aria-busy={loading || undefined} className={`lb-btn ${full ? 'lb-btn-block' : ''} ${rest.className ?? ''}`.trim()} style={{ ...style, borderRadius: t.buttonRadiusPx, fontFamily: t.fonts.body, ...rest.style }}>
+    <button type="button" {...rest} data-variant={variant === 'outline' ? 'outline' : variant === 'ghost' ? 'ghost' : 'primary'} disabled={rest.disabled || loading} aria-busy={loading || undefined} className={`lb-btn ${full ? 'lb-btn-block' : ''} ${rest.className ?? ''}`.trim()} style={{ ...style, borderRadius: 'var(--gv-radius-btn, 0px)', fontFamily: t.fonts.body, ...rest.style }}>
       {loading && <Loader2 size={16} className="animate-spin" aria-hidden />}{children}
     </button>
   );
 }
 
 export function SectionHeading({ children, action }: { children: ReactNode; action?: ReactNode }) {
-  return <div className="mb-4 flex items-center justify-between gap-3 pb-3" style={{ borderBottom: '1px solid #1F293733' }}><h2 className="m-0 text-[22px] font-medium" style={{ fontFamily: t.fonts.display, color: '#1F2937' }}>{children}</h2>{action}</div>;
+  return <div className="mb-4 flex items-center justify-between gap-3 pb-3" style={{ borderBottom: '1px solid #E6E6E6' }}><h2 className="m-0 text-[22px] font-normal" style={{ fontFamily: t.fonts.display, color: '#252525' }}>{children}</h2>{action}</div>;
 }
 
 export function Spinner({ label = ts('pg.loading', 'Loading') }: { label?: string }) {

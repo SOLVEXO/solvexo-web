@@ -52,13 +52,13 @@ export interface ThemeSettingsFieldDef {
   /** A shared `StorefrontColors` key, or `custom.<name>` for a setting only THIS theme defines: it is stored in `StorefrontColors.themeSettings` (no backend change needed) and read in the theme with `customThemeSetting`. */
   key: keyof StorefrontColors | `custom.${string}`;
   label: string;
-  group: 'Colors' | 'Typography' | 'Text case' | 'Buttons' | 'Layout & Spacing' | 'Images' | 'Product cards' | 'Product page' | 'Effects' | 'Cart' | 'Pop-up messages' | 'Login popup' | 'Share popup' | 'Mega menu' | 'Pagination' | 'Page background' | 'Specifications table';
+  group: 'Colors' | 'Typography' | 'Text case' | 'Buttons' | 'Layout & Spacing' | 'Images' | 'Product cards' | 'Product page' | 'Effects' | 'Cart' | 'Pop-up messages' | 'Login popup' | 'Share popup' | 'Mega menu' | 'Pagination' | 'Page background' | 'Specifications table' | 'Scroll to top' | 'Quick add drawer' | 'Swatches' | 'Social media' | 'Search drawer' | 'Gift wrapping' | 'Age verification' | 'Custom CSS' | 'Header' | 'Announcement bar' | 'Footer' | 'Promo popup';
   control:
     /** A picture the seller uploads or picks from the media library; stored as its https URL text. */
     | { kind: 'image' }
     | { kind: 'color'; /** Optional override: shows an "Auto (theme)" state with a Reset, and saves null when reset. */ optional?: { fallback: string } }
     | { kind: 'select'; options: { value: string; label: string }[] }
-    | { kind: 'text'; maxLength?: number; placeholder?: string }
+    | { kind: 'text'; maxLength?: number; placeholder?: string; /** Show a multi-line box. */ multiline?: boolean }
     /** A whole number the seller types (clamped to min..max). Stored as text, like the other custom settings. */
     | { kind: 'number'; min: number; max: number; placeholder?: string }
     /** Google Fonts picker (searchable, each font shown in its own face). `defaultLabel` adds a "theme default" row that stores nothing. */
@@ -241,6 +241,8 @@ export interface ThemeManifest {
   themeSettingsFields: ThemeSettingsFieldDef[];
   /** Brand Kit settings this theme reads even though they are not in `themeSettingsFields` (so the Brand Kit page does not say "not used"). */
   brandKitExtraKeys?: string[];
+  /** Colour schemes the theme ships with (listed before the seller's own saved schemes in the section "Color scheme" picker). */
+  builtInColorSchemes?: { id: string; name: string; bgColor: string; textColor: string; primaryColor: string; mutedColor?: string | null; borderColor?: string | null; saleColor?: string | null; extra?: Record<string, string> | null }[];
   /** Every editable setting at the theme's own default: what "Reset to default" applies. */
   defaultSettings?: Partial<StorefrontColors>;
   /** One-click complete looks; applied as a bundle over the current settings. */

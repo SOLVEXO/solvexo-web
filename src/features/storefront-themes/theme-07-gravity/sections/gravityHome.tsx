@@ -6,6 +6,7 @@ import { registerGravitySection, resolveGravitySection } from './gravitySectionR
 import { GravityHero } from './gravityHero';
 import { GravityTrending } from './gravityTrending';
 import { GravityCountdown } from './gravityCountdown';
+import { GravityBeforeAfter, GravityContactInfo, GravityMap, GravityPress, GravityPromoTiles, GravityRichText } from './gravityExtras';
 import { GravityCollectionList, GravityScrollList } from './gravityStrips';
 import { GravityImageBanner, GravityNewsletter } from './gravityBanner';
 import { GravityCollectionTabs, GravityFeaturedCollection, GravityHotspots, GravityStairSlider } from './gravityShelves';
@@ -30,6 +31,12 @@ const OWN: Record<string, Render> = {
   'gravity.gallery': (sec, blocks) => <GravityGallery settings={sec.settings} blocks={blocks} />,
   'gravity.image_banner': sec => <GravityImageBanner settings={sec.settings} />,
   'gravity.newsletter': sec => <GravityNewsletter settings={sec.settings} />,
+  'gravity.before_after': sec => <GravityBeforeAfter settings={sec.settings} />,
+  'gravity.map': sec => <GravityMap settings={sec.settings} />,
+  'gravity.press': (sec, blocks) => <GravityPress settings={sec.settings} blocks={blocks} />,
+  'gravity.promo_tiles': (sec, blocks) => <GravityPromoTiles settings={sec.settings} blocks={blocks} />,
+  'gravity.contact_info': (sec, blocks) => <GravityContactInfo settings={sec.settings} blocks={blocks} />,
+  'gravity.rich_text': sec => <GravityRichText settings={sec.settings} />,
   'gravity.countdown': (sec, blocks) => <GravityCountdown settings={sec.settings} blocks={blocks} />,
 };
 

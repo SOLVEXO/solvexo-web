@@ -85,3 +85,47 @@
 .gv-root .gxp-pick-btn { height: 39px; padding: 0 22px; background: #252525; color: #fff; border: 2px solid #252525; font: inherit; font-size: 14px; cursor: pointer; transition: background .3s, color .3s; }
 .gv-root .gxp-pick-btn:hover { background: #fff; color: #252525; }
 .gv-root .gxp-pick-list { display: flex; flex-direction: column; gap: 22px; }
+
+/* Product page extras: sticky add to cart, payment row, countdown, gift wrap */
+.gv-root .gxp-pay { margin-top: 18px; }
+.gv-root .gxp-pay p { margin: 0 0 8px; font-size: 14px; }
+.gv-root .gxp-pay ul { justify-content: flex-start !important; }
+.gv-root .gxp-pay li { border-radius: 0 !important; }
+.gv-root .gxp-wrap { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; cursor: pointer; }
+.gv-root .gxp-wrap input { width: 18px; height: 18px; accent-color: #252525; }
+.gv-root .gxp-cd { margin-top: 18px; padding: 16px 20px; background: #f5f5f5; }
+.gv-root .gxp-cd p { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.gv-root .gxp-cd div { display: flex; gap: 16px; }
+.gv-root .gxp-cd span { display: flex; flex-direction: column; align-items: center; min-width: 44px; }
+.gv-root .gxp-cd b { font-size: 26px; font-weight: 500; line-height: 1.1; }
+.gv-root .gxp-cd i { font-style: normal; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6b6b6b; }
+.gxp-sticky { position: fixed; right: 24px; bottom: 24px; z-index: 90; width: 350px; display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 14px; background: #fff; border: 1px solid #e6e6e6; box-shadow: 0 10px 30px rgba(0,0,0,.12); transform: translateY(140%); opacity: 0; pointer-events: none; transition: transform .35s ease, opacity .35s ease; }
+.gxp-sticky.is-on { transform: none; opacity: 1; pointer-events: auto; }
+.gxp-sticky img { width: 64px; height: 86px; object-fit: cover; background: #f5f5f5; }
+.gxp-sticky-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 14px; }
+.gxp-sticky-txt b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gxp-sticky-txt small { color: #6b6b6b; font-size: 12px; }
+.gxp-sticky .gxl-btn { grid-column: 1 / -1; height: 42px; width: 100%; }
+@media (max-width: 749px) {
+  .gxp-sticky { left: 0; right: 0; bottom: 0; width: 100%; grid-template-columns: 52px 1fr auto; align-items: center; padding: 10px 15px; border-width: 1px 0 0; box-shadow: none; }
+  .gxp-sticky img { width: 52px; height: 68px; }
+  .gxp-sticky .gxl-btn { grid-column: auto; width: auto; padding: 0 18px; }
+}
+
+/* Quick add drawer */
+.gxq { display: flex; flex-direction: column; gap: 12px; }
+.gxq-slider { position: relative; aspect-ratio: 1 / 1; max-height: 340px; background: #f5f5f5; display: grid; place-items: center; overflow: hidden; color: #9a9a9a; }
+.gxq-slider img { width: 100%; height: 100%; object-fit: cover; }
+.gxq-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; background: #fff; color: #252525; display: grid; place-items: center; cursor: pointer; }
+.gxq-arrow.is-l { left: 8px; } .gxq-arrow.is-r { right: 8px; }
+.gxq-vendor { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #F87239; }
+.gxq-title { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.25; }
+.gxq-price { margin: 0; display: flex; gap: 10px; align-items: baseline; font-size: 18px; } .gxq-price s { color: #E10600; font-size: 14px; }
+.gxq-stock { margin: 0; font-size: 14px; }
+.gxq-selects { display: grid; gap: 10px; } .gxq-selects label { display: grid; gap: 4px; font-size: 13px; }
+.gxq-selects select { height: 44px; padding: 0 12px; background: #f5f5f5; border: 0; font: inherit; }
+.gxq-qty { display: inline-flex; align-items: stretch; border: 1px solid #e6e6e6; height: 40px; width: max-content; }
+.gxq-qty button { width: 40px; border: 0; background: #fff; display: grid; place-items: center; cursor: pointer; }
+.gxq-qty span { min-width: 46px; display: grid; place-items: center; }
+.gxq-add, .gxq-buy { height: 46px; width: 100%; }
+.gxq-buy { background: #fff; color: #252525; } .gxq-buy:hover { background: #252525; color: #fff; }

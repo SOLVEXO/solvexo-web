@@ -3,7 +3,6 @@ import { VideoBody, resolveVideo } from '../../VideoSection';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
 import { useMemo } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { handleOf } from '@/utils/activeStoreText';
 import { ts } from '@/utils/tStatic';
 import { renderRichText } from '@/utils/richText';
@@ -19,32 +18,31 @@ import { useJsonLd } from '../../core/hooks/useJsonLd';
 import { articleJsonLd, blogJsonLd, breadcrumbJsonLd, pageUrlBuilder } from '../../core/seo/jsonLd';
 import { useBlogFeed } from '../../core/content/useBlogFeed';
 import { baseTheme } from '../theme.base';
-import { blogIndexPath, blogPostPath, formatPostDate, readingMinutes, relatedPosts } from '../../core/content/blogUtils';
+import { blogIndexPath, blogPostPath, formatPostDate } from '../../core/content/blogUtils';
 import { safeUrl } from '../../core/community/communityFormat';
 import { useLoad } from '../../core/pageHooks';
 import { GravityBox, GravityError, GravitySkeleton } from '../ui/gravityUi';
 import { GravityCustomPage, GravityNotFoundPage } from './GravityContentPages';
+import { useGravityPageTitle } from '../ui/gravityPageTitle';
+import '../gravity-content.css';
 
 function PostCard({ post, blogSlug }: { post: BlogPostSummary; blogSlug?: string }) {
   const href = blogPostPath(blogSlug, handleOf(post));
   const date = formatPostDate(post.publishedAt);
   return (
-    <article className="gv-product-card flex flex-col overflow-hidden">
+    <article className="gxl-post">
       {post.coverImage && (
-        <Link to={href} tabIndex={-1} aria-hidden className="block aspect-[16/10] overflow-hidden bg-gray-50">
-          <img src={post.coverImage} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 hover:scale-[1.03]" />
+        <Link to={href} tabIndex={-1} aria-hidden className="gxl-post-img">
+          <img src={post.coverImage} alt="" loading="lazy" decoding="async" />
         </Link>
       )}
-      <div className="flex flex-1 flex-col justify-between p-6">
-        <div>
-          {date && <time dateTime={post.publishedAt ?? undefined} className="text-xs font-medium text-[var(--gv-accent)]">{date}</time>}
-          <h2 className="m-0 mt-2 text-lg font-bold leading-snug text-gray-900"><Link to={href} className="text-inherit no-underline">{post.title}</Link></h2>
-          {post.excerpt && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-gray-600">{post.excerpt}</p>}
-        </div>
-        <div className="mt-6 border-t border-stone-100 pt-4">
-          <Link to={href} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--gv-accent)] no-underline hover:underline">{ts('pg.read_more', 'Read more')} <ArrowUpRight size={13} aria-hidden /></Link>
-        </div>
+      <div className="gxl-meta">
+        <span>{date && <>{ts('pg.date_label', 'Date:')} <time dateTime={post.publishedAt ?? undefined}>{date}</time></>}</span>
+        {post.authorName && <span>{ts('pg.by_label', 'By:')} {post.authorName}</span>}
       </div>
+      <h2><Link to={href}>{post.title}</Link></h2>
+      {post.excerpt && <p>{post.excerpt}</p>}
+      <Link to={href} className="gxl-btn">{ts('pg.view_full_story', 'View full story')}</Link>
     </article>
   );
 }
@@ -61,32 +59,33 @@ export function GravityBlogIndexPage() {
   const urlFor = pageUrlBuilder(origin, pathname);
   useJsonLd('blog', !feed.loading && !feed.error && feed.posts.length ? blogJsonLd({ name: title, description: desc, url: `${origin}${pathname}`, origin, posts: feed.posts, postUrl: slug => urlFor(blogPostPath(blogSlug, slug)) }) : null);
 
+  useGravityPageTitle(title);
+
   return (
-    <div className="py-16">
+    <div className="gxl-wrap">
       <GravityBox>
-        <h1 className="mb-2 text-3xl font-bold text-gray-900 md:text-4xl">{title}</h1>
-        <p className="mb-8 text-sm text-gray-500">{desc}</p>
         {feed.blogs.length > 1 && (
-          <nav aria-label={ts('blog.label', 'Blog')} className="mb-8 flex flex-wrap gap-2">
+          <nav aria-label={ts('blog.label', 'Blog')} className="gxl-chips">
             {[{ title: ts('pg.word_all', 'All'), slug: undefined as string | undefined }, ...feed.blogs].map(b => {
               const on = b.slug === blogSlug;
-              return <Link key={b.slug ?? 'all'} to={b.slug ? `/blogs/${b.slug}` : '/blog'} aria-current={on ? 'page' : undefined} className={`rounded-full px-5 py-2 text-xs font-semibold no-underline ${on ? 'bg-[#16A34A] text-white' : 'border border-stone-300 bg-white text-gray-700'}`}>{b.title}</Link>;
+              return <Link key={b.slug ?? 'all'} to={b.slug ? `/blogs/${b.slug}` : '/blog'} aria-current={on ? 'page' : undefined} className={`gxl-chip ${on ? 'is-on' : ''}`}>{b.title}</Link>;
             })}
           </nav>
         )}
+        {!feed.loading && !feed.error && feed.posts.length > 0 && <p className="gxl-found">{feed.posts.length === 1 ? ts('pg.one_article_found', '1 article found') : ts('pg.n_articles_found', '{{count}} articles found', { count: feed.posts.length })}</p>}
         {feed.loading ? (
-          <div role="status" className="grid grid-cols-1 gap-8 md:grid-cols-3">{[0, 1, 2].map(i => <GravitySkeleton key={i} h={280} />)}</div>
+          <div role="status" className="gxl-posts">{[0, 1, 2].map(i => <GravitySkeleton key={i} h={320} />)}</div>
         ) : feed.error ? (
           <GravityError message={ts('pg.we_couldn_t_load_the_posts', "We couldn't load the posts.")} onRetry={feed.retry} />
         ) : feed.posts.length === 0 ? (
-          <div className="rounded-2xl border border-stone-200 bg-gray-50 p-12 text-center text-gray-500">{ts('pg.no_posts_yet', 'No posts yet')}</div>
+          <div className="gxl-empty">{ts('pg.no_posts_yet', 'No posts yet')}</div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">{feed.posts.map(p => <PostCard key={p.slug} post={p} blogSlug={blogSlug} />)}</div>
+            <div className="gxl-posts">{feed.posts.map(p => <PostCard key={p.slug} post={p} blogSlug={blogSlug} />)}</div>
             {feed.hasMore && (
-              <div className="mt-12 flex flex-col items-center gap-3">
-                {feed.loadMoreFailed && <p role="alert" className="m-0 text-sm text-red-600">{ts('pg.we_couldn_t_load_more_posts', "We couldn't load more posts.")}</p>}
-                <button type="button" disabled={feed.loadingMore} onClick={() => void feed.loadMore()} className="cursor-pointer rounded-full border border-stone-300 bg-white px-8 py-3 text-xs font-semibold tracking-wider text-gray-800 hover:border-stone-900 disabled:opacity-60">
+              <div className="gxl-more">
+                {feed.loadMoreFailed && <p role="alert" style={{ margin: 0, fontSize: 13, color: '#E10600' }}>{ts('pg.we_couldn_t_load_more_posts', "We couldn't load more posts.")}</p>}
+                <button type="button" disabled={feed.loadingMore} onClick={() => void feed.loadMore()} className="gxl-btn">
                   {feed.loadMoreFailed ? ts('checkout.tryAgain', 'Try again') : ts('pg.load_more_posts', 'Load more posts')}
                 </button>
               </div>
@@ -107,34 +106,34 @@ function ArticleBlocks({ blocks }: { blocks: Block[] }) {
         switch (block.type) {
           case 'heading': {
             const Tag = s.level === 'h2' ? 'h2' : s.level === 'h4' ? 'h4' : 'h3';
-            return <Tag key={key} className="m-0 mt-4 text-2xl font-bold leading-tight text-gray-900">{String(s.text ?? '')}</Tag>;
+            return <Tag key={key}>{String(s.text ?? '')}</Tag>;
           }
           case 'paragraph':
-            return <p key={key} className="m-0 whitespace-pre-line text-base leading-8 text-gray-700">{renderRichText(String(s.text ?? ''))}</p>;
+            return <p key={key}>{renderRichText(String(s.text ?? ''))}</p>;
           case 'image': {
             const src = safeUrl(s.imageUrl);
             if (!src) return null;
             return (
-              <figure key={key} className="m-0 my-2">
-                <img src={src} alt={s.alt ?? ''} loading="lazy" decoding="async" className="block w-full rounded-2xl" />
-                {s.caption && <figcaption className="mt-3 text-center text-xs text-gray-500">{s.caption}</figcaption>}
+              <figure key={key}>
+                <img src={src} alt={s.alt ?? ''} loading="lazy" decoding="async" />
+                {s.caption && <figcaption>{s.caption}</figcaption>}
               </figure>
             );
           }
           case 'video': {
             const v = resolveVideo(s);
             if (!v.embed && !v.file) return null;
-            return <div key={key} className="my-2"><VideoBody settings={{ ...s, width: 'full', corners: s.corners || 'medium' }} radius={16} background="#000" captionColor="#78716c" /></div>;
+            return <div key={key} style={{ margin: '18px 0' }}><VideoBody settings={{ ...s, width: 'full', corners: 'none' }} radius={0} background="#000" captionColor="#6b6b6b" /></div>;
           }
           case 'quote':
-            return <blockquote key={key} className="m-0 my-3 rounded-2xl bg-gray-50 px-8 py-6"><p className="m-0 text-xl leading-snug text-gray-800">“{s.text}”</p>{s.author && <footer className="mt-3 text-sm font-medium text-gray-500">{s.author}</footer>}</blockquote>;
+            return <blockquote key={key}><p style={{ margin: 0 }}>“{s.text}”</p>{s.author && <footer style={{ marginTop: 8, fontSize: 13 }}>{s.author}</footer>}</blockquote>;
           case 'list': {
             const items = (Array.isArray(s.items) ? s.items : []) as string[];
             const List = s.style === 'numbered' ? 'ol' : 'ul';
-            return <List key={key} className="m-0 flex flex-col gap-2 ps-6 text-base leading-7 text-gray-700" style={{ listStyleType: s.style === 'numbered' ? 'decimal' : 'disc' }}>{items.map((it, j) => <li key={j}>{renderRichText(it)}</li>)}</List>;
+            return <List key={key}>{items.map((it, j) => <li key={j}>{renderRichText(it)}</li>)}</List>;
           }
           case 'divider':
-            return <hr key={key} className="my-4 border-0 border-t border-stone-200" />;
+            return <hr key={key} style={{ border: 0, borderTop: '1px solid #e6e6e6', margin: '18px 0' }} />;
           default:
             return null;
         }
@@ -167,26 +166,35 @@ export function GravityBlogPostPage() {
 
   const date = formatPostDate(post.publishedAt);
   const cover = safeUrl(post.coverImage);
-  const next = more.data ? relatedPosts(more.data, post.slug, post.tags ?? [], 3) : [];
+  const list = more.data ?? [];
+  const idx = list.findIndex(p => p.slug === post.slug);
+  const prev = idx > 0 ? list[idx - 1] : null;
+  const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+  const shareUrl = encodeURIComponent(url);
+  const shareTitle = encodeURIComponent(post.title);
 
   return (
-    <article className="py-12">
-      <GravityBox narrow>
-        <Link to={blogIndexPath(blogSlug)} className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-500 no-underline"><ArrowLeft size={16} className="fx-flip-rtl" aria-hidden />{ts('blog.label', 'Blog')}</Link>
-        <h1 className="m-0 text-[clamp(30px,4.5vw,48px)] font-bold leading-tight tracking-tight text-gray-900">{post.title}</h1>
-        {post.excerpt && <p className="mt-4 text-lg leading-relaxed text-gray-500">{post.excerpt}</p>}
-        <p className="mt-4 text-sm text-gray-500">
-          {post.authorName && <>{post.authorName} · </>}{date && <><time dateTime={post.publishedAt ?? undefined}>{date}</time> · </>}{ts('pg.minutes_min_read', '{{minutes}} min read', { minutes: readingMinutes(post.content) })}
-        </p>
-        {cover && <img src={cover} alt="" decoding="async" className="mt-8 block w-full rounded-3xl object-cover" style={{ maxHeight: 520 }} />}
-        <div className="mt-8 flex flex-col gap-6"><ArticleBlocks blocks={post.content ?? []} /></div>
+    <article className="gxl-wrap gxl-art">
+      <GravityBox>
+        {cover && <img src={cover} alt="" decoding="async" className="gxl-art-cover" />}
+        <div className="gxl-meta" style={{ margin: '10px 0 0' }}>
+          <span>{date && <>{ts('pg.date_label', 'Date:')} <time dateTime={post.publishedAt ?? undefined}>{date}</time></>}</span>
+          {post.authorName && <span>{ts('pg.by_label', 'By:')} {post.authorName}</span>}
+        </div>
+        <h1>{post.title}</h1>
+        {(post.tags ?? []).length > 0 && <div className="gxl-tags">{post.tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
+        <div className="gxl-body"><ArticleBlocks blocks={post.content ?? []} /></div>
+        <div className="gxl-share">
+          <span>{ts('pg.share_label', 'Share:')}</span>
+          <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+          <a href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`} target="_blank" rel="noopener noreferrer" aria-label="X">X</a>
+          <a href={`https://pinterest.com/pin/create/button/?url=${shareUrl}&description=${shareTitle}`} target="_blank" rel="noopener noreferrer" aria-label="Pinterest">P</a>
+        </div>
+        <div className="gxl-nav">
+          {prev ? <Link to={blogPostPath(blogSlug, handleOf(prev))}>{ts('pg.previous_article', 'Previous Article')}</Link> : <span className="is-off">{ts('pg.previous_article', 'Previous Article')}</span>}
+          {next ? <Link to={blogPostPath(blogSlug, handleOf(next))}>{ts('pg.next_article', 'Next Article')}</Link> : <span className="is-off">{ts('pg.next_article', 'Next Article')}</span>}
+        </div>
       </GravityBox>
-      {next.length > 0 && (
-        <GravityBox>
-          <h2 className="mb-8 mt-12 text-2xl font-bold text-gray-900">{ts('pg.keep_reading', 'Keep reading')}</h2>
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">{next.map(p => <PostCard key={p.slug} post={p} blogSlug={blogSlug} />)}</div>
-        </GravityBox>
-      )}
     </article>
   );
 }
@@ -218,24 +226,22 @@ function GravityBuiltInFaqs() {
     mainEntity: data.map(f => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
   }).replace(/</g, '\\u003c') : null;
 
+  useGravityPageTitle(ts('faq.title', 'Frequently asked questions'));
   return (
-    <div className="py-16">
-      <GravityBox narrow>
-        <h1 className="mb-8 text-3xl font-bold text-gray-900 md:text-4xl">{ts('faq.title', 'Frequently asked questions')}</h1>
-        {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />}
-        {loading ? <GravitySkeleton h={68} rows={4} />
-          : error ? <GravityError message={ts('pg.we_couldn_t_load_the_questions_right_now', "We couldn't load the questions right now.")} onRetry={retry} />
-          : !data || data.length === 0 ? <div className="rounded-2xl border border-stone-200 bg-gray-50 p-12 text-center text-gray-500">{ts('pg.no_questions_yet', 'No questions yet')}</div>
-          : (
-            <div className="divide-y divide-stone-200">
-              {data.map(f => (
-                <details key={f._id} className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-gray-900">{f.question}<span aria-hidden className="text-[var(--gv-accent)] transition group-open:rotate-45">+</span></summary>
-                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-gray-600">{f.answer}</p>
-                </details>
-              ))}
-            </div>
-          )}
+    <div className="gxl-wrap">
+      <GravityBox>
+        <div className="gxl-faq">
+          {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />}
+          {loading ? <GravitySkeleton h={68} rows={4} />
+            : error ? <GravityError message={ts('pg.we_couldn_t_load_the_questions_right_now', "We couldn't load the questions right now.")} onRetry={retry} />
+            : !data || data.length === 0 ? <div className="gxl-empty">{ts('pg.no_questions_yet', 'No questions yet')}</div>
+            : data.map(f => (
+              <details key={f._id}>
+                <summary>{f.question}<i aria-hidden>+</i></summary>
+                <p>{f.answer}</p>
+              </details>
+            ))}
+        </div>
       </GravityBox>
     </div>
   );

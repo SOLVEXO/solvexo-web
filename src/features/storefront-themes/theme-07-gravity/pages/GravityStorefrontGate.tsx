@@ -35,12 +35,12 @@ export function GravityStorefrontGate({ store, onUnlocked }: { store: PublicStor
   };
 
   return (
-    <main className="grid min-h-screen place-items-center px-6 py-16 bg-[#F9FAFB] text-gray-900" style={{ fontFamily: t.fonts.body }}>
-      <div className="w-full max-w-[460px] rounded-3xl bg-white p-8 md:p-12 text-center shadow-xl border border-stone-200/80">
-        <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--gv-accent)]/10 text-[var(--gv-accent)]">
+    <main className="grid min-h-screen place-items-center px-6 py-16 bg-[#F5F5F5] text-gray-900" style={{ fontFamily: t.fonts.body }}>
+      <div className="w-full max-w-[460px] rounded-none bg-white p-8 md:p-12 text-center border border-[#E6E6E6]">
+        <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-none bg-[#F5F5F5] text-[#252525]">
           <Lock size={24} />
         </div>
-        <h1 className="m-0 text-2xl font-bold tracking-tight text-gray-900">
+        <h1 className="m-0 text-2xl font-normal tracking-tight text-[#252525]">
           {comingSoon ? ts('pg.opening_soon', 'Opening soon') : ts('pg.store_password_protected', 'This store is password protected')}
         </h1>
         <p className="mt-2 text-sm text-gray-500 leading-relaxed">
@@ -54,13 +54,13 @@ export function GravityStorefrontGate({ store, onUnlocked }: { store: PublicStor
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder={ts('auth.password', 'Password')} aria-label={ts('auth.password', 'Password')}
-              className="h-12 w-full rounded-full border border-stone-300 bg-gray-50/50 px-5 text-sm text-gray-900 focus:border-[var(--gv-accent)] focus:outline-none"
+              className="h-12 w-full rounded-none border border-transparent bg-[#F5F5F5] px-5 text-sm text-black focus:border-[#252525] focus:outline-none"
             />
             {error && <p className="text-xs text-red-500 m-0">{error}</p>}
             <button
               type="submit"
               disabled={busy || !password}
-              className="mt-2 flex h-12 w-full items-center justify-center rounded-full bg-[var(--gv-accent)] text-sm font-semibold text-white transition hover:bg-[var(--gv-accent-hover)] disabled:opacity-50"
+              className="mt-2 flex h-12 w-full items-center justify-center rounded-none bg-[#252525] text-sm font-medium text-white transition hover:bg-black disabled:opacity-50"
             >
               {busy ? ts('pg.checking', 'Checking…') : ts('pg.enter_store', 'Enter store')}
             </button>

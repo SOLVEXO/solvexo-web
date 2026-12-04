@@ -154,6 +154,7 @@ async function loadManifest() {
 const THEME_ENTRIES = {
   'theme-04-tech': ['src/features/storefront-themes/theme-04-tech/layout/TechLayout.tsx', 'src/features/storefront-themes/theme-04-tech/pages/TechContentPages.tsx'],
   'theme-05-ledup': ['src/features/storefront-themes/theme-05-ledup/layout/LedupLayout.tsx', 'src/features/storefront-themes/theme-05-ledup/pages/LedupContentPages.tsx'],
+  'theme-07-gravity': ['src/features/storefront-themes/theme-07-gravity/layout/GravityLayout.tsx', 'src/features/storefront-themes/theme-07-gravity/pages/GravityContentPages.tsx'],
 };
 
 /** Stylesheets + scripts of the theme's lazy chunks, so the server-rendered page is styled the moment it paints and the scripts start early. */

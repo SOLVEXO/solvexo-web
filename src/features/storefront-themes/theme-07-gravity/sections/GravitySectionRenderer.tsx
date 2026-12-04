@@ -3,6 +3,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useStoreTextIndex } from '@/features/storefront/storeTextContext';
 import { useExperimentSections } from '../../core/experiments/useExperimentSections';
 import { localizeSections } from '@/utils/storeText';
+import { withGravitySchemes, schemeCssVars } from '../gravitySchemes';
 import { resolveSectionColors, baseTypographyCss, baseTheme } from '../theme.base';
 import { SectionContentLayer } from '../../shared/SectionContentLayer';
 import { BLOCK_STYLE_CSS } from '../../blockStyle';
@@ -70,7 +71,7 @@ export function GravitySectionRenderer({
   const textIndex = useStoreTextIndex();
   // A/B tests: the visitor's variant of an experiment section (never in the editor).
   const sections = useExperimentSections(selectable ? authoredResolved : localizeSections(authoredResolved, textIndex), !selectable);
-  const schemes = theme?.theme?.colorSchemes;
+  const schemes = withGravitySchemes(theme?.theme?.colorSchemes);
   const dynamic = dynamicSourceValues ?? {};
   useSectionReveal(!selectable, sections.map(sec => String(sec._id ?? '')).join(','));
 
@@ -86,9 +87,10 @@ export function GravitySectionRenderer({
         const blocks = (section.blocks ?? []).map((b, index) => ({ ...b, settings: b.settings ?? {}, _id: b._id ?? String(index) })).filter(b => b.enabled !== false);
         const colors = resolveSectionColors(section.colorSchemeId, schemes);
         const spacing = sectionSpacing(section.settings);
+        const schemeVars = schemeCssVars(section.colorSchemeId ? schemes.find(x => x.id === section.colorSchemeId) : null);
         const key = String(section._id ?? i);
         const scoped = sectionScopedCss(section.settings, key);
-        const common = { id: sectionAnchorId(section.settings), 'data-sx': key, style: { backgroundColor: baseTheme.pageBg.image && colors === baseTheme.colors ? 'transparent' : colors.bg, color: colors.ink, ...spacing.style } };
+        const common = { id: sectionAnchorId(section.settings), 'data-sx': key, style: { backgroundColor: baseTheme.pageBg.image && colors === baseTheme.colors ? 'transparent' : colors.bg, color: colors.ink, ...schemeVars, ...spacing.style } };
 
         if (!selectable) {
           const reveal = gravityTheme.reveal && i > 0 && section.type !== 'hero';

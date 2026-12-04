@@ -1,5 +1,5 @@
 import { useFilteredVariant } from '../../core/product/filteredVariant';
-import type { MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { cased } from '../../textCase';
 import { Link } from 'react-router-dom';
 import { Eye, Heart, ShoppingBag } from 'lucide-react';
@@ -13,6 +13,7 @@ import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useLocalize } from '@/hooks/useLocalize';
 import { displayMoney, saleInfo } from '../../core/money';
 import { useCartDrawer } from '../../cartDrawerContext';
+import { GravityQuickAdd } from './GravityQuickAdd';
 import '../gravity-card.css';
 
 export interface GravityProductCardProps {
@@ -63,6 +64,7 @@ export function GravityProductCard({ product, currency, className = '', panel = 
   const sale = saleInfo({ currency: shown, convert, canConvert, fixedPriceFor }, price, product.compareAtPrice, base, ref);
   const hasOptions = (product.variants?.length ?? 0) > 1 || (product.optionSwatches?.length ?? 0) > 0;
 
+  const [quick, setQuick] = useState(false);
   const wished = product.variantId ? isWishlisted(product._id, product.variantId) : false;
   const heart = async (e: MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
@@ -99,7 +101,7 @@ export function GravityProductCard({ product, currency, className = '', panel = 
 
       <div className="gxc-actions">
         {hasOptions
-          ? <Link to={to} className="gxc-act" aria-label={ts('pg.view', 'View')}><Eye size={18} aria-hidden /></Link>
+          ? <button type="button" className="gxc-act" aria-label={ts('gv.quickAdd', 'Quick Add')} onClick={e => { e.preventDefault(); e.stopPropagation(); setQuick(true); }}><Eye size={18} aria-hidden /></button>
           : <button type="button" className="gxc-act" onClick={quickAdd} disabled={!inStock || !product.variantId} aria-label={ts('ld.addToCart', 'Add to cart')}><ShoppingBag size={18} aria-hidden /></button>}
         {product.variantId && (
           <button type="button" className={`gxc-act gxc-heart ${wished ? 'is-on' : ''}`} onClick={heart} aria-pressed={wished}
@@ -109,6 +111,7 @@ export function GravityProductCard({ product, currency, className = '', panel = 
         )}
       </div>
 
+      {quick && <GravityQuickAdd slug={handleOf(product)} onClose={() => setQuick(false)} />}
       <Link to={to} className="gxc-info" tabIndex={-1}>
         <span className="gxc-name">{name}</span>
         <span className="gxc-row">{priceNode}<Dots product={product} /></span>

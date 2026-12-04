@@ -2,9 +2,11 @@ import type { ThemeManifest, ThemeStylePreset } from '../themeManifest';
 import { GRAVITY_ICON_SETS } from './headerIconSets';
 import { TEXT_CASE_FIELDS } from '../textCaseFields';
 import { CARD_BORDER_FIELDS, PAGE_BG_FIELDS } from '../pageBackground';
+import { mobileMenuFields } from '../navigation/mobileMenu';
 import { SPECS_FIELDS } from '../specsLook';
 import type { StorefrontColors } from '@/api/services/storeTheme';
 import { GRAVITY_CUSTOM_SECTIONS } from './gravityManifestSections';
+import { GRAVITY_SETTINGS_FIELDS } from './gravitySettings';
 
 const RADIUS = [{ value: 'none', label: 'Square' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'full', label: 'Pill' }];
 const SHOW_HIDE = [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }];
@@ -48,6 +50,30 @@ const STYLES: ThemeStylePreset[] = [
     description: 'The signature look: sharp corners, charcoal chrome, Figtree type, glass product cards and a floating header.',
     settings: { ...DEFAULTS },
   },
+  {
+    id: 'artbox',
+    name: 'Artbox',
+    description: 'Home decor and art: a serif headline face, Jost body text, slightly rounded photos and a deep burgundy accent.',
+    settings: { ...DEFAULTS, font: 'Jost', headingFont: 'Playfair Display', imageRadius: 'small', productCardRadius: 'small', saleColor: '#882221', themeSettings: { containerPx: 1810, colGapPx: 15, rowGapPx: 30, radiusImage: 5, footerColor: '#722626', bannerColor: '#882221' } },
+  },
+  {
+    id: 'gold',
+    name: 'Gold',
+    description: 'Jewellery: an elegant Bodoni headline, light headings, generous row spacing and a very wide page.',
+    settings: { ...DEFAULTS, headingFont: 'Bodoni Moda', headingWeight: 'regular', headingTracking: 'normal', themeSettings: { containerPx: 1940, colGapPx: 16, rowGapPx: 40, footerColor: '#1c1c1c' } },
+  },
+  {
+    id: 'everbloom',
+    name: 'Everbloom',
+    description: 'Garden and botanical: warm cream pages, a DM Serif headline, Nunito Sans text and a deep green footer.',
+    settings: { ...DEFAULTS, bgColor: '#FEFAEF', font: 'Nunito Sans', headingFont: 'DM Serif Display', headingWeight: 'regular', headingTracking: 'normal', saleColor: '#EF8002', themeSettings: { containerPx: 1920, colGapPx: 15, rowGapPx: 30, footerColor: '#283528', bannerColor: '#283528' } },
+  },
+  {
+    id: 'genz',
+    name: 'GenZ',
+    description: 'Youth fashion: Urbanist type, olive green accent and rounded buttons, photos, fields and badges.',
+    settings: { ...DEFAULTS, primaryColor: '#757F58', font: 'Urbanist', headingFont: 'Urbanist', buttonRadius: 'medium', inputRadius: 'medium', imageRadius: 'large', productCardRadius: 'large', themeSettings: { containerPx: 1920, colGapPx: 17, rowGapPx: 17, radiusButton: 10, radiusInput: 10, radiusImage: 30, radiusBadge: 30, radiusSwatch: 5, headingScalePct: 91, bodyScalePct: 110, footerColor: '#121212', bannerColor: '#757F58' } },
+  },
 ];
 
 export const baseManifest: ThemeManifest = {
@@ -88,6 +114,7 @@ export const baseManifest: ThemeManifest = {
   themeSettingsFields: [
     ...TEXT_CASE_FIELDS,
     ...PAGE_BG_FIELDS,
+    ...mobileMenuFields(true, false),
     ...SPECS_FIELDS,
     ...CARD_BORDER_FIELDS,
     { key: 'cardTag', label: 'Info line above the name', group: 'Product cards', control: { kind: 'select', options: [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }] }, helpText: 'Show a small line (vendor or category) above the product name.' },
@@ -174,5 +201,6 @@ export const baseManifest: ThemeManifest = {
     { key: 'cardWishlist', label: 'Wishlist heart on cards', group: 'Product cards', control: { kind: 'select', options: [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }] }, helpText: 'The heart button on product photos.' },
     { key: 'cardViewLink', label: 'Arrow link on cards', group: 'Product cards', control: { kind: 'select', options: [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }] }, helpText: 'The small arrow button next to Add to cart.' },
     { key: 'saleBadgeText', label: 'Sale badge text', group: 'Product cards', control: { kind: 'select', options: [{ value: 'percent', label: 'Percent off (-20%)' }, { value: 'label', label: 'The word Sale' }] }, helpText: 'What the badge on discounted products says.' },
+    ...GRAVITY_SETTINGS_FIELDS,
   ],
 };

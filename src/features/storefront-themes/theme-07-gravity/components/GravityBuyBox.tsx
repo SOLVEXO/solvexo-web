@@ -81,7 +81,7 @@ export function GravityQtyBuy({ qty, min, max, step, onQty, canBuy, busy, preord
   onAdd: () => void; onBuyNow: () => void; showBuyNow: boolean; soldOut: boolean;
 }) {
   return (
-    <div className="gxp-buy">
+    <div className="gxp-buy" id="gxp-buy-anchor">
       <div className="gxp-qty-wrap">
         <span className="gxp-qty-label">{ts('product.quantity', 'Quantity')}</span>
         <div className="gxp-qty">

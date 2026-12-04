@@ -74,7 +74,7 @@ export function WishlistItemCard({ item }: { item: WishlistListItem }) {
       <span className="sr-only" role="status">{added ? ts('pg.name_added_to_your_cart', '{{name}} added to your cart', { name: product.name }) : ''}</span>
 
       {back.show && (
-        <form onSubmit={back.submit} className="flex flex-col gap-2 p-3" style={{ borderRadius: 18, background: t.colors.bgAlt }}>
+        <form onSubmit={back.submit} className="flex flex-col gap-2 p-3" style={{ borderRadius: 0, background: t.colors.bgAlt }}>
           <label htmlFor={`bis-${variant._id}`} className="flex items-center gap-2 text-[13px] font-medium"><Bell size={14} aria-hidden />{ts('pg.email_me_when_it_is_back', 'Email me when it is back')}</label>
           {back.status !== 'done' && back.status !== 'available' && (
             <div className="flex flex-wrap gap-2">

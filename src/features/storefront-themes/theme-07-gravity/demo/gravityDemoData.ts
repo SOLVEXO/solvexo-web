@@ -2,38 +2,32 @@ import type { Section } from '@/api/services/storefrontTypes';
 
 /** Sample content for the Theme Library preview card only (never shown on a real store). */
 export const GRAVITY_DEMO_STORE = {
-  name: 'Fresh Market',
-  tagline: 'Fresh groceries delivered to your door.',
-  description: 'Your everyday supermarket for fresh produce, pantry staples and more.',
+  name: 'GRAVITY',
+  tagline: 'Style your clothing with us.',
+  description: 'Modern fashion with sharp lines, bold type and glass product cards.',
 };
 
+const IMG = (id: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=700`;
+
 export const GRAVITY_DEMO_SECTIONS: Section[] = [
-  { _id: 'd-hero0', type: 'hero', settings: { heightPreset: 'large', autoplay: false, pagination: 'dots' }, blocks: [{ _id: 'hs1', type: 'hero_slide', settings: { heading: 'Fresh groceries, delivered daily', subheading: 'Farm-fresh produce, pantry staples and household essentials at great prices.', ctaText: 'Shop now', contentAlign: 'left' } }] },
-  { _id: 'd-hero', type: 'theme_section', settings: { sectionKey: 'gravity.category_tabs' }, blocks: [] },
-  { _id: 'demo-products', type: 'featured_products', settings: { heading: 'Featured products', subheading: 'This week’s freshest picks.' }, blocks: [] },
   {
-    _id: 'd-highlights',
-    type: 'theme_section',
-    settings: { sectionKey: 'gravity.highlights', eyebrow: 'Why shop with us', heading: 'Everything you need, in one place.' },
+    _id: 'd-hero', type: 'theme_section', settings: { sectionKey: 'gravity.hero_banner', bgText: 'Style Your Clothing With Us', height: 'half' },
+    blocks: [{ _id: 'd-slide', type: 'theme_block', settings: { blockKey: 'gravity.hero_banner.slide', heading: 'INSULATED JACKETS FOR EVERYDAY WEAR', text: 'Warm, light and made to move with you.', buttonLabel: 'Shop now', bgColor: '#252525', textColor: '#ffffff' } }],
+  },
+  { _id: 'demo-products', type: 'featured_products', settings: { heading: 'TRENDING // NOW' }, blocks: [] },
+  {
+    _id: 'd-tiles', type: 'theme_section', settings: { sectionKey: 'gravity.promo_tiles', columns: 3, height: 360, spacingTop: 40, spacingBottom: 40 },
     blocks: [
-      { _id: 'h1', type: 'theme_block', settings: { blockKey: 'gravity.highlights.item', title: 'Fresh daily', description: 'Produce picked and delivered every morning.' } },
-      { _id: 'h2', type: 'theme_block', settings: { blockKey: 'gravity.highlights.item', title: 'Low prices', description: 'Everyday value on the brands you love.' } },
-      { _id: 'h3', type: 'theme_block', settings: { blockKey: 'gravity.highlights.item', title: 'Free delivery', description: 'On orders over $35, right to your door.' } },
+      { _id: 't1', type: 'theme_block', settings: { blockKey: 'gravity.promo_tiles.tile', imageUrl: IMG(1536619), heading: 'New season', text: 'Fresh arrivals', buttonLabel: 'Shop now' } },
+      { _id: 't2', type: 'theme_block', settings: { blockKey: 'gravity.promo_tiles.tile', imageUrl: IMG(994523), heading: 'Sale', text: 'Up to 40% off', buttonLabel: 'Explore' } },
+      { _id: 't3', type: 'theme_block', settings: { blockKey: 'gravity.promo_tiles.tile', imageUrl: IMG(1126993), heading: 'Accessories', text: 'Finish the look', buttonLabel: 'View' } },
     ],
   },
-  {
-    _id: 'd-bento', type: 'theme_section',
-    settings: { sectionKey: 'gravity.bento', eyebrow: 'Shop by aisle', heading: 'Aisles for every need.' },
-    blocks: [
-      { _id: 'b1', type: 'theme_block', settings: { blockKey: 'gravity.bento.tile', title: 'Fruit & Veg', size: 'wide', tone: 'light', link: { type: 'none' } } },
-      { _id: 'b2', type: 'theme_block', settings: { blockKey: 'gravity.bento.tile', title: '500+', caption: 'Products in store', size: 'small', tone: 'stat' } },
-      { _id: 'b3', type: 'theme_block', settings: { blockKey: 'gravity.bento.tile', title: 'Bakery', size: 'normal', tone: 'light' } },
-    ],
-  },
-  {
-    _id: 'd-sim', type: 'theme_section',
-    settings: { sectionKey: 'gravity.simulation', label: 'Popular' },
-    blocks: ['Vegetables', 'Fruits', 'Dairy', 'Bakery', 'Pantry'].map((title, i) => ({ _id: 'z' + i, type: 'theme_block', settings: { blockKey: 'gravity.simulation.zone', title } })),
-  },
-  { _id: 'd-statement', type: 'theme_section', settings: { sectionKey: 'gravity.statement', heading: 'Freshness you can count on' }, blocks: [] },
-] as unknown as Section[];
+];
+
+export const GRAVITY_DEMO_PRODUCTS = [
+  { name: 'Bold Orange Blazer', price: '$304.00', img: IMG(1536619) },
+  { name: 'Striped Sleeveless Top', price: '$19.00', img: IMG(994523) },
+  { name: 'Casual Beige Shorts', price: '$49.00', img: IMG(1126993) },
+  { name: 'Olive Green Trousers', price: '$37.00', img: IMG(2220316) },
+];

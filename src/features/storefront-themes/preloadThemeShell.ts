@@ -18,6 +18,10 @@ const SHELLS: Record<string, Loader[]> = {
     () => import('./theme-05-ledup/layout/LedupLayout'),
     () => import('./theme-05-ledup/pages/LedupContentPages'),
   ],
+  'theme-07-gravity': [
+    () => import('./theme-07-gravity/layout/GravityLayout'),
+    () => import('./theme-07-gravity/pages/GravityContentPages'),
+  ],
 };
 
 /** Page chunks that are NOT part of the shell, by route. Must match the lazy imports in `registry.ts`. */
@@ -45,6 +49,15 @@ const PAGE_CHUNKS: Record<string, Partial<Record<StorefrontRouteKey, Loader>>> =
     blogIndex: () => import('./theme-05-ledup/pages/LedupBlogFaqPages'),
     blogPost: () => import('./theme-05-ledup/pages/LedupBlogFaqPages'),
     faqs: () => import('./theme-05-ledup/pages/LedupBlogFaqPages'),
+  },
+  'theme-07-gravity': {
+    product: () => import('./theme-07-gravity/pages/GravityProductPage'),
+    collection: () => import('./theme-07-gravity/pages/GravityListingPages'),
+    category: () => import('./theme-07-gravity/pages/GravityListingPages'),
+    collections: () => import('./theme-07-gravity/pages/GravityCollectionsPage'),
+    blogIndex: () => import('./theme-07-gravity/pages/GravityBlogFaqPages'),
+    blogPost: () => import('./theme-07-gravity/pages/GravityBlogFaqPages'),
+    faqs: () => import('./theme-07-gravity/pages/GravityBlogFaqPages'),
   },
 };
 
