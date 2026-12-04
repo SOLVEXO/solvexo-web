@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Store, CreditCard, Globe, Lock, Clock, EyeOff, ShieldCheck, MapPin, Languages, Landmark, Boxes, Info, Palette } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
-import { apiUpdateStore, apiUpdateStorePrivacy, apiCompletePrivacyRequest, apiGetEnabledCurrencies, type ProductType, type SellerType, type SupportedCurrency, type StorePrivacyMode, type StorePrivacyRequest, type TaxRegion, type TaxOverride, type CurrencyDisplay } from '@/api/services/store';
+import { DigitalKindPicker } from '@/components/comman/DigitalKindPicker';
+import { apiUpdateStore, apiUpdateStorePrivacy, apiCompletePrivacyRequest, apiGetEnabledCurrencies, type DigitalKind, type ProductType, type SellerType, type SupportedCurrency, type StorePrivacyMode, type StorePrivacyRequest, type TaxRegion, type TaxOverride, type CurrencyDisplay } from '@/api/services/store';
 import { currencySymbol, getCurrencyDecimals } from '@/utils/currency';
 import { LANGUAGE_OPTIONS } from '@/utils/languages';
 import { COUNTRY_OPTIONS } from '@/utils/countries';
@@ -557,6 +558,7 @@ export function ProductTypesTab() {
   const { store, storeId, loading, refetch } = useStoreWorkspace();
   const [productTypes, setProductTypes] = useState<ProductType[]>([]);
   const [sellerType, setSellerType] = useState<SellerType | null>(null);
+  const [digitalKinds, setDigitalKinds] = useState<DigitalKind[]>([]);
   const [saving,  setSaving]  = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -564,6 +566,7 @@ export function ProductTypesTab() {
     if (!store) return;
     setProductTypes(store.productTypes ?? []);
     setSellerType(store.sellerType ?? null);
+    setDigitalKinds(store.digitalKinds ?? []);
   }, [store]);
 
   const toggleType = (t: ProductType) =>
@@ -575,7 +578,7 @@ export function ProductTypesTab() {
     setSaveMsg(null);
     try {
       // Only what changed is sent. Existing products, settings and integrations are never touched by this.
-      await apiUpdateStore({ storeId, productTypes, ...(sellerType && sellerType !== store?.sellerType ? { sellerType } : {}) });
+      await apiUpdateStore({ storeId, productTypes, digitalKinds, ...(sellerType && sellerType !== store?.sellerType ? { sellerType } : {}) });
       refetch();
       setSaveMsg({ ok: true, text: 'Business profile updated. Your setup guide and suggestions follow it.' });
     } catch (err) {
@@ -588,6 +591,7 @@ export function ProductTypesTab() {
   const isDirty = !!store && (
     JSON.stringify(productTypes.slice().sort()) !== JSON.stringify((store.productTypes ?? []).slice().sort())
     || (sellerType ?? null) !== (store.sellerType ?? null)
+    || JSON.stringify(digitalKinds.slice().sort()) !== JSON.stringify((store.digitalKinds ?? []).slice().sort())
   );
 
   if (loading) return null;
@@ -636,6 +640,16 @@ export function ProductTypesTab() {
             })}
           </div>
         </SettingsCard>
+
+        {(productTypes.includes('digital_downloads' as ProductType) || productTypes.includes('educational_resources' as ProductType) || digitalKinds.length > 0) && (
+          <SettingsCard
+            title="Kinds of digital products"
+            icon={<Boxes size={14} />}
+            description="Which digital things you sell. It orders your setup checklist and the tabs on the Digital page. It never limits what you can sell."
+          >
+            <DigitalKindPicker value={digitalKinds} onChange={setDigitalKinds} />
+          </SettingsCard>
+        )}
 
         <SaveBar isDirty={isDirty} saving={saving} onSave={handleSave} saveMsg={saveMsg} />
       </div>

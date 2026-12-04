@@ -53,6 +53,7 @@ import { ProductDelivery } from '../components/product/ProductDelivery';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { FashionSectionRenderer } from '../sections';
 import { FashionButton } from '../components/FashionButton';
+import { TextInput } from '../ui/primitives';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { useJsonLd } from '../../core/hooks/useJsonLd';
 import { breadcrumbJsonLd, pageUrlBuilder, productJsonLd } from '../../core/seo/jsonLd';
@@ -102,6 +103,8 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
 
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
+  // "Name your price" amount typed by the buyer ('' = the suggested price).
+  const [pwyAmount, setPwyAmount] = useState('');
   // The gallery position belongs to the chosen variant: picking another variant starts at that variant's own photo.
   const [gallery, setGallery] = useState<{ vid: string; i: number }>({ vid: '', i: 0 });
   const [zoom, setZoom] = useState(false);
@@ -206,6 +209,11 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
   const canBuy = variantCanBuy(variant, isDigital);
   const rules = resolveQtyRules(detail.product, Number.isFinite(variantMaxQty(variant, isDigital)) ? variantMaxQty(variant, isDigital) : 999);
   const safeQty = clampQty(qty, rules);
+  // "Name your price": the listed price is only the suggestion; never below the seller's minimum (the server checks again).
+  const pwyw = isDigital && detail.product.payWhatYouWant?.enabled ? detail.product.payWhatYouWant : null;
+  const pwywMin = pwyw?.minPrice ?? 0;
+  const pwywValue = pwyAmount.trim() !== '' ? Number(pwyAmount) : Math.max(variant.price, pwywMin);
+  const pwywInvalid = !!pwyw && (!Number.isFinite(pwywValue) || pwywValue < pwywMin);
   const sale = saleInfo({ currency, convert, canConvert, fixedPriceFor }, variant.price, variant.compareAtPrice, base, { productId: detail.product._id, variantId: variant._id });
   const onSale = sale.onSale;
   const percentOff = sale.percentOff;
@@ -216,7 +224,8 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
 
   const add = async (goCheckout = false) => {
     if (embedded) return; // the editor preview never touches a real cart
-    const ok = await addToCart(detail.product._id, variant._id, isDigital ? 'digital' : 'physical', safeQty);
+    if (pwywInvalid) return;
+    const ok = await addToCart(detail.product._id, variant._id, isDigital ? 'digital' : 'physical', pwyw ? 1 : safeQty, pwyw ? pwywValue : undefined);
     if (!ok) return;
     if (goCheckout) navigate('/checkout'); else if (drawerMounted) openDrawer();
   };
@@ -292,7 +301,16 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
           {wholesalePrice && !wholesalePrice.available && wholesalePrice.error && <p role="alert" className="m-0 text-xs font-medium" style={{ color: t.colors.danger }}>{wholesalePrice.error}</p>}
           <BundleIncludes bundle={detail.bundle} ink={t.colors.ink} inkMuted={t.colors.inkMuted} />
           <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />
-          <FashionButton arrow fullWidth disabled={!canBuy} loading={busy} onClick={() => add(false)}>{!canBuy ? (own('soldOutLabel') ?? tr('product.soldOut', 'Sold out')) : pre ? (own('preorderLabel') ?? tr('product.preorder', 'Pre-order')) : busy ? tr('product.adding', 'Adding…') : (own('addToCartLabel') ?? tr('product.addToCart', 'Add to cart'))}</FashionButton>
+          {pwyw && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="fx-pwyw" className="text-sm font-medium">{tr('product.nameYourPrice', 'Name your price')} ({String(variant.currency ?? store.baseCurrency ?? '')})</label>
+              <TextInput id="fx-pwyw" type="number" inputMode="decimal" min={pwywMin} step="0.01" value={pwyAmount} placeholder={String(Math.max(variant.price, pwywMin))} onChange={(e) => setPwyAmount(e.target.value)} invalid={pwywInvalid && pwyAmount.trim() !== ''} aria-describedby="fx-pwyw-help" />
+              <p id="fx-pwyw-help" role={pwywInvalid ? 'alert' : undefined} className="m-0 text-xs" style={{ color: pwywInvalid ? t.colors.danger : t.colors.inkMuted }}>
+                {pwywInvalid ? tr('product.minPriceError', 'Enter at least {{min}}', { min: pwywMin }) : tr('product.minPriceHelp', 'Pay what you like, minimum {{min}}', { min: pwywMin })}
+              </p>
+            </div>
+          )}
+          <FashionButton arrow fullWidth disabled={!canBuy || pwywInvalid} loading={busy} onClick={() => add(false)}>{!canBuy ? (own('soldOutLabel') ?? tr('product.soldOut', 'Sold out')) : pre ? (own('preorderLabel') ?? tr('product.preorder', 'Pre-order')) : busy ? tr('product.adding', 'Adding…') : (own('addToCartLabel') ?? tr('product.addToCart', 'Add to cart'))}</FashionButton>
         </div>
       );
     },

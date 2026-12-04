@@ -5,10 +5,11 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { StoreData } from '@/api/services/store';
 
 const api = vi.hoisted(() => ({
-  progress: vi.fn(), plan: vi.fn(), stripe: vi.fn(), integrations: vi.fn(), zones: vi.fn(), personalization: vi.fn(), courses: vi.fn(),
+  progress: vi.fn(), plan: vi.fn(), stripe: vi.fn(), integrations: vi.fn(), zones: vi.fn(), personalization: vi.fn(), courses: vi.fn(), plans: vi.fn(),
 }));
 vi.mock('@/api/services/store', () => ({ apiGetSellerPersonalization: api.personalization }));
 vi.mock('@/api/services/courses', () => ({ apiCountStoreCourses: api.courses }));
+vi.mock('@/api/services/memberships', () => ({ apiCountStorePlans: api.plans }));
 vi.mock('@/api/services/platformPlans', () => ({ apiGetOnboardingProgress: api.progress, apiGetStorePlatformPlan: api.plan }));
 vi.mock('@/api/services/stripeConnect', () => ({ apiGetStripeConnectStatus: api.stripe }));
 vi.mock('@/api/services/integrations', () => ({ apiListStoreIntegrations: api.integrations }));
@@ -16,7 +17,9 @@ vi.mock('@/api/services/shipping', () => ({ apiListStoreShippingZones: api.zones
 
 import { SetupGuideCard } from './SetupGuideCard';
 
-const setup = (integrations: unknown, store: Partial<StoreData> = {}, personalization?: unknown, courseCount?: number) => {
+const setup = (integrations: unknown, store: Partial<StoreData> = {}, personalization?: unknown, courseCount?: number, planCount?: number) => {
+  if (planCount !== undefined) api.plans.mockResolvedValue(planCount);
+  else api.plans.mockRejectedValue(new Error('forbidden'));
   // Without personalization the guide falls back to the classic single "Add your first product" task.
   if (personalization) api.personalization.mockResolvedValue({ data: personalization });
   else api.personalization.mockRejectedValue(new Error('unavailable'));
@@ -88,6 +91,25 @@ describe('SetupGuideCard', () => {
     expect(screen.queryByText('Add your first product')).not.toBeInTheDocument();
     const labels = screen.getAllByRole('paragraph').map(p => p.textContent);
     expect(labels.indexOf('Add your first digital product')).toBeLessThan(labels.indexOf('Choose your store design'));
+  });
+
+  it('software and key sellers: license-key and key-stock tasks come from real product counts', async () => {
+    const p = { focusTasks: [{ id: 'first_product_digital', done: true }, { id: 'enable_license_keys', done: true }, { id: 'load_key_stock', done: false }], recommendedApps: [], capabilities: caps };
+    setup(none, {}, p);
+    expect(await screen.findByText('Give buyers a license key')).toBeInTheDocument();
+    expect(screen.getByText('Load your keys or voucher codes')).toBeInTheDocument();
+    expect(screen.getByText('2 of 9 done')).toBeInTheDocument();
+  });
+
+  it('membership sellers: the plan task is done from the real plan count and skipped when the count is unavailable', async () => {
+    const p = { focusTasks: [{ id: 'first_membership_plan', done: null }], recommendedApps: [], capabilities: caps };
+    setup(none, {}, p, undefined, 1);
+    expect(await screen.findByText('Create your first membership plan')).toBeInTheDocument();
+    expect(screen.getByText('1 of 7 done')).toBeInTheDocument();
+    cleanup();
+    setup(none, {}, p); // plans API rejected (e.g. staff without members.manage)
+    expect(await screen.findByText('0 of 7 done')).toBeInTheDocument();
+    expect(screen.queryByText('Create your first membership plan')).not.toBeInTheDocument();
   });
 
   it('educator: the course task is done from the real course count, and is skipped when the count is unavailable', async () => {

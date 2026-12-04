@@ -5,7 +5,7 @@ import {
   Settings, ClipboardList, Megaphone, Star, Search, Wallet, Inbox,
   Truck, MessageSquare, FolderTree, Undo2, AlertTriangle, Layers, Image as ImageIcon, FileText,
   LayoutGrid, Newspaper, Paintbrush, Palette, Percent, Gift, Smartphone, ListTree,
-  Store, TrendingUp, Landmark, LifeBuoy, Languages, Boxes, Mail,
+  Store, TrendingUp, Landmark, LifeBuoy, Languages, Boxes, Mail, CalendarClock,
 } from 'lucide-react';
 import type { AppRole } from '@/api/services/auth';
 import type { EntitlementsSummary } from '@/api/services/platformPlans';
@@ -92,6 +92,8 @@ const RAW_NAV: { group: string; items: NavItem[]; collapsible?: boolean; groupIc
     items: [
       { id: 'orders',   Icon: Package,  label: 'Orders',       path: 'orders',  requiredPermission: 'orders.view' },
       { id: 'digital', Icon: Package, label: 'Digital', path: 'digital', requiredPermission: ['digital.view', 'members.manage', 'courses.manage', 'licenses.manage'] },
+      // Bookable services (consultations, coaching, visits). The booking routes are owner-only on the API, so staff never see this item.
+      { id: 'appointments', Icon: CalendarClock, label: 'Appointments', path: 'appointments' },
       { id: 'wholesale', Icon: Package, label: 'Wholesale', path: 'wholesale', requiredPermission: ['b2b.view', 'b2b.manage'], requiredEntitlement: 'b2bWholesaleAllowed' },
       // Point of sale back office (the till itself is the POS app). Part of the plan from Grow up: hidden, blocked by URL and refused by the API on Basic.
       { id: 'pos', Icon: Store, label: 'POS', path: 'pos', requiredPermission: 'pos.view', requiredEntitlement: 'posAllowed' },
@@ -291,7 +293,7 @@ const pick = (ids: string[]): NavItem[] => ids.map(byId).filter((i): i is NavIte
 const LAYOUT: { group: string; ids: string[]; collapsible?: boolean; groupIcon?: LucideIcon }[] = [
   { group: 'Overview', ids: ['dashboard', 'analytics'] },
   { group: 'Orders', collapsible: true, groupIcon: Package, ids: ['orders', 'draft-orders', 'returns', 'disputes', 'payment-proofs'] },
-  { group: 'Products', collapsible: true, groupIcon: ShoppingBag, ids: ['products', 'collections', 'categories', 'inventory', 'gift-cards', 'subscriptions', 'digital'] },
+  { group: 'Products', collapsible: true, groupIcon: ShoppingBag, ids: ['products', 'collections', 'categories', 'inventory', 'gift-cards', 'subscriptions', 'digital', 'appointments'] },
   { group: 'Customers', collapsible: true, groupIcon: Users, ids: ['customers', 'wholesale', 'khata', 'reviews', 'product-questions', 'messages', 'online-store-contact', 'loyalty'] },
   { group: 'Growth', collapsible: true, groupIcon: TrendingUp, ids: ['growth', 'marketing', 'forms', 'messaging', 'creatives', 'seo'] },
   { group: 'Discounts', ids: ['discounts'] },

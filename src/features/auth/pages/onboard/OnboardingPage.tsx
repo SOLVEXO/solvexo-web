@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import { useUpload } from '@/hooks/upload/useUpload';
 import { PasteImageUrl, Select } from '@/components/comman/ui';
-import { apiGetEnabledCurrencies, apiGetSellerProfiles, apiSuggestLocation, apiUpdateStore, type SellerType, type ProductType, type StoreData, type SupportedCurrency } from '@/api/services/store';
+import { apiGetEnabledCurrencies, apiGetSellerProfiles, apiSuggestLocation, apiUpdateStore, type SellerType, type ProductType, type DigitalKind, type StoreData, type SupportedCurrency } from '@/api/services/store';
+import { DigitalKindPicker } from '@/components/comman/DigitalKindPicker';
 import { getStorefrontUrl } from '@/utils/storefrontUrl';
 import { completePlanChange } from '@/utils/planChangeFlow';
 import { useLocalCurrencyForCountry } from '@/features/buyer/pages/pricing/localPrice';
@@ -146,6 +147,8 @@ interface StoreForm {
   sellerType:   SellerType | '';
   sellerKey:    string;
   productTypes: ProductType[];
+  /** Which kinds of digital products (only asked when the seller sells digital downloads / educational resources). */
+  digitalKinds?: DigitalKind[];
   /** Set automatically (no form field — see DEFAULT_CURRENCY), sent to the
    *  backend as part of store creation. Locked forever once the store has
    *  its first product (see CreateStorePayload.baseCurrency). */
@@ -381,10 +384,12 @@ function Step1StoreInfo({ form, setForm, onNext }: {
 
 
 // ── Step 3 — Seller Type ──────────────────────────────────────────────────────
-function Step3SellerType({ form, setForm, onNext, onBack, defaultsFor }: {
+function Step3SellerType({ form, setForm, onNext, onBack, defaultsFor, digitalDefaultsFor }: {
   form: StoreForm; setForm: (f: StoreForm) => void; onNext: () => void; onBack: () => void;
   /** Seller-type defaults for "What you sell" (from the backend profile, so there is one source of truth). */
   defaultsFor: (sellerType: SellerType) => ProductType[];
+  /** Pre-ticked digital kinds for a seller type. */
+  digitalDefaultsFor: (sellerType: SellerType) => DigitalKind[];
 }) {
   const t = useSiteText(ONBOARDING_TEXT);
   // Picking a seller type pre-ticks the matching "What you sell" choices — but only while the seller hasn't made
@@ -393,7 +398,10 @@ function Step3SellerType({ form, setForm, onNext, onBack, defaultsFor }: {
     const previous = form.sellerType ? defaultsFor(form.sellerType as SellerType) : [];
     const untouched = form.productTypes.length === 0
       || (form.productTypes.length === previous.length && previous.every(p => form.productTypes.includes(p)));
-    setForm({ ...form, sellerType: id, sellerKey: selKey, productTypes: untouched ? defaultsFor(id) : form.productTypes });
+    const prevKinds = form.sellerType ? digitalDefaultsFor(form.sellerType as SellerType) : [];
+    const kinds = form.digitalKinds ?? [];
+    const kindsUntouched = kinds.length === 0 || (kinds.length === prevKinds.length && prevKinds.every(k => kinds.includes(k)));
+    setForm({ ...form, sellerType: id, sellerKey: selKey, productTypes: untouched ? defaultsFor(id) : form.productTypes, digitalKinds: kindsUntouched ? digitalDefaultsFor(id) : kinds });
   };
   return (
     <div className={clsx(STEP_WIDTH, 'w-full mx-auto')}>
@@ -486,6 +494,14 @@ function Step4WhatYouSell({ form, setForm, onBack, submitting, submitError, onSu
           );
         })}
       </div>
+
+      {(form.productTypes.includes('digital_downloads' as ProductType) || form.productTypes.includes('educational_resources' as ProductType)) && (
+        <div className="mb-7">
+          <p className="text-[14px] font-bold text-carbon mb-1">What kind of digital products?</p>
+          <p className="text-[12px] text-slate mb-3">Pick all that apply. We use this to set up your checklist and bring the right tools forward. You can sell anything later.</p>
+          <DigitalKindPicker value={form.digitalKinds ?? []} onChange={v => setForm({ ...form, digitalKinds: v })} disabled={submitting} />
+        </div>
+      )}
 
       {form.productTypes.length > 0 && (
         <div className="bg-brand-pale-orange rounded-xl px-[18px] py-[14px] mb-5 flex gap-3 items-start">
@@ -596,6 +612,13 @@ export function OnboardingPage() {
   }, []);
   const defaultsFor = (sellerType: SellerType): ProductType[] =>
     (typeDefaults[sellerType] ?? []).filter(id => PRODUCT_TYPES.some(p => p.id === id));
+  const [kindDefaults, setKindDefaults] = useState<Record<string, DigitalKind[]>>({});
+  useEffect(() => {
+    apiGetSellerProfiles()
+      .then(res => setKindDefaults(Object.fromEntries(Object.entries(res.data.profiles).map(([id, p]) => [id, p.defaultDigitalKinds ?? []]))))
+      .catch(() => {});
+  }, []);
+  const digitalDefaultsFor = (sellerType: SellerType): DigitalKind[] => kindDefaults[sellerType] ?? [];
 
   useEffect(() => {
     apiGetPublicTrialSettings()
@@ -766,6 +789,7 @@ export function OnboardingPage() {
           storeId:      form.createdStoreId,
           sellerType:   form.sellerType as SellerType,
           productTypes: [...new Set(form.productTypes)],
+          digitalKinds: [...new Set(form.digitalKinds ?? [])],
         });
         store = res.data?._id ? res.data : ({ ...res.data, _id: form.createdStoreId } as StoreData);
       } else {
@@ -775,6 +799,7 @@ export function OnboardingPage() {
           description:  form.description,
           sellerType:   form.sellerType as SellerType,
           productTypes: [...new Set(form.productTypes)],
+          digitalKinds: [...new Set(form.digitalKinds ?? [])],
           baseCurrency: form.baseCurrency,
           country:      form.country || undefined,
         });
@@ -870,7 +895,7 @@ export function OnboardingPage() {
       <div className="flex-1 flex items-start justify-center px-6 py-6">
         <StepPane step={step}>
           {step === 1 && <Step1StoreInfo form={form} setForm={setForm} onNext={next} />}
-          {step === 3 && <Step3SellerType form={form} setForm={setForm} onNext={next} onBack={back} defaultsFor={defaultsFor} />}
+          {step === 3 && <Step3SellerType form={form} setForm={setForm} onNext={next} onBack={back} defaultsFor={defaultsFor} digitalDefaultsFor={digitalDefaultsFor} />}
           {step === 4 && (
             <Step4WhatYouSell
               form={form} setForm={setForm} onBack={back}

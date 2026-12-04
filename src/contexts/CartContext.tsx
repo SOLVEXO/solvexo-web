@@ -69,7 +69,7 @@ interface CartContextValue {
   adding:        string | null;
   error:         string | null;
   clearError:    () => void;
-  addToCart:     (productId: string, productVariantId: string, type?: 'physical' | 'digital', quantity?: number) => Promise<boolean>;
+  addToCart:     (productId: string, productVariantId: string, type?: 'physical' | 'digital', quantity?: number, customAmount?: number) => Promise<boolean>;
   updateQty:     (productId: string, productVariantId: string, action: 'increase' | 'decrease') => Promise<boolean>;
   setQty:        (productId: string, productVariantId: string, quantity: number) => Promise<boolean>;
   removeItem:    (productId: string, productVariantId: string) => Promise<boolean>;
@@ -132,7 +132,9 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
       const cached = productCacheRef.current.get(gi.productId);
       const variant = cached?.variants.find(v => v._id === gi.productVariantId);
       if (!cached || !variant) continue;
-      const unitPrice = variant.price;
+      // "Name your price": the shopper's own amount, never under the seller's minimum (the server checks it again at checkout)
+      const pw = (cached.product as { payWhatYouWant?: { enabled?: boolean; minPrice?: number } }).payWhatYouWant;
+      const unitPrice = pw?.enabled && gi.customAmount !== undefined ? Math.max(gi.customAmount, pw.minPrice ?? 0) : variant.price;
       items.push({
         productId:        gi.productId,
         productVariantId: gi.productVariantId,
@@ -191,7 +193,7 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
         setLoading(true);
         for (const item of guestItems) {
           try {
-            await apiAddToCart(item.productId, item.productVariantId, storeId);
+            await apiAddToCart(item.productId, item.productVariantId, storeId, 1, item.customAmount);
             for (let i = 1; i < item.quantity; i++) {
               await apiUpdateCartQuantity(item.productId, item.productVariantId, 'increase', storeId);
             }
@@ -215,14 +217,16 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
     productVariantId: string,
     type?: 'physical' | 'digital',
     quantity = 1,
+    customAmount?: number,
   ) => {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999) return false;
+    if (customAmount !== undefined && (!Number.isFinite(customAmount) || customAmount <= 0)) return false;
     if (type) storeType(productVariantId, type);
     setError(null);
     setAdding(productVariantId);
 
     if (!TokenStorage.isLoggedIn()) {
-      addGuestCartItem(productId, productVariantId, type, quantity);
+      addGuestCartItem(productId, productVariantId, type, quantity, customAmount);
       await refreshGuestCartDisplay();
       setAdding(null);
       toast.success(ts('pg.added_to_cart', 'Added to cart'));
@@ -235,7 +239,7 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
     if (!storeId) { setAdding(null); return false; }
 
     try {
-      const res = await apiAddToCart(productId, productVariantId, storeId, quantity);
+      const res = await apiAddToCart(productId, productVariantId, storeId, quantity, customAmount);
       setCart(mergeTypes(res.data));
       toast.success(ts('pg.added_to_cart', 'Added to cart'));
       const line = res.data.items?.find(i => i.productVariantId === productVariantId);

@@ -52,6 +52,16 @@ describe('Digital hub tabs', () => {
     expect(ids(ent({ digitalCoursesAllowed: { allowed: false, requiredPlan: 'Grow' } }))).not.toContain('courses');
     expect(visibleDigitalTabs(p => p === 'digital.view', null).map(t => t.id)).toEqual(['overview', 'reports', 'log']);
   });
+  it('moves the tabs a seller cares about forward, never hides one, and still honours the plan', () => {
+    const order = ['overview', 'courses', 'plans', 'subscribers', 'licenses', 'reports', 'log'];
+    expect(visibleDigitalTabs(everyone, null, order).map(t => t.id)).toEqual(order);
+    // a hidden tab stays hidden even when the order lists it
+    const noCourses = ent({ digitalCoursesAllowed: { allowed: false, requiredPlan: 'Grow' } });
+    expect(visibleDigitalTabs(everyone, noCourses, order).map(t => t.id)).toEqual(['overview', 'plans', 'subscribers', 'licenses', 'reports', 'log']);
+    // unknown ids are ignored, missing ones keep their usual place after the listed ones
+    expect(visibleDigitalTabs(everyone, null, ['licenses', 'nope']).map(t => t.id)).toEqual(['licenses', 'overview', 'plans', 'subscribers', 'courses', 'reports', 'log']);
+    expect(visibleDigitalTabs(everyone, null, []).map(t => t.id)).toEqual(['overview', 'plans', 'subscribers', 'courses', 'licenses', 'reports', 'log']);
+  });
   it('falls back to the first visible tab when the chosen one is hidden', () => {
     const visible = [{ id: 'overview' as const }, { id: 'log' as const }];
     expect(activeDigitalTab('courses', visible)).toBe('overview');

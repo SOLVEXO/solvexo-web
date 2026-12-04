@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { apiGetSellerPersonalization } from '@/api/services/store';
 import { Lock } from 'lucide-react';
 import type { StaffPermission } from '@/api/services/staff';
 import client from '@/api/client';
@@ -371,7 +372,14 @@ function DeliveryLog({ base }: { base: string }) {
 
 export default function DigitalHub() {
   const { storeId, entitlements } = useStoreWorkspace();
-  const visible = visibleDigitalTabs((perm) => can(perm as StaffPermission), entitlements);
+  // The seller's kinds of digital products bring the relevant tabs forward (Overview stays first). A failed lookup keeps the usual order.
+  const [tabOrder, setTabOrder] = useState<readonly string[] | undefined>(undefined);
+  useEffect(() => {
+    let off = false;
+    apiGetSellerPersonalization(storeId).then(r => { if (!off) setTabOrder(r?.data?.digitalTabOrder); }).catch(() => undefined);
+    return () => { off = true; };
+  }, [storeId]);
+  const visible = visibleDigitalTabs((perm) => can(perm as StaffPermission), entitlements, tabOrder);
   const [chosen, setTab] = useState<Tab>(visible[0]?.id ?? 'overview');
   // The chosen tab can disappear (plan loads late, or changes): fall back to the first visible one.
   const tab = activeDigitalTab(chosen, visible);

@@ -30,6 +30,8 @@ export interface CartItem {
   b2bPriced?: boolean;
   b2bError?: string | null;
   isBundle?: boolean;
+  /** "Name your price" product: the seller's minimum (store currency). The line's unitPrice is the buyer's chosen amount. */
+  payWhatYouWant?: { enabled: boolean; minPrice: number } | null;
   /** Pre-order notice (only while the variant is out of stock and pre-order is on). */
   preorder?: { label: string; expectedDate: string | null; message: string | null; remaining: number | null; soldOut: boolean } | null;
 }
@@ -54,9 +56,9 @@ interface ClearResponse  { message: string; data: [] }
 // its own isolated shopping session) — every call now carries the storeId
 // of the store currently being shopped on.
 
-export function apiAddToCart(productId: string, productVariantId: string, storeId: string, quantity = 1) {
+export function apiAddToCart(productId: string, productVariantId: string, storeId: string, quantity = 1, customAmount?: number) {
   // analyticsSessionId: lets the server mark this visit 'added to cart' in the store's conversion funnel.
-  return client.post<never, CartResponse>(ENDPOINTS.CART.ADD, { productId, productVariantId, storeId, quantity, ...analyticsSessionFields(storeId) });
+  return client.post<never, CartResponse>(ENDPOINTS.CART.ADD, { productId, productVariantId, storeId, quantity, ...(customAmount !== undefined ? { customAmount } : {}), ...analyticsSessionFields(storeId) });
 }
 
 export function apiGetCart(storeId: string) {

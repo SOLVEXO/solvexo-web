@@ -72,11 +72,15 @@ export function apiSuggestLocation() {
 export type CapabilityStatus = 'available' | 'separate_app' | 'coming_soon';
 export type CapabilityId = 'physical_products' | 'digital_downloads' | 'courses' | 'suppliers' | 'pos' | 'services_bookings' | 'dropshipping';
 export interface SellerCapability { id: CapabilityId; status: CapabilityStatus }
-export type SetupFocusTaskId = 'first_product_physical' | 'first_product_digital' | 'first_course' | 'first_supplier' | 'shipping' | 'verify' | 'domain';
+export type SetupFocusTaskId = 'first_product_physical' | 'first_product_digital' | 'first_course' | 'enable_license_keys' | 'load_key_stock' | 'first_membership_plan' | 'first_supplier' | 'shipping' | 'verify' | 'domain';
+
+/** What kind of digital things a seller sells. Guidance only (setup checklist, Digital page tab order). */
+export type DigitalKind = 'ebooks_printables' | 'templates_design' | 'media' | 'software' | 'courses' | 'memberships' | 'keys_vouchers';
+export type DigitalTabId = 'overview' | 'plans' | 'subscribers' | 'courses' | 'licenses' | 'reports' | 'log';
 
 /** GET /api/store/seller-profiles — seller-type defaults for "What you sell" + what is really shipped (usable before a store exists). */
 export function apiGetSellerProfiles() {
-  return client.get<never, { success: boolean; data: { profiles: Record<string, { defaultProductTypes: ProductType[] }>; capabilities: SellerCapability[] } }>(
+  return client.get<never, { success: boolean; data: { profiles: Record<string, { defaultProductTypes: ProductType[]; defaultDigitalKinds?: DigitalKind[] }>; capabilities: SellerCapability[] } }>(
     ENDPOINTS.STORE.SELLER_PROFILES,
   );
 }
@@ -84,6 +88,9 @@ export function apiGetSellerProfiles() {
 export interface SellerPersonalization {
   sellerType: SellerType | null;
   productTypes: ProductType[];
+  digitalKinds?: DigitalKind[];
+  /** Order of the Digital page tabs for this seller (every tab stays reachable). */
+  digitalTabOrder?: DigitalTabId[];
   enabledTools: string[];
   /** `done: null` = the dashboard already has its own real signal for this task. */
   focusTasks: { id: SetupFocusTaskId; done: boolean | null }[];
@@ -114,6 +121,7 @@ export interface CreateStorePayload {
   description?: string;
   sellerType?:  SellerType;
   productTypes: ProductType[];
+  digitalKinds?: DigitalKind[];
   /** The currency this seller prices their products in — chosen once here,
    *  required, and locked forever the moment the store has its first
    *  product (see backend StoreService.createStore's comment). */
@@ -148,6 +156,7 @@ export interface UpdateStorePayload {
   mailingAddress?: string | null;
   sellerType?:  SellerType;
   productTypes?: ProductType[];
+  digitalKinds?: DigitalKind[];
   codEnabled?:  boolean;
   paymentCaptureMethod?: 'automatic' | 'manual';
   /** Shopify "Customer accounts" — 'optional' allows guest checkout. */
@@ -226,6 +235,7 @@ export interface StoreData {
   showDutiesNotice?: boolean;
   sellerType:   SellerType;
   productTypes: ProductType[];
+  digitalKinds?: DigitalKind[];
   baseCurrency: SupportedCurrency;
   /** Report time zone (IANA). Null/absent = automatic from the store country. */
   timezone?: string | null;

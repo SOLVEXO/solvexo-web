@@ -145,6 +145,7 @@ const FilesLibrary = lazy(() => import('@/features/seller/store/Dashboard/Manage
 const StorePlanBilling = lazy(() => import('@/features/seller/store/Dashboard/Manage/StorePlanBilling'));
 const StoreBillingActivity = lazy(() => import('@/features/seller/store/Dashboard/Manage/StoreBillingActivity'));
 const DigitalHub = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/digital/DigitalHub'));
+const AppointmentsHub = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/appointments/AppointmentsHub'));
 const PosHub = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/pos/PosHub'));
 const MemberSecurityPage = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/security/SecurityPage'));
 const ProductQuestionsPage = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/productQuestions/ProductQuestionsPage'));
@@ -299,6 +300,7 @@ const storefrontRouter = createBrowserRouter([
           { path: 'orders/:orderId', element: <ThemedRoute routeKey="orderDetail" /> },
           { path: 'orders', element: <ThemedRoute routeKey="orders" /> },
           { path: 'library', element: <ThemedRoute routeKey="library" /> },
+          { path: 'book', element: <ThemedRoute routeKey="bookings" /> },
           { path: 'memberships', element: <ThemedRoute routeKey="memberships" /> },
           { path: 'licenses', element: <ThemedRoute routeKey="licenses" /> },
           { path: 'learn', element: <ThemedRoute routeKey="learn" /> },
@@ -452,6 +454,7 @@ const mainRouter = createBrowserRouter([
           { path: 'dashboard',                        element: <StoreDashboard /> },
           { path: 'orders',                           element: <StoreOrderList /> },
           { path: 'digital',                          element: <DigitalHub /> },
+          { path: 'appointments',                     element: <AppointmentsHub /> },
           { path: 'pos',                              element: <PosHub /> },
           { path: 'subscriptions',                    element: <SubscriptionsHub /> },
           { path: 'checkout-rules',                   element: <Navigate to="../settings/checkout" replace /> },

@@ -10,6 +10,10 @@ export interface MySubscription {
 }
 
 const ME = '/api/memberships/me';
+/** Seller side: how many membership plans this store has (needs `members.manage`; rejects without it). */
+export const apiCountStorePlans = (storeId: string) =>
+  (client.get(`/api/memberships/store/${storeId}/plans`, { params: { page: 1, limit: 1 } }) as Promise<{ total: number }>).then(r => r.total ?? 0);
+
 export const apiPublicPlans = (storeId: string) => client.get(`/api/public/memberships/${storeId}/plans`) as Promise<PublicPlan[]>;
 export const apiMyMemberships = (storeId: string) => client.get(ME, { params: { storeId } }) as Promise<MySubscription[]>;
 /** Starts an automatic card subscription: returns Stripe's hosted checkout link. */

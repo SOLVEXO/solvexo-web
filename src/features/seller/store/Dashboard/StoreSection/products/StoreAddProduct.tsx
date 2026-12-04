@@ -19,8 +19,10 @@ import { useToast } from '@/contexts/ToastContext';
 import { CustomLevelInput } from './CustomLevelInput';
 import { useStoreCategoryTree } from '@/hooks/store/useStoreCategoryTree';
 import { ImageUpload, DateTimePickerModal } from '@/components/comman/ui';
-import { DigitalFilesEditor, DigitalDeliveryFields, LicenseKeyFields } from './DigitalFilesEditor';
-import { filesPayload, type DigitalFileRow } from './digitalFiles';
+import { DigitalFilesEditor, DigitalDeliveryFields, DigitalLinksEditor, LicenseKeyFields } from './DigitalFilesEditor';
+import { filesPayload, linksPayload, type AccessLinkRow, type DigitalFileRow } from './digitalFiles';
+import { KeyStockFields } from './KeyStockFields';
+import { PayWhatYouWantFields } from './PayWhatYouWantFields';
 import { Modal } from '@/components/comman/ui/Modal';
 import { currencySymbol as symbolForCurrency } from '@/utils/currency';
 import { VariantOptionsEditor, VariantTableEditor } from './VariantMatrixEditor';
@@ -115,6 +117,9 @@ const initDig = {
   scheduledAt: '', tagInput: '', tags: [] as string[], images: [] as string[],
   videoUrl: '', videoFirst: false, moreVideos: [] as string[],
   files: [] as DigitalFileRow[],
+  links: [] as AccessLinkRow[],
+  keyStock: false,
+  pwywEnabled: false, pwywMin: '',
   licenseEnabled: false, licenseLimit: '1',
   downloadLimit: 'unlimited', linkExpiryDays: '',
   pdfStampingEnabled: false, licenseType: 'personal' as LicenseType,
@@ -193,6 +198,7 @@ export default function StoreAddProduct() {
       const incomplete = phys.variantRows.find(r => !r.price || (!r.unlimitedStock && !r.stock));
       if (incomplete) { setError(`Set a price and stock for the "${incomplete.options.map(o => o.value).join(' / ')}" variant.`); return; }
     }
+    if (pType !== 'physical' && dig.pwywEnabled && !(Number(dig.pwywMin) >= 1)) { setError('Name-your-price needs a minimum price of at least 1.'); return; }
     if (pType !== 'physical' && !dig.price)                                  { setError('Price is required.'); return; }
     if (pType === 'educational' && !dig.educationLevel)                      { setError('Education level is required for educational resources.'); return; }
     if (pType === 'educational' && dig.educationLevel === 'other' && !dig.customLevel.trim()) { setError('Please describe the custom education level.'); return; }
@@ -257,7 +263,8 @@ export default function StoreAddProduct() {
           isListedOnSolvexo: dig.isListedOnSolvexo, status: finalStatus,
           scheduledAt: finalStatus === 'scheduled' ? dig.scheduledAt || null : null,
           price: Number(dig.price), compareAtPrice: dig.compareAtPrice ? Number(dig.compareAtPrice) : null,
-          digital: { files, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, pdfStampingEnabled: dig.pdfStampingEnabled, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileIndex: 0 } },
+          payWhatYouWant: { enabled: dig.pwywEnabled, minPrice: dig.pwywEnabled ? Number(dig.pwywMin) || 0 : 0 },
+          digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, pdfStampingEnabled: dig.pdfStampingEnabled, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileIndex: 0 } },
         });
         addCachedProduct(storeId, { product: res.data.product, variant: res.data.defaultVariant });
         newProductId = res.data.product._id;
@@ -414,6 +421,11 @@ export default function StoreAddProduct() {
             <Card title={pType === 'educational' ? 'Resource Files' : 'Digital Files'}>
               <p className="text-[12px] text-slate mb-3">Upload the files buyers will receive after purchase. Add labels and versions, and reorder them.</p>
               <DigitalFilesEditor value={dig.files} onChange={v => sd('files', v)} />
+              <div className="mt-4 pt-4 border-t border-bone">
+                <p className="text-[12.5px] font-medium mb-1">Access links (optional)</p>
+                <p className="text-[12px] text-slate mb-2">Private links buyers see after paying: a community, Discord / WhatsApp / Telegram invite, Notion page or video page. Only https links.</p>
+                <DigitalLinksEditor value={dig.links} onChange={v => sd('links', v)} />
+              </div>
             </Card>
           )}
 
@@ -450,6 +462,8 @@ export default function StoreAddProduct() {
               <div className="flex flex-col gap-4">
                 <DigitalDeliveryFields downloadLimit={dig.downloadLimit} linkExpiryDays={dig.linkExpiryDays} onLimit={v => sd('downloadLimit', v)} onExpiry={v => sd('linkExpiryDays', v)} />
                 <LicenseKeyFields enabled={dig.licenseEnabled} limit={dig.licenseLimit} onEnabled={v => sd('licenseEnabled', v)} onLimit={v => sd('licenseLimit', v)} />
+                <PayWhatYouWantFields enabled={dig.pwywEnabled} min={dig.pwywMin} onEnabled={v => sd('pwywEnabled', v)} onMin={v => sd('pwywMin', v)} />
+                <KeyStockFields enabled={dig.keyStock} onEnabled={v => sd('keyStock', v)} storeId={storeId} />
                 <F label="License Type">
                   <div className="flex gap-2 mt-0.5 flex-wrap">
                     {(pType === 'educational'

@@ -10,6 +10,8 @@ export interface LibraryFile {
   size: number | null;
 }
 
+export interface LibraryLink { label: string; url: string }
+
 export interface LibraryItem {
   accessId: string;
   productId: string;
@@ -19,6 +21,7 @@ export interface LibraryItem {
   downloadLimit: string;
   downloadsUsed: number;
   files: LibraryFile[];
+  accessLinks?: LibraryLink[];
 }
 
 const BASE = '/api/digital';

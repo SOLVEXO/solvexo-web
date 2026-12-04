@@ -1,3 +1,4 @@
+import { LibraryLinks } from './LibraryLinks';
 import { useCallback, useEffect, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -129,6 +130,7 @@ export function DefaultLibraryPage() {
                 </li>
               ))}
             </ul>
+            <LibraryLinks links={it.accessLinks} />
           </li>
         ))}
       </ul>

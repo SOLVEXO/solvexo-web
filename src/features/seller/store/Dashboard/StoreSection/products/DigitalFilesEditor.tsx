@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { FileUpload, type PrivateUploadData, Select } from '@/components/comman/ui';
-import { rowFromUpload, type DigitalFileRow } from './digitalFiles';
+import { rowFromUpload, type AccessLinkRow, type DigitalFileRow } from './digitalFiles';
 
 const inp = 'w-full h-9 px-3 rounded-lg border border-bone text-[13px] bg-white text-carbon outline-none focus:ring-2 focus:ring-brand-orange/30';
 
@@ -53,6 +53,25 @@ export function DigitalFilesEditor({ value, onChange }: { value: DigitalFileRow[
         }}
         label={value.length ? 'Add another file' : 'Click to upload your digital file'}
       />
+    </div>
+  );
+}
+
+/** Links only paid buyers see in their library: private community, Discord / WhatsApp / Telegram invite, Notion page, video page. */
+export function DigitalLinksEditor({ value, onChange }: { value: AccessLinkRow[]; onChange: (v: AccessLinkRow[]) => void }) {
+  const patch = (i: number, p: Partial<AccessLinkRow>) => onChange(value.map((r, j) => (j === i ? { ...r, ...p } : r)));
+  return (
+    <div className="flex flex-col gap-2">
+      {value.map((r, i) => (
+        <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_2fr_auto] gap-2 items-center">
+          <input aria-label={`Link ${i + 1} label`} value={r.label} maxLength={80} onChange={(e) => patch(i, { label: e.target.value })} placeholder="Label (e.g. Private Discord)" className={inp} />
+          <input aria-label={`Link ${i + 1} URL`} value={r.url} maxLength={2000} onChange={(e) => patch(i, { url: e.target.value })} placeholder="https://..." inputMode="url" className={inp} />
+          <button type="button" aria-label={`Remove link ${i + 1}`} onClick={() => onChange(value.filter((_, j) => j !== i))} className="p-1 text-error justify-self-end"><Trash2 size={14} /></button>
+        </div>
+      ))}
+      {value.length < 10 && (
+        <button type="button" onClick={() => onChange([...value, { label: '', url: '' }])} className="self-start text-[12.5px] font-medium text-brand-orange">+ Add a link</button>
+      )}
     </div>
   );
 }

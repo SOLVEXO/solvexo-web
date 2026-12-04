@@ -40,6 +40,8 @@ export interface DigitalPreviewMeta {
 
 export interface DigitalMeta {
   files:                DigitalFile[];
+  accessLinks?:         { label: string; url: string; position?: number }[];
+  keyStock?:            { enabled: boolean };
   licenseKeys?:         { enabled: boolean; activationLimit: number };
   downloadLimit:        string;          // 'unlimited' or a number as string
   linkExpiryDays:       number | null;
@@ -130,6 +132,8 @@ export interface ProductSellingOptions {
   /** A preset name (accent / dark / green / red / blue / amber) or #RRGGBB. Empty = theme accent. */
   cardBadgeColor?: string;
   orderMinQuantity?: number;
+  /** "Name your price" (digital products): the listed price is the suggested price. */
+  payWhatYouWant?: { enabled: boolean; minPrice: number };
   orderMaxQuantity?: number | null;
   orderQuantityStep?: number;
   preorder?: { enabled: boolean; availableOn: string | null };
@@ -212,6 +216,7 @@ export interface CreatePhysicalPayload extends ProductSellingOptions {
 }
 
 export interface CreateDigitalPayload {
+  payWhatYouWant?: { enabled: boolean; minPrice: number };
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
   storeId:           string;
@@ -269,6 +274,7 @@ export interface EditPhysicalPayload extends ProductSellingOptions {
 }
 
 export interface EditDigitalPayload {
+  payWhatYouWant?: { enabled: boolean; minPrice: number };
   productId:      string;
   variantId:      string | null;
   name:           string;

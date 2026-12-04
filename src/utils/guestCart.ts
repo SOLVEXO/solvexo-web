@@ -9,6 +9,8 @@ export interface GuestCartItem {
   productVariantId: string;
   quantity:         number;
   type?:             'physical' | 'digital';
+  /** "Name your price" products: the amount the shopper chose (store currency). */
+  customAmount?:     number;
 }
 
 export function getGuestCartItems(): GuestCartItem[] {
@@ -25,13 +27,17 @@ export function addGuestCartItem(
   productVariantId: string,
   type?: 'physical' | 'digital',
   quantity = 1,
+  customAmount?: number,
 ): GuestCartItem[] {
   const items = getGuestCartItems();
   const existing = items.find(i => i.productVariantId === productVariantId);
-  if (existing) {
+  if (existing && customAmount !== undefined) {
+    // A name-your-price product is one unit: adding it again only changes the amount.
+    existing.customAmount = customAmount;
+  } else if (existing) {
     existing.quantity = Math.min(999, existing.quantity + quantity);
   } else {
-    items.push({ productId, productVariantId, quantity: Math.min(999, quantity), type });
+    items.push({ productId, productVariantId, quantity: Math.min(999, quantity), type, ...(customAmount !== undefined ? { customAmount } : {}) });
   }
   saveGuestCartItems(items);
   return items;

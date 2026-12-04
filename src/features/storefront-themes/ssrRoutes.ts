@@ -27,7 +27,7 @@ export const SSR_ROUTES: SsrRoute[] = [
 /** First path segments the storefront router gives to the app itself (cart, account, ...): never a seller page, never server-rendered. */
 const RESERVED_FIRST_SEGMENTS = new Set([
   'blog', 'blogs', 'cart', 'discount', 'checkout', 'login', 'register', 'verify-otp', 'forgot-password', 'new-password', 'account',
-  'wishlist', 'loyalty', 'messages', 'notifications', 'returns', 'gift-cards', 'store-credit', 'orders', 'library', 'memberships',
+  'wishlist', 'loyalty', 'messages', 'notifications', 'returns', 'gift-cards', 'store-credit', 'orders', 'library', 'book', 'memberships',
   'licenses', 'learn', 'wholesale', 'subscriptions', 'cod-confirm', 'messaging-preferences', 'order-status', 'addresses', 'reviews',
   'category', 'collections', 'faqs', 'product', 'search', 'collection', 'offline-catalog', 'brands',
 ]);

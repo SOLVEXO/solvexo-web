@@ -22,8 +22,10 @@ import { useToast } from '@/contexts/ToastContext';
 import { CustomLevelInput } from './CustomLevelInput';
 import { useStoreCategoryTree } from '@/hooks/store/useStoreCategoryTree';
 import { ImageUpload, DateTimePickerModal, SkeletonBox } from '@/components/comman/ui';
-import { DigitalFilesEditor, DigitalDeliveryFields, LicenseKeyFields } from './DigitalFilesEditor';
-import { filesPayload, rowsFromServer, type DigitalFileRow } from './digitalFiles';
+import { DigitalFilesEditor, DigitalDeliveryFields, DigitalLinksEditor, LicenseKeyFields } from './DigitalFilesEditor';
+import { filesPayload, linksFromServer, linksPayload, rowsFromServer, type AccessLinkRow, type DigitalFileRow } from './digitalFiles';
+import { KeyStockFields } from './KeyStockFields';
+import { PayWhatYouWantFields } from './PayWhatYouWantFields';
 import { Modal } from '@/components/comman/ui/Modal';
 import { currencySymbol as symbolForCurrency } from '@/utils/currency';
 import { VariantOptionsEditor, VariantTableEditor } from './VariantMatrixEditor';
@@ -119,6 +121,9 @@ const blankDig = {
   scheduledAt: '', tagInput: '', tags: [] as string[], images: [] as string[],
   videoUrl: '', videoFirst: false, moreVideos: [] as string[],
   files: [] as DigitalFileRow[],
+  links: [] as AccessLinkRow[],
+  keyStock: false,
+  pwywEnabled: false, pwywMin: '',
   licenseEnabled: false, licenseLimit: '1',
   downloadLimit: 'unlimited', linkExpiryDays: '',
   pdfStampingEnabled: false, licenseType: 'personal' as LicenseType,
@@ -204,6 +209,10 @@ function digFromEntry(p: StoreProduct, v: ProductVariant): DigForm {
     scheduledAt: '', tags: [...(p.tags ?? [])], tagInput: '', images: [...(p.images ?? [])],
     videoUrl: p.videoUrl ?? '', videoFirst: !!p.videoFirst, moreVideos: [...(p.moreVideos ?? [])],
     files: rowsFromServer(d?.files),
+    links: linksFromServer(d?.accessLinks),
+    keyStock: !!d?.keyStock?.enabled,
+    pwywEnabled: !!p.payWhatYouWant?.enabled,
+    pwywMin: p.payWhatYouWant?.enabled ? String(p.payWhatYouWant.minPrice ?? '') : '',
     licenseEnabled: !!d?.licenseKeys?.enabled,
     licenseLimit: String(d?.licenseKeys?.activationLimit ?? 1),
     downloadLimit: d?.downloadLimit ?? 'unlimited',
@@ -335,6 +344,7 @@ export default function StoreEditProduct() {
     }
     setError('');
     if (pType === 'physical' && !hasVariants && (!phys.price || !phys.stock)) { setError('Price and stock are required.'); return; }
+    if (pType !== 'physical' && dig.pwywEnabled && !(Number(dig.pwywMin) >= 1)) { setError('Name-your-price needs a minimum price of at least 1.'); return; }
     if (hasVariants) {
       if (phys.variantRows.length === 0) { setError('Add at least one value to your variant options, or remove them to use a single price/stock instead.'); return; }
       if (phys.variantRows.length > MAX_VARIANT_COMBINATIONS) { setError(`Too many variants (${phys.variantRows.length}) — Solvexo supports up to ${MAX_VARIANT_COMBINATIONS} per product.`); return; }
@@ -437,10 +447,11 @@ export default function StoreEditProduct() {
           status: finalStatus,
           scheduledAt: finalStatus === 'scheduled' ? dig.scheduledAt || null : null,
           price: Number(dig.price),
+          payWhatYouWant: { enabled: dig.pwywEnabled, minPrice: dig.pwywEnabled ? Number(dig.pwywMin) || 0 : 0 },
           compareAtPrice: dig.compareAtPrice ? Number(dig.compareAtPrice) : null,
           templateKey,
           complementaryProductIds: complementaryReady ? complementaryIds : undefined,
-          digital: { files, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, pdfStampingEnabled: dig.pdfStampingEnabled, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileIndex: 0 } },
+          digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, pdfStampingEnabled: dig.pdfStampingEnabled, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileIndex: 0 } },
         });
         updateCachedProduct(storeId, productId, { product: res.data.product, variant: res.data.variant });
       }
@@ -614,6 +625,11 @@ export default function StoreEditProduct() {
             <Card title={pType === 'educational' ? 'Resource Files' : 'Digital Files'}>
               <p className="text-[12px] text-slate mb-3">Upload the files buyers will receive after purchase. Add labels and versions, and reorder them.</p>
               <DigitalFilesEditor value={dig.files} onChange={v => sd('files', v)} />
+              <div className="mt-4 pt-4 border-t border-bone">
+                <p className="text-[12.5px] font-medium mb-1">Access links (optional)</p>
+                <p className="text-[12px] text-slate mb-2">Private links buyers see after paying: a community, Discord / WhatsApp / Telegram invite, Notion page or video page. Only https links.</p>
+                <DigitalLinksEditor value={dig.links} onChange={v => sd('links', v)} />
+              </div>
             </Card>
           )}
 
@@ -650,6 +666,8 @@ export default function StoreEditProduct() {
               <div className="flex flex-col gap-4">
                 <DigitalDeliveryFields downloadLimit={dig.downloadLimit} linkExpiryDays={dig.linkExpiryDays} onLimit={v => sd('downloadLimit', v)} onExpiry={v => sd('linkExpiryDays', v)} />
                 <LicenseKeyFields enabled={dig.licenseEnabled} limit={dig.licenseLimit} onEnabled={v => sd('licenseEnabled', v)} onLimit={v => sd('licenseLimit', v)} />
+                <PayWhatYouWantFields enabled={dig.pwywEnabled} min={dig.pwywMin} onEnabled={v => sd('pwywEnabled', v)} onMin={v => sd('pwywMin', v)} />
+                <KeyStockFields enabled={dig.keyStock} onEnabled={v => sd('keyStock', v)} storeId={storeId} productId={productId} />
                 <F label="License Type">
                   <div className="flex gap-2 mt-0.5 flex-wrap">
                     {(pType === 'educational'

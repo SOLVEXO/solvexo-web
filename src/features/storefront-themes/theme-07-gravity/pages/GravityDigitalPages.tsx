@@ -1,4 +1,5 @@
 /* eslint-disable jsx-a11y/media-has-caption -- lesson videos are seller uploads and carry no caption track */
+import { LibraryLinks } from '../../LibraryLinks';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Download, GraduationCap, KeyRound, Library, Crown, Play, Lock } from 'lucide-react';
@@ -92,6 +93,7 @@ function Library_() {
                 </li>
               ))}
             </ul>
+            <LibraryLinks links={it.accessLinks} />
           </Card></li>
         ))}
       </ul>

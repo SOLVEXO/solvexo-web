@@ -10,6 +10,16 @@ export interface DigitalFileRow {
   stampPdf: boolean;
 }
 
+export interface AccessLinkRow { label: string; url: string }
+
+/** Server links -> editor rows. */
+export const linksFromServer = (links: { label?: string; url?: string; position?: number }[] | undefined): AccessLinkRow[] =>
+  (links ?? []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((l) => ({ label: l.label ?? '', url: l.url ?? '' }));
+
+/** Blank rows are dropped; the server validates the rest (https only, public hosts). */
+export const linksPayload = (rows: AccessLinkRow[]) =>
+  rows.filter((r) => r.label.trim() || r.url.trim()).map((r) => ({ label: r.label.trim(), url: r.url.trim() }));
+
 export const rowFromUpload = (u: PrivateUploadData): DigitalFileRow => ({
   url: u.publicId, name: u.fileName, size: u.fileSize ?? null, mimeType: u.mimeType ?? null, label: '', version: '', stampPdf: false,
 });

@@ -13,6 +13,7 @@ import { apiListStoreIntegrations } from '@/api/services/integrations';
 import { apiListStoreShippingZones } from '@/api/services/shipping';
 import { apiGetSellerPersonalization, type SellerPersonalization, type SetupFocusTaskId, type StoreData } from '@/api/services/store';
 import { apiCountStoreCourses } from '@/api/services/courses';
+import { apiCountStorePlans } from '@/api/services/memberships';
 
 // ── Persistent "Setup Guide" card grid — Shopify's real Home page shows this
 // exact shape for an incomplete/trial store (a task-card grid: "Select a
@@ -98,6 +99,7 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
   // single "Add your first product" task is shown instead, so a failed request never leaves the guide empty.
   const [personalization, setPersonalization] = useState<SellerPersonalization | null>(null);
   const [courseCount, setCourseCount] = useState<number | null>(null);
+  const [planCount, setPlanCount] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -109,10 +111,12 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
       apiListStoreIntegrations(storeId).catch(() => null),
       apiGetSellerPersonalization(storeId).catch(() => null),
       apiCountStoreCourses(storeId).catch(() => null),
-    ]).then(([progressRes, connectRes, planRes, shippingRes, integrationsRes, personalizationRes, courses]) => {
+      apiCountStorePlans(storeId).catch(() => null),
+    ]).then(([progressRes, connectRes, planRes, shippingRes, integrationsRes, personalizationRes, courses, plans]) => {
       if (cancelled) return;
       setPersonalization(personalizationRes?.data ?? null);
       setCourseCount(typeof courses === 'number' ? courses : null);
+      setPlanCount(typeof plans === 'number' ? plans : null);
       setHasPlatformPaymentMethod(!!progressRes?.data?.hasPlatformPaymentMethod);
       // Any way for buyers to pay beyond the default Cash on Delivery counts: Stripe, a connected gateway
       // (Safepay, PayFast, bank transfer, …) switched on at checkout, or an active custom transfer method.
@@ -186,6 +190,27 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
       cta: 'Create course', Icon: GraduationCap, path: 'digital', done: courseCount > 0, manual: false,
     });
   }
+  if (focus.some(f => f.id === 'enable_license_keys')) {
+    productTasks.push({
+      id: 'license-keys', label: 'Give buyers a license key',
+      desc: 'Open a digital product and switch on "Give each buyer a license key". Each paid order gets its own key.',
+      cta: 'Open products', Icon: FileDown, path: 'products', done: focusDone('enable_license_keys'), manual: false,
+    });
+  }
+  if (focus.some(f => f.id === 'load_key_stock')) {
+    productTasks.push({
+      id: 'key-stock', label: 'Load your keys or voucher codes',
+      desc: 'Open the product, switch on "Sell from a stock of keys", then paste your keys. Each order gets one key, never twice.',
+      cta: 'Open products', Icon: FileDown, path: 'products', done: focusDone('load_key_stock'), manual: false,
+    });
+  }
+  if (focus.some(f => f.id === 'first_membership_plan') && planCount !== null) {
+    productTasks.push({
+      id: 'membership-plan', label: 'Create your first membership plan',
+      desc: 'Set a price and billing period under Digital, then lock files or courses behind it.',
+      cta: 'Create plan', Icon: GraduationCap, path: 'digital', done: planCount > 0, manual: false,
+    });
+  }
   if (focus.some(f => f.id === 'first_supplier')) {
     productTasks.push({
       id: 'supplier', label: 'Add your first supplier',
@@ -234,6 +259,7 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
   // Bring this seller's own priorities forward (billing always stays first); everything else keeps its order.
   const FOCUS_KEY: Record<string, SetupFocusTaskId> = {
     'product-physical': 'first_product_physical', 'product-digital': 'first_product_digital', course: 'first_course',
+    'license-keys': 'enable_license_keys', 'key-stock': 'load_key_stock', 'membership-plan': 'first_membership_plan',
     supplier: 'first_supplier', shipping: 'shipping', verify: 'verify', domain: 'domain',
   };
   const rank = (id: string) => {
