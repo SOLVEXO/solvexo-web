@@ -13,10 +13,17 @@ import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigat
 import { HeaderIconStyles } from '../../navigation/headerIcons';
 import { GravitySearchPanel } from './GravitySearchPanel';
 import { GravityMegaMenu } from './GravityMegaMenu';
+import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { GravityMobileMenu } from './GravityMobileMenu';
 import { GravityAnnouncement } from './GravityAnnouncement';
 import { useGravityNav } from './useGravityNav';
 import '../gravity-chrome.css';
+
+const accordionLook = {
+  label: (it: ResolvedStorefrontNavItem) => <span>{cased('menu', it.label)}</span>,
+  link: (d: number) => ({ className: 'gx-dd-link', style: d > 0 ? { paddingInlineStart: 16 + d * 12, opacity: 0.85 } : undefined }),
+  toggle: { className: 'grid shrink-0 cursor-pointer place-items-center border-0 bg-transparent', style: { color: 'inherit', width: 36, height: 36 } },
+};
 
 const isMega = (it: ResolvedStorefrontNavItem) => it.children.length > 0 && (it.menuStyle === 'mega' || it.children.some(c => c.children.length > 0));
 
@@ -88,7 +95,7 @@ export function GravityNavbar() {
 
             <nav className="gx-nav" aria-label={ts('nav.main', 'Main')}>
               {items.map(it => {
-                const mega = isMega(it);
+                const mega = isMega(it) && !(mobileMenuOptions.desktopAccordion && it.menuStyle !== 'mega');
                 const hasKids = it.children.length > 0;
                 return (
                   <div key={it.id} className={`gx-nav-li ${mega ? 'is-mega' : ''}`}>
@@ -96,7 +103,9 @@ export function GravityNavbar() {
                       <span className="gx-nav-label"><span>{cased('menu', it.label)}</span><span aria-hidden>{cased('menu', it.label)}</span></span>
                       {hasKids && <ChevronDown className="gx-chev" aria-hidden />}
                     </NavAnchor>
-                    {hasKids && !mega && <DropList items={it.children} />}
+                    {hasKids && !mega && (mobileMenuOptions.desktopAccordion
+                      ? <ul className="gx-dd" style={{ maxHeight: '70vh', overflowY: 'auto', minWidth: 280 }}><MobileAccordion items={it.children} parent={it} onNavigate={() => undefined} look={accordionLook} /></ul>
+                      : <DropList items={it.children} />)}
                     {hasKids && mega && <GravityMegaMenu item={it} />}
                   </div>
                 );

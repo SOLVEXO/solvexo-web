@@ -5,6 +5,7 @@ import { ensureGoogleFont, fontFallback } from '@/utils/googleFonts';
 import { readProductsPerPage } from '../themeManifest';
 import { DEFAULT_SPECS_LOOK, readSpecsLook, type SpecsLook } from '../specsLook';
 import { DEFAULT_PAGE_BG, DEFAULT_CARD_BORDER, readPageBg, readCardBorder, type PageBg, type CardBorder } from '../pageBackground';
+import { readMobileMenu } from '../navigation/mobileMenu';
 import { asCardBadgePosition, asCardInfoLine, setAutoCardBadges } from '../productCardExtras';
 import { badgeThemeColor } from '../cardBadgeTheme';
 
@@ -233,6 +234,7 @@ export function applyMerchantThemeOverrides(c: BaseMerchantColors | null | undef
   baseTheme.toast.progress = ts?.toastProgress !== 'hide';
   const oneOf = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T => (typeof v === 'string' && (allowed as readonly string[]).includes(v) ? (v as T) : fallback);
   baseTheme.pageBg = readPageBg(ts);
+  readMobileMenu(ts);
   baseTheme.specs = readSpecsLook(ts);
   baseTheme.cardBorder = readCardBorder(ts);
   baseTheme.authGate.title = typeof ts?.authTitle === 'string' ? ts.authTitle.trim().slice(0, 60) : '';
