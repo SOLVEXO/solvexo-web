@@ -21,7 +21,7 @@ const HISTORY_BADGE: Record<string, { label: string; color: 'green' | 'red' | 'g
  * Pick a plan → transfer the exact amount with the reference (QR or account details) → upload the receipt. A receipt that
  * checks out opens the plan at once while Solvexo's finance team confirms it against the bank statement.
  */
-export function PlanBankTransferCard({ storeId, canManage, onPlanChanged }: { storeId: string; canManage: boolean; onPlanChanged: () => void }) {
+export function PlanBankTransferCard({ storeId, canManage, mayBeOffered, onPlanChanged }: { storeId: string; canManage: boolean; /** Pakistan or no country set: only then is a load error worth showing. */ mayBeOffered: boolean; onPlanChanged: () => void }) {
   const api = useMemo(() => planBankTransferApi(storeId), [storeId]);
   const toast = useToast();
   const [data, setData] = useState<BankTransferOverview | null>(null);
@@ -62,7 +62,7 @@ export function PlanBankTransferCard({ storeId, canManage, onPlanChanged }: { st
     reload();
   });
 
-  if (loadError) {
+  if (loadError && mayBeOffered) {
     return (
       <SettingsCard title="Pay by bank transfer" icon={<QrCode size={14} />}>
         <div role="alert" className="flex items-center justify-between gap-3">
@@ -94,7 +94,7 @@ export function PlanBankTransferCard({ storeId, canManage, onPlanChanged }: { st
                     <p className="text-[13px] font-semibold text-charcoal">{plan.name}</p>
                     <p className="text-[12px] text-slate">{pkr(plan.monthlyPKR)} a month</p>
                   </div>
-                  <Button size="sm" variant="outline" disabled={!canManage} loading={busy === `plan-${plan.platformPlanId}`} onClick={() => startPayment(plan.platformPlanId)}>
+                  <Button size="sm" variant="outline" disabled={!canManage || busy !== null} loading={busy === `plan-${plan.platformPlanId}`} onClick={() => startPayment(plan.platformPlanId)}>
                     Pay by bank transfer
                   </Button>
                 </div>
@@ -141,7 +141,7 @@ export function PlanBankTransferCard({ storeId, canManage, onPlanChanged }: { st
               <li>
                 <p className="text-[12.5px] font-semibold text-charcoal mb-1.5">3. Upload the receipt</p>
                 {open.problems.length > 0 && (
-                  <div role="alert" className="mb-3 rounded-lg bg-error-bg border border-error/20 px-3.5 py-3">
+                  <div role="alert" className="mb-3 rounded-lg bg-error-bg border border-error-border px-3.5 py-3">
                     <p className="text-[12.5px] font-semibold text-error mb-1">We could not accept that receipt:</p>
                     <ul className="m-0 pl-4 text-[12.5px] text-error list-disc">
                       {open.problems.map(p => <li key={p}>{p}</li>)}
@@ -157,8 +157,8 @@ export function PlanBankTransferCard({ storeId, canManage, onPlanChanged }: { st
             </ol>
             {actionError && <p role="alert" className="text-[12px] text-error">{actionError}</p>}
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" disabled={!canManage || !file} loading={busy === 'receipt'} onClick={() => submitReceipt(open)}>Submit receipt</Button>
-              <Button size="sm" variant="ghost" disabled={!canManage} loading={busy === 'cancel'} onClick={() => cancelPayment(open._id)}>Cancel this payment</Button>
+              <Button size="sm" disabled={!canManage || !file || busy !== null} loading={busy === 'receipt'} onClick={() => submitReceipt(open)}>Submit receipt</Button>
+              <Button size="sm" variant="ghost" disabled={!canManage || busy !== null} loading={busy === 'cancel'} onClick={() => cancelPayment(open._id)}>Cancel this payment</Button>
             </div>
           </div>
         )}
@@ -174,7 +174,7 @@ export function PlanBankTransferCard({ storeId, canManage, onPlanChanged }: { st
         )}
 
         {open?.status === 'in_review' && (
-          <div role="status" className="flex items-start gap-2.5 rounded-lg bg-warning-bg border border-warning/20 px-4 py-3">
+          <div role="status" className="flex items-start gap-2.5 rounded-lg bg-warning-bg/60 border border-warning/20 px-4 py-3">
             <Clock size={16} className="text-warning shrink-0 mt-[1px]" />
             <p className="text-[12.5px] text-charcoal m-0">
               We could not read the receipt automatically, so our finance team is checking it by hand ({open.reference}, {pkr(open.amountPKR)}).

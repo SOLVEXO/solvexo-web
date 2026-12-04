@@ -23,7 +23,7 @@ beforeEach(() => { Object.values(api).forEach(f => f.mockReset()); success.mockR
 describe('PlanBankTransferCard', () => {
   it('shows nothing to a store that cannot pay by bank transfer', async () => {
     api.overview.mockResolvedValue({ available: false });
-    const { container } = render(<PlanBankTransferCard storeId="s1" canManage onPlanChanged={() => {}} />);
+    const { container } = render(<PlanBankTransferCard storeId="s1" canManage mayBeOffered onPlanChanged={() => {}} />);
     await waitFor(() => expect(api.overview).toHaveBeenCalled());
     expect(container.textContent).toBe('');
   });
@@ -31,7 +31,7 @@ describe('PlanBankTransferCard', () => {
   it('lists the PKR price per plan and starts a payment', async () => {
     api.overview.mockResolvedValueOnce(overview()).mockResolvedValueOnce(overview({ open: payment() }));
     api.request.mockResolvedValue(payment());
-    render(<PlanBankTransferCard storeId="s1" canManage onPlanChanged={() => {}} />);
+    render(<PlanBankTransferCard storeId="s1" canManage mayBeOffered onPlanChanged={() => {}} />);
     expect(await screen.findByText('Rs 4,999 a month')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Pay by bank transfer' }));
     await waitFor(() => expect(api.request).toHaveBeenCalledWith('grow'));
@@ -44,7 +44,7 @@ describe('PlanBankTransferCard', () => {
     const onPlanChanged = vi.fn();
     api.overview.mockResolvedValueOnce(overview({ open: payment() })).mockResolvedValue(overview({ open: payment({ status: 'provisional', provisionalUntil: '2026-12-07T09:00:00Z' }) }));
     api.submitReceipt.mockResolvedValue({ ...payment({ status: 'provisional' }), accepted: true });
-    const { container } = render(<PlanBankTransferCard storeId="s1" canManage onPlanChanged={onPlanChanged} />);
+    const { container } = render(<PlanBankTransferCard storeId="s1" canManage mayBeOffered onPlanChanged={onPlanChanged} />);
     const submit = await screen.findByRole('button', { name: 'Submit receipt' });
     expect((submit as HTMLButtonElement).disabled).toBe(true);
     const file = new File(['%PDF'], 'receipt.pdf', { type: 'application/pdf' });
@@ -59,20 +59,27 @@ describe('PlanBankTransferCard', () => {
 
   it('tells the seller why a receipt was not accepted', async () => {
     api.overview.mockResolvedValue(overview({ open: payment({ problems: ['The receipt shows Rs 2,000, less than the Rs 4,999 due.'] }) }));
-    render(<PlanBankTransferCard storeId="s1" canManage onPlanChanged={() => {}} />);
+    render(<PlanBankTransferCard storeId="s1" canManage mayBeOffered onPlanChanged={() => {}} />);
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByText(/less than the Rs 4,999 due/)).toBeTruthy();
   });
 
   it('a seller without the manage permission can look but not pay', async () => {
     api.overview.mockResolvedValue(overview());
-    render(<PlanBankTransferCard storeId="s1" canManage={false} onPlanChanged={() => {}} />);
+    render(<PlanBankTransferCard storeId="s1" canManage={false} mayBeOffered onPlanChanged={() => {}} />);
     expect(((await screen.findByRole('button', { name: 'Pay by bank transfer' })) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('stays hidden on a load error for a store outside Pakistan', async () => {
+    api.overview.mockRejectedValue(new Error('Network down'));
+    const { container } = render(<PlanBankTransferCard storeId="s1" canManage mayBeOffered={false} onPlanChanged={() => {}} />);
+    await waitFor(() => expect(api.overview).toHaveBeenCalled());
+    expect(container.textContent).toBe('');
   });
 
   it('shows past transfers with their outcome', async () => {
     api.overview.mockResolvedValue(overview({ history: [payment({ _id: 'h1', status: 'rejected', rejectReason: 'Not in the bank statement' })] }));
-    render(<PlanBankTransferCard storeId="s1" canManage onPlanChanged={() => {}} />);
+    render(<PlanBankTransferCard storeId="s1" canManage mayBeOffered onPlanChanged={() => {}} />);
     expect(await screen.findByText('Not confirmed')).toBeTruthy();
     expect(screen.getByText(/Not in the bank statement/)).toBeTruthy();
   });

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Settings2 } from 'lucide-react';
-import { Button, FileDropSelect, Input, Modal, Toggle } from '@/components/comman/ui';
+import { QrCode } from 'lucide-react';
+import { Button, FileDropSelect, Input, Modal, SkeletonBox, Toggle } from '@/components/comman/ui';
 import { adminPlanBankTransferApi, type BankTransferSettings } from '@/api/services/planBankTransfer';
-import { formatAmount } from '@/utils/currency';
+import { formatPKR } from '@/api/services/salesOps';
 
 type Form = { enabled: boolean; accountTitle: string; bankName: string; iban: string; accountNumber: string; provisionalDays: string; prices: Record<string, string> };
 
@@ -57,6 +57,8 @@ export function BankTransferSettingsButton({ onSaved }: { onSaved: () => void })
     if (!form) return;
     setSaving(true); setError('');
     try {
+      // A QR chosen but not yet uploaded goes up with Save, so it is never silently dropped.
+      if (qrFile) { await adminPlanBankTransferApi.uploadQr(qrFile); setQrFile(null); }
       const pricesPKR: Record<string, number> = {};
       for (const [id, v] of Object.entries(form.prices)) if (v.trim()) pricesPKR[id] = Number(v);
       await adminPlanBankTransferApi.saveSettings({
@@ -77,17 +79,17 @@ export function BankTransferSettingsButton({ onSaved }: { onSaved: () => void })
 
   return (
     <>
-      <Button size="sm" variant="outline" icon={<Settings2 size={13} />} onClick={openDialog}>Settings</Button>
+      <Button size="sm" variant="secondary" onClick={openDialog}><QrCode size={13} /> Bank details &amp; prices</Button>
       {open && (
         <Modal
           mobileSheet
           title="Bank transfer for plans"
           width={560}
           onClose={() => setOpen(false)}
-          footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={save} loading={saving} disabled={loading || !form}>Save</Button></>}
+          footer={<><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={save} loading={saving || qrSaving} disabled={loading || !form}>Save</Button></>}
         >
           {loading || !form || !settings ? (
-            <p className="text-[12.5px] text-slate">{error ? '' : 'Loading…'}</p>
+            (error ? null : <div className="flex flex-col gap-3" aria-busy="true"><SkeletonBox height="36px" className="w-full" /><SkeletonBox height="120px" className="w-full" /><SkeletonBox height="80px" className="w-full" /></div>)
           ) : (
             <div className="flex flex-col gap-5">
               <div className="flex items-center justify-between gap-3">
@@ -132,7 +134,7 @@ export function BankTransferSettingsButton({ onSaved }: { onSaved: () => void })
                 {settings.plans.map(p => (
                   <div key={p.platformPlanId} className="flex items-center gap-3">
                     <label htmlFor={`btp-${p.platformPlanId}`} className="flex-1 text-[12.5px] text-charcoal">
-                      {p.name} <span className="text-slate">(${p.monthlyPriceUSD}/mo by card{form.prices[p.platformPlanId] ? `; ${formatAmount(Number(form.prices[p.platformPlanId]) || 0, 'PKR')} here` : ''})</span>
+                      {p.name} <span className="text-slate">(${p.monthlyPriceUSD}/mo by card{form.prices[p.platformPlanId] ? `; ${formatPKR(Number(form.prices[p.platformPlanId]) || 0)} here` : ''})</span>
                     </label>
                     <div className="w-[140px]">
                       <Input id={`btp-${p.platformPlanId}`} type="number" min={1} step={1} inputMode="numeric" leftAddon="Rs" value={form.prices[p.platformPlanId] ?? ''}

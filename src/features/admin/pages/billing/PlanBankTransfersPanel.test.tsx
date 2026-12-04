@@ -27,7 +27,7 @@ describe('PlanBankTransfersPanel', () => {
     expect(api.list).toHaveBeenCalledWith('to_review', 1);
     expect(screen.getAllByText(/Txn FT2612040001/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/was not found on the receipt/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/2d \dh left/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/2 days( \d+ hours?)? left/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/typed by the seller/).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Check by hand').length).toBeGreaterThan(0);
   });

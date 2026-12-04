@@ -519,7 +519,7 @@ export default function StorePlanBilling({ embedded = false }: { embedded?: bool
           {local && <p className="mt-4 text-[11.5px] leading-[1.5] text-slate">{localPriceNote(local)}</p>}
         </SettingsCard>
 
-        <PlanBankTransferCard storeId={storeId} canManage={canManage} onPlanChanged={load} />
+        <PlanBankTransferCard storeId={storeId} canManage={canManage} mayBeOffered={!store?.country || store.country === 'PK'} onPlanChanged={load} />
 
         <SettingsCard
           title="Billing activity & invoices"

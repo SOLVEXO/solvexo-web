@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Eye, Landmark, X } from 'lucide-react';
-import { Badge, Button, FilterDropdown, Modal, Table, type TableColumn } from '@/components/comman/ui';
+import { Badge, Button, FilterDropdown, Modal, SkeletonBox, Table, type TableColumn } from '@/components/comman/ui';
 import { formatDate } from '@/components/comman/analytics/format';
-import { formatAmount } from '@/utils/currency';
+import { formatPKR } from '@/api/services/salesOps';
 import { adminPlanBankTransferApi, type AdminBankFilter, type AdminBankList, type AdminBankPayment } from '@/api/services/planBankTransfer';
 import { BankTransferSettingsButton } from './BankTransferSettingsButton';
 
 const FILTERS: { value: AdminBankFilter; label: string }[] = [
   { value: 'to_review', label: 'To check' },
-  { value: 'awaiting_receipt', label: 'Waiting for a receipt' },
+  { value: 'awaiting_receipt', label: 'Waiting for receipt' },
   { value: 'approved', label: 'Confirmed' },
   { value: 'rejected', label: 'Rejected' },
   { value: '', label: 'All' },
@@ -23,13 +23,15 @@ const STATUS: Record<string, { label: string; color: 'green' | 'yellow' | 'red' 
   cancelled: { label: 'Cancelled', color: 'gray' },
 };
 
-const pkr = (n: number) => formatAmount(n, 'PKR');
+const pkr = (n: number) => formatPKR(n);
 
 function timeLeft(until: string): string {
   const ms = new Date(until).getTime() - Date.now();
   if (ms <= 0) return 'access window ended';
   const h = Math.round(ms / 3_600_000);
-  return h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h left` : `${h}h left`;
+  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  if (h < 24) return `${plural(h, 'hour')} left`;
+  return `${plural(Math.floor(h / 24), 'day')}${h % 24 ? ` ${plural(h % 24, 'hour')}` : ''} left`;
 }
 
 function Stat({ label, value, tone }: { label: string; value: string | number; tone?: 'warn' | 'bad' }) {
@@ -177,8 +179,8 @@ export function PlanBankTransfersPanel() {
       </div>
       <div className="mb-3 grid grid-cols-2 gap-2.5 lg:grid-cols-3">
         <Stat label="To check" value={data ? provisional + inReview : '—'} tone={data && provisional + inReview > 0 ? 'warn' : undefined} />
-        <Stat label="Open on a receipt" value={data ? provisional : '—'} />
-        <Stat label="Unreadable, no access yet" value={data ? inReview : '—'} tone={inReview > 0 ? 'bad' : undefined} />
+        <Stat label="Open on receipt" value={data ? provisional : '—'} />
+        <Stat label="Check by hand (no access yet)" value={data ? inReview : '—'} tone={inReview > 0 ? 'bad' : undefined} />
       </div>
       {error ? (
         <div role="alert" className="flex items-center justify-between gap-3 rounded-[10px] border border-bone bg-white px-4 py-3">
@@ -206,7 +208,7 @@ export function PlanBankTransfersPanel() {
           </>}
         >
           {receipt.error ? <p role="alert" className="text-[12.5px] text-error">{receipt.error}</p>
-            : !receipt.url ? <p className="text-[12.5px] text-slate">Loading…</p>
+            : !receipt.url ? <SkeletonBox height="320px" rounded="8px" className="w-full" />
             : receipt.mimeType === 'application/pdf'
               ? <iframe src={receipt.url} title={`Receipt ${receipt.row.reference}`} className="w-full h-[70vh] rounded-lg border border-bone" />
               : <img src={receipt.url} alt={`Receipt ${receipt.row.reference}`} className="w-full max-h-[70vh] object-contain rounded-lg border border-bone bg-cream" />}
