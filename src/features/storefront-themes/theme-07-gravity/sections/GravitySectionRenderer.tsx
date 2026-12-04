@@ -90,7 +90,7 @@ export function GravitySectionRenderer({
         const schemeVars = schemeCssVars(section.colorSchemeId ? schemes.find(x => x.id === section.colorSchemeId) : null);
         const key = String(section._id ?? i);
         const scoped = sectionScopedCss(section.settings, key);
-        const common = { id: sectionAnchorId(section.settings), 'data-sx': key, style: { backgroundColor: baseTheme.pageBg.image && colors === baseTheme.colors ? 'transparent' : colors.bg, color: colors.ink, ...schemeVars, ...spacing.style } };
+        const common = { id: sectionAnchorId(section.settings), 'data-sx': key, ...(Object.keys(schemeVars).length ? { 'data-gv-scheme': String(section.colorSchemeId) } : {}), style: { backgroundColor: baseTheme.pageBg.image && colors === baseTheme.colors ? 'transparent' : colors.bg, color: colors.ink, ...schemeVars, ...spacing.style } };
 
         if (!selectable) {
           const reveal = gravityTheme.reveal && i > 0 && section.type !== 'hero';

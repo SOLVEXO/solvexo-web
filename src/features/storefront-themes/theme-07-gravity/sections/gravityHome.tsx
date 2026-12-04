@@ -6,6 +6,7 @@ import { registerGravitySection, resolveGravitySection } from './gravitySectionR
 import { GravityHero } from './gravityHero';
 import { GravityTrending } from './gravityTrending';
 import { GravityCountdown } from './gravityCountdown';
+import { GravityAccordionBanner, GravityFeatureGrid, GravityHoverGrid, GravityQuickLinks, GravitySectionHeading } from './gravityExtras2';
 import { GravityBeforeAfter, GravityContactInfo, GravityMap, GravityPress, GravityPromoTiles, GravityRichText } from './gravityExtras';
 import { GravityCollectionList, GravityScrollList } from './gravityStrips';
 import { GravityImageBanner, GravityNewsletter } from './gravityBanner';
@@ -37,6 +38,11 @@ const OWN: Record<string, Render> = {
   'gravity.promo_tiles': (sec, blocks) => <GravityPromoTiles settings={sec.settings} blocks={blocks} />,
   'gravity.contact_info': (sec, blocks) => <GravityContactInfo settings={sec.settings} blocks={blocks} />,
   'gravity.rich_text': sec => <GravityRichText settings={sec.settings} />,
+  'gravity.section_heading': sec => <GravitySectionHeading settings={sec.settings} />,
+  'gravity.feature_grid': (sec, blocks) => <GravityFeatureGrid settings={sec.settings} blocks={blocks} />,
+  'gravity.hover_grid': (sec, blocks) => <GravityHoverGrid settings={sec.settings} blocks={blocks} />,
+  'gravity.accordion_banner': (sec, blocks) => <GravityAccordionBanner settings={sec.settings} blocks={blocks} />,
+  'gravity.quick_links': (sec, blocks) => <GravityQuickLinks settings={sec.settings} blocks={blocks} />,
   'gravity.countdown': (sec, blocks) => <GravityCountdown settings={sec.settings} blocks={blocks} />,
 };
 

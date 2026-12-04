@@ -1,5 +1,6 @@
 import type { ThemeManifest } from '../themeManifest';
 import { GRAVITY_EXTRA_SECTIONS } from './gravityExtraSections';
+import { GRAVITY_MORE_SECTIONS } from './gravityMoreSections';
 
 type CustomSection = NonNullable<ThemeManifest['customSections']>[number];
 
@@ -358,4 +359,5 @@ export const GRAVITY_CUSTOM_SECTIONS: CustomSection[] = [
     initialBlocks: 4,
   },
   ...GRAVITY_EXTRA_SECTIONS,
+  ...GRAVITY_MORE_SECTIONS,
 ];
