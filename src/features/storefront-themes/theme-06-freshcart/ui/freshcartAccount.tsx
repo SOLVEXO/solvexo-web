@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ArrowLeft, LogOut } from 'lucide-react';
+import { ArrowLeft, Bell, BookOpen, CreditCard, Gift, GraduationCap, Heart, LogOut, MapPin, Menu, MessageSquare, RotateCcw, Settings, ShoppingBag, Star, Ticket, Wallet, X } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { useLogout } from '@/hooks/auth/useLogout';
 import { useRequireRealAccount } from '@/hooks/auth/useRequireRealAccount';
@@ -8,82 +8,116 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import type { BadgeTone, OrderBadgeInfo } from '../../orderUi';
 import { freshcartTheme as t } from '../theme.config';
 import { PillButton } from './freshcartForm';
-import { FreshcartBox, FreshcartBreadcrumbs } from './freshcartUiPort';
 
-interface NavItem { to: string; label: string; end?: boolean }
+interface NavItem { to: string; label: string; icon: ReactNode; end?: boolean }
 
-/** The account menu in the design's groups (dashboard / shopping / reviews / digital / money & messages), each group closed by a hairline. */
+/** The account menu in the design's groups (the design's own five items first, then the rest), each group closed by a hairline. */
 function buildGroups(digital: boolean): NavItem[][] {
+  const ico = (C: typeof ShoppingBag) => <C size={18} aria-hidden />;
   return [
     [
-      { to: '/account', label: ts('tx.account.dashboard', 'Account dashboard'), end: true },
-      { to: '/addresses', label: ts('account.addresses', 'Address book') },
-      { to: '/orders', label: ts('account.orders', 'My orders') },
-      { to: '/returns', label: ts('account.returns', 'Returns') },
+      { to: '/orders', label: ts('fc.acct.yourOrders', 'Your Orders'), icon: ico(ShoppingBag) },
+      { to: '/account', label: ts('fc.acct.settings', 'Settings'), icon: ico(Settings), end: true },
+      { to: '/addresses', label: ts('fc.acct.address', 'Address'), icon: ico(MapPin) },
+      { to: '/notifications', label: ts('fc.acct.notification', 'Notification'), icon: ico(Bell) },
     ],
     [
-      { to: '/wishlist', label: ts('nav.wishlist', 'My wish list') },
-      { to: '/reviews', label: ts('account.reviews', 'My product reviews') },
-    ],
-    ...(digital ? [[
-      { to: '/library', label: ts('dg.nav_library', 'My library') },
-      { to: '/learn', label: ts('dg.nav_courses', 'Courses') },
-      { to: '/memberships', label: ts('dg.nav_memberships', 'Memberships') },
-      { to: '/licenses', label: ts('dg.nav_licenses', 'Licenses') },
-    ]] : []),
-    [
-      { to: '/gift-cards', label: ts('pg.gift_cards', 'Gift cards') },
-      { to: '/store-credit', label: ts('checkout.storeCredit', 'Store credit') },
-      { to: '/messages', label: ts('account.messages', 'Messages') },
-      { to: '/notifications', label: ts('account.notifications', 'Notifications') },
+      { to: '/wishlist', label: ts('nav.wishlist', 'My wish list'), icon: ico(Heart) },
+      { to: '/returns', label: ts('account.returns', 'Returns'), icon: ico(RotateCcw) },
+      { to: '/reviews', label: ts('account.reviews', 'My product reviews'), icon: ico(Star) },
+      { to: '/messages', label: ts('account.messages', 'Messages'), icon: ico(MessageSquare) },
+      { to: '/gift-cards', label: ts('pg.gift_cards', 'Gift cards'), icon: ico(Gift) },
+      { to: '/store-credit', label: ts('checkout.storeCredit', 'Store credit'), icon: ico(Wallet) },
+      ...(digital ? [
+        { to: '/library', label: ts('dg.nav_library', 'My library'), icon: ico(BookOpen) },
+        { to: '/learn', label: ts('dg.nav_courses', 'Courses'), icon: ico(GraduationCap) },
+        { to: '/memberships', label: ts('dg.nav_memberships', 'Memberships'), icon: ico(Ticket) },
+        { to: '/licenses', label: ts('dg.nav_licenses', 'Licenses'), icon: ico(CreditCard) },
+      ] : []),
     ],
   ];
 }
 
-/** Shell for every signed-in account page: a soft panel menu with a blue bar on the active item (a scrolling tab strip on phones). */
+/** The design's sidebar pill: dark filled pill on the active item, soft grey on hover. */
+const PILL_BASE = 'mb-1 flex items-center gap-2 rounded-lg px-3 py-2 text-base font-medium no-underline transition-colors';
+const PILL_OFF = ' text-gray-700 hover:bg-gray-100';
+const PILL_ON = ' bg-[#21313C] text-white';
+
+/** Shell for every signed-in account page: the design's 12-column grid — a dark-pill menu on the left, the page in the right column. */
 export function FreshcartAccountLayout({ title, crumb, subtitle, actions, children }: { title: string; crumb?: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const { store } = useStorefront();
   const logout = useLogout();
   const groups = buildGroups(!!store.sellsDigital);
-  const flat = groups.flat();
+  const [open, setOpen] = useState(false);
+  const heading = crumb ?? title;
   return (
-    <div style={{ background: '#F3F4F6' }}>
-    <FreshcartBox>
-      <FreshcartBreadcrumbs items={[{ label: ts('pg.home', 'Home'), to: '/' }, { label: crumb ?? title }]} />
-      {/* freshcart.pt /account: one white card (radius 50), 28px/600 title, underline tab strip, content below. */}
-      <div className="mx-auto w-full max-w-[1100px] rounded-[28px] bg-white px-5 py-8 sm:rounded-[50px] sm:px-11 sm:py-10">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="m-0 text-[28px] font-semibold leading-tight" style={{ fontFamily: t.fonts.display, color: '#1F2937' }}>{title}</h1>
-            {subtitle && <p className="m-0 mt-2 max-w-[620px] text-sm" style={{ color: t.colors.inkMuted }}>{subtitle}</p>}
+    <div style={{ background: '#fff', color: '#21313C', fontFamily: t.fonts.body }}>
+      <main>
+        <section>
+          <div className="mx-auto w-full" style={{ maxWidth: t.layout.maxWidth, paddingInline: t.layout.containerPadX }}>
+            <div className="grid grid-cols-12">
+              {/* mobile: heading + menu button */}
+              <div className="col-span-12 flex items-center justify-between py-4 md:hidden">
+                <h3 className="m-0 text-base font-semibold">{heading}</h3>
+                <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="fc-acct-menu"
+                  className="lb-btn lb-btn-sm inline-flex items-center gap-x-2 border-gray-300 bg-transparent text-gray-600">
+                  {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
+                  {open ? ts('pg.close', 'Close') : ts('pg.menu', 'Menu')}
+                </button>
+              </div>
+              {/* sidebar */}
+              <div id="fc-acct-menu" className={`${open ? 'block' : 'hidden'} col-span-12 border-r md:col-span-4 md:block lg:col-span-2`}>
+                <div className="pt-10 md:pr-10">
+                  <ul className="m-0 flex list-none flex-col p-0">
+                    {groups.map((g, gi) => (
+                      <li key={gi} className="list-none">
+                        {gi > 0 && <hr className="mt-5 pt-3" />}
+                        <ul className="m-0 flex list-none flex-col p-0">
+                          {g.map(i => (
+                            <li key={i.to} className="nav-item">
+                              <NavLink to={i.to} end={i.end} onClick={() => setOpen(false)}
+                                className={({ isActive }) => `${PILL_BASE}${isActive ? PILL_ON : PILL_OFF}`}>
+                                {i.icon}{i.label}
+                              </NavLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                    <li className="nav-item"><hr className="mt-5 pt-3" /></li>
+                    <li className="nav-item">
+                      <button type="button" onClick={() => void logout('/')} className={`${PILL_BASE} w-full cursor-pointer border-0 bg-transparent text-start${PILL_OFF}`}>
+                        <LogOut size={18} aria-hidden />{ts('account.logout', 'Log out')}
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              {/* page */}
+              <div className="col-span-12 md:col-span-8">
+                <div className="py-6 md:p-6 lg:p-10">
+                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="m-0 text-lg font-semibold">{title}</h2>
+                    {actions}
+                  </div>
+                  {subtitle && <p className="mb-6 mt-0 text-base text-gray-500">{subtitle}</p>}
+                  {children}
+                </div>
+              </div>
+            </div>
           </div>
-          {actions}
-        </div>
-        <nav aria-label={ts('nav.account', 'Account')} className="mb-8">
-          <ul className="lb-hide-scroll m-0 flex list-none gap-6 overflow-x-auto p-0" style={{ borderBottom: '1px solid #F3F4F6' }}>
-            {flat.map(i => (
-              <li key={i.to} className="shrink-0">
-                <NavLink to={i.to} end={i.end} className="block whitespace-nowrap px-0.5 pb-3 text-sm no-underline" style={({ isActive }) => ({ color: isActive ? '#1F2937' : '#6B7280', fontWeight: isActive ? 600 : 400, borderBottom: `2px solid ${isActive ? '#1F2937' : 'transparent'}`, marginBottom: -1 })}>{i.label}</NavLink>
-              </li>
-            ))}
-            <li className="ms-auto shrink-0">
-              <button type="button" onClick={() => void logout('/')} className="flex cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 pb-3 text-sm" style={{ color: '#6B7280' }}><LogOut size={14} aria-hidden />{ts('account.logout', 'Log out')}</button>
-            </li>
-          </ul>
-        </nav>
-        <div className="min-w-0">{children}</div>
-      </div>
-    </FreshcartBox>
+        </section>
+      </main>
     </div>
   );
 }
 
-/** A section with an underlined heading, like "Account information" in the design. */
+/** A sub-section with the design's hairline heading ("Account details", "Password"). */
 export function FreshcartSection({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="mb-9">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 pb-3" style={{ borderBottom: '1px solid #1F293733' }}>
-        <h2 className="m-0 text-[22px] font-medium" style={{ fontFamily: t.fonts.display, color: '#1F2937' }}>{title}</h2>
+    <section className="mb-10">
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b border-gray-300 pb-3">
+        <h5 className="m-0 text-base font-semibold">{title}</h5>
         {aside}
       </div>
       {children}
@@ -97,10 +131,16 @@ export function RequireAccount({ children }: { children: ReactNode }) {
   return guest ? <p role="status" className="m-0 p-10 text-center text-sm" style={{ color: t.colors.inkMuted }}>{ts('pg.redirecting_to_sign_in', 'Redirecting to sign in')}</p> : <>{children}</>;
 }
 
-/** Square status chip; the colour follows the tone, read each render so the seller's colours apply. */
+/** The design's status badge: soft 100 background, 800 text, hairline 200 border. */
+const TONE_CLASS: Record<BadgeTone, string> = {
+  success: 'bg-green-100 text-green-800 border-green-200',
+  warning: 'bg-yellow-100 text-yellow-800 border-yellow-200',
+  info: 'bg-blue-100 text-blue-800 border-blue-200',
+  danger: 'bg-red-100 text-red-800 border-red-200',
+  neutral: 'bg-gray-100 text-gray-800 border-gray-200',
+};
 export function FreshcartStatusChip({ tone = 'neutral', children }: { tone?: BadgeTone; children: ReactNode }) {
-  const c = { success: t.colors.success, warning: t.colors.warning, info: t.colors.accent, danger: t.colors.danger, neutral: t.colors.inkMuted }[tone];
-  return <span className="inline-block px-2.5 py-0.5 text-xs font-semibold" style={{ background: `color-mix(in srgb, ${c} 14%, transparent)`, color: c, borderRadius: t.badgeRadiusPx }}>{children}</span>;
+  return <span className={`inline-block rounded border p-1 text-sm font-semibold leading-none align-baseline ${TONE_CLASS[tone]}`}>{children}</span>;
 }
 export function FreshcartOrderChip({ badge }: { badge: OrderBadgeInfo }) {
   return <FreshcartStatusChip tone={badge.tone}>{badge.label}</FreshcartStatusChip>;
@@ -122,7 +162,7 @@ export function FreshcartPager({ page, totalPages, onChange, busy }: { page: num
   );
 }
 
-/** Same call shape the customer pages use: `*accent*` markers in the title are only an accent in other themes, Tech prints plain text. */
+/** Same call shape the customer pages use: `*accent*` markers in the title are only an accent in other themes, Freshcart prints plain text. */
 export function AccountLayout({ title, subtitle, actions, children }: { title: string; accent?: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const plain = title.replace(/\*/g, '');
   return <FreshcartAccountLayout title={plain} crumb={plain} subtitle={subtitle} actions={actions}>{children}</FreshcartAccountLayout>;

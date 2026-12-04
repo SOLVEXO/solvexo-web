@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { ts } from '@/utils/tStatic';
 import { Link } from 'react-router-dom';
 import { Heart, Star } from 'lucide-react';
@@ -12,9 +12,9 @@ import { variantCanBuy } from '../../variantAvailability';
 import { handleOf } from '@/utils/activeStoreText';
 import { freshcartTheme as t } from '../theme.config';
 import { EmptyState, SkeletonBlock } from '../ui/freshcartForm';
+import { AccountLayout } from '../ui/freshcartAccount';
 import { WithPageSections } from '../ui/freshcartPageSections';
 
-/** `/wishlist` - FreshCart (theme-1) Wishlist: a plain page, "My Wishlist", then a two-column list. */
 export function FreshcartWishlistPage() {
   return <WithPageSections pageKey="wishlist"><FreshcartWishlistPageContent /></WithPageSections>;
 }
@@ -35,8 +35,7 @@ function FreshcartWishlistPageContent() {
   };
 
   return (
-    <div style={{ background: t.colors.bg, fontFamily: t.fonts.body, color: t.colors.ink }}>
-      <h2 className="py-5 text-2xl font-bold" style={{ color: t.colors.accent }}>{ts('wishlist.myWishlist', 'My Wishlist')}</h2>
+    <AccountLayout title={ts('wishlist.myWishlist', 'My Wishlist')}>
       {guest ? null : !signedIn ? (
         <EmptyState icon={<Heart size={24} aria-hidden />} title={ts('pg.sign_in_to_use_your_wishlist', 'Sign in to use your wishlist')} text={ts('pg.save_products_you_love_and_find_them_her', 'Save products you love and find them here on any device.')}
           action={<Link to="/login?redirect=%2Fwishlist" className="lb-btn" style={{ background: t.colors.accent, color: t.colors.accentInk, borderRadius: t.buttonRadiusPx }}>{ts('auth.signInLink', 'Sign in')}</Link>} />
@@ -46,7 +45,7 @@ function FreshcartWishlistPageContent() {
         <EmptyState icon={<Heart size={24} aria-hidden />} title={ts('pg.nothing_saved_yet', 'Nothing saved yet')} text={ts('pg.tap_the_heart_on_any_product_to_keep_it_', 'Tap the heart on any product to keep it here for later.')}
           action={<Link to="/search" className="lb-btn" style={{ background: t.colors.accent, color: t.colors.accentInk, borderRadius: t.buttonRadiusPx }}>{ts('pg.start_browsing', 'Start browsing')}</Link>} />
       ) : (
-        <div className="grid grid-cols-8 items-center gap-8">
+        <div className="grid grid-cols-12 gap-6">
           {wishlistItems.map(item => {
             const { product, variants } = item;
             const variant = variants[0];
@@ -58,41 +57,41 @@ function FreshcartWishlistPageContent() {
             const busy = wishlisting === variant._id;
             const isAdding = adding === variant._id;
             return (
-              <Fragment key={product._id}>
-                <div className="col-span-3">
-                  <Link to={`/product/${handleOf(product)}`} className="no-underline">
-                    {image ? <img src={image} alt={product.name} loading="lazy" className="w-full" /> : <div className="flex aspect-square w-full items-center justify-center bg-gray-50 text-gray-300"><Heart size={22} aria-hidden /></div>}
-                  </Link>
-                </div>
-                <div className="col-span-5">
-                  <p className="font-semibold" style={{ color: t.colors.ink }}>{product.name}</p>
-                  <div className="mb-1 mt-3 flex items-center justify-between">
-                    <h5>
-                      {compare != null && <span className="me-2 text-red-600 line-through">{money(compare, variant.currency)}</span>}
-                      <span style={{ color: t.colors.ink }}>{money(variant.price, variant.currency)}</span>
-                    </h5>
-                    {(product.averageRating ?? 0) > 0 && (
-                      <div className="flex items-center justify-center">
-                        <Star size={16} fill={t.colors.star} stroke={t.colors.star} aria-hidden />
-                        <h5 className="ms-2 text-gray-600">{(product.averageRating ?? 0).toFixed(1)}</h5>
-                      </div>
-                    )}
+              <div key={product._id} className="col-span-12 mb-4 lg:col-span-6 xl:col-span-5 2xl:col-span-4">
+                <div className="card h-full">
+                  <div className="card-body p-6">
+                    <Link to={`/product/${handleOf(product)}`} className="mb-4 block no-underline">
+                      {image ? <img src={image} alt={product.name} loading="lazy" className="h-40 w-full object-cover" /> : <div className="flex h-40 w-full items-center justify-center bg-gray-50 text-gray-300"><Heart size={22} aria-hidden /></div>}
+                    </Link>
+                    <p className="mb-1 font-semibold text-gray-900">{product.name}</p>
+                    <div className="mb-3 flex items-center justify-between">
+                      <h5 className="m-0">
+                        {compare != null && <span className="me-2 text-red-600 line-through">{money(compare, variant.currency)}</span>}
+                        <span className="text-gray-900">{money(variant.price, variant.currency)}</span>
+                      </h5>
+                      {(product.averageRating ?? 0) > 0 && (
+                        <div className="flex items-center justify-center">
+                          <Star size={16} fill={t.colors.star} stroke={t.colors.star} aria-hidden />
+                          <span className="ms-2 text-gray-600">{(product.averageRating ?? 0).toFixed(1)}</span>
+                        </div>
+                      )}
+                    </div>
+                    <button type="button" onClick={() => void add(product._id, variant._id, isPhysical)} disabled={soldOut}
+                      className="lb-btn lb-btn-block bg-green-600 text-white" style={{ borderColor: '#16a34a' }}>
+                      {soldOut ? ts('product.soldOut', 'Sold out') : isAdding ? ts('pg.adding', 'Adding…') : addedId === variant._id ? ts('pg.added', 'Added') : ts('product.addToCart', 'Add to cart')}
+                    </button>
+                    <button type="button" onClick={() => void removeFromWishlist(product._id, variant._id)} disabled={busy}
+                      className="lb-btn lb-btn-sm mt-3 bg-transparent text-red-600" style={{ borderColor: '#fca5a5' }}>
+                      {ts('checkout.remove', 'Remove')}
+                    </button>
+                    <span className="sr-only" role="status">{addedId === variant._id ? ts('pg.name_added_to_your_cart', '{{name}} added to your cart', { name: product.name }) : ''}</span>
                   </div>
-                  <button type="button" onClick={() => void add(product._id, variant._id, isPhysical)} disabled={soldOut}
-                    className="mt-3 w-full rounded-lg py-1 text-white disabled:opacity-40" style={{ background: t.colors.accent }}>
-                    {soldOut ? ts('product.soldOut', 'Sold out') : isAdding ? ts('pg.adding', 'Adding…') : addedId === variant._id ? ts('pg.added', 'Added') : ts('product.addToCart', 'Add to cart')}
-                  </button>
-                  <button type="button" onClick={() => void removeFromWishlist(product._id, variant._id)} disabled={busy}
-                    className="mt-3 w-full rounded-lg py-1 text-white disabled:opacity-50" style={{ background: t.colors.danger }}>
-                    {ts('checkout.remove', 'Remove')}
-                  </button>
-                  <span className="sr-only" role="status">{addedId === variant._id ? ts('pg.name_added_to_your_cart', '{{name}} added to your cart', { name: product.name }) : ''}</span>
                 </div>
-              </Fragment>
+              </div>
             );
           })}
         </div>
       )}
-    </div>
+    </AccountLayout>
   );
 }

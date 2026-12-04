@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, MapPin, Package, Plus } from 'lucide-react';
+import { Check, Eye, MapPin, Package, Plus } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { useGetProfile } from '@/hooks/auth/useGetProfile';
 import { useEditProfile } from '@/hooks/auth/useEditProfile';
@@ -11,7 +11,7 @@ import { apiDeleteAddress, apiSetDefaultAddress, apiAddAddress, apiUpdateAddress
 import { apiGetMyOrders, type OrderSummary } from '@/api/services/orders';
 import { addressLines, addressToForm, EMPTY_ADDRESS_FORM, validateAddressForm } from '../../accountUi';
 import { useMyAddresses } from '../../useAccountLists';
-import { deriveFulfillmentBadge, derivePaymentBadge, formatOrderDate } from '../../orderUi';
+import { deriveFulfillmentBadge, formatOrderDate } from '../../orderUi';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { useLoad } from '../../core/pageHooks';
 import { useConfirmAction } from '../../core/account/useConfirmAction';
@@ -76,25 +76,52 @@ function PasswordForm({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** The design's order table: product photo + name, order number, date, item count, status badge, amount, view. */
 function OrdersTable({ orders }: { orders: OrderSummary[] }) {
-  const th = 'whitespace-nowrap px-3 py-3 text-start text-[13px] font-medium';
+  const th = 'py-3 pl-6 text-left';
+  const td = 'align-middle px-6 py-3';
   return (
-    <div className="overflow-x-auto" style={{ border: '1px solid #F3F4F6', borderRadius: 16 }}>
-      <table className="w-full border-collapse text-sm">
+    <div className="block w-full overflow-auto scrolling-touch">
+      <table className="w-full max-w-full whitespace-nowrap bg-transparent">
         <caption className="sr-only">{ts('account.orders', 'My orders')}</caption>
-        <thead style={{ background: t.colors.bgAlt, color: t.colors.inkMuted }}>
-          <tr><th scope="col" className={th}>{ts('orders.orderLabel', 'Order')}</th><th scope="col" className={th}>{ts('orders.date', 'Date')}</th><th scope="col" className={th}>{ts('orders.payment', 'Payment')}</th><th scope="col" className={th}>{ts('orders.delivery', 'Delivery')}</th><th scope="col" className={`${th} text-end`}>{ts('checkout.total', 'Total')}</th></tr>
+        <thead className="bg-gray-100">
+          <tr className="border-b border-gray-300">
+            <th className={th}>&nbsp;</th>
+            <th scope="col" className={th}>{ts('orders.product', 'Product')}</th>
+            <th scope="col" className={th}>{ts('orders.orderLabel', 'Order')}</th>
+            <th scope="col" className={th}>{ts('orders.date', 'Date')}</th>
+            <th scope="col" className={th}>{ts('orders.items', 'Items')}</th>
+            <th scope="col" className={th}>{ts('orders.status', 'Status')}</th>
+            <th scope="col" className={th}>{ts('checkout.total', 'Amount')}</th>
+            <th className={th}>&nbsp;</th>
+          </tr>
         </thead>
         <tbody>
-          {orders.map(o => (
-            <tr key={o.orderId} style={{ borderTop: `1px solid ${t.colors.border}` }}>
-              <td className="whitespace-nowrap px-3 py-3"><Link to={`/orders/${o.orderId}`} className="font-semibold no-underline hover:underline" style={{ color: t.colors.accent }}>#<bdi>{o.orderNumber}</bdi></Link></td>
-              <td className="whitespace-nowrap px-3 py-3" style={{ color: t.colors.inkMuted }}>{formatOrderDate(o.createdAt)}</td>
-              <td className="whitespace-nowrap px-3 py-3"><FreshcartOrderChip badge={derivePaymentBadge(o)} /></td>
-              <td className="whitespace-nowrap px-3 py-3"><FreshcartOrderChip badge={deriveFulfillmentBadge(o)} /></td>
-              <td className="whitespace-nowrap px-3 py-3 text-end font-semibold">{nativeMoney(o.totalAmount, o.currency)}</td>
-            </tr>
-          ))}
+          {orders.map(o => {
+            const first = o.stores?.[0]?.items?.[0];
+            const count = (o.stores ?? []).reduce((n, s) => n + (s.itemCount ?? 0), 0);
+            return (
+              <tr key={o.orderId} className="border-b border-gray-300">
+                <td className={`${td} w-0`}>
+                  {first?.imageUrl ? <img src={first.imageUrl} alt="" className="h-16 w-16" /> : <span className="block h-16 w-16 bg-gray-100" />}
+                </td>
+                <td className={td}>
+                  <Link to={`/orders/${o.orderId}`} className="font-semibold text-inherit no-underline">
+                    <h6 className="m-0 text-base font-semibold">{first?.title ?? ts('orders.order', 'Order')}</h6>
+                  </Link>
+                  {first?.variantName && <span><small className="text-gray-500">{first.variantName}</small></span>}
+                </td>
+                <td className={td}><Link to={`/orders/${o.orderId}`} className="text-inherit no-underline">#<bdi>{o.orderNumber}</bdi></Link></td>
+                <td className={td}>{formatOrderDate(o.createdAt)}</td>
+                <td className={td}>{count}</td>
+                <td className={td}><FreshcartOrderChip badge={deriveFulfillmentBadge(o)} /></td>
+                <td className={td}>{nativeMoney(o.totalAmount, o.currency)}</td>
+                <td className={`${td} text-gray-500`}>
+                  <Link to={`/orders/${o.orderId}`} className="text-inherit no-underline" aria-label={ts('orders.viewOrder', 'View order')}><Eye size={18} aria-hidden /></Link>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -235,7 +262,7 @@ function AddressesContent() {
     catch (err) { setActionError(err instanceof Error ? err.message : ts('addresses.err.default', 'Could not update your default address.')); }
     finally { setBusyId(''); }
   }
-  const add = <PillButton onClick={() => setEditing('new')}><Plus size={16} aria-hidden />{ts('addresses.add', 'Add a new address')}</PillButton>;
+  const add = <PillButton variant="outline" onClick={() => setEditing('new')}><Plus size={16} aria-hidden />{ts('addresses.add', 'Add a new address')}</PillButton>;
   return (
     <FreshcartAccountLayout title={ts('account.addresses', 'Address book')} actions={addresses && addresses.length > 0 ? add : undefined}>
       {actionError && <div className="mb-4"><Notice tone="error">{actionError}</Notice></div>}
@@ -243,16 +270,28 @@ function AddressesContent() {
         : error && !addresses ? <ErrorState message={error} onRetry={reload} />
         : !addresses || addresses.length === 0 ? <EmptyState icon={<MapPin size={22} aria-hidden />} title={ts('pg.no_saved_addresses_yet', 'No saved addresses yet')} text={ts('pg.save_an_address_to_check_out_faster', 'Save an address to check out faster.')} action={add} />
         : (
-          <div className="grid gap-4 sm:grid-cols-2" style={{ opacity: loading ? 0.6 : 1 }}>
+          <div className="grid grid-cols-12 gap-6" style={{ opacity: loading ? 0.6 : 1 }}>
             {addresses.map(a => (
-              <div key={a._id} className="p-5" style={{ background: t.colors.bgAlt, borderRadius: t.cardRadiusPx, borderInlineStart: `3px solid ${a.isDefault ? t.colors.accent : 'transparent'}` }}>
-                <div className="mb-2 flex flex-wrap items-center gap-2"><p className="m-0 text-base font-semibold">{a.recipientName}</p>{a.isDefault && <span className="px-2 py-0.5 text-xs font-semibold" style={{ background: t.colors.accent, color: t.colors.accentInk, borderRadius: t.badgeRadiusPx }}>{ts('addresses.default', 'Default')}</span>}</div>
-                {addressLines(a).map((l, i) => <p key={i} className="m-0 text-sm leading-relaxed" style={{ color: t.colors.inkMuted }}><bdi>{l}</bdi></p>)}
-                {a.phoneNumber && <p className="m-0 text-sm" style={{ color: t.colors.inkMuted }}><bdi>{a.phoneNumber}</bdi></p>}
-                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-                  <button type="button" onClick={() => setEditing(a)} className={linkBtn} style={{ color: t.colors.accent }}>{ts('addresses.edit', 'Edit')}</button>
-                  <button type="button" onClick={() => del.open(a)} className={linkBtn} style={{ color: t.colors.accent }}>{ts('addresses.delete', 'Delete')}</button>
-                  {!a.isDefault && <button type="button" disabled={busyId === a._id} onClick={() => void makeDefault(a)} className={linkBtn} style={{ color: t.colors.accent }}>{busyId === a._id ? ts('pg.word_saving', 'Saving...') : ts('addresses.setDefault', 'Set as default')}</button>}
+              <div key={a._id} className="col-span-12 mb-4 lg:col-span-6 xl:col-span-5 2xl:col-span-4">
+                <div className="card">
+                  <div className="card-body p-6">
+                    <div className="mb-4 flex items-center">
+                      <input type="radio" checked={!!a.isDefault} readOnly tabIndex={-1} aria-hidden
+                        className="h-4 w-4 border-gray-300" style={{ accentColor: t.colors.accent }} />
+                      <span className="ms-3 font-semibold text-gray-800">{a.recipientName}</span>
+                    </div>
+                    <p className="mb-6">
+                      {addressLines(a).map((l, i) => <span key={i} className="block"><bdi>{l}</bdi></span>)}
+                      {a.phoneNumber && <span className="block"><bdi>{a.phoneNumber}</bdi></span>}
+                    </p>
+                    {a.isDefault
+                      ? <span className="lb-btn lb-btn-sm bg-cyan-400 text-white" style={{ borderColor: '#22d3ee' }}>{ts('addresses.default', 'Default address')}</span>
+                      : <button type="button" disabled={busyId === a._id} onClick={() => void makeDefault(a)} className="lb-btn lb-btn-sm bg-cyan-400 text-white" style={{ borderColor: '#22d3ee' }}>{busyId === a._id ? ts('pg.word_saving', 'Saving...') : ts('addresses.setDefault', 'Set as default')}</button>}
+                    <div className="mt-4">
+                      <button type="button" onClick={() => setEditing(a)} className="cursor-pointer border-0 bg-transparent p-0 text-inherit underline">{ts('addresses.edit', 'Edit')}</button>
+                      <button type="button" onClick={() => del.open(a)} className="ms-3 cursor-pointer border-0 bg-transparent p-0 text-red-600 underline">{ts('addresses.delete', 'Delete')}</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}
