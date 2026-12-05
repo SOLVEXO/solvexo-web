@@ -14,7 +14,7 @@ export const MONEY_FROM_LABELS: Record<MoneyFrom, string> = {
   bank: 'Bank account', cash: 'Cash in hand', wallet: 'JazzCash / Easypaisa', gateway_clearing: 'Stripe (card payments)', payables: 'On credit (we owe the supplier)',
 };
 export const SOURCE_LABELS: Record<string, string> = {
-  plan_invoice: 'Plan billed', plan_payment: 'Plan payment', plan_refund: 'Refund', fee_bill: 'Fee bill', partner_payout: 'Partner payout',
+  plan_invoice: 'Plan billed', plan_payment: 'Plan payment', service_invoice: 'Services billed', service_payment: 'Services payment', plan_refund: 'Refund', fee_bill: 'Fee bill', partner_payout: 'Partner payout',
   payroll: 'Payroll', payroll_payment: 'Salary paid', staff_advance: 'Staff advance', expense: 'Expense', transfer: 'Transfer',
   asset_purchase: 'Asset bought', depreciation: 'Depreciation', asset_disposal: 'Asset disposed', manual: 'Journal entry', opening: 'Opening balances',
 };
