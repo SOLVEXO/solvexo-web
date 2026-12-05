@@ -54,6 +54,7 @@ const AdminResetPasswordPage = lazy(() => import('@/features/auth/pages/admin/Ad
 const StaffResetPasswordPage = lazy(() => import('@/features/auth/pages/StaffResetPasswordPage'));
 const StoreAccountRoute = lazy(() => import('@/features/seller/store/Dashboard/Manage/StaffAccount'));
 const PayInvoicePage     = lazy(() => import('@/features/buyer/pages/PayInvoicePage'));
+const PublicInvoicePage  = lazy(() => import('@/features/buyer/pages/PublicInvoicePage'));
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
 const VerifyOTPPage      = lazy(() => import('@/features/auth/pages/VerifyOTPPage').then(m => ({ default: m.VerifyOTPPage })));
 const NewPasswordPage    = lazy(() => import('@/features/auth/pages/NewPasswordPage').then(m => ({ default: m.NewPasswordPage })));
@@ -208,6 +209,8 @@ const AdminAnalytics = lazy(() => import('@/features/admin/pages/AdminAnalytics'
 const AdminSalesOps = lazy(() => import('@/features/admin/pages/sales/AdminSalesOps').then(m => ({ default: m.AdminSalesOps })));
 const AdminPayroll = lazy(() => import('@/features/admin/pages/payroll/AdminPayroll').then(m => ({ default: m.AdminPayroll })));
 const AdminBooks = lazy(() => import('@/features/admin/pages/books/AdminBooks').then(m => ({ default: m.AdminBooks })));
+const AdminInvoices = lazy(() => import('@/features/admin/pages/invoices/AdminInvoices').then(m => ({ default: m.AdminInvoices })));
+const InvoiceDetail = lazy(() => import('@/features/admin/pages/invoices/InvoiceDetail').then(m => ({ default: m.InvoiceDetail })));
 const AdminShopifyMove = lazy(() => import('@/features/admin/pages/shopifyMove/AdminShopifyMove').then(m => ({ default: m.AdminShopifyMove })));
 const MyEarnings = lazy(() => import('@/features/admin/pages/sales/MyEarnings').then(m => ({ default: m.MyEarnings })));
 const SalesLeadDetail = lazy(() => import('@/features/admin/pages/sales/SalesLeadDetail').then(m => ({ default: m.SalesLeadDetail })));
@@ -408,6 +411,7 @@ const mainRouter = createBrowserRouter([
 
       // ── Draft Orders "Pay Invoice" — public, token-secured, no auth ────
       { path: '/pay-invoice/:token', element: <PayInvoicePage /> },
+      { path: '/invoice/:token', element: <PublicInvoicePage /> },
 
       // ── Auth ──────────────────────────────────────────────────────────
       { path: '/login',           element: onSuperadminHost ? <AdminLoginPage /> : <LoginPage /> },
@@ -639,6 +643,8 @@ const mainRouter = createBrowserRouter([
           { path: 'sales',        element: <RequireRole role="admin"><AdminSalesOps /></RequireRole> },
           { path: 'payroll',      element: <RequireRole role="admin"><AdminPayroll /></RequireRole> },
           { path: 'books',        element: <RequireRole role="admin"><AdminBooks /></RequireRole> },
+          { path: 'invoices',     element: <RequireRole role="admin"><AdminInvoices /></RequireRole> },
+          { path: 'invoices/:id', element: <RequireRole role="admin"><InvoiceDetail /></RequireRole> },
           { path: 'shopify-move/:storeId', element: <RequireRole role="admin"><AdminShopifyMove /></RequireRole> },
           { path: 'sales/leads/:id', element: <RequireRole role="admin"><SalesLeadDetail /></RequireRole> },
           { path: 'sales/visits/new', element: <RequireRole role="admin"><VisitFormPage /></RequireRole> },
