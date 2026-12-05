@@ -69,12 +69,12 @@ export default function PublicInvoicePage() {
                 <p className="text-[11px] text-slate">Invoice {inv.number}</p>
               </div>
             </div>
-            <Button size="sm" variant="outline" icon={<Download size={13} />} onClick={() => publicInvoiceApi.downloadPdf(token, inv.number).catch(() => undefined)}>Download PDF</Button>
+            <PdfButton token={token} number={inv.number} />
           </div>
 
           <div className="px-6 py-5 flex flex-col gap-1">
             <p className="text-[12px] text-slate m-0">{inv.status === 'paid' ? 'Amount paid' : 'Amount due'}</p>
-            <p className="text-[28px] font-bold text-charcoal m-0 tabular-nums">{money(inv.total, inv.currency)}</p>
+            <p className="text-[24px] font-bold text-charcoal m-0 tabular-nums">{money(inv.total, inv.currency)}</p>
             <p className={`text-[12.5px] m-0 ${inv.overdue && payable ? 'text-error font-semibold' : 'text-slate'}`}>
               {inv.status === 'paid' ? `Paid ${inv.paidAt ? formatDate(inv.paidAt) : ''}`
                 : inv.status === 'void' ? 'This invoice was cancelled.'
@@ -121,7 +121,7 @@ export default function PublicInvoicePage() {
             <div className="flex justify-between text-[12.5px]"><span className="text-slate">Subtotal</span><span className="tabular-nums">{money(inv.subtotal, inv.currency)}</span></div>
             {inv.discountAmount > 0 && <div className="flex justify-between text-[12.5px]"><span className="text-slate">Discount{inv.discount?.type === 'percent' ? ` (${inv.discount.value}%)` : ''}</span><span className="tabular-nums">-{money(inv.discountAmount, inv.currency)}</span></div>}
             {inv.taxAmount > 0 && <div className="flex justify-between text-[12.5px]"><span className="text-slate">{inv.taxLabel || 'Tax'} ({inv.taxRatePercent}%)</span><span className="tabular-nums">{money(inv.taxAmount, inv.currency)}</span></div>}
-            <div className="flex justify-between text-[15px] font-bold text-charcoal"><span>Total</span><span className="tabular-nums">{money(inv.total, inv.currency)}</span></div>
+            <div className="flex justify-between text-[16px] font-bold text-charcoal"><span>Total</span><span className="tabular-nums">{money(inv.total, inv.currency)}</span></div>
           </div>
           {inv.footer && <p className="px-6 pb-5 m-0 text-[11.5px] text-slate whitespace-pre-line">{inv.footer}</p>}
         </div>
@@ -131,6 +131,21 @@ export default function PublicInvoicePage() {
         {payable && inReview && <Notice icon={<Clock size={28} className="text-warning" />} title="We have your bank receipt" body="Our finance team is confirming the transfer. You will get an email once it is confirmed. There is no need to pay again." />}
         {payable && !inReview && <PayOptions inv={inv} token={token} accent={accent} onPaid={reload} />}
       </div>
+    </div>
+  );
+}
+
+function PdfButton({ token, number }: { token: string; number: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const download = async () => {
+    setBusy(true); setError('');
+    try { await publicInvoiceApi.downloadPdf(token, number); } catch (e) { setError(errText(e, 'Could not download the PDF. Try again.')); } finally { setBusy(false); }
+  };
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <Button size="sm" variant="outline" loading={busy} onClick={download}><Download size={13} /> Download PDF</Button>
+      {error && <p className="text-[12px] text-error m-0" role="alert">{error}</p>}
     </div>
   );
 }
@@ -166,7 +181,7 @@ function PayOptions({ inv, token, accent, onPaid }: { inv: PublicInvoice; token:
           ))}
         </div>
       )}
-      {method === 'card' && card ? <CardPay inv={inv} token={token} accent={accent} onPaid={onPaid} /> : bank ? <BankPay inv={inv} token={token} bank={bank} onSent={onPaid} /> : null}
+      {method === 'card' && card ? <CardPay inv={inv} token={token} accent={accent} onPaid={onPaid} /> : bank ? <BankPay inv={inv} token={token} accent={accent} bank={bank} onSent={onPaid} /> : null}
     </div>
   );
 }
@@ -201,7 +216,7 @@ function CardPay({ inv, token, accent, onPaid }: { inv: PublicInvoice; token: st
   );
 }
 
-function BankPay({ inv, token, bank, onSent }: { inv: PublicInvoice; token: string; bank: NonNullable<PublicInvoice['pay']['bank']>; onSent: () => void }) {
+function BankPay({ inv, token, accent, bank, onSent }: { inv: PublicInvoice; token: string; accent: string; bank: NonNullable<PublicInvoice['pay']['bank']>; onSent: () => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [txn, setTxn] = useState('');
   const [busy, setBusy] = useState(false);
@@ -236,7 +251,9 @@ function BankPay({ inv, token, bank, onSent }: { inv: PublicInvoice; token: stri
       <FileDropSelect value={file} onChange={setFile} accept={RECEIPT_ACCEPT} label="Choose the receipt (screenshot, photo or PDF)" />
       <Input label="Transaction ID (optional)" value={txn} onChange={e => setTxn(e.target.value)} placeholder="As shown on the receipt" />
       {problems.length > 0 && <ul className="m-0 pl-4 list-disc text-[12.5px] text-error" role="alert">{problems.map(p => <li key={p}>{p}</li>)}</ul>}
-      <Button loading={busy} disabled={!file} onClick={submit}>Send receipt</Button>
+      <button type="button" onClick={submit} disabled={!file || busy} className="w-full py-3 rounded-lg text-[13px] font-bold cursor-pointer disabled:opacity-60" style={{ background: accent, color: inkOn(accent) }}>
+        {busy ? 'Sending…' : 'Send receipt'}
+      </button>
     </div>
   );
 }

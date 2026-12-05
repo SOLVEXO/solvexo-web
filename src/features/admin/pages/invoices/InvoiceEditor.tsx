@@ -68,8 +68,8 @@ export function InvoiceEditor({ mode, source, onClose, onSaved }: {
   const [suggested, setSuggested] = useState<string>('');
 
   useEffect(() => {
-    adminInvoicesApi.clients().then(setClients).catch(() => setClients([]));
-    adminInvoicesApi.services().then(setServices).catch(() => setServices([]));
+    adminInvoicesApi.clients().then(setClients).catch(e => { setClients([]); toast.error(errMsg(e, 'Could not load clients. Close and open the editor again.')); });
+    adminInvoicesApi.services().then(setServices).catch(e => { setServices([]); toast.error(errMsg(e, 'Could not load saved services.')); });
     if (!source) {
       adminInvoicesApi.settings().then(s => {
         const d = { daysUntilDue: s.daysUntilDue, memo: s.defaultMemo, footer: s.defaultFooter };
@@ -77,7 +77,7 @@ export function InvoiceEditor({ mode, source, onClose, onSaved }: {
         setF(x => ({ ...x, daysUntilDue: String(d.daysUntilDue), memo: x.memo || d.memo, footer: x.footer || d.footer }));
       }).catch(() => setDefaults({ daysUntilDue: 14, memo: '', footer: '' }));
     }
-  }, [source]);
+  }, [source, toast]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF(x => ({ ...x, [k]: v }));
   const setLine = (i: number, patch: Partial<LineForm>) => setF(x => ({ ...x, lines: x.lines.map((l, j) => (j === i ? { ...l, ...patch } : l)) }));
@@ -126,7 +126,7 @@ export function InvoiceEditor({ mode, source, onClose, onSaved }: {
       if (mode === 'schedule') {
         const body: ScheduleInput = { ...input, internalNote: undefined, name: f.name.trim(), interval: f.interval, startDate: source ? undefined : new Date(`${f.startDate}T09:00:00+05:00`).toISOString(), endAfterCount: f.endAfter ? Number(f.endAfter) : null, autoSend: f.autoSend };
         saved = source ? await adminInvoicesApi.updateSchedule(source._id, body) : await adminInvoicesApi.createSchedule(body);
-        toast.success(source ? 'Schedule saved.' : 'Recurring invoice set up.');
+        toast.success(source ? 'Recurring invoice saved.' : 'Recurring invoice set up.');
       } else {
         saved = source ? await adminInvoicesApi.update(source._id, input) : await adminInvoicesApi.create(input);
         toast.success('Draft saved.');
@@ -141,13 +141,13 @@ export function InvoiceEditor({ mode, source, onClose, onSaved }: {
 
   return (
     <Modal title={title} width={1120} onClose={onClose} mobileSheet
-      footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button loading={busy} disabled={!canSave} onClick={save}>{mode === 'schedule' ? 'Save schedule' : 'Save draft'}</Button></div>}>
+      footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button loading={busy} disabled={!canSave} onClick={save}>{mode === 'schedule' ? 'Save recurring invoice' : 'Save draft'}</Button></div>}>
       {!defaults ? <div className="h-64 rounded-xl bg-cream animate-pulse" aria-busy="true" /> : (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-6">
           <div className="flex flex-col gap-5 min-w-0">
             {/* Customer */}
             <section className="flex flex-col gap-3">
-              <Heading>Customer</Heading>
+              <Heading>Client</Heading>
               <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-3 items-end">
                 <Select label="Bill to" value={f.clientId} disabled={!clients} onChange={e => chooseClient(e.target.value)}>
                   <option value="">{clients ? 'Choose a client…' : 'Loading clients…'}</option>
@@ -163,7 +163,7 @@ export function InvoiceEditor({ mode, source, onClose, onSaved }: {
 
             {mode === 'schedule' && (
               <section className="flex flex-col gap-3 border-t border-bone pt-4">
-                <Heading>Schedule</Heading>
+                <Heading>How often</Heading>
                 <Input label="Name (for you)" placeholder="e.g. Monthly maintenance retainer" value={f.name} onChange={e => set('name', e.target.value)} />
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <Select label="Repeats" value={f.interval} onChange={e => set('interval', e.target.value as Schedule['interval'])}>

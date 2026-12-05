@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, Plus } from 'lucide-react';
-import { Button, FilterDropdown, MetricCard, Pagination, SearchInput, Table, type TableColumn } from '@/components/comman/ui';
+import { Button, FilterDropdown, MetricCard, SearchInput, Table, type TableColumn } from '@/components/comman/ui';
 import { adminInvoicesApi, money, type Invoice, type InvoiceCurrency, type InvoiceStats } from '@/api/services/customInvoices';
 import { dateLabel } from '../payroll/payroll.utils';
 import { InvoiceStatusBadge } from './invoices.parts';
@@ -10,7 +10,7 @@ import { InvoiceEditor } from './InvoiceEditor';
 
 const FILTERS = [
   { value: '', label: 'All invoices' }, { value: 'draft', label: 'Drafts' }, { value: 'outstanding', label: 'Unpaid' }, { value: 'overdue', label: 'Overdue' },
-  { value: 'to_confirm', label: 'Bank receipts to confirm' }, { value: 'paid', label: 'Paid' }, { value: 'void', label: 'Void' }, { value: 'uncollectible', label: 'Uncollectible' },
+  { value: 'to_confirm', label: 'To confirm' }, { value: 'paid', label: 'Paid' }, { value: 'void', label: 'Void' }, { value: 'uncollectible', label: 'Uncollectible' },
 ];
 
 /** "$1,200.00 + PKR 50,000" — each currency kept apart, never converted. */
@@ -44,7 +44,7 @@ export function InvoicesTab({ clientId, onClearClient }: { clientId: string | nu
         <MetricCard label="Unpaid" value={stats ? both(stats.outstanding) : '—'} loading={!stats && !statsFailed} sub={stats ? `${count(stats.outstanding)} invoice${count(stats.outstanding) === 1 ? '' : 's'}` : undefined} />
         <MetricCard label="Overdue" value={stats ? both(stats.overdue) : '—'} loading={!stats && !statsFailed} sub={stats ? `${count(stats.overdue)} invoice${count(stats.overdue) === 1 ? '' : 's'}` : undefined} />
         <MetricCard label="Paid in the last 30 days" value={stats ? both(stats.paidLast30Days) : '—'} loading={!stats && !statsFailed} />
-        <MetricCard label="Needs you" value={stats ? `${stats.toConfirm} to confirm` : '—'} loading={!stats && !statsFailed} sub={stats ? `${stats.drafts} draft${stats.drafts === 1 ? '' : 's'}` : undefined} />
+        <MetricCard label="To confirm" value={stats ? `${stats.toConfirm} bank receipt${stats.toConfirm === 1 ? '' : 's'}` : '—'} loading={!stats && !statsFailed} sub={stats ? `${stats.drafts} draft${stats.drafts === 1 ? '' : 's'}` : undefined} />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -57,8 +57,8 @@ export function InvoicesTab({ clientId, onClearClient }: { clientId: string | nu
       </div>
 
       <Table columns={columns} data={data?.rows ?? []} keyExtractor={r => r._id} loading={!data && !failed} onRowClick={r => navigate(r._id)}
+        pagination={data && data.total > data.pageSize ? { page, total: data.total, perPage: data.pageSize, onChange: setPage, label: 'invoices' } : undefined}
         emptyState={failed ? loadErrorState(reload) : { icon: <FileText size={28} className="text-slate/50" />, title: status || q || clientId ? 'No invoice matches' : 'No invoices yet', description: 'Invoice a store or an outside client for extra services: setup, design, migration, consulting.' }} />
-      {data && data.total > data.pageSize && <Pagination page={page} total={data.total} perPage={data.pageSize} onChange={setPage} />}
 
       {creating && <InvoiceEditor mode="invoice" source={null} onClose={() => setCreating(false)} onSaved={inv => { setCreating(false); navigate(inv._id); }} />}
     </div>

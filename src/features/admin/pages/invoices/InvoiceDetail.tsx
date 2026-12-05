@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Copy, Download, FileText, Pencil, Send, X } from 'lucide-react';
+import { ArrowLeft, Check, Download, FileText, Pencil, Send, X } from 'lucide-react';
 import { ActionMenu, Button, CopyIconButton, DateField, EmptyState, Input, Modal, Select, Table, Textarea, type TableColumn } from '@/components/comman/ui';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { MANUAL_METHODS, PAID_METHOD_LABELS, adminInvoicesApi, money, type Invoice, type InvoiceLine } from '@/api/services/customInvoices';
@@ -16,7 +16,7 @@ const EVENT_LABELS: Record<string, string> = {
 };
 const REMINDER_LABELS: Record<string, string> = { before3: '3 days before due', due: 'on the due date', after7: 'a week overdue' };
 
-type Dialog = 'send' | 'paid' | 'void' | 'reject' | 'details' | 'edit' | null;
+type Dialog = 'send' | 'paid' | 'void' | 'reject' | 'details' | 'edit' | 'delete' | null;
 
 /** Super Admin → Invoices → one invoice: what it says, where it stands, and everything finance can do with it. */
 export function InvoiceDetail() {
@@ -56,7 +56,7 @@ export function InvoiceDetail() {
     { label: 'Duplicate', onClick: () => void run('dup', async () => { const d = await adminInvoicesApi.duplicate(inv._id); navigate(`../${d._id}`, { relative: 'path' }); return d; }, 'Copied to a new draft.', 'Could not duplicate.') },
     ...(inv.status === 'open' && !waiting ? [{ label: 'Mark uncollectible', onClick: () => void run('unc', () => adminInvoicesApi.uncollectible(inv._id), 'Marked uncollectible.', 'Could not change it.') }] : []),
     ...(payable && !waiting ? [{ label: 'Void invoice', danger: true, onClick: () => setDialog('void') }] : []),
-    ...(inv.status === 'draft' ? [{ label: 'Delete draft', danger: true, onClick: () => void run('del', async () => { await adminInvoicesApi.remove(inv._id); navigate('/admin/invoices'); }, 'Draft deleted.', 'Could not delete it.') }] : []),
+    ...(inv.status === 'draft' ? [{ label: 'Delete draft', danger: true, onClick: () => setDialog('delete') }] : []),
   ];
 
   return (
@@ -66,7 +66,7 @@ export function InvoiceDetail() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-[20px] font-semibold text-carbon">{money(inv.total, inv.currency)}</h1>
+              <h1 className="text-[20px] font-semibold text-carbon truncate">{money(inv.total, inv.currency)}</h1>
               <InvoiceStatusBadge status={inv.status} overdue={inv.overdue} toConfirm={waiting} />
             </div>
             <p className="text-[13px] text-slate">{inv.number ?? 'Draft'} · {inv.client.company || inv.client.name}{inv.dueDate && payable ? ` · due ${dateLabel(inv.dueDate)}` : ''}{inv.paidAt ? ` · paid ${dateLabel(inv.paidAt)}` : ''}</p>
@@ -78,7 +78,7 @@ export function InvoiceDetail() {
             {(inv.status === 'draft' || payable || inv.status === 'paid') && <Button size="sm" onClick={() => setDialog('send')}><Send size={13} /> {inv.status === 'paid' ? 'Email receipt' : inv.sentAt ? 'Send again' : 'Send invoice'}</Button>}
             {payable && !waiting && <Button variant="outline" size="sm" onClick={() => setDialog('paid')}><Check size={13} /> Mark paid</Button>}
             <Button variant="ghost" size="sm" loading={busy === 'pdf'} onClick={() => run('pdf', () => adminInvoicesApi.downloadPdf(inv._id, inv.number), 'PDF downloaded.', 'Could not download the PDF.')}><Download size={14} /> PDF</Button>
-            <ActionMenu items={more} />
+            <ActionMenu items={more} ariaLabel="More invoice actions" />
           </div>
         </div>
       </div>
@@ -105,8 +105,8 @@ export function InvoiceDetail() {
               )}
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" loading={busy === 'receipt'} onClick={() => run('receipt', async () => { const r = await adminInvoicesApi.receipt(inv._id); window.open(r.url, '_blank', 'noopener'); return null; }, 'Receipt opened in a new tab.', 'Could not open the receipt.')}>View receipt</Button>
-                <Button size="sm" icon={<Check size={12} />} loading={busy === 'approve'} disabled={!!busy} onClick={() => run('approve', () => adminInvoicesApi.approveBank(inv._id), 'Payment confirmed. The invoice is paid.', 'Could not confirm it.')}>Confirm payment</Button>
-                <Button size="sm" variant="danger" icon={<X size={12} />} disabled={!!busy} onClick={() => setDialog('reject')}>Reject</Button>
+                <Button size="sm" loading={busy === 'approve'} disabled={!!busy} onClick={() => run('approve', () => adminInvoicesApi.approveBank(inv._id), 'Payment confirmed. The invoice is paid.', 'Could not confirm it.')}><Check size={13} /> Confirm payment</Button>
+                <Button size="sm" variant="danger" disabled={!!busy} onClick={() => setDialog('reject')}><X size={13} /> Reject</Button>
               </div>
             </section>
           )}
@@ -182,6 +182,12 @@ export function InvoiceDetail() {
       {dialog === 'reject' && <ReasonModal title="Reject this bank transfer?" label="Reason (emailed to the client)" action="Reject" required busy={busy === 'reject'} onClose={() => setDialog(null)}
         note="The invoice stays unpaid and the client can upload the right receipt or pay another way."
         onConfirm={reason => run('reject', () => adminInvoicesApi.rejectBank(inv._id, reason), 'Rejected. The client was told why.', 'Could not reject it.')} />}
+      {dialog === 'delete' && (
+        <Modal title="Delete this draft?" width={460} onClose={() => setDialog(null)} mobileSheet
+          footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setDialog(null)}>Cancel</Button><Button variant="danger" loading={busy === 'del'} onClick={() => run('del', async () => { await adminInvoicesApi.remove(inv._id); navigate('/admin/invoices'); }, 'Draft deleted.', 'Could not delete it.')}>Delete draft</Button></div>}>
+          <p className="text-[12.5px] text-slate">The draft for {inv.client.company || inv.client.name} ({money(inv.total, inv.currency)}) is removed. This cannot be undone.</p>
+        </Modal>
+      )}
       {dialog === 'details' && <DetailsModal inv={inv} busy={busy === 'details'} onClose={() => setDialog(null)} onSave={body => run('details', () => adminInvoicesApi.update(inv._id, body), 'Invoice updated.', 'Could not save.')} />}
     </>
   );
@@ -245,7 +251,6 @@ function DetailsModal({ inv, busy, onClose, onSave }: { inv: Invoice; busy: bool
         <Textarea label="Memo" rows={2} value={f.memo} onChange={e => setF({ ...f, memo: e.target.value })} />
         <Textarea label="Footer" rows={2} value={f.footer} onChange={e => setF({ ...f, footer: e.target.value })} />
         <Textarea label="Internal note" rows={2} value={f.internalNote} onChange={e => setF({ ...f, internalNote: e.target.value })} />
-        <Button className="self-start" size="xs" variant="ghost" onClick={() => navigator.clipboard?.writeText(inv.payUrl ?? '')}><Copy size={12} /> Copy pay link</Button>
       </div>
     </Modal>
   );

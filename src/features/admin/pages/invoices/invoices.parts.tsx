@@ -14,7 +14,7 @@ export const Footer = ({ onClose, busy, label, onSave, disabled }: { onClose: ()
 );
 
 const STATUS_COLOR: Record<InvoiceStatus, BadgeColor> = { draft: 'gray', open: 'blue', paid: 'green', void: 'gray', uncollectible: 'red' };
-/** Draft / Open / Paid…; an open invoice past its due date reads Overdue; a receipt waiting reads To confirm. */
+/** Draft / Unpaid / Paid…; an open invoice past its due date reads Overdue; a receipt waiting reads To confirm. */
 export function InvoiceStatusBadge({ status, overdue, toConfirm }: { status: InvoiceStatus; overdue?: boolean; toConfirm?: boolean }) {
   if (toConfirm) return <Badge size="sm" color="yellow">To confirm</Badge>;
   if (overdue && status === 'open') return <Badge size="sm" color="red">Overdue</Badge>;

@@ -5,7 +5,7 @@ import { formatPKR } from './salesOps';
 /** Custom invoices for services beyond the plan (Super Admin → Invoices), the client's pay page, and the seller's list. */
 export type InvoiceCurrency = 'USD' | 'PKR';
 export type InvoiceStatus = 'draft' | 'open' | 'paid' | 'void' | 'uncollectible';
-export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = { draft: 'Draft', open: 'Open', paid: 'Paid', void: 'Void', uncollectible: 'Uncollectible' };
+export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = { draft: 'Draft', open: 'Unpaid', paid: 'Paid', void: 'Void', uncollectible: 'Uncollectible' };
 export const PAID_METHOD_LABELS: Record<string, string> = { card: 'Card', bank_transfer: 'Bank transfer', cash: 'Cash', cheque: 'Cheque', card_offline: 'Card (outside Solvexo)', other: 'Other' };
 export const MANUAL_METHODS = ['bank_transfer', 'cash', 'cheque', 'card_offline', 'other'] as const;
 
