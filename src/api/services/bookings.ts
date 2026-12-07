@@ -19,6 +19,10 @@ export interface BookableService {
   inPersonAddress: InPersonAddress | null;
   paymentMode: PaymentMode;
   reminderHours?: number;
+  bufferMinutes?: number;
+  minNoticeHours?: number;
+  maxAdvanceDays?: number;
+  depositPercent?: number;
   status: ServiceStatus;
   hasAvailability?: boolean;
 }
@@ -35,6 +39,10 @@ export interface ServiceInput {
   inPersonAddress?: InPersonAddress;
   paymentMode?: PaymentMode;
   reminderHours?: number;
+  bufferMinutes?: number;
+  minNoticeHours?: number;
+  maxAdvanceDays?: number;
+  depositPercent?: number;
   status?: ServiceStatus;
 }
 
@@ -55,6 +63,10 @@ export interface BookingRow {
   paymentProvider: string | null;
   status: string;
   buyerNote: string | null;
+  providerId?: string | null;
+  providerName?: string | null;
+  amountPaid?: number;
+  balanceDue?: number;
 }
 
 interface Wrapped<T> { success: boolean; data: T }
@@ -75,7 +87,7 @@ export const apiSetServiceAvailability = (storeId: string, serviceId: string, we
   client.put(`${base(storeId)}/services/${serviceId}/availability`, { weeklyRules }) as Promise<unknown>;
 
 // ── Seller: bookings ─────────────────────────────────────────────────────────
-export const apiListSellerBookings = (storeId: string, params: { status?: string; page?: number; limit?: number }) =>
+export const apiListSellerBookings = (storeId: string, params: { status?: string; page?: number; limit?: number; from?: string; to?: string; providerId?: string; serviceId?: string }) =>
   (client.get(`${base(storeId)}/bookings`, { params }) as Promise<Wrapped<{ pagination: { page: number; limit: number; total: number; pages: number }; bookings: BookingRow[] }>>).then((r) => r.data);
 export const apiConfirmBooking = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/confirm`, {}) as Promise<unknown>;
 export const apiCompleteBooking = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/complete`, {}) as Promise<unknown>;
@@ -84,16 +96,48 @@ export const apiCancelSellerBooking = (storeId: string, id: string, reason?: str
 export const apiSetBookingMeetingLink = (storeId: string, id: string, meetingLink: string) =>
   client.patch(`${base(storeId)}/bookings/${id}/meeting-link`, { meetingLink }) as Promise<unknown>;
 
+export const apiMarkBookingNoShow = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/no-show`, {}) as Promise<unknown>;
+export const apiMarkBookingBalancePaid = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/balance-paid`, {}) as Promise<unknown>;
+
+// ── Seller: staff (the people who take appointments) ─────────────────────────
+export interface ProviderException { date: string; type: 'closed' | 'custom'; customStart?: string | null; customEnd?: string | null }
+export interface ServiceProvider {
+  _id: string; name: string; image: string | null; serviceIds: string[]; status: 'active' | 'inactive';
+  weeklyRules: WeeklyRule[]; exceptions: ProviderException[];
+}
+export interface ProviderInput { name?: string; image?: string; serviceIds?: string[]; weeklyRules?: WeeklyRule[]; exceptions?: ProviderException[]; status?: 'active' | 'inactive' }
+export const apiListProviders = (storeId: string) =>
+  (client.get(`${base(storeId)}/providers`) as Promise<Wrapped<ServiceProvider[]>>).then((r) => (r.data ?? []).map((p) => ({ ...p, exceptions: (p.exceptions ?? []).map((e) => ({ ...e, date: String(e.date).slice(0, 10) })) })));
+export const apiCreateProvider = (storeId: string, body: ProviderInput) => client.post(`${base(storeId)}/providers`, body) as Promise<unknown>;
+export const apiUpdateProvider = (storeId: string, id: string, body: ProviderInput) => client.patch(`${base(storeId)}/providers/${id}`, body) as Promise<unknown>;
+export const apiRemoveProvider = (storeId: string, id: string) =>
+  (client.delete(`${base(storeId)}/providers/${id}`) as Promise<Wrapped<{ upcomingBookings: number }>>).then((r) => r.data?.upcomingBookings ?? 0);
+
+// ── Customer: manage one booking through the link in the email (no login) ────
+export interface ManagedBooking {
+  id: string; storeId: string; serviceId: string; storeName: string; timeZone?: string; serviceName: string; durationMinutes: number | null; providerName: string | null;
+  date: string; startTime: string; endTime: string; status: string; locationType: LocationType; meetingLink: string | null;
+  price: number; currency: string; amountPaid: number; balanceDue: number; cancellationWindowHours: number; canChange: boolean;
+}
+export const apiManageGetBooking = (token: string) =>
+  (client.get(`/api/bookings/manage/${encodeURIComponent(token)}`) as Promise<Wrapped<ManagedBooking>>).then((r) => r.data);
+export const apiManageCancelBooking = (token: string, reason?: string) =>
+  client.patch(`/api/bookings/manage/${encodeURIComponent(token)}/cancel`, { reason }) as Promise<unknown>;
+export const apiManageRescheduleBooking = (token: string, body: { date: string; startTime: string }) =>
+  client.patch(`/api/bookings/manage/${encodeURIComponent(token)}/reschedule`, body) as Promise<unknown>;
+
 // ── Buyer (storefront) ───────────────────────────────────────────────────────
-export interface PublicBookableService extends BookableService { images?: string[] }
+export interface PublicProvider { _id: string; name: string; image: string | null }
+export interface PublicBookableService extends BookableService { images?: string[]; providers?: PublicProvider[]; timeZone?: string }
 
 export const apiPublicBookableServices = (storeId: string) =>
   (client.get(`/api/bookings/public/${storeId}/services`) as Promise<Wrapped<PublicBookableService[]>>).then((r) => r.data);
-export const apiPublicServiceSlots = (storeId: string, serviceId: string, date: string) =>
-  (client.get(`/api/bookings/public/${storeId}/services/${serviceId}/slots`, { params: { date } }) as Promise<Wrapped<{ startTime: string; endTime: string }[] | { slots: { startTime: string; endTime: string }[] }>>).then((r) => (Array.isArray(r.data) ? r.data : r.data?.slots ?? []));
+export interface PublicSlot { startTime: string; endTime: string; spotsLeft?: number; providerIds?: string[] }
+export const apiPublicServiceSlots = (storeId: string, serviceId: string, date: string, providerId?: string) =>
+  (client.get(`/api/bookings/public/${storeId}/services/${serviceId}/slots`, { params: { date, ...(providerId ? { providerId } : {}) } }) as Promise<Wrapped<PublicSlot[] | { slots: PublicSlot[] }>>).then((r) => (Array.isArray(r.data) ? r.data : r.data?.slots ?? []));
 export const apiBookAppointment = (
   storeId: string,
-  body: { serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string; packagePurchaseId?: string },
+  body: { serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string; packagePurchaseId?: string; providerId?: string },
 ) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string } }>>;
 export interface MyBooking extends Omit<BookingRow, 'serviceName' | 'buyer'> { service?: { name: string } | null }
 export const apiMyBookings = (storeId: string) =>

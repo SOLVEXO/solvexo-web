@@ -4,12 +4,14 @@ import {
   apiArchiveBookableService, apiCancelSellerBooking, apiCompleteBooking, apiConfirmBooking, apiCreateBookableService,
   apiGetServiceAvailabilityFull, apiListBookableServices, apiListSellerBookings, apiSetBookingMeetingLink, apiSaveServiceAvailability,
   apiUpdateBookableService, apiListServicePackages, apiCreateServicePackage, apiUpdateServicePackage, apiArchiveServicePackage,
-  apiSellerRescheduleBooking,
+  apiSellerRescheduleBooking, apiMarkBookingNoShow, apiMarkBookingBalancePaid,
   type BookableService, type BookingRow, type LocationType, type PaymentMode, type ServiceInput, type ServiceStatus, type WeeklyRule,
   type ServiceAvailabilityData, type ServicePackage,
 } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { ClosedDaysModal } from './ClosedDaysModal';
+import { StaffTab } from './StaffTab';
+import { CalendarTab } from './CalendarTab';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
@@ -39,17 +41,19 @@ function ErrorLine({ message, onRetry }: { message: string; onRetry: () => void 
 interface FormState {
   name: string; description: string; durationMinutes: string; price: string; capacityPerSlot: string; cancellationWindowHours: string;
   locationTypes: LocationType[]; addressLine1: string; city: string; phone: string; paymentMode: PaymentMode; status: ServiceStatus;
-  reminderHours: string;
+  reminderHours: string; bufferMinutes: string; minNoticeHours: string; maxAdvanceDays: string; depositPercent: string;
 }
 const BLANK: FormState = {
   name: '', description: '', durationMinutes: '60', price: '', capacityPerSlot: '1', cancellationWindowHours: '24',
   locationTypes: ['virtual'], addressLine1: '', city: '', phone: '', paymentMode: 'pay_later', status: 'draft', reminderHours: '24',
+  bufferMinutes: '0', minNoticeHours: '0', maxAdvanceDays: '90', depositPercent: '0',
 };
 const fromService = (s: BookableService): FormState => ({
   name: s.name, description: s.description ?? '', durationMinutes: String(s.durationMinutes), price: String(s.price),
   capacityPerSlot: String(s.capacityPerSlot), cancellationWindowHours: String(s.cancellationWindowHours), locationTypes: [...s.locationTypes],
   addressLine1: s.inPersonAddress?.addressLine1 ?? '', city: s.inPersonAddress?.city ?? '', phone: s.inPersonAddress?.phone ?? '',
   paymentMode: s.paymentMode ?? 'online', status: s.status, reminderHours: String(s.reminderHours ?? 24),
+  bufferMinutes: String(s.bufferMinutes ?? 0), minNoticeHours: String(s.minNoticeHours ?? 0), maxAdvanceDays: String(s.maxAdvanceDays ?? 90), depositPercent: String(s.depositPercent ?? 0),
 });
 
 /** Returns an error message, or the API payload. */
@@ -68,6 +72,10 @@ function buildInput(f: FormState, currency: string): { error: string } | { input
       capacityPerSlot: Math.max(1, Number(f.capacityPerSlot) || 1), cancellationWindowHours: Math.max(0, Number(f.cancellationWindowHours) || 0),
       locationTypes: f.locationTypes, paymentMode: f.paymentMode, status: f.status,
       reminderHours: Math.min(72, Math.max(0, Math.floor(Number(f.reminderHours) || 0))),
+      bufferMinutes: Math.min(120, Math.max(0, Math.floor(Number(f.bufferMinutes) || 0))),
+      minNoticeHours: Math.min(720, Math.max(0, Math.floor(Number(f.minNoticeHours) || 0))),
+      maxAdvanceDays: Math.min(365, Math.max(1, Math.floor(Number(f.maxAdvanceDays) || 90))),
+      depositPercent: f.paymentMode === 'online' ? Math.min(90, Math.max(0, Math.floor(Number(f.depositPercent) || 0))) : 0,
       ...(needsAddress ? { inPersonAddress: { addressLine1: f.addressLine1.trim(), city: f.city.trim(), phone: f.phone.trim() } } : {}),
     },
   };
@@ -126,6 +134,14 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
             <option value="online">Card when booking (needs your connected Stripe account)</option>
           </Select>
         </label>
+        {f.paymentMode === 'online' && (
+          <Input label="Deposit by card when booking (% of the price, 0 = pay everything now)" type="number" min={0} max={90} value={f.depositPercent} onChange={set('depositPercent')} />
+        )}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Input label="Gap after each appointment (minutes)" type="number" min={0} max={120} value={f.bufferMinutes} onChange={set('bufferMinutes')} />
+          <Input label="Book at least (hours ahead)" type="number" min={0} max={720} value={f.minNoticeHours} onChange={set('minNoticeHours')} />
+          <Input label="Book at most (days ahead)" type="number" min={1} max={365} value={f.maxAdvanceDays} onChange={set('maxAdvanceDays')} />
+        </div>
         <Input label="Remind the client (hours before, 0 = no reminder)" type="number" min={0} max={72} value={f.reminderHours} onChange={set('reminderHours')} />
         <label className="flex flex-col gap-1 text-[12px]">Status
           <Select value={f.status} onChange={set('status')}>
@@ -324,7 +340,7 @@ function ServicesTab({ storeId, currency }: { storeId: string; currency: string 
 
 const STATUS_FILTERS = [
   { id: '', label: 'All' }, { id: 'confirmed', label: 'Confirmed' }, { id: 'pending_payment', label: 'Waiting for payment' },
-  { id: 'completed', label: 'Completed' }, { id: 'cancelled_by_buyer', label: 'Cancelled by client' }, { id: 'cancelled_by_seller', label: 'Cancelled by you' },
+  { id: 'completed', label: 'Completed' }, { id: 'no_show', label: 'No-show' }, { id: 'cancelled_by_buyer', label: 'Cancelled by client' }, { id: 'cancelled_by_seller', label: 'Cancelled by you' },
 ];
 
 function BookingsTab({ storeId }: { storeId: string }) {
@@ -345,14 +361,16 @@ function BookingsTab({ storeId }: { storeId: string }) {
 
   const columns: TableColumn<BookingRow>[] = [
     { key: 'when', header: 'When', render: (b) => <span className="font-medium text-carbon">{new Date(b.date).toLocaleDateString()} · {b.startTime}-{b.endTime}</span> },
-    { key: 'svc', header: 'Service', render: (b) => b.serviceName },
+    { key: 'svc', header: 'Service', render: (b) => <span>{b.serviceName}{b.providerName && <span className="block text-[11px] text-slate">with {b.providerName}</span>}</span> },
     { key: 'who', header: 'Client', render: (b) => <span>{b.buyer?.name || '—'}<span className="block text-[11px] text-slate">{b.buyer?.email}</span></span> },
-    { key: 'pay', header: 'Price', render: (b) => `${b.currency} ${b.price}${b.paymentProvider === 'pay_later' ? ' (collect at appointment)' : ''}` },
+    { key: 'pay', header: 'Price', render: (b) => (<span>{b.currency} {b.price}{(b.balanceDue ?? 0) > 0 && <span className="block text-[11px] text-orange-700">{b.currency} {b.balanceDue} to collect at the appointment</span>}</span>) },
     { key: 'status', header: 'Status', render: (b) => <StatusBadge status={b.status} size="sm" /> },
     { key: 'a', header: 'Actions', align: 'right', render: (b) => (
       <div className="flex flex-wrap justify-end gap-1.5">
         {b.status === 'pending_payment' && <Button size="xs" onClick={() => void run(() => apiConfirmBooking(storeId, b._id), 'Booking confirmed')}>Confirm</Button>}
         {b.status === 'confirmed' && <Button size="xs" onClick={() => void run(() => apiCompleteBooking(storeId, b._id), 'Marked as completed')}>Mark completed</Button>}
+        {(b.balanceDue ?? 0) > 0 && ['confirmed', 'completed'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => void run(() => apiMarkBookingBalancePaid(storeId, b._id), 'Balance marked as collected')}>Balance collected</Button>}
+        {['confirmed', 'completed'].includes(b.status) && new Date(b.date).getTime() <= Date.now() && <Button size="xs" variant="outline" onClick={() => void run(() => apiMarkBookingNoShow(storeId, b._id), 'Marked as no-show')}>No-show</Button>}
         {b.locationType === 'virtual' && ['confirmed', 'pending_payment'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => { setLink(b); setLinkText(b.meetingLink ?? ''); }}>Meeting link</Button>}
         {['confirmed', 'pending_payment'].includes(b.status) && b.serviceId && <Button size="xs" variant="outline" onClick={() => { setMove(b); setPick(null); }}>Change time</Button>}
         {['confirmed', 'pending_payment'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => { setCancel(b); setReason(''); }}>Cancel</Button>}
@@ -404,14 +422,14 @@ function BookingsTab({ storeId }: { storeId: string }) {
 
 export default function AppointmentsHub() {
   const { storeId, store } = useStoreWorkspace();
-  const [tab, setTab] = useState<'services' | 'bookings'>('services');
+  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'team'>('services');
   const currency = store?.baseCurrency ?? 'USD';
   return (
     <>
       <StorePageHeader title="Appointments" subtitle="Services clients can book: consultations, coaching, visits" />
       <div className="flex flex-col gap-4 px-4 pt-5 pb-10 lg:px-7">
-        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'bookings', label: 'Bookings' }]} active={tab} onChange={(id) => setTab(id as 'services' | 'bookings')} />
-        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
+        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'team', label: 'Team' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
+        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : <BookingsTab storeId={storeId} />}
       </div>
     </>
   );

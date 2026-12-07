@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { errorMessage } from '@/api/errorMessage';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { TokenStorage, isGuestUser, startAndSaveGuestSession, apiSetGuestContact } from '@/api/services/auth';
 import {
   apiBookAppointment, apiCancelMyBooking, apiMyBookings, apiPublicBookableServices, apiPublicServiceSlots,
   apiPublicServiceDetail, apiMyPackages, apiPurchasePackage, apiRescheduleMyBooking,
-  type LocationType, type MyBooking, type MyPackage, type PublicBookableService, type ServicePackage,
+  type LocationType, type MyBooking, type MyPackage, type PublicBookableService, type PublicProvider, type PublicSlot, type ServicePackage,
 } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
+import { AddToCalendar, ManageBookingPanel, calendarEventOf } from '@/components/comman/bookings/ManageBookingPanel';
+import type { CalendarEvent } from '@/utils/calendarLinks';
 
 const LOCATION_LABEL: Record<LocationType, string> = { virtual: 'Online', in_person: 'At the store', customer_address: 'At your address' };
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -34,7 +36,12 @@ export function DefaultBookingsPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [picked, setPicked] = useState<PublicBookableService | null>(null);
   const [date, setDate] = useState(todayIso());
-  const [slots, setSlots] = useState<{ startTime: string; endTime: string }[] | null>(null);
+  const [slots, setSlots] = useState<PublicSlot[] | null>(null);
+  const [params] = useSearchParams();
+  const manageToken = params.get('manage');
+  const [providers, setProviders] = useState<PublicProvider[]>([]);
+  const [providerId, setProviderId] = useState('');
+  const [booked, setBooked] = useState<{ id: string; event: CalendarEvent } | null>(null);
   const [slotError, setSlotError] = useState<string | null>(null);
   const [startTime, setStartTime] = useState('');
   const [locationType, setLocationType] = useState<LocationType>('virtual');
@@ -61,17 +68,17 @@ export function DefaultBookingsPage() {
   useEffect(() => {
     if (!picked || !date) return;
     let off = false;
-    apiPublicServiceSlots(storeId, picked._id, date)
+    apiPublicServiceSlots(storeId, picked._id, date, providerId || undefined)
       .then((r) => { if (!off) { setSlots(r); setSlotError(null); } })
       .catch((e) => { if (!off) { setSlots([]); setSlotError(errorMessage(e, 'Could not load the free times')); } });
     return () => { off = true; };
-  }, [picked, date, storeId]);
+  }, [picked, date, storeId, providerId]);
 
   function choose(s: PublicBookableService) {
     setPicked(s); setSlots(null); setSlotError(null); setStartTime(''); setMessage(null);
     setLocationType(s.locationTypes[0] ?? 'virtual');
-    setUsePkg(''); setPkgs([]);
-    apiPublicServiceDetail(storeId, s._id).then((d) => setPkgs((d.packages ?? []).filter((p) => p.status === 'active'))).catch(() => undefined);
+    setUsePkg(''); setPkgs([]); setProviders([]); setProviderId(''); setBooked(null);
+    apiPublicServiceDetail(storeId, s._id).then((d) => { setPkgs((d.packages ?? []).filter((p) => p.status === 'active')); setProviders(d.providers ?? []); }).catch(() => undefined);
   }
 
   async function buyPackage(p: ServicePackage) {
@@ -113,10 +120,14 @@ export function DefaultBookingsPage() {
       await apiBookAppointment(storeId, {
         serviceId: picked._id, date, startTime, locationType,
         ...(usePkg ? { packagePurchaseId: usePkg } : {}),
+        ...(providerId ? { providerId } : {}),
         ...(locationType === 'customer_address' ? { serviceAddress: { addressLine1: address.addressLine1.trim(), city: address.city.trim(), phone: address.phone.trim() } } : {}),
         ...(note.trim() ? { buyerNote: note.trim() } : {}),
       });
       setMessage({ ok: true, text: usePkg ? `Booked for ${date} at ${startTime} using your package.` : picked.paymentMode === 'pay_later' ? `Booked for ${date} at ${startTime}. You pay at the appointment.` : `Booked and paid for ${date} at ${startTime}.` });
+      const endTime = slots?.find((sl) => sl.startTime === startTime)?.endTime ?? startTime;
+      const who = providerId ? providers.find((p) => p._id === providerId)?.name : undefined;
+      setBooked({ id: `${picked._id}-${date}-${startTime}`, event: calendarEventOf({ serviceName: picked.name + (who ? ` with ${who}` : ''), storeName: store.name, date, startTime, endTime, timeZone: picked.timeZone, locationType }) });
       setPicked(null); setStartTime(''); setSlots(null); setNote('');
       loadMine();
     } catch (err) {
@@ -137,7 +148,9 @@ export function DefaultBookingsPage() {
       <h1 className="m-0 mb-2 text-2xl font-semibold">Book an appointment</h1>
       <p className="m-0 mb-6 text-sm opacity-70">Choose a service, a day and a free time.</p>
 
+      {manageToken && <ManageBookingPanel token={manageToken} />}
       {message && <p role={message.ok ? 'status' : 'alert'} className="mb-4 rounded-lg border px-4 py-3 text-sm" style={border}>{message.text}</p>}
+      {booked && <div className="mb-4 flex flex-col gap-2 text-sm"><span>Add it to your calendar:</span><AddToCalendar event={booked.event} uid={booked.id} /></div>}
       {loadError && <p role="alert" className="mb-4 text-sm">{loadError}</p>}
       {services === null && <p className="text-sm opacity-70">Loading…</p>}
       {services?.length === 0 && !loadError && <p className="text-sm opacity-70">There are no services to book right now.</p>}
@@ -156,6 +169,14 @@ export function DefaultBookingsPage() {
 
             {picked?._id === s._id && (
               <form onSubmit={book} className="mt-4 flex flex-col gap-3 border-t pt-4" style={border}>
+                {providers.length > 0 && (
+                  <label className="flex flex-col gap-1 text-sm">With
+                    <select value={providerId} onChange={(e) => { setProviderId(e.target.value); setStartTime(''); setSlots(null); }} className="h-10 rounded-lg border bg-transparent px-3" style={border}>
+                      <option value="">Anyone who is free</option>
+                      {providers.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}
+                    </select>
+                  </label>
+                )}
                 <label className="flex flex-col gap-1 text-sm">Day
                   <input type="date" min={todayIso()} value={date} onChange={(e) => { setDate(e.target.value); setStartTime(''); setSlots(null); }} className="h-10 rounded-lg border bg-transparent px-3" style={border} />
                 </label>
