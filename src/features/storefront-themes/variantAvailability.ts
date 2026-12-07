@@ -8,6 +8,8 @@ import type { ProductVariant } from '@/api/services/marketplace';
  *  never tracked (Shopify: inventory tracking off). */
 export function variantAvailable(v: ProductVariant | null | undefined, isDigital: boolean): number {
   if (!v) return 0;
+  // A digital product sold from loaded keys can run out: the server flags it when no unsold key is left.
+  if (v.keysSoldOut) return 0;
   if (isDigital || v.unlimitedStock) return Infinity;
   return (Number(v.stock) || 0) - (Number(v.committedStock) || 0) - (Number(v.damagedStock) || 0) - (Number(v.inTransitStock) || 0);
 }
