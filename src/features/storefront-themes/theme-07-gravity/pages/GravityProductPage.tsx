@@ -214,7 +214,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     product_quantity: () => null,
     product_buy_buttons: () => (
 <>
-            {baseTheme.showStockStatus && <p className={`gxp-stock ${state === 'sold_out' ? 'is-out' : state === 'low' ? 'is-low' : ''}`} aria-live="polite">
+            {baseTheme.showStockStatus && (!isDigital || state === 'sold_out') && <p className={`gxp-stock ${state === 'sold_out' ? 'is-out' : state === 'low' ? 'is-low' : ''}`} aria-live="polite">
               {state === 'sold_out' ? ts('product.soldOut', 'Sold out') : state === 'low' ? lowText : state === 'preorder' ? ts('product.preorder', 'Pre-order') : ts('product.inStock', 'In stock')}
             </p>}
 

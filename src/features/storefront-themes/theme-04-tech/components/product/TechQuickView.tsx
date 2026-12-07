@@ -94,7 +94,7 @@ export function TechQuickView({ slug, onClose }: { slug: string; onClose: () => 
               tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, selected: t.colors.accent, selectedInk: t.colors.accentInk, bg: t.colors.bg, radius: t.fieldRadiusPx, buttonLook: 'outlined', borderWidth: 1.5, legendWeight: 600 }}
               soldOutLabel={ts('product.soldOut', 'Sold out')} onPick={v => { setPicked(p => ({ ...p, [name]: v })); setQty(1); }} />
           ))}
-          <TechStock inStock={state !== 'sold_out'} />
+          {(!isDigital || state === 'sold_out') && <TechStock inStock={state !== 'sold_out'} />}
           <div className="mt-auto flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center" style={{ border: `1px solid ${t.colors.border}`, borderRadius: t.fieldRadiusPx }}>

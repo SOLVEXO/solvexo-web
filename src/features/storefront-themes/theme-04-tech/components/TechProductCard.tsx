@@ -45,6 +45,8 @@ export function TechProductCard({ product, currency, layout = 'grid' }: { produc
   const show = (n: number, compare = false) => displayMoney({ currency, convert, canConvert }, n, base, { ...ref, compare });
   const sale = saleInfo({ currency, convert, canConvert, fixedPriceFor }, price, product.compareAtPrice, base, ref);
   const inStock = product.inStock !== false;
+  // Shopify shows no stock text for a product that doesn't track quantity (digital): only a real "Sold out" is shown.
+  const showStock = !inStock || product.type !== 'digital';
   const hasVariant = !!product.variantId;
   const filtered = useFilteredVariant(product.variants);
   const to = `/product/${handleOf(product)}${filtered.variantId ? `?variant=${filtered.variantId}` : ''}`;
@@ -143,7 +145,7 @@ export function TechProductCard({ product, currency, layout = 'grid' }: { produc
       <article className="tx-card gap-4 p-4 grid-cols-[96px_1fr] sm:grid-cols-[180px_1fr_auto]" data-style={t.productCardStyle} style={{ display: 'grid', background: t.colors.bg, color: t.colors.ink, fontFamily: t.fonts.body, borderRadius: t.cardRadiusPx }}>
         {imageBox}
         <div className="flex min-w-0 flex-col gap-2">
-          <TechStock inStock={inStock} />
+          {showStock && <TechStock inStock={inStock} />}
           {b.cardTag && infoText && <p className="m-0 text-xs uppercase" style={{ color: t.colors.inkMuted, letterSpacing: '.06em' }}>{b.cardInfoLine === 'vendor' ? <VendorLink name={product.vendor ?? ''} plain /> : infoText}</p>}
           <Link to={to} className="text-sm font-medium no-underline hover:underline" style={{ color: t.colors.ink }}>{cased('product', p.name)}</Link>
           {t.showCardRating && <TechStars value={product.averageRating ?? 0} />}
@@ -161,7 +163,7 @@ export function TechProductCard({ product, currency, layout = 'grid' }: { produc
 
   return (
     <article className="tx-card gap-2 p-3" data-style={t.productCardStyle} data-fx-align={b.cardTextAlign} data-fx-hover={b.cardHover} style={{ background: t.colors.bg, color: t.colors.ink, fontFamily: t.fonts.body, borderRadius: t.cardRadiusPx }}>
-      <TechStock inStock={inStock} />
+      {showStock && <TechStock inStock={inStock} />}
       <div className="relative">
         {imageBox}
         {(quickBtn || heartBtn || compareBtn) && <div className="tx-card-actions">{quickBtn}{heartBtn}{compareBtn}</div>}
