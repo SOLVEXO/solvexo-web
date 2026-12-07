@@ -93,7 +93,7 @@ const RAW_NAV: { group: string; items: NavItem[]; collapsible?: boolean; groupIc
       { id: 'orders',   Icon: Package,  label: 'Orders',       path: 'orders',  requiredPermission: 'orders.view' },
       { id: 'digital', Icon: Package, label: 'Digital', path: 'digital', requiredPermission: ['digital.view', 'members.manage', 'courses.manage', 'licenses.manage'] },
       // Bookable services (consultations, coaching, visits). The booking routes are owner-only on the API, so staff never see this item.
-      { id: 'appointments', Icon: CalendarClock, label: 'Appointments', path: 'appointments' },
+      { id: 'appointments', Icon: CalendarClock, label: 'Appointments', path: 'appointments', requiredPermission: 'bookings.view' },
       { id: 'wholesale', Icon: Package, label: 'Wholesale', path: 'wholesale', requiredPermission: ['b2b.view', 'b2b.manage'], requiredEntitlement: 'b2bWholesaleAllowed' },
       // Point of sale back office (the till itself is the POS app). Part of the plan from Grow up: hidden, blocked by URL and refused by the API on Basic.
       { id: 'pos', Icon: Store, label: 'POS', path: 'pos', requiredPermission: 'pos.view', requiredEntitlement: 'posAllowed' },

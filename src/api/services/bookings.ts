@@ -169,10 +169,10 @@ export const apiMarkBookingBalancePaid = (storeId: string, id: string) => client
 // ── Seller: staff (the people who take appointments) ─────────────────────────
 export interface ProviderException { date: string; type: 'closed' | 'custom'; customStart?: string | null; customEnd?: string | null }
 export interface ServiceProvider {
-  _id: string; name: string; image: string | null; serviceIds: string[]; status: 'active' | 'inactive';
+  _id: string; name: string; image: string | null; serviceIds: string[]; status: 'active' | 'inactive'; staffId?: string | null;
   weeklyRules: WeeklyRule[]; exceptions: ProviderException[];
 }
-export interface ProviderInput { name?: string; image?: string; serviceIds?: string[]; weeklyRules?: WeeklyRule[]; exceptions?: ProviderException[]; status?: 'active' | 'inactive' }
+export interface ProviderInput { staffId?: string; name?: string; image?: string; serviceIds?: string[]; weeklyRules?: WeeklyRule[]; exceptions?: ProviderException[]; status?: 'active' | 'inactive' }
 export const apiListProviders = (storeId: string) =>
   (client.get(`${base(storeId)}/providers`) as Promise<Wrapped<ServiceProvider[]>>).then((r) => (r.data ?? []).map((p) => ({ ...p, exceptions: (p.exceptions ?? []).map((e) => ({ ...e, date: String(e.date).slice(0, 10) })) })));
 export const apiCreateProvider = (storeId: string, body: ProviderInput) => client.post(`${base(storeId)}/providers`, body) as Promise<unknown>;

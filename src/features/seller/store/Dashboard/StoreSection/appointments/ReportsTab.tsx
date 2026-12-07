@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { apiBookingReport } from '@/api/services/bookings';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { Card, Input } from '@/components/comman/ui';
+import { money } from './money';
 
 const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -23,7 +24,7 @@ function Bars({ title, labels, values }: { title: string; labels: string[]; valu
 }
 
 /** How the business is doing: busy days and hours, no-shows, money still owed, top services. */
-export function ReportsTab({ storeId }: { storeId: string }) {
+export function ReportsTab({ storeId, currency }: { storeId: string; currency: string }) {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const loaded = useKeyedLoad(() => apiBookingReport(storeId, { ...(from ? { from } : {}), ...(to ? { to } : {}) }), `report:${storeId}:${from}:${to}`);
@@ -41,8 +42,8 @@ export function ReportsTab({ storeId }: { storeId: string }) {
           <p className="m-0 text-[12px] text-slate">{r.from} to {r.to}</p>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
             {stat('Bookings', r.totals.bookings)}
-            {stat('Collected', r.totals.collected)}
-            {stat('Still owed', r.totals.outstanding)}
+            {stat('Collected', money(r.totals.collected, currency))}
+            {stat('Still owed', money(r.totals.outstanding, currency))}
             {stat('No-show rate', `${r.totals.noShowRate}%`)}
             {stat('Cancelled', `${r.totals.cancelled} (${r.totals.cancellationRate}%)`)}
             {stat('No-shows', r.totals.noShows)}
@@ -56,11 +57,11 @@ export function ReportsTab({ storeId }: { storeId: string }) {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div>
               <p className="m-0 mb-2 text-[13px] font-medium">Services</p>
-              {r.byService.length ? r.byService.map((s) => <div key={s.id} className="flex justify-between border-b border-bone py-1 text-[13px]"><span>{s.name}</span><span>{s.count} · {s.revenue}{s.noShows ? ` · ${s.noShows} no-show` : ''}</span></div>) : <p className="m-0 text-[13px] text-slate">No bookings in this period.</p>}
+              {r.byService.length ? r.byService.map((s) => <div key={s.id} className="flex justify-between border-b border-bone py-1 text-[13px]"><span>{s.name}</span><span>{s.count} · {money(s.revenue, currency)}{s.noShows ? ` · ${s.noShows} no-show` : ''}</span></div>) : <p className="m-0 text-[13px] text-slate">No bookings in this period.</p>}
             </div>
             <div>
               <p className="m-0 mb-2 text-[13px] font-medium">Team</p>
-              {r.byProvider.length ? r.byProvider.map((s) => <div key={s.id} className="flex justify-between border-b border-bone py-1 text-[13px]"><span>{s.name}</span><span>{s.count} · {s.revenue}</span></div>) : <p className="m-0 text-[13px] text-slate">No team bookings.</p>}
+              {r.byProvider.length ? r.byProvider.map((s) => <div key={s.id} className="flex justify-between border-b border-bone py-1 text-[13px]"><span>{s.name}</span><span>{s.count} · {money(s.revenue, currency)}</span></div>) : <p className="m-0 text-[13px] text-slate">No team bookings.</p>}
             </div>
           </div>
         </>

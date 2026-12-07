@@ -10,6 +10,7 @@ import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
 import { Button, Input, Select, StatusBadge } from '@/components/comman/ui';
 import { Modal } from '@/components/comman/ui/Modal';
+import { money } from './money';
 
 const HOUR_PX = 52;
 const FIRST_HOUR = 7;
@@ -60,7 +61,7 @@ function BookingDetail({ storeId, b, onClose, onChanged }: { storeId: string; b:
               <span className="text-slate">Client</span><span>{b.buyer?.name || '—'} <span className="text-slate">{b.buyer?.email}</span></span>
               {b.providerName && <><span className="text-slate">With</span><span>{b.providerName}</span></>}
               <span className="text-slate">Status</span><span><StatusBadge status={b.status} size="sm" /></span>
-              <span className="text-slate">Price</span><span>{b.currency} {b.price}{(b.balanceDue ?? 0) > 0 ? ` · ${b.currency} ${b.balanceDue} still to collect` : ''}</span>
+              <span className="text-slate">Price</span><span>{money(b.price, b.currency)}{(b.balanceDue ?? 0) > 0 ? ` · ${money(b.balanceDue ?? 0, b.currency)} still to collect` : ''}</span>
               {b.buyer?.phone && <><span className="text-slate">Phone</span><span>{b.buyer.phone}</span></>}
               {(b.partySize ?? 1) > 1 && <><span className="text-slate">People</span><span>{b.partySize}</span></>}
               {!!b.addons?.length && <><span className="text-slate">Extras</span><span>{b.addons.map((a) => a.name).join(', ')}</span></>}

@@ -7,6 +7,7 @@ import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker'
 import { useToast } from '@/contexts/ToastContext';
 import { Button, Input, Select } from '@/components/comman/ui';
 import { Modal } from '@/components/comman/ui/Modal';
+import { money } from './money';
 
 const LOC: Record<LocationType, string> = { virtual: 'Online', in_person: 'At your place', customer_address: "At the client's address" };
 
@@ -66,7 +67,7 @@ export function NewBookingModal({ storeId, services, providers, onClose, onCreat
           <Input label="Email (optional, we send the confirmation)" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           <label className="flex flex-col gap-1 text-[12px]">Service
             <Select value={serviceId} onChange={(e) => { setServiceId(e.target.value); setProviderId(''); setPick(null); setAddonIds([]); setLocation(''); }}>
-              {usable.map((s) => <option key={s._id} value={s._id}>{s.name} · {s.currency} {s.price}</option>)}
+              {usable.map((s) => <option key={s._id} value={s._id}>{s.name} · {money(s.price, s.currency)}</option>)}
             </Select>
           </label>
           {team.length > 0 && (
@@ -95,7 +96,7 @@ export function NewBookingModal({ storeId, services, providers, onClose, onCreat
             <fieldset className="flex flex-col gap-1">
               <legend className="mb-1 text-[12px] font-medium">Extras</legend>
               {service?.addons?.map((a) => (
-                <label key={a.id} className="flex items-center gap-2"><input type="checkbox" checked={addonIds.includes(a.id ?? '')} onChange={() => setAddonIds(addonIds.includes(a.id ?? '') ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id ?? ''])} /> {a.name} (+{service.currency} {a.price})</label>
+                <label key={a.id} className="flex items-center gap-2"><input type="checkbox" checked={addonIds.includes(a.id ?? '')} onChange={() => setAddonIds(addonIds.includes(a.id ?? '') ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id ?? ''])} /> {a.name} (+{money(a.price, service.currency)})</label>
               ))}
             </fieldset>
           )}

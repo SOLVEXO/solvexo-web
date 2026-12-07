@@ -6,6 +6,7 @@ import {
 } from '@/api/services/bookings';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
+import { apiListStaff } from '@/api/services/staff';
 import { Badge, Button, Card, Input, Table } from '@/components/comman/ui';
 import { Modal } from '@/components/comman/ui/Modal';
 import { HoursEditor } from './HoursEditor';
@@ -23,6 +24,8 @@ function ProviderModal({ storeId, provider, services, onClose, onSaved }: { stor
   const [off, setOff] = useState<ProviderException[]>(provider?.exceptions ?? []);
   const [offDate, setOffDate] = useState(todayIso());
   const [active, setActive] = useState(provider ? provider.status === 'active' : true);
+  const [staffId, setStaffId] = useState(provider?.staffId ?? '');
+  const logins = useKeyedLoad(() => apiListStaff(storeId).then((r) => (r.data ?? []).filter((m) => m.status === 'active')).catch(() => []), `logins:${storeId}`);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -36,7 +39,7 @@ function ProviderModal({ storeId, provider, services, onClose, onSaved }: { stor
     if (problem) { setErr(problem); return; }
     setBusy(true); setErr('');
     const body = {
-      name: name.trim(), image: image.trim(), serviceIds, status: active ? 'active' as const : 'inactive' as const,
+      name: name.trim(), image: image.trim(), serviceIds, staffId, status: active ? 'active' as const : 'inactive' as const,
       weeklyRules: rulesFromRows(days),
       exceptions: off.map((e) => ({ date: e.date, type: e.type, ...(e.type === 'custom' ? { customStart: e.customStart, customEnd: e.customEnd } : {}) })),
     };
@@ -52,6 +55,15 @@ function ProviderModal({ storeId, provider, services, onClose, onSaved }: { stor
       <div className="flex flex-col gap-4 text-[13px]">
         <Input label="Name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. Dr. Ayesha" />
         <Input label="Photo address (optional, https://…)" value={image} onChange={(e) => setImage(e.target.value)} />
+        {(logins.data?.length ?? 0) > 0 && (
+          <label className="flex flex-col gap-1 text-[12px]">Linked staff login (optional)
+            <select value={staffId} onChange={(e) => setStaffId(e.target.value)} className="h-9 rounded-lg border border-bone px-2 text-[13px]">
+              <option value="">Not linked</option>
+              {logins.data?.map((m) => <option key={m._id} value={m._id}>{m.name} ({m.email})</option>)}
+            </select>
+            <span className="text-slate">A linked person logs in with their own account and sees only their own appointments (not clients, reports or settings).</span>
+          </label>
+        )}
         <fieldset className="flex flex-col gap-1.5">
           <legend className="mb-1 font-medium">Which services does this person take?</legend>
           {services.length === 0 && <p className="m-0 text-slate">Add a service first.</p>}

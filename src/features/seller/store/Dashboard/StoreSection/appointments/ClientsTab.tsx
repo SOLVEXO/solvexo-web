@@ -6,8 +6,9 @@ import { useToast } from '@/contexts/ToastContext';
 import { Button, Card, Input, StatusBadge, Table } from '@/components/comman/ui';
 import { Modal } from '@/components/comman/ui/Modal';
 import type { TableColumn } from '@/components/comman/ui/Table';
+import { money } from './money';
 
-function ClientModal({ storeId, clientKey, onClose, onSaved }: { storeId: string; clientKey: string; onClose: () => void; onSaved: () => void }) {
+function ClientModal({ storeId, clientKey, currency, onClose, onSaved }: { storeId: string; clientKey: string; currency: string; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
   const loaded = useKeyedLoad(() => apiGetClient(storeId, clientKey), `client:${clientKey}`);
   const [note, setNote] = useState<string | null>(null);
@@ -38,7 +39,7 @@ function ClientModal({ storeId, clientKey, onClose, onSaved }: { storeId: string
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>{b.serviceName} · {b.date} {b.startTime}</span><StatusBadge status={b.status} />
                 </div>
-                <div className="text-[12px] text-slate">{b.currency} {b.price} · paid {b.amountPaid}{b.balanceDue > 0 ? ` · owes ${b.balanceDue}` : ''}</div>
+                <div className="text-[12px] text-slate">{money(b.price, b.currency || currency)} · paid {money(b.amountPaid, b.currency || currency)}{b.balanceDue > 0 ? ` · owes ${money(b.balanceDue, b.currency || currency)}` : ''}</div>
                 {b.answers?.map((a, i) => <div key={i} className="text-[12px] text-slate">{a.label}: {a.answer}</div>)}
               </li>
             ))}
@@ -50,7 +51,7 @@ function ClientModal({ storeId, clientKey, onClose, onSaved }: { storeId: string
 }
 
 /** Everyone who has booked, with their visit history and a private note. */
-export function ClientsTab({ storeId }: { storeId: string }) {
+export function ClientsTab({ storeId, currency }: { storeId: string; currency: string }) {
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<string | null>(null);
@@ -61,7 +62,7 @@ export function ClientsTab({ storeId }: { storeId: string }) {
     { key: 'visits', header: 'Visits', render: (r) => r.visits },
     { key: 'upcoming', header: 'Upcoming', render: (r) => r.upcoming },
     { key: 'noShows', header: 'No-shows', render: (r) => r.noShows },
-    { key: 'spent', header: 'Paid', render: (r) => r.spent },
+    { key: 'spent', header: 'Paid', render: (r) => money(r.spent, currency) },
     { key: 'last', header: 'Last visit', render: (r) => r.lastVisit ?? '—' },
     { key: 'open', header: 'Details', render: (r) => <Button size="xs" variant="outline" onClick={() => setOpen(r.key)}>{r.hasNote ? 'Open (has note)' : 'Open'}</Button> },
   ];
@@ -80,7 +81,7 @@ export function ClientsTab({ storeId }: { storeId: string }) {
           <Button size="xs" variant="outline" disabled={page * d.limit >= d.total} onClick={() => setPage(page + 1)}>Next</Button>
         </div>
       )}
-      {open && <ClientModal storeId={storeId} clientKey={open} onClose={() => setOpen(null)} onSaved={loaded.retry} />}
+      {open && <ClientModal storeId={storeId} currency={currency} clientKey={open} onClose={() => setOpen(null)} onSaved={loaded.retry} />}
     </Card>
   );
 }

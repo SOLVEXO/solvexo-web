@@ -12,6 +12,7 @@ import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker'
 import { ClosedDaysModal } from './ClosedDaysModal';
 import { StaffTab } from './StaffTab';
 import { HoursEditor } from './HoursEditor';
+import { money } from './money';
 import { rowsFromRules, rulesFromRows, validateRows, type DayRow } from './hoursRows';
 import { CalendarTab } from './CalendarTab';
 import { ClientsTab } from './ClientsTab';
@@ -265,7 +266,7 @@ function PackagesModal({ storeId, service, onClose }: { storeId: string; service
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
             {shown.map((p) => (
               <li key={p._id} className="flex items-center justify-between gap-2 rounded-lg border border-bone px-3 py-2">
-                <span><b>{p.name}</b> · {p.sessionsCount} sessions · {p.currency} {p.price} · valid {p.validityDays} days</span>
+                <span><b>{p.name}</b> · {p.sessionsCount} sessions · {money(p.price, p.currency)} · valid {p.validityDays} days</span>
                 <span className="flex gap-1.5"><Button size="xs" variant="outline" onClick={() => open(p)}>Edit</Button><Button size="xs" variant="outline" onClick={() => void archive(p)}>Archive</Button></span>
               </li>
             ))}
@@ -359,7 +360,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
     { key: 'when', header: 'When', render: (b) => <span className="font-medium text-carbon">{new Date(b.date).toLocaleDateString()} · {b.startTime}-{b.endTime}</span> },
     { key: 'svc', header: 'Service', render: (b) => <span>{b.serviceName}{b.providerName && <span className="block text-[11px] text-slate">with {b.providerName}</span>}</span> },
     { key: 'who', header: 'Client', render: (b) => <span>{b.buyer?.name || '—'}<span className="block text-[11px] text-slate">{b.buyer?.email}{b.buyer?.phone ? ` · ${b.buyer.phone}` : ''}</span></span> },
-    { key: 'pay', header: 'Price', render: (b) => (<span>{b.currency} {b.price}{(b.balanceDue ?? 0) > 0 && <span className="block text-[11px] text-orange-700">{b.currency} {b.balanceDue} to collect at the appointment</span>}</span>) },
+    { key: 'pay', header: 'Price', render: (b) => (<span>{money(b.price, b.currency)}{(b.balanceDue ?? 0) > 0 && <span className="block text-[11px] text-orange-700">{money(b.balanceDue ?? 0, b.currency)} to collect at the appointment</span>}</span>) },
     { key: 'status', header: 'Status', render: (b) => <StatusBadge status={b.status} size="sm" /> },
     { key: 'a', header: 'Actions', align: 'right', render: (b) => (
       <div className="flex flex-wrap justify-end gap-1.5">
@@ -435,7 +436,7 @@ export default function AppointmentsHub() {
         <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
         {creating && lists.data && <NewBookingModal storeId={storeId} services={lists.data.services} providers={lists.data.providers} onClose={() => setCreating(false)} onCreated={() => setRefresh((n) => n + 1)} />}
         <div key={refresh} className="contents">
-        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'clients' ? <ClientsTab storeId={storeId} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'reports' ? <ReportsTab storeId={storeId} /> : <BookingsTab storeId={storeId} />}
+        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'clients' ? <ClientsTab storeId={storeId} currency={currency} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'reports' ? <ReportsTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
         </div>
       </div>
     </>
