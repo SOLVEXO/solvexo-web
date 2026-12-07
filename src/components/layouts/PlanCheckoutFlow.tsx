@@ -122,6 +122,8 @@ export default function PlanCheckoutFlow({
           localCurrency={localCurrency}
           taxStoreId={storeId}
           onSubscribe={subscribe}
+          // Pakistan stores can also pay by bank transfer (the server decides; nothing shows when it is off).
+          bankTransfer={{ storeId, onPaid: planId => setPaidPlanId(planId) }}
           onContinue={finish}
           onViewPlans={() => setView('plans')}
           onBack={() => setView('plans')}

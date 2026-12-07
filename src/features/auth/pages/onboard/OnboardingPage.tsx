@@ -712,7 +712,8 @@ export function OnboardingPage() {
   // persisted to the draft BEFORE charging, so a declined card / reload never
   // creates a second store — the retry reuses it. Throws with a seller-facing
   // message on failure; the checkout page shows it inline.
-  const handleSubscribe = async (planId: string) => {
+  // `ensureStore` is that store step on its own: the bank transfer option uses it too.
+  const ensureStore = async (planId: string): Promise<string> => {
     let storeId = form.createdStoreId;
     if (!storeId) {
       const store = await createStore.execute({
@@ -732,6 +733,11 @@ export function OnboardingPage() {
       setForm(withStore);
       apiSaveOnboardingDraft({ step: 2, maxReached: 2, form: withStore as unknown as Record<string, unknown> }).catch(() => {});
     }
+    return storeId;
+  };
+
+  const handleSubscribe = async (planId: string) => {
+    const storeId = await ensureStore(planId);
     try {
       const onboardingInterval = billing === 'annual' ? 'yearly' : 'monthly';
       // A brand-new store is still trialing → the card is saved now and charged when the trial ends (trial-end billing).
@@ -834,6 +840,12 @@ export function OnboardingPage() {
           trialDurationDays={trialDurationDays}
           localCurrency={localCurrency}
           onSubscribe={handleSubscribe}
+          // Pakistan: bank transfer next to the card. The store is created when the seller starts the transfer.
+          bankTransfer={form.country === 'PK' || (!form.country && form.baseCurrency === 'PKR') ? {
+            storeId: form.createdStoreId,
+            ensureStore,
+            onPaid: (planId, storeId) => advanceWith({ ...form, createdStoreId: storeId, selectedPlanId: planId, paidPlanId: planId }, 3),
+          } : null}
           onContinue={() => advanceWith({ ...form, selectedPlanId: checkoutPlan?._id ?? null }, 3)}
           onStartTrial={() => advanceWith({ ...form, selectedPlanId: null }, 3)}
           onViewPlans={() => navigate(onboardUrl(2, 'plans'))}
