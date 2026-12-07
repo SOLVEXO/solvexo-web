@@ -144,7 +144,7 @@ export function ProductGrid(props: Props) {
         <div style={{ height: HEADER_H + total * ROW_H, position: 'relative', minWidth: totalWidth }}>
           {/* Header */}
           <div className="sticky top-0 z-10 flex bg-cream border-b border-bone" style={{ height: HEADER_H }}>
-            <div className="flex shrink-0 items-center justify-center border-r border-bone" style={{ width: 40 }}>
+            <div className="flex shrink-0 items-center justify-center border-r border-bone" style={{ width: 64 }}>
               <input type="checkbox" checked={allSelected} onChange={props.onSelectAll} aria-label="Select all rows" />
             </div>
             {columns.map(c => (
@@ -161,8 +161,8 @@ export function ProductGrid(props: Props) {
               const err = errorRows.get(rows.indexOf(r) + 2); // file line: line 1 is the header, the first row is line 2
               return (
                 <div key={r.id} className={`flex border-b border-bone ${selected.has(r.id) ? 'bg-brand-pale-orange' : err ? 'bg-error-bg' : 'bg-white'}`} style={{ height: ROW_H }}>
-                  <div className="flex shrink-0 items-center justify-center border-r border-bone" style={{ width: 40 }}>
-                    <input type="checkbox" checked={selected.has(r.id)} onChange={() => props.onSelectRow(r.id, true)} aria-label="Select row" />
+                  <div className="flex shrink-0 items-center justify-center border-r border-bone" style={{ width: 64 }}>
+                    <span className="mr-1 w-6 text-right text-[10px] text-slate tabular-nums" aria-hidden="true">{rows.indexOf(r) + 1}</span><input type="checkbox" checked={selected.has(r.id)} onChange={() => props.onSelectRow(r.id, true)} aria-label="Select row" />
                   </div>
                   {columns.map(c => (
                     <div key={c.key} className="border-r border-bone flex shrink-0 items-center px-1" style={{ width: c.width }}>

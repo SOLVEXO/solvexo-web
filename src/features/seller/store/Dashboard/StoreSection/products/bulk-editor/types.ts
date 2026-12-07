@@ -41,6 +41,9 @@ export const SIMPLE_COLUMNS: EditorColumn[] = [
   { key: 'Subcategory',       label: 'Subcategory', kind: 'select', source: 'subcategory', width: 150, hint: 'Pick a subcategory of the chosen category (optional).' },
   { key: 'Collections',       label: 'Collections', kind: 'select', source: 'collections', width: 170, hint: 'Tick one or more of your manual collections.' },
   { key: 'Tags',              label: 'Tags',        kind: 'text',   width: 160, hint: 'Separate tags with a semicolon (;).' },
+  { key: 'Vendor',                   label: 'Vendor',      kind: 'text',   width: 140, hint: 'Brand / vendor name (max 100 characters).' },
+  { key: 'Supplier',                 label: 'Supplier',    kind: 'select', source: 'supplier', width: 150, hint: 'Pick one of your suppliers.' },
+  { key: 'Shipping Profile',         label: 'Shipping profile', kind: 'select', source: 'shippingProfile', width: 150, hint: 'Pick one of your shipping profiles.' },
   { key: 'Status',            label: 'Status',      kind: 'select', width: 120, options: [
     { value: '', label: '—' }, { value: 'active', label: 'active' }, { value: 'draft', label: 'draft' }, { value: 'archived', label: 'archived' },
   ], hint: 'active, draft or archived. Blank = draft.' },
@@ -70,9 +73,6 @@ export const ADVANCED_COLUMNS: EditorColumn[] = [
     { value: '', label: '—' }, { value: 'yes', label: 'yes' }, { value: 'no', label: 'no' },
   ] },
   { key: 'Variant Image',            label: 'Variant Image', kind: 'text', width: 180, advanced: true, hint: 'Photos for this variant, separated by a semicolon (;). Use the "Variant photos" button to upload or pick them.' },
-  { key: 'Vendor',                   label: 'Vendor',      kind: 'text',   width: 140, advanced: true, hint: 'Brand / vendor name (max 100 characters).' },
-  { key: 'Supplier',                 label: 'Supplier',    kind: 'select', source: 'supplier', width: 150, advanced: true, hint: 'Pick one of your suppliers.' },
-  { key: 'Shipping Profile',         label: 'Shipping profile', kind: 'select', source: 'shippingProfile', width: 150, advanced: true, hint: 'Pick one of your shipping profiles.' },
   { key: 'Short Description',        label: 'Short Desc',  kind: 'text',   width: 200, advanced: true },
   { key: 'Video URL',                label: 'Video',       kind: 'text',   width: 180, advanced: true },
 ];
