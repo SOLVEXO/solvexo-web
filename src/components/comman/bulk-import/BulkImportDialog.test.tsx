@@ -30,7 +30,7 @@ describe('BulkImportDialog', () => {
 
     expect(await screen.findByText('1 customer without an email was added to your shop (POS) customers.')).toBeInTheDocument();
     expect(screen.getByText('Tax Exempt is not used yet.')).toBeInTheDocument();
-    expect(api.apiRunBulkImport).toHaveBeenCalledWith('/api/store/s1/customers', file, { consentConfirmed: 'true' });
+    expect(api.apiRunBulkImport).toHaveBeenCalledWith('/api/store/s1/customers', file, { consentConfirmed: 'true' }, undefined);
     expect(onImported).toHaveBeenCalled();
   });
 });

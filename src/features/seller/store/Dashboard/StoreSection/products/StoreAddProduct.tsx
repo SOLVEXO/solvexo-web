@@ -5,7 +5,7 @@ import { saveProductSpecs } from './productSpecs';
 import { ProductRichEditor, ProductTabsEditor, type ProductTabInput } from './ProductContentFields';
 import { Link, useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
-import { Package, Download, GraduationCap, Loader2, CalendarClock } from 'lucide-react';
+import { Package, Download, Loader2, CalendarClock } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { useStoreDocumentTitle } from '@/hooks/store/useStoreDocumentTitle';
 import { apiCreatePhysicalProduct, apiCreateDigitalProduct, EDUCATION_LEVELS, type EducationLevel, type VariantInput } from '@/api/services/product';
@@ -141,7 +141,6 @@ export default function StoreAddProduct() {
 
   const supportsPhysical    = !store || (store.productTypes ?? []).includes('physical_products');
   const supportsDigital     = !store || (store.productTypes ?? []).includes('digital_downloads');
-  const supportsEducational = !store || (store.productTypes ?? []).includes('educational_resources');
 
   const { tree: categoryTree, loading: catLoading, refetch: refetchCats } = useStoreCategoryTree(storeId);
 
@@ -316,11 +315,10 @@ export default function StoreAddProduct() {
 
           {/* Product Type */}
           <Card title="Product Type">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {([
                 { t: 'physical'    as const, Icon: Package,       label: 'Physical Product',    desc: 'Shipped to the customer',      enabled: supportsPhysical    },
                 { t: 'digital'     as const, Icon: Download,      label: 'Digital Download',     desc: 'Instant downloadable file',    enabled: supportsDigital     },
-                { t: 'educational' as const, Icon: GraduationCap, label: 'Educational Resource', desc: 'Worksheets, lessons, curricula', enabled: supportsEducational },
               ]).map(({ t, Icon: TIcon, label, desc, enabled }) => {
                 const sel = pType === t;
                 return (
@@ -337,7 +335,7 @@ export default function StoreAddProduct() {
                 );
               })}
             </div>
-            {!(supportsPhysical && supportsDigital && supportsEducational) && (
+            {!(supportsPhysical && supportsDigital) && (
               <p className="text-[11.5px] text-slate mt-3">
                 Greyed-out types are switched off for this store.{' '}
                 <Link to={`/store/${storeId}/settings/product-types`} className="text-brand-orange font-semibold hover:underline">Manage product types</Link>

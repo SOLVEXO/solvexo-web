@@ -45,9 +45,9 @@ export interface BulkImportData {
   warnings?: string[];
 }
 
-export function apiGetImportTemplate(basePath: string, simple = false) {
+export function apiGetImportTemplate(basePath: string, simple = false, path = 'import-template') {
   return client.get<never, { success: boolean; data: BulkTemplate }>(
-    `${basePath}/import-template`,
+    `${basePath}/${path}`,
     { params: simple ? { simple: 'true' } : undefined },
   );
 }
@@ -60,12 +60,12 @@ export function apiGetImportTemplateXlsx(basePath: string, simple = false) {
   );
 }
 
-export function apiRunBulkImport(basePath: string, file: File, extraFields?: Record<string, string>) {
+export function apiRunBulkImport(basePath: string, file: File, extraFields?: Record<string, string>, path = 'import') {
   const formData = new FormData();
   formData.append('file', file);
   if (extraFields) for (const [k, v] of Object.entries(extraFields)) formData.append(k, v);
   return client.post<never, { success: boolean; message: string; data: BulkImportData }>(
-    `${basePath}/import`,
+    `${basePath}/${path}`,
     formData,
     // Rows are saved one by one server-side, so this can outlast the default 15 s.
     { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 300_000 },
@@ -73,13 +73,13 @@ export function apiRunBulkImport(basePath: string, file: File, extraFields?: Rec
 }
 
 /** Dry-run: validates the file and returns counts + errors WITHOUT saving anything. */
-export function apiPreviewBulkImport(basePath: string, file: File, extraFields?: Record<string, string>) {
+export function apiPreviewBulkImport(basePath: string, file: File, extraFields?: Record<string, string>, path = 'import') {
   const formData = new FormData();
   formData.append('file', file);
   formData.append('dryRun', 'true');
   if (extraFields) for (const [k, v] of Object.entries(extraFields)) formData.append(k, v);
   return client.post<never, { success: boolean; message: string; data: BulkImportData }>(
-    `${basePath}/import`,
+    `${basePath}/${path}`,
     formData,
     { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 300_000 },
   );

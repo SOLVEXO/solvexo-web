@@ -5,6 +5,7 @@ import { errorMessage } from '@/api/errorMessage';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
 import { FileUpload } from '@/components/comman/ui';
+import { BulkImportButton } from '@/components/comman/bulk-import/BulkImportButton';
 
 interface Lesson {
   id?: string; title: string; type: 'text' | 'video' | 'file' | 'quiz'; text?: string; videoPublicId?: string | null; filePublicId?: string | null; fileName?: string | null;
@@ -101,7 +102,20 @@ export function CoursesTab({ storeId }: { storeId: string }) {
   if (!form) {
     return (
       <div className="flex flex-col gap-3">
-        <button className={`${btn} self-start`} onClick={() => setForm(blank())}>New course</button>
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          <button className={btn} onClick={() => setForm(blank())}>New course</button>
+          <BulkImportButton
+            entityLabel="courses"
+            label="Import courses"
+            basePath={base}
+            onImported={load}
+            notes={[
+              'Several rows = one course: Course, Module, Lesson Title, Lesson Type (text, video or file).',
+              'Video / file lessons: Media URL = a public https link, downloaded now and stored privately (max 100 MB each). Quizzes are added in the course editor.',
+              'A course imports whole or not at all. A course with the same title is skipped.',
+            ]}
+          />
+        </div>
         {error && <p role="alert" className="text-[13px] text-error">{error} <button className="underline" onClick={load}>Retry</button></p>}
         {!list && !error && <p aria-busy="true" className="text-[13px] text-slate">Loading...</p>}
         {list?.length === 0 && <p className="text-[13px] text-slate">No courses yet.</p>}

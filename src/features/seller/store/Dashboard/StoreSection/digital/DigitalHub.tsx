@@ -13,6 +13,7 @@ import { Modal } from '@/components/comman/ui/Modal';
 import type { TableColumn } from '@/components/comman/ui/Table';
 import { CoursesTab } from './CoursesTab';
 import { RenewalQueue } from './RenewalQueue';
+import { KeysImportButton } from './KeysImportButton';
 
 import { activeDigitalTab, visibleDigitalTabs, type Tab } from './digitalTabs';
 const PAGE_SIZE = 20;
@@ -303,7 +304,10 @@ function Licenses({ storeId }: { storeId: string }) {
     <div className="flex flex-col gap-3">
       <Card padding="md">
         <p className="m-0 mb-2 text-[13px] text-carbon">Your software checks a key with <code>POST /api/license/validate</code> and the header <code>x-license-token</code>.</p>
-        <Button size="sm" variant="outline" onClick={() => setConfirm('token')}>Generate API token</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => setConfirm('token')}>Generate API token</Button>
+          <KeysImportButton storeId={storeId} onDone={reload} />
+        </div>
         {token && <p className="m-0 mt-2 text-[12px] text-carbon">Copy it now, it is shown once: <code className="select-all break-all">{token}</code></p>}
       </Card>
       <div className="w-52">

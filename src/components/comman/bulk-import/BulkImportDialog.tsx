@@ -19,6 +19,9 @@ export interface BulkImportDialogProps {
   entityLabel: string;
   /** Base API path; the dialog calls `${basePath}/import-template` and `${basePath}/import`. */
   basePath: string;
+  /** Route names under basePath (defaults: import-template / import). */
+  templatePath?: string;
+  importPath?: string;
   onClose: () => void;
   /** Called after an import that changed anything, so the page can reload its list. */
   onImported?: (data: BulkImportData) => void;
@@ -39,7 +42,7 @@ const MAX_SHOWN_FAILURES = 100;
  * downloaded as a corrected-ready file (only the failed rows + an Error column)
  * so the seller fixes just those and uploads the same file again.
  */
-export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImported, notes, consent, allowSimpleTemplate = false }: BulkImportDialogProps) {
+export function BulkImportDialog({ title, entityLabel, basePath, templatePath, importPath, onClose, onImported, notes, consent, allowSimpleTemplate = false }: BulkImportDialogProps) {
   const [consentChecked, setConsentChecked] = useState(false);
   const consentBlocks = !!consent && !consent.optional && !consentChecked;
   const [template, setTemplate] = useState<BulkTemplate | null>(null);
@@ -58,13 +61,13 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
   const [templateTry, setTemplateTry] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    apiGetImportTemplate(basePath, allowSimpleTemplate && simpleTemplate)
+    apiGetImportTemplate(basePath, allowSimpleTemplate && simpleTemplate, templatePath)
       .then(res => { if (!cancelled) { setTemplate(res.data); setTemplateError(''); } })
       .catch((err: unknown) => {
         if (!cancelled) setTemplateError(err instanceof Error ? err.message : 'Could not load the template.');
       });
     return () => { cancelled = true; };
-  }, [basePath, templateTry, simpleTemplate, allowSimpleTemplate]);
+  }, [basePath, templatePath, templateTry, simpleTemplate, allowSimpleTemplate]);
   const loadTemplate = () => setTemplateTry(n => n + 1);
 
   const downloadXlsxTemplate = async () => {
@@ -105,7 +108,7 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
     setError('');
     setPreview(null);
     try {
-      const res = await apiPreviewBulkImport(basePath, file, consent && consentChecked ? { consentConfirmed: 'true' } : undefined);
+      const res = await apiPreviewBulkImport(basePath, file, consent && consentChecked ? { consentConfirmed: 'true' } : undefined, importPath);
       setPreview(res.data);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Could not read this file. Please check the template.');
@@ -119,7 +122,7 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
     setUploading(true);
     setError('');
     try {
-      const res = await apiRunBulkImport(basePath, file, consent && consentChecked ? { consentConfirmed: 'true' } : undefined);
+      const res = await apiRunBulkImport(basePath, file, consent && consentChecked ? { consentConfirmed: 'true' } : undefined, importPath);
       setResult(res.data);
       if (res.data.created + res.data.updated > 0) onImported?.(res.data);
     } catch (err: unknown) {

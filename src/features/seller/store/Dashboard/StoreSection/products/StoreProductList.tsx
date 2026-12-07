@@ -310,6 +310,21 @@ export default function StoreProductList() {
           <div className="flex items-center gap-2">
 {canImport && (
                 <BulkImportButton
+                  entityLabel="digital products"
+                  label="Import digital"
+                  basePath={`/api/products/store-products/${storeId}`}
+                  templatePath="digital-import-template"
+                  importPath="digital-import"
+                  onImported={() => setRefreshKey(k => k + 1)}
+                  notes={[
+                    'For files, ebooks, templates, license-key and pay-what-you-want products. One row = one product.',
+                    'File URL: public https link(s) to the file(s). Each is downloaded now and stored privately (max 100 MB; larger files: use the product form). Access Links: Drive / Notion / Zoom links, optional Label|https://link.',
+                    'A product with the same name already in your store is skipped, so you can upload the same file again safely. Game keys / voucher codes: use Import keys in Digital > Licenses. Courses: Digital > Courses > Import.',
+                  ]}
+                />
+              )}
+{canImport && (
+                <BulkImportButton
                   entityLabel="products"
                   basePath={`/api/products/store-products/${storeId}`}
                   allowSimpleTemplate
