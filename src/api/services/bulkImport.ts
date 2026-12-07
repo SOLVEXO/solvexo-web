@@ -36,6 +36,8 @@ export interface BulkImportData {
   failedCount: number;
   failed: BulkRowFailure[];
   skippedRows: { row: number; note: string }[];
+  /** Updated rows with "Field: before → after" lines. */
+  changedRows?: { row: number; changes: string[] }[];
   columns: string[];
   /** Optional lines for the result screen (e.g. "Tax Exempt is not used yet"). */
   notices?: string[];

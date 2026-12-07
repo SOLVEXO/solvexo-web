@@ -67,6 +67,17 @@ export function ValidationPanel({ data, loading, error, mode = 'preview' }: Prop
         </div>
       )}
 
+      {!result && data.changedRows && data.changedRows.length > 0 && (
+        <div className="flex flex-col gap-1.5 max-h-[220px] overflow-y-auto border border-bone rounded-[8px] p-2.5" aria-label="What will change">
+          <p className="text-[12px] font-semibold text-charcoal">What will change (before → after)</p>
+          {data.changedRows.slice(0, MAX_SHOWN).map(c => (
+            <div key={c.row} className="text-[12px] text-slate">
+              <span className="font-medium text-charcoal">Row {Math.max(1, c.row - 1)}</span> — {c.changes.join(' · ')}
+            </div>
+          ))}
+        </div>
+      )}
+
       {data.warnings && data.warnings.length > 0 && (
         <div className="flex flex-col gap-1 max-h-[140px] overflow-y-auto" aria-label="Warnings">
           {data.warnings.slice(0, MAX_SHOWN).map((w, i) => (
