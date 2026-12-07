@@ -72,6 +72,7 @@ export const ADVANCED_COLUMNS: EditorColumn[] = [
   { key: 'Variant Taxable',          label: 'Taxable',     kind: 'select', width: 100, advanced: true, options: [
     { value: '', label: '—' }, { value: 'yes', label: 'yes' }, { value: 'no', label: 'no' },
   ] },
+  { key: 'Variant Video',            label: 'Variant Video', kind: 'text', width: 180, advanced: true, hint: 'Video shown when this variant is chosen (YouTube, Vimeo or https link). Use the "Variant photos" button to upload one.' },
   { key: 'Variant Image',            label: 'Variant Image', kind: 'text', width: 180, advanced: true, hint: 'Photos for this variant, separated by a semicolon (;). Use the "Variant photos" button to upload or pick them.' },
   { key: 'Short Description',        label: 'Short Desc',  kind: 'text',   width: 200, advanced: true },
   { key: 'Video URL',                label: 'Video',       kind: 'text',   width: 180, advanced: true },

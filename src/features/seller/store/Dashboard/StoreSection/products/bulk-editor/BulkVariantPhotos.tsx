@@ -39,6 +39,7 @@ export function BulkVariantPhotos({ storeId, handle, rows, onPatch, onClose }: P
       .map(r => ({
         ...blankVariantRow({ key: r.id, options: rowOptions(r.cells) }),
         images: splitList(r.cells['Variant Image']),
+        video: r.cells['Variant Video'] ?? '',
       })),
     [group],
   );
@@ -59,8 +60,11 @@ export function BulkVariantPhotos({ storeId, handle, rows, onPatch, onClose }: P
     const updates: Record<string, Record<string, string>> = {};
     for (const n of next) {
       const before = variantRows.find(v => v.key === n.key);
-      if (!before || JSON.stringify(before.images) === JSON.stringify(n.images)) continue;
-      updates[n.key] = { 'Variant Image': n.images.join('; ') };
+      if (!before) continue;
+      const patch: Record<string, string> = {};
+      if (JSON.stringify(before.images) !== JSON.stringify(n.images)) patch['Variant Image'] = n.images.join('; ');
+      if ((before.video ?? '') !== (n.video ?? '')) patch['Variant Video'] = n.video ?? '';
+      if (Object.keys(patch).length) updates[n.key] = patch;
     }
     if (Object.keys(updates).length) onPatch(updates);
   };
@@ -86,7 +90,6 @@ export function BulkVariantPhotos({ storeId, handle, rows, onPatch, onClose }: P
           onProductImagesChange={onProductImagesChange}
           storeId={storeId}
           onBack={() => setOpenKey(null)}
-          showVideo={false}
         />
       ) : (
         <div className="flex flex-col gap-3">
