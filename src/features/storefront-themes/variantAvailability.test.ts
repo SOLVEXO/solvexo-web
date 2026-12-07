@@ -17,3 +17,16 @@ describe('stockState with pre-order (regression: "Sold out" shown next to an act
   });
   it('backorder is unchanged', () => { expect(stockState(v({ allowBackorder: true }), false)).toBe('backorder'); });
 });
+
+describe('digital products (Shopify: no quantity tracking) and key stock', () => {
+  it('a digital product is never sold out and can always be bought', () => {
+    expect(stockState(v({ stock: 0 }), true)).toBe('in_stock');
+    expect(variantCanBuy(v({ stock: 0 }), true)).toBe(true);
+    expect(variantCanBuy(v({ stock: 0, unlimitedStock: true }), false)).toBe(true);
+  });
+  it('a key-stock digital product with no unsold key is sold out and cannot be bought', () => {
+    const gone = v({ stock: 0, unlimitedStock: true, keysSoldOut: true });
+    expect(stockState(gone, true)).toBe('sold_out');
+    expect(variantCanBuy(gone, true)).toBe(false);
+  });
+});

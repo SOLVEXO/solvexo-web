@@ -5,6 +5,8 @@ import type { VariantOption } from './product';
 export type { VariantOption };
 
 export interface ProductVariant {
+  /** Key-stock digital product with no unsold key left (set by the public product endpoint). */
+  keysSoldOut?:   boolean;
   _id:            string;
   productId:      string;
   sku:            string;

@@ -60,6 +60,8 @@ export interface VariantOption {
 export interface ProductVariant {
   /** Public pre-order view (variant `preorder`): shown only while out of stock. */
   preorder?: { label: string; expectedDate: string | null; message: string | null; remaining: number | null; soldOut: boolean } | null;
+  /** Key-stock digital product with no unsold key left (set by the public product endpoint). */
+  keysSoldOut?:   boolean;
   _id:            string;
   productId:      string;
   sku:            string;
