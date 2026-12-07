@@ -2,21 +2,17 @@ import { useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import {
   apiCreateProvider, apiListBookableServices, apiListProviders, apiRemoveProvider, apiUpdateProvider,
-  type BookableService, type ProviderException, type ServiceProvider, type WeeklyRule,
+  type BookableService, type ProviderException, type ServiceProvider,
 } from '@/api/services/bookings';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
 import { Badge, Button, Card, Input, Table } from '@/components/comman/ui';
 import { Modal } from '@/components/comman/ui/Modal';
+import { HoursEditor } from './HoursEditor';
+import { DAYS, rowsFromRules, rulesFromRows, validateRows, type DayRow } from './hoursRows';
 import type { TableColumn } from '@/components/comman/ui/Table';
 
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-type DayRow = { on: boolean; start: string; end: string };
 const todayIso = () => new Date().toISOString().slice(0, 10);
-const defaultDays = (): DayRow[] => DAYS.map((_, i) => ({ on: i >= 1 && i <= 5, start: '09:00', end: '17:00' }));
-const rowsFromRules = (rules: WeeklyRule[]): DayRow[] => (rules.length
-  ? DAYS.map((_, i) => { const r = rules.find((x) => x.dayOfWeek === i); return r ? { on: true, start: r.startTime, end: r.endTime } : { on: false, start: '09:00', end: '17:00' }; })
-  : defaultDays());
 
 function ProviderModal({ storeId, provider, services, onClose, onSaved }: { storeId: string; provider: ServiceProvider | null; services: BookableService[]; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
@@ -30,18 +26,18 @@ function ProviderModal({ storeId, provider, services, onClose, onSaved }: { stor
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
-  const patch = (i: number, p: Partial<DayRow>) => setDays(days.map((r, j) => (j === i ? { ...r, ...p } : r)));
   const toggleService = (id: string) => setServiceIds(serviceIds.includes(id) ? serviceIds.filter((x) => x !== id) : [...serviceIds, id]);
   const upcomingOff = off.filter((e) => e.date >= todayIso()).sort((a, b) => a.date.localeCompare(b.date));
 
   async function save() {
     if (!name.trim()) { setErr('Give this person a name.'); return; }
     if (image.trim() && !/^https:\/\/\S+$/.test(image.trim())) { setErr('The photo must be an https web address.'); return; }
-    for (let i = 0; i < days.length; i++) if (days[i].on && days[i].end <= days[i].start) { setErr(`${DAYS[i]}: the end time must be after the start time.`); return; }
+    const problem = validateRows(days);
+    if (problem) { setErr(problem); return; }
     setBusy(true); setErr('');
     const body = {
       name: name.trim(), image: image.trim(), serviceIds, status: active ? 'active' as const : 'inactive' as const,
-      weeklyRules: days.flatMap((r, i) => (r.on ? [{ dayOfWeek: i, startTime: r.start, endTime: r.end }] : [])),
+      weeklyRules: rulesFromRows(days),
       exceptions: off.map((e) => ({ date: e.date, type: e.type, ...(e.type === 'custom' ? { customStart: e.customStart, customEnd: e.customEnd } : {}) })),
     };
     try {
@@ -63,13 +59,7 @@ function ProviderModal({ storeId, provider, services, onClose, onSaved }: { stor
         </fieldset>
         <div className="flex flex-col gap-2">
           <p className="m-0 font-medium">Working hours</p>
-          {days.map((r, i) => (
-            <div key={i} className="grid grid-cols-[110px_1fr_1fr] items-center gap-2">
-              <label className="flex items-center gap-2"><input type="checkbox" checked={r.on} onChange={(e) => patch(i, { on: e.target.checked })} /> {DAYS[i]}</label>
-              <input aria-label={`${DAYS[i]} start`} type="time" disabled={!r.on} value={r.start} onChange={(e) => patch(i, { start: e.target.value })} className="h-9 rounded-lg border border-bone px-2 disabled:opacity-40" />
-              <input aria-label={`${DAYS[i]} end`} type="time" disabled={!r.on} value={r.end} onChange={(e) => patch(i, { end: e.target.value })} className="h-9 rounded-lg border border-bone px-2 disabled:opacity-40" />
-            </div>
-          ))}
+          <HoursEditor rows={days} onChange={setDays} />
         </div>
         <div className="flex flex-col gap-2">
           <p className="m-0 font-medium">Days off (holiday, leave)</p>
@@ -111,7 +101,7 @@ export function StaffTab({ storeId }: { storeId: string }) {
   const columns: TableColumn<ServiceProvider>[] = [
     { key: 'name', header: 'Team member', render: (p) => <span className="font-medium text-carbon">{p.name}</span> },
     { key: 'svc', header: 'Services', render: (p) => (p.serviceIds.length ? p.serviceIds.map(nameOf).join(', ') : <Badge color="orange" size="sm">None: nobody can book</Badge>) },
-    { key: 'days', header: 'Works', render: (p) => (p.weeklyRules.length ? p.weeklyRules.map((r) => DAYS[r.dayOfWeek].slice(0, 3)).join(', ') : <Badge color="orange" size="sm">No hours set</Badge>) },
+    { key: 'days', header: 'Works', render: (p) => (p.weeklyRules.length ? [...new Set(p.weeklyRules.map((r) => DAYS[r.dayOfWeek].slice(0, 3)))].join(', ') : <Badge color="orange" size="sm">No hours set</Badge>) },
     { key: 'status', header: 'Status', render: (p) => (p.status === 'active' ? <Badge color="green" size="sm">Active</Badge> : <Badge color="gray" size="sm">On leave</Badge>) },
     { key: 'a', header: 'Actions', align: 'right', render: (p) => (
       <div className="flex flex-wrap justify-end gap-1.5">

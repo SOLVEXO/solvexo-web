@@ -39,6 +39,9 @@ export function notificationTarget(n: Pick<NotificationItem, 'type' | 'storeId' 
   }
 
   switch (type) {
+    case 'new_booking':
+    case 'booking_changed':
+      return own('appointments');
     case 'order_placed':
     case 'order_shipped':
     case 'order_delivered':

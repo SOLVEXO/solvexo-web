@@ -5,7 +5,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { TokenStorage, isGuestUser, startAndSaveGuestSession, apiSetGuestContact } from '@/api/services/auth';
 import {
   apiBookAppointment, apiCancelMyBooking, apiMyBookings, apiPublicBookableServices, apiPublicServiceSlots,
-  apiPublicServiceDetail, apiMyPackages, apiPurchasePackage, apiRescheduleMyBooking,
+  apiPublicServiceDetail, apiJoinWaitlist, apiMyPackages, apiPurchasePackage, apiRescheduleMyBooking,
   type LocationType, type MyBooking, type MyPackage, type PublicBookableService, type PublicProvider, type PublicSlot, type ServicePackage,
 } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
@@ -47,6 +47,13 @@ export function DefaultBookingsPage() {
   const [locationType, setLocationType] = useState<LocationType>('virtual');
   const [address, setAddress] = useState({ addressLine1: '', city: '', phone: '' });
   const [note, setNote] = useState('');
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [accept, setAccept] = useState(false);
+  const [party, setParty] = useState(1);
+  const [addonIds, setAddonIds] = useState<string[]>([]);
+  const [phone, setPhone] = useState('');
+  const [repeatWeeks, setRepeatWeeks] = useState(0);
+  const [waitMsg, setWaitMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [mine, setMine] = useState<MyBooking[]>([]);
@@ -78,6 +85,7 @@ export function DefaultBookingsPage() {
     setPicked(s); setSlots(null); setSlotError(null); setStartTime(''); setMessage(null);
     setLocationType(s.locationTypes[0] ?? 'virtual');
     setUsePkg(''); setPkgs([]); setProviders([]); setProviderId(''); setBooked(null);
+    setAnswers({}); setAccept(false); setParty(1); setAddonIds([]); setRepeatWeeks(0); setWaitMsg('');
     apiPublicServiceDetail(storeId, s._id).then((d) => { setPkgs((d.packages ?? []).filter((p) => p.status === 'active')); setProviders(d.providers ?? []); }).catch(() => undefined);
   }
 
@@ -100,9 +108,26 @@ export function DefaultBookingsPage() {
     } catch (err) { setMessage({ ok: false, text: errorMessage(err, 'Could not move this appointment.') }); }
   }
 
+  async function joinWaitlist() {
+    if (!picked) return;
+    if (!signedIn && !/^\S+@\S+\.\S+$/.test(guestForm.email.trim())) { setWaitMsg('Enter your email above first so we can tell you.'); return; }
+    try {
+      if (!signedIn) {
+        await startAndSaveGuestSession(storeId);
+        await apiSetGuestContact({ email: guestForm.email.trim(), name: guestForm.name.trim() || undefined });
+        setSignedIn(true);
+      }
+      await apiJoinWaitlist(storeId, { serviceId: picked._id, date, ...(providerId ? { providerId } : {}) });
+      setWaitMsg('Done. We will email you if a time opens on this day.');
+    } catch (err) { setWaitMsg(errorMessage(err, 'Could not add you to the waiting list.')); }
+  }
+
   async function book(e: React.FormEvent) {
     e.preventDefault();
     if (!picked || !startTime) return;
+    const missing = (picked.questions ?? []).find((q) => q.required && !(answers[q.id ?? ''] ?? '').trim());
+    if (missing) { setMessage({ ok: false, text: `Please answer: ${missing.label}` }); return; }
+    if (picked.cancellationPolicy && !accept) { setMessage({ ok: false, text: 'Please accept the cancellation policy to book.' }); return; }
     if (locationType === 'customer_address' && !(address.addressLine1.trim() && address.city.trim() && address.phone.trim())) {
       setMessage({ ok: false, text: 'Please fill in your address, city and phone.' }); return;
     }
@@ -117,18 +142,25 @@ export function DefaultBookingsPage() {
         await apiSetGuestContact({ email: guestForm.email.trim(), name: guestForm.name.trim() || undefined });
         setSignedIn(true);
       }
-      await apiBookAppointment(storeId, {
+      const res = await apiBookAppointment(storeId, {
         serviceId: picked._id, date, startTime, locationType,
         ...(usePkg ? { packagePurchaseId: usePkg } : {}),
         ...(providerId ? { providerId } : {}),
         ...(locationType === 'customer_address' ? { serviceAddress: { addressLine1: address.addressLine1.trim(), city: address.city.trim(), phone: address.phone.trim() } } : {}),
         ...(note.trim() ? { buyerNote: note.trim() } : {}),
+        ...(Object.keys(answers).length ? { answers } : {}),
+        ...(picked.cancellationPolicy ? { acceptPolicy: accept } : {}),
+        ...(party > 1 ? { partySize: party } : {}),
+        ...(addonIds.length ? { addonIds } : {}),
+        ...(phone.trim() ? { phone: phone.trim() } : {}),
+        ...(repeatWeeks > 1 && picked.paymentMode === 'pay_later' ? { repeatWeeks } : {}),
       });
       setMessage({ ok: true, text: usePkg ? `Booked for ${date} at ${startTime} using your package.` : picked.paymentMode === 'pay_later' ? `Booked for ${date} at ${startTime}. You pay at the appointment.` : `Booked and paid for ${date} at ${startTime}.` });
       const endTime = slots?.find((sl) => sl.startTime === startTime)?.endTime ?? startTime;
       const who = providerId ? providers.find((p) => p._id === providerId)?.name : undefined;
       setBooked({ id: `${picked._id}-${date}-${startTime}`, event: calendarEventOf({ serviceName: picked.name + (who ? ` with ${who}` : ''), storeName: store.name, date, startTime, endTime, timeZone: picked.timeZone, locationType }) });
       setPicked(null); setStartTime(''); setSlots(null); setNote('');
+      if (res?.data?.repeats?.skipped?.length) setMessage((m) => ({ ok: true, text: `${m?.text ?? ''} These repeat weeks were not free and were skipped: ${res.data.repeats?.skipped.join(', ')}.` }));
       loadMine();
     } catch (err) {
       setMessage({ ok: false, text: errorMessage(err, 'We could not book this time. Please pick another.') });
@@ -140,6 +172,7 @@ export function DefaultBookingsPage() {
     catch (err) { setMessage({ ok: false, text: errorMessage(err, 'Could not cancel this booking') }); }
   }
 
+  const totalFor = (s: PublicBookableService) => (s.price + (s.addons ?? []).filter((a) => addonIds.includes(a.id ?? '')).reduce((n, a) => n + a.price, 0)) * Math.max(1, party);
   const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)' };
   const btn = 'rounded-lg border px-4 py-2 text-sm disabled:opacity-50';
 
@@ -184,7 +217,13 @@ export function DefaultBookingsPage() {
                   <p className="m-0 mb-2 text-sm">Free times</p>
                   {slots === null && <p className="m-0 text-sm opacity-70">Loading…</p>}
                   {slotError && <p role="alert" className="m-0 text-sm">{slotError}</p>}
-                  {slots?.length === 0 && !slotError && <p className="m-0 text-sm opacity-70">No free times on this day. Try another day.</p>}
+                  {slots?.length === 0 && !slotError && (
+                    <div className="flex flex-col items-start gap-2">
+                      <p className="m-0 text-sm opacity-70">No free times on this day. Try another day, or ask us to tell you when one opens.</p>
+                      <button type="button" className={btn} style={border} onClick={() => void joinWaitlist()}>Notify me if a time opens</button>
+                      {waitMsg && <p role="status" className="m-0 text-sm">{waitMsg}</p>}
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Free times">
                     {slots?.map((sl) => (
                       <button key={sl.startTime} type="button" role="radio" aria-checked={startTime === sl.startTime} onClick={() => setStartTime(sl.startTime)} className="rounded-lg border px-3 py-1.5 text-sm" style={{ ...border, ...(startTime === sl.startTime ? { borderColor: 'currentColor', fontWeight: 600 } : {}) }}>{sl.startTime}</button>
@@ -206,6 +245,38 @@ export function DefaultBookingsPage() {
                     <input aria-label="Phone" placeholder="Phone" value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3 text-sm" style={border} />
                   </div>
                 )}
+                {(s.maxPartySize ?? 1) > 1 && (
+                  <label className="flex flex-col gap-1 text-sm">How many people (up to {s.maxPartySize})
+                    <input type="number" min={1} max={s.maxPartySize} value={party} onChange={(e) => setParty(Math.min(s.maxPartySize ?? 1, Math.max(1, Number(e.target.value) || 1)))} className="h-10 rounded-lg border bg-transparent px-3" style={border} />
+                  </label>
+                )}
+                {(s.addons?.length ?? 0) > 0 && (
+                  <fieldset className="flex flex-col gap-1 text-sm">
+                    <legend className="mb-1">Extras</legend>
+                    {s.addons?.map((a) => (
+                      <label key={a.id} className="flex items-center gap-2"><input type="checkbox" checked={addonIds.includes(a.id ?? '')} onChange={() => setAddonIds(addonIds.includes(a.id ?? '') ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id ?? ''])} /> <bdi>{a.name}</bdi> (+{money(a.price, s.currency)})</label>
+                    ))}
+                  </fieldset>
+                )}
+                {s.questions?.map((q) => (
+                  <label key={q.id} className="flex flex-col gap-1 text-sm"><bdi>{q.label}{q.required ? ' *' : ''}</bdi>
+                    {q.type === 'longtext' ? <textarea rows={2} value={answers[q.id ?? ''] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id ?? '']: e.target.value })} className="rounded-lg border bg-transparent px-3 py-2" style={border} />
+                      : q.type === 'choice' ? <select value={answers[q.id ?? ''] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id ?? '']: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3" style={border}><option value="">Choose…</option>{q.options.map((o) => <option key={o} value={o}>{o}</option>)}</select>
+                      : q.type === 'yesno' ? <select value={answers[q.id ?? ''] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id ?? '']: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3" style={border}><option value="">Choose…</option><option value="Yes">Yes</option><option value="No">No</option></select>
+                      : <input value={answers[q.id ?? ''] ?? ''} maxLength={300} onChange={(e) => setAnswers({ ...answers, [q.id ?? '']: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3" style={border} />}
+                  </label>
+                ))}
+                <label className="flex flex-col gap-1 text-sm">Phone (optional, for reminders)
+                  <input type="tel" value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} className="h-10 rounded-lg border bg-transparent px-3" style={border} />
+                </label>
+                {s.paymentMode === 'pay_later' && !usePkg && (
+                  <label className="flex flex-col gap-1 text-sm">Repeat
+                    <select value={repeatWeeks} onChange={(e) => setRepeatWeeks(Number(e.target.value))} className="h-10 rounded-lg border bg-transparent px-3" style={border}>
+                      <option value={0}>Just this once</option>
+                      {[2, 3, 4, 6, 8].map((n) => <option key={n} value={n}>Same time every week for {n} weeks</option>)}
+                    </select>
+                  </label>
+                )}
                 <label className="flex flex-col gap-1 text-sm">Note (optional)
                   <textarea rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className="rounded-lg border bg-transparent px-3 py-2" style={border} />
                 </label>
@@ -223,7 +294,10 @@ export function DefaultBookingsPage() {
                     <input aria-label="Your email" type="email" placeholder="Your email" value={guestForm.email} onChange={(e) => setGuestForm({ ...guestForm, email: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3 text-sm" style={border} />
                   </div>
                 )}
-                <p className="m-0 text-sm opacity-80">{usePkg ? 'This uses one session from your package. Nothing more to pay.' : s.paymentMode === 'pay_later' ? `You pay ${money(s.price, s.currency)} at the appointment.` : `You pay ${money(s.price, s.currency)} by card now.`}</p>
+                {s.cancellationPolicy && (
+                  <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={accept} onChange={(e) => setAccept(e.target.checked)} /> <span>I accept the cancellation policy: <bdi>{s.cancellationPolicy}</bdi></span></label>
+                )}
+                <p className="m-0 text-sm opacity-80">{usePkg ? 'This uses one session from your package. Nothing more to pay.' : s.paymentMode === 'pay_later' ? `You pay ${money(totalFor(s), s.currency)} at the appointment.` : `You pay ${money(totalFor(s), s.currency)}${(s.depositPercent ?? 0) > 0 ? ` (a ${s.depositPercent}% deposit now, the rest at the appointment)` : ' by card now'}.`}</p>
                 {(guest || !signedIn) && s.paymentMode !== 'pay_later'
                   ? <p className="m-0 text-sm"><Link to="/login">Sign in</Link> to pay by card and book this time.</p>
                   : <button type="submit" className={btn} style={{ ...border, borderColor: 'currentColor' }} disabled={busy || !startTime}>{busy ? 'Booking…' : 'Book this time'}</button>}

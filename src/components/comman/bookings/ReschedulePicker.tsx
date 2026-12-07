@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
-import { apiPublicServiceSlots } from '@/api/services/bookings';
+import { apiPublicServiceSlots, type PublicSlot } from '@/api/services/bookings';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)' };
@@ -8,12 +8,16 @@ const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)
 interface Props {
   storeId: string;
   serviceId: string;
+  /** Which team member's times to show (empty = anyone). */
+  providerId?: string;
+  /** Use a different source of free times (the owner's list ignores the customer-side booking limits). */
+  loadSlots?: (date: string, providerId?: string) => Promise<PublicSlot[]>;
   /** Called every time the choice changes (null = nothing chosen yet). */
   onChange: (pick: { date: string; startTime: string } | null) => void;
 }
 
 /** Day + free-time chooser used to MOVE an existing appointment (customer page and seller dashboard). Inherits colours from its parent. */
-export function ReschedulePicker({ storeId, serviceId, onChange }: Props) {
+export function ReschedulePicker({ storeId, serviceId, providerId, loadSlots, onChange }: Props) {
   const [date, setDate] = useState(todayIso());
   const [slots, setSlots] = useState<{ startTime: string; endTime: string }[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -22,11 +26,11 @@ export function ReschedulePicker({ storeId, serviceId, onChange }: Props) {
   useEffect(() => {
     if (!date) return;
     let off = false;
-    apiPublicServiceSlots(storeId, serviceId, date)
+    (loadSlots ? loadSlots(date, providerId) : apiPublicServiceSlots(storeId, serviceId, date, providerId))
       .then((r) => { if (!off) { setSlots(r); setError(null); } })
       .catch((e) => { if (!off) { setSlots([]); setError(errorMessage(e, 'Could not load the free times')); } });
     return () => { off = true; };
-  }, [storeId, serviceId, date]);
+  }, [storeId, serviceId, date, providerId, loadSlots]);
 
   const pickDay = (d: string) => { setDate(d); setSlots(null); setStart(''); onChange(null); };
   const pickSlot = (t: string) => { setStart(t); onChange({ date, startTime: t }); };

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import {
   apiCancelSellerBooking, apiCompleteBooking, apiConfirmBooking, apiListBookableServices, apiListProviders, apiListSellerBookings,
-  apiMarkBookingBalancePaid, apiMarkBookingNoShow, apiSellerRescheduleBooking,
+  apiCancelBookingSeries, apiMarkBookingBalancePaid, apiMarkBookingNoShow, apiSellerRescheduleBooking,
   type BookableService, type BookingRow, type ServiceProvider,
 } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
@@ -35,6 +35,8 @@ function BookingDetail({ storeId, b, onClose, onChanged }: { storeId: string; b:
   const [busy, setBusy] = useState(false);
   const open = ['confirmed', 'pending_payment'].includes(b.status);
   const started = new Date(`${b.date.slice(0, 10)}T00:00:00Z`).getTime() <= Date.now();
+  const digits = (b.buyer?.phone ?? '').replace(/\D/g, '');
+  const whatsapp = digits.length >= 8 ? `https://wa.me/${digits}?text=${encodeURIComponent(`Reminder: your ${b.serviceName} appointment is on ${b.date.slice(0, 10)} at ${b.startTime}.`)}` : '';
 
   async function run(fn: () => Promise<unknown>, ok: string) {
     setBusy(true);
@@ -59,6 +61,11 @@ function BookingDetail({ storeId, b, onClose, onChanged }: { storeId: string; b:
               {b.providerName && <><span className="text-slate">With</span><span>{b.providerName}</span></>}
               <span className="text-slate">Status</span><span><StatusBadge status={b.status} size="sm" /></span>
               <span className="text-slate">Price</span><span>{b.currency} {b.price}{(b.balanceDue ?? 0) > 0 ? ` · ${b.currency} ${b.balanceDue} still to collect` : ''}</span>
+              {b.buyer?.phone && <><span className="text-slate">Phone</span><span>{b.buyer.phone}</span></>}
+              {(b.partySize ?? 1) > 1 && <><span className="text-slate">People</span><span>{b.partySize}</span></>}
+              {!!b.addons?.length && <><span className="text-slate">Extras</span><span>{b.addons.map((a) => a.name).join(', ')}</span></>}
+              {b.answers?.map((a, i) => <span key={i} className="col-span-2"><span className="text-slate">{a.label}: </span>{a.answer}</span>)}
+              {b.feeDue && <><span className="text-slate">Fee</span><span className="text-orange-700">A no-show / late-cancel fee is noted for you to collect</span></>}
               {b.buyerNote && <><span className="text-slate">Note</span><span>{b.buyerNote}</span></>}
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -68,6 +75,8 @@ function BookingDetail({ storeId, b, onClose, onChanged }: { storeId: string; b:
               {(b.balanceDue ?? 0) > 0 && ['confirmed', 'completed'].includes(b.status) && <Button size="xs" variant="outline" loading={busy} onClick={() => void run(() => apiMarkBookingBalancePaid(storeId, b._id), 'Balance marked as collected')}>Balance collected</Button>}
               {open && b.serviceId && <Button size="xs" variant="outline" onClick={() => { setMode('move'); setPick(null); }}>Change time</Button>}
               {open && <Button size="xs" variant="outline" onClick={() => setMode('cancel')}>Cancel</Button>}
+              {open && b.seriesId && <Button size="xs" variant="outline" loading={busy} onClick={() => void run(() => apiCancelBookingSeries(storeId, b._id), 'All upcoming repeats cancelled')}>Cancel all repeats</Button>}
+              {open && whatsapp && <a className="inline-flex h-7 items-center rounded-lg border border-bone px-2 text-[12px] text-brand-orange" href={whatsapp} target="_blank" rel="noreferrer">Remind on WhatsApp</a>}
             </div>
           </div>
         )}

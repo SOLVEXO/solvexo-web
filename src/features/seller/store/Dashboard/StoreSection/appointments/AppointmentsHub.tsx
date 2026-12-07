@@ -4,14 +4,21 @@ import {
   apiArchiveBookableService, apiCancelSellerBooking, apiCompleteBooking, apiConfirmBooking, apiCreateBookableService,
   apiGetServiceAvailabilityFull, apiListBookableServices, apiListSellerBookings, apiSetBookingMeetingLink, apiSaveServiceAvailability,
   apiUpdateBookableService, apiListServicePackages, apiCreateServicePackage, apiUpdateServicePackage, apiArchiveServicePackage,
-  apiSellerRescheduleBooking, apiMarkBookingNoShow, apiMarkBookingBalancePaid,
-  type BookableService, type BookingRow, type LocationType, type PaymentMode, type ServiceInput, type ServiceStatus, type WeeklyRule,
+  apiSellerRescheduleBooking, apiMarkBookingNoShow, apiMarkBookingBalancePaid, apiListProviders, apiCalendarFeedLink,
+  type BookableService, type BookingRow, type LocationType, type PaymentMode, type ServiceInput, type ServiceStatus,
   type ServiceAvailabilityData, type ServicePackage,
 } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { ClosedDaysModal } from './ClosedDaysModal';
 import { StaffTab } from './StaffTab';
+import { HoursEditor } from './HoursEditor';
+import { rowsFromRules, rulesFromRows, validateRows, type DayRow } from './hoursRows';
 import { CalendarTab } from './CalendarTab';
+import { ClientsTab } from './ClientsTab';
+import { NewBookingModal } from './NewBookingModal';
+import { WaitlistTab } from './WaitlistTab';
+import { ReportsTab } from './ReportsTab';
+import { ServiceExtrasFields, BLANK_EXTRAS, extrasFrom, extrasInput, type Extras } from './ServiceExtrasFields';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
@@ -20,7 +27,6 @@ import { Modal } from '@/components/comman/ui/Modal';
 import type { TableColumn } from '@/components/comman/ui/Table';
 
 const PAGE_SIZE = 20;
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const LOCATIONS: { id: LocationType; label: string }[] = [
   { id: 'virtual', label: 'Online (video call / phone)' },
   { id: 'in_person', label: 'At your place' },
@@ -84,6 +90,7 @@ function buildInput(f: FormState, currency: string): { error: string } | { input
 function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeId: string; currency: string; service: BookableService | null; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
   const [f, setF] = useState<FormState>(service ? fromService(service) : BLANK);
+  const [extras, setExtras] = useState<Extras>(service ? extrasFrom(service) : BLANK_EXTRAS);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
@@ -92,10 +99,13 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
   async function save() {
     const r = buildInput(f, service?.currency ?? currency);
     if ('error' in r) { setErr(r.error); return; }
+    const x = extrasInput(extras);
+    if ('error' in x) { setErr(x.error); return; }
+    const payload = { ...r.input, ...x.input };
     setBusy(true); setErr('');
     try {
-      if (service) await apiUpdateBookableService(storeId, service._id, r.input);
-      else await apiCreateBookableService(storeId, r.input);
+      if (service) await apiUpdateBookableService(storeId, service._id, payload);
+      else await apiCreateBookableService(storeId, payload);
       toast.success(service ? 'Service updated' : 'Service created');
       onSaved(); onClose();
     } catch (e) { setErr(errorMessage(e)); } finally { setBusy(false); }
@@ -143,6 +153,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
           <Input label="Book at most (days ahead)" type="number" min={1} max={365} value={f.maxAdvanceDays} onChange={set('maxAdvanceDays')} />
         </div>
         <Input label="Remind the client (hours before, 0 = no reminder)" type="number" min={0} max={72} value={f.reminderHours} onChange={set('reminderHours')} />
+        <ServiceExtrasFields value={extras} onChange={setExtras} />
         <label className="flex flex-col gap-1 text-[12px]">Status
           <Select value={f.status} onChange={set('status')}>
             <option value="draft">Draft (not visible)</option>
@@ -158,50 +169,35 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
 
 // ── Weekly hours ─────────────────────────────────────────────────────────────
 
-type DayRow = { on: boolean; start: string; end: string };
-const defaultDays = (): DayRow[] => DAYS.map((_, i) => ({ on: i >= 1 && i <= 5, start: '09:00', end: '17:00' }));
-
 function HoursModal({ storeId, service, onClose, onSaved }: { storeId: string; service: BookableService; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
   const loaded = useKeyedLoad<ServiceAvailabilityData>(() => apiGetServiceAvailabilityFull(storeId, service._id), `hours:${service._id}`);
-  const load = { data: loaded.data?.weeklyRules, error: loaded.error, retry: loaded.retry };
   const [days, setDays] = useState<DayRow[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   // Fill the form once from the saved rules (or sensible Monday-Friday hours for a new service).
-  const rows: DayRow[] | null = days ?? (load.data
-    ? (load.data.length
-      ? DAYS.map((_, i) => { const r = load.data!.find((x) => x.dayOfWeek === i); return r ? { on: true, start: r.startTime, end: r.endTime } : { on: false, start: '09:00', end: '17:00' }; })
-      : defaultDays())
-    : null);
+  const rows: DayRow[] | null = days ?? (loaded.data ? rowsFromRules(loaded.data.weeklyRules) : null);
 
   async function save() {
     if (!rows) return;
-    for (let i = 0; i < rows.length; i++) if (rows[i].on && rows[i].end <= rows[i].start) { setErr(`${DAYS[i]}: the end time must be after the start time.`); return; }
+    const problem = validateRows(rows);
+    if (problem) { setErr(problem); return; }
     setBusy(true); setErr('');
     try {
-      const weeklyRules: WeeklyRule[] = rows.flatMap((r, i) => (r.on ? [{ dayOfWeek: i, startTime: r.start, endTime: r.end }] : []));
       // The server replaces weekly hours AND days off together, so days off are sent back unchanged.
-      await apiSaveServiceAvailability(storeId, service._id, { weeklyRules, exceptions: loaded.data?.exceptions ?? [] });
+      await apiSaveServiceAvailability(storeId, service._id, { weeklyRules: rulesFromRows(rows), exceptions: loaded.data?.exceptions ?? [] });
       toast.success('Weekly hours saved');
       onSaved(); onClose();
     } catch (e) { setErr(errorMessage(e)); } finally { setBusy(false); }
   }
-  const patch = (i: number, p: Partial<DayRow>) => setDays((rows ?? []).map((r, j) => (j === i ? { ...r, ...p } : r)));
 
   return (
-    <Modal title={`Weekly hours: ${service.name}`} onClose={onClose} width={520}
+    <Modal title={`Weekly hours: ${service.name}`} onClose={onClose} width={560}
       footer={<><Button variant="outline" size="sm" onClick={onClose}>Cancel</Button><Button size="sm" loading={busy} disabled={!rows} onClick={() => void save()}>Save hours</Button></>}>
-      {load.error ? <ErrorLine message={load.error} onRetry={load.retry} /> : !rows ? <p className="m-0 text-[13px] text-slate">Loading…</p> : (
+      {loaded.error ? <ErrorLine message={loaded.error} onRetry={loaded.retry} /> : !rows ? <p className="m-0 text-[13px] text-slate">Loading…</p> : (
         <div className="flex flex-col gap-2">
-          <p className="m-0 text-[12px] text-slate">Clients can book only inside these hours. Slots follow the service duration.</p>
-          {rows.map((r, i) => (
-            <div key={i} className="grid grid-cols-[110px_1fr_1fr] items-center gap-2 text-[13px]">
-              <label className="flex items-center gap-2"><input type="checkbox" checked={r.on} onChange={(e) => patch(i, { on: e.target.checked })} /> {DAYS[i]}</label>
-              <input aria-label={`${DAYS[i]} start`} type="time" disabled={!r.on} value={r.start} onChange={(e) => patch(i, { start: e.target.value })} className="h-9 rounded-lg border border-bone px-2 disabled:opacity-40" />
-              <input aria-label={`${DAYS[i]} end`} type="time" disabled={!r.on} value={r.end} onChange={(e) => patch(i, { end: e.target.value })} className="h-9 rounded-lg border border-bone px-2 disabled:opacity-40" />
-            </div>
-          ))}
+          <p className="m-0 text-[12px] text-slate">Clients can book only inside these hours. Slots follow the service duration. Need a lunch or prayer break? Use "Add a second time".</p>
+          <HoursEditor rows={rows} onChange={setDays} />
           {err && <p role="alert" className="m-0 text-[12.5px] text-error">{err}</p>}
         </div>
       )}
@@ -362,7 +358,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
   const columns: TableColumn<BookingRow>[] = [
     { key: 'when', header: 'When', render: (b) => <span className="font-medium text-carbon">{new Date(b.date).toLocaleDateString()} · {b.startTime}-{b.endTime}</span> },
     { key: 'svc', header: 'Service', render: (b) => <span>{b.serviceName}{b.providerName && <span className="block text-[11px] text-slate">with {b.providerName}</span>}</span> },
-    { key: 'who', header: 'Client', render: (b) => <span>{b.buyer?.name || '—'}<span className="block text-[11px] text-slate">{b.buyer?.email}</span></span> },
+    { key: 'who', header: 'Client', render: (b) => <span>{b.buyer?.name || '—'}<span className="block text-[11px] text-slate">{b.buyer?.email}{b.buyer?.phone ? ` · ${b.buyer.phone}` : ''}</span></span> },
     { key: 'pay', header: 'Price', render: (b) => (<span>{b.currency} {b.price}{(b.balanceDue ?? 0) > 0 && <span className="block text-[11px] text-orange-700">{b.currency} {b.balanceDue} to collect at the appointment</span>}</span>) },
     { key: 'status', header: 'Status', render: (b) => <StatusBadge status={b.status} size="sm" /> },
     { key: 'a', header: 'Actions', align: 'right', render: (b) => (
@@ -422,14 +418,25 @@ function BookingsTab({ storeId }: { storeId: string }) {
 
 export default function AppointmentsHub() {
   const { storeId, store } = useStoreWorkspace();
-  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'team'>('services');
+  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'reports' | 'team'>('services');
   const currency = store?.baseCurrency ?? 'USD';
+  const toast = useToast();
+  const [creating, setCreating] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const lists = useKeyedLoad(async () => ({ services: await apiListBookableServices(storeId), providers: await apiListProviders(storeId) }), `new-booking:${storeId}`);
+  async function copyFeed() {
+    try { const url = await apiCalendarFeedLink(storeId); await navigator.clipboard.writeText(url); toast.success('Calendar link copied. Add it in Google Calendar or Apple Calendar (subscribe by URL).'); } catch (e) { toast.error(errorMessage(e)); }
+  }
   return (
     <>
-      <StorePageHeader title="Appointments" subtitle="Services clients can book: consultations, coaching, visits" />
+      <StorePageHeader title="Appointments" subtitle="Services clients can book: consultations, coaching, visits"
+        actions={<><Button size="sm" variant="outline" onClick={() => void copyFeed()}>Sync to my calendar</Button><Button size="sm" disabled={!lists.data} onClick={() => setCreating(true)}>New appointment</Button></>} />
       <div className="flex flex-col gap-4 px-4 pt-5 pb-10 lg:px-7">
-        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'team', label: 'Team' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
-        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : <BookingsTab storeId={storeId} />}
+        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
+        {creating && lists.data && <NewBookingModal storeId={storeId} services={lists.data.services} providers={lists.data.providers} onClose={() => setCreating(false)} onCreated={() => setRefresh((n) => n + 1)} />}
+        <div key={refresh} className="contents">
+        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'clients' ? <ClientsTab storeId={storeId} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'reports' ? <ReportsTab storeId={storeId} /> : <BookingsTab storeId={storeId} />}
+        </div>
       </div>
     </>
   );
