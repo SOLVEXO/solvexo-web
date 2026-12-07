@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { errorMessage } from '@/api/errorMessage';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
-import { TokenStorage } from '@/api/services/auth';
+import { TokenStorage, isGuestUser, startAndSaveGuestSession, apiSetGuestContact } from '@/api/services/auth';
 import {
   apiBookAppointment, apiCancelMyBooking, apiMyBookings, apiPublicBookableServices, apiPublicServiceSlots,
-  type LocationType, type MyBooking, type PublicBookableService,
+  apiPublicServiceDetail, apiMyPackages, apiPurchasePackage, apiRescheduleMyBooking,
+  type LocationType, type MyBooking, type MyPackage, type PublicBookableService, type ServicePackage,
 } from '@/api/services/bookings';
+import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 
 const LOCATION_LABEL: Record<LocationType, string> = { virtual: 'Online', in_person: 'At the store', customer_address: 'At your address' };
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -20,7 +22,14 @@ const money = (n: number, c: string) => { try { return new Intl.NumberFormat(und
 export function DefaultBookingsPage() {
   const { store } = useStorefront();
   const storeId = store.storeId;
-  const signedIn = !!TokenStorage.getToken();
+  const [signedIn, setSignedIn] = useState(!!TokenStorage.getToken());
+  const guest = signedIn && isGuestUser();
+  const [guestForm, setGuestForm] = useState({ name: '', email: '' });
+  const [pkgs, setPkgs] = useState<ServicePackage[]>([]);
+  const [myPkgs, setMyPkgs] = useState<MyPackage[]>([]);
+  const [usePkg, setUsePkg] = useState('');
+  const [moving, setMoving] = useState<MyBooking | null>(null);
+  const [movePick, setMovePick] = useState<{ date: string; startTime: string } | null>(null);
   const [services, setServices] = useState<PublicBookableService[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [picked, setPicked] = useState<PublicBookableService | null>(null);
@@ -44,6 +53,7 @@ export function DefaultBookingsPage() {
   const loadMine = useCallback(() => {
     if (!signedIn) return;
     apiMyBookings(storeId).then(setMine).catch(() => undefined);
+    if (!isGuestUser()) apiMyPackages(storeId).then(setMyPkgs).catch(() => undefined);
   }, [signedIn, storeId]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- loadMine only sets state after the request answers
   useEffect(() => { loadMine(); }, [loadMine]);
@@ -60,6 +70,27 @@ export function DefaultBookingsPage() {
   function choose(s: PublicBookableService) {
     setPicked(s); setSlots(null); setSlotError(null); setStartTime(''); setMessage(null);
     setLocationType(s.locationTypes[0] ?? 'virtual');
+    setUsePkg(''); setPkgs([]);
+    apiPublicServiceDetail(storeId, s._id).then((d) => setPkgs((d.packages ?? []).filter((p) => p.status === 'active'))).catch(() => undefined);
+  }
+
+  async function buyPackage(p: ServicePackage) {
+    setBusy(true); setMessage(null);
+    try {
+      await apiPurchasePackage(storeId, p._id);
+      setMessage({ ok: true, text: `Package "${p.name}" bought. Pick a time below and tick "Use a session from my package".` });
+      loadMine();
+    } catch (err) { setMessage({ ok: false, text: errorMessage(err, 'We could not complete this purchase.') }); }
+    finally { setBusy(false); }
+  }
+
+  async function doMove(b: MyBooking) {
+    if (!movePick) return;
+    try {
+      await apiRescheduleMyBooking(storeId, b._id, movePick);
+      setMessage({ ok: true, text: `Your appointment moved to ${movePick.date} at ${movePick.startTime}.` });
+      setMoving(null); setMovePick(null); loadMine();
+    } catch (err) { setMessage({ ok: false, text: errorMessage(err, 'Could not move this appointment.') }); }
   }
 
   async function book(e: React.FormEvent) {
@@ -68,14 +99,24 @@ export function DefaultBookingsPage() {
     if (locationType === 'customer_address' && !(address.addressLine1.trim() && address.city.trim() && address.phone.trim())) {
       setMessage({ ok: false, text: 'Please fill in your address, city and phone.' }); return;
     }
+    if (!signedIn) {
+      if (picked.paymentMode !== 'pay_later') { setMessage({ ok: false, text: 'Please sign in to pay by card.' }); return; }
+      if (!/^\S+@\S+\.\S+$/.test(guestForm.email.trim())) { setMessage({ ok: false, text: 'Enter a valid email so we can send your confirmation.' }); return; }
+    }
     setBusy(true); setMessage(null);
     try {
+      if (!signedIn) {
+        await startAndSaveGuestSession(storeId);
+        await apiSetGuestContact({ email: guestForm.email.trim(), name: guestForm.name.trim() || undefined });
+        setSignedIn(true);
+      }
       await apiBookAppointment(storeId, {
         serviceId: picked._id, date, startTime, locationType,
+        ...(usePkg ? { packagePurchaseId: usePkg } : {}),
         ...(locationType === 'customer_address' ? { serviceAddress: { addressLine1: address.addressLine1.trim(), city: address.city.trim(), phone: address.phone.trim() } } : {}),
         ...(note.trim() ? { buyerNote: note.trim() } : {}),
       });
-      setMessage({ ok: true, text: picked.paymentMode === 'pay_later' ? `Booked for ${date} at ${startTime}. You pay at the appointment.` : `Booked and paid for ${date} at ${startTime}.` });
+      setMessage({ ok: true, text: usePkg ? `Booked for ${date} at ${startTime} using your package.` : picked.paymentMode === 'pay_later' ? `Booked for ${date} at ${startTime}. You pay at the appointment.` : `Booked and paid for ${date} at ${startTime}.` });
       setPicked(null); setStartTime(''); setSlots(null); setNote('');
       loadMine();
     } catch (err) {
@@ -147,10 +188,39 @@ export function DefaultBookingsPage() {
                 <label className="flex flex-col gap-1 text-sm">Note (optional)
                   <textarea rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className="rounded-lg border bg-transparent px-3 py-2" style={border} />
                 </label>
-                <p className="m-0 text-sm opacity-80">{s.paymentMode === 'pay_later' ? `You pay ${money(s.price, s.currency)} at the appointment.` : `You pay ${money(s.price, s.currency)} by card now.`}</p>
-                {signedIn
-                  ? <button type="submit" className={btn} style={{ ...border, borderColor: 'currentColor' }} disabled={busy || !startTime}>{busy ? 'Booking…' : 'Book this time'}</button>
-                  : <p className="m-0 text-sm"><Link to="/login">Sign in</Link> to book this time.</p>}
+                {!guest && signedIn && myPkgs.filter((p) => p.serviceId === s._id && p.sessionsRemaining > 0 && p.status === 'active').length > 0 && (
+                  <label className="flex flex-col gap-1 text-sm">Pay with a package
+                    <select value={usePkg} onChange={(e) => setUsePkg(e.target.value)} className="h-10 rounded-lg border bg-transparent px-3" style={border}>
+                      <option value="">No, pay normally</option>
+                      {myPkgs.filter((p) => p.serviceId === s._id && p.sessionsRemaining > 0 && p.status === 'active').map((p) => <option key={p._id} value={p._id}>Use a session ({p.sessionsRemaining} left)</option>)}
+                    </select>
+                  </label>
+                )}
+                {!signedIn && s.paymentMode === 'pay_later' && (
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input aria-label="Your name" placeholder="Your name" value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3 text-sm" style={border} />
+                    <input aria-label="Your email" type="email" placeholder="Your email" value={guestForm.email} onChange={(e) => setGuestForm({ ...guestForm, email: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3 text-sm" style={border} />
+                  </div>
+                )}
+                <p className="m-0 text-sm opacity-80">{usePkg ? 'This uses one session from your package. Nothing more to pay.' : s.paymentMode === 'pay_later' ? `You pay ${money(s.price, s.currency)} at the appointment.` : `You pay ${money(s.price, s.currency)} by card now.`}</p>
+                {(guest || !signedIn) && s.paymentMode !== 'pay_later'
+                  ? <p className="m-0 text-sm"><Link to="/login">Sign in</Link> to pay by card and book this time.</p>
+                  : <button type="submit" className={btn} style={{ ...border, borderColor: 'currentColor' }} disabled={busy || !startTime}>{busy ? 'Booking…' : 'Book this time'}</button>}
+                {pkgs.length > 0 && (
+                  <div className="mt-2 border-t pt-3" style={border}>
+                    <p className="m-0 mb-2 text-sm font-medium">Save with a package</p>
+                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                      {pkgs.map((p) => (
+                        <li key={p._id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                          <span><bdi>{p.name}</bdi> · {p.sessionsCount} sessions · {money(p.price, p.currency)} · valid {p.validityDays} days</span>
+                          {signedIn && !guest
+                            ? <button type="button" className={btn} style={border} disabled={busy} onClick={() => void buyPackage(p)}>Buy by card</button>
+                            : <Link to="/login">Sign in to buy</Link>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </form>
             )}
           </li>
@@ -166,7 +236,18 @@ export function DefaultBookingsPage() {
                 <span><bdi>{b.service?.name ?? 'Service'}</bdi> · {new Date(b.date).toLocaleDateString()} {b.startTime} · {b.status.replace(/_/g, ' ')}
                   {b.meetingLink && b.status === 'confirmed' && <> · <a href={b.meetingLink} target="_blank" rel="noopener noreferrer nofollow">Join call</a></>}
                 </span>
-                {['confirmed', 'pending_payment'].includes(b.status) && <button type="button" className={btn} style={border} onClick={() => void cancel(b._id)}>Cancel</button>}
+                {['confirmed', 'pending_payment'].includes(b.status) && (
+                  <span className="flex gap-2">
+                    {b.serviceId && <button type="button" className={btn} style={border} onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>Change time</button>}
+                    <button type="button" className={btn} style={border} onClick={() => void cancel(b._id)}>Cancel</button>
+                  </span>
+                )}
+                {moving?._id === b._id && b.serviceId && (
+                  <div className="w-full border-t pt-3" style={border}>
+                    <ReschedulePicker storeId={storeId} serviceId={b.serviceId} onChange={setMovePick} />
+                    <button type="button" className={btn + ' mt-3'} style={{ ...border, borderColor: 'currentColor' }} disabled={!movePick} onClick={() => void doMove(b)}>Move my appointment</button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

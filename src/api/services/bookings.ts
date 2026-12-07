@@ -18,6 +18,7 @@ export interface BookableService {
   locationTypes: LocationType[];
   inPersonAddress: InPersonAddress | null;
   paymentMode: PaymentMode;
+  reminderHours?: number;
   status: ServiceStatus;
   hasAvailability?: boolean;
 }
@@ -33,6 +34,7 @@ export interface ServiceInput {
   locationTypes: LocationType[];
   inPersonAddress?: InPersonAddress;
   paymentMode?: PaymentMode;
+  reminderHours?: number;
   status?: ServiceStatus;
 }
 
@@ -40,6 +42,7 @@ export interface WeeklyRule { dayOfWeek: number; startTime: string; endTime: str
 
 export interface BookingRow {
   _id: string;
+  serviceId?: string;
   serviceName: string;
   buyer: { name?: string; email?: string };
   date: string;
@@ -90,7 +93,7 @@ export const apiPublicServiceSlots = (storeId: string, serviceId: string, date: 
   (client.get(`/api/bookings/public/${storeId}/services/${serviceId}/slots`, { params: { date } }) as Promise<Wrapped<{ startTime: string; endTime: string }[] | { slots: { startTime: string; endTime: string }[] }>>).then((r) => (Array.isArray(r.data) ? r.data : r.data?.slots ?? []));
 export const apiBookAppointment = (
   storeId: string,
-  body: { serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string },
+  body: { serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string; packagePurchaseId?: string },
 ) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string } }>>;
 export interface MyBooking extends Omit<BookingRow, 'serviceName' | 'buyer'> { service?: { name: string } | null }
 export const apiMyBookings = (storeId: string) =>
@@ -100,3 +103,55 @@ export const apiMyBookings = (storeId: string) =>
   });
 export const apiCancelMyBooking = (storeId: string, id: string, reason?: string) =>
   client.patch(`/api/bookings/my/${id}/cancel`, { reason, storeId }) as Promise<unknown>;
+
+// ── Closed days, packages, rescheduling, guests ──────────────────────────────
+
+export interface AvailabilityException { date: string; type: 'closed' | 'custom'; customStart?: string | null; customEnd?: string | null }
+export interface ServiceAvailabilityData { weeklyRules: WeeklyRule[]; exceptions: AvailabilityException[] }
+export interface AvailabilityConflict { date: string; count: number }
+
+export const apiGetServiceAvailabilityFull = (storeId: string, serviceId: string) =>
+  (client.get(`${base(storeId)}/services/${serviceId}/availability`) as Promise<Wrapped<{ weeklyRules?: WeeklyRule[]; exceptions?: AvailabilityException[] }>>).then((r) => ({
+    weeklyRules: r.data.weeklyRules ?? [],
+    exceptions: (r.data.exceptions ?? []).map((e) => ({ ...e, date: String(e.date).slice(0, 10) })),
+  }) as ServiceAvailabilityData);
+
+/** Saves weekly hours AND closed days together (the server replaces both). Returns days that still have appointments. */
+export const apiSaveServiceAvailability = (storeId: string, serviceId: string, data: ServiceAvailabilityData) =>
+  (client.put(`${base(storeId)}/services/${serviceId}/availability`, {
+    weeklyRules: data.weeklyRules,
+    exceptions: data.exceptions.map((e) => ({
+      date: e.date, type: e.type,
+      ...(e.type === 'custom' ? { customStart: e.customStart ?? undefined, customEnd: e.customEnd ?? undefined } : {}),
+    })),
+  }) as Promise<{ conflicts?: AvailabilityConflict[] }>).then((r) => r.conflicts ?? []);
+
+export interface ServicePackage { _id: string; name: string; sessionsCount: number; price: number; currency: string; validityDays: number; status: 'active' | 'archived' }
+export interface PackageInput { name: string; sessionsCount: number; price: number; validityDays: number }
+
+export const apiListServicePackages = (storeId: string, serviceId: string) =>
+  (client.get(`${base(storeId)}/services/${serviceId}/packages`) as Promise<Wrapped<ServicePackage[]>>).then((r) => r.data);
+export const apiCreateServicePackage = (storeId: string, serviceId: string, body: PackageInput) =>
+  client.post(`${base(storeId)}/services/${serviceId}/packages`, body) as Promise<unknown>;
+export const apiUpdateServicePackage = (storeId: string, serviceId: string, packageId: string, body: Partial<PackageInput>) =>
+  client.patch(`${base(storeId)}/services/${serviceId}/packages/${packageId}`, body) as Promise<unknown>;
+export const apiArchiveServicePackage = (storeId: string, serviceId: string, packageId: string) =>
+  client.delete(`${base(storeId)}/services/${serviceId}/packages/${packageId}`) as Promise<unknown>;
+
+export const apiSellerRescheduleBooking = (storeId: string, id: string, body: { date: string; startTime: string }) =>
+  client.patch(`${base(storeId)}/bookings/${id}/reschedule`, body) as Promise<unknown>;
+export const apiRescheduleMyBooking = (storeId: string, id: string, body: { date: string; startTime: string }) =>
+  client.patch(`/api/bookings/my/${id}/reschedule`, { ...body, storeId }) as Promise<unknown>;
+
+export interface PublicServiceDetail extends PublicBookableService { packages?: ServicePackage[] }
+export const apiPublicServiceDetail = (storeId: string, serviceId: string) =>
+  (client.get(`/api/bookings/public/${storeId}/services/${serviceId}`) as Promise<Wrapped<PublicServiceDetail>>).then((r) => r.data);
+
+export interface MyPackage {
+  _id: string; packageId: string; serviceId: string; sessionsTotal: number; sessionsRemaining: number; purchasedAt: string; expiresAt: string;
+  status: string; amountPaid: number; currency: string; service?: { name: string } | null;
+}
+export const apiMyPackages = (storeId: string) =>
+  (client.get('/api/bookings/my/packages', { params: { storeId } }) as Promise<Wrapped<MyPackage[]>>).then((r) => r.data ?? []);
+export const apiPurchasePackage = (storeId: string, packageId: string) =>
+  client.post(`/api/bookings/packages/${packageId}/purchase`, { storeId }) as Promise<unknown>;

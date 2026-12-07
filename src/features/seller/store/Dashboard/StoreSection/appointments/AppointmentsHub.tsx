@@ -2,10 +2,14 @@ import { useCallback, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import {
   apiArchiveBookableService, apiCancelSellerBooking, apiCompleteBooking, apiConfirmBooking, apiCreateBookableService,
-  apiGetServiceAvailability, apiListBookableServices, apiListSellerBookings, apiSetBookingMeetingLink, apiSetServiceAvailability,
-  apiUpdateBookableService,
+  apiGetServiceAvailabilityFull, apiListBookableServices, apiListSellerBookings, apiSetBookingMeetingLink, apiSaveServiceAvailability,
+  apiUpdateBookableService, apiListServicePackages, apiCreateServicePackage, apiUpdateServicePackage, apiArchiveServicePackage,
+  apiSellerRescheduleBooking,
   type BookableService, type BookingRow, type LocationType, type PaymentMode, type ServiceInput, type ServiceStatus, type WeeklyRule,
+  type ServiceAvailabilityData, type ServicePackage,
 } from '@/api/services/bookings';
+import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
+import { ClosedDaysModal } from './ClosedDaysModal';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
@@ -35,16 +39,17 @@ function ErrorLine({ message, onRetry }: { message: string; onRetry: () => void 
 interface FormState {
   name: string; description: string; durationMinutes: string; price: string; capacityPerSlot: string; cancellationWindowHours: string;
   locationTypes: LocationType[]; addressLine1: string; city: string; phone: string; paymentMode: PaymentMode; status: ServiceStatus;
+  reminderHours: string;
 }
 const BLANK: FormState = {
   name: '', description: '', durationMinutes: '60', price: '', capacityPerSlot: '1', cancellationWindowHours: '24',
-  locationTypes: ['virtual'], addressLine1: '', city: '', phone: '', paymentMode: 'pay_later', status: 'draft',
+  locationTypes: ['virtual'], addressLine1: '', city: '', phone: '', paymentMode: 'pay_later', status: 'draft', reminderHours: '24',
 };
 const fromService = (s: BookableService): FormState => ({
   name: s.name, description: s.description ?? '', durationMinutes: String(s.durationMinutes), price: String(s.price),
   capacityPerSlot: String(s.capacityPerSlot), cancellationWindowHours: String(s.cancellationWindowHours), locationTypes: [...s.locationTypes],
   addressLine1: s.inPersonAddress?.addressLine1 ?? '', city: s.inPersonAddress?.city ?? '', phone: s.inPersonAddress?.phone ?? '',
-  paymentMode: s.paymentMode ?? 'online', status: s.status,
+  paymentMode: s.paymentMode ?? 'online', status: s.status, reminderHours: String(s.reminderHours ?? 24),
 });
 
 /** Returns an error message, or the API payload. */
@@ -62,6 +67,7 @@ function buildInput(f: FormState, currency: string): { error: string } | { input
       name: f.name.trim(), description: f.description.trim(), durationMinutes: duration, price, currency,
       capacityPerSlot: Math.max(1, Number(f.capacityPerSlot) || 1), cancellationWindowHours: Math.max(0, Number(f.cancellationWindowHours) || 0),
       locationTypes: f.locationTypes, paymentMode: f.paymentMode, status: f.status,
+      reminderHours: Math.min(72, Math.max(0, Math.floor(Number(f.reminderHours) || 0))),
       ...(needsAddress ? { inPersonAddress: { addressLine1: f.addressLine1.trim(), city: f.city.trim(), phone: f.phone.trim() } } : {}),
     },
   };
@@ -120,6 +126,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
             <option value="online">Card when booking (needs your connected Stripe account)</option>
           </Select>
         </label>
+        <Input label="Remind the client (hours before, 0 = no reminder)" type="number" min={0} max={72} value={f.reminderHours} onChange={set('reminderHours')} />
         <label className="flex flex-col gap-1 text-[12px]">Status
           <Select value={f.status} onChange={set('status')}>
             <option value="draft">Draft (not visible)</option>
@@ -140,7 +147,8 @@ const defaultDays = (): DayRow[] => DAYS.map((_, i) => ({ on: i >= 1 && i <= 5, 
 
 function HoursModal({ storeId, service, onClose, onSaved }: { storeId: string; service: BookableService; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
-  const load = useKeyedLoad<WeeklyRule[]>(() => apiGetServiceAvailability(storeId, service._id), `hours:${service._id}`);
+  const loaded = useKeyedLoad<ServiceAvailabilityData>(() => apiGetServiceAvailabilityFull(storeId, service._id), `hours:${service._id}`);
+  const load = { data: loaded.data?.weeklyRules, error: loaded.error, retry: loaded.retry };
   const [days, setDays] = useState<DayRow[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -157,7 +165,8 @@ function HoursModal({ storeId, service, onClose, onSaved }: { storeId: string; s
     setBusy(true); setErr('');
     try {
       const weeklyRules: WeeklyRule[] = rows.flatMap((r, i) => (r.on ? [{ dayOfWeek: i, startTime: r.start, endTime: r.end }] : []));
-      await apiSetServiceAvailability(storeId, service._id, weeklyRules);
+      // The server replaces weekly hours AND days off together, so days off are sent back unchanged.
+      await apiSaveServiceAvailability(storeId, service._id, { weeklyRules, exceptions: loaded.data?.exceptions ?? [] });
       toast.success('Weekly hours saved');
       onSaved(); onClose();
     } catch (e) { setErr(errorMessage(e)); } finally { setBusy(false); }
@@ -184,6 +193,77 @@ function HoursModal({ storeId, service, onClose, onSaved }: { storeId: string; s
   );
 }
 
+// ── Packages (bundles of sessions) ───────────────────────────────────────────
+
+function PackagesModal({ storeId, service, onClose }: { storeId: string; service: BookableService; onClose: () => void }) {
+  const toast = useToast();
+  const { data, error, retry } = useKeyedLoad<ServicePackage[]>(() => apiListServicePackages(storeId, service._id), `pk:${service._id}`);
+  const [editing, setEditing] = useState<ServicePackage | 'new' | null>(null);
+  const [name, setName] = useState('');
+  const [sessions, setSessions] = useState('5');
+  const [price, setPrice] = useState('');
+  const [days, setDays] = useState('90');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const open = (p: ServicePackage | 'new') => {
+    setEditing(p); setErr('');
+    if (p === 'new') { setName(''); setSessions('5'); setPrice(''); setDays('90'); }
+    else { setName(p.name); setSessions(String(p.sessionsCount)); setPrice(String(p.price)); setDays(String(p.validityDays)); }
+  };
+
+  async function save() {
+    const body = { name: name.trim(), sessionsCount: Number(sessions), price: Number(price), validityDays: Number(days) };
+    if (!body.name) { setErr('Give the package a name.'); return; }
+    if (!Number.isInteger(body.sessionsCount) || body.sessionsCount < 2) { setErr('A package needs at least 2 sessions.'); return; }
+    if (!(body.price > 0)) { setErr('Enter a price above 0.'); return; }
+    if (!Number.isInteger(body.validityDays) || body.validityDays < 1) { setErr('Validity must be at least 1 day.'); return; }
+    setBusy(true); setErr('');
+    try {
+      if (editing && editing !== 'new') await apiUpdateServicePackage(storeId, service._id, editing._id, body);
+      else await apiCreateServicePackage(storeId, service._id, body);
+      toast.success('Package saved'); setEditing(null); retry();
+    } catch (e) { setErr(errorMessage(e)); } finally { setBusy(false); }
+  }
+
+  async function archive(p: ServicePackage) {
+    try { await apiArchiveServicePackage(storeId, service._id, p._id); toast.success('Package archived'); retry(); } catch (e) { toast.error(errorMessage(e)); }
+  }
+
+  const shown = (data ?? []).filter((p) => p.status === 'active');
+  return (
+    <Modal title={`Packages: ${service.name}`} onClose={onClose} width={540}
+      footer={<Button size="sm" variant="outline" onClick={onClose}>Close</Button>}>
+      {error ? <ErrorLine message={error} onRetry={retry} /> : (
+        <div className="flex flex-col gap-3 text-[13px]">
+          <p className="m-0 text-slate">A package sells several sessions at one price. Clients pay once by card, then book each session from the package. Packages need card payments (your connected Stripe account).</p>
+          {editing ? (
+            <div className="flex flex-col gap-2 rounded-lg border border-bone p-3">
+              <Input label="Package name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. 5 sessions" />
+              <div className="grid grid-cols-3 gap-2">
+                <Input label="Sessions" type="number" min={2} value={sessions} onChange={(e) => setSessions(e.target.value)} />
+                <Input label={`Price (${service.currency})`} type="number" min={0} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} />
+                <Input label="Valid (days)" type="number" min={1} value={days} onChange={(e) => setDays(e.target.value)} />
+              </div>
+              {err && <p role="alert" className="m-0 text-error">{err}</p>}
+              <div className="flex gap-2"><Button size="sm" loading={busy} onClick={() => void save()}>Save package</Button><Button size="sm" variant="outline" onClick={() => setEditing(null)}>Cancel</Button></div>
+            </div>
+          ) : <div><Button size="sm" onClick={() => open('new')}>Add package</Button></div>}
+          {shown.length === 0 && !editing && <p className="m-0 text-slate">No packages yet.</p>}
+          <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+            {shown.map((p) => (
+              <li key={p._id} className="flex items-center justify-between gap-2 rounded-lg border border-bone px-3 py-2">
+                <span><b>{p.name}</b> · {p.sessionsCount} sessions · {p.currency} {p.price} · valid {p.validityDays} days</span>
+                <span className="flex gap-1.5"><Button size="xs" variant="outline" onClick={() => open(p)}>Edit</Button><Button size="xs" variant="outline" onClick={() => void archive(p)}>Archive</Button></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
 // ── Services tab ─────────────────────────────────────────────────────────────
 
 function ServicesTab({ storeId, currency }: { storeId: string; currency: string }) {
@@ -192,6 +272,8 @@ function ServicesTab({ storeId, currency }: { storeId: string; currency: string 
   const [editing, setEditing] = useState<BookableService | 'new' | null>(null);
   const [hours, setHours] = useState<BookableService | null>(null);
   const [archive, setArchive] = useState<BookableService | null>(null);
+  const [daysOff, setDaysOff] = useState<BookableService | null>(null);
+  const [packages, setPackages] = useState<BookableService | null>(null);
 
   async function doArchive(s: BookableService) {
     try { await apiArchiveBookableService(storeId, s._id); toast.success('Service archived'); retry(); } catch (e) { toast.error(errorMessage(e)); }
@@ -206,6 +288,8 @@ function ServicesTab({ storeId, currency }: { storeId: string; currency: string 
     { key: 'a', header: 'Actions', align: 'right', render: (s) => (
       <div className="flex flex-wrap justify-end gap-1.5">
         <Button size="xs" variant="outline" onClick={() => setHours(s)}>Hours</Button>
+        <Button size="xs" variant="outline" onClick={() => setDaysOff(s)}>Days off</Button>
+        <Button size="xs" variant="outline" onClick={() => setPackages(s)}>Packages</Button>
         <Button size="xs" variant="outline" onClick={() => setEditing(s)}>Edit</Button>
         <Button size="xs" variant="outline" onClick={() => setArchive(s)}>Archive</Button>
       </div>
@@ -224,6 +308,8 @@ function ServicesTab({ storeId, currency }: { storeId: string; currency: string 
       )}
       {editing && <ServiceModal storeId={storeId} currency={currency} service={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={retry} />}
       {hours && <HoursModal storeId={storeId} service={hours} onClose={() => setHours(null)} onSaved={retry} />}
+      {daysOff && <ClosedDaysModal storeId={storeId} service={daysOff} onClose={() => setDaysOff(null)} onSaved={retry} />}
+      {packages && <PackagesModal storeId={storeId} service={packages} onClose={() => setPackages(null)} />}
       {archive && (
         <Modal title="Archive this service?" onClose={() => setArchive(null)} width={420} mobileSheet={false}
           footer={<><Button variant="outline" size="sm" onClick={() => setArchive(null)}>Cancel</Button><Button variant="danger" size="sm" onClick={() => { void doArchive(archive); setArchive(null); }}>Archive</Button></>}>
@@ -250,6 +336,8 @@ function BookingsTab({ storeId }: { storeId: string }) {
   const [reason, setReason] = useState('');
   const [link, setLink] = useState<BookingRow | null>(null);
   const [linkText, setLinkText] = useState('');
+  const [move, setMove] = useState<BookingRow | null>(null);
+  const [pick, setPick] = useState<{ date: string; startTime: string } | null>(null);
 
   const run = useCallback(async (fn: () => Promise<unknown>, ok: string) => {
     try { await fn(); toast.success(ok); retry(); } catch (e) { toast.error(errorMessage(e)); }
@@ -266,6 +354,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
         {b.status === 'pending_payment' && <Button size="xs" onClick={() => void run(() => apiConfirmBooking(storeId, b._id), 'Booking confirmed')}>Confirm</Button>}
         {b.status === 'confirmed' && <Button size="xs" onClick={() => void run(() => apiCompleteBooking(storeId, b._id), 'Marked as completed')}>Mark completed</Button>}
         {b.locationType === 'virtual' && ['confirmed', 'pending_payment'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => { setLink(b); setLinkText(b.meetingLink ?? ''); }}>Meeting link</Button>}
+        {['confirmed', 'pending_payment'].includes(b.status) && b.serviceId && <Button size="xs" variant="outline" onClick={() => { setMove(b); setPick(null); }}>Change time</Button>}
         {['confirmed', 'pending_payment'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => { setCancel(b); setReason(''); }}>Cancel</Button>}
       </div>
     ) },
@@ -289,6 +378,15 @@ function BookingsTab({ storeId }: { storeId: string }) {
           <div className="flex flex-col gap-2 text-[13px]">
             <p className="m-0 text-slate">The client is told. The time slot becomes free again.</p>
             <Input label="Reason (the client sees it)" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
+          </div>
+        </Modal>
+      )}
+      {move && move.serviceId && (
+        <Modal title="Change the time" onClose={() => setMove(null)} width={460} mobileSheet={false}
+          footer={<><Button variant="outline" size="sm" onClick={() => setMove(null)}>Cancel</Button><Button size="sm" disabled={!pick} onClick={() => { const b = move; const p = pick; setMove(null); if (p) void run(() => apiSellerRescheduleBooking(storeId, b._id, p), 'Appointment moved'); }}>Move appointment</Button></>}>
+          <div className="flex flex-col gap-2 text-[13px]">
+            <p className="m-0 text-slate">Now: {new Date(move.date).toLocaleDateString()} · {move.startTime}. The client is told about the new time.</p>
+            <ReschedulePicker storeId={storeId} serviceId={move.serviceId} onChange={setPick} />
           </div>
         </Modal>
       )}

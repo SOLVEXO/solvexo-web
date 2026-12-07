@@ -8,6 +8,7 @@ const GROUPS: { id: CustomerEmailGroup; title: string }[] = [
   { id: 'returns', title: 'Returns & exchanges' },
   { id: 'invoices', title: 'Invoices & gift cards' },
   { id: 'digital', title: 'Digital products & memberships' },
+  { id: 'bookings', title: 'Appointments' },
 ];
 
 interface Props {
