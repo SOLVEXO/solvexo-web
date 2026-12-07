@@ -63,6 +63,20 @@ export const ONBOARDING_CHECKOUT_TEXT = siteText({
     amountPerYear: (amount: number) => `$${amount}/yr`,
     amountPerMonth: (amount: number) => `$${amount}/mo`,
 
+    // Paying by bank transfer (Pakistan stores)
+    paymentMethod: 'Payment method',
+    payByCard: 'Card',
+    payByBank: 'Bank transfer',
+    bankIntro: 'Pay from any Pakistani bank or wallet app. You get the exact amount and a payment reference, send the transfer, then upload the receipt. Your plan opens as soon as the receipt checks out.',
+    bankAmount: (amount: string, plan: string) => `${amount} for one month of ${plan}`,
+    bankStart: 'Get payment details',
+    bankOtherPlan: (plan: string) => `You already started a bank transfer for the ${plan} plan. Getting new details cancels it.`,
+    bankUnavailable: 'Bank transfer isn\'t available for this store right now. Pay by card instead.',
+    bankPlanUnavailable: (plan: string) => `The ${plan} plan can't be paid by bank transfer yet. Pay by card, or pick another plan.`,
+    bankProvisional: (plan: string) => `Receipt accepted. Your ${plan} plan is open while our finance team confirms the transfer.`,
+    bankInReview: (plan: string, reference: string, amount: string) => `We could not read the receipt automatically, so our finance team is checking it by hand (${reference}, ${amount}). Your ${plan} plan opens as soon as they confirm it, usually within one working day.`,
+    retry: 'Retry',
+
     // "View all plans"
     selectPlan: 'Select a plan',
     close: 'Close',
@@ -172,6 +186,19 @@ export const ONBOARDING_CHECKOUT_TEXT = siteText({
       `بالاشتراك، فإنك توافق على خصم ${amount} (باقة ${plan}) + الضرائب بدءًا من ${date}. يمكنك الإلغاء في أي وقت من الإعدادات.`,
     amountPerYear: (amount: number) => `${usd(amount)} سنويًا`,
     amountPerMonth: (amount: number) => `${usd(amount)} شهريًا`,
+
+    paymentMethod: 'طريقة الدفع',
+    payByCard: 'بطاقة',
+    payByBank: 'تحويل بنكي',
+    bankIntro: 'ادفع من أي بنك أو تطبيق محفظة في باكستان. ستحصل على المبلغ الدقيق ومرجع الدفع، ثم أرسل التحويل وارفع الإيصال. تُفتح باقتك فور التحقق من الإيصال.',
+    bankAmount: (amount: string, plan: string) => `${amount} لشهر واحد من باقة ${plan}`,
+    bankStart: 'عرض تفاصيل الدفع',
+    bankOtherPlan: (plan: string) => `لقد بدأت تحويلًا بنكيًا لباقة ${plan}. طلب تفاصيل جديدة يلغيه.`,
+    bankUnavailable: 'التحويل البنكي غير متاح لهذا المتجر حاليًا. ادفع بالبطاقة بدلًا من ذلك.',
+    bankPlanUnavailable: (plan: string) => `لا يمكن دفع باقة ${plan} بالتحويل البنكي بعد. ادفع بالبطاقة أو اختر باقة أخرى.`,
+    bankProvisional: (plan: string) => `تم قبول الإيصال. باقة ${plan} مفتوحة بينما يتحقق فريق المالية من التحويل.`,
+    bankInReview: (plan: string, reference: string, amount: string) => `تعذّرت قراءة الإيصال تلقائيًا، لذا يراجعه فريق المالية يدويًا (${reference}، ${amount}). تُفتح باقة ${plan} فور التأكيد، عادةً خلال يوم عمل واحد.`,
+    retry: 'إعادة المحاولة',
 
     selectPlan: 'اختر باقة',
     close: 'إغلاق',

@@ -2,7 +2,7 @@ import { trialDaysForPlan } from '@/utils/planTrial';
 import { useState, useEffect, Fragment, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, AlertTriangle, Check, ChevronDown, CreditCard, Globe, Loader2, Minus, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, AlertTriangle, Check, ChevronDown, CreditCard, Globe, Landmark, Loader2, Minus, ShieldCheck, X } from 'lucide-react';
 import { Button } from '@/components/comman/ui/Button';
 import { SolvexoLogo } from '@/components/comman/ui/SolvexoLogo';
 import {
@@ -19,6 +19,8 @@ import { useSiteLang } from '@/i18n/site/siteLangContext';
 import { planDisplayName } from './onboardingPlans';
 import { ONBOARDING_CHECKOUT_TEXT } from './OnboardingCheckout.text';
 import { localizeCheckoutText, localPriceNote, type LocalCurrency } from '@/features/buyer/pages/pricing/localPrice';
+import { usePlanBankTransfer } from '@/features/seller/store/Dashboard/Manage/usePlanBankTransfer';
+import { CheckoutBankTransfer } from './CheckoutBankTransfer';
 
 type CheckoutText = typeof ONBOARDING_CHECKOUT_TEXT.en;
 
@@ -36,8 +38,13 @@ const fmtDate = (d: Date, locale = 'en-US') => d.toLocaleDateString(locale, { mo
 // the store if it doesn't exist yet and buys the plan with billImmediately.
 export function OnboardingCheckoutPage({
   plans, selectedPlanId, billing, paidPlanId, trialDurationDays, hasCardOnFile = false,
-  onSubscribe, onContinue, onStartTrial, onViewPlans, onBack, taxStoreId, headerExtra, localCurrency,
+  onSubscribe, onContinue, onStartTrial, onViewPlans, onBack, taxStoreId, headerExtra, localCurrency, bankTransfer,
 }: {
+  /**
+   * Offer "Bank transfer" next to the card (Pakistan stores). `storeId` is null while onboarding has not created the
+   * store yet — `ensureStore` creates it when the seller starts the transfer. `onPaid` runs once a receipt opened the plan.
+   */
+  bankTransfer?: { storeId: string | null; ensureStore?: (planId: string) => Promise<string>; onPaid: (planId: string, storeId: string) => void } | null;
   /** The store's local currency (Pakistan → Rs): prices show in it, with the US$ that is really billed next to it. */
   localCurrency?: LocalCurrency | null;
   /** Extra controls in the top bar (the blocking plan gate puts the store switcher + Log out here). */
@@ -72,7 +79,17 @@ export function OnboardingCheckoutPage({
   // charge can then be retried without re-typing the card.
   const [cardOnFile, setCardOnFile] = useState(hasCardOnFile);
   const paid = !!plan && paidPlanId === plan._id;
-  const needsCardForm = !!plan && !plan.isFree && !paid && !cardOnFile;
+
+  // Bank transfer: only on the English page (the steps are in English) and for a paid plan not paid yet. With a store,
+  // it shows once Super Admin offers it to this store; before the store exists the server answers when the seller starts.
+  const bankOffered = !!bankTransfer && pageLang === 'en' && !!plan && !plan.isFree && !paid;
+  const bt = usePlanBankTransfer(bankOffered ? bankTransfer!.storeId : null);
+  const showBank = bankOffered && (bankTransfer!.storeId === null || (bt.data?.available === true && (!!bt.data.open || bt.data.plans.some(p => p.platformPlanId === plan!._id))));
+  // Until the seller picks one: card, or the bank transfer already under way.
+  const [picked, setMethod] = useState<'card' | 'bank' | null>(null);
+  const method = picked ?? (bt.data?.available && bt.data.open ? 'bank' : 'card');
+  const payByBank = showBank && method === 'bank';
+  const needsCardForm = !!plan && !plan.isFree && !paid && !cardOnFile && !payByBank;
 
   useEffect(() => {
     if (!stripeReady || !needsCardForm) return;
@@ -216,6 +233,17 @@ export function OnboardingCheckoutPage({
                 </div>
               </div>
             )}
+            {showBank && (
+              <div role="group" aria-label={t.paymentMethod} className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-cream border border-bone p-1">
+                {(['card', 'bank'] as const).map(m => (
+                  <button key={m} type="button" aria-pressed={method === m} disabled={paying} onClick={() => setMethod(m)}
+                    className={clsx('rounded-full py-[7px] text-[13px] font-semibold border-0 cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors duration-200 disabled:opacity-40',
+                      method === m ? 'bg-white text-carbon shadow-sm' : 'bg-transparent text-slate hover:text-carbon')}>
+                    {m === 'card' ? <CreditCard size={14} /> : <Landmark size={14} />} {m === 'card' ? t.payByCard : t.payByBank}
+                  </button>
+                ))}
+              </div>
+            )}
             {!plan ? (
               <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-2 rounded-lg bg-cream px-[14px] py-[12px] text-[13px] text-slate">
@@ -245,6 +273,16 @@ export function OnboardingCheckoutPage({
                   {t.continue} <ArrowRight size={14} className="inline align-middle ms-1 rtl:-scale-x-100" />
                 </Button>
               </div>
+            ) : payByBank ? (
+              <CheckoutBankTransfer
+                bt={bt}
+                storeId={bankTransfer!.storeId}
+                ensureStore={bankTransfer!.ensureStore}
+                plan={plan}
+                planName={planName}
+                t={t}
+                onPaid={storeId => bankTransfer!.onPaid(plan._id, storeId)}
+              />
             ) : !stripeReady ? (
               <div className="flex items-center gap-2 rounded-lg bg-cream px-[14px] py-[12px] text-[12.5px] text-slate">
                 <CreditCard size={14} className="shrink-0" /> {t.cardUnavailable}

@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Clock, QrCode, ShieldCheck } from 'lucide-react';
 import { SettingsCard } from '@/components/comman/settings';
-import { Badge, Button, CopyIconButton, FileDropSelect, Input } from '@/components/comman/ui';
+import { Badge, Button } from '@/components/comman/ui';
 import { formatDate } from '@/components/comman/analytics/format';
 import { formatAmount } from '@/utils/currency';
 import { useToast } from '@/contexts/ToastContext';
-import { planBankTransferApi, type BankPayment, type BankTransferOverview } from '@/api/services/planBankTransfer';
+import type { BankPayment, ReceiptTyped } from '@/api/services/planBankTransfer';
+import { usePlanBankTransfer } from './usePlanBankTransfer';
+import { PlanBankTransferSteps } from './PlanBankTransferSteps';
 
-const RECEIPT_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf';
 const pkr = (n: number) => formatAmount(n, 'PKR');
 
 const HISTORY_BADGE: Record<string, { label: string; color: 'green' | 'red' | 'gray' }> = {
@@ -22,45 +22,18 @@ const HISTORY_BADGE: Record<string, { label: string; color: 'green' | 'red' | 'g
  * checks out opens the plan at once while Solvexo's finance team confirms it against the bank statement.
  */
 export function PlanBankTransferCard({ storeId, canManage, mayBeOffered, onPlanChanged }: { storeId: string; canManage: boolean; /** Pakistan or no country set: only then is a load error worth showing. */ mayBeOffered: boolean; onPlanChanged: () => void }) {
-  const api = useMemo(() => planBankTransferApi(storeId), [storeId]);
   const toast = useToast();
-  const [data, setData] = useState<BankTransferOverview | null>(null);
-  const [loadError, setLoadError] = useState('');
-  const [nonce, setNonce] = useState(0);
-  const reload = useCallback(() => setNonce(n => n + 1), []);
+  const { data, loadError, reload, busy, actionError, start, cancel, submit } = usePlanBankTransfer(storeId || null);
 
-  const [busy, setBusy] = useState<string | null>(null);
-  const [actionError, setActionError] = useState('');
-  const [file, setFile] = useState<File | null>(null);
-  const [transactionId, setTransactionId] = useState('');
-
-  useEffect(() => {
-    if (!storeId) return;
-    let cancelled = false;
-    api.overview()
-      .then(res => { if (!cancelled) { setData(res); setLoadError(''); } })
-      .catch(err => { if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Could not load bank transfer details.'); });
-    return () => { cancelled = true; };
-  }, [api, storeId, nonce]);
-
-  async function run(key: string, fn: () => Promise<void>) {
-    setBusy(key); setActionError('');
-    try { await fn(); } catch (err) { setActionError(err instanceof Error ? err.message : 'Something went wrong. Please try again.'); } finally { setBusy(null); }
-  }
-
-  const startPayment = (planId: string) => run(`plan-${planId}`, async () => { await api.request(planId); reload(); });
-  const cancelPayment = (id: string) => run('cancel', async () => { await api.cancel(id); setFile(null); setTransactionId(''); reload(); });
-  const submitReceipt = (p: BankPayment) => run('receipt', async () => {
-    if (!file) return;
-    const res = await api.submitReceipt(p._id, file, { transactionId });
-    setFile(null);
-    if (res.accepted) {
-      setTransactionId('');
+  const startPayment = (planId: string) => { void start(planId); };
+  const submitReceipt = async (p: BankPayment, file: File, typed: ReceiptTyped) => {
+    const res = await submit(p, file, typed);
+    if (res?.accepted) {
       if (res.status === 'provisional') { toast.success(`Receipt accepted. Your ${p.planName} plan is open.`); onPlanChanged(); }
       else toast.success('Receipt received. Our finance team will check it.');
     }
-    reload();
-  });
+    return res;
+  };
 
   if (loadError && mayBeOffered) {
     return (
@@ -104,63 +77,16 @@ export function PlanBankTransferCard({ storeId, canManage, mayBeOffered, onPlanC
         )}
 
         {open?.status === 'awaiting_receipt' && (
-          <div className="flex flex-col gap-4">
-            <ol className="m-0 p-0 list-none flex flex-col gap-4">
-              <li>
-                <p className="text-[12.5px] font-semibold text-charcoal mb-1.5">1. Send exactly this amount for the {open.planName} plan</p>
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg bg-cream border border-bone px-4 py-3">
-                  <div>
-                    <p className="text-[11px] text-slate">Amount</p>
-                    <p className="text-[20px] font-bold text-carbon">{pkr(open.amountPKR)}</p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] text-slate">Reference (type it in the transfer note)</p>
-                    <p className="text-[16px] font-bold text-carbon inline-flex items-center gap-1.5">
-                      {open.reference} <CopyIconButton value={open.reference} title="Copy reference" size={13} />
-                    </p>
-                  </div>
-                </div>
-              </li>
-
-              <li>
-                <p className="text-[12.5px] font-semibold text-charcoal mb-1.5">2. Scan the QR in your banking app, or use the account details</p>
-                <div className="flex flex-wrap items-start gap-5">
-                  {data.account.qrImageUrl && (
-                    <img src={data.account.qrImageUrl} alt={`QR code to pay ${data.account.accountTitle}`} className="w-40 h-40 object-contain rounded-lg border border-bone bg-white p-1.5" />
-                  )}
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12.5px] m-0">
-                    <dt className="text-slate">Account title</dt>
-                    <dd className="text-charcoal font-medium m-0">{data.account.accountTitle}</dd>
-                    {data.account.bankName && (<><dt className="text-slate">Bank</dt><dd className="text-charcoal font-medium m-0">{data.account.bankName}</dd></>)}
-                    {data.account.iban && (<><dt className="text-slate">IBAN</dt><dd className="text-charcoal font-medium m-0 break-all inline-flex items-center gap-1.5">{data.account.iban} <CopyIconButton value={data.account.iban} title="Copy IBAN" /></dd></>)}
-                    {data.account.accountNumber && (<><dt className="text-slate">Account number</dt><dd className="text-charcoal font-medium m-0 break-all inline-flex items-center gap-1.5">{data.account.accountNumber} <CopyIconButton value={data.account.accountNumber} title="Copy account number" /></dd></>)}
-                  </dl>
-                </div>
-              </li>
-
-              <li>
-                <p className="text-[12.5px] font-semibold text-charcoal mb-1.5">3. Upload the receipt</p>
-                {open.problems.length > 0 && (
-                  <div role="alert" className="mb-3 rounded-lg bg-error-bg border border-error-border px-3.5 py-3">
-                    <p className="text-[12.5px] font-semibold text-error mb-1">We could not accept that receipt:</p>
-                    <ul className="m-0 pl-4 text-[12.5px] text-error list-disc">
-                      {open.problems.map(p => <li key={p}>{p}</li>)}
-                    </ul>
-                    <p className="text-[12px] text-graphite mt-1.5">Upload the correct receipt. If the transfer itself went wrong, contact us through Help.</p>
-                  </div>
-                )}
-                <div className="flex flex-col gap-3 max-w-[460px]">
-                  <FileDropSelect value={file} onChange={setFile} accept={RECEIPT_ACCEPT} label="Click to choose the receipt (screenshot, photo or PDF)" />
-                  <Input label="Transaction ID (optional)" value={transactionId} maxLength={80} onChange={e => setTransactionId(e.target.value)} placeholder="As shown on the receipt" />
-                </div>
-              </li>
-            </ol>
-            {actionError && <p role="alert" className="text-[12px] text-error">{actionError}</p>}
-            <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" disabled={!canManage || !file || busy !== null} loading={busy === 'receipt'} onClick={() => submitReceipt(open)}>Submit receipt</Button>
-              <Button size="sm" variant="ghost" disabled={!canManage || busy !== null} loading={busy === 'cancel'} onClick={() => cancelPayment(open._id)}>Cancel this payment</Button>
-            </div>
-          </div>
+          <PlanBankTransferSteps
+            key={open._id}
+            payment={open}
+            account={data.account}
+            canManage={canManage}
+            busy={busy}
+            actionError={actionError}
+            onSubmit={(file, typed) => submitReceipt(open, file, typed)}
+            onCancel={() => { void cancel(open._id); }}
+          />
         )}
 
         {open?.status === 'provisional' && (
