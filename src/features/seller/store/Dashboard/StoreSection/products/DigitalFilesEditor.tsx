@@ -78,9 +78,10 @@ export function DigitalLinksEditor({ value, onChange }: { value: AccessLinkRow[]
 
 /** Download-limit dropdown (enum values only) + link expiry toggle with days. */
 export function DigitalDeliveryFields({
-  downloadLimit, linkExpiryDays, onLimit, onExpiry,
-}: { downloadLimit: string; linkExpiryDays: string; onLimit: (v: string) => void; onExpiry: (v: string) => void }) {
+  downloadLimit, linkExpiryDays, onLimit, onExpiry, copiesLimit, onCopies,
+}: { downloadLimit: string; linkExpiryDays: string; onLimit: (v: string) => void; onExpiry: (v: string) => void; copiesLimit?: string; onCopies?: (v: string) => void }) {
   const expires = linkExpiryDays !== '';
+  const limited = (copiesLimit ?? '') !== '';
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <label className="flex flex-col gap-1 text-[12px]">
@@ -100,6 +101,19 @@ export function DigitalDeliveryFields({
           <input aria-label="Days until access expires" type="number" min={1} max={3650} step={1} value={linkExpiryDays} onChange={(e) => onExpiry(e.target.value)} className={inp} />
         )}
       </div>
+      {onCopies && (
+        <div className="flex flex-col gap-1 text-[12px] sm:col-span-2">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={limited} onChange={(e) => onCopies(e.target.checked ? '100' : '')} /> Limit the number of copies
+          </label>
+          {limited && (
+            <>
+              <input aria-label="Number of copies that can be sold" type="number" min={1} max={10000000} step={1} value={copiesLimit} onChange={(e) => onCopies(e.target.value)} className={inp} />
+              <span className="text-[11px] text-gray-500">When this many copies are sold the product shows &quot;Sold out&quot;. A cancelled or refunded order gives its copy back.</span>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -45,6 +45,8 @@ export interface DigitalMeta {
   licenseKeys?:         { enabled: boolean; activationLimit: number };
   downloadLimit:        string;          // 'unlimited' or a number as string
   linkExpiryDays:       number | null;
+  /** "Only N copies will be sold"; null/absent = unlimited. */
+  copiesLimit?:         number | null;
   pdfStampingEnabled:   boolean;
   licenseType:          'personal' | 'single_classroom' | 'school' | 'commercial';
   buyerDeliveryMessage: string;
