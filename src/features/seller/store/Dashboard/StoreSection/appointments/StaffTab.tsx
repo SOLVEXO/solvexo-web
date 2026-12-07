@@ -10,6 +10,7 @@ import { apiListStaff } from '@/api/services/staff';
 import { Badge, Button, Card, Input, Table } from '@/components/comman/ui';
 import { Modal } from '@/components/comman/ui/Modal';
 import { HoursEditor } from './HoursEditor';
+import { ResourcesPanel } from './ResourcesPanel';
 import { DAYS, rowsFromRules, rulesFromRows, validateRows, type DayRow } from './hoursRows';
 import type { TableColumn } from '@/components/comman/ui/Table';
 
@@ -25,6 +26,7 @@ function ProviderModal({ storeId, provider, services, onClose, onSaved }: { stor
   const [offDate, setOffDate] = useState(todayIso());
   const [active, setActive] = useState(provider ? provider.status === 'active' : true);
   const [staffId, setStaffId] = useState(provider?.staffId ?? '');
+  const [commission, setCommission] = useState(String(provider?.commissionPercent ?? 0));
   const logins = useKeyedLoad(() => apiListStaff(storeId).then((r) => (r.data ?? []).filter((m) => m.status === 'active')).catch(() => []), `logins:${storeId}`);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -39,7 +41,7 @@ function ProviderModal({ storeId, provider, services, onClose, onSaved }: { stor
     if (problem) { setErr(problem); return; }
     setBusy(true); setErr('');
     const body = {
-      name: name.trim(), image: image.trim(), serviceIds, staffId, status: active ? 'active' as const : 'inactive' as const,
+      name: name.trim(), image: image.trim(), serviceIds, staffId, commissionPercent: Math.min(100, Math.max(0, Number(commission) || 0)), status: active ? 'active' as const : 'inactive' as const,
       weeklyRules: rulesFromRows(days),
       exceptions: off.map((e) => ({ date: e.date, type: e.type, ...(e.type === 'custom' ? { customStart: e.customStart, customEnd: e.customEnd } : {}) })),
     };
@@ -55,6 +57,7 @@ function ProviderModal({ storeId, provider, services, onClose, onSaved }: { stor
       <div className="flex flex-col gap-4 text-[13px]">
         <Input label="Name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. Dr. Ayesha" />
         <Input label="Photo address (optional, https://…)" value={image} onChange={(e) => setImage(e.target.value)} />
+        <Input label="Commission (% of each completed appointment this person earns, 0 = none)" type="number" min={0} max={100} value={commission} onChange={(e) => setCommission(e.target.value)} />
         {(logins.data?.length ?? 0) > 0 && (
           <label className="flex flex-col gap-1 text-[12px]">Linked staff login (optional)
             <select value={staffId} onChange={(e) => setStaffId(e.target.value)} className="h-9 rounded-lg border border-bone px-2 text-[13px]">
@@ -133,6 +136,7 @@ export function StaffTab({ storeId }: { storeId: string }) {
         <Table columns={columns} data={list.data ?? []} keyExtractor={(p) => p._id} loading={list.loading}
           emptyState={{ title: 'No team members yet', description: 'Optional. Add people if more than one person takes appointments.' }} />
       )}
+      <ResourcesPanel storeId={storeId} />
       {editing && <ProviderModal storeId={storeId} provider={editing === 'new' ? null : editing} services={services} onClose={() => setEditing(null)} onSaved={list.retry} />}
       {remove && (
         <Modal title="Remove this team member?" onClose={() => setRemove(null)} width={420} mobileSheet={false}

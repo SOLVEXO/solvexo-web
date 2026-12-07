@@ -93,7 +93,17 @@ function ThemedAuthGateHost({ Gate }: { Gate: ComponentType }) {
   return <Gate />;
 }
 
+/** `?embed=1` (the booking box another website shows in an iframe): mark the page so the store header, footer and floating bits are hidden. */
+function useEmbedMode() {
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('embed') !== '1') return undefined;
+    document.documentElement.classList.add('sx-embed');
+    return () => document.documentElement.classList.remove('sx-embed');
+  }, []);
+}
+
 export function StorefrontLayout() {
+  useEmbedMode();
   const location = useLocation();
   const slug = getStoreSlugFromHost();
   // Repeat visit: paint the last-known store + theme at once and refresh them in the background (see storefrontBootCache.ts).

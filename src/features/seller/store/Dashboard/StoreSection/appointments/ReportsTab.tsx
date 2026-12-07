@@ -61,7 +61,12 @@ export function ReportsTab({ storeId, currency }: { storeId: string; currency: s
             </div>
             <div>
               <p className="m-0 mb-2 text-[13px] font-medium">Team</p>
-              {r.byProvider.length ? r.byProvider.map((s) => <div key={s.id} className="flex justify-between border-b border-bone py-1 text-[13px]"><span>{s.name}</span><span>{s.count} · {money(s.revenue, currency)}</span></div>) : <p className="m-0 text-[13px] text-slate">No team bookings.</p>}
+              {r.byProvider.length ? r.byProvider.map((s) => (
+                <div key={s.id} className="border-b border-bone py-1.5 text-[13px]">
+                  <div className="flex justify-between"><span>{s.name}</span><span>{s.count} · {money(s.revenue, currency)}</span></div>
+                  {(s.commissionPercent > 0 || s.tips > 0) && <div className="mt-0.5 text-[11.5px] text-slate">{s.commissionPercent > 0 ? `Commission ${s.commissionPercent}% of ${money(s.completedValue, currency)} completed = ${money(s.commission, currency)}` : ''}{s.commissionPercent > 0 && s.tips > 0 ? ' · ' : ''}{s.tips > 0 ? `Tips ${money(s.tips, currency)}` : ''}</div>}
+                </div>
+              )) : <p className="m-0 text-[13px] text-slate">No team bookings.</p>}
             </div>
           </div>
         </>

@@ -24,6 +24,8 @@ export interface BookableService {
   paymentMode: PaymentMode;
   reminderHours?: number;
   bufferMinutes?: number;
+  travelMinutes?: number;
+  resourceIds?: string[];
   minNoticeHours?: number;
   maxAdvanceDays?: number;
   depositPercent?: number;
@@ -50,6 +52,8 @@ export interface ServiceInput {
   paymentMode?: PaymentMode;
   reminderHours?: number;
   bufferMinutes?: number;
+  travelMinutes?: number;
+  resourceIds?: string[];
   minNoticeHours?: number;
   maxAdvanceDays?: number;
   depositPercent?: number;
@@ -77,6 +81,7 @@ export interface BookingRow {
   price: number;
   currency: string;
   paymentProvider: string | null;
+  tipAmount?: number;
   status: string;
   buyerNote: string | null;
   providerId?: string | null;
@@ -114,7 +119,8 @@ export const apiSetServiceAvailability = (storeId: string, serviceId: string, we
 export const apiListSellerBookings = (storeId: string, params: { status?: string; page?: number; limit?: number; from?: string; to?: string; providerId?: string; serviceId?: string }) =>
   (client.get(`${base(storeId)}/bookings`, { params }) as Promise<Wrapped<{ pagination: { page: number; limit: number; total: number; pages: number }; bookings: BookingRow[] }>>).then((r) => r.data);
 export const apiConfirmBooking = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/confirm`, {}) as Promise<unknown>;
-export const apiCompleteBooking = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/complete`, {}) as Promise<unknown>;
+export const apiCompleteBooking = (storeId: string, id: string, tipAmount?: number) => client.patch(`${base(storeId)}/bookings/${id}/complete`, tipAmount ? { tipAmount } : {}) as Promise<unknown>;
+export const apiSetBookingTip = (storeId: string, id: string, tipAmount: number) => client.patch(`${base(storeId)}/bookings/${id}/tip`, { tipAmount }) as Promise<unknown>;
 export const apiCancelSellerBooking = (storeId: string, id: string, reason?: string) =>
   client.patch(`${base(storeId)}/bookings/${id}/cancel`, { reason }) as Promise<unknown>;
 export const apiSetBookingMeetingLink = (storeId: string, id: string, meetingLink: string) =>
@@ -150,7 +156,7 @@ export interface BookingReport {
   totals: { bookings: number; collected: number; outstanding: number; cancelled: number; noShows: number; noShowRate: number; cancellationRate: number; newClients: number; returningClients: number };
   byStatus: Record<string, number>;
   byService: { id: string; name: string; count: number; revenue: number; noShows: number }[];
-  byProvider: { id: string; name: string; count: number; revenue: number }[];
+  byProvider: { id: string; name: string; count: number; revenue: number; commissionPercent: number; completedValue: number; commission: number; tips: number }[];
   byWeekday: number[]; byHour: number[];
 }
 export const apiBookingReport = (storeId: string, params: { from?: string; to?: string }) =>
@@ -171,10 +177,10 @@ export const apiMarkBookingBalancePaid = (storeId: string, id: string) => client
 // ── Seller: staff (the people who take appointments) ─────────────────────────
 export interface ProviderException { date: string; type: 'closed' | 'custom'; customStart?: string | null; customEnd?: string | null }
 export interface ServiceProvider {
-  _id: string; name: string; image: string | null; serviceIds: string[]; status: 'active' | 'inactive'; staffId?: string | null;
+  _id: string; name: string; image: string | null; serviceIds: string[]; status: 'active' | 'inactive'; staffId?: string | null; commissionPercent?: number;
   weeklyRules: WeeklyRule[]; exceptions: ProviderException[];
 }
-export interface ProviderInput { staffId?: string; name?: string; image?: string; serviceIds?: string[]; weeklyRules?: WeeklyRule[]; exceptions?: ProviderException[]; status?: 'active' | 'inactive' }
+export interface ProviderInput { commissionPercent?: number; staffId?: string; name?: string; image?: string; serviceIds?: string[]; weeklyRules?: WeeklyRule[]; exceptions?: ProviderException[]; status?: 'active' | 'inactive' }
 export const apiListProviders = (storeId: string) =>
   (client.get(`${base(storeId)}/providers`) as Promise<Wrapped<ServiceProvider[]>>).then((r) => (r.data ?? []).map((p) => ({ ...p, exceptions: (p.exceptions ?? []).map((e) => ({ ...e, date: String(e.date).slice(0, 10) })) })));
 export const apiCreateProvider = (storeId: string, body: ProviderInput) => client.post(`${base(storeId)}/providers`, body) as Promise<unknown>;
@@ -312,3 +318,10 @@ export const apiListBookingReviews = (storeId: string, page = 1) =>
   (client.get(`${base(storeId)}/reviews`, { params: { page } }) as Promise<Wrapped<{ items: BookingReviewRow[]; total: number; page: number; limit: number }>>).then((r) => r.data);
 export const apiHideBookingReview = (storeId: string, id: string, hidden: boolean) =>
   client.patch(`${base(storeId)}/reviews/${id}`, { hidden }) as Promise<unknown>;
+
+// ── Rooms / equipment ───────────────────────────────────────────────────────────────────────────────────────────────
+export interface ServiceResource { _id: string; name: string; status: 'active' | 'inactive' }
+export const apiListResources = (storeId: string) => (client.get(`${base(storeId)}/resources`) as Promise<Wrapped<ServiceResource[]>>).then((r) => r.data ?? []);
+export const apiCreateResource = (storeId: string, name: string) => client.post(`${base(storeId)}/resources`, { name }) as Promise<unknown>;
+export const apiRenameResource = (storeId: string, id: string, name: string) => client.patch(`${base(storeId)}/resources/${id}`, { name }) as Promise<unknown>;
+export const apiRemoveResource = (storeId: string, id: string) => client.delete(`${base(storeId)}/resources/${id}`) as Promise<unknown>;

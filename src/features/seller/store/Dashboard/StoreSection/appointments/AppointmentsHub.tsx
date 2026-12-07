@@ -4,8 +4,8 @@ import {
   apiArchiveBookableService, apiCancelSellerBooking, apiCompleteBooking, apiConfirmBooking, apiCreateBookableService,
   apiGetServiceAvailabilityFull, apiListBookableServices, apiListSellerBookings, apiSetBookingMeetingLink, apiSaveServiceAvailability,
   apiUpdateBookableService, apiListServicePackages, apiCreateServicePackage, apiUpdateServicePackage, apiArchiveServicePackage,
-  apiSellerRescheduleBooking, apiMarkBookingNoShow, apiMarkBookingBalancePaid, apiListProviders, apiCalendarFeedLink,
-  type BookableService, type BookingRow, type LocationType, type PaymentMode, type ServiceInput, type ServiceStatus,
+  apiSellerRescheduleBooking, apiMarkBookingNoShow, apiMarkBookingBalancePaid, apiListProviders, apiCalendarFeedLink, apiListResources, apiSetBookingTip,
+  type ServiceResource, type BookableService, type BookingRow, type LocationType, type PaymentMode, type ServiceInput, type ServiceStatus,
   type ServiceAvailabilityData, type ServicePackage,
 } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
@@ -52,11 +52,12 @@ interface FormState {
   name: string; description: string; durationMinutes: string; price: string; capacityPerSlot: string; cancellationWindowHours: string;
   locationTypes: LocationType[]; addressLine1: string; city: string; phone: string; paymentMode: PaymentMode; status: ServiceStatus;
   reminderHours: string; bufferMinutes: string; minNoticeHours: string; maxAdvanceDays: string; depositPercent: string;
+  travelMinutes: string; resourceIds: string[];
 }
 const BLANK: FormState = {
   name: '', description: '', durationMinutes: '60', price: '', capacityPerSlot: '1', cancellationWindowHours: '24',
   locationTypes: ['virtual'], addressLine1: '', city: '', phone: '', paymentMode: 'pay_later', status: 'draft', reminderHours: '24',
-  bufferMinutes: '0', minNoticeHours: '0', maxAdvanceDays: '90', depositPercent: '0',
+  bufferMinutes: '0', minNoticeHours: '0', maxAdvanceDays: '90', depositPercent: '0', travelMinutes: '0', resourceIds: [],
 };
 const fromService = (s: BookableService): FormState => ({
   name: s.name, description: s.description ?? '', durationMinutes: String(s.durationMinutes), price: String(s.price),
@@ -64,6 +65,7 @@ const fromService = (s: BookableService): FormState => ({
   addressLine1: s.inPersonAddress?.addressLine1 ?? '', city: s.inPersonAddress?.city ?? '', phone: s.inPersonAddress?.phone ?? '',
   paymentMode: s.paymentMode ?? 'online', status: s.status, reminderHours: String(s.reminderHours ?? 24),
   bufferMinutes: String(s.bufferMinutes ?? 0), minNoticeHours: String(s.minNoticeHours ?? 0), maxAdvanceDays: String(s.maxAdvanceDays ?? 90), depositPercent: String(s.depositPercent ?? 0),
+  travelMinutes: String(s.travelMinutes ?? 0), resourceIds: [...(s.resourceIds ?? [])],
 });
 
 /** Returns an error message, or the API payload. */
@@ -83,6 +85,8 @@ function buildInput(f: FormState, currency: string): { error: string } | { input
       locationTypes: f.locationTypes, paymentMode: f.paymentMode, status: f.status,
       reminderHours: Math.min(72, Math.max(0, Math.floor(Number(f.reminderHours) || 0))),
       bufferMinutes: Math.min(120, Math.max(0, Math.floor(Number(f.bufferMinutes) || 0))),
+      travelMinutes: Math.min(180, Math.max(0, Math.floor(Number(f.travelMinutes) || 0))),
+      resourceIds: f.resourceIds,
       minNoticeHours: Math.min(720, Math.max(0, Math.floor(Number(f.minNoticeHours) || 0))),
       maxAdvanceDays: Math.min(365, Math.max(1, Math.floor(Number(f.maxAdvanceDays) || 90))),
       depositPercent: f.paymentMode === 'online' ? Math.min(90, Math.max(0, Math.floor(Number(f.depositPercent) || 0))) : 0,
@@ -98,6 +102,9 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+  const resources = useKeyedLoad(() => apiListResources(storeId).catch(() => [] as ServiceResource[]), `svc-res:${storeId}`);
+  const visitOnly = f.locationTypes.length > 0 && f.locationTypes.every((l) => l === 'customer_address');
+  const toggleRes = (id: string) => setF({ ...f, resourceIds: f.resourceIds.includes(id) ? f.resourceIds.filter((x) => x !== id) : [...f.resourceIds, id] });
   const toggleLoc = (id: LocationType) => setF({ ...f, locationTypes: f.locationTypes.includes(id) ? f.locationTypes.filter((x) => x !== id) : [...f.locationTypes, id] });
 
   async function save() {
@@ -156,6 +163,12 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
           <Input label="Book at least (hours ahead)" type="number" min={0} max={720} value={f.minNoticeHours} onChange={set('minNoticeHours')} />
           <Input label="Book at most (days ahead)" type="number" min={1} max={365} value={f.maxAdvanceDays} onChange={set('maxAdvanceDays')} />
         </div>
+        {visitOnly && <Input label="Travel time after each visit (minutes)" type="number" min={0} max={180} value={f.travelMinutes} onChange={set('travelMinutes')} />}
+        <fieldset className="m-0 flex flex-col gap-1.5 rounded-lg border border-bone p-3">
+          <legend className="px-1 text-[12px] font-medium">Room or equipment this service needs (optional)</legend>
+          {(resources.data ?? []).length === 0 ? <p className="m-0 text-[12px] text-slate">No rooms or equipment yet. Add them under Team → Rooms &amp; equipment. A time is only bookable while one of the ticked ones is free.</p>
+            : (resources.data ?? []).filter((r) => r.status === 'active' || f.resourceIds.includes(r._id)).map((r) => <label key={r._id} className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={f.resourceIds.includes(r._id)} onChange={() => toggleRes(r._id)} /> {r.name}</label>)}
+        </fieldset>
         <Input label="Remind the client (hours before, 0 = no reminder)" type="number" min={0} max={72} value={f.reminderHours} onChange={set('reminderHours')} />
         <ServiceExtrasFields value={extras} onChange={setExtras} />
         <label className="flex flex-col gap-1 text-[12px]">Status
@@ -353,6 +366,8 @@ function BookingsTab({ storeId }: { storeId: string }) {
   const [reason, setReason] = useState('');
   const [link, setLink] = useState<BookingRow | null>(null);
   const [linkText, setLinkText] = useState('');
+  const [tipFor, setTipFor] = useState<BookingRow | null>(null);
+  const [tipText, setTipText] = useState('');
   const [move, setMove] = useState<BookingRow | null>(null);
   const [pick, setPick] = useState<{ date: string; startTime: string } | null>(null);
 
@@ -370,6 +385,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
       <div className="flex flex-wrap justify-end gap-1.5">
         {b.status === 'pending_payment' && <Button size="xs" onClick={() => void run(() => apiConfirmBooking(storeId, b._id), 'Booking confirmed')}>Confirm</Button>}
         {b.status === 'confirmed' && <Button size="xs" onClick={() => void run(() => apiCompleteBooking(storeId, b._id), 'Marked as completed')}>Mark completed</Button>}
+        {b.status === 'completed' && b.providerName && <Button size="xs" variant="outline" onClick={() => { setTipFor(b); setTipText(b.tipAmount ? String(b.tipAmount) : ''); }}>{b.tipAmount ? `Tip ${money(b.tipAmount, b.currency)}` : 'Add tip'}</Button>}
         {(b.balanceDue ?? 0) > 0 && ['confirmed', 'completed'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => void run(() => apiMarkBookingBalancePaid(storeId, b._id), 'Balance marked as collected')}>Balance collected</Button>}
         {['confirmed', 'completed'].includes(b.status) && new Date(b.date).getTime() <= Date.now() && <Button size="xs" variant="outline" onClick={() => void run(() => apiMarkBookingNoShow(storeId, b._id), 'Marked as no-show')}>No-show</Button>}
         {b.locationType === 'virtual' && ['confirmed', 'pending_payment'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => { setLink(b); setLinkText(b.meetingLink ?? ''); }}>Meeting link</Button>}
@@ -406,6 +422,15 @@ function BookingsTab({ storeId }: { storeId: string }) {
           <div className="flex flex-col gap-2 text-[13px]">
             <p className="m-0 text-slate">Now: {new Date(move.date).toLocaleDateString()} · {move.startTime}. The client is told about the new time.</p>
             <ReschedulePicker storeId={storeId} serviceId={move.serviceId} onChange={setPick} />
+          </div>
+        </Modal>
+      )}
+      {tipFor && (
+        <Modal title={`Tip for ${tipFor.providerName}`} onClose={() => setTipFor(null)} width={420} mobileSheet={false}
+          footer={<><Button variant="outline" size="sm" onClick={() => setTipFor(null)}>Cancel</Button><Button size="sm" onClick={() => { const b = tipFor; setTipFor(null); void run(() => apiSetBookingTip(storeId, b._id, Number(tipText) || 0), 'Tip saved'); }}>Save</Button></>}>
+          <div className="flex flex-col gap-2 text-[13px]">
+            <p className="m-0 text-slate">Write down what the client gave {tipFor.providerName} on top of the price. It only shows in the Team earnings report; no money passes through Solvexo.</p>
+            <Input label={`Tip amount (${tipFor.currency})`} type="number" min={0} value={tipText} onChange={(e) => setTipText(e.target.value)} />
           </div>
         </Modal>
       )}
