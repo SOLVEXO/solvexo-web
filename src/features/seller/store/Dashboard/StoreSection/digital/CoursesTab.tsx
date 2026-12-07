@@ -107,6 +107,7 @@ export function CoursesTab({ storeId }: { storeId: string }) {
           <BulkImportButton
             entityLabel="courses"
             label="Import courses"
+            allowXlsx
             basePath={base}
             onImported={load}
             notes={[

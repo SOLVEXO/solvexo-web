@@ -53,9 +53,9 @@ export function apiGetImportTemplate(basePath: string, simple = false, path = 'i
 }
 
 /** Excel (.xlsx) template, returned as base64 inside JSON (the client only unwraps JSON). */
-export function apiGetImportTemplateXlsx(basePath: string, simple = false) {
+export function apiGetImportTemplateXlsx(basePath: string, simple = false, path = 'import-template-xlsx') {
   return client.get<never, { success: boolean; data: { filename: string; xlsxBase64: string } }>(
-    `${basePath}/import-template-xlsx`,
+    `${basePath}/${path}`,
     { params: simple ? { simple: 'true' } : undefined },
   );
 }

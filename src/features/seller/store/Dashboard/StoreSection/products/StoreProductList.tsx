@@ -315,6 +315,8 @@ export default function StoreProductList() {
                   basePath={`/api/products/store-products/${storeId}`}
                   templatePath="digital-import-template"
                   importPath="digital-import"
+                  allowXlsx
+                  xlsxTemplatePath="digital-import-template-xlsx"
                   onImported={() => setRefreshKey(k => k + 1)}
                   notes={[
                     'For files, ebooks, templates, license-key and pay-what-you-want products. One row = one product.',

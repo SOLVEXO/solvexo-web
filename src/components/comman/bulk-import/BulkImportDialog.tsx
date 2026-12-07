@@ -22,6 +22,9 @@ export interface BulkImportDialogProps {
   /** Route names under basePath (defaults: import-template / import). */
   templatePath?: string;
   importPath?: string;
+  /** Offer an Excel (.xlsx) template + accept .xlsx uploads (products already do via allowSimpleTemplate). */
+  allowXlsx?: boolean;
+  xlsxTemplatePath?: string;
   onClose: () => void;
   /** Called after an import that changed anything, so the page can reload its list. */
   onImported?: (data: BulkImportData) => void;
@@ -42,7 +45,8 @@ const MAX_SHOWN_FAILURES = 100;
  * downloaded as a corrected-ready file (only the failed rows + an Error column)
  * so the seller fixes just those and uploads the same file again.
  */
-export function BulkImportDialog({ title, entityLabel, basePath, templatePath, importPath, onClose, onImported, notes, consent, allowSimpleTemplate = false }: BulkImportDialogProps) {
+export function BulkImportDialog({ title, entityLabel, basePath, templatePath, importPath, allowXlsx = false, xlsxTemplatePath, onClose, onImported, notes, consent, allowSimpleTemplate = false }: BulkImportDialogProps) {
+  const xlsxOn = allowSimpleTemplate || allowXlsx;
   const [consentChecked, setConsentChecked] = useState(false);
   const consentBlocks = !!consent && !consent.optional && !consentChecked;
   const [template, setTemplate] = useState<BulkTemplate | null>(null);
@@ -72,7 +76,7 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
 
   const downloadXlsxTemplate = async () => {
     try {
-      const res = await apiGetImportTemplateXlsx(basePath, simpleTemplate);
+      const res = await apiGetImportTemplateXlsx(basePath, allowSimpleTemplate && simpleTemplate, xlsxTemplatePath);
       const bin = atob(res.data.xlsxBase64);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -93,10 +97,10 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
     setError('');
     setPreview(null);
     if (!f) return;
-    const okExt = f.name.toLowerCase().endsWith('.csv') || (allowSimpleTemplate && f.name.toLowerCase().endsWith('.xlsx'));
+    const okExt = f.name.toLowerCase().endsWith('.csv') || (xlsxOn && f.name.toLowerCase().endsWith('.xlsx'));
     if (!okExt) {
       setFile(null);
-      setError(allowSimpleTemplate ? 'Please choose a .csv or .xlsx file.' : 'Please choose a .csv file. In Excel use "Save as → CSV UTF-8".');
+      setError(xlsxOn ? 'Please choose a .csv or .xlsx file.' : 'Please choose a .csv file. In Excel use "Save as → CSV UTF-8".');
       return;
     }
     setFile(f);
@@ -254,7 +258,7 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
           <Button variant="outline" size="sm" icon={<Download size={14} />} onClick={downloadTemplate} disabled={!template}>
             {template ? 'Download template' : templateError ? 'Template unavailable' : 'Loading template…'}
           </Button>
-          {allowSimpleTemplate && (
+          {xlsxOn && (
             <Button variant="outline" size="sm" icon={<Download size={14} />} onClick={downloadXlsxTemplate}>
               Excel template
             </Button>
@@ -331,13 +335,13 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
         >
           <FileSpreadsheet size={22} className="text-slate" />
           <span className="text-[13px] text-charcoal font-medium">
-            {file ? file.name : allowSimpleTemplate ? 'Choose a CSV or Excel file or drop it here' : 'Choose a CSV file or drop it here'}
+            {file ? file.name : xlsxOn ? 'Choose a CSV or Excel file or drop it here' : 'Choose a CSV file or drop it here'}
           </span>
-          <span className="text-[11px] text-slate">{allowSimpleTemplate ? '.csv or .xlsx' : '.csv'}, up to 5 MB</span>
+          <span className="text-[11px] text-slate">{xlsxOn ? '.csv or .xlsx' : '.csv'}, up to 5 MB</span>
           <input
             ref={inputRef}
             type="file"
-            accept={allowSimpleTemplate ? '.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : '.csv,text/csv'}
+            accept={xlsxOn ? '.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : '.csv,text/csv'}
             className="sr-only"
             onChange={e => { pickFile(e.target.files?.[0]); e.target.value = ''; }}
           />
