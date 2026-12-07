@@ -66,6 +66,7 @@ export const SECTION_TYPES = [
   'recently_viewed',
   'store_locations',
   'contact_form',
+  'booking',
   'related_products',
   'gallery_grid',
   'layout_grid',

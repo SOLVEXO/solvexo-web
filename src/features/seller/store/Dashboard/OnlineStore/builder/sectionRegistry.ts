@@ -1,4 +1,4 @@
-﻿import { Bookmark, ListChecks, Users, Hash, Image, Type, Star, LayoutGrid, LayoutList, Columns, Quote, HelpCircle, Video, Grid3x3, ShieldCheck, Mail, Timer, Boxes, ShoppingBag, Search, ShoppingCart, Receipt, Newspaper, FileText, Columns3, Images, ArrowLeftRight, Code, MapPin, Mail as MailIcon, Minus, Rows3, LayoutDashboard, Package, PanelTop, History, type LucideIcon } from 'lucide-react';
+﻿import { Bookmark, ListChecks, Users, Hash, Image, Type, Star, LayoutGrid, LayoutList, Columns, Quote, HelpCircle, Video, Grid3x3, ShieldCheck, Mail, Timer, Boxes, ShoppingBag, Search, ShoppingCart, Receipt, Newspaper, FileText, Columns3, Images, ArrowLeftRight, Code, MapPin, Mail as MailIcon, CalendarClock, Minus, Rows3, LayoutDashboard, Package, PanelTop, History, type LucideIcon } from 'lucide-react';
 import type { SectionType } from '@/api/services/storefrontTypes';
 import type { FieldSchema } from './SchemaForm';
 import { FEATURE_ICON_OPTIONS } from '@/features/storefront-themes/featureIcons';
@@ -616,6 +616,22 @@ export const SECTION_META: SectionMeta[] = [
     settingsSchema: withHeading([
       { key: 'limit', kind: 'number', label: 'How many products', min: 2, max: 12, step: 1 },
       { key: 'columns', kind: 'number', label: 'Columns', min: 1, max: 8, hint: 'Any number from 1 to 8. Phones always show fewer.' },
+    ]),
+  },
+  {
+    type: 'booking', label: 'Book an appointment', description: 'Shows your appointment services with a Book now button that opens your booking page. Needs a service under Appointments.',
+    Icon: CalendarClock, color: '#0D9488',
+    defaultSettings: { heading: 'Book an appointment', intro: 'Pick a service and choose a time that suits you.', layout: 'grid', limit: 6, buttonLabel: 'Book now', showPrice: true, showDuration: true, serviceIds: [] },
+    allowedBlockTypes: [], blockLabel: '',
+    defaultBlockSettings: {},
+    settingsSchema: withHeading([
+      { key: 'intro', kind: 'textarea', label: 'Text under the heading', rows: 2, maxLength: 300 },
+      { key: 'layout', kind: 'select', label: 'Layout', options: [{ value: 'grid', label: 'Cards' }, { value: 'list', label: 'List' }, { value: 'banner', label: 'Big banner (one service)' }, { value: 'quick', label: 'Quick booking bar' }], hint: 'Each theme draws these in its own style.' },
+      { key: 'serviceIds', kind: 'serviceMultiPicker', label: 'Services to show' },
+      { key: 'limit', kind: 'number', label: 'Most services to show', min: 1, max: 12, step: 1 },
+      { key: 'buttonLabel', kind: 'text', label: 'Button label', maxLength: 30 },
+      { key: 'showPrice', kind: 'checkbox', label: 'Show the price' },
+      { key: 'showDuration', kind: 'checkbox', label: 'Show how long it takes' },
     ]),
   },
   {

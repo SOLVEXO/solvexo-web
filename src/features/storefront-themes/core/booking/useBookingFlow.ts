@@ -1,0 +1,186 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { errorMessage } from '@/api/errorMessage';
+import { useStorefront } from '@/features/storefront/StorefrontContext';
+import { TokenStorage, isGuestUser, startAndSaveGuestSession, apiSetGuestContact } from '@/api/services/auth';
+import {
+  apiBookAppointment, apiCancelMyBooking, apiMyBookings, apiPublicBookableServices, apiPublicServiceSlots,
+  apiPublicServiceDetail, apiJoinWaitlist, apiMyPackages, apiPurchasePackage, apiRescheduleMyBooking,
+  type LocationType, type MyBooking, type MyPackage, type PublicBookableService, type PublicProvider, type PublicSlot, type ServicePackage,
+} from '@/api/services/bookings';
+import { calendarEventOf } from '@/components/comman/bookings/ManageBookingPanel';
+import type { CalendarEvent } from '@/utils/calendarLinks';
+import { todayIso } from './bookingUi';
+
+/**
+ * The whole "book an appointment" flow without any design: services, free times, questions, add-ons, guest sign-in, packages,
+ * waiting list, my bookings. Every theme draws its own page from this one object, so the rules (and what the server is asked)
+ * can never differ between themes.
+ */
+export function useBookingFlow() {
+  const { store } = useStorefront();
+  const storeId = store.storeId;
+  const [signedIn, setSignedIn] = useState(!!TokenStorage.getToken());
+  const guest = signedIn && isGuestUser();
+  const [guestForm, setGuestForm] = useState({ name: '', email: '' });
+  const [pkgs, setPkgs] = useState<ServicePackage[]>([]);
+  const [myPkgs, setMyPkgs] = useState<MyPackage[]>([]);
+  const [usePkg, setUsePkg] = useState('');
+  const [moving, setMoving] = useState<MyBooking | null>(null);
+  const [movePick, setMovePick] = useState<{ date: string; startTime: string } | null>(null);
+  const [services, setServices] = useState<PublicBookableService[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [picked, setPicked] = useState<PublicBookableService | null>(null);
+  const [date, setDate] = useState(todayIso());
+  const [slots, setSlots] = useState<PublicSlot[] | null>(null);
+  const [params] = useSearchParams();
+  const manageToken = params.get('manage');
+  const wantedService = params.get('service');
+  const [providers, setProviders] = useState<PublicProvider[]>([]);
+  const [providerId, setProviderId] = useState('');
+  const [booked, setBooked] = useState<{ id: string; event: CalendarEvent } | null>(null);
+  const [slotError, setSlotError] = useState<string | null>(null);
+  const [startTime, setStartTime] = useState('');
+  const [locationType, setLocationType] = useState<LocationType>('virtual');
+  const [address, setAddress] = useState({ addressLine1: '', city: '', phone: '' });
+  const [note, setNote] = useState('');
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [accept, setAccept] = useState(false);
+  const [party, setParty] = useState(1);
+  const [addonIds, setAddonIds] = useState<string[]>([]);
+  const [phone, setPhone] = useState('');
+  const [repeatWeeks, setRepeatWeeks] = useState(0);
+  const [waitMsg, setWaitMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [mine, setMine] = useState<MyBooking[]>([]);
+
+  useEffect(() => {
+    let off = false;
+    apiPublicBookableServices(storeId).then((r) => { if (!off) setServices(r); }).catch((e) => { if (!off) { setServices([]); setLoadError(errorMessage(e, 'Could not load the services')); } });
+    return () => { off = true; };
+  }, [storeId]);
+
+  // A link from the home page ("Book now" on one service) opens that service straight away.
+  useEffect(() => {
+    if (!wantedService || !services || picked) return;
+    const s = services.find((x) => x._id === wantedService);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- runs once, when the services arrive
+    if (s) choose(s);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantedService, services]);
+
+  const loadMine = useCallback(() => {
+    if (!signedIn) return;
+    apiMyBookings(storeId).then(setMine).catch(() => undefined);
+    if (!isGuestUser()) apiMyPackages(storeId).then(setMyPkgs).catch(() => undefined);
+  }, [signedIn, storeId]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loadMine only sets state after the request answers
+  useEffect(() => { loadMine(); }, [loadMine]);
+
+  useEffect(() => {
+    if (!picked || !date) return;
+    let off = false;
+    apiPublicServiceSlots(storeId, picked._id, date, providerId || undefined)
+      .then((r) => { if (!off) { setSlots(r); setSlotError(null); } })
+      .catch((e) => { if (!off) { setSlots([]); setSlotError(errorMessage(e, 'Could not load the free times')); } });
+    return () => { off = true; };
+  }, [picked, date, storeId, providerId]);
+
+  function choose(s: PublicBookableService) {
+    setPicked(s); setSlots(null); setSlotError(null); setStartTime(''); setMessage(null);
+    setLocationType(s.locationTypes[0] ?? 'virtual');
+    setUsePkg(''); setPkgs([]); setProviders([]); setProviderId(''); setBooked(null);
+    setAnswers({}); setAccept(false); setParty(1); setAddonIds([]); setRepeatWeeks(0); setWaitMsg('');
+    apiPublicServiceDetail(storeId, s._id).then((d) => { setPkgs((d.packages ?? []).filter((p) => p.status === 'active')); setProviders(d.providers ?? []); }).catch(() => undefined);
+  }
+
+  async function buyPackage(p: ServicePackage) {
+    setBusy(true); setMessage(null);
+    try {
+      await apiPurchasePackage(storeId, p._id);
+      setMessage({ ok: true, text: `Package "${p.name}" bought. Pick a time below and tick "Use a session from my package".` });
+      loadMine();
+    } catch (err) { setMessage({ ok: false, text: errorMessage(err, 'We could not complete this purchase.') }); }
+    finally { setBusy(false); }
+  }
+
+  async function doMove(b: MyBooking) {
+    if (!movePick) return;
+    try {
+      await apiRescheduleMyBooking(storeId, b._id, movePick);
+      setMessage({ ok: true, text: `Your appointment moved to ${movePick.date} at ${movePick.startTime}.` });
+      setMoving(null); setMovePick(null); loadMine();
+    } catch (err) { setMessage({ ok: false, text: errorMessage(err, 'Could not move this appointment.') }); }
+  }
+
+  async function joinWaitlist() {
+    if (!picked) return;
+    if (!signedIn && !/^\S+@\S+\.\S+$/.test(guestForm.email.trim())) { setWaitMsg('Enter your email above first so we can tell you.'); return; }
+    try {
+      if (!signedIn) {
+        await startAndSaveGuestSession(storeId);
+        await apiSetGuestContact({ email: guestForm.email.trim(), name: guestForm.name.trim() || undefined });
+        setSignedIn(true);
+      }
+      await apiJoinWaitlist(storeId, { serviceId: picked._id, date, ...(providerId ? { providerId } : {}) });
+      setWaitMsg('Done. We will email you if a time opens on this day.');
+    } catch (err) { setWaitMsg(errorMessage(err, 'Could not add you to the waiting list.')); }
+  }
+
+  async function book(e: React.FormEvent) {
+    e.preventDefault();
+    if (!picked || !startTime) return;
+    const missing = (picked.questions ?? []).find((q) => q.required && !(answers[q.id ?? ''] ?? '').trim());
+    if (missing) { setMessage({ ok: false, text: `Please answer: ${missing.label}` }); return; }
+    if (picked.cancellationPolicy && !accept) { setMessage({ ok: false, text: 'Please accept the cancellation policy to book.' }); return; }
+    if (locationType === 'customer_address' && !(address.addressLine1.trim() && address.city.trim() && address.phone.trim())) {
+      setMessage({ ok: false, text: 'Please fill in your address, city and phone.' }); return;
+    }
+    if (!signedIn) {
+      if (picked.paymentMode !== 'pay_later') { setMessage({ ok: false, text: 'Please sign in to pay by card.' }); return; }
+      if (!/^\S+@\S+\.\S+$/.test(guestForm.email.trim())) { setMessage({ ok: false, text: 'Enter a valid email so we can send your confirmation.' }); return; }
+    }
+    setBusy(true); setMessage(null);
+    try {
+      if (!signedIn) {
+        await startAndSaveGuestSession(storeId);
+        await apiSetGuestContact({ email: guestForm.email.trim(), name: guestForm.name.trim() || undefined });
+        setSignedIn(true);
+      }
+      const res = await apiBookAppointment(storeId, {
+        serviceId: picked._id, date, startTime, locationType,
+        ...(usePkg ? { packagePurchaseId: usePkg } : {}),
+        ...(providerId ? { providerId } : {}),
+        ...(locationType === 'customer_address' ? { serviceAddress: { addressLine1: address.addressLine1.trim(), city: address.city.trim(), phone: address.phone.trim() } } : {}),
+        ...(note.trim() ? { buyerNote: note.trim() } : {}),
+        ...(Object.keys(answers).length ? { answers } : {}),
+        ...(picked.cancellationPolicy ? { acceptPolicy: accept } : {}),
+        ...(party > 1 ? { partySize: party } : {}),
+        ...(addonIds.length ? { addonIds } : {}),
+        ...(phone.trim() ? { phone: phone.trim() } : {}),
+        ...(repeatWeeks > 1 && picked.paymentMode === 'pay_later' ? { repeatWeeks } : {}),
+      });
+      setMessage({ ok: true, text: usePkg ? `Booked for ${date} at ${startTime} using your package.` : picked.paymentMode === 'pay_later' ? `Booked for ${date} at ${startTime}. You pay at the appointment.` : `Booked and paid for ${date} at ${startTime}.` });
+      const endTime = slots?.find((sl) => sl.startTime === startTime)?.endTime ?? startTime;
+      const who = providerId ? providers.find((p) => p._id === providerId)?.name : undefined;
+      setBooked({ id: `${picked._id}-${date}-${startTime}`, event: calendarEventOf({ serviceName: picked.name + (who ? ` with ${who}` : ''), storeName: store.name, date, startTime, endTime, timeZone: picked.timeZone, locationType }) });
+      setPicked(null); setStartTime(''); setSlots(null); setNote('');
+      if (res?.data?.repeats?.skipped?.length) setMessage((m) => ({ ok: true, text: `${m?.text ?? ''} These repeat weeks were not free and were skipped: ${res.data.repeats?.skipped.join(', ')}.` }));
+      loadMine();
+    } catch (err) {
+      setMessage({ ok: false, text: errorMessage(err, 'We could not book this time. Please pick another.') });
+    } finally { setBusy(false); }
+  }
+
+  async function cancel(id: string) {
+    try { await apiCancelMyBooking(storeId, id); setMessage({ ok: true, text: 'Your booking was cancelled.' }); loadMine(); }
+    catch (err) { setMessage({ ok: false, text: errorMessage(err, 'Could not cancel this booking') }); }
+  }
+
+  const totalFor = (s: PublicBookableService) => (s.price + (s.addons ?? []).filter((a) => addonIds.includes(a.id ?? '')).reduce((n, a) => n + a.price, 0)) * Math.max(1, party);
+
+  return { storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, repeatWeeks, setRepeatWeeks, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
+}
+
+export type BookingFlow = ReturnType<typeof useBookingFlow>;

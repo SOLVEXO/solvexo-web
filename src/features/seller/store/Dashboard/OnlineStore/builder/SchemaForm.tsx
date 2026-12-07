@@ -14,6 +14,7 @@ import { apiListMetafieldDefinitions, type MetafieldDefinition, type MetafieldOw
 import { FOCAL_POINTS } from '@/features/storefront-themes/imageFit';
 import { ProductRichEditor } from '@/features/seller/store/Dashboard/StoreSection/products/ProductContentFields';
 import { FormFieldsEditor } from './FormFieldsEditor';
+import { ServicePickerField } from './ServicePickerField';
 
 const MediaLibraryPickerModal = lazy(() => import('./MediaLibraryPickerModal').then(m => ({ default: m.MediaLibraryPickerModal })));
 
@@ -44,7 +45,7 @@ const MediaLibraryPickerModal = lazy(() => import('./MediaLibraryPickerModal').t
 export type FieldKind =
   | 'text' | 'textarea' | 'richtext' | 'number' | 'select' | 'checkbox'
   | 'image' | 'video' | 'url' | 'link' | 'datetime' | 'color' | 'focalPoint'
-  | 'categoryPicker' | 'collectionPicker' | 'categoryMultiPicker' | 'productMultiPicker'
+  | 'categoryPicker' | 'collectionPicker' | 'categoryMultiPicker' | 'productMultiPicker' | 'serviceMultiPicker'
   | 'metaobjectTypePicker' | 'metafieldKeyPicker'
   | 'itemList' | 'shareNetworks' | 'formFields'
   /** A short list of tags / vendors as chips (`listSource`), and a live "N products match" line for a section's product rules. */
@@ -506,6 +507,9 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
 
     case 'categoryMultiPicker':
       return <EntityPickerField mode="categories" multiple value={value} storeId={storeId} label="Choose categories" onPick={ids => set({ [field.key]: ids.slice(0, 12) })} />;
+
+    case 'serviceMultiPicker':
+      return <ServicePickerField value={value} storeId={storeId} onChange={ids => set({ [field.key]: ids })} />;
 
     case 'valueList':
       return <ValueListField value={value} source={field.listSource ?? 'tags'} storeId={storeId} onChange={next => set({ [field.key]: next })} />;

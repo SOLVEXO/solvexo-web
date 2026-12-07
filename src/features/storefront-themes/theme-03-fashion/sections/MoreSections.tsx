@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
 import { LayoutGridSection } from '../../LayoutGridSection';
+import { FashionBookingSection } from './FashionBookingSection';
 import { DocumentsGridSection } from '@/features/storefront-themes/core/documents/DocumentsGrid';
 import { useState } from 'react';
 import { CardOverridesProvider } from '../../core/product/cardOverrides';
@@ -44,6 +45,7 @@ registerFashionSection('gallery_grid', (section, blocks, colors) => <GalleryGrid
 registerFashionSection('layout_grid', (section, blocks, colors) => <LayoutGridSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerFashionSection('store_locations', (section, blocks, colors) => <StoreLocationsSection section={section} blocks={blocks} colors={colors} />);
 registerFashionSection('contact_form', (section, blocks, colors) => <ContactFormSection section={section} blocks={blocks} colors={colors} />);
+registerFashionSection('booking', (section, blocks, colors) => <FashionBookingSection section={section} blocks={blocks} colors={colors} />);
 registerFashionSection('related_products', (section, blocks, colors) => <CardOverridesProvider settings={section.settings}><RelatedProductsSection section={section} blocks={blocks} colors={colors} /></CardOverridesProvider>);
 registerFashionSection('feature_list', (section, blocks, colors) => <FeatureListSection section={section} blocks={blocks} colors={colors} />);
 registerFashionSection('team_grid', (section, blocks, colors) => <TeamGridSection section={section} blocks={blocks} colors={colors} />);
