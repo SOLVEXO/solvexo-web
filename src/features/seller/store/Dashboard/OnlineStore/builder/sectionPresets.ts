@@ -53,6 +53,11 @@ export const PAGE_LAYOUTS: { id: string; name: string; description: string; pres
     presets: ['marquee-offers', 'banner-hero', 'products-sale', 'countdown-sale', 'products-trending', 'faq-basics'] },
   { id: 'tech-product-classic', themeId: 'theme-04-tech', scope: 'product', name: 'Tech Store · Product page', description: 'Related products, benefits, reviews',
     presets: ['related-also-like', 'benefits-3', 'reviews-3'] },
+  // ── Service (theme-08-service): shared designs only; its own Services, Process, Pricing, Portfolio... sections are added from "Add section". ──
+  { id: 'service-home', themeId: 'theme-08-service', name: 'Service · Home', description: 'Big banner, benefits, reviews, common questions',
+    presets: ['banner-hero', 'benefits-3', 'reviews-3', 'faq-basics'] },
+  { id: 'service-landing', themeId: 'theme-08-service', name: 'Service · Landing page', description: 'Banner, benefits, reviews, sign-up',
+    presets: ['banner-hero', 'benefits-3', 'reviews-3', 'newsletter-offer'] },
   // ── Ledup (theme-05-ledup): only designs its renderers draw (banner, product row, collections, benefit cards, statement). ──
   { id: 'ledup-home', themeId: 'theme-05-ledup', name: 'Ledup · Home', description: 'Big banner, new products, collections, benefit cards, statement',
     presets: ['banner-hero', 'products-new', 'collections-grid', 'benefits-3', 'story-statement'] },

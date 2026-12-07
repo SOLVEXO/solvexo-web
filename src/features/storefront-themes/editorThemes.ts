@@ -14,3 +14,6 @@ import './theme-06-freshcart/theme.demoPreview';
 import './theme-07-gravity/theme.manifest';
 import './theme-07-gravity/theme.preview';
 import './theme-07-gravity/theme.demoPreview';
+import './theme-08-service/theme.manifest';
+import './theme-08-service/theme.preview';
+import './theme-08-service/theme.demoPreview';

@@ -16,6 +16,7 @@ import { FashionStorefrontGate } from './theme-03-fashion/pages/FashionStorefron
 import { FashionCookieBanner } from './theme-03-fashion/components/FashionCookieBanner';
 import { FashionBootSkeleton } from './theme-03-fashion/layout/FashionBootSkeleton';
 import { TechBootSkeleton } from './theme-04-tech/layout/TechBootSkeleton';
+import { SvcBootSkeleton } from './theme-08-service/layout/SvcBootSkeleton';
 import { LedupBootSkeleton } from './theme-05-ledup/layout/LedupBootSkeleton';
 import { FreshcartBootSkeleton } from './theme-06-freshcart/layout/FreshcartBootSkeleton';
 import { GravityBootSkeleton } from './theme-07-gravity/layout/GravityBootSkeleton';
@@ -104,6 +105,54 @@ const TechCookie: ComponentType<CookieBannerProps> = props => createElement(Susp
 const TechAuthGate: ComponentType = () => createElement(Suspense, { fallback: null }, createElement(LazyTechAuthGate));
 /** The password / coming-soon page is outside the pages' Suspense boundary, so it brings its own. */
 const TechGate: NewThemeImpl['GatePage'] = props => createElement(Suspense, { fallback: null }, createElement(LazyTechGate, props));
+
+// Service (theme-08-service): any service business (cleaning, coaching, agency, clinic...). Loaded on demand like Tech.
+const SvcLayout = lazy(() => import('./theme-08-service/layout/SvcLayout').then(m => ({ default: m.SvcLayout })));
+const SvcHomePage = lazy(() => import('./theme-08-service/pages/SvcContentPages').then(m => ({ default: m.SvcHomePage })));
+const SvcCustomPage = lazy(() => import('./theme-08-service/pages/SvcContentPages').then(m => ({ default: m.SvcCustomPage })));
+const SvcCollectionPage = lazy(() => import('./theme-08-service/pages/SvcListingPages').then(m => ({ default: m.SvcCollectionPage })));
+const SvcCategoryPage = lazy(() => import('./theme-08-service/pages/SvcListingPages').then(m => ({ default: m.SvcCategoryPage })));
+const SvcSearchPage = lazy(() => import('./theme-08-service/pages/SvcListingPages').then(m => ({ default: m.SvcSearchPage })));
+const SvcProductPage = lazy(() => import('./theme-08-service/pages/SvcProductPage').then(m => ({ default: m.SvcProductPage })));
+const SvcCartPage = lazy(() => import('./theme-08-service/pages/SvcCartPage').then(m => ({ default: m.SvcCartPage })));
+const SvcCheckoutPage = lazy(() => import('./theme-08-service/pages/SvcCheckoutPage').then(m => ({ default: m.SvcCheckoutPage })));
+const SvcCheckoutReturnPage = lazy(() => import('./theme-08-service/pages/SvcCheckoutReturnPage').then(m => ({ default: m.SvcCheckoutReturnPage })));
+const SvcLoginPage = lazy(() => import('./theme-08-service/pages/SvcAuthPages').then(m => ({ default: m.SvcLoginPage })));
+const SvcRegisterPage = lazy(() => import('./theme-08-service/pages/SvcAuthPages').then(m => ({ default: m.SvcRegisterPage })));
+const SvcVerifyOtpPage = lazy(() => import('./theme-08-service/pages/SvcAuthPages').then(m => ({ default: m.SvcVerifyOtpPage })));
+const SvcForgotPasswordPage = lazy(() => import('./theme-08-service/pages/SvcAuthPages').then(m => ({ default: m.SvcForgotPasswordPage })));
+const SvcNewPasswordPage = lazy(() => import('./theme-08-service/pages/SvcAuthPages').then(m => ({ default: m.SvcNewPasswordPage })));
+const SvcAccountPage = lazy(() => import('./theme-08-service/pages/SvcAccountPages').then(m => ({ default: m.SvcAccountPage })));
+const SvcOrdersPage = lazy(() => import('./theme-08-service/pages/SvcAccountPages').then(m => ({ default: m.SvcOrdersPage })));
+const SvcAddressesPage = lazy(() => import('./theme-08-service/pages/SvcAccountPages').then(m => ({ default: m.SvcAddressesPage })));
+const SvcOrderDetailPage = lazy(() => import('./theme-08-service/pages/SvcOrderDetailPage').then(m => ({ default: m.SvcOrderDetailPage })));
+const SvcOrderStatusPage = lazy(() => import('./theme-08-service/pages/SvcOrderStatusPage').then(m => ({ default: m.SvcOrderStatusPage })));
+const SvcReturnsPage = lazy(() => import('./theme-08-service/pages/SvcReturnsPage').then(m => ({ default: m.SvcReturnsPage })));
+const SvcWishlistPage = lazy(() => import('./theme-08-service/pages/SvcWishlistPage').then(m => ({ default: m.SvcWishlistPage })));
+const SvcMyReviewsPage = lazy(() => import('./theme-08-service/pages/SvcMyReviewsPage').then(m => ({ default: m.SvcMyReviewsPage })));
+const SvcGiftCardsPage = lazy(() => import('./theme-08-service/pages/SvcGiftCardsPage').then(m => ({ default: m.SvcGiftCardsPage })));
+const SvcGiftCardViewPage = lazy(() => import('./theme-08-service/pages/SvcGiftCardViewPage').then(m => ({ default: m.SvcGiftCardViewPage })));
+const SvcStoreCreditPage = lazy(() => import('./theme-08-service/pages/SvcStoreCreditPage').then(m => ({ default: m.SvcStoreCreditPage })));
+const SvcLoyaltyPage = lazy(() => import('./theme-08-service/pages/SvcLoyaltyPage').then(m => ({ default: m.SvcLoyaltyPage })));
+const SvcMessagesPage = lazy(() => import('./theme-08-service/pages/SvcMessagesPage').then(m => ({ default: m.SvcMessagesPage })));
+const SvcNotificationsPage = lazy(() => import('./theme-08-service/pages/SvcNotificationsPage').then(m => ({ default: m.SvcNotificationsPage })));
+const SvcBlogIndexPage = lazy(() => import('./theme-08-service/pages/SvcBlogIndexPage').then(m => ({ default: m.SvcBlogIndexPage })));
+const SvcBlogPostPage = lazy(() => import('./theme-08-service/pages/SvcBlogPostPage').then(m => ({ default: m.SvcBlogPostPage })));
+const SvcFaqsPage = lazy(() => import('./theme-08-service/pages/SvcFaqsPage').then(m => ({ default: m.SvcFaqsPage })));
+const SvcCollectionsPage = lazy(() => import('./theme-08-service/pages/SvcCollectionsPage').then(m => ({ default: m.SvcCollectionsPage })));
+const SvcNotFoundPage = lazy(() => import('./theme-08-service/pages/SvcNotFoundPage').then(m => ({ default: m.SvcNotFoundPage })));
+const SvcBookingsPage = lazy(() => import('./theme-08-service/pages/SvcBookingsPage').then(m => ({ default: m.SvcBookingsPage })));
+const SvcLibraryPage = lazy(() => import('./theme-08-service/pages/SvcDigitalPages').then(m => ({ default: m.SvcLibraryPage })));
+const SvcMembershipsPage = lazy(() => import('./theme-08-service/pages/SvcDigitalPages').then(m => ({ default: m.SvcMembershipsPage })));
+const SvcLicensesPage = lazy(() => import('./theme-08-service/pages/SvcDigitalPages').then(m => ({ default: m.SvcLicensesPage })));
+const SvcLearnPage = lazy(() => import('./theme-08-service/pages/SvcDigitalPages').then(m => ({ default: m.SvcLearnPage })));
+const LazySvcGate = lazy(() => import('./theme-08-service/pages/SvcStorefrontGate').then(m => ({ default: m.SvcStorefrontGate })));
+const LazySvcCookie = lazy(() => import('./theme-08-service/components/SvcCookieBanner').then(m => ({ default: m.SvcCookieBanner })));
+const LazySvcAuthGate = lazy(() => import('./theme-08-service/components/SvcAuthGateModal').then(m => ({ default: m.SvcAuthGateModal })));
+const SvcCookie: ComponentType<CookieBannerProps> = props => createElement(Suspense, { fallback: null }, createElement(LazySvcCookie, props));
+const SvcAuthGate: ComponentType = () => createElement(Suspense, { fallback: null }, createElement(LazySvcAuthGate));
+/** The password / coming-soon page is outside the pages' Suspense boundary, so it brings its own. */
+const SvcGate: NewThemeImpl['GatePage'] = props => createElement(Suspense, { fallback: null }, createElement(LazySvcGate, props));
 
 // Ledup (theme-05-ledup) - Architectural & Commercial LED Lighting
 const LedupLayout = lazy(() => import('./theme-05-ledup/layout/LedupLayout').then(m => ({ default: m.LedupLayout })));
@@ -407,6 +456,61 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
       categories: ['electronics'],
     },
     installDefaults: { primaryColor: '#0156FF', bgColor: '#FFFFFF', textColor: '#020203', font: 'Poppins', buttonStyle: 'solid', buttonRadius: 'full' },
+  },
+  'theme-08-service': {
+    Layout: SvcLayout,
+    GatePage: SvcGate,
+    BootSkeleton: SvcBootSkeleton,
+    CookieBanner: SvcCookie,
+    AuthGateModal: SvcAuthGate,
+    pages: {
+      home: SvcHomePage,
+      product: SvcProductPage,
+      cart: SvcCartPage,
+      collection: SvcCollectionPage,
+      category: SvcCategoryPage,
+      search: SvcSearchPage,
+      customPage: SvcCustomPage,
+      checkout: SvcCheckoutPage,
+      checkoutReturn: SvcCheckoutReturnPage,
+      login: SvcLoginPage,
+      register: SvcRegisterPage,
+      verifyOtp: SvcVerifyOtpPage,
+      forgotPassword: SvcForgotPasswordPage,
+      newPassword: SvcNewPasswordPage,
+      account: SvcAccountPage,
+      orders: SvcOrdersPage,
+      addresses: SvcAddressesPage,
+      orderDetail: SvcOrderDetailPage,
+      orderStatus: SvcOrderStatusPage,
+      returns: SvcReturnsPage,
+      wishlist: SvcWishlistPage,
+      myReviews: SvcMyReviewsPage,
+      giftCards: SvcGiftCardsPage,
+      giftCardView: SvcGiftCardViewPage,
+      storeCredit: SvcStoreCreditPage,
+      loyalty: SvcLoyaltyPage,
+      messages: SvcMessagesPage,
+      notifications: SvcNotificationsPage,
+      blogIndex: SvcBlogIndexPage,
+      blogPost: SvcBlogPostPage,
+      faqs: SvcFaqsPage,
+      collections: SvcCollectionsPage,
+      notFound: SvcNotFoundPage,
+      library: SvcLibraryPage,
+      bookings: SvcBookingsPage,
+      memberships: SvcMembershipsPage,
+      licenses: SvcLicensesPage,
+      learn: SvcLearnPage,
+    },
+    display: {
+      name: 'Service',
+      description: 'For service businesses: cleaning, coaching, agencies, clinics, salons. Services, booking, pricing, team and reviews, with a neutral look your brand colours make your own.',
+      builtRouteCount: 37,
+      totalRouteCount: 37,
+      categories: ['services'],
+    },
+    installDefaults: { primaryColor: '#0B7A5A', bgColor: '#FBFAF6', textColor: '#0B1B3A', font: 'Plus Jakarta Sans', buttonStyle: 'solid', buttonRadius: 'full' },
   },
   'theme-05-ledup': {
     Layout: LedupLayout,

@@ -14,6 +14,10 @@ const SHELLS: Record<string, Loader[]> = {
     () => import('./theme-04-tech/layout/TechLayout'),
     () => import('./theme-04-tech/pages/TechContentPages'),
   ],
+  'theme-08-service': [
+    () => import('./theme-08-service/layout/SvcLayout'),
+    () => import('./theme-08-service/pages/SvcContentPages'),
+  ],
   'theme-05-ledup': [
     () => import('./theme-05-ledup/layout/LedupLayout'),
     () => import('./theme-05-ledup/pages/LedupContentPages'),
@@ -40,6 +44,15 @@ const PAGE_CHUNKS: Record<string, Partial<Record<StorefrontRouteKey, Loader>>> =
     blogIndex: () => import('./theme-04-tech/pages/TechBlogIndexPage'),
     blogPost: () => import('./theme-04-tech/pages/TechBlogPostPage'),
     faqs: () => import('./theme-04-tech/pages/TechFaqsPage'),
+  },
+  'theme-08-service': {
+    product: () => import('./theme-08-service/pages/SvcProductPage'),
+    collection: () => import('./theme-08-service/pages/SvcListingPages'),
+    category: () => import('./theme-08-service/pages/SvcListingPages'),
+    collections: () => import('./theme-08-service/pages/SvcCollectionsPage'),
+    blogIndex: () => import('./theme-08-service/pages/SvcBlogIndexPage'),
+    blogPost: () => import('./theme-08-service/pages/SvcBlogPostPage'),
+    faqs: () => import('./theme-08-service/pages/SvcFaqsPage'),
   },
   'theme-05-ledup': {
     product: () => import('./theme-05-ledup/pages/LedupProductPage'),
