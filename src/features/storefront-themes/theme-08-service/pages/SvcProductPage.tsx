@@ -315,7 +315,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
               {!isDigital && b.showDelivery && <ProductDelivery storeId={store.storeId} />}
             </div>
             {layout.mediaOn && (
-              <div className="lg:sticky lg:top-24">
+              <div className="max-lg:-order-1 lg:sticky lg:top-24">
                 {(layout.media.layout === 'grid' || layout.media.layout === 'stacked') && images.length > 0 ? (
                   <PhotoStack images={images} columns={layout.media.layout === 'grid' ? 2 : 1} aspect={layout.media.aspect ?? '1 / 1'} radius={Math.round(parseFloat(t.radiusMd)) || 0} background={t.colors.bg} alt={product.name}
                     imgAttrs={(src, i) => imgProps(src, [480, 768, 1024], i === 0 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, 50vw')} onZoom={layout.media.zoom ? i => { setImageIndex(i); setZoom(true); } : undefined} />
