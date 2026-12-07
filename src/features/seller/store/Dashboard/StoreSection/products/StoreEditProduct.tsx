@@ -22,7 +22,8 @@ import { useToast } from '@/contexts/ToastContext';
 import { CustomLevelInput } from './CustomLevelInput';
 import { useStoreCategoryTree } from '@/hooks/store/useStoreCategoryTree';
 import { ImageUpload, DateTimePickerModal, SkeletonBox } from '@/components/comman/ui';
-import { DigitalFilesEditor, DigitalDeliveryFields, DigitalLinksEditor, LicenseKeyFields } from './DigitalFilesEditor';
+import { DigitalVersionsEditor } from './DigitalVersionsEditor';
+import { DigitalFilesEditor,DigitalDeliveryFields, DigitalLinksEditor, LicenseKeyFields } from './DigitalFilesEditor';
 import { filesPayload, linksFromServer, linksPayload, rowsFromServer, type AccessLinkRow, type DigitalFileRow } from './digitalFiles';
 import { KeyStockFields } from './KeyStockFields';
 import { PayWhatYouWantFields } from './PayWhatYouWantFields';
@@ -620,6 +621,12 @@ export default function StoreEditProduct() {
               }}
             />
           </Card>
+
+          {(pType === 'digital' || pType === 'educational') && (
+            <Card title="Versions">
+              <DigitalVersionsEditor productId={productId} />
+            </Card>
+          )}
 
           {/* Digital/Educational: File Upload */}
           {(pType === 'digital' || pType === 'educational') && (
