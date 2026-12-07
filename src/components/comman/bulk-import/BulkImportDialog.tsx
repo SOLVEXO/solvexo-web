@@ -4,6 +4,7 @@ import { Modal } from '@/components/comman/ui/Modal';
 import { Button } from '@/components/comman/ui/Button';
 import {
   apiGetImportTemplate,
+  apiGetImportTemplateXlsx,
   apiPreviewBulkImport,
   apiRunBulkImport,
   type BulkImportData,
@@ -66,6 +67,21 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
   }, [basePath, templateTry, simpleTemplate, allowSimpleTemplate]);
   const loadTemplate = () => setTemplateTry(n => n + 1);
 
+  const downloadXlsxTemplate = async () => {
+    try {
+      const res = await apiGetImportTemplateXlsx(basePath, simpleTemplate);
+      const bin = atob(res.data.xlsxBase64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = res.data.filename; a.click();
+      URL.revokeObjectURL(url);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Could not download the Excel template.');
+    }
+  };
+
   const downloadTemplate = () => {
     if (template) downloadTextFile(template.filename, template.csv);
   };
@@ -74,9 +90,10 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
     setError('');
     setPreview(null);
     if (!f) return;
-    if (!f.name.toLowerCase().endsWith('.csv')) {
+    const okExt = f.name.toLowerCase().endsWith('.csv') || (allowSimpleTemplate && f.name.toLowerCase().endsWith('.xlsx'));
+    if (!okExt) {
       setFile(null);
-      setError('Please choose a .csv file. In Excel use "Save as → CSV UTF-8".');
+      setError(allowSimpleTemplate ? 'Please choose a .csv or .xlsx file.' : 'Please choose a .csv file. In Excel use "Save as → CSV UTF-8".');
       return;
     }
     setFile(f);
@@ -234,6 +251,11 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
           <Button variant="outline" size="sm" icon={<Download size={14} />} onClick={downloadTemplate} disabled={!template}>
             {template ? 'Download template' : templateError ? 'Template unavailable' : 'Loading template…'}
           </Button>
+          {allowSimpleTemplate && (
+            <Button variant="outline" size="sm" icon={<Download size={14} />} onClick={downloadXlsxTemplate}>
+              Excel template
+            </Button>
+          )}
           <div className="inline-flex rounded-[8px] border border-bone overflow-hidden text-[12px]" role="group" aria-label="Template type" style={{ display: allowSimpleTemplate ? undefined : 'none' }}>
             <button
               type="button"
@@ -306,13 +328,13 @@ export function BulkImportDialog({ title, entityLabel, basePath, onClose, onImpo
         >
           <FileSpreadsheet size={22} className="text-slate" />
           <span className="text-[13px] text-charcoal font-medium">
-            {file ? file.name : 'Choose a CSV file or drop it here'}
+            {file ? file.name : allowSimpleTemplate ? 'Choose a CSV or Excel file or drop it here' : 'Choose a CSV file or drop it here'}
           </span>
-          <span className="text-[11px] text-slate">.csv, up to 5 MB</span>
+          <span className="text-[11px] text-slate">{allowSimpleTemplate ? '.csv or .xlsx' : '.csv'}, up to 5 MB</span>
           <input
             ref={inputRef}
             type="file"
-            accept=".csv,text/csv"
+            accept={allowSimpleTemplate ? '.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : '.csv,text/csv'}
             className="sr-only"
             onChange={e => { pickFile(e.target.files?.[0]); e.target.value = ''; }}
           />

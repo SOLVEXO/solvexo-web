@@ -52,6 +52,14 @@ export function apiGetImportTemplate(basePath: string, simple = false) {
   );
 }
 
+/** Excel (.xlsx) template, returned as base64 inside JSON (the client only unwraps JSON). */
+export function apiGetImportTemplateXlsx(basePath: string, simple = false) {
+  return client.get<never, { success: boolean; data: { filename: string; xlsxBase64: string } }>(
+    `${basePath}/import-template-xlsx`,
+    { params: simple ? { simple: 'true' } : undefined },
+  );
+}
+
 export function apiRunBulkImport(basePath: string, file: File, extraFields?: Record<string, string>) {
   const formData = new FormData();
   formData.append('file', file);
