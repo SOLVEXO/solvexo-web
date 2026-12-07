@@ -131,4 +131,19 @@ describe('Invoice editor', () => {
     });
     expect(onSaved).toHaveBeenCalled();
   });
+
+  it('offers every saved service, even one with no price in the invoice currency', async () => {
+    api.clients.mockResolvedValue([{ _id: 'c1', kind: 'external', storeId: null, name: 'Ali', company: '', email: 'ali@x.test', cc: [], phone: '', address: [], country: 'PK', taxId: '', currency: 'PKR', notes: '' }]);
+    api.services.mockResolvedValue([{ _id: 'sv1', name: 'Social Media Marketing', description: 'Monthly', priceUSD: 70, pricePKR: null, unitLabel: 'month', taxable: true }]);
+    api.settings.mockResolvedValue({ daysUntilDue: 14, defaultMemo: '', defaultFooter: '' });
+    api.preview.mockResolvedValue({ lines: [], subtotal: 0, discountAmount: 0, taxAmount: 0, total: 0 });
+    api.suggestTax.mockResolvedValue({ ratePercent: 0, label: '' });
+    render(<MemoryRouter><InvoiceEditor mode="invoice" source={null} onClose={() => {}} onSaved={() => {}} /></MemoryRouter>);
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => chooseValue(dropdown('Bill to', dialog), 'c1'));
+    await waitFor(() => chooseValue(dropdown('Add a saved service', dialog), 'sv1'));
+    expect(within(dialog).getByLabelText('Description, item 1')).toHaveValue('Social Media Marketing');
+    expect(within(dialog).getByLabelText('Unit price')).toHaveValue('');
+    expect(toast.info).toHaveBeenCalledWith('Social Media Marketing has no PKR price saved. Enter the price on the line.');
+  });
 });

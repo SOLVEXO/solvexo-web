@@ -117,6 +117,8 @@ export function InvoiceEditor({ mode, source, onClose, onSaved }: {
     const price = f.currency === 'PKR' ? s.pricePKR : s.priceUSD;
     const line: LineForm = { itemId: s._id, description: s.name, details: s.description, quantity: '1', unitAmount: price != null ? String(price) : '', discountPercent: '', taxable: s.taxable, unitLabel: s.unitLabel };
     setF(x => ({ ...x, lines: [...x.lines.filter(l => l.description.trim() || l.unitAmount), line] }));
+    // Saved without a price in this invoice's currency: added all the same, the price is left for you to type.
+    if (price == null) toast.info(`${s.name} has no ${f.currency} price saved. Enter the price on the line.`);
   };
 
   const save = async () => {
@@ -135,7 +137,7 @@ export function InvoiceEditor({ mode, source, onClose, onSaved }: {
     } catch (e) { toast.error(errMsg(e, 'Could not save.')); } finally { setBusy(false); }
   };
 
-  const servicesInCurrency = services.filter(s => (f.currency === 'PKR' ? s.pricePKR != null : s.priceUSD != null));
+  const priceIn = (s: SavedService) => (f.currency === 'PKR' ? s.pricePKR : s.priceUSD);
   const canSave = !!f.clientId && input.lines!.length > 0 && !totalsError && (mode === 'invoice' || !!f.startDate);
   const title = mode === 'schedule' ? (source ? 'Edit recurring invoice' : 'New recurring invoice') : (source ? 'Edit draft invoice' : 'New invoice');
 
@@ -206,11 +208,11 @@ export function InvoiceEditor({ mode, source, onClose, onSaved }: {
               ))}
               <div className="flex flex-wrap items-end gap-3">
                 <Button size="xs" variant="ghost" onClick={() => set('lines', [...f.lines, blankLine()])}><Plus size={12} /> Add an item</Button>
-                {servicesInCurrency.length > 0 && (
-                  <div className="w-64">
-                    <Select aria-label="Add a saved service" value="" onChange={e => addService(e.target.value)}>
+                {services.length > 0 && (
+                  <div className="w-72">
+                    <Select aria-label="Add a saved service" value="" searchable searchPlaceholder="Search saved services" onChange={e => addService(e.target.value)}>
                       <option value="">Add a saved service…</option>
-                      {servicesInCurrency.map(s => <option key={s._id} value={s._id}>{s.name} · {money((f.currency === 'PKR' ? s.pricePKR : s.priceUSD) ?? 0, f.currency)}</option>)}
+                      {services.map(s => { const p = priceIn(s); return <option key={s._id} value={s._id}>{s.name} · {p != null ? money(p, f.currency) : `no ${f.currency} price`}</option>; })}
                     </Select>
                   </div>
                 )}
