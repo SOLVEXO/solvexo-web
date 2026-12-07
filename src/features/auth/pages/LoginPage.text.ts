@@ -22,6 +22,9 @@ export const LOGIN_TEXT = siteText({
     forgotPassword: 'Forgot password?',
     newToSolvexo: 'New to Solvexo?',
     createAccount: 'Create an account',
+    notVerified: 'Your email is not verified yet. We will send a new code to {email}.',
+    verifyEmail: 'Send code and verify',
+    sendCodeFailed: 'Could not send the code. Try again in a minute.',
   },
   ar: {
     pageTitle: 'تسجيل الدخول',
@@ -43,5 +46,8 @@ export const LOGIN_TEXT = siteText({
     forgotPassword: 'نسيت كلمة المرور؟',
     newToSolvexo: 'جديد على Solvexo؟',
     createAccount: 'أنشئ حسابًا',
+    notVerified: 'لم يتم التحقق من بريدك الإلكتروني بعد. سنرسل رمزًا جديدًا إلى {email}.',
+    verifyEmail: 'أرسل الرمز وتحقق',
+    sendCodeFailed: 'تعذّر إرسال الرمز. حاول مرة أخرى بعد دقيقة.',
   },
 });
