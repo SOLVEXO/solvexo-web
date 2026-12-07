@@ -19,6 +19,8 @@ import { ClientsTab } from './ClientsTab';
 import { NewBookingModal } from './NewBookingModal';
 import { WaitlistTab } from './WaitlistTab';
 import { ReportsTab } from './ReportsTab';
+import { SettingsTab } from './SettingsTab';
+import { StarterSetup } from './StarterSetup';
 import { ServiceExtrasFields, BLANK_EXTRAS, extrasFrom, extrasInput, type Extras } from './ServiceExtrasFields';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
@@ -314,7 +316,8 @@ function ServicesTab({ storeId, currency }: { storeId: string; currency: string 
       <Card padding="md">
         <p className="m-0 text-[13px] text-carbon">Services are what clients book: a consultation, a coaching session, a repair visit. Set the weekly hours, switch the service to Active, and it appears on your store at <b>/book</b>. Clients choose a free time slot and you see each booking under Bookings.</p>
       </Card>
-      <div><Button size="sm" onClick={() => setEditing('new')}>Add service</Button></div>
+      {!loading && !error && (data ?? []).length === 0 && <StarterSetup storeId={storeId} onApplied={retry} />}
+      <div className="flex flex-wrap items-center gap-2"><Button size="sm" onClick={() => setEditing('new')}>Add service</Button>{(data ?? []).length > 0 && <StarterSetup storeId={storeId} onApplied={retry} compact />}</div>
       {error ? <ErrorLine message={error} onRetry={retry} /> : (
         <Table columns={columns} data={data ?? []} keyExtractor={(s) => s._id} loading={loading}
           emptyState={{ title: 'No services yet', description: 'Add your first service to start taking bookings.' }} />
@@ -419,7 +422,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
 
 export default function AppointmentsHub() {
   const { storeId, store } = useStoreWorkspace();
-  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'reports' | 'team'>('services');
+  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'reports' | 'team' | 'settings'>('services');
   const currency = store?.baseCurrency ?? 'USD';
   const toast = useToast();
   const [creating, setCreating] = useState(false);
@@ -433,10 +436,10 @@ export default function AppointmentsHub() {
       <StorePageHeader title="Appointments" subtitle="Services clients can book: consultations, coaching, visits"
         actions={<><Button size="sm" variant="outline" onClick={() => void copyFeed()}>Sync to my calendar</Button><Button size="sm" disabled={!lists.data} onClick={() => setCreating(true)}>New appointment</Button></>} />
       <div className="flex flex-col gap-4 px-4 pt-5 pb-10 lg:px-7">
-        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
+        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }, { id: 'settings', label: 'Settings' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
         {creating && lists.data && <NewBookingModal storeId={storeId} services={lists.data.services} providers={lists.data.providers} onClose={() => setCreating(false)} onCreated={() => setRefresh((n) => n + 1)} />}
         <div key={refresh} className="contents">
-        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'clients' ? <ClientsTab storeId={storeId} currency={currency} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'reports' ? <ReportsTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
+        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'settings' ? <SettingsTab storeId={storeId} /> : tab === 'clients' ? <ClientsTab storeId={storeId} currency={currency} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'reports' ? <ReportsTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
         </div>
       </div>
     </>

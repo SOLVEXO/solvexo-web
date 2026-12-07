@@ -31,7 +31,7 @@ export function LedupBookingsPage() {
     : s.paymentMode === 'pay_later' ? `${ts('book.payAt', 'You pay at the appointment')}: ${money(totalFor(s), s.currency)}`
     : (s.depositPercent ?? 0) > 0 ? `${ts('book.payNow', 'Pay now')}: ${money(totalFor(s), s.currency)} (${s.depositPercent}% ${ts('book.deposit', 'deposit, the rest at the appointment')})`
     : `${ts('book.payNow', 'Pay now')}: ${money(totalFor(s), s.currency)}`;
-  const needsLogin = (guest || !signedIn) && !!s && s.paymentMode !== 'pay_later';
+  const needsLogin = (guest || !signedIn) && !!s && f.mustSignIn(s);
 
   return (
     <Page wide>
@@ -151,7 +151,7 @@ export function LedupBookingsPage() {
                     );
                   })}
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label={ts('book.phoneOpt', 'Phone (optional, for reminders)')}>{(p) => <TextInput {...p} type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>
+                    {!f.guestPhoneRequired(s) && <Field label={ts('book.phoneOpt', 'Phone (optional, for reminders)')}>{(p) => <TextInput {...p} type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>}
                     {s.paymentMode === 'pay_later' && !usePkg && (
                       <Field label={ts('book.repeat', 'Repeat')}>{(p) => (
                         <SelectInput {...p} value={repeatWeeks} onChange={(e) => setRepeatWeeks(Number(e.target.value))}>
@@ -161,9 +161,10 @@ export function LedupBookingsPage() {
                       )}</Field>
                     )}
                   </div>
-                  {!signedIn && s.paymentMode === 'pay_later' && (
+                  {f.showGuestForm(s) && (
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <Field label={ts('book.yourName', 'Your name')}>{(p) => <TextInput {...p} value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} />}</Field>
+                      {f.guestNameRule !== 'hidden' && <Field label={ts('book.yourName', 'Your name')} required={f.guestNameRule === 'required'}>{(p) => <TextInput {...p} value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} />}</Field>}
+                      {f.guestPhoneRequired(s) && <Field label={ts('book.phone', 'Phone')} required>{(p) => <TextInput {...p} type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>}
                       <Field label={ts('book.yourEmail', 'Your email')} required>{(p) => <TextInput {...p} type="email" value={guestForm.email} onChange={(e) => setGuestForm({ ...guestForm, email: e.target.value })} />}</Field>
                     </div>
                   )}

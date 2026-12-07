@@ -38,7 +38,7 @@ export function StepHeading({ n, title, hint }: { n: number; title: string; hint
 
 /** Step 3: everything the visitor fills in after the time is chosen. */
 export function DetailsFields({ flow, s }: { flow: BookingFlow; s: PublicBookableService }) {
-  const { address, setAddress, locationType, setLocationType, party, setParty, addonIds, setAddonIds, answers, setAnswers, phone, setPhone, repeatWeeks, setRepeatWeeks, note, setNote, myPkgs, usePkg, setUsePkg, signedIn, guest, guestForm, setGuestForm, accept, setAccept } = flow;
+  const { address, setAddress, locationType, setLocationType, party, setParty, addonIds, setAddonIds, answers, setAnswers, phone, setPhone, repeatWeeks, setRepeatWeeks, note, setNote, myPkgs, usePkg, setUsePkg, signedIn, guest, guestForm, setGuestForm, accept, setAccept, showGuestForm, guestPhoneRequired, guestNameRule } = flow;
   const ownPkgs = myPkgs.filter((p) => p.serviceId === s._id && p.sessionsRemaining > 0 && p.status === 'active');
   const setAns = (id: string, v: string) => setAnswers({ ...answers, [id]: v });
   return (
@@ -91,7 +91,7 @@ export function DetailsFields({ flow, s }: { flow: BookingFlow; s: PublicBookabl
           </div>
         );
       })}
-      <Lab label={ts('bk.phone_reminders', 'Phone (optional, for reminders)')}>{(id) => <TextInput id={id} type="tel" dir="auto" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Lab>
+      {!guestPhoneRequired(s) && <Lab label={ts('bk.phone_reminders', 'Phone (optional, for reminders)')}>{(id) => <TextInput id={id} type="tel" dir="auto" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Lab>}
       {s.paymentMode === 'pay_later' && !usePkg && (
         <Lab label={ts('bk.repeat', 'Repeat')}>{(id) => (
           <SelectInput id={id} value={repeatWeeks} onChange={(e) => setRepeatWeeks(Number(e.target.value))}>
@@ -109,9 +109,10 @@ export function DetailsFields({ flow, s }: { flow: BookingFlow; s: PublicBookabl
         )}</Lab>
       )}
       <div className="md:col-span-2"><Lab label={ts('bk.note', 'Note (optional)')}>{(id) => <TextArea id={id} rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />}</Lab></div>
-      {!signedIn && s.paymentMode === 'pay_later' && (
+      {showGuestForm(s) && (
         <div className="grid grid-cols-1 gap-3 md:col-span-2 sm:grid-cols-2">
-          <Lab label={ts('bk.your_name', 'Your name')}>{(id) => <TextInput id={id} autoComplete="name" value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} />}</Lab>
+          {guestNameRule !== 'hidden' && <Lab label={ts('bk.your_name', 'Your name')}>{(id) => <TextInput id={id} autoComplete="name" required={guestNameRule === 'required'} value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} />}</Lab>}
+          {guestPhoneRequired(s) && <Lab label={ts('bk.phone_short', 'Phone')}>{(id) => <TextInput id={id} type="tel" dir="auto" autoComplete="tel" maxLength={30} required value={phone} onChange={(e) => setPhone(e.target.value)} />}</Lab>}
           <Lab label={ts('bk.your_email', 'Your email')}>{(id) => <TextInput id={id} type="email" dir="auto" autoComplete="email" value={guestForm.email} onChange={(e) => setGuestForm({ ...guestForm, email: e.target.value })} />}</Lab>
         </div>
       )}

@@ -16,6 +16,7 @@ export function DefaultBookingsPage() {
     date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType,
     setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone,
     repeatWeeks, setRepeatWeeks, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor,
+    showGuestForm, mustSignIn, guestPhoneRequired, guestNameRule,
   } = useBookingFlow();
   const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)' };
   const btn = 'rounded-lg border px-4 py-2 text-sm disabled:opacity-50';
@@ -110,9 +111,11 @@ export function DefaultBookingsPage() {
                       : <input value={answers[q.id ?? ''] ?? ''} maxLength={300} onChange={(e) => setAnswers({ ...answers, [q.id ?? '']: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3" style={border} />}
                   </label>
                 ))}
+                {!guestPhoneRequired(s) && (
                 <label className="flex flex-col gap-1 text-sm">Phone (optional, for reminders)
                   <input type="tel" value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} className="h-10 rounded-lg border bg-transparent px-3" style={border} />
                 </label>
+                )}
                 {s.paymentMode === 'pay_later' && !usePkg && (
                   <label className="flex flex-col gap-1 text-sm">Repeat
                     <select value={repeatWeeks} onChange={(e) => setRepeatWeeks(Number(e.target.value))} className="h-10 rounded-lg border bg-transparent px-3" style={border}>
@@ -132,9 +135,10 @@ export function DefaultBookingsPage() {
                     </select>
                   </label>
                 )}
-                {!signedIn && s.paymentMode === 'pay_later' && (
+                {showGuestForm(s) && (
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <input aria-label="Your name" placeholder="Your name" value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3 text-sm" style={border} />
+                    {guestNameRule !== 'hidden' && <input aria-label="Your name" placeholder="Your name" value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3 text-sm" style={border} />}
+                    {guestPhoneRequired(s) && <input aria-label="Phone" type="tel" placeholder="Phone" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} className="h-10 rounded-lg border bg-transparent px-3 text-sm" style={border} />}
                     <input aria-label="Your email" type="email" placeholder="Your email" value={guestForm.email} onChange={(e) => setGuestForm({ ...guestForm, email: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3 text-sm" style={border} />
                   </div>
                 )}
@@ -142,7 +146,7 @@ export function DefaultBookingsPage() {
                   <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={accept} onChange={(e) => setAccept(e.target.checked)} /> <span>I accept the cancellation policy: <bdi>{s.cancellationPolicy}</bdi></span></label>
                 )}
                 <p className="m-0 text-sm opacity-80">{usePkg ? 'This uses one session from your package. Nothing more to pay.' : s.paymentMode === 'pay_later' ? `You pay ${money(totalFor(s), s.currency)} at the appointment.` : `You pay ${money(totalFor(s), s.currency)}${(s.depositPercent ?? 0) > 0 ? ` (a ${s.depositPercent}% deposit now, the rest at the appointment)` : ' by card now'}.`}</p>
-                {(guest || !signedIn) && s.paymentMode !== 'pay_later'
+                {(guest || !signedIn) && mustSignIn(s)
                   ? <p className="m-0 text-sm"><Link to="/login">Sign in</Link> to pay by card and book this time.</p>
                   : <button type="submit" className={btn} style={{ ...border, borderColor: 'currentColor' }} disabled={busy || !startTime}>{busy ? 'Booking…' : 'Book this time'}</button>}
                 {pkgs.length > 0 && (

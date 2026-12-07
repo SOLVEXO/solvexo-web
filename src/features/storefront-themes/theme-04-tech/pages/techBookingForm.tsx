@@ -127,7 +127,7 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
             )}</Field>
           );
         })}
-        <Field label={ts('bk.phone', 'Phone (optional, for reminders)')}>{(p) => <TextInput {...p} type="tel" maxLength={30} value={f.phone} onChange={(e) => f.setPhone(e.target.value)} />}</Field>
+        {!f.guestPhoneRequired(s) && <Field label={ts('bk.phone', 'Phone (optional, for reminders)')}>{(p) => <TextInput {...p} type="tel" maxLength={30} value={f.phone} onChange={(e) => f.setPhone(e.target.value)} />}</Field>}
         {!cardOnly && !f.usePkg && (
           <Field label={ts('bk.repeat', 'Repeat')}>{(p) => (
             <SelectInput {...p} value={f.repeatWeeks} onChange={(e) => f.setRepeatWeeks(Number(e.target.value))}>
@@ -145,9 +145,10 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
             </SelectInput>
           )}</Field>
         )}
-        {!f.signedIn && !cardOnly && (
+        {f.showGuestForm(s) && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label={ts('bk.your_name', 'Your name')}>{(p) => <TextInput {...p} value={f.guestForm.name} onChange={(e) => f.setGuestForm({ ...f.guestForm, name: e.target.value })} />}</Field>
+            {f.guestNameRule !== 'hidden' && <Field label={ts('bk.your_name', 'Your name')} required={f.guestNameRule === 'required'}>{(p) => <TextInput {...p} value={f.guestForm.name} onChange={(e) => f.setGuestForm({ ...f.guestForm, name: e.target.value })} />}</Field>}
+            {f.guestPhoneRequired(s) && <Field label={ts('bk.phone_short', 'Phone')} required>{(p) => <TextInput {...p} type="tel" maxLength={30} value={f.phone} onChange={(e) => f.setPhone(e.target.value)} />}</Field>}
             <Field label={ts('bk.your_email', 'Your email')} required>{(p) => <TextInput {...p} type="email" value={f.guestForm.email} onChange={(e) => f.setGuestForm({ ...f.guestForm, email: e.target.value })} />}</Field>
           </div>
         )}
@@ -165,7 +166,7 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
           <Row k={ts('bk.s_total', 'Total')} v={f.usePkg ? ts('bk.s_package', '1 session') : total} />
         </dl>
         <p className="m-0 text-[13px]" style={muted}>{payNote}</p>
-        {(f.guest || !f.signedIn) && cardOnly
+        {(f.guest || !f.signedIn) && f.mustSignIn(s)
           ? <p className="m-0 text-sm"><Link to="/login" style={{ color: t.colors.accent, fontWeight: 600 }}>{ts('bk.sign_in', 'Sign in')}</Link> {ts('bk.sign_in_to_pay', 'to pay by card and book this time.')}</p>
           : <PillButton type="submit" full loading={f.busy} disabled={!f.startTime}>{f.busy ? ts('bk.booking', 'Booking…') : ts('bk.book', 'Book this time')}</PillButton>}
       </Step>

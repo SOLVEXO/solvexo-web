@@ -5,8 +5,8 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { TokenStorage, isGuestUser, startAndSaveGuestSession, apiSetGuestContact } from '@/api/services/auth';
 import {
   apiBookAppointment, apiCancelMyBooking, apiMyBookings, apiPublicBookableServices, apiPublicServiceSlots,
-  apiPublicServiceDetail, apiJoinWaitlist, apiMyPackages, apiPurchasePackage, apiRescheduleMyBooking,
-  type LocationType, type MyBooking, type MyPackage, type PublicBookableService, type PublicProvider, type PublicSlot, type ServicePackage,
+  apiPublicServiceDetail, apiPublicBookingSettings, apiJoinWaitlist, apiMyPackages, apiPurchasePackage, apiRescheduleMyBooking,
+  type LocationType, type MyBooking, type MyPackage, type PublicBookableService, type PublicBookingSettings, type PublicProvider, type PublicSlot, type ServicePackage,
 } from '@/api/services/bookings';
 import { calendarEventOf } from '@/components/comman/bookings/ManageBookingPanel';
 import type { CalendarEvent } from '@/utils/calendarLinks';
@@ -55,6 +55,21 @@ export function useBookingFlow() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [mine, setMine] = useState<MyBooking[]>([]);
+  // The seller's own rules: may a visitor book without an account, which details are asked. Unknown until loaded = not allowed.
+  const [rules, setRules] = useState<PublicBookingSettings | null>(null);
+  useEffect(() => {
+    let off = false;
+    apiPublicBookingSettings(storeId).then((r) => { if (!off) setRules(r); }).catch(() => { if (!off) setRules({ allowGuest: false, fields: { name: 'required', phone: 'optional', email: 'required', note: 'optional' }, closedDays: [] }); });
+    return () => { off = true; };
+  }, [storeId]);
+  const guestOk = (s: PublicBookableService) => !!rules?.allowGuest && s.paymentMode === 'pay_later';
+  /** Must this person sign in before booking this service? (a guest session counts as not signed in) */
+  const mustSignIn = (s: PublicBookableService) => (guest || !signedIn) && !guestOk(s);
+  /** Show the name / email boxes for a visitor with no account. */
+  const showGuestForm = (s: PublicBookableService) => !signedIn && guestOk(s);
+  /** The phone box moves into the guest details (and out of the optional "for reminders" spot) when the seller requires it. */
+  const guestPhoneRequired = (s: PublicBookableService) => showGuestForm(s) && rules?.fields.phone === 'required';
+  const guestNameRule = rules?.fields.name ?? 'required';
 
   useEffect(() => {
     let off = false;
@@ -138,9 +153,14 @@ export function useBookingFlow() {
     if (locationType === 'customer_address' && !(address.addressLine1.trim() && address.city.trim() && address.phone.trim())) {
       setMessage({ ok: false, text: ts('bkx.fill_address', 'Please fill in your address, city and phone.') }); return;
     }
+    if (mustSignIn(picked)) {
+      setMessage({ ok: false, text: picked.paymentMode !== 'pay_later' ? ts('bkx.sign_in_card', 'Please sign in to pay by card.') : ts('bkx.sign_in_to_book', 'Please sign in to book.') });
+      return;
+    }
     if (!signedIn) {
-      if (picked.paymentMode !== 'pay_later') { setMessage({ ok: false, text: ts('bkx.sign_in_card', 'Please sign in to pay by card.') }); return; }
+      if (guestNameRule === 'required' && !guestForm.name.trim()) { setMessage({ ok: false, text: ts('bkx.need_name', 'Please enter your name.') }); return; }
       if (!/^\S+@\S+\.\S+$/.test(guestForm.email.trim())) { setMessage({ ok: false, text: ts('bkx.valid_email', 'Enter a valid email so we can send your confirmation.') }); return; }
+      if (rules?.fields.phone === 'required' && !phone.trim()) { setMessage({ ok: false, text: ts('bkx.need_phone', 'Please enter your phone number.') }); return; }
     }
     setBusy(true); setMessage(null);
     try {
@@ -181,7 +201,7 @@ export function useBookingFlow() {
 
   const totalFor = (s: PublicBookableService) => (s.price + (s.addons ?? []).filter((a) => addonIds.includes(a.id ?? '')).reduce((n, a) => n + a.price, 0)) * Math.max(1, party);
 
-  return { storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, repeatWeeks, setRepeatWeeks, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
+  return { rules, guestOk, mustSignIn, showGuestForm, guestPhoneRequired, guestNameRule, storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, repeatWeeks, setRepeatWeeks, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
 }
 
 export type BookingFlow = ReturnType<typeof useBookingFlow>;

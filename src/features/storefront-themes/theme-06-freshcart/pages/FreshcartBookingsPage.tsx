@@ -22,8 +22,7 @@ export function FreshcartBookingsPage() {
     choose, buyPackage, joinWaitlist, book, totalFor,
   } = f;
   const s: PublicBookableService | null = picked;
-  const cardPay = !!s && s.paymentMode !== 'pay_later';
-  const needSignIn = (guest || !signedIn) && cardPay;
+  const needSignIn = (guest || !signedIn) && !!s && f.mustSignIn(s);
   const myPkgsHere = s ? myPkgs.filter((p) => p.serviceId === s._id && p.sessionsRemaining > 0 && p.status === 'active') : [];
   const setAnswer = (id: string, v: string) => setAnswers({ ...answers, [id]: v });
   const toggleAddon = (id: string) => setAddonIds(addonIds.includes(id) ? addonIds.filter((x) => x !== id) : [...addonIds, id]);
@@ -158,7 +157,7 @@ export function FreshcartBookingsPage() {
                       );
                     })}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <Field label={ts('fc.book.phone', 'Phone (optional, for reminders)')}>{(p) => <TextInput {...p} type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>
+                      {!f.guestPhoneRequired(s) && <Field label={ts('fc.book.phone', 'Phone (optional, for reminders)')}>{(p) => <TextInput {...p} type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>}
                       {s.paymentMode === 'pay_later' && !usePkg && (
                         <Field label={ts('fc.book.repeat', 'Repeat')}>
                           {(p) => (
@@ -224,9 +223,10 @@ export function FreshcartBookingsPage() {
                       : s.paymentMode === 'pay_later' ? ts('fc.book.payLater', 'You pay {{amount}} at the appointment.', { amount: money(totalFor(s), s.currency) })
                         : (s.depositPercent ?? 0) > 0 ? ts('fc.book.deposit', 'You pay {{amount}} (a {{pct}}% deposit now, the rest at the appointment).', { amount: money(totalFor(s), s.currency), pct: s.depositPercent ?? 0 })
                           : ts('fc.book.payNow', 'You pay {{amount}} by card now.', { amount: money(totalFor(s), s.currency) })}</p>
-                    {!signedIn && s.paymentMode === 'pay_later' && (
+                    {f.showGuestForm(s) && (
                       <div className="flex flex-col gap-3">
-                        <Field label={ts('fc.book.yourName', 'Your name')}>{(p) => <TextInput {...p} value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} />}</Field>
+                        {f.guestNameRule !== 'hidden' && <Field label={ts('fc.book.yourName', 'Your name')}>{(p) => <TextInput {...p} value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} />}</Field>}
+                        {f.guestPhoneRequired(s) && <Field label={ts('fc.book.addrPhone', 'Phone')}>{(p) => <TextInput {...p} type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>}
                         <Field label={ts('fc.book.yourEmail', 'Your email')}>{(p) => <TextInput {...p} type="email" value={guestForm.email} onChange={(e) => setGuestForm({ ...guestForm, email: e.target.value })} />}</Field>
                       </div>
                     )}

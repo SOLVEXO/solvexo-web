@@ -271,3 +271,30 @@ export const apiMyPackages = (storeId: string) =>
   (client.get('/api/bookings/my/packages', { params: { storeId } }) as Promise<Wrapped<MyPackage[]>>).then((r) => r.data ?? []);
 export const apiPurchasePackage = (storeId: string, packageId: string) =>
   client.post(`/api/bookings/packages/${packageId}/purchase`, { storeId }) as Promise<unknown>;
+
+// ── Store-wide booking rules (guest booking, holidays) and ready-made setups ───────────────────────────────────────────
+export type GuestRule = 'required' | 'optional' | 'hidden';
+export interface BookingSettings {
+  allowGuest: boolean;
+  guestName: GuestRule;
+  guestPhone: GuestRule;
+  guestEmail: GuestRule;
+  guestNote: GuestRule;
+  closedDays: { date: string; reason: string }[];
+}
+export interface PublicBookingSettings {
+  allowGuest: boolean;
+  fields: { name: GuestRule; phone: GuestRule; email: GuestRule; note: GuestRule };
+  closedDays: string[];
+}
+export const apiPublicBookingSettings = (storeId: string) =>
+  (client.get(`/api/bookings/public/${storeId}/settings`) as Promise<PublicBookingSettings>);
+export const apiGetBookingSettings = (storeId: string) =>
+  (client.get(`${base(storeId)}/settings`) as Promise<Wrapped<BookingSettings>>).then((r) => r.data);
+export const apiSaveBookingSettings = (storeId: string, patch: Partial<BookingSettings>) =>
+  (client.put(`${base(storeId)}/settings`, patch) as Promise<Wrapped<BookingSettings> & { conflicts: { date: string; count: number }[] }>);
+export interface BookingStarter { key: string; label: string; services: string[] }
+export const apiListBookingStarters = (storeId: string) =>
+  (client.get(`${base(storeId)}/starters`) as Promise<Wrapped<BookingStarter[]>>).then((r) => r.data ?? []);
+export const apiApplyBookingStarter = (storeId: string, key: string) =>
+  (client.post(`${base(storeId)}/starters/${key}`, {}) as Promise<Wrapped<{ created: string[]; skipped: string[]; currency: string }>>).then((r) => r.data);

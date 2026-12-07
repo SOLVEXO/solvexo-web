@@ -28,8 +28,7 @@ export function GravityBookingsPage() {
   const idx = (i: number) => String(i + 1).padStart(2, '0');
   const myOwn = s ? myPkgs.filter((p) => p.serviceId === s._id && p.sessionsRemaining > 0 && p.status === 'active') : [];
   const setAns = (id: string, v: string) => setAnswers({ ...answers, [id]: v });
-  const cardOnly = !!s && s.paymentMode !== 'pay_later';
-  const needSignIn = (guest || !signedIn) && cardOnly;
+  const needSignIn = (guest || !signedIn) && !!s && f.mustSignIn(s);
 
   const priceLine = !s ? '' : usePkg ? ts('bk.uses_package', 'This uses one session from your package. Nothing more to pay.')
     : s.paymentMode === 'pay_later' ? ts('bk.pay_at', 'You pay {{amount}} at the appointment.', { amount: money(totalFor(s), s.currency) })
@@ -159,9 +158,11 @@ export function GravityBookingsPage() {
                   </GxbField>
                 );
               })}
+              {!f.guestPhoneRequired(s) && (
               <GxbField label={ts('bk.phone_optional', 'Phone (optional, for reminders)')}>
                 <input type="tel" style={gxbField} value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} />
               </GxbField>
+              )}
               {s.paymentMode === 'pay_later' && !usePkg && (
                 <GxbField label={ts('bk.repeat', 'Repeat')}>
                   <select style={gxbField} value={repeatWeeks} onChange={(e) => setRepeatWeeks(Number(e.target.value))}>
@@ -181,9 +182,10 @@ export function GravityBookingsPage() {
                   </select>
                 </GxbField>
               )}
-              {!signedIn && s.paymentMode === 'pay_later' && (
+              {f.showGuestForm(s) && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <GxbField label={ts('bk.your_name', 'Your name')}><input style={gxbField} value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} /></GxbField>
+                  {f.guestNameRule !== 'hidden' && <GxbField label={ts('bk.your_name', 'Your name')}><input style={gxbField} value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} /></GxbField>}
+                  {f.guestPhoneRequired(s) && <GxbField label={ts('bk.phone', 'Phone')}><input type="tel" style={gxbField} maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} /></GxbField>}
                   <GxbField label={ts('bk.your_email', 'Your email')}><input type="email" style={gxbField} value={guestForm.email} onChange={(e) => setGuestForm({ ...guestForm, email: e.target.value })} /></GxbField>
                 </div>
               )}

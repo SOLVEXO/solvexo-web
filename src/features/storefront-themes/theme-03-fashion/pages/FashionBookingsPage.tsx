@@ -18,7 +18,7 @@ export function FashionBookingsPage() {
   const flow = useBookingFlow();
   const { services, loadError, picked, choose, date, setDate, slots, setSlots, slotError, startTime, setStartTime, providers, providerId, setProviderId, waitMsg, joinWaitlist, message, booked, manageToken, signedIn, guest, busy, usePkg, locationType, totalFor, book } = flow;
   const canPay = signedIn && !guest;
-  const needsLogin = !canPay && picked?.paymentMode !== 'pay_later';
+  const needsLogin = !canPay && (!picked || flow.mustSignIn(picked));
   const slot = slots?.find((sl) => sl.startTime === startTime);
   const payLine = !picked ? '' : usePkg ? ts('bk.pay_pkg', 'Uses one session from your package. Nothing more to pay.')
     : picked.paymentMode === 'pay_later' ? ts('bk.pay_later', 'You pay at the appointment.')
