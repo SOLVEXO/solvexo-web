@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import { apiPublicServiceSlots, type PublicSlot } from '@/api/services/bookings';
+import { ts } from '@/utils/tStatic';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)' };
@@ -28,7 +29,7 @@ export function ReschedulePicker({ storeId, serviceId, providerId, loadSlots, on
     let off = false;
     (loadSlots ? loadSlots(date, providerId) : apiPublicServiceSlots(storeId, serviceId, date, providerId))
       .then((r) => { if (!off) { setSlots(r); setError(null); } })
-      .catch((e) => { if (!off) { setSlots([]); setError(errorMessage(e, 'Could not load the free times')); } });
+      .catch((e) => { if (!off) { setSlots([]); setError(errorMessage(e, ts('bkx.err_slots', 'Could not load the free times'))); } });
     return () => { off = true; };
   }, [storeId, serviceId, date, providerId, loadSlots]);
 
@@ -37,15 +38,15 @@ export function ReschedulePicker({ storeId, serviceId, providerId, loadSlots, on
 
   return (
     <div className="flex flex-col gap-3 text-sm">
-      <label className="flex flex-col gap-1">New day
+      <label className="flex flex-col gap-1">{ts('bkx.new_day', 'New day')}
         <input type="date" min={todayIso()} value={date} onChange={(e) => pickDay(e.target.value)} className="h-10 rounded-lg border bg-transparent px-3" style={border} />
       </label>
       <div>
-        <p className="m-0 mb-2">Free times</p>
-        {slots === null && <p className="m-0 opacity-70">Loading…</p>}
+        <p className="m-0 mb-2">{ts('bkx.free_times', 'Free times')}</p>
+        {slots === null && <p className="m-0 opacity-70">{ts('bkx.loading', 'Loading…')}</p>}
         {error && <p role="alert" className="m-0">{error}</p>}
-        {slots?.length === 0 && !error && <p className="m-0 opacity-70">No free times on this day. Try another day.</p>}
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Free times">
+        {slots?.length === 0 && !error && <p className="m-0 opacity-70">{ts('bkx.no_times', 'No free times on this day. Try another day.')}</p>}
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={ts('bkx.free_times', 'Free times')}>
           {slots?.map((sl) => (
             <button key={sl.startTime} type="button" role="radio" aria-checked={start === sl.startTime} onClick={() => pickSlot(sl.startTime)}
               className="rounded-lg border px-3 py-1.5" style={{ ...border, ...(start === sl.startTime ? { borderColor: 'currentColor', fontWeight: 600 } : {}) }}>

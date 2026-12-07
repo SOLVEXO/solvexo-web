@@ -11,6 +11,7 @@ import {
 import { calendarEventOf } from '@/components/comman/bookings/ManageBookingPanel';
 import type { CalendarEvent } from '@/utils/calendarLinks';
 import { todayIso } from './bookingUi';
+import { ts } from '@/utils/tStatic';
 
 /**
  * The whole "book an appointment" flow without any design: services, free times, questions, add-ons, guest sign-in, packages,
@@ -57,7 +58,7 @@ export function useBookingFlow() {
 
   useEffect(() => {
     let off = false;
-    apiPublicBookableServices(storeId).then((r) => { if (!off) setServices(r); }).catch((e) => { if (!off) { setServices([]); setLoadError(errorMessage(e, 'Could not load the services')); } });
+    apiPublicBookableServices(storeId).then((r) => { if (!off) setServices(r); }).catch((e) => { if (!off) { setServices([]); setLoadError(errorMessage(e, ts('bkx.err_services', 'Could not load the services'))); } });
     return () => { off = true; };
   }, [storeId]);
 
@@ -83,7 +84,7 @@ export function useBookingFlow() {
     let off = false;
     apiPublicServiceSlots(storeId, picked._id, date, providerId || undefined)
       .then((r) => { if (!off) { setSlots(r); setSlotError(null); } })
-      .catch((e) => { if (!off) { setSlots([]); setSlotError(errorMessage(e, 'Could not load the free times')); } });
+      .catch((e) => { if (!off) { setSlots([]); setSlotError(errorMessage(e, ts('bkx.err_slots', 'Could not load the free times'))); } });
     return () => { off = true; };
   }, [picked, date, storeId, providerId]);
 
@@ -99,9 +100,9 @@ export function useBookingFlow() {
     setBusy(true); setMessage(null);
     try {
       await apiPurchasePackage(storeId, p._id);
-      setMessage({ ok: true, text: `Package "${p.name}" bought. Pick a time below and tick "Use a session from my package".` });
+      setMessage({ ok: true, text: ts('bkx.pkg_bought', 'Package "{{name}}" bought. Pick a time below and tick "Use a session from my package".', { name: p.name }) });
       loadMine();
-    } catch (err) { setMessage({ ok: false, text: errorMessage(err, 'We could not complete this purchase.') }); }
+    } catch (err) { setMessage({ ok: false, text: errorMessage(err, ts('bkx.err_purchase', 'We could not complete this purchase.')) }); }
     finally { setBusy(false); }
   }
 
@@ -109,14 +110,14 @@ export function useBookingFlow() {
     if (!movePick) return;
     try {
       await apiRescheduleMyBooking(storeId, b._id, movePick);
-      setMessage({ ok: true, text: `Your appointment moved to ${movePick.date} at ${movePick.startTime}.` });
+      setMessage({ ok: true, text: ts('bkx.moved', 'Your appointment moved to {{date}} at {{time}}.', { date: movePick.date, time: movePick.startTime }) });
       setMoving(null); setMovePick(null); loadMine();
-    } catch (err) { setMessage({ ok: false, text: errorMessage(err, 'Could not move this appointment.') }); }
+    } catch (err) { setMessage({ ok: false, text: errorMessage(err, ts('bkx.err_move', 'Could not move this appointment.')) }); }
   }
 
   async function joinWaitlist() {
     if (!picked) return;
-    if (!signedIn && !/^\S+@\S+\.\S+$/.test(guestForm.email.trim())) { setWaitMsg('Enter your email above first so we can tell you.'); return; }
+    if (!signedIn && !/^\S+@\S+\.\S+$/.test(guestForm.email.trim())) { setWaitMsg(ts('bkx.wait_email', 'Enter your email above first so we can tell you.')); return; }
     try {
       if (!signedIn) {
         await startAndSaveGuestSession(storeId);
@@ -124,22 +125,22 @@ export function useBookingFlow() {
         setSignedIn(true);
       }
       await apiJoinWaitlist(storeId, { serviceId: picked._id, date, ...(providerId ? { providerId } : {}) });
-      setWaitMsg('Done. We will email you if a time opens on this day.');
-    } catch (err) { setWaitMsg(errorMessage(err, 'Could not add you to the waiting list.')); }
+      setWaitMsg(ts('bkx.wait_done', 'Done. We will email you if a time opens on this day.'));
+    } catch (err) { setWaitMsg(errorMessage(err, ts('bkx.err_wait', 'Could not add you to the waiting list.'))); }
   }
 
   async function book(e: React.FormEvent) {
     e.preventDefault();
     if (!picked || !startTime) return;
     const missing = (picked.questions ?? []).find((q) => q.required && !(answers[q.id ?? ''] ?? '').trim());
-    if (missing) { setMessage({ ok: false, text: `Please answer: ${missing.label}` }); return; }
-    if (picked.cancellationPolicy && !accept) { setMessage({ ok: false, text: 'Please accept the cancellation policy to book.' }); return; }
+    if (missing) { setMessage({ ok: false, text: ts('bkx.answer_q', 'Please answer: {{label}}', { label: missing.label }) }); return; }
+    if (picked.cancellationPolicy && !accept) { setMessage({ ok: false, text: ts('bkx.accept_policy', 'Please accept the cancellation policy to book.') }); return; }
     if (locationType === 'customer_address' && !(address.addressLine1.trim() && address.city.trim() && address.phone.trim())) {
-      setMessage({ ok: false, text: 'Please fill in your address, city and phone.' }); return;
+      setMessage({ ok: false, text: ts('bkx.fill_address', 'Please fill in your address, city and phone.') }); return;
     }
     if (!signedIn) {
-      if (picked.paymentMode !== 'pay_later') { setMessage({ ok: false, text: 'Please sign in to pay by card.' }); return; }
-      if (!/^\S+@\S+\.\S+$/.test(guestForm.email.trim())) { setMessage({ ok: false, text: 'Enter a valid email so we can send your confirmation.' }); return; }
+      if (picked.paymentMode !== 'pay_later') { setMessage({ ok: false, text: ts('bkx.sign_in_card', 'Please sign in to pay by card.') }); return; }
+      if (!/^\S+@\S+\.\S+$/.test(guestForm.email.trim())) { setMessage({ ok: false, text: ts('bkx.valid_email', 'Enter a valid email so we can send your confirmation.') }); return; }
     }
     setBusy(true); setMessage(null);
     try {
@@ -161,21 +162,21 @@ export function useBookingFlow() {
         ...(phone.trim() ? { phone: phone.trim() } : {}),
         ...(repeatWeeks > 1 && picked.paymentMode === 'pay_later' ? { repeatWeeks } : {}),
       });
-      setMessage({ ok: true, text: usePkg ? `Booked for ${date} at ${startTime} using your package.` : picked.paymentMode === 'pay_later' ? `Booked for ${date} at ${startTime}. You pay at the appointment.` : `Booked and paid for ${date} at ${startTime}.` });
+      setMessage({ ok: true, text: usePkg ? ts('bkx.booked_pkg', 'Booked for {{date}} at {{time}} using your package.', { date, time: startTime }) : picked.paymentMode === 'pay_later' ? ts('bkx.booked_later', 'Booked for {{date}} at {{time}}. You pay at the appointment.', { date, time: startTime }) : ts('bkx.booked_paid', 'Booked and paid for {{date}} at {{time}}.', { date, time: startTime }) });
       const endTime = slots?.find((sl) => sl.startTime === startTime)?.endTime ?? startTime;
       const who = providerId ? providers.find((p) => p._id === providerId)?.name : undefined;
-      setBooked({ id: `${picked._id}-${date}-${startTime}`, event: calendarEventOf({ serviceName: picked.name + (who ? ` with ${who}` : ''), storeName: store.name, date, startTime, endTime, timeZone: picked.timeZone, locationType }) });
+      setBooked({ id: `${picked._id}-${date}-${startTime}`, event: calendarEventOf({ serviceName: picked.name + (who ? ` ${ts('bkx.with_inline', 'with {{name}}', { name: who })}` : ''), storeName: store.name, date, startTime, endTime, timeZone: picked.timeZone, locationType }) });
       setPicked(null); setStartTime(''); setSlots(null); setNote('');
-      if (res?.data?.repeats?.skipped?.length) setMessage((m) => ({ ok: true, text: `${m?.text ?? ''} These repeat weeks were not free and were skipped: ${res.data.repeats?.skipped.join(', ')}.` }));
+      if (res?.data?.repeats?.skipped?.length) setMessage((m) => ({ ok: true, text: `${m?.text ?? ''} ${ts('bkx.repeat_skipped', 'These repeat weeks were not free and were skipped: {{weeks}}.', { weeks: res.data.repeats?.skipped.join(', ') })}` }));
       loadMine();
     } catch (err) {
-      setMessage({ ok: false, text: errorMessage(err, 'We could not book this time. Please pick another.') });
+      setMessage({ ok: false, text: errorMessage(err, ts('bkx.err_book', 'We could not book this time. Please pick another.')) });
     } finally { setBusy(false); }
   }
 
   async function cancel(id: string) {
-    try { await apiCancelMyBooking(storeId, id); setMessage({ ok: true, text: 'Your booking was cancelled.' }); loadMine(); }
-    catch (err) { setMessage({ ok: false, text: errorMessage(err, 'Could not cancel this booking') }); }
+    try { await apiCancelMyBooking(storeId, id); setMessage({ ok: true, text: ts('bkx.cancelled_booking', 'Your booking was cancelled.') }); loadMine(); }
+    catch (err) { setMessage({ ok: false, text: errorMessage(err, ts('bkx.err_cancel', 'Could not cancel this booking')) }); }
   }
 
   const totalFor = (s: PublicBookableService) => (s.price + (s.addons ?? []).filter((a) => addonIds.includes(a.id ?? '')).reduce((n, a) => n + a.price, 0)) * Math.max(1, party);
