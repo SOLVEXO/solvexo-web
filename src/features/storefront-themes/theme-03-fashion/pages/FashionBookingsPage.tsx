@@ -20,13 +20,15 @@ export function FashionBookingsPage() {
   const canPay = signedIn && !guest;
   const needsLogin = !canPay && (!picked || flow.mustSignIn(picked));
   const slot = slots?.find((sl) => sl.startTime === startTime);
-  const payLine = !picked ? '' : usePkg ? ts('bk.pay_pkg', 'Uses one session from your package. Nothing more to pay.')
-    : picked.paymentMode === 'pay_later' ? ts('bk.pay_later', 'You pay at the appointment.')
-    : (picked.depositPercent ?? 0) > 0 ? `${ts('bk.pay_deposit', 'A deposit by card now')} (${picked.depositPercent}%), ${ts('bk.pay_rest', 'the rest at the appointment.')}` : ts('bk.pay_card', 'You pay by card now.');
+  const amount = picked ? money(totalFor(picked), picked.currency) : '';
+  const payLine = !picked ? '' : usePkg ? ts('bk.pay_pkg', 'This uses one session from your package. Nothing more to pay.')
+    : picked.paymentMode === 'pay_later' ? ts('bk.pay_later', 'You pay {{amount}} at the appointment.', { amount })
+    : (picked.depositPercent ?? 0) > 0 ? ts('bk.pay_deposit', 'You pay {{amount}} ({{pct}}% deposit now, the rest at the appointment).', { amount, pct: picked.depositPercent })
+    : ts('bk.pay_card', 'You pay {{amount}} by card now.', { amount });
 
   return (
     <Page wide>
-      <PageTitle accent={ts('bk.title_accent', 'appointment')} subtitle={ts('bk.subtitle', 'Choose a service, a day and a free time. It takes a minute.')}>{ts('bk.title', 'Book an')}</PageTitle>
+      <PageTitle subtitle={ts('bk.subtitle', 'Choose a service, a day and a free time. It takes a minute.')}>{ts('bk.title', 'Book an appointment')}</PageTitle>
 
       <div aria-live="polite" className="mb-6 flex flex-col gap-3">
         {manageToken && <ManageBookingPanel token={manageToken} />}
