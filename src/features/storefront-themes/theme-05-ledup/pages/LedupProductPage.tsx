@@ -258,7 +258,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     product_quantity: () => null,
     product_buy_buttons: () => (
 <>
-            {baseTheme.showStockStatus && <p className="mt-4 text-xs font-medium" style={{ color: state === 'sold_out' ? t.colors.danger : t.colors.success }} aria-live="polite">
+            {baseTheme.showStockStatus && (!isDigital || state === 'sold_out') && <p className="mt-4 text-xs font-medium" style={{ color: state === 'sold_out' ? t.colors.danger : t.colors.success }} aria-live="polite">
               {state === 'sold_out' ? ts('product.soldOut', 'Sold out') : state === 'low' ? ts('product.lowStock', 'Low stock') : state === 'preorder' ? ts('product.preorder', 'Pre-order') : ts('product.inStock', 'In stock')}
             </p>}
 
