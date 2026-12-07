@@ -281,6 +281,7 @@ export const apiPurchasePackage = (storeId: string, packageId: string) =>
 // ── Store-wide booking rules (guest booking, holidays) and ready-made setups ───────────────────────────────────────────
 export type GuestRule = 'required' | 'optional' | 'hidden';
 export interface BookingSettings {
+  smsReminders?: boolean;
   allowGuest: boolean;
   guestName: GuestRule;
   guestPhone: GuestRule;

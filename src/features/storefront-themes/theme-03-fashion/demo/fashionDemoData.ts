@@ -1,6 +1,6 @@
 import type { Section } from '@/api/services/storefrontTypes';
 
-/** Sample content for the Theme Library preview only (before a seller installs the theme). Photos live in /public/theme-demo/maison. */
+/** Sample content for the Theme Library preview only. Photos live in /public/theme-demo/maison. */
 export const FASHION_DEMO_STORE = {
   name: 'Maison',
   tagline: 'Modern style, made to be worn',
@@ -8,6 +8,24 @@ export const FASHION_DEMO_STORE = {
 };
 
 const IMG = '/theme-demo/maison';
+
+export const DEMO_PRODUCTS = [
+  { _id: 'p1', name: 'Belted trench coat', slug: 'belted-trench-coat', tag: 'outerwear', price: '$189', comparePrice: '$240', percentOff: 21, rating: 4.8, image: `${IMG}/trench-2.jpg`, second: `${IMG}/trench-1.jpg`, soldOut: false, variants: [{ _id: 'v1', name: 'S', price: 189 }, { _id: 'v2', name: 'M', price: 189 }, { _id: 'v3', name: 'L', price: 189 }] },
+  { _id: 'p2', name: 'Tailored wool trousers', slug: 'tailored-wool-trousers', tag: 'trousers', price: '$98', comparePrice: null, percentOff: 0, rating: 4.6, image: `${IMG}/trouser-1.jpg`, second: undefined, soldOut: false, variants: [{ _id: 'v4', name: '28', price: 98 }, { _id: 'v5', name: '30', price: 98 }, { _id: 'v6', name: '32', price: 98 }] },
+  { _id: 'p3', name: 'Leather tote bag', slug: 'leather-tote-bag', tag: 'bags', price: '$215', comparePrice: null, percentOff: 0, rating: 4.9, image: `${IMG}/bag-1.jpg`, second: undefined, soldOut: false, variants: [{ _id: 'v7', name: 'One size', price: 215 }] },
+  { _id: 'p4', name: 'Black crossbody bag', slug: 'black-crossbody-bag', tag: 'bags', price: '$132', comparePrice: '$165', percentOff: 20, rating: 4.7, image: `${IMG}/bag-2.jpg`, second: undefined, soldOut: false, variants: [{ _id: 'v8', name: 'One size', price: 132 }] },
+  { _id: 'p5', name: 'Automatic leather watch', slug: 'automatic-leather-watch', tag: 'accessories', price: '$280', comparePrice: null, percentOff: 0, rating: 4.8, image: `${IMG}/watch-1.jpg`, second: undefined, soldOut: false, variants: [{ _id: 'v9', name: 'One size', price: 280 }] },
+  { _id: 'p6', name: 'Gold solitaire pendant', slug: 'gold-solitaire-pendant', tag: 'jewellery', price: '$74', comparePrice: null, percentOff: 0, rating: 4.9, image: `${IMG}/necklace-1.jpg`, second: undefined, soldOut: false, variants: [{ _id: 'v10', name: 'One size', price: 74 }] },
+  { _id: 'p7', name: 'Hammered gold cuff', slug: 'hammered-gold-cuff', tag: 'jewellery', price: '$58', comparePrice: null, percentOff: 0, rating: 4.5, image: `${IMG}/bracelet-1.jpg`, second: undefined, soldOut: false, variants: [{ _id: 'v11', name: 'One size', price: 58 }] },
+  { _id: 'p8', name: 'Textured wool coat', slug: 'textured-wool-coat', tag: 'outerwear', price: '$245', comparePrice: null, percentOff: 0, rating: 4.7, image: `${IMG}/trench-1.jpg`, second: undefined, soldOut: true, variants: [{ _id: 'v12', name: 'S', price: 245 }, { _id: 'v13', name: 'M', price: 245 }] },
+];
+
+export const DEMO_CATEGORIES = [
+  { name: 'Apparel', count: 48, image: `${IMG}/cat-apparel.jpg` },
+  { name: 'Bags', count: 22, image: `${IMG}/cat-bags.jpg` },
+  { name: 'Accessories', count: 36, image: `${IMG}/cat-accessories.jpg` },
+  { name: 'Watches', count: 14, image: `${IMG}/watch-1.jpg` },
+];
 
 export const FASHION_DEMO_SECTIONS: Section[] = [
   {
@@ -24,7 +42,6 @@ export const FASHION_DEMO_SECTIONS: Section[] = [
       { _id: 'b4', type: 'trust_badge_item', settings: { icon: 'headphones', text: 'Friendly support' } },
     ],
   },
-  // Static stand-ins (no store data in the library preview) - see FashionDemoStore.tsx
   { _id: 'demo-categories', type: 'featured_category_grid', settings: { heading: 'Shop by category' }, blocks: [] },
   { _id: 'demo-products', type: 'featured_products', settings: { heading: 'New arrivals' }, blocks: [] },
   {

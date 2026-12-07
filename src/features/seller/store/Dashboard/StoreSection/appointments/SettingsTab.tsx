@@ -5,6 +5,7 @@ import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
 import { Button, Card, DateField, Input, Select } from '@/components/comman/ui';
 import { BookingWidgetCard } from './BookingWidgetCard';
+import { SmsReminderCard } from './SmsReminderCard';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -17,6 +18,7 @@ export function SettingsTab({ storeId }: { storeId: string }) {
     <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,460px),1fr))] items-start gap-4">
       <GuestCard storeId={storeId} initial={load.data} />
       <HolidaysCard storeId={storeId} initial={load.data} />
+      <SmsReminderCard storeId={storeId} initial={!!load.data.smsReminders} />
       <BookingWidgetCard />
     </div>
   );
