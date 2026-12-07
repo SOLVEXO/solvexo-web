@@ -84,6 +84,8 @@ export interface BookingRow {
   amountPaid?: number;
   balanceDue?: number;
   feeDue?: boolean;
+  refundedAmount?: number;
+  refundStatus?: 'refunded' | 'failed' | 'manual' | null;
   partySize?: number;
   addons?: { id: string; name: string; price: number }[];
   answers?: BookingAnswer[];

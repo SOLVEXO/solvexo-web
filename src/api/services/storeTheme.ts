@@ -179,7 +179,7 @@ export interface SectionGroupLike {
 
 /** Where a logo or footer image goes when clicked (same shape as a menu link target). */
 export interface LogoLink {
-  linkType: 'home' | 'page' | 'blog' | 'search' | 'external' | 'category' | 'collection' | 'product' | 'cart' | 'account' | 'faqs' | 'email' | 'phone';
+  linkType: 'home' | 'page' | 'blog' | 'search' | 'external' | 'category' | 'collection' | 'product' | 'cart' | 'account' | 'faqs' | 'bookings' | 'email' | 'phone';
   pageSlug?: string;
   url?: string;
   categoryId?: string;

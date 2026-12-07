@@ -402,6 +402,7 @@ const EVENT_LABELS: Record<WhatsAppEventKey, string> = {
   order_refunded: 'Refund issued',
   order_shipped: 'Order shipped',
   order_delivered: 'Order delivered',
+  booking_reminder: 'Appointment reminder',
 };
 
 function TemplateModal({ storeId, onClose, onSaved }: { storeId: string; onClose: () => void; onSaved: () => void }) {

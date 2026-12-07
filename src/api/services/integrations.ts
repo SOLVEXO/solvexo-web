@@ -313,7 +313,7 @@ export function apiPlaceManualMethodOrder(checkoutId: string, methodId: string) 
 }
 
 // ── WhatsApp order messages ────────────────────────────────────────────────
-export type WhatsAppEventKey = 'order_confirmed' | 'order_cancelled' | 'order_refunded' | 'order_shipped' | 'order_delivered';
+export type WhatsAppEventKey = 'order_confirmed' | 'order_cancelled' | 'order_refunded' | 'order_shipped' | 'order_delivered' | 'booking_reminder';
 export interface WhatsAppEventSettings { event: WhatsAppEventKey; enabled: boolean; templateName: string; languageCode: string; params: string[] }
 export interface WhatsAppNotificationsView { events: WhatsAppEventSettings[]; paramTokens: string[] }
 export interface WhatsAppTemplateView { id?: string; name: string; language: string; status: string; category: string; rejectedReason: string | null; bodyText: string }
