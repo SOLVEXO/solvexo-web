@@ -163,12 +163,11 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
   const paymentStep = step;
 
   return (
-    <div className="min-h-screen bg-gray-100 px-4 py-8">
+    <div className="min-h-screen" style={{ background: t.colors.bg, fontFamily: t.fonts.body }}>
     <Page>
-      <div className="sx-checkout-brand mx-auto w-full max-w-lg rounded-lg bg-white px-5 py-8 shadow-sm sm:px-8">
+      <div className="mx-auto w-full max-w-lg">
       <CheckoutBrandBar tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border }} />
       <h1 className="m-0 mb-6 text-center text-2xl font-semibold" style={{ color: t.colors.accent }}>{ts('h.secure_checkout', 'Secure *checkout*').replace(/\*/g, '')}</h1>
-      <div className="flex flex-col gap-5">
         <div className="flex min-w-0 flex-col gap-5">
           {checkout && checkout.currency !== displayCurrency && (
             <Notice>{ts('pg.this_store_charges_in_currency_so_the', 'This store charges in {{currency}}, so the amounts at checkout are shown in {{currency}}.', { currency: checkout.currency })}</Notice>
@@ -210,7 +209,6 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
         </div>
       </div>
       <CheckoutBrandFooter tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border }} />
-      </div>
     </Page>
     </div>
   );

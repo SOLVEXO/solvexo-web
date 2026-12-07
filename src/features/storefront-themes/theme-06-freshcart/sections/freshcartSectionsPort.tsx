@@ -85,7 +85,7 @@ export function BlockLink({ block, children, className, style }: { block: Block;
 }
 
 /** Category tiles: photo + name, each linking where the seller chose. */
-custom.set('tech.category_tiles', (section, blocks, colors) => {
+custom.set('freshcart.category_tiles', (section, blocks, colors) => {
   const tiles = blocks.filter(b => b.type === 'theme_block' && text(b.settings.title));
   if (tiles.length === 0) return null;
   return (
@@ -121,7 +121,7 @@ export function DealButton({ label, link }: { label: string; link: any }) {
   if (!target.href) return null;
   return <a href={target.href} className="lb-btn" style={{ ...freshcartButtonStyle('primary'), borderRadius: t.buttonRadiusPx }} {...(target.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a>;
 }
-custom.set('tech.deal_banner', (section, _blocks, colors) => {
+custom.set('freshcart.deal_banner', (section, _blocks, colors) => {
   const s = section.settings;
   if (!text(s.heading) && !text(s.imageUrl)) return null;
   return (
@@ -140,7 +140,7 @@ custom.set('tech.deal_banner', (section, _blocks, colors) => {
 });
 
 /** Brand strip: seller-uploaded logos in a row (greyscale until hovered). */
-custom.set('tech.brand_strip', (section, blocks, colors) => {
+custom.set('freshcart.brand_strip', (section, blocks, colors) => {
   const brands = blocks.filter(b => b.type === 'theme_block' && text(b.settings.imageUrl));
   if (brands.length === 0) return null;
   return (
@@ -155,7 +155,7 @@ custom.set('tech.brand_strip', (section, blocks, colors) => {
 });
 
 /** Trust / feature strip: three or more icon-less columns with a heading and a line each (support, warranty, savings...). */
-custom.set('tech.feature_strip', (_section, blocks) => {
+custom.set('freshcart.feature_strip', (_section, blocks) => {
   const items = blocks.filter(b => b.type === 'theme_block' && text(b.settings.title));
   if (items.length === 0) return null;
   return (
@@ -174,7 +174,7 @@ custom.set('tech.feature_strip', (_section, blocks) => {
 });
 
 /** Spec highlights: big numbers on a dark band (battery hours, storage...). Values are typed by the seller. */
-custom.set('tech.spec_highlights', (section, blocks) => {
+custom.set('freshcart.spec_highlights', (section, blocks) => {
   const items = blocks.filter(b => b.type === 'theme_block' && text(b.settings.value));
   if (items.length === 0) return null;
   return (
@@ -200,7 +200,7 @@ custom.set('tech.spec_highlights', (section, blocks) => {
 function parseRows(raw: string): string[][] {
   return raw.split('\n').map(line => line.split('|').map(c => c.trim())).filter(r => r.some(Boolean)).slice(0, 30);
 }
-custom.set('tech.comparison_table', (section, _b, colors) => {
+custom.set('freshcart.comparison_table', (section, _b, colors) => {
   const rows = parseRows(text(section.settings.rows));
   if (rows.length < 2) return null;
   const [head, ...body] = rows;

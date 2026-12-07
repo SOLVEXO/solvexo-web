@@ -9,3 +9,8 @@ import './freshcartSectionsPort';
 import './freshcartMoreSections';
 import './freshcartBrowseSections';
 import './freshcartSections';
+import './FreshcartMulticolumnSection';
+import './FreshcartPromoCardsSection';
+import './FreshcartFeatureListSection';
+import './FreshcartImageBannerSection';
+import './FreshcartGalleryGridSection';

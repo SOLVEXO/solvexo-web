@@ -56,11 +56,11 @@ function HeroSlider({ section, blocks }: { section: Section; blocks: Block[] }) 
     </section>
   );
 }
-freshcartCustom.set('tech.hero', (section, blocks) => <HeroSlider section={section} blocks={blocks} />);
+freshcartCustom.set('freshcart.hero', (section, blocks) => <HeroSlider section={section} blocks={blocks} />);
 
 // ── Bento banner grid: tiles of different sizes, each a photo with a title (all typed / uploaded by the seller) ──
 const BENTO_SPAN: Record<string, string> = { wide: 'md:col-span-2', tall: 'md:row-span-2', large: 'md:col-span-2 md:row-span-2', normal: '' };
-freshcartCustom.set('tech.bento_grid', (section, blocks, colors) => {
+freshcartCustom.set('freshcart.bento_grid', (section, blocks, colors) => {
   const tiles = blocks.filter(b => b.type === 'theme_block' && (text(b.settings.title) || text(b.settings.imageUrl)));
   if (tiles.length === 0) return null;
   return (
@@ -82,7 +82,7 @@ freshcartCustom.set('tech.bento_grid', (section, blocks, colors) => {
 
 // ── Image grid, Instagram-style: seller-chosen photos with optional captions and links. Never a live feed. ──────
 const GRID_COLS: Record<number, string> = { 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' };
-freshcartCustom.set('tech.image_grid', (section, blocks, colors) => {
+freshcartCustom.set('freshcart.image_grid', (section, blocks, colors) => {
   const items = blocks.filter(b => b.type === 'theme_block' && text(b.settings.imageUrl));
   if (items.length === 0) return null;
   const cols = GRID_COLS[Number(section.settings.columns)] ?? GRID_COLS[6];
@@ -103,7 +103,7 @@ freshcartCustom.set('tech.image_grid', (section, blocks, colors) => {
 });
 
 // ── Showroom / store info card: everything is typed by the seller ──────────────────────────────────────────────
-freshcartCustom.set('tech.showroom', (section, _blocks, colors: BaseColors) => {
+freshcartCustom.set('freshcart.showroom', (section, _blocks, colors: BaseColors) => {
   const s = section.settings;
   const address = text(s.address).trim(), hours = text(s.hours).trim(), phone = text(s.phone).trim(), email = text(s.email).trim();
   const map = /^https:\/\//i.test(text(s.mapLink)) ? text(s.mapLink) : '';
@@ -159,4 +159,4 @@ function TabbedProducts({ section, blocks, colors }: { section: Section; blocks:
     </FreshcartSectionShell>
   );
 }
-freshcartCustom.set('tech.featured_tabs', (section, blocks, colors) => <TabbedProducts section={section} blocks={blocks} colors={colors} />);
+freshcartCustom.set('freshcart.featured_tabs', (section, blocks, colors) => <TabbedProducts section={section} blocks={blocks} colors={colors} />);

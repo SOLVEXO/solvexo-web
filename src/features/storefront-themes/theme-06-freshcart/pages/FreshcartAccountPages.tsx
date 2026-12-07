@@ -100,16 +100,17 @@ function OrdersTable({ orders }: { orders: OrderSummary[] }) {
           {orders.map(o => {
             const first = o.stores?.[0]?.items?.[0];
             const count = (o.stores ?? []).reduce((n, s) => n + (s.itemCount ?? 0), 0);
+            const variantLabel = first?.options?.map(opt => opt.value).join(', ') ?? '';
             return (
               <tr key={o.orderId} className="border-b border-gray-300">
                 <td className={`${td} w-0`}>
-                  {first?.imageUrl ? <img src={first.imageUrl} alt="" className="h-16 w-16" /> : <span className="block h-16 w-16 bg-gray-100" />}
+                  {first?.image ? <img src={first.image} alt="" className="h-16 w-16" /> : <span className="block h-16 w-16 bg-gray-100" />}
                 </td>
                 <td className={td}>
                   <Link to={`/orders/${o.orderId}`} className="font-semibold text-inherit no-underline">
-                    <h6 className="m-0 text-base font-semibold">{first?.title ?? ts('orders.order', 'Order')}</h6>
+                    <h6 className="m-0 text-base font-semibold">{first?.name ?? ts('orders.order', 'Order')}</h6>
                   </Link>
-                  {first?.variantName && <span><small className="text-gray-500">{first.variantName}</small></span>}
+                  {variantLabel && <span><small className="text-gray-500">{variantLabel}</small></span>}
                 </td>
                 <td className={td}><Link to={`/orders/${o.orderId}`} className="text-inherit no-underline">#<bdi>{o.orderNumber}</bdi></Link></td>
                 <td className={td}>{formatOrderDate(o.createdAt)}</td>
