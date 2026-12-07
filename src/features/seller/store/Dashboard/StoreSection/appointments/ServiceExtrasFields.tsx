@@ -64,10 +64,11 @@ export function ServiceExtrasFields({ value, onChange }: { value: Extras; onChan
               <Input label="Question" value={q.label} maxLength={120} onChange={(e) => setQ(i, { label: e.target.value })} />
               <div className="grid grid-cols-2 gap-2">
                 <Select aria-label="Answer type" value={q.type} onChange={(e) => setQ(i, { type: e.target.value as ServiceQuestion['type'] })}>
-                  <option value="text">Short text</option><option value="longtext">Long text</option><option value="choice">Pick one</option><option value="yesno">Yes / No</option>
+                  <option value="text">Short text</option><option value="longtext">Long text</option><option value="choice">Pick one</option><option value="yesno">Yes / No</option><option value="consent">Consent (typed signature)</option>
                 </Select>
                 <label className="flex items-center gap-2"><input type="checkbox" checked={q.required} onChange={(e) => setQ(i, { required: e.target.checked })} /> Required</label>
               </div>
+              {q.type === 'consent' && <p className="m-0 text-[12px] text-slate">The customer must type their full name to agree. Write the statement as the question, for example "I have read and accept the treatment terms." The signed name and the time are saved on the booking. Always required.</p>}
               {q.type === 'choice' && <Input label="Choices (separated by commas)" value={q.optionsText} onChange={(e) => setQ(i, { optionsText: e.target.value })} />}
               <div><Button size="xs" variant="outline" onClick={() => onChange({ ...value, questions: value.questions.filter((_, j) => j !== i) })}>Remove question</Button></div>
             </div>

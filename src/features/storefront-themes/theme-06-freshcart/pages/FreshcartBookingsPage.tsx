@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { CalendarCheck, Clock, MapPin } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
+import { ExtraServicesPicker } from '@/components/comman/bookings/ExtraServicesPicker';
+import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType, PublicBookableService } from '@/api/services/bookings';
 import { ManageBookingPanel, AddToCalendar } from '@/components/comman/bookings/ManageBookingPanel';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
@@ -223,7 +225,9 @@ export function FreshcartBookingsPage() {
                       : s.paymentMode === 'pay_later' ? ts('fc.book.payLater', 'You pay {{amount}} at the appointment.', { amount: money(totalFor(s), s.currency) })
                         : (s.depositPercent ?? 0) > 0 ? ts('fc.book.deposit', 'You pay {{amount}} (a {{pct}}% deposit now, the rest at the appointment).', { amount: money(totalFor(s), s.currency), pct: s.depositPercent ?? 0 })
                           : ts('fc.book.payNow', 'You pay {{amount}} by card now.', { amount: money(totalFor(s), s.currency) })}</p>
-                    {f.showGuestForm(s) && (
+                    <ExtraServicesPicker flow={f} s={s} />
+<ServiceReviews storeId={f.storeId} serviceId={s._id} />
+{f.showGuestForm(s) && (
                       <div className="flex flex-col gap-3">
                         {f.guestNameRule !== 'hidden' && <Field label={ts('fc.book.yourName', 'Your name')}>{(p) => <TextInput {...p} value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} />}</Field>}
                         {f.guestPhoneRequired(s) && <Field label={ts('fc.book.addrPhone', 'Phone')}>{(p) => <TextInput {...p} type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>}

@@ -51,6 +51,7 @@ export function useBookingFlow() {
   const [addonIds, setAddonIds] = useState<string[]>([]);
   const [phone, setPhone] = useState('');
   const [repeatWeeks, setRepeatWeeks] = useState(0);
+  const [extraIds, setExtraIds] = useState<string[]>([]);
   const [waitMsg, setWaitMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -107,7 +108,7 @@ export function useBookingFlow() {
     setPicked(s); setSlots(null); setSlotError(null); setStartTime(''); setMessage(null);
     setLocationType(s.locationTypes[0] ?? 'virtual');
     setUsePkg(''); setPkgs([]); setProviders([]); setProviderId(''); setBooked(null);
-    setAnswers({}); setAccept(false); setParty(1); setAddonIds([]); setRepeatWeeks(0); setWaitMsg('');
+    setAnswers({}); setAccept(false); setParty(1); setAddonIds([]); setRepeatWeeks(0); setExtraIds([]); setWaitMsg('');
     apiPublicServiceDetail(storeId, s._id).then((d) => { setPkgs((d.packages ?? []).filter((p) => p.status === 'active')); setProviders(d.providers ?? []); }).catch(() => undefined);
   }
 
@@ -181,6 +182,7 @@ export function useBookingFlow() {
         ...(addonIds.length ? { addonIds } : {}),
         ...(phone.trim() ? { phone: phone.trim() } : {}),
         ...(repeatWeeks > 1 && picked.paymentMode === 'pay_later' ? { repeatWeeks } : {}),
+        ...(extraIds.length && picked.paymentMode === 'pay_later' && !usePkg && party === 1 ? { extraServiceIds: extraIds } : {}),
       });
       setMessage({ ok: true, text: usePkg ? ts('bkx.booked_pkg', 'Booked for {{date}} at {{time}} using your package.', { date, time: startTime }) : picked.paymentMode === 'pay_later' ? ts('bkx.booked_later', 'Booked for {{date}} at {{time}}. You pay at the appointment.', { date, time: startTime }) : ts('bkx.booked_paid', 'Booked and paid for {{date}} at {{time}}.', { date, time: startTime }) });
       const endTime = slots?.find((sl) => sl.startTime === startTime)?.endTime ?? startTime;
@@ -188,6 +190,8 @@ export function useBookingFlow() {
       setBooked({ id: `${picked._id}-${date}-${startTime}`, event: calendarEventOf({ serviceName: picked.name + (who ? ` ${ts('bkx.with_inline', 'with {{name}}', { name: who })}` : ''), storeName: store.name, date, startTime, endTime, timeZone: picked.timeZone, locationType }) });
       setPicked(null); setStartTime(''); setSlots(null); setNote('');
       if (res?.data?.repeats?.skipped?.length) setMessage((m) => ({ ok: true, text: `${m?.text ?? ''} ${ts('bkx.repeat_skipped', 'These repeat weeks were not free and were skipped: {{weeks}}.', { weeks: res.data.repeats?.skipped.join(', ') })}` }));
+      if (res?.data?.extras?.booked?.length) setMessage((m) => ({ ok: true, text: `${m?.text ?? ''} ${ts('bkx.extra_booked', 'Also booked right after: {{names}}.', { names: res.data.extras?.booked.join(', ') })}` }));
+      if (res?.data?.extras?.skipped?.length) setMessage((m) => ({ ok: true, text: `${m?.text ?? ''} ${ts('bkx.extra_skipped', 'Could not add (no free time right after): {{names}}.', { names: res.data.extras?.skipped.join(', ') })}` }));
       loadMine();
     } catch (err) {
       setMessage({ ok: false, text: errorMessage(err, ts('bkx.err_book', 'We could not book this time. Please pick another.')) });
@@ -201,7 +205,7 @@ export function useBookingFlow() {
 
   const totalFor = (s: PublicBookableService) => (s.price + (s.addons ?? []).filter((a) => addonIds.includes(a.id ?? '')).reduce((n, a) => n + a.price, 0)) * Math.max(1, party);
 
-  return { rules, guestOk, mustSignIn, showGuestForm, guestPhoneRequired, guestNameRule, storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, repeatWeeks, setRepeatWeeks, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
+  return { rules, guestOk, mustSignIn, showGuestForm, guestPhoneRequired, guestNameRule, storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, repeatWeeks, setRepeatWeeks, extraIds, setExtraIds, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
 }
 
 export type BookingFlow = ReturnType<typeof useBookingFlow>;

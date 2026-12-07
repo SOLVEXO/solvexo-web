@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import type { LocationType } from '@/api/services/bookings';
 import { ts } from '@/utils/tStatic';
+import { ExtraServicesPicker } from '@/components/comman/bookings/ExtraServicesPicker';
+import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
@@ -182,7 +184,9 @@ export function GravityBookingsPage() {
                   </select>
                 </GxbField>
               )}
-              {f.showGuestForm(s) && (
+              <ExtraServicesPicker flow={f} s={s} />
+<ServiceReviews storeId={f.storeId} serviceId={s._id} />
+{f.showGuestForm(s) && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {f.guestNameRule !== 'hidden' && <GxbField label={ts('bk.your_name', 'Your name')}><input style={gxbField} value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} /></GxbField>}
                   {f.guestPhoneRequired(s) && <GxbField label={ts('bk.phone', 'Phone')}><input type="tel" style={gxbField} maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} /></GxbField>}

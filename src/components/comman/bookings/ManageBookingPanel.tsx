@@ -3,6 +3,7 @@ import { errorMessage } from '@/api/errorMessage';
 import { apiManageCancelBooking, apiManageGetBooking, apiManageRescheduleBooking, type ManagedBooking } from '@/api/services/bookings';
 import { downloadIcs, googleCalendarUrl, type CalendarEvent } from '@/utils/calendarLinks';
 import { ReschedulePicker } from './ReschedulePicker';
+import { ReviewForm } from './ReviewForm';
 import { ts, tsNodes } from '@/utils/tStatic';
 import { money, statusLabel } from '@/features/storefront-themes/core/booking/bookingUi';
 
@@ -73,6 +74,8 @@ export function ManageBookingPanel({ token }: { token: string }) {
       <p className="m-0 mt-1 text-sm opacity-80">{LOCATION[b.locationType]} · {ts('bkx.status_word', 'status: {{status}}', { status: label })}{b.balanceDue > 0 ? ` · ${ts('bkx.balance_due', '{{amount}} to pay at the appointment', { amount: money(b.balanceDue, b.currency) })}` : ''}</p>
       {b.meetingLink && live && <p className="m-0 mt-1 text-sm"><a href={b.meetingLink} target="_blank" rel="noopener noreferrer nofollow">{ts('bkx.join_call', 'Join the video call')}</a></p>}
       {message && <p role={message.ok ? 'status' : 'alert'} className="mt-3 mb-0 rounded-lg border px-3 py-2 text-sm" style={border}>{message.text}</p>}
+
+      {b.status === 'completed' && <ReviewForm token={token} />}
 
       {live && (
         <div className="mt-3 flex flex-col gap-3">

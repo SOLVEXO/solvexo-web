@@ -20,6 +20,7 @@ import { NewBookingModal } from './NewBookingModal';
 import { WaitlistTab } from './WaitlistTab';
 import { ReportsTab } from './ReportsTab';
 import { SettingsTab } from './SettingsTab';
+import { ReviewsTab } from './ReviewsTab';
 import { StarterSetup } from './StarterSetup';
 import { ServiceExtrasFields, BLANK_EXTRAS, extrasFrom, extrasInput, type Extras } from './ServiceExtrasFields';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
@@ -422,7 +423,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
 
 export default function AppointmentsHub() {
   const { storeId, store } = useStoreWorkspace();
-  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'reports' | 'team' | 'settings'>('services');
+  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'reports' | 'team' | 'reviews' | 'settings'>('services');
   const currency = store?.baseCurrency ?? 'USD';
   const toast = useToast();
   const [creating, setCreating] = useState(false);
@@ -436,10 +437,10 @@ export default function AppointmentsHub() {
       <StorePageHeader title="Appointments" subtitle="Services clients can book: consultations, coaching, visits"
         actions={<><Button size="sm" variant="outline" onClick={() => void copyFeed()}>Sync to my calendar</Button><Button size="sm" disabled={!lists.data} onClick={() => setCreating(true)}>New appointment</Button></>} />
       <div className="flex flex-col gap-4 px-4 pt-5 pb-10 lg:px-7">
-        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }, { id: 'settings', label: 'Settings' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
+        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }, { id: 'reviews', label: 'Reviews' }, { id: 'settings', label: 'Settings' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
         {creating && lists.data && <NewBookingModal storeId={storeId} services={lists.data.services} providers={lists.data.providers} onClose={() => setCreating(false)} onCreated={() => setRefresh((n) => n + 1)} />}
         <div key={refresh} className="contents">
-        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'settings' ? <SettingsTab storeId={storeId} /> : tab === 'clients' ? <ClientsTab storeId={storeId} currency={currency} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'reports' ? <ReportsTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
+        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'reviews' ? <ReviewsTab storeId={storeId} /> : tab === 'settings' ? <SettingsTab storeId={storeId} /> : tab === 'clients' ? <ClientsTab storeId={storeId} currency={currency} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'reports' ? <ReportsTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
         </div>
       </div>
     </>

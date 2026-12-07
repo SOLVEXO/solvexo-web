@@ -2,6 +2,8 @@
 import { Link } from 'react-router-dom';
 import { Clock, MapPin } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
+import { ExtraServicesPicker } from '@/components/comman/bookings/ExtraServicesPicker';
+import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType } from '@/api/services/bookings';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
@@ -161,7 +163,9 @@ export function LedupBookingsPage() {
                       )}</Field>
                     )}
                   </div>
-                  {f.showGuestForm(s) && (
+                  <ExtraServicesPicker flow={f} s={s} />
+<ServiceReviews storeId={f.storeId} serviceId={s._id} />
+{f.showGuestForm(s) && (
                     <div className="grid gap-4 sm:grid-cols-2">
                       {f.guestNameRule !== 'hidden' && <Field label={ts('book.yourName', 'Your name')} required={f.guestNameRule === 'required'}>{(p) => <TextInput {...p} value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} />}</Field>}
                       {f.guestPhoneRequired(s) && <Field label={ts('book.phone', 'Phone')} required>{(p) => <TextInput {...p} type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>}

@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { ExtraServicesPicker } from '@/components/comman/bookings/ExtraServicesPicker';
+import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
@@ -11,13 +13,14 @@ import { LOCATION_LABEL, money, todayIso } from './core/booking/bookingUi';
  * as the seller chose for that service.
  */
 export function DefaultBookingsPage() {
+  const flow = useBookingFlow();
   const {
     storeId, guest, signedIn, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked,
     date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType,
     setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone,
     repeatWeeks, setRepeatWeeks, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor,
     showGuestForm, mustSignIn, guestPhoneRequired, guestNameRule,
-  } = useBookingFlow();
+  } = flow;
   const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)' };
   const btn = 'rounded-lg border px-4 py-2 text-sm disabled:opacity-50';
 
@@ -135,6 +138,8 @@ export function DefaultBookingsPage() {
                     </select>
                   </label>
                 )}
+                <ExtraServicesPicker flow={flow} s={s} />
+                <ServiceReviews storeId={storeId} serviceId={s._id} />
                 {showGuestForm(s) && (
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {guestNameRule !== 'hidden' && <input aria-label="Your name" placeholder="Your name" value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3 text-sm" style={border} />}

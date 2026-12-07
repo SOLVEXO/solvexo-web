@@ -6,9 +6,9 @@ export type ServiceStatus = 'active' | 'inactive' | 'draft';
 
 export interface InPersonAddress { addressLine1: string; city: string; phone: string }
 
-export interface ServiceQuestion { id?: string; label: string; type: 'text' | 'longtext' | 'choice' | 'yesno'; required: boolean; options: string[] }
+export interface ServiceQuestion { id?: string; label: string; type: 'text' | 'longtext' | 'choice' | 'yesno' | 'consent'; required: boolean; options: string[] }
 export interface ServiceAddon { id?: string; name: string; price: number }
-export interface BookingAnswer { questionId: string; label: string; answer: string }
+export interface BookingAnswer { questionId: string; label: string; answer: string; signedAt?: string }
 
 export interface BookableService {
   _id: string;
@@ -208,9 +208,9 @@ export const apiBookAppointment = (
   storeId: string,
   body: {
     serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string; packagePurchaseId?: string; providerId?: string;
-    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; addonIds?: string[]; phone?: string; repeatWeeks?: number;
+    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[];
   },
-) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string }; repeats?: { booked: string[]; skipped: string[] } }>>;
+) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string }; repeats?: { booked: string[]; skipped: string[] }; extras?: { booked: string[]; skipped: string[] } }>>;
 export interface MyBooking extends Omit<BookingRow, 'serviceName' | 'buyer'> { service?: { name: string } | null }
 export const apiMyBookings = (storeId: string) =>
   (client.get('/api/bookings/my', { params: { storeId } }) as Promise<Wrapped<{ bookings: MyBooking[] }> | Wrapped<MyBooking[]>>).then((r) => {
@@ -298,3 +298,17 @@ export const apiListBookingStarters = (storeId: string) =>
   (client.get(`${base(storeId)}/starters`) as Promise<Wrapped<BookingStarter[]>>).then((r) => r.data ?? []);
 export const apiApplyBookingStarter = (storeId: string, key: string) =>
   (client.post(`${base(storeId)}/starters/${key}`, {}) as Promise<Wrapped<{ created: string[]; skipped: string[]; currency: string }>>).then((r) => r.data);
+
+// ── Reviews of finished appointments ────────────────────────────────────────────────────────────────────────────────
+export interface PublicServiceReviews { average: number; count: number; reviews: { rating: number; comment: string; displayName: string }[] }
+export const apiPublicServiceReviews = (storeId: string, serviceId: string) =>
+  client.get(`/api/bookings/public/${storeId}/services/${serviceId}/reviews`) as Promise<PublicServiceReviews>;
+export const apiManageReviewState = (token: string) =>
+  client.get(`/api/bookings/manage/${token}/review`) as Promise<{ canReview: boolean; review: { rating: number; comment: string } | null }>;
+export const apiManageSendReview = (token: string, body: { rating: number; comment?: string }) =>
+  client.post(`/api/bookings/manage/${token}/review`, body) as Promise<unknown>;
+export interface BookingReviewRow { _id: string; rating: number; comment: string; displayName: string; hidden: boolean; serviceName: string; createdAt: string }
+export const apiListBookingReviews = (storeId: string, page = 1) =>
+  (client.get(`${base(storeId)}/reviews`, { params: { page } }) as Promise<Wrapped<{ items: BookingReviewRow[]; total: number; page: number; limit: number }>>).then((r) => r.data);
+export const apiHideBookingReview = (storeId: string, id: string, hidden: boolean) =>
+  client.patch(`${base(storeId)}/reviews/${id}`, { hidden }) as Promise<unknown>;

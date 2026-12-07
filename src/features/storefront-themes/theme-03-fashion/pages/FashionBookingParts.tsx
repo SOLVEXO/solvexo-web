@@ -1,6 +1,8 @@
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ts } from '@/utils/tStatic';
+import { ExtraServicesPicker } from '@/components/comman/bookings/ExtraServicesPicker';
+import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType, PublicBookableService } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { fashionTheme as t } from '../theme.config';
@@ -109,7 +111,9 @@ export function DetailsFields({ flow, s }: { flow: BookingFlow; s: PublicBookabl
         )}</Lab>
       )}
       <div className="md:col-span-2"><Lab label={ts('bk.note', 'Note (optional)')}>{(id) => <TextArea id={id} rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />}</Lab></div>
-      {showGuestForm(s) && (
+      <ExtraServicesPicker flow={flow} s={s} />
+<ServiceReviews storeId={flow.storeId} serviceId={s._id} />
+{showGuestForm(s) && (
         <div className="grid grid-cols-1 gap-3 md:col-span-2 sm:grid-cols-2">
           {guestNameRule !== 'hidden' && <Lab label={ts('bk.your_name', 'Your name')}>{(id) => <TextInput id={id} autoComplete="name" required={guestNameRule === 'required'} value={guestForm.name} onChange={(e) => setGuestForm({ ...guestForm, name: e.target.value })} />}</Lab>}
           {guestPhoneRequired(s) && <Lab label={ts('bk.phone_short', 'Phone')}>{(id) => <TextInput id={id} type="tel" dir="auto" autoComplete="tel" maxLength={30} required value={phone} onChange={(e) => setPhone(e.target.value)} />}</Lab>}

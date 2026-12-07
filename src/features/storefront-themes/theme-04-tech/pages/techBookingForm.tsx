@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { LocationType, PublicBookableService } from '@/api/services/bookings';
 import { ts } from '@/utils/tStatic';
+import { ExtraServicesPicker } from '@/components/comman/bookings/ExtraServicesPicker';
+import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import { techTheme as t } from '../theme.config';
 import type { BookingFlow } from '../../core/booking/useBookingFlow';
 import { LOCATION_LABEL, money, todayIso } from '../../core/booking/bookingUi';
@@ -145,7 +147,9 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
             </SelectInput>
           )}</Field>
         )}
-        {f.showGuestForm(s) && (
+        <ExtraServicesPicker flow={f} s={s} />
+<ServiceReviews storeId={f.storeId} serviceId={s._id} />
+{f.showGuestForm(s) && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {f.guestNameRule !== 'hidden' && <Field label={ts('bk.your_name', 'Your name')} required={f.guestNameRule === 'required'}>{(p) => <TextInput {...p} value={f.guestForm.name} onChange={(e) => f.setGuestForm({ ...f.guestForm, name: e.target.value })} />}</Field>}
             {f.guestPhoneRequired(s) && <Field label={ts('bk.phone_short', 'Phone')} required>{(p) => <TextInput {...p} type="tel" maxLength={30} value={f.phone} onChange={(e) => f.setPhone(e.target.value)} />}</Field>}
