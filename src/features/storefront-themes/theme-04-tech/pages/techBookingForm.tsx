@@ -1,3 +1,4 @@
+import { slotText } from '@/api/services/bookings';
 /* eslint-disable react-refresh/only-export-components -- shares the mono style and the location labels with the page file */
 import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import type { ReactNode } from 'react';
@@ -82,7 +83,7 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
             return (
               <button key={sl.startTime} type="button" role="radio" aria-checked={on} onClick={() => f.setStartTime(sl.startTime)} className="min-h-11 text-[13px] font-semibold"
                 style={{ ...MONO, borderRadius: t.fieldRadiusPx, cursor: 'pointer', border: `1px solid ${on ? t.colors.accent : t.colors.borderStrong}`, background: on ? t.colors.accent : t.colors.bg, color: on ? t.colors.accentInk : t.colors.ink }}>
-                {sl.startTime}
+                {slotText(sl, (n) => ts('bkx.seats_left', '{{n}} left', { n }))}
               </button>
             );
           })}

@@ -1,3 +1,4 @@
+import { slotText } from '@/api/services/bookings';
 import { Link } from 'react-router-dom';
 import { ts } from '@/utils/tStatic';
 import { CalendarDays } from 'lucide-react';
@@ -97,7 +98,7 @@ export function FashionBookingsPage() {
                     {slots?.map((sl) => {
                       const on = startTime === sl.startTime;
                       return (
-                        <button key={sl.startTime} type="button" role="radio" aria-checked={on} onClick={() => setStartTime(sl.startTime)} dir="ltr" className="min-h-[44px] cursor-pointer text-sm" style={{ borderRadius: t.buttonRadiusPx, border: `1px solid ${on ? t.colors.accent : t.colors.border}`, background: on ? t.colors.accent : 'transparent', color: on ? t.colors.accentInk : t.colors.ink, fontFamily: t.fonts.body }}>{sl.startTime}</button>
+                        <button key={sl.startTime} type="button" role="radio" aria-checked={on} onClick={() => setStartTime(sl.startTime)} dir="ltr" className="min-h-[44px] cursor-pointer text-sm" style={{ borderRadius: t.buttonRadiusPx, border: `1px solid ${on ? t.colors.accent : t.colors.border}`, background: on ? t.colors.accent : 'transparent', color: on ? t.colors.accentInk : t.colors.ink, fontFamily: t.fonts.body }}>{slotText(sl, (n) => ts('bkx.seats_left', '{{n}} left', { n }))}</button>
                       );
                     })}
                   </div>

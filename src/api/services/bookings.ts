@@ -207,7 +207,7 @@ export interface PublicBookableService extends BookableService { images?: string
 
 export const apiPublicBookableServices = (storeId: string) =>
   (client.get(`/api/bookings/public/${storeId}/services`) as Promise<Wrapped<PublicBookableService[]>>).then((r) => r.data);
-export interface PublicSlot { startTime: string; endTime: string; spotsLeft?: number; providerIds?: string[] }
+export interface PublicSlot { startTime: string; endTime: string; spotsLeft?: number; capacity?: number; providerIds?: string[] }
 export const apiPublicServiceSlots = (storeId: string, serviceId: string, date: string, providerId?: string) =>
   (client.get(`/api/bookings/public/${storeId}/services/${serviceId}/slots`, { params: { date, ...(providerId ? { providerId } : {}) } }) as Promise<Wrapped<PublicSlot[] | { slots: PublicSlot[] }>>).then((r) => (Array.isArray(r.data) ? r.data : r.data?.slots ?? []));
 export const apiBookAppointment = (
@@ -340,3 +340,6 @@ export const apiPublicIntakeUpload = (storeId: string, file: File) => {
 };
 export const apiIntakeFileUrl = (storeId: string, bookingId: string, fileId: string) =>
   (client.get(`${base(storeId)}/bookings/${bookingId}/intake-file`, { params: { fileId } }) as Promise<Wrapped<{ url: string }>>).then((r) => r.data.url);
+
+/** The time on a slot button; a group class also says how many seats are left. */
+export const slotText = (sl: PublicSlot, left: (n: number) => string) => (sl.capacity && sl.capacity > 1 && sl.spotsLeft != null ? sl.startTime + ' · ' + left(sl.spotsLeft) : sl.startTime);

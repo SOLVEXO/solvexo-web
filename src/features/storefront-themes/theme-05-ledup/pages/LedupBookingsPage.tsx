@@ -1,3 +1,4 @@
+import { slotText } from '@/api/services/bookings';
 /* eslint-disable jsx-a11y/label-has-associated-control -- checkbox labels nest the input and the text */
 import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import { Link } from 'react-router-dom';
@@ -102,7 +103,7 @@ export function LedupBookingsPage() {
                       </div>
                     )}
                     <div role="radiogroup" aria-label={ts('book.freeTimes', 'Free times')} className="flex flex-wrap gap-2">
-                      {slots?.map((sl) => <SoftPill key={sl.startTime} on={startTime === sl.startTime} onClick={() => setStartTime(sl.startTime)}>{sl.startTime}</SoftPill>)}
+                      {slots?.map((sl) => <SoftPill key={sl.startTime} on={startTime === sl.startTime} onClick={() => setStartTime(sl.startTime)}>{slotText(sl, (n) => ts('bkx.seats_left', '{{n}} left', { n }))}</SoftPill>)}
                     </div>
                   </div>
                 </Step>

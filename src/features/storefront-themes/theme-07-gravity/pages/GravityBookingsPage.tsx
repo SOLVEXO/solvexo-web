@@ -1,3 +1,4 @@
+import { slotText } from '@/api/services/bookings';
 import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import { Link } from 'react-router-dom';
 import type { LocationType } from '@/api/services/bookings';
@@ -104,7 +105,7 @@ export function GravityBookingsPage() {
                     return (
                       <button key={sl.startTime} type="button" role="radio" aria-checked={on} onClick={() => setStartTime(sl.startTime)}
                         style={{ minHeight: 44, borderRadius: 0, fontFamily: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer', margin: '0 -1px -1px 0', background: on ? t.colors.accent : 'transparent', color: on ? t.colors.accentInk : 'inherit', border: `1px solid ${t.colors.borderStrong}` }}>
-                        {sl.startTime}
+                        {slotText(sl, (n) => ts('bkx.seats_left', '{{n}} left', { n }))}
                       </button>
                     );
                   })}

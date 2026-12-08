@@ -1,3 +1,5 @@
+import { ts } from '@/utils/tStatic';
+import { slotText } from '@/api/services/bookings';
 import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import { Link } from 'react-router-dom';
 import { ExtraServicesPicker } from '@/components/comman/bookings/ExtraServicesPicker';
@@ -75,7 +77,7 @@ export function DefaultBookingsPage() {
                   )}
                   <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Free times">
                     {slots?.map((sl) => (
-                      <button key={sl.startTime} type="button" role="radio" aria-checked={startTime === sl.startTime} onClick={() => setStartTime(sl.startTime)} className="rounded-lg border px-3 py-1.5 text-sm" style={{ ...border, ...(startTime === sl.startTime ? { borderColor: 'currentColor', fontWeight: 600 } : {}) }}>{sl.startTime}</button>
+                      <button key={sl.startTime} type="button" role="radio" aria-checked={startTime === sl.startTime} onClick={() => setStartTime(sl.startTime)} className="rounded-lg border px-3 py-1.5 text-sm" style={{ ...border, ...(startTime === sl.startTime ? { borderColor: 'currentColor', fontWeight: 600 } : {}) }}><bdi>{slotText(sl, (n) => ts('bkx.seats_left', '{{n}} left', { n }))}</bdi></button>
                     ))}
                   </div>
                 </div>

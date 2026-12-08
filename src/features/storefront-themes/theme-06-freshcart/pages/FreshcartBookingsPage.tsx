@@ -1,3 +1,4 @@
+import { slotText } from '@/api/services/bookings';
 import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, Clock, MapPin } from 'lucide-react';
@@ -107,7 +108,7 @@ export function FreshcartBookingsPage() {
                           const on = startTime === sl.startTime;
                           return (
                             <button key={sl.startTime} type="button" role="radio" aria-checked={on} onClick={() => setStartTime(sl.startTime)}
-                              className={`min-h-11 min-w-[72px] cursor-pointer rounded-lg border px-3 text-sm font-semibold ${on ? 'border-green-600 bg-green-600 text-white' : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-100'}`}>{sl.startTime}</button>
+                              className={`min-h-11 min-w-[72px] cursor-pointer rounded-lg border px-3 text-sm font-semibold ${on ? 'border-green-600 bg-green-600 text-white' : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-100'}`}>{slotText(sl, (n) => ts('bkx.seats_left', '{{n}} left', { n }))}</button>
                           );
                         })}
                       </div>
