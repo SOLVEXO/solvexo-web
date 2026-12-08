@@ -217,11 +217,13 @@ export function SvcNavbar() {
   const menuButton = <button type="button" className={`${iconBtn} lg:hidden`} aria-label={ts('nav.openMenu', 'Open menu')} onClick={() => setMobileOpen(true)} style={{ color: t.colors.ink }}><Menu size={22} /></button>;
 
   const scrollMenu = o.menuOverflow !== 'wrap';
+  const custom = header?.logoPosition != null || header?.menuPosition != null || header?.navAlignment != null;
+  const ctaRight = t.bookPosition === 'right' || (t.bookPosition === 'auto' && custom);
   const bookTarget = cta ?? (t.bookButton ? { label: ts('nav.bookNow', 'Book now'), link: '/book' } : null);
   const ctaLink = bookTarget && (
     <NavAnchor link={bookTarget.link.startsWith('/') ? { to: bookTarget.link } : { href: bookTarget.link }} className="sv-book no-underline"><CalendarCheck size={16} aria-hidden />{bookTarget.label}</NavAnchor>
   );
-  const navList = (className: string, justify = ''): ReactNode => (
+  const navList = (className: string, justify = '', showCta = !ctaRight): ReactNode => (
     <>
     <NavScrollRow mode={o.menuOverflow} more={{ label: ts('nav.more', 'More'), render: from => <NavMoreList items={items.slice(from)} accent={t.colors.accent} accentInk={t.colors.accentInk} /> }} className={`hidden min-w-0 lg:flex ${className}`} navClassName={`items-center gap-7 [&>*]:shrink-0 ${justify ? `w-full ${justify}` : ''}`} wrapClassName="min-w-0 flex-wrap justify-center gap-y-1" ariaLabel={ts('pg.main', 'Main')}
       arrow={{ bg: t.colors.bg, fg: t.colors.ink, border: t.colors.border, radius: t.buttonRadiusPx, fade: t.colors.bg }}>
@@ -247,9 +249,9 @@ export function SvcNavbar() {
           )}
         </div>
       ))}
-      {!scrollMenu && ctaLink}
+      {showCta && !scrollMenu && ctaLink}
     </NavScrollRow>
-    {scrollMenu && ctaLink && <span className="ms-4 hidden shrink-0 lg:inline-flex">{ctaLink}</span>}
+    {showCta && scrollMenu && ctaLink && <span className="ms-4 hidden shrink-0 lg:inline-flex">{ctaLink}</span>}
     {bookTarget && <span className="ms-2 inline-flex shrink-0 lg:hidden"><NavAnchor link={bookTarget.link.startsWith('/') ? { to: bookTarget.link } : { href: bookTarget.link }} className="sv-book sv-book-icon no-underline"><CalendarCheck size={18} aria-hidden /><span className="sr-only">{bookTarget.label}</span></NavAnchor></span>}
     </>
   );
@@ -261,6 +263,7 @@ export function SvcNavbar() {
   const icons = (
     <div className="ms-auto flex items-center gap-0.5">
       <HeaderIconStyles />
+      {ctaRight && ctaLink && <span className="me-2 hidden lg:inline-flex">{ctaLink}</span>}
       {searchToggle}
       {o.showWishlist && <HeaderIconButton kind="wishlist" prefs={iconPrefs} skin={iconSkin} label={ts('nav.wishlist', 'Wishlist')} to="/wishlist" wrapClassName="hidden sm:inline-flex" className={iconBtn} style={{ color: t.colors.ink }} badge={badge(wishlistCount)} />}
       {o.showCart && <HeaderIconButton kind="cart" prefs={iconPrefs} skin={iconSkin} label={cartCount > 0 ? ts('nav.cartTip', 'Cart ({{count}})', { count: cartCount }) : ts('nav.cart', 'Cart')} ariaLabel={ts('nav.cartAria', 'Cart, {{count}} items', { count: cartCount })} className={iconBtn} style={{ color: t.colors.ink }} onClick={openCart} badge={badge(cartCount)} />}
@@ -273,7 +276,6 @@ export function SvcNavbar() {
   );
 
   // Seller's own layout (Customize > Header > Layout): logo position, menu position and menu alignment are independent. Without any of them the theme's "Header layout" decides, as before.
-  const custom = header?.logoPosition != null || header?.menuPosition != null || header?.navAlignment != null;
   const below = o.menuPosition === 'below';
   const justify = o.navAlignment === 'right' ? '[justify-content:safe_flex-end]' : o.navAlignment === 'center' ? '[justify-content:safe_center]' : 'justify-start';
   const gridCols = o.logoPosition === 'left' ? 'lg:grid-cols-[auto_minmax(0,1fr)_auto]' : o.logoPosition === 'center' ? 'lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_auto_auto]';

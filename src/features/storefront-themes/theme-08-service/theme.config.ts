@@ -69,6 +69,8 @@ const STATIC_DEFAULTS = {
   stickyHeader: true,
   /** The mint-lime "Book now" pill in the header (hidden by the seller if they only sell products). */
   bookButton: true,
+  /** Where the header Book now button sits: with the menu, at the right next to the icons, or 'auto' (right when the seller set their own header layout). */
+  bookPosition: 'auto' as 'auto' | 'menu' | 'right',
   /** Headline of the call-to-action row at the top of the footer card (empty = row hidden). */
   footerCta: 'Ready when you are?',
   productCardStyle: 'flat' as 'flat' | 'outlined' | 'shadow',
@@ -226,6 +228,7 @@ export function applyMerchantThemeOverrides(c: SvcMerchantColors | null | undefi
   svcTheme.topBar = ts?.svcTopBar !== 'hide';
   svcTheme.stickyHeader = ts?.svcStickyHeader !== 'off';
   svcTheme.bookButton = ts?.svcBookButton !== 'hide';
+  svcTheme.bookPosition = ts?.svcBookPosition === 'menu' || ts?.svcBookPosition === 'right' ? ts.svcBookPosition : 'auto';
   svcTheme.footerCta = typeof ts?.svcFooterCta === 'string' ? ts.svcFooterCta.trim().slice(0, 80) : 'Ready when you are?';
   svcTheme.productCardStyle = oneOf(ts?.svcCardStyle, ['flat', 'outlined', 'shadow'] as const, 'flat');
   svcTheme.showCardRating = baseTheme.cardRating;
