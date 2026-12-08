@@ -48,6 +48,9 @@ export function useBookingFlow() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [accept, setAccept] = useState(false);
   const [party, setParty] = useState(1);
+  // Answers about each person (name, age, passport...) when the service asks them: one { questionId: answer } object per person.
+  const [people, setPeople] = useState<Record<string, string>[]>([]);
+  const setPersonAnswer = (i: number, qid: string, v: string) => setPeople((prev) => { const next = [...prev]; while (next.length <= i) next.push({}); next[i] = { ...next[i], [qid]: v }; return next; });
   // Services with price options (Adult / Child ...): how many of each. An option nobody touched starts at its minimum, or 1 for the first one.
   const [optionQty, setOptionQtyState] = useState<Record<string, number>>({});
   const qtyOf = (s: PublicBookableService, o: { id?: string; min: number }): number => {
@@ -164,6 +167,10 @@ export function useBookingFlow() {
     if (!picked || !startTime) return;
     const missing = (picked.questions ?? []).find((q) => q.required && !(answers[q.id ?? ''] ?? '').trim());
     if (missing) { setMessage({ ok: false, text: ts('bkx.answer_q', 'Please answer: {{label}}', { label: missing.label }) }); return; }
+    for (let i = 0; i < (picked.personQuestions?.length ? peopleFor(picked) : 0); i++) {
+      const gap = (picked.personQuestions ?? []).find((q) => q.required && !(people[i]?.[q.id ?? ''] ?? '').trim());
+      if (gap) { setMessage({ ok: false, text: ts('bkx.answer_person', 'Person {{n}}: please answer {{label}}', { n: i + 1, label: gap.label }) }); return; }
+    }
     if (picked.cancellationPolicy && !accept) { setMessage({ ok: false, text: ts('bkx.accept_policy', 'Please accept the cancellation policy to book.') }); return; }
     if (locationType === 'customer_address' && !(address.addressLine1.trim() && address.city.trim() && address.phone.trim())) {
       setMessage({ ok: false, text: ts('bkx.fill_address', 'Please fill in your address, city and phone.') }); return;
@@ -193,6 +200,7 @@ export function useBookingFlow() {
         ...(Object.keys(answers).length ? { answers } : {}),
         ...(picked.cancellationPolicy ? { acceptPolicy: accept } : {}),
         ...(picked.priceOptions?.length ? { options: picked.priceOptions.map((o) => ({ id: o.id ?? '', qty: qtyOf(picked, o) })) } : party > 1 ? { partySize: party } : {}),
+        ...(picked.personQuestions?.length ? { people: Array.from({ length: peopleFor(picked) }, (_, i) => people[i] ?? {}) } : {}),
         ...(addonIds.length ? { addonIds } : {}),
         ...(phone.trim() ? { phone: phone.trim() } : {}),
         ...(repeatWeeks > 1 && picked.paymentMode === 'pay_later' ? { repeatWeeks } : {}),
@@ -223,7 +231,7 @@ export function useBookingFlow() {
     return (s.price + extras) * Math.max(1, party);
   };
 
-  return { qtyOf, setOptionQty, peopleFor, rules, guestOk, mustSignIn, showGuestForm, guestPhoneRequired, guestNameRule, storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, repeatWeeks, setRepeatWeeks, extraIds, setExtraIds, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
+  return { people, setPersonAnswer, qtyOf, setOptionQty, peopleFor, rules, guestOk, mustSignIn, showGuestForm, guestPhoneRequired, guestNameRule, storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, repeatWeeks, setRepeatWeeks, extraIds, setExtraIds, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
 }
 
 export type BookingFlow = ReturnType<typeof useBookingFlow>;

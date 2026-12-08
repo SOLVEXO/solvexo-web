@@ -43,6 +43,7 @@ function ClientModal({ storeId, clientKey, currency, onClose, onSaved }: { store
                 </div>
                 <div className="text-[12px] text-slate">{money(b.price, b.currency || currency)} · paid {money(b.amountPaid, b.currency || currency)}{b.balanceDue > 0 ? ` · owes ${money(b.balanceDue, b.currency || currency)}` : ''}</div>
                 {b.answers?.map((a, i) => <div key={i} className="text-[12px] text-slate">{a.label}: <AnswerValue storeId={storeId} bookingId={b._id} answer={a.answer} /></div>)}
+                {b.people?.map((p, pi) => p.answers.length > 0 && <div key={`p${pi}`} className="text-[12px] text-slate">Person {pi + 1}: {p.answers.map((a) => `${a.label}: ${a.answer}`).join(' · ')}</div>)}
               </li>
             ))}
           </ul>

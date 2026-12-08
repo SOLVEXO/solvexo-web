@@ -89,7 +89,15 @@ export function DetailsFields({ flow, s }: { flow: BookingFlow; s: PublicBookabl
           </div>
         </fieldset>
       )}
-      {s.questions?.map((q) => {
+      {(s.personQuestions?.length ?? 0) > 0 && Array.from({ length: flow.peopleFor(s) }, (_, pi) => (
+<fieldset key={pi} className="m-0 flex flex-col gap-2 border-0 p-0 md:col-span-2">
+<legend className="mb-1 p-0 text-[13px] font-semibold">{ts('bk.person', 'Person {{n}}', { n: pi + 1 })}</legend>
+{(s.personQuestions ?? []).map((q) => (
+<Lab key={q.id} label={<bdi>{q.label}{q.required ? ' *' : ''}</bdi>}>{(id) => (q.type === 'longtext' ? <TextArea id={id} rows={2} value={flow.people[pi]?.[q.id ?? ''] ?? ''} onChange={(e) => flow.setPersonAnswer(pi, q.id ?? '', e.target.value)} /> : q.type === 'choice' ? <SelectInput id={id} value={flow.people[pi]?.[q.id ?? ''] ?? ''} onChange={(e) => flow.setPersonAnswer(pi, q.id ?? '', e.target.value)}><option value="">{ts('bk.choose_dots', 'Choose…')}</option>{q.options.map((o) => <option key={o} value={o}>{o}</option>)}</SelectInput> : q.type === 'yesno' ? <SelectInput id={id} value={flow.people[pi]?.[q.id ?? ''] ?? ''} onChange={(e) => flow.setPersonAnswer(pi, q.id ?? '', e.target.value)}><option value="">{ts('bk.choose_dots', 'Choose…')}</option><option value="Yes">{ts('bk.yes', 'Yes')}</option><option value="No">{ts('bk.no', 'No')}</option></SelectInput> : <TextInput id={id} maxLength={300} value={flow.people[pi]?.[q.id ?? ''] ?? ''} onChange={(e) => flow.setPersonAnswer(pi, q.id ?? '', e.target.value)} />)}</Lab>
+))}
+</fieldset>
+))}
+{s.questions?.map((q) => {
         const qid = q.id ?? '';
         const label = <bdi>{q.label}{q.required ? ' *' : ''}</bdi>;
         return (

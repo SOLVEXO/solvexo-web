@@ -116,7 +116,15 @@ export function DefaultBookingsPage() {
                     ))}
                   </fieldset>
                 )}
-                {s.questions?.map((q) => (
+                {(s.personQuestions?.length ?? 0) > 0 && Array.from({ length: flow.peopleFor(s) }, (_, pi) => (
+<fieldset key={pi} className="m-0 flex flex-col gap-2 border-0 p-0 md:col-span-2">
+<legend className="mb-1 p-0 text-[13px] font-semibold">{ts('bk.person', 'Person {{n}}', { n: pi + 1 })}</legend>
+{(s.personQuestions ?? []).map((q) => (
+<label key={q.id} className="flex flex-col gap-1 text-sm"><bdi>{q.label}{q.required ? ' *' : ''}</bdi>{q.type === 'longtext' ? <textarea rows={2} value={flow.people[pi]?.[q.id ?? ''] ?? ''} onChange={(e) => flow.setPersonAnswer(pi, q.id ?? '', e.target.value)} className="rounded-lg border bg-transparent px-3 py-2" style={border} /> : q.type === 'choice' ? <select value={flow.people[pi]?.[q.id ?? ''] ?? ''} onChange={(e) => flow.setPersonAnswer(pi, q.id ?? '', e.target.value)} className="h-10 rounded-lg border bg-transparent px-3" style={border}><option value="">{ts('bk.choose_dots', 'Choose…')}</option>{q.options.map((o) => <option key={o} value={o}>{o}</option>)}</select> : q.type === 'yesno' ? <select value={flow.people[pi]?.[q.id ?? ''] ?? ''} onChange={(e) => flow.setPersonAnswer(pi, q.id ?? '', e.target.value)} className="h-10 rounded-lg border bg-transparent px-3" style={border}><option value="">{ts('bk.choose_dots', 'Choose…')}</option><option value="Yes">{ts('bk.yes', 'Yes')}</option><option value="No">{ts('bk.no', 'No')}</option></select> : <input value={flow.people[pi]?.[q.id ?? ''] ?? ''} maxLength={300} onChange={(e) => flow.setPersonAnswer(pi, q.id ?? '', e.target.value)} className="h-10 rounded-lg border bg-transparent px-3" style={border} />}</label>
+))}
+</fieldset>
+))}
+{s.questions?.map((q) => (
                   <label key={q.id} className="flex flex-col gap-1 text-sm"><bdi>{q.label}{q.required ? ' *' : ''}</bdi>
                     {q.type === 'longtext' ? <textarea rows={2} value={answers[q.id ?? ''] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id ?? '']: e.target.value })} className="rounded-lg border bg-transparent px-3 py-2" style={border} />
                       : q.type === 'choice' ? <select value={answers[q.id ?? ''] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id ?? '']: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3" style={border}><option value="">{ts('bk.choose_dots', 'Choose…')}</option>{q.options.map((o) => <option key={o} value={o}>{o}</option>)}</select>

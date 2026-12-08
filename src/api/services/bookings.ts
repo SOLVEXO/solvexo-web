@@ -14,6 +14,7 @@ export interface ServicePriceOption { id?: string; name: string; price: number; 
 export interface BookableService {
   _id: string;
   priceOptions?: ServicePriceOption[];
+  personQuestions?: ServiceQuestion[];
   name: string;
   description: string;
   durationMinutes: number;
@@ -45,6 +46,7 @@ export interface BookableService {
 export interface ServiceInput {
   name: string;
   priceOptions?: ServicePriceOption[];
+  personQuestions?: ServiceQuestion[];
   images?: string[];
   description?: string;
   durationMinutes: number;
@@ -98,6 +100,7 @@ export interface BookingRow {
   refundStatus?: 'refunded' | 'failed' | 'manual' | null;
   partySize?: number;
   priceLines?: { optionId: string; name: string; price: number; qty: number }[];
+  people?: { answers: BookingAnswer[] }[];
   addons?: { id: string; name: string; price: number }[];
   answers?: BookingAnswer[];
   seriesId?: string | null;
@@ -134,7 +137,7 @@ export const apiSetBookingMeetingLink = (storeId: string, id: string, meetingLin
 
 export interface SellerBookingInput {
   serviceId: string; date: string; startTime: string; customerName: string; customerEmail?: string; customerPhone?: string; providerId?: string;
-  locationType?: LocationType; serviceAddress?: InPersonAddress; note?: string; partySize?: number; addonIds?: string[]; answers?: Record<string, string>; paid?: boolean; repeatWeeks?: number;
+  locationType?: LocationType; serviceAddress?: InPersonAddress; note?: string; partySize?: number; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; answers?: Record<string, string>; paid?: boolean; repeatWeeks?: number;
 }
 export const apiSellerCreateBooking = (storeId: string, body: SellerBookingInput) =>
   (client.post(`${base(storeId)}/bookings`, body) as Promise<Wrapped<{ booking: { _id: string }; repeats?: { booked: string[]; skipped: string[] } }>>).then((r) => r.data);
@@ -146,7 +149,7 @@ export const apiListClients = (storeId: string, params: { q?: string; page?: num
   (client.get(`${base(storeId)}/clients`, { params }) as Promise<Wrapped<{ total: number; page: number; limit: number; clients: ClientRow[] }>>).then((r) => r.data);
 export interface ClientDetail {
   key: string; name: string; email: string; phone: string; note: string;
-  bookings: { _id: string; serviceName: string; date: string; startTime: string; status: string; price: number; currency: string; amountPaid: number; balanceDue: number; answers: BookingAnswer[] }[];
+  bookings: { _id: string; serviceName: string; date: string; startTime: string; status: string; price: number; currency: string; amountPaid: number; balanceDue: number; answers: BookingAnswer[]; people?: { answers: BookingAnswer[] }[] }[];
 }
 export const apiGetClient = (storeId: string, key: string) =>
   (client.get(`${base(storeId)}/clients/${encodeURIComponent(key)}`) as Promise<Wrapped<ClientDetail>>).then((r) => r.data);
@@ -220,7 +223,7 @@ export const apiBookAppointment = (
   storeId: string,
   body: {
     serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string; packagePurchaseId?: string; providerId?: string;
-    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; options?: { id: string; qty: number }[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[];
+    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[];
   },
 ) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string }; repeats?: { booked: string[]; skipped: string[] }; extras?: { booked: string[]; skipped: string[] } }>>;
 export interface MyBooking extends Omit<BookingRow, 'serviceName' | 'buyer'> { service?: { name: string } | null }

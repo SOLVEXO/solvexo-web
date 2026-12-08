@@ -68,6 +68,7 @@ function BookingDetail({ storeId, b, onClose, onChanged }: { storeId: string; b:
               {(b.partySize ?? 1) > 1 && <><span className="text-slate">People</span><span>{b.priceLines?.length ? b.priceLines.map((l) => `${l.qty} × ${l.name}`).join(", ") : b.partySize}</span></>}
               {!!b.addons?.length && <><span className="text-slate">Extras</span><span>{b.addons.map((a) => a.name).join(', ')}</span></>}
               {b.answers?.map((a, i) => <span key={i} className="col-span-2"><span className="text-slate">{a.label}: </span><AnswerValue storeId={storeId} bookingId={b._id} answer={a.answer} /></span>)}
+              {b.people?.map((p, pi) => p.answers.length > 0 && <span key={`p${pi}`} className="col-span-2"><b>Person {pi + 1}</b>: {p.answers.map((a) => `${a.label}: ${a.answer}`).join(' · ')}</span>)}
               {b.feeDue && <><span className="text-slate">Fee</span><span className="text-orange-700">A no-show / late-cancel fee is noted for you to collect</span></>}
               {b.refundStatus && <><span className="text-slate">Refund</span><span className={b.refundStatus === 'refunded' ? '' : 'text-orange-700'}>{b.refundStatus === 'refunded' ? `${money(b.refundedAmount ?? 0, b.currency)} returned to the client's card` : b.refundStatus === 'failed' ? 'The card refund failed: return the money to the client yourself' : 'Return the money to the client yourself (it was not paid to your own Stripe account)'}</span></>}
               {b.buyerNote && <><span className="text-slate">Note</span><span>{b.buyerNote}</span></>}

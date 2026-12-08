@@ -157,7 +157,15 @@ export function GravityBookingsPage() {
                   })}
                 </fieldset>
               )}
-              {s.questions?.map((q) => {
+              {(s.personQuestions?.length ?? 0) > 0 && Array.from({ length: f.peopleFor(s) }, (_, pi) => (
+<fieldset key={pi} className="m-0 flex flex-col gap-2 border-0 p-0 md:col-span-2">
+<legend className="mb-1 p-0 text-[13px] font-semibold">{ts('bk.person', 'Person {{n}}', { n: pi + 1 })}</legend>
+{(s.personQuestions ?? []).map((q) => (
+<GxbField key={q.id} label={q.label + (q.required ? ' *' : '')}>{q.type === 'longtext' ? <textarea rows={2} style={gxbField} value={f.people[pi]?.[q.id ?? ''] ?? ''} onChange={(e) => f.setPersonAnswer(pi, q.id ?? '', e.target.value)} /> : q.type === 'choice' ? <select style={gxbField} value={f.people[pi]?.[q.id ?? ''] ?? ''} onChange={(e) => f.setPersonAnswer(pi, q.id ?? '', e.target.value)}><option value="">{ts('bk.choose_dots', 'Choose…')}</option>{q.options.map((o) => <option key={o} value={o}>{o}</option>)}</select> : q.type === 'yesno' ? <select style={gxbField} value={f.people[pi]?.[q.id ?? ''] ?? ''} onChange={(e) => f.setPersonAnswer(pi, q.id ?? '', e.target.value)}><option value="">{ts('bk.choose_dots', 'Choose…')}</option><option value="Yes">{ts('bk.yes', 'Yes')}</option><option value="No">{ts('bk.no', 'No')}</option></select> : <input style={gxbField} maxLength={300} value={f.people[pi]?.[q.id ?? ''] ?? ''} onChange={(e) => f.setPersonAnswer(pi, q.id ?? '', e.target.value)} />}</GxbField>
+))}
+</fieldset>
+))}
+{s.questions?.map((q) => {
                 const id = q.id ?? '';
                 const val = answers[id] ?? '';
                 return (
