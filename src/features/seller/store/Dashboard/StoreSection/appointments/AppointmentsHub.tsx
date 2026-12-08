@@ -23,6 +23,7 @@ import { ReportsTab } from './ReportsTab';
 import { SettingsTab } from './SettingsTab';
 import { ReviewsTab } from './ReviewsTab';
 import { StarterSetup } from './StarterSetup';
+import { ServiceImagesField } from './ServiceImagesField';
 import { ServiceExtrasFields, BLANK_EXTRAS, extrasFrom, extrasInput, type Extras } from './ServiceExtrasFields';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
@@ -75,7 +76,7 @@ function buildInput(f: FormState, currency: string): { error: string } | { input
   const duration = Number(f.durationMinutes);
   const price = Number(f.price);
   if (!Number.isInteger(duration) || duration < 5) return { error: 'Duration must be a whole number of minutes (at least 5).' };
-  if (!(price > 0)) return { error: 'Enter a price above 0.' };
+  if (!(price >= 0)) return { error: 'Enter a price (0 for a free service).' };
   if (!f.locationTypes.length) return { error: 'Choose where the appointment happens.' };
   const needsAddress = f.locationTypes.includes('in_person');
   if (needsAddress && (!f.addressLine1.trim() || !f.city.trim() || !f.phone.trim())) return { error: 'Add the address, city and phone for appointments at your place.' };
@@ -83,7 +84,7 @@ function buildInput(f: FormState, currency: string): { error: string } | { input
     input: {
       name: f.name.trim(), description: f.description.trim(), durationMinutes: duration, price, currency,
       capacityPerSlot: Math.max(1, Number(f.capacityPerSlot) || 1), cancellationWindowHours: Math.max(0, Number(f.cancellationWindowHours) || 0),
-      locationTypes: f.locationTypes, paymentMode: f.paymentMode, status: f.status,
+      locationTypes: f.locationTypes, paymentMode: price === 0 ? 'pay_later' : f.paymentMode, status: f.status,
       reminderHours: Math.min(72, Math.max(0, Math.floor(Number(f.reminderHours) || 0))),
       bufferMinutes: Math.min(120, Math.max(0, Math.floor(Number(f.bufferMinutes) || 0))),
       travelMinutes: Math.min(180, Math.max(0, Math.floor(Number(f.travelMinutes) || 0))),
@@ -131,6 +132,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
         <label className="flex flex-col gap-1 text-[12px]">Description
           <textarea value={f.description} maxLength={2000} rows={3} onChange={set('description')} className="rounded-lg border border-bone px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-brand-orange/30" />
         </label>
+        <ServiceImagesField storeId={storeId} value={extras.images} onChange={(images) => setExtras({ ...extras, images })} />
         <div className="grid grid-cols-2 gap-3">
           <Input label="Duration (minutes)" type="number" min={5} step={5} value={f.durationMinutes} onChange={set('durationMinutes')} />
           <Input label={`Price (${service?.currency ?? currency})`} type="number" min={0} step="0.01" value={f.price} onChange={set('price')} />

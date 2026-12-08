@@ -8,9 +8,10 @@ export interface Extras {
   lateCancelPolicy: 'block' | 'allow';
   noShowFeePercent: string;
   maxPartySize: string;
+  images: string[];
 }
 
-export const BLANK_EXTRAS: Extras = { questions: [], addons: [], cancellationPolicy: '', lateCancelPolicy: 'block', noShowFeePercent: '0', maxPartySize: '1' };
+export const BLANK_EXTRAS: Extras = { questions: [], addons: [], cancellationPolicy: '', lateCancelPolicy: 'block', noShowFeePercent: '0', maxPartySize: '1', images: [] };
 
 export function extrasFrom(s: BookableService): Extras {
   return {
@@ -20,6 +21,7 @@ export function extrasFrom(s: BookableService): Extras {
     lateCancelPolicy: s.lateCancelPolicy ?? 'block',
     noShowFeePercent: String(s.noShowFeePercent ?? 0),
     maxPartySize: String(s.maxPartySize ?? 1),
+    images: [...(s.images ?? [])],
   };
 }
 
@@ -41,7 +43,7 @@ export function extrasInput(e: Extras): { error: string } | { input: Partial<Ser
   }
   return {
     input: {
-      questions, addons, cancellationPolicy: e.cancellationPolicy.trim(), lateCancelPolicy: e.lateCancelPolicy,
+      images: e.images.slice(0, 10), questions, addons, cancellationPolicy: e.cancellationPolicy.trim(), lateCancelPolicy: e.lateCancelPolicy,
       noShowFeePercent: Math.min(100, Math.max(0, Math.floor(Number(e.noShowFeePercent) || 0))),
       maxPartySize: Math.min(50, Math.max(1, Math.floor(Number(e.maxPartySize) || 1))),
     },

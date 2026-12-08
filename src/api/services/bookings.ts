@@ -35,12 +35,14 @@ export interface BookableService {
   lateCancelPolicy?: 'block' | 'allow';
   noShowFeePercent?: number;
   maxPartySize?: number;
+  images?: string[];
   status: ServiceStatus;
   hasAvailability?: boolean;
 }
 
 export interface ServiceInput {
   name: string;
+  images?: string[];
   description?: string;
   durationMinutes: number;
   price: number;
