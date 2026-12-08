@@ -8,6 +8,7 @@ import type { LocationType } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
 import { useBookingFlow } from './core/booking/useBookingFlow';
+import { DepartureList } from './core/booking/DepartureList';
 import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from './core/booking/bookingUi';
 
 /**
@@ -61,9 +62,13 @@ export function DefaultBookingsPage() {
                     </select>
                   </label>
                 )}
+                {picked.bookingMode === 'departures' && <DepartureList flow={flow} optionStyle={(on) => ({ ...border, ...(on ? { borderColor: 'currentColor', fontWeight: 600 } : {}) })} />}
+                {picked.bookingMode !== 'departures' && (
                 <label className="flex flex-col gap-1 text-sm">{ts('bk.day', 'Day')}
                   <input type="date" min={todayIso()} value={date} onChange={(e) => { setDate(e.target.value); setStartTime(''); setSlots(null); }} className="h-10 rounded-lg border bg-transparent px-3" style={border} />
                 </label>
+                )}
+                {picked.bookingMode !== 'departures' && (
                 <div>
                   <p className="m-0 mb-2 text-sm">{ts('bk.free_times', 'Free times')}</p>
                   {slots === null && <p className="m-0 text-sm opacity-70">{ts('bkx.loading', 'Loading…')}</p>}
@@ -81,6 +86,7 @@ export function DefaultBookingsPage() {
                     ))}
                   </div>
                 </div>
+                )}
                 {s.locationTypes.length > 1 && (
                   <label className="flex flex-col gap-1 text-sm">{ts('bk.where', 'Where')}
                     <select value={locationType} onChange={(e) => setLocationType(e.target.value as LocationType)} className="h-10 rounded-lg border bg-transparent px-3" style={border}>

@@ -8,6 +8,7 @@ import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType, PublicBookableService } from '@/api/services/bookings';
 import { ManageBookingPanel, AddToCalendar } from '@/components/comman/bookings/ManageBookingPanel';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
+import { DepartureList } from '../../core/booking/DepartureList';
 import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from '../../core/booking/bookingUi';
 import { freshcartTheme as t } from '../theme.config';
 import { EmptyState, Field, Notice, PillButton, SelectInput, SkeletonBlock, TextArea, TextInput } from '../ui/freshcartForm';
@@ -88,10 +89,14 @@ export function FreshcartBookingsPage() {
                           )}
                         </Field>
                       )}
+                      {s.bookingMode === 'departures' && <DepartureList flow={f} optionStyle={(on) => ({ borderRadius: 8, border: `1px solid ${on ? '#16a34a' : '#d1d5db'}`, background: on ? '#16a34a' : '#fff', color: on ? '#fff' : '#1f2937' })} />}
+                      {s.bookingMode !== 'departures' && (
                       <Field label={ts('fc.book.day', 'Day')}>
                         {(p) => <TextInput {...p} type="date" min={todayIso()} value={date} onChange={(e) => { setDate(e.target.value); setStartTime(''); setSlots(null); }} />}
                       </Field>
+                      )}
                     </div>
+                    {s.bookingMode !== 'departures' && (
                     <div>
                       <p className="m-0 mb-2 text-[13px] font-semibold">{ts('fc.book.times', 'Free times')}</p>
                       {slots === null && !slotError && <SkeletonBlock h={40} />}
@@ -113,6 +118,7 @@ export function FreshcartBookingsPage() {
                         })}
                       </div>
                     </div>
+                    )}
                   </div>
 
                   <h2 className="m-0 mb-4 mt-8 border-b border-gray-300 pb-3 text-lg font-semibold">{ts('fc.book.step3', '3. Details')}</h2>

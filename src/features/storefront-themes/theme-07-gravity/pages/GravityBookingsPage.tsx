@@ -8,6 +8,7 @@ import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
+import { DepartureList } from '../../core/booking/DepartureList';
 import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from '../../core/booking/bookingUi';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { activeLocale } from '../../core/locale';
@@ -84,10 +85,14 @@ export function GravityBookingsPage() {
                     </select>
                   </GxbField>
                 )}
+                {picked.bookingMode === 'departures' && <DepartureList flow={f} optionStyle={(on) => ({ borderRadius: 0, border: `1px solid ${t.colors.borderStrong}`, background: on ? t.colors.accent : 'transparent', color: on ? t.colors.accentInk : 'inherit', fontFamily: 'inherit' })} />}
+                {picked.bookingMode !== 'departures' && (
                 <GxbField label={ts('bk.day', 'Day')}>
                   <input type="date" style={gxbField} min={todayIso()} value={date} onChange={(e) => { setDate(e.target.value); setStartTime(''); setSlots(null); }} />
                 </GxbField>
+                )}
               </div>
+              {picked.bookingMode !== 'departures' && (
               <div>
                 <p className="m-0 mb-2" style={{ ...gxbMicro, ...gxbMuted }}>{ts('bk.free_times', 'Free times')}</p>
                 {slots === null && !slotError && <div className="h-12 animate-pulse" style={{ background: `color-mix(in srgb, ${t.colors.ink} 8%, transparent)` }} aria-busy="true" />}
@@ -111,6 +116,7 @@ export function GravityBookingsPage() {
                   })}
                 </div>
               </div>
+              )}
               {s.locationTypes.length > 1 && (
                 <GxbField label={ts('bk.where', 'Where')}>
                   <select style={gxbField} value={locationType} onChange={(e) => setLocationType(e.target.value as LocationType)}>

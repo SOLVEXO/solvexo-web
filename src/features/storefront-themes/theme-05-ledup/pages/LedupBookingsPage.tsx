@@ -9,6 +9,7 @@ import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType } from '@/api/services/bookings';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
+import { DepartureList } from '../../core/booking/DepartureList';
 import { LOCATION_LABEL, money, pkgBuyLabel } from '../../core/booking/bookingUi';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { ledupTheme as t } from '../theme.config';
@@ -88,7 +89,11 @@ export function LedupBookingsPage() {
                       </SelectInput>
                     )}</Field>
                   )}
+                  {picked.bookingMode === 'departures' && <DepartureList flow={f} optionStyle={(on) => ({ borderRadius: 24, border: `1px solid ${on ? '#4B423B' : '#ebe8e5'}`, background: on ? '#4B423B' : '#f7f6f5', color: on ? '#fff' : '#4B423B', fontFamily: t.fonts.body })} />}
+                  {picked.bookingMode !== 'departures' && (
                   <DayStrip date={date} onPick={(d) => { setDate(d); setStartTime(''); setSlots(null); }} />
+                  )}
+                  {picked.bookingMode !== 'departures' && (
                   <div>
                     <p className="m-0 mb-3 text-sm">{ts('book.freeTimes', 'Free times')}</p>
                     <div aria-live="polite">
@@ -106,6 +111,7 @@ export function LedupBookingsPage() {
                       {slots?.map((sl) => <SoftPill key={sl.startTime} on={startTime === sl.startTime} onClick={() => setStartTime(sl.startTime)}>{slotText(sl, (n) => ts('bkx.seats_left', '{{n}} left', { n }))}</SoftPill>)}
                     </div>
                   </div>
+                  )}
                 </Step>
 
                 <Step n={3} title={ts('book.details', 'Your details')}>

@@ -7,6 +7,7 @@ import type { LocationType, PublicBookableService } from '@/api/services/booking
 import { ts } from '@/utils/tStatic';
 import { svcTheme as t } from '../theme.config';
 import type { BookingFlow } from '../../core/booking/useBookingFlow';
+import { DepartureList } from '../../core/booking/DepartureList';
 import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from '../../core/booking/bookingUi';
 import { Field, Notice, PillButton, SelectInput, TextArea, TextInput } from '../ui/svcForm';
 
@@ -61,9 +62,10 @@ export function SvcBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBookab
             </SelectInput>
           )}</Field>
         )}
-        <Field label={ts('bk.day', 'Day')}>{(p) => <TextInput {...p} type="date" min={todayIso()} value={f.date} onChange={(e) => { f.setDate(e.target.value); f.setStartTime(''); f.setSlots(null); }} style={MONO} />}</Field>
+        {s.bookingMode === 'departures' ? <DepartureList flow={f} optionStyle={(on) => ({ borderRadius: 16, border: `1.5px solid ${on ? t.colors.ink : t.colors.border}`, background: on ? t.colors.highlight : t.colors.bg, color: on ? t.colors.highlightInk : t.colors.ink })} /> : <Field label={ts('bk.day', 'Day')}>{(p) => <TextInput {...p} type="date" min={todayIso()} value={f.date} onChange={(e) => { f.setDate(e.target.value); f.setStartTime(''); f.setSlots(null); }} style={MONO} />}</Field>}
       </Step>
 
+      {s.bookingMode !== 'departures' && (
       <Step n="02" title={ts('bk.step_time', 'Free times')}>
         {f.slots === null && <div aria-busy="true" className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))' }}>{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-11 animate-pulse" style={{ background: t.colors.bgAlt, borderRadius: t.fieldRadiusPx }} />)}</div>}
         {f.slotError && <Notice tone="error">{f.slotError}</Notice>}
@@ -86,6 +88,7 @@ export function SvcBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBookab
           })}
         </div>
       </Step>
+      )}
 
       <Step n="03" title={ts('bk.step_details', 'Details')}>
         {s.locationTypes.length > 1 && (

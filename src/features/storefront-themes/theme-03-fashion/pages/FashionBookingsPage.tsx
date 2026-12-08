@@ -5,6 +5,7 @@ import { CalendarDays } from 'lucide-react';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
+import { DepartureList } from '../../core/booking/DepartureList';
 import { LOCATION_LABEL, money, todayIso } from '../../core/booking/bookingUi';
 import { activeLocale } from '../../core/locale';
 import { fashionTheme as t } from '../theme.config';
@@ -81,8 +82,12 @@ export function FashionBookingsPage() {
                       </SelectInput>
                     )}</Lab>
                   )}
+                  {picked.bookingMode === 'departures' && <DepartureList flow={flow} optionStyle={(on) => ({ borderRadius: t.buttonRadiusPx, border: `1px solid ${on ? t.colors.accent : t.colors.border}`, background: on ? t.colors.accent : 'transparent', color: on ? t.colors.accentInk : t.colors.ink, fontFamily: t.fonts.body })} />}
+                  {picked.bookingMode !== 'departures' && (
                   <Lab label={ts('bk.day', 'Day')}>{(id) => <TextInput id={id} type="date" min={todayIso()} value={date} onChange={(e) => { setDate(e.target.value); setStartTime(''); setSlots(null); }} />}</Lab>
+                  )}
                 </div>
+                {picked.bookingMode !== 'departures' && (
                 <div className="mt-6">
                   <p className="m-0 mb-3 text-sm font-medium">{ts('bk.free_times', 'Free times')}</p>
                   {slots === null && !slotError && <SkeletonBlock h={48} />}
@@ -103,6 +108,7 @@ export function FashionBookingsPage() {
                     })}
                   </div>
                 </div>
+                )}
 
                 <div className="mt-12"><StepHeading n={3} title={ts('bk.step_details', 'Your details')} hint={ts('bk.details_hint', 'A few things so we are ready for you.')} /></div>
                 <DetailsFields flow={flow} s={picked} />

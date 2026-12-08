@@ -6,7 +6,7 @@ import {
   apiUpdateBookableService, apiListServicePackages, apiCreateServicePackage, apiUpdateServicePackage, apiArchiveServicePackage,
   apiSellerRescheduleBooking, apiMarkBookingNoShow, apiMarkBookingBalancePaid, apiListProviders, apiCalendarFeedLink, apiListResources, apiSetBookingTip,
   type ServiceResource, type BookableService, type BookingRow, type LocationType, type PaymentMode, type ServiceInput, type ServiceStatus,
-  type ServiceAvailabilityData, type ServicePackage, type PackageInput, type PackagePayMode,
+  type ServiceAvailabilityData, type ServicePackage, type PackageInput, type PackagePayMode, type BookingMode,
 } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { ClosedDaysModal } from './ClosedDaysModal';
@@ -23,6 +23,7 @@ import { ReportsTab } from './ReportsTab';
 import { SettingsTab } from './SettingsTab';
 import { ReviewsTab } from './ReviewsTab';
 import { StarterSetup } from './StarterSetup';
+import { DeparturesModal } from './DeparturesModal';
 import { ServiceImagesField } from './ServiceImagesField';
 import { PersonQuestionsField, personRowsFrom, personQuestionsFrom, type PersonQuestionRow } from './PersonQuestionsField';
 import { PriceOptionsField, rowsFromOptions, optionsFromRows, type PriceOptionRow } from './PriceOptionsField';
@@ -105,6 +106,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
   const [extras, setExtras] = useState<Extras>(service ? extrasFrom(service) : BLANK_EXTRAS);
   const [optRows, setOptRows] = useState<PriceOptionRow[]>(service ? rowsFromOptions(service.priceOptions) : []);
   const [personRows, setPersonRows] = useState<PersonQuestionRow[]>(service ? personRowsFrom(service.personQuestions) : []);
+  const [mode, setMode] = useState<BookingMode>(service?.bookingMode ?? 'slots');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
@@ -125,7 +127,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
     // With price options the service's own price is the lowest one that costs something (shown as "from"); all-free options make it a free service.
     const paid = o.options.map((q) => q.price).filter((v) => v > 0);
     const base = o.options.length ? { price: paid.length ? Math.min(...paid) : 0, paymentMode: paid.length ? f.paymentMode : ('pay_later' as const) } : {};
-    const payload = { ...r.input, ...x.input, ...base, priceOptions: o.options, personQuestions: pq.questions };
+    const payload = { ...r.input, ...x.input, ...base, priceOptions: o.options, personQuestions: pq.questions, bookingMode: mode };
     setBusy(true); setErr('');
     try {
       if (service) await apiUpdateBookableService(storeId, service._id, payload);
@@ -142,6 +144,13 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
         <Input label="Name" maxLength={120} value={f.name} onChange={set('name')} placeholder="e.g. 60-minute consultation" />
         <label className="flex flex-col gap-1 text-[12px]">Description
           <textarea value={f.description} maxLength={2000} rows={3} onChange={set('description')} className="rounded-lg border border-bone px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-brand-orange/30" />
+        </label>
+        <label className="flex flex-col gap-1 text-[12px]">How do clients book?
+          <select value={mode} onChange={(e) => setMode(e.target.value as BookingMode)} className="h-9 rounded-lg border border-bone bg-white px-2 text-[13px]">
+            <option value="slots">Pick a free time (appointments, visits, sessions)</option>
+            <option value="departures">Book seats on a fixed date (trips, classes, events, stays)</option>
+          </select>
+          {mode === 'departures' && <span className="text-slate">After saving, press "Dates and seats" on the service to add the dates. Weekly hours are not used.</span>}
         </label>
         <ServiceImagesField storeId={storeId} value={extras.images} onChange={(images) => setExtras({ ...extras, images })} />
         <div className="grid grid-cols-2 gap-3">
@@ -322,6 +331,7 @@ function ServicesTab({ storeId, currency }: { storeId: string; currency: string 
   const [archive, setArchive] = useState<BookableService | null>(null);
   const [daysOff, setDaysOff] = useState<BookableService | null>(null);
   const [packages, setPackages] = useState<BookableService | null>(null);
+  const [dates, setDates] = useState<BookableService | null>(null);
 
   async function doArchive(s: BookableService) {
     try { await apiArchiveBookableService(storeId, s._id); toast.success('Service archived'); retry(); } catch (e) { toast.error(errorMessage(e)); }
@@ -331,12 +341,13 @@ function ServicesTab({ storeId, currency }: { storeId: string; currency: string 
     { key: 'name', header: 'Service', render: (s) => <span className="font-medium text-carbon">{s.name}</span> },
     { key: 'price', header: 'Price', render: (s) => `${s.currency} ${s.price} · ${s.durationMinutes} min` },
     { key: 'pay', header: 'Payment', render: (s) => (s.paymentMode === 'pay_later' ? <Badge color="gray" size="sm">At the appointment</Badge> : <Badge color="green" size="sm">Card</Badge>) },
-    { key: 'hours', header: 'Hours', render: (s) => (s.hasAvailability ? <Badge color="green" size="sm">Set</Badge> : <Badge color="orange" size="sm">Not set: nobody can book</Badge>) },
+    { key: 'hours', header: 'Hours', render: (s) => (s.bookingMode === 'departures' ? <Badge color="blue" size="sm">Fixed dates</Badge> : s.hasAvailability ? <Badge color="green" size="sm">Set</Badge> : <Badge color="orange" size="sm">Not set: nobody can book</Badge>) },
     { key: 'status', header: 'Status', render: (s) => <StatusBadge status={s.status} size="sm" /> },
     { key: 'a', header: 'Actions', align: 'right', render: (s) => (
       <div className="flex flex-wrap justify-end gap-1.5">
-        <Button size="xs" variant="outline" onClick={() => setHours(s)}>Hours</Button>
-        <Button size="xs" variant="outline" onClick={() => setDaysOff(s)}>Days off</Button>
+        {s.bookingMode === 'departures'
+          ? <Button size="xs" variant="outline" onClick={() => setDates(s)}>Dates and seats</Button>
+          : <><Button size="xs" variant="outline" onClick={() => setHours(s)}>Hours</Button><Button size="xs" variant="outline" onClick={() => setDaysOff(s)}>Days off</Button></>}
         <Button size="xs" variant="outline" onClick={() => setPackages(s)}>Packages</Button>
         <Button size="xs" variant="outline" onClick={() => setEditing(s)}>Edit</Button>
         <Button size="xs" variant="outline" onClick={() => setArchive(s)}>Archive</Button>
@@ -359,6 +370,7 @@ function ServicesTab({ storeId, currency }: { storeId: string; currency: string 
       {hours && <HoursModal storeId={storeId} service={hours} onClose={() => setHours(null)} onSaved={retry} />}
       {daysOff && <ClosedDaysModal storeId={storeId} service={daysOff} onClose={() => setDaysOff(null)} onSaved={retry} />}
       {packages && <PackagesModal storeId={storeId} service={packages} onClose={() => setPackages(null)} />}
+      {dates && <DeparturesModal storeId={storeId} service={dates} onClose={() => setDates(null)} />}
       {archive && (
         <Modal title="Archive this service?" onClose={() => setArchive(null)} width={420} mobileSheet={false}
           footer={<><Button variant="outline" size="sm" onClick={() => setArchive(null)}>Cancel</Button><Button variant="danger" size="sm" onClick={() => { void doArchive(archive); setArchive(null); }}>Archive</Button></>}>

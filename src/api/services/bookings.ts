@@ -11,8 +11,10 @@ export interface ServiceAddon { id?: string; name: string; price: number }
 export interface BookingAnswer { questionId: string; label: string; answer: string; signedAt?: string }
 
 export interface ServicePriceOption { id?: string; name: string; price: number; min: number; max: number }
+export type BookingMode = 'slots' | 'departures';
 export interface BookableService {
   _id: string;
+  bookingMode?: BookingMode;
   priceOptions?: ServicePriceOption[];
   personQuestions?: ServiceQuestion[];
   name: string;
@@ -45,6 +47,7 @@ export interface BookableService {
 
 export interface ServiceInput {
   name: string;
+  bookingMode?: BookingMode;
   priceOptions?: ServicePriceOption[];
   personQuestions?: ServiceQuestion[];
   images?: string[];
@@ -98,6 +101,8 @@ export interface BookingRow {
   feeDue?: boolean;
   refundedAmount?: number;
   refundStatus?: 'refunded' | 'failed' | 'manual' | null;
+  departureId?: string | null;
+  endDate?: string | null;
   partySize?: number;
   priceLines?: { optionId: string; name: string; price: number; qty: number }[];
   people?: { answers: BookingAnswer[] }[];
@@ -214,6 +219,20 @@ export const apiManageRescheduleBooking = (token: string, body: { date: string; 
 export interface PublicProvider { _id: string; name: string; image: string | null }
 export interface PublicBookableService extends BookableService { images?: string[]; providers?: PublicProvider[]; timeZone?: string }
 
+/** A fixed date of a service that sells seats (a trip, a class, a multi-day stay). */
+export interface ServiceDeparture { _id: string; label: string; date: string; endDate: string | null; startTime: string; capacity: number; cutoffHours?: number; status?: 'open' | 'closed' | 'cancelled'; seatsTaken?: number; seatsLeft: number }
+export interface DepartureInput { date?: string; endDate?: string | null; startTime?: string; capacity?: number; cutoffHours?: number; label?: string; status?: 'open' | 'closed' | 'cancelled' }
+export const apiListDepartures = (storeId: string, serviceId: string) =>
+  (client.get(`${base(storeId)}/services/${serviceId}/departures`) as Promise<Wrapped<ServiceDeparture[]>>).then((r) => r.data);
+export const apiCreateDeparture = (storeId: string, serviceId: string, body: DepartureInput) =>
+  client.post(`${base(storeId)}/services/${serviceId}/departures`, body) as Promise<unknown>;
+export const apiUpdateDeparture = (storeId: string, serviceId: string, id: string, body: DepartureInput) =>
+  client.patch(`${base(storeId)}/services/${serviceId}/departures/${id}`, body) as Promise<unknown>;
+export const apiDeleteDeparture = (storeId: string, serviceId: string, id: string) =>
+  client.delete(`${base(storeId)}/services/${serviceId}/departures/${id}`) as Promise<unknown>;
+export const apiPublicServiceDepartures = (storeId: string, serviceId: string) =>
+  (client.get(`/api/bookings/public/${storeId}/services/${serviceId}/departures`) as Promise<Wrapped<ServiceDeparture[]>>).then((r) => r.data);
+
 export const apiPublicBookableServices = (storeId: string) =>
   (client.get(`/api/bookings/public/${storeId}/services`) as Promise<Wrapped<PublicBookableService[]>>).then((r) => r.data);
 export interface PublicSlot { startTime: string; endTime: string; spotsLeft?: number; capacity?: number; providerIds?: string[] }
@@ -223,7 +242,7 @@ export const apiBookAppointment = (
   storeId: string,
   body: {
     serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string; packagePurchaseId?: string; providerId?: string;
-    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[];
+    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; departureId?: string; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[];
   },
 ) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string }; repeats?: { booked: string[]; skipped: string[] }; extras?: { booked: string[]; skipped: string[] } }>>;
 export interface MyBooking extends Omit<BookingRow, 'serviceName' | 'buyer'> { service?: { name: string } | null }

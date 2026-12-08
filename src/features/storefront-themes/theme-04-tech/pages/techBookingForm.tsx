@@ -10,6 +10,7 @@ import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import { techTheme as t } from '../theme.config';
 import type { BookingFlow } from '../../core/booking/useBookingFlow';
 import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from '../../core/booking/bookingUi';
+import { DepartureList } from '../../core/booking/DepartureList';
 import { Field, Notice, PillButton, SelectInput, TextArea, TextInput } from '../ui/techForm';
 
 export const MONO = { fontFamily: `ui-monospace, 'SF Mono', Menlo, Consolas, monospace`, fontVariantNumeric: 'tabular-nums' } as const;
@@ -64,9 +65,10 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
             </SelectInput>
           )}</Field>
         )}
-        <Field label={ts('bk.day', 'Day')}>{(p) => <TextInput {...p} type="date" min={todayIso()} value={f.date} onChange={(e) => { f.setDate(e.target.value); f.setStartTime(''); f.setSlots(null); }} style={MONO} />}</Field>
+        {s.bookingMode === 'departures' ? <DepartureList flow={f} optionStyle={(on) => ({ borderRadius: t.fieldRadiusPx, border: `1px solid ${on ? t.colors.accent : t.colors.borderStrong}`, background: on ? t.colors.accent : t.colors.bg, color: on ? t.colors.accentInk : t.colors.ink })} /> : <Field label={ts('bk.day', 'Day')}>{(p) => <TextInput {...p} type="date" min={todayIso()} value={f.date} onChange={(e) => { f.setDate(e.target.value); f.setStartTime(''); f.setSlots(null); }} style={MONO} />}</Field>}
       </Step>
 
+      {s.bookingMode !== 'departures' && (
       <Step n="02" title={ts('bk.step_time', 'Free times')}>
         {f.slots === null && <div aria-busy="true" className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))' }}>{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-11 animate-pulse" style={{ background: t.colors.bgAlt, borderRadius: t.fieldRadiusPx }} />)}</div>}
         {f.slotError && <Notice tone="error">{f.slotError}</Notice>}
@@ -89,6 +91,7 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
           })}
         </div>
       </Step>
+      )}
 
       <Step n="03" title={ts('bk.step_details', 'Details')}>
         {s.locationTypes.length > 1 && (
