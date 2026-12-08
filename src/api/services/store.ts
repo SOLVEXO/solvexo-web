@@ -633,6 +633,7 @@ export interface PublicStoreData {
   sellerType:     string | null;
   /** True when the store sells digital downloads or educational resources. */
   sellsDigital?:  boolean;
+  sellsBookings?: boolean;
   badges:         string[];
   createdAt:      string;
   announcementBar: (Omit<StoreAnnouncementBar, 'isActive' | 'startAt' | 'endAt' | 'messageHidden' | 'preset'>) | null;

@@ -15,12 +15,13 @@ import '../gravity-content.css';
 interface NavItem { to: string; label: string; end?: boolean }
 
 /** The account menu in the design's groups (dashboard / shopping / reviews / digital / money & messages), each group closed by a hairline. */
-function buildGroups(digital: boolean): NavItem[][] {
+function buildGroups(digital: boolean, bookings = false): NavItem[][] {
   return [
     [
       { to: '/account', label: ts('tx.account.dashboard', 'Account dashboard'), end: true },
       { to: '/addresses', label: ts('account.addresses', 'Address book') },
       { to: '/orders', label: ts('account.orders', 'My orders') },
+      ...(bookings ? [{ to: '/book', label: ts('bk.your_bookings', 'My bookings') }] : []),
       { to: '/returns', label: ts('account.returns', 'Returns') },
     ],
     [
@@ -46,7 +47,7 @@ function buildGroups(digital: boolean): NavItem[][] {
 export function GravityAccountLayout({ title, subtitle, actions, children }: { title: string; crumb?: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const { store } = useStorefront();
   const logout = useLogout();
-  const groups = buildGroups(!!store.sellsDigital);
+  const groups = buildGroups(!!store.sellsDigital, !!store.sellsBookings);
   const flat = groups.flat();
   useGravityPageTitle(title);
   return (

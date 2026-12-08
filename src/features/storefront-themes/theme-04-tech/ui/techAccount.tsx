@@ -13,12 +13,13 @@ import { TechBox, TechBreadcrumbs } from './techUi';
 interface NavItem { to: string; label: string; end?: boolean }
 
 /** The account menu in the design's groups (dashboard / shopping / reviews / digital / money & messages), each group closed by a hairline. */
-function buildGroups(digital: boolean): NavItem[][] {
+function buildGroups(digital: boolean, bookings = false): NavItem[][] {
   return [
     [
       { to: '/account', label: ts('tx.account.dashboard', 'Account dashboard'), end: true },
       { to: '/addresses', label: ts('account.addresses', 'Address book') },
       { to: '/orders', label: ts('account.orders', 'My orders') },
+      ...(bookings ? [{ to: '/book', label: ts('bk.your_bookings', 'My bookings') }] : []),
       { to: '/returns', label: ts('account.returns', 'Returns') },
     ],
     [
@@ -44,7 +45,7 @@ function buildGroups(digital: boolean): NavItem[][] {
 export function TechAccountLayout({ title, crumb, subtitle, actions, children }: { title: string; crumb?: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const { store } = useStorefront();
   const logout = useLogout();
-  const groups = buildGroups(!!store.sellsDigital);
+  const groups = buildGroups(!!store.sellsDigital, !!store.sellsBookings);
   const flat = groups.flat();
   const linkBase = 'block whitespace-nowrap px-4 py-2.5 text-sm no-underline';
   return (

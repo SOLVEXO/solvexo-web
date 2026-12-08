@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ArrowLeft, Bell, BookOpen, CreditCard, Gift, GraduationCap, Heart, LogOut, MapPin, Menu, MessageSquare, RotateCcw, Settings, ShoppingBag, Star, Ticket, Wallet, X } from 'lucide-react';
+import { ArrowLeft, Bell, BookOpen, CalendarClock, CreditCard, Gift, GraduationCap, Heart, LogOut, MapPin, Menu, MessageSquare, RotateCcw, Settings, ShoppingBag, Star, Ticket, Wallet, X } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { useLogout } from '@/hooks/auth/useLogout';
 import { useRequireRealAccount } from '@/hooks/auth/useRequireRealAccount';
@@ -12,11 +12,12 @@ import { PillButton } from './freshcartForm';
 interface NavItem { to: string; label: string; icon: ReactNode; end?: boolean }
 
 /** The account menu in the design's groups (the design's own five items first, then the rest), each group closed by a hairline. */
-function buildGroups(digital: boolean): NavItem[][] {
+function buildGroups(digital: boolean, bookings = false): NavItem[][] {
   const ico = (C: typeof ShoppingBag) => <C size={18} aria-hidden />;
   return [
     [
       { to: '/orders', label: ts('fc.acct.yourOrders', 'Your Orders'), icon: ico(ShoppingBag) },
+      ...(bookings ? [{ to: '/book', label: ts('bk.your_bookings', 'My bookings'), icon: ico(CalendarClock) }] : []),
       { to: '/account', label: ts('fc.acct.settings', 'Settings'), icon: ico(Settings), end: true },
       { to: '/addresses', label: ts('fc.acct.address', 'Address'), icon: ico(MapPin) },
       { to: '/notifications', label: ts('fc.acct.notification', 'Notification'), icon: ico(Bell) },
@@ -47,7 +48,7 @@ const PILL_ON = ' bg-[#21313C] text-white';
 export function FreshcartAccountLayout({ title, crumb, subtitle, actions, children }: { title: string; crumb?: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const { store } = useStorefront();
   const logout = useLogout();
-  const groups = buildGroups(!!store.sellsDigital);
+  const groups = buildGroups(!!store.sellsDigital, !!store.sellsBookings);
   const [open, setOpen] = useState(false);
   const heading = crumb ?? title;
   return (

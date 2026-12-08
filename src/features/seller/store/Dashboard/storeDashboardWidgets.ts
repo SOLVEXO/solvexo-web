@@ -52,6 +52,10 @@ export const STORE_WIDGET_DEFS: StoreWidgetDef[] = [
     settings: [{ key: 'range', label: 'Period', options: RANGE_OPTIONS }], defaultSettings: { range: '30d' },
   },
   {
+    id: 'today_appointments', title: "Today's appointments", category: 'Operations', perm: 'bookings.view', description: 'Who is booked today, soonest first. For stores that take bookings.', sizes: ['third', 'medium', 'large'], defaultSize: 'medium',
+    settings: [{ key: 'limit', label: 'Appointments shown', options: LIMIT_OPTIONS }], defaultSettings: { limit: 5 },
+  },
+  {
     id: 'traffic_sources', title: 'Traffic sources', category: 'Marketing', perm: 'analytics.view', description: 'Where your orders come from: search, social, email, paid and more.', sizes: ['third', 'medium', 'large'], defaultSize: 'medium',
     settings: [{ key: 'range', label: 'Period', options: RANGE_OPTIONS }], defaultSettings: { range: '30d' },
   },
