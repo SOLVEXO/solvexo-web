@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { Loader2 } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { InlineEditProvider } from '@/features/storefront-themes/inlineEdit';
+import { HeaderEditBar } from '@/features/storefront-themes/navigation/HeaderEditBar';
 import { StorefrontProvider, resolveStorefrontCfg, resolveStorefrontLink, type StorefrontContextValue } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicStore, type PublicStoreData, type StoreAnnouncementBar as StoreAnnouncementBarValue, type FloatingContactConfig } from '@/api/services/store';
 import { FloatingContactBar } from '@/features/storefront/FloatingContactBar';
@@ -482,7 +483,7 @@ export function ThemeLivePreview({
       >
         {(chromeSelectable || colorPick) && <style>{CHROME_CSS}</style>}
         {showChrome && announcementBar?.placement === 'above' && chrome('announcement', previewAnnouncement)}
-        {showChrome && chrome('header', withEdit('header', <Navbar />))}
+        {showChrome && chrome('header', withEdit('header', <><Navbar />{selectedChrome === 'header' && <HeaderEditBar />}</>))}
         {showChrome && announcementBar?.placement !== 'above' && chrome('announcement', previewAnnouncement)}
         <div style={{ pointerEvents: interactive || colorPick ? 'auto' : 'none' }}>
           <SectionRenderer

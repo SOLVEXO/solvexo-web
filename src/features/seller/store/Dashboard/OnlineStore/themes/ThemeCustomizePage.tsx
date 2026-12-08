@@ -339,8 +339,34 @@ export function ThemeCustomizePage() {
       hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), [key]: value } }));
       return;
     }
+    // Header items switched on or off from the bar under the preview.
+    if (part === 'header' && !blockId && ['showSearch', 'showAccount', 'showWishlist', 'showCart'].includes(key)) {
+      if (!hd) return;
+      hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), [key]: value === 'true' } }));
+      return;
+    }
+    if (part === 'header' && !blockId && key === 'cta') {
+      if (!hd) return;
+      hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), ...(value === 'on' ? { ctaLabel: hd.ctaLabel?.trim() || 'Book now', ctaLink: hd.ctaLink || '/book' } : { ctaLabel: '' }) } }));
+      return;
+    }
+    // A new menu link typed into the bar (the seller sets where it points from the side panel).
+    if (part === 'header' && !blockId && key === 'addNav' && value.trim() && !hd?.menuId) {
+      if (!hd) return;
+      const created = { _id: `nav-new-${Date.now()}`, type: 'nav_link', enabled: true, settings: { label: value.trim().slice(0, 60), linkType: 'home' } };
+      hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), blocks: [...(prev!.header ?? hd).blocks, created as never] } }));
+      return;
+    }
     if (!hd || !ft || !blockId) return;
     if (part === 'header') {
+      if (key === 'removeNav' && !hd.menuId) {
+        const at = /^nav-(\d+)$/.exec(blockId);
+        const navs = hd.blocks.filter(b => b.type === 'nav_link' && b.enabled !== false);
+        const gone = at ? navs[Number(at[1])] : undefined;
+        if (!gone) return;
+        hf.editor.edit(prev => ({ ...prev!, header: { ...hd, blocks: hd.blocks.filter(b => b !== gone) } }));
+        return;
+      }
       // Dragging a menu link onto another one reorders the links (only for links typed in the header, not for a shared menu).
       if (key === 'moveTo' && !hd.menuId) {
         const from = /^nav-(\d+)$/.exec(blockId);
