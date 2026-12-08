@@ -1,19 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRightLeft, CheckCircle2, Gift, ListChecks, Loader2, Plug, TriangleAlert } from 'lucide-react';
-import { Badge, Button, Input, Modal, Table, type TableColumn } from '@/components/comman/ui';
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowRightLeft, Gift, Plug } from 'lucide-react';
+import { Button, Input, Modal, Table, type TableColumn } from '@/components/comman/ui';
 import { SettingsCard, SettingsGroupLabel } from '@/components/comman/settings';
 import { currencySymbol, fmt2 } from '@/utils/currency';
 import { useToast } from '@/contexts/ToastContext';
-import { MOVE_STEPS, type MoveStep, type ShopifyMove, type ShopifyMoveApi } from '@/api/services/shopifyMigration';
-import type { BadgeColor } from '@/types';
-import { InvitesCard, ProblemsDownload, ReportCard } from './ShopifyMoveSwitchover';
+import { MOVE_STEPS, type MoveReport, type ShopifyMove, type ShopifyMoveApi } from '@/api/services/shopifyMigration';
+import { ErrorText, LoadFailed, MoveInvitesCard, MoveProblemsCard, MoveProgressCard, MoveReportCard, Note, SwitchoverGuideCard } from '@/features/store-move/MoveParts';
+import { errMsg, fmt, type MoveReportView } from '@/features/store-move/moveUtils';
 
-const STATUS: Record<MoveStep['status'], { label: string; color: BadgeColor }> = {
-  pending: { label: 'Waiting', color: 'gray' }, running: { label: 'Moving', color: 'blue' }, done: { label: 'Done', color: 'green' },
-  skipped: { label: 'Skipped', color: 'gray' }, failed: { label: 'Stopped', color: 'red' },
-};
-const errMsg = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
-const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '');
+const toReportView = (r: MoveReport): MoveReportView => ({
+  rows: r.rows.map(x => ({ id: x.id, label: x.label, source: x.shopify, solvexo: x.solvexo })),
+  sales: { source: r.sales.shopify, solvexo: r.sales.solvexo },
+});
 
 /**
  * Move from Shopify: connect the seller's Shopify store, start the move, watch each step, then see what could not come
@@ -31,6 +29,7 @@ export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveAp
   const fetchMove = useCallback(() => api.get().then(m => { setMove(m); setLoadError(''); }).catch(e => setLoadError(errMsg(e, 'Could not load the move.'))), [api]);
   useEffect(() => { void fetchMove(); }, [fetchMove]);
   const load = () => { setLoadError(''); void fetchMove(); };
+  const loadReport = useCallback(() => api.report().then(toReportView), [api]);
 
   // While a move runs, refresh every few seconds.
   const running = move?.status === 'queued' || move?.status === 'running';
@@ -53,20 +52,13 @@ export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveAp
     }
   };
 
-  if (loadError) {
-    return (
-      <div role="alert" className="flex items-center gap-3 rounded-2xl border border-bone bg-white p-4 text-[13px] text-charcoal">
-        <AlertCircle size={16} className="shrink-0 text-error" />
-        <span className="flex-1">{loadError}</span>
-        <Button variant="secondary" size="sm" onClick={load}>Retry</Button>
-      </div>
-    );
-  }
+  if (loadError) return <LoadFailed message={loadError} onRetry={load} />;
   if (!move) return <div className="h-48 rounded-xl bg-cream animate-pulse" />;
   if (!move.connected) return <ConnectCard api={api} onConnected={setMove} forSeller={forSeller} />;
 
   const counts = move.shop?.counts;
   const hasRun = !!move.startedAt;
+  const done = hasRun && !running && move.status === 'done';
   return (
     <div className="flex flex-col gap-4">
       <SettingsCard
@@ -107,11 +99,28 @@ export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveAp
         </div>
       </SettingsCard>
 
-      {hasRun && <ProgressCard move={move} running={running} forSeller={forSeller} pollFailed={pollFailed} />}
-      {hasRun && !running && <ReportCard api={api} refreshKey={move.finishedAt ?? ''} />}
-      {!!move.problems?.length && <ProblemsCard problems={move.problems} />}
+      {hasRun && <MoveProgressCard steps={MOVE_STEPS} move={move} running={running} forSeller={forSeller} pollFailed={pollFailed} />}
+      {hasRun && !running && (
+        <MoveReportCard
+          load={loadReport}
+          refreshKey={move.finishedAt ?? ''}
+          sourceName="Shopify"
+          footnote="Shopify counts products, customers and orders live; the sales total is from the last full move (test orders left out)."
+        />
+      )}
+      {!!move.problems?.length && <MoveProblemsCard problems={move.problems} steps={MOVE_STEPS} sourceName="Shopify" csvName="shopify-move-things-to-check.csv" />}
       {!!move.giftCardsToReissue?.length && <GiftCardsCard cards={move.giftCardsToReissue} />}
-      {hasRun && !running && move.status === 'done' && <InvitesCard api={api} move={move} onChanged={setMove} forSeller={forSeller} />}
+      {done && (
+        <MoveInvitesCard
+          invites={move.invites}
+          preview={api.invitePreview}
+          send={api.sendInvites}
+          onChanged={setMove}
+          forSeller={forSeller}
+          description={`Shopify does not let anyone copy passwords. This emails each customer who came over a link to set a new one on ${forSeller ? 'your' : 'the'} store. Nobody is emailed twice.`}
+        />
+      )}
+      {done && <SwitchoverGuideCard forSeller={forSeller} steps={shopifySwitchover(forSeller)} />}
       {confirmDisconnect && (
         <Modal
           title="Disconnect Shopify?"
@@ -130,15 +139,16 @@ export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveAp
   );
 }
 
-const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toLocaleString());
-
-function Note({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex items-start gap-2 rounded-xl bg-cream px-3 py-2.5 text-[12.5px] text-charcoal leading-relaxed">
-      <TriangleAlert size={14} className="mt-0.5 shrink-0 text-brand-orange" />
-      <span>{children}</span>
-    </div>
-  );
+/** Going live after a Shopify move. */
+function shopifySwitchover(forSeller: boolean) {
+  const your = forSeller ? 'your' : 'the seller\u2019s';
+  return [
+    <>Run <b>Catch up on new orders and customers</b> just before the switch, so the newest orders come over.</>,
+    <>Point {your} domain to Solvexo: in <b>Settings → Domains</b>, add the domain and change its DNS records where it was bought, as shown there. If Shopify manages the domain, change them in Shopify.</>,
+    <>Old links already work: product, collection, page and blog links from Shopify now open their new pages (see Old links above).</>,
+    <>Invite customers to set a password (above).</>,
+    <>Once the domain opens the Solvexo store, close the Shopify store and delete the "Solvexo move" app.</>,
+  ];
 }
 
 function ConnectCard({ api, onConnected, forSeller }: { api: ShopifyMoveApi; onConnected: (m: ShopifyMove) => void; forSeller: boolean }) {
@@ -186,68 +196,10 @@ function ConnectCard({ api, onConnected, forSeller }: { api: ShopifyMoveApi; onC
         <Input label="Client ID" placeholder="Leave empty if you paste an access token" value={clientId} onChange={e => setClientId(e.target.value)} autoComplete="off" />
         <Input label="Client secret or access token" type="password" value={secret} onChange={e => setSecret(e.target.value)} autoComplete="new-password" />
         <p className="m-0 text-[12px] text-slate">It is stored encrypted and only used to read the Shopify store. Nothing in Shopify is changed. You can delete the app in Shopify after the move.</p>
-        {error && <p role="alert" className="m-0 text-[12.5px] text-error bg-error-bg border border-error-border rounded-md px-3 py-2">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
         <div>
           <Button onClick={connect} disabled={!ready || saving} loading={saving}>Connect</Button>
         </div>
-      </div>
-    </SettingsCard>
-  );
-}
-
-function ProgressCard({ move, running, forSeller, pollFailed }: { move: ShopifyMove; running: boolean; forSeller: boolean; pollFailed: boolean }) {
-  const title = running ? (forSeller ? 'Moving your store' : 'Moving the store') : move.status === 'failed' ? 'The move stopped' : 'Move finished';
-  return (
-    <SettingsCard
-      title={title}
-      tone={!running && move.status === 'failed' ? 'danger' : 'default'}
-      icon={running ? <Loader2 size={14} className="animate-spin" /> : move.status === 'failed' ? <AlertCircle size={14} /> : <CheckCircle2 size={14} />}
-      description={[
-        move.startedAt && `Started ${when(move.startedAt)}${move.startedBy?.kind === 'admin' ? ` by ${move.startedBy.name ?? 'Solvexo'} (Solvexo team)` : ''}`,
-        move.finishedAt && !running && `finished ${when(move.finishedAt)}`,
-      ].filter(Boolean).join(', ')}
-    >
-      <div className="flex flex-col gap-2">
-        {move.error && <p role="alert" className="m-0 text-[12.5px] text-error bg-error-bg border border-error-border rounded-md px-3 py-2">{move.error}</p>}
-        {pollFailed && running && <p role="alert" className="m-0 text-[12.5px] text-error bg-error-bg border border-error-border rounded-md px-3 py-2">Progress could not be refreshed. The move keeps running; this page tries again every few seconds.</p>}
-        <ul role="status" aria-live="polite" className="m-0 p-0 list-none divide-y divide-fog">
-          {MOVE_STEPS.map(s => {
-            const st = move.steps?.[s.id];
-            if (!st) return null;
-            const meta = STATUS[st.status] ?? STATUS.pending;
-            const nums = s.id === 'giftCards'
-              ? (st.created ? `${st.created} to reissue` : '')
-              : s.id === 'redirects'
-              ? [st.created && `${st.created.toLocaleString()} added`, st.updated && `${st.updated.toLocaleString()} already there`, st.failed && `${st.failed.toLocaleString()} not added`].filter(Boolean).join(' · ')
-              : [st.created && `${st.created.toLocaleString()} added`, st.updated && `${st.updated.toLocaleString()} updated`, st.failed && `${st.failed.toLocaleString()} not brought over`].filter(Boolean).join(' · ');
-            return (
-              <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                <span className="w-28 sm:w-32 shrink-0 text-[13px] font-medium text-charcoal">{s.label}</span>
-                <Badge color={meta.color} size="sm">{meta.label}</Badge>
-                <span className="text-[12.5px] text-slate">{nums}</span>
-                {st.note && <span className="basis-full text-[12px] text-slate">{st.note}</span>}
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </SettingsCard>
-  );
-}
-
-type Problem = NonNullable<ShopifyMove['problems']>[number];
-function ProblemsCard({ problems }: { problems: Problem[] }) {
-  const label = useMemo(() => Object.fromEntries(MOVE_STEPS.map(s => [s.id, s.label])), []);
-  const columns: TableColumn<Problem>[] = [
-    { key: 'step', header: 'Part', width: '130px', render: p => label[p.step] ?? p.step },
-    { key: 'ref', header: 'Record', render: p => <span className="text-charcoal">{p.ref}</span> },
-    { key: 'message', header: 'What happened', render: p => <span className="text-slate">{p.message}</span> },
-  ];
-  return (
-    <SettingsCard title={`${problems.length.toLocaleString()} thing${problems.length === 1 ? '' : 's'} to check`} icon={<ListChecks size={14} />} description="Records that did not come over, or came over with a change. Fix them in Shopify and run the move again, or add them here by hand.">
-      <div className="flex flex-col gap-3">
-        <div><ProblemsDownload problems={problems} /></div>
-        <Table columns={columns} data={problems} keyExtractor={(_p, i) => i} />
       </div>
     </SettingsCard>
   );

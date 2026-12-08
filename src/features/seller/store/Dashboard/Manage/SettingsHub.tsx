@@ -37,6 +37,8 @@ import { planGateFor } from '@/components/layouts/planGate';
 import { PlanUpgradeNeeded } from '@/components/layouts/PlanUpgradeNeeded';
 import { ShopifyMovePanel } from '@/features/shopify-move/ShopifyMovePanel';
 import { sellerShopifyMoveApi } from '@/api/services/shopifyMigration';
+import { WordPressMovePanel } from '@/features/wordpress-move/WordPressMovePanel';
+import { sellerWooMoveApi } from '@/api/services/wooMigration';
 
 // Old `?tab=` ids (dashboard links, notification bell, bookmarks) → URL slugs.
 const LEGACY_TAB_IDS: Record<string, string> = { 'store-profile': 'profile', brand: 'profile', activity: 'activity-log' };
@@ -104,6 +106,7 @@ const NAV_GROUPS: SettingsNavGroup[] = [
       { id: 'security',     label: 'Security',     icon: <Lock size={13} />,    hint: 'Your two-factor sign-in' },
       { id: 'activity-log', label: 'Activity Log', icon: <History size={13} />, hint: 'Who changed what, and when' },
       { id: 'move-from-shopify', label: 'Move from Shopify', icon: <ArrowRightLeft size={13} />, hint: 'Bring products, customers and orders over' },
+      { id: 'move-from-wordpress', label: 'Move from WordPress', icon: <ArrowRightLeft size={13} />, hint: 'Bring a WooCommerce shop over' },
     ],
   },
 ];
@@ -210,6 +213,7 @@ const TAB_PERMS: Record<string, string[]> = {
   verification: [],
   // Store owner only: it brings a whole store in (the API is seller-only).
   'move-from-shopify': [],
+  'move-from-wordpress': [],
   shipping: ['settings.shipping.manage'], checkout: ['checkout_rules.view', 'checkout_rules.manage'],
   'cod-protection': ['settings.payments.manage'], developers: ['settings.general.manage'],
   taxes: ['settings.taxes.manage'], 'customer-accounts': ['settings.general.manage'],
@@ -250,6 +254,7 @@ export default function SettingsHub() {
   const user = TokenStorage.getUser<{ role?: AppRole; permissions?: string[] }>();
   const apiGate = planGateFor(entitlements, 'apiWebhooksAllowed');
   const shopifyMoveApi = useMemo(() => sellerShopifyMoveApi(storeId), [storeId]);
+  const wooMoveApi = useMemo(() => sellerWooMoveApi(storeId), [storeId]);
   const GROUPS = NAV_GROUPS
     .map(g => ({ ...g, items: g.items.filter(t => !TAB_PERMS[t.id] || hasNavPermission(user, TAB_PERMS[t.id])) }))
     .filter(g => g.items.length > 0);
@@ -368,6 +373,7 @@ export default function SettingsHub() {
         {isVisited('content-types') && <div className={paneClassName('content-types') + ' px-4 lg:px-7 py-6'}><MetaobjectTypesPage embedded /></div>}
         {isVisited('activity-log')      && <div className={paneClassName('activity-log') + ' px-4 lg:px-7 py-6'}><ActivityLogTab /></div>}
         {isVisited('move-from-shopify') && <div className={paneClassName('move-from-shopify') + ' px-4 lg:px-7 py-6'}><ShopifyMovePanel key={storeId} api={shopifyMoveApi} /></div>}
+        {isVisited('move-from-wordpress') && <div className={paneClassName('move-from-wordpress') + ' px-4 lg:px-7 py-6'}><WordPressMovePanel key={storeId} api={wooMoveApi} /></div>}
       </SettingsShell>
     </>
   );

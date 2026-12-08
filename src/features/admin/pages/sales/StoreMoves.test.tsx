@@ -1,10 +1,12 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 const api = vi.hoisted(() => ({ apiShopifyMoves: vi.fn() }));
+const woo = vi.hoisted(() => ({ apiWooMoves: vi.fn() }));
 vi.mock('@/api/services/shopifyMigration', async (orig) => ({ ...(await orig<typeof import('@/api/services/shopifyMigration')>()), ...api }));
+vi.mock('@/api/services/wooMigration', async (orig) => ({ ...(await orig<typeof import('@/api/services/wooMigration')>()), ...woo }));
 
 import { StoreMovesTab } from './StoreMovesTab';
 
@@ -15,6 +17,7 @@ beforeAll(() => {
     value: (q: string) => ({ matches: q.includes('prefers-reduced-motion'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false }),
   });
 });
+beforeEach(() => { woo.apiWooMoves.mockResolvedValue([]); });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 const row = (over: Record<string, unknown> = {}) => ({
   storeId: 's1', storeName: 'Paper Mill', shopDomain: 'paper-mill.myshopify.com', shopName: 'Paper Mill PK', status: 'done', stuck: false,
@@ -27,6 +30,7 @@ const renderTab = () => render(
     <Routes>
       <Route path="/admin/sales" element={<StoreMovesTab />} />
       <Route path="/admin/shopify-move/:storeId" element={<p>Move page</p>} />
+      <Route path="/admin/wordpress-move/:storeId" element={<p>WordPress move page</p>} />
     </Routes>
   </MemoryRouter>,
 );
@@ -48,6 +52,34 @@ describe('Sales Ops → Store moves', () => {
     api.apiShopifyMoves.mockRejectedValueOnce(new Error('offline')).mockResolvedValue([]);
     renderTab();
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('No store has connected Shopify yet')).toBeInTheDocument();
+    expect(await screen.findByText('No store has started a move yet')).toBeInTheDocument();
+  });
+
+  it('lists WordPress moves next to Shopify ones, with how each is connected, and opens the WordPress move page', async () => {
+    api.apiShopifyMoves.mockResolvedValue([row()]);
+    woo.apiWooMoves.mockResolvedValue([{
+      ...row({ storeId: 's3', storeName: 'Tea Garden', updatedAt: '2026-12-02T09:00:00Z', problems: 0 }),
+      shopDomain: undefined, shopName: undefined, giftCardsToReissue: undefined,
+      siteUrl: 'https://teagarden.pk', siteName: 'Tea Garden PK', via: { api: true, uploads: ['wordpress_xml'] },
+    }]);
+    renderTab();
+    expect((await screen.findAllByText('Tea Garden')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('WordPress').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Shopify').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('API keys + WordPress export').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Tea Garden PK · https://teagarden.pk').length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.getByText('Stores connected').parentElement).toHaveTextContent(/^Stores connected2/));
+    expect(screen.getAllByRole('link', { name: 'Tea Garden' })[0]).toHaveAttribute('href', '/admin/wordpress-move/s3');
+    fireEvent.click(screen.getAllByText('Tea Garden')[0]);
+    expect(await screen.findByText('WordPress move page')).toBeInTheDocument();
+  });
+
+  it('still shows the Shopify moves when the WordPress list fails, and says the list is not complete', async () => {
+    api.apiShopifyMoves.mockResolvedValue([row()]);
+    woo.apiWooMoves.mockRejectedValue(new Error('offline'));
+    renderTab();
+    expect((await screen.findAllByText('Paper Mill')).length).toBeGreaterThan(0);
+    expect(await screen.findByText(/WordPress moves could not be loaded/)).toBeInTheDocument();
+    expect(screen.getByText('Needs a look').parentElement).toHaveTextContent(/^Needs a look—/);
   });
 });

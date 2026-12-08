@@ -213,6 +213,7 @@ const AdminBooks = lazy(() => import('@/features/admin/pages/books/AdminBooks').
 const AdminInvoices = lazy(() => import('@/features/admin/pages/invoices/AdminInvoices').then(m => ({ default: m.AdminInvoices })));
 const InvoiceDetail = lazy(() => import('@/features/admin/pages/invoices/InvoiceDetail').then(m => ({ default: m.InvoiceDetail })));
 const AdminShopifyMove = lazy(() => import('@/features/admin/pages/shopifyMove/AdminShopifyMove').then(m => ({ default: m.AdminShopifyMove })));
+const AdminWordPressMove = lazy(() => import('@/features/admin/pages/wordpressMove/AdminWordPressMove').then(m => ({ default: m.AdminWordPressMove })));
 const MyEarnings = lazy(() => import('@/features/admin/pages/sales/MyEarnings').then(m => ({ default: m.MyEarnings })));
 const SalesLeadDetail = lazy(() => import('@/features/admin/pages/sales/SalesLeadDetail').then(m => ({ default: m.SalesLeadDetail })));
 const VisitFormPage = lazy(() => import('@/features/admin/pages/sales/visits/VisitFormPage').then(m => ({ default: m.VisitFormPage })));
@@ -650,6 +651,7 @@ const mainRouter = createBrowserRouter([
           { path: 'invoices',     element: <RequireRole role="admin"><AdminInvoices /></RequireRole> },
           { path: 'invoices/:id', element: <RequireRole role="admin"><InvoiceDetail /></RequireRole> },
           { path: 'shopify-move/:storeId', element: <RequireRole role="admin"><AdminShopifyMove /></RequireRole> },
+          { path: 'wordpress-move/:storeId', element: <RequireRole role="admin"><AdminWordPressMove /></RequireRole> },
           { path: 'sales/leads/:id', element: <RequireRole role="admin"><SalesLeadDetail /></RequireRole> },
           { path: 'sales/visits/new', element: <RequireRole role="admin"><VisitFormPage /></RequireRole> },
           { path: 'earnings',     element: <RequireRole role="admin"><MyEarnings /></RequireRole> },
