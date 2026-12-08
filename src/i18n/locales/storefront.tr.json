@@ -1623,7 +1623,10 @@
     "qaEmail": "E-posta (isteğe bağlı, asla gösterilmez)",
     "qaSending": "Gönderiliyor…",
     "qaSend": "Soruyu gönder",
-    "preorderLeft": "{{count}} adet kaldı"
+    "preorderLeft": "{{count}} adet kaldı",
+    "nameYourPrice": "Fiyatını belirle",
+    "minPriceError": "En az {{min}} girin",
+    "minPriceHelp": "İstediğiniz kadar ödeyin, en az {{min}}"
   },
   "returns": {
     "approved": "İade onaylandı",

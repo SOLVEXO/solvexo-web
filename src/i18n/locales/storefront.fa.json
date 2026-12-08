@@ -1623,7 +1623,10 @@
     "qaEmail": "ایمیل (اختیاری، هرگز نمایش داده نمی‌شود)",
     "qaSending": "در حال ارسال…",
     "qaSend": "ارسال پرسش",
-    "preorderLeft": "{{count}} عدد باقی مانده"
+    "preorderLeft": "{{count}} عدد باقی مانده",
+    "nameYourPrice": "قیمت خود را تعیین کنید",
+    "minPriceError": "حداقل {{min}} وارد کنید",
+    "minPriceHelp": "هر مبلغی که می‌خواهید بپردازید، حداقل {{min}}"
   },
   "returns": {
     "approved": "مرجوعی تأیید شد",

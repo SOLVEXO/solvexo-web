@@ -1623,7 +1623,10 @@
     "qaEmail": "ईमेल (वैकल्पिक, कभी दिखाया नहीं जाएगा)",
     "qaSending": "भेजा जा रहा है…",
     "qaSend": "प्रश्न भेजें",
-    "preorderLeft": "{{count}} बचे हैं"
+    "preorderLeft": "{{count}} बचे हैं",
+    "nameYourPrice": "अपनी कीमत तय करें",
+    "minPriceError": "कम से कम {{min}} दर्ज करें",
+    "minPriceHelp": "जितना चाहें उतना दें, न्यूनतम {{min}}"
   },
   "returns": {
     "approved": "रिटर्न स्वीकृत",

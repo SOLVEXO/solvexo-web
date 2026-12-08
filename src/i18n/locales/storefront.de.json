@@ -1623,7 +1623,10 @@
     "qaEmail": "E-Mail (optional, wird nie angezeigt)",
     "qaSending": "Wird gesendet…",
     "qaSend": "Frage senden",
-    "preorderLeft": "{{count}} übrig"
+    "preorderLeft": "{{count}} übrig",
+    "nameYourPrice": "Nenne deinen Preis",
+    "minPriceError": "Gib mindestens {{min}} ein",
+    "minPriceHelp": "Zahle, was du möchtest, mindestens {{min}}"
   },
   "returns": {
     "approved": "Rücksendung genehmigt",

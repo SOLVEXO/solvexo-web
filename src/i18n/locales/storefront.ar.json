@@ -1623,7 +1623,10 @@
     "qaEmail": "البريد الإلكتروني (اختياري، لا يُعرض أبدًا)",
     "qaSending": "جارٍ الإرسال…",
     "qaSend": "إرسال السؤال",
-    "preorderLeft": "متبقي {{count}}"
+    "preorderLeft": "متبقي {{count}}",
+    "nameYourPrice": "حدد سعرك",
+    "minPriceError": "أدخل {{min}} على الأقل",
+    "minPriceHelp": "ادفع ما تشاء، الحد الأدنى {{min}}"
   },
   "returns": {
     "approved": "تمت الموافقة على الإرجاع",

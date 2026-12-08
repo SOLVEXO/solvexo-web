@@ -1611,7 +1611,10 @@
     "qaEmail": "อีเมล (ไม่บังคับ และจะไม่แสดง)",
     "qaSending": "กำลังส่ง…",
     "qaSend": "ส่งคำถาม",
-    "preorderLeft": "เหลือ {{count}}"
+    "preorderLeft": "เหลือ {{count}}",
+    "nameYourPrice": "กำหนดราคาของคุณ",
+    "minPriceError": "กรอกอย่างน้อย {{min}}",
+    "minPriceHelp": "จ่ายตามที่ต้องการ ขั้นต่ำ {{min}}"
   },
   "returns": {
     "approved": "อนุมัติการคืนสินค้าแล้ว",

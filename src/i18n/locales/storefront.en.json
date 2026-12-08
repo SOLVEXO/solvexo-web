@@ -1628,7 +1628,10 @@
     "qaEmail": "Email (optional, never shown)",
     "qaSending": "Sending…",
     "qaSend": "Send question",
-    "preorderLeft": "{{count}} left"
+    "preorderLeft": "{{count}} left",
+    "nameYourPrice": "Name your price",
+    "minPriceError": "Enter at least {{min}}",
+    "minPriceHelp": "Pay what you like, minimum {{min}}"
   },
   "returns": {
     "approved": "Return approved",

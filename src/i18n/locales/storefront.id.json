@@ -1611,7 +1611,10 @@
     "qaEmail": "Email (opsional, tidak akan ditampilkan)",
     "qaSending": "Mengirim…",
     "qaSend": "Kirim pertanyaan",
-    "preorderLeft": "Sisa {{count}}"
+    "preorderLeft": "Sisa {{count}}",
+    "nameYourPrice": "Tentukan harga Anda",
+    "minPriceError": "Masukkan minimal {{min}}",
+    "minPriceHelp": "Bayar sesuai keinginan, minimal {{min}}"
   },
   "returns": {
     "approved": "Pengembalian disetujui",

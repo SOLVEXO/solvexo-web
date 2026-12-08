@@ -1647,7 +1647,10 @@
     "qaEmail": "E-mail (opcjonalnie, nigdy nie jest wyświetlany)",
     "qaSending": "Wysyłanie…",
     "qaSend": "Wyślij pytanie",
-    "preorderLeft": "Zostało {{count}}"
+    "preorderLeft": "Zostało {{count}}",
+    "nameYourPrice": "Ustal swoją cenę",
+    "minPriceError": "Wpisz co najmniej {{min}}",
+    "minPriceHelp": "Zapłać ile chcesz, minimum {{min}}"
   },
   "returns": {
     "approved": "Zwrot zatwierdzony",

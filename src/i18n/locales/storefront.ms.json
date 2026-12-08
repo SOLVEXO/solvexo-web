@@ -1611,7 +1611,10 @@
     "qaEmail": "E-mel (pilihan, tidak akan dipaparkan)",
     "qaSending": "Menghantar…",
     "qaSend": "Hantar soalan",
-    "preorderLeft": "{{count}} lagi"
+    "preorderLeft": "{{count}} lagi",
+    "nameYourPrice": "Tentukan harga anda",
+    "minPriceError": "Masukkan sekurang-kurangnya {{min}}",
+    "minPriceHelp": "Bayar mengikut kemampuan anda, minimum {{min}}"
   },
   "returns": {
     "approved": "Pemulangan diluluskan",

@@ -1647,7 +1647,10 @@
     "qaEmail": "Эл. почта (необязательно, не отображается)",
     "qaSending": "Отправка…",
     "qaSend": "Отправить вопрос",
-    "preorderLeft": "Осталось {{count}}"
+    "preorderLeft": "Осталось {{count}}",
+    "nameYourPrice": "Назовите свою цену",
+    "minPriceError": "Введите не менее {{min}}",
+    "minPriceHelp": "Заплатите сколько хотите, минимум {{min}}"
   },
   "returns": {
     "approved": "Возврат одобрен",

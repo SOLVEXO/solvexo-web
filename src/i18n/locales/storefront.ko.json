@@ -1611,7 +1611,10 @@
     "qaEmail": "이메일 (선택, 공개되지 않음)",
     "qaSending": "보내는 중…",
     "qaSend": "질문 보내기",
-    "preorderLeft": "{{count}}개 남음"
+    "preorderLeft": "{{count}}개 남음",
+    "nameYourPrice": "원하는 가격을 정하세요",
+    "minPriceError": "최소 {{min}} 이상 입력하세요",
+    "minPriceHelp": "원하는 만큼 지불하세요(최소 {{min}})"
   },
   "returns": {
     "approved": "반품 승인됨",

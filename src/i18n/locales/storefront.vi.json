@@ -1611,7 +1611,10 @@
     "qaEmail": "Email (không bắt buộc, không hiển thị công khai)",
     "qaSending": "Đang gửi…",
     "qaSend": "Gửi câu hỏi",
-    "preorderLeft": "Còn {{count}}"
+    "preorderLeft": "Còn {{count}}",
+    "nameYourPrice": "Đặt giá của bạn",
+    "minPriceError": "Nhập ít nhất {{min}}",
+    "minPriceHelp": "Trả theo ý bạn, tối thiểu {{min}}"
   },
   "returns": {
     "approved": "Đã duyệt trả hàng",

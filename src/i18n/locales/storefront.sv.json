@@ -1623,7 +1623,10 @@
     "qaEmail": "E-post (valfritt, visas aldrig)",
     "qaSending": "Skickar…",
     "qaSend": "Skicka fråga",
-    "preorderLeft": "{{count}} kvar"
+    "preorderLeft": "{{count}} kvar",
+    "nameYourPrice": "Ange ditt pris",
+    "minPriceError": "Ange minst {{min}}",
+    "minPriceHelp": "Betala vad du vill, minst {{min}}"
   },
   "returns": {
     "approved": "Retur godkänd",

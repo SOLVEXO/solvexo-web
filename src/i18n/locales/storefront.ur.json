@@ -1630,7 +1630,10 @@
     "qaEmail": "ای میل (اختیاری، کبھی ظاہر نہیں ہوگی)",
     "qaSending": "بھیجا جا رہا ہے…",
     "qaSend": "سوال بھیجیں",
-    "preorderLeft": "{{count}} باقی"
+    "preorderLeft": "{{count}} باقی",
+    "nameYourPrice": "اپنی قیمت خود طے کریں",
+    "minPriceError": "کم از کم {{min}} درج کریں",
+    "minPriceHelp": "جتنا چاہیں ادا کریں، کم از کم {{min}}"
   },
   "returns": {
     "approved": "واپسی منظور",

@@ -1611,7 +1611,10 @@
     "qaEmail": "邮箱（选填，不会公开显示）",
     "qaSending": "发送中…",
     "qaSend": "发送问题",
-    "preorderLeft": "剩余 {{count}} 件"
+    "preorderLeft": "剩余 {{count}} 件",
+    "nameYourPrice": "自定价格",
+    "minPriceError": "请至少输入 {{min}}",
+    "minPriceHelp": "随意支付，最低 {{min}}"
   },
   "returns": {
     "approved": "退货已批准",

@@ -1611,7 +1611,10 @@
     "qaEmail": "メールアドレス（任意・公開されません）",
     "qaSending": "送信中…",
     "qaSend": "質問を送信",
-    "preorderLeft": "残り{{count}}点"
+    "preorderLeft": "残り{{count}}点",
+    "nameYourPrice": "価格を決めてください",
+    "minPriceError": "{{min}}以上を入力してください",
+    "minPriceHelp": "お好きな金額でお支払いください（最低{{min}}）"
   },
   "returns": {
     "approved": "返品が承認されました",

@@ -1623,7 +1623,10 @@
     "qaEmail": "E-mail (optioneel, wordt nooit getoond)",
     "qaSending": "Verzenden…",
     "qaSend": "Vraag verzenden",
-    "preorderLeft": "Nog {{count}}"
+    "preorderLeft": "Nog {{count}}",
+    "nameYourPrice": "Bepaal je prijs",
+    "minPriceError": "Voer minimaal {{min}} in",
+    "minPriceHelp": "Betaal wat je wilt, minimaal {{min}}"
   },
   "returns": {
     "approved": "Retour goedgekeurd",
