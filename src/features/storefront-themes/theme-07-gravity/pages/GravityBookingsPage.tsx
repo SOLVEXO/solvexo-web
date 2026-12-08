@@ -252,7 +252,7 @@ export function GravityBookingsPage() {
                   </label>
                 )}
                 {needSignIn
-                  ? <p className="m-0 text-sm"><Link to="/login" style={{ color: 'inherit', textDecoration: 'underline' }}>{ts('bk.sign_in', 'Sign in')}</Link> {ts('bk.sign_in_to_pay', 'to pay by card and book this time.')}</p>
+                  ? <p className="m-0 text-sm"><Link to="/login" style={{ color: 'inherit', textDecoration: 'underline' }}>{ts('bk.sign_in', 'Sign in')}</Link> {s.paymentMode === 'pay_later' ? ts('bk.sign_in_book', 'to book this time.') : ts('bk.sign_in_to_pay', 'to pay by card and book this time.')}</p>
                   : <button type="submit" style={{ ...gxbBtn(true), width: '100%', opacity: busy || !startTime ? 0.5 : 1 }} disabled={busy || !startTime}>{busy ? ts('bk.booking', 'Booking…') : ts('bk.book', 'Book this time')}</button>}
               </>
             )}

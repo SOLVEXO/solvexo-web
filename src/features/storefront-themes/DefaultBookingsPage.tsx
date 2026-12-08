@@ -177,7 +177,7 @@ export function DefaultBookingsPage() {
                 )}
                 <p className="m-0 text-sm opacity-80">{usePkg ? ts('bk.pay_pkg', 'This uses one session from your package. Nothing more to pay.') : s.paymentMode === 'pay_later' ? ts('bk.pay_at', 'You pay {{amount}} at the appointment.', { amount: money(totalFor(s), s.currency) }) : (s.depositPercent ?? 0) > 0 ? ts('bk.pay_deposit', 'You pay {{amount}} ({{pct}}% deposit now, the rest at the appointment).', { amount: money(totalFor(s), s.currency), pct: s.depositPercent }) : ts('bk.pay_card', 'You pay {{amount}} by card now.', { amount: money(totalFor(s), s.currency) })}</p>
                 {(guest || !signedIn) && mustSignIn(s)
-                  ? <p className="m-0 text-sm"><Link to="/login">{ts('bk.sign_in', 'Sign in')}</Link> {ts('bk.sign_in_card', 'to pay by card and book this time.')}</p>
+                  ? <p className="m-0 text-sm"><Link to="/login">{ts('bk.sign_in', 'Sign in')}</Link> {s.paymentMode === 'pay_later' ? ts('bk.sign_in_book', 'to book this time.') : ts('bk.sign_in_card', 'to pay by card and book this time.')}</p>
                   : <button type="submit" className={btn} style={{ ...border, borderColor: 'currentColor' }} disabled={busy || !startTime}>{busy ? ts('bk.booking', 'Booking…') : ts('bk.book_this', 'Book this time')}</button>}
                 {pkgs.length > 0 && (
                   <div className="mt-2 border-t pt-3" style={border}>

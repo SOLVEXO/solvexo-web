@@ -192,7 +192,7 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
         </dl>
         <p className="m-0 text-[13px]" style={muted}>{payNote}</p>
         {(f.guest || !f.signedIn) && f.mustSignIn(s)
-          ? <p className="m-0 text-sm"><Link to="/login" style={{ color: t.colors.accent, fontWeight: 600 }}>{ts('bk.sign_in', 'Sign in')}</Link> {ts('bk.sign_in_to_pay', 'to pay by card and book this time.')}</p>
+          ? <p className="m-0 text-sm"><Link to="/login" style={{ color: t.colors.accent, fontWeight: 600 }}>{ts('bk.sign_in', 'Sign in')}</Link> {s.paymentMode === 'pay_later' ? ts('bk.sign_in_book', 'to book this time.') : ts('bk.sign_in_to_pay', 'to pay by card and book this time.')}</p>
           : <PillButton type="submit" full loading={f.busy} disabled={!f.startTime}>{f.busy ? ts('bk.booking', 'Booking…') : ts('bk.book', 'Book this time')}</PillButton>}
       </Step>
 

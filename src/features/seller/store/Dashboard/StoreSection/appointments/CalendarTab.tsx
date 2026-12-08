@@ -170,7 +170,11 @@ export function CalendarTab({ storeId }: { storeId: string }) {
             <div key={d} className="relative border-l border-bone" style={{ height: gridHeight }}
               onDragOver={(e) => e.preventDefault()} onDrop={(e) => void drop(e, d)}>
               {Array.from({ length: endHour - startHour }, (_, i) => <div key={i} className="absolute inset-x-0 border-t border-bone/70" style={{ top: i * HOUR_PX }} />)}
-              {rows.filter((b) => b.date.slice(0, 10) === d).map((b) => {
+              {(() => {
+                const dayRows = rows.filter((b) => b.date.slice(0, 10) === d);
+                const lanes = laneLayout(dayRows, (b) => toMin(b.startTime), (b) => Math.max(toMin(b.endTime), toMin(b.startTime) + 30));
+                return dayRows.map((b, idx) => ({ b, lane: lanes[idx] }));
+              })().map(({ b, lane }) => {
                 const top = ((toMin(b.startTime) - startHour * 60) / 60) * HOUR_PX;
                 const height = Math.max(26, ((toMin(b.endTime) - toMin(b.startTime)) / 60) * HOUR_PX - 2);
                 const movable = ['confirmed', 'pending_payment'].includes(b.status);
@@ -178,8 +182,8 @@ export function CalendarTab({ storeId }: { storeId: string }) {
                   <button key={b._id} type="button" draggable={movable}
                     onDragStart={(e) => e.dataTransfer.setData('text/booking', b._id)}
                     onClick={() => setOpen(b)}
-                    className={`absolute inset-x-0.5 overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-left text-[11px] leading-tight ${TONE[b.status] ?? TONE.confirmed}`}
-                    style={{ top, height }} title={`${b.serviceName} · ${b.buyer?.name ?? ''}`}>
+                    className={`absolute overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-left text-[11px] leading-tight ${TONE[b.status] ?? TONE.confirmed}`}
+                    style={{ top, height, left: `calc(${(lane.index / lane.count) * 100}% + 2px)`, width: `calc(${100 / lane.count}% - 4px)` }} title={`${b.serviceName} · ${b.buyer?.name ?? ''}`}>
                     <b>{b.startTime}</b> {b.serviceName}
                     <span className="block truncate opacity-80">{b.buyer?.name || b.buyer?.email}{b.providerName ? ` · ${b.providerName}` : ''}</span>
                   </button>
@@ -193,4 +197,31 @@ export function CalendarTab({ storeId }: { storeId: string }) {
       {open && <BookingDetail storeId={storeId} b={open} onClose={() => setOpen(null)} onChanged={bookings.retry} />}
     </div>
   );
+}
+
+/** Appointments that overlap in time sit side by side instead of on top of each other. */
+function laneLayout<T>(items: T[], startOf: (x: T) => number, endOf: (x: T) => number): { index: number; count: number }[] {
+  const order = items.map((_, i) => i).sort((a, b) => startOf(items[a]) - startOf(items[b]) || endOf(items[a]) - endOf(items[b]));
+  const out: { index: number; count: number }[] = items.map(() => ({ index: 0, count: 1 }));
+  let group: number[] = [];
+  let groupEnd = -1;
+  const flush = () => {
+    if (!group.length) return;
+    const laneEnds: number[] = [];
+    for (const i of group) {
+      let lane = laneEnds.findIndex((e) => e <= startOf(items[i]));
+      if (lane < 0) { lane = laneEnds.length; laneEnds.push(0); }
+      laneEnds[lane] = endOf(items[i]);
+      out[i].index = lane;
+    }
+    for (const i of group) out[i].count = laneEnds.length;
+    group = [];
+  };
+  for (const i of order) {
+    if (group.length && startOf(items[i]) >= groupEnd) { flush(); groupEnd = -1; }
+    group.push(i);
+    groupEnd = Math.max(groupEnd, endOf(items[i]));
+  }
+  flush();
+  return out;
 }

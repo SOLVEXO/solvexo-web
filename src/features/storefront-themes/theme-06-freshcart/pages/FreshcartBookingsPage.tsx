@@ -265,7 +265,7 @@ export function FreshcartBookingsPage() {
                       </label>
                     )}
                     {needSignIn
-                      ? <p className="m-0"><Link to="/login" className="font-medium text-green-700">{ts('fc.book.signIn', 'Sign in')}</Link> {ts('fc.book.signInPay', 'to pay by card and book this time.')}</p>
+                      ? <p className="m-0"><Link to="/login" className="font-medium text-green-700">{ts('fc.book.signIn', 'Sign in')}</Link> {s.paymentMode === 'pay_later' ? ts('bk.sign_in_book', 'to book this time.') : ts('fc.book.signInPay', 'to pay by card and book this time.')}</p>
                       : <PillButton type="submit" full className="min-h-11" loading={busy} disabled={!startTime}>{busy ? ts('fc.book.booking', 'Booking…') : ts('fc.book.submit', 'Book appointment')}</PillButton>}
                   </div>
                 )}

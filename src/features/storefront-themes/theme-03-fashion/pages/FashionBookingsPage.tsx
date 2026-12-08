@@ -135,7 +135,7 @@ export function FashionBookingsPage() {
                   <p className="m-0 mt-3 text-[13px] leading-relaxed" style={muted}>{payLine}</p>
                   <div className="mt-5">
                     {needsLogin
-                      ? <p className="m-0 text-sm"><Link to="/login" className="underline">{ts('bk.sign_in', 'Sign in')}</Link> {ts('bk.sign_in_card', 'to pay by card and book this time.')}</p>
+                      ? <p className="m-0 text-sm"><Link to="/login" className="underline">{ts('bk.sign_in', 'Sign in')}</Link> {picked?.paymentMode === 'pay_later' ? ts('bk.sign_in_book', 'to book this time.') : ts('bk.sign_in_card', 'to pay by card and book this time.')}</p>
                       : <PillButton type="submit" full loading={busy} disabled={!startTime}>{busy ? ts('bk.booking', 'Booking…') : ts('bk.book_this', 'Book this time')}</PillButton>}
                   </div>
                 </>

@@ -229,7 +229,7 @@ export function LedupBookingsPage() {
                 <p className="m-0 mt-4 border-t pt-4 text-sm" style={{ borderColor: '#4b423b22' }}>{priceLine}</p>
                 <div className="mt-5">
                   {needsLogin
-                    ? <p className="m-0 text-sm"><Link to="/login" className="underline">{ts('book.signIn', 'Sign in')}</Link> {ts('book.signInToPay', 'to pay by card and book this time.')}</p>
+                    ? <p className="m-0 text-sm"><Link to="/login" className="underline">{ts('book.signIn', 'Sign in')}</Link> {s.paymentMode === 'pay_later' ? ts('bk.sign_in_book', 'to book this time.') : ts('book.signInToPay', 'to pay by card and book this time.')}</p>
                     : <PillButton type="submit" full loading={busy} disabled={!startTime} form="ledup-book-form">{busy ? ts('book.booking', 'Booking…') : ts('book.bookThis', 'Book this time')}</PillButton>}
                 </div>
               </div>
