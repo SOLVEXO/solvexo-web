@@ -22,6 +22,8 @@ import { MegaPromoCards } from '../../navigation/MegaPromoCards';
 import { useNavRuleContext } from '../../navigation/useNavRuleContext';
 import { useInlineEditActive } from '../../inlineEdit';
 import { useHeaderScroll } from '../../navigation/useHeaderScroll';
+import { useInlineEdit } from '../../inlineEdit';
+import { DragZones } from '../../navigation/HeaderDragZones';
 import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
 import { svcTheme as t } from '../theme.config';
 import { SvcSectionRenderer } from '../sections/SvcSectionRenderer';
@@ -171,12 +173,15 @@ export function SvcNavbar() {
   const pages = usePublicPages(store.storeId);
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
+  const inline = useInlineEdit();
+  const [dragKind, setDragKind] = useState<'logo' | 'menu' | null>(null);
+  const [navFrom, setNavFrom] = useState<string | null>(null);
   const scroll = useHeaderScroll(t.stickyHeader ? 'always' : 'off', false);
   const variant = t.header;
   const centered = variant === 'centered';
   const searchFirst = variant === 'search-first';
   const padY = variant === 'compact' ? 3 : 8;
-  const tall = variant === 'centered' || variant === 'search-first';
+  const tall = (variant === 'centered' || variant === 'search-first') || (header?.menuPosition === 'below');
 
 
   // Menu items can carry show-when rules (signed-in state, country, language, schedule). The editor always shows every item.
@@ -216,12 +221,13 @@ export function SvcNavbar() {
   const ctaLink = bookTarget && (
     <NavAnchor link={bookTarget.link.startsWith('/') ? { to: bookTarget.link } : { href: bookTarget.link }} className="sv-book no-underline"><CalendarCheck size={16} aria-hidden />{bookTarget.label}</NavAnchor>
   );
-  const navList = (className: string): ReactNode => (
+  const navList = (className: string, justify = ''): ReactNode => (
     <>
-    <NavScrollRow mode={o.menuOverflow} more={{ label: ts('nav.more', 'More'), render: from => <NavMoreList items={items.slice(from)} accent={t.colors.accent} accentInk={t.colors.accentInk} /> }} className={`hidden min-w-0 lg:flex ${className}`} navClassName="items-center gap-7 [&>*]:shrink-0" wrapClassName="min-w-0 flex-wrap justify-center gap-y-1" ariaLabel={ts('pg.main', 'Main')}
+    <NavScrollRow mode={o.menuOverflow} more={{ label: ts('nav.more', 'More'), render: from => <NavMoreList items={items.slice(from)} accent={t.colors.accent} accentInk={t.colors.accentInk} /> }} className={`hidden min-w-0 lg:flex ${className}`} navClassName={`items-center gap-7 [&>*]:shrink-0 ${justify ? `w-full ${justify}` : ''}`} wrapClassName="min-w-0 flex-wrap justify-center gap-y-1" ariaLabel={ts('pg.main', 'Main')}
       arrow={{ bg: t.colors.bg, fg: t.colors.ink, border: t.colors.border, radius: t.buttonRadiusPx, fade: t.colors.bg }}>
       {items.map(item => (
-        <div key={item.id} className="group relative" data-nav-group={item.id}>
+        <div key={item.id} className="group relative" data-nav-group={item.id}
+          {...(inline && !header?.menuId ? { draggable: true, onDragStart: (e: React.DragEvent) => { e.stopPropagation(); setNavFrom(item.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', item.id); }, onDragOver: (e: React.DragEvent) => { if (navFrom) e.preventDefault(); }, onDrop: (e: React.DragEvent) => { if (!navFrom) return; e.preventDefault(); e.stopPropagation(); const to = /^nav-(\d+)$/.exec(item.id); if (to) inline.onEdit('header', navFrom, 'moveTo', to[1]); setNavFrom(null); }, onDragEnd: () => setNavFrom(null) } : {})}>
           <NavAnchor link={item.link} navStyle={item.style} className="sv-navlink inline-flex items-center gap-1 whitespace-nowrap px-3.5 py-2 text-sm font-semibold no-underline" style={{ color: t.colors.ink }}>
             {cased('menu', item.label)}<NavBadge badge={item.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} />{item.children.length > 0 && <ChevronDown size={13} aria-hidden />}
           </NavAnchor>
@@ -266,8 +272,30 @@ export function SvcNavbar() {
     <div className="px-4 pb-3 lg:hidden"><div className="mx-auto flex" style={{ maxWidth: t.layout.maxWidth }}><SvcPredictiveSearch inputId="sv-search-m" focusOnMount onDone={() => setSearchOpen(false)} /></div></div>
   );
 
+  // Seller's own layout (Customize > Header > Layout): logo position, menu position and menu alignment are independent. Without any of them the theme's "Header layout" decides, as before.
+  const custom = header?.logoPosition != null || header?.menuPosition != null || header?.navAlignment != null;
+  const below = o.menuPosition === 'below';
+  const justify = o.navAlignment === 'right' ? '[justify-content:safe_flex-end]' : o.navAlignment === 'center' ? '[justify-content:safe_center]' : 'justify-start';
+  const gridCols = o.logoPosition === 'left' ? 'lg:grid-cols-[auto_minmax(0,1fr)_auto]' : o.logoPosition === 'center' ? 'lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_auto_auto]';
+  const logoCell = o.logoPosition === 'left' ? '' : 'lg:col-start-2 lg:justify-self-center';
+  const navCell = below
+    ? 'lg:col-span-3 lg:col-start-1 lg:row-start-2 lg:pt-1'
+    : o.logoPosition === 'left' ? 'lg:col-start-2 lg:row-start-1 lg:px-4' : 'lg:col-start-1 lg:row-start-1';
+
   let rows: ReactNode;
-  if (centered) {
+  if (custom) {
+    rows = (
+      <>
+        <div className={`mx-auto flex items-center gap-4 lg:grid ${gridCols} lg:gap-x-4`} style={box}>
+          {menuButton}
+          <div className={`flex items-center ${logoCell}`} {...(inline ? { draggable: true, title: 'Drag to move the logo', onDragStart: (e: React.DragEvent) => { e.dataTransfer.setData('text/plain', 'logo'); setDragKind('logo'); }, onDragEnd: () => setDragKind(null) } : {})}>{logoLink}</div>
+          {searchOpen && o.showSearch ? <div className="flex min-w-0 flex-1 lg:col-span-3 lg:row-start-2"><SvcPredictiveSearch inputId="sv-search-x" focusOnMount onDone={() => setSearchOpen(false)} /></div> : <div className={`flex min-w-0 flex-1 ${navCell}`}>{inline && <span draggable title="Drag to move the menu" onDragStart={e => { e.dataTransfer.setData('text/plain', 'menu'); setDragKind('menu'); }} onDragEnd={() => setDragKind(null)} className="me-1 hidden cursor-grab select-none self-center rounded px-1 text-xs lg:inline" style={{ border: '1px dashed currentColor', opacity: 0.6 }}>⋮⋮</span>}{navList('flex-1', justify)}</div>}
+          <div className="ms-auto flex lg:col-start-3 lg:row-start-1 lg:justify-self-end">{icons}</div>
+        </div>
+        {mobileSearch}
+      </>
+    );
+  } else if (centered) {
     rows = (
       <>
         <div className="mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-4" style={box}>
@@ -306,10 +334,11 @@ export function SvcNavbar() {
       {t.topBar && bar && <TopBar bar={bar} />}
       <header ref={el => scroll.attach(el)} className="sv-header" style={{ ...scroll.style, color: t.colors.ink, fontFamily: t.fonts.body }}>
       <style>{headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk })}</style>
-        <div className={tall ? 'sv-dock sv-dock-tall' : 'sv-dock'} style={{ maxWidth: t.layout.maxWidth }}>{rows}</div>
+        <div className={tall ? 'sv-dock sv-dock-tall' : 'sv-dock'} style={{ maxWidth: t.layout.maxWidth, position: 'relative' }}>{rows}{inline && dragKind && <DragZones kind={dragKind} onPick={patch => { Object.entries(patch).forEach(([k, v]) => inline.onEdit('header', null, k, v)); setDragKind(null); }} />}</div>
       </header>
       {(header?.sections?.length ?? 0) > 0 && <SvcSectionRenderer sections={header?.sections ?? []} />}
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} items={items} logo={wordmark} accountTo={accountTo} wishlistCount={wishlistCount} />
     </>
   );
 }
+

@@ -81,7 +81,7 @@ export const baseManifest: ThemeManifest = {
   name: 'Gravity',
   supportsAnnouncementBar: true,
   headerOptionChoices: { iconSets: GRAVITY_ICON_SETS },
-  supportedHeaderOptions: ['logoPosition', 'sticky', 'menuOverflow', 'button', 'topBar', 'colours', 'icons', 'dropdown'],
+  supportedHeaderOptions: ['logoPosition', 'menuAlignment', 'sticky', 'menuOverflow', 'button', 'topBar', 'colours', 'icons', 'dropdown'],
   supportedFooterOptions: ['spacing', 'colours', 'headings', 'policyLinks', 'currency', 'defaultColumns'],
   templates: [
     { id: 'home', label: 'Home', group: 'home', showChrome: true, resource: { kind: 'store-page', pageType: 'home' } },

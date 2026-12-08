@@ -28,7 +28,8 @@ import { FashionPredictiveSearch } from './browse/FashionPredictiveSearch';
 import { FashionLocaleControls } from './FashionLocaleControls';
 import { FashionMobileNav } from './nav/MobileNavPanel';
 import { FashionSectionRenderer } from '../sections';
-import { EditableText, useInlineEditActive } from '../../inlineEdit';
+import { EditableText, useInlineEdit, useInlineEditActive } from '../../inlineEdit';
+import { DragZones } from '../../navigation/HeaderDragZones';
 import { HeaderCta, HeaderTopBar } from './nav/HeaderExtras';
 
 /** Fashion header: centered wordmark between the menu (left) and the icons (right), thin rule, calm hover states. */
@@ -105,6 +106,9 @@ export function FashionNavbar() {
 
   // Menu items can carry show-when rules (signed-in state, country, language, schedule). The editor always shows every item.
   const editing = useInlineEditActive();
+  const inline = useInlineEdit();
+  const [dragKind, setDragKind] = useState<'logo' | 'menu' | null>(null);
+  const [navFrom, setNavFrom] = useState<string | null>(null);
   const ruleCtx = useNavRuleContext(!!header?.blocks?.some(b => b.type === 'nav_link' && navHasSchedule([b.settings as StorefrontNavItemSettings])));
   const items: ResolvedStorefrontNavItem[] = useMemo(() => {
     const lookup = buildNavImageLookup([], collections);
@@ -168,17 +172,19 @@ export function FashionNavbar() {
       {o.topBar && <HeaderTopBar bar={o.topBar} fallbackBg={t.colors.ink} fallbackColor={t.colors.bg} fontFamily={t.fonts.body} maxWidth={t.layout.maxWidth} padX={t.layout.containerPadX} />}
       <header className="relative" ref={el => scroll.attach(el)} data-sx-header={scope} style={{ ...scroll.style, background: headerBg, color: fg, borderBottom: o.showDivider && !(transparent && scroll.clear) ? `1px solid ${t.colors.border}` : '1px solid transparent', fontFamily: t.fonts.body, backdropFilter: o.stickyMode !== 'off' ? 'saturate(1.4) blur(10px)' : undefined }}>
         <style>{headerNavCss(scope, { ...o, navHoverStyle: o.navHoverStyle === 'pill' ? 'none' : o.navHoverStyle }) + maisonNoLinkNavCss(scope, o) + headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk }) + BLOCK_STYLE_CSS}</style>
-        <div className={`mx-auto grid grid-cols-[1fr_auto_1fr] items-center ${layout.grid} ${layout.rows}`} style={{ maxWidth: t.layout.maxWidth, padding: `${padY}px ${t.layout.containerPadX}`, columnGap: 16 }}>
-          <div className={`col-start-1 row-start-1 flex min-w-0 items-center gap-2 ${layout.logo}`}>
+        <div className={`relative mx-auto grid grid-cols-[1fr_auto_1fr] items-center ${layout.grid} ${layout.rows}`} style={{ maxWidth: t.layout.maxWidth, padding: `${padY}px ${t.layout.containerPadX}`, columnGap: 16 }}>
+          {inline && dragKind && <DragZones kind={dragKind} onPick={patch => { Object.entries(patch).forEach(([k, v]) => inline.onEdit('header', null, k, v)); setDragKind(null); }} />}
+          <div className={`col-start-1 row-start-1 flex min-w-0 items-center gap-2 ${layout.logo}`} {...(inline ? { draggable: true, title: 'Drag to move the logo', onDragStart: (e: React.DragEvent) => { e.dataTransfer.setData('text/plain', 'logo'); setDragKind('logo'); }, onDragEnd: () => setDragKind(null) } : {})}>
             <button type="button" className={`${iconBtn} lg:hidden`} aria-label={ts('nav.openMenu', 'Open menu')} onClick={() => setMobileOpen(true)} style={{ color: fg }}><Menu size={22} /></button>
             <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex items-center no-underline" aria-label={store.name}>{wordmark}</NavAnchor>
           </div>
 
           <div className={`hidden min-w-0 lg:flex ${layout.nav}`}>
+            {inline && <span draggable title="Drag to move the menu" onDragStart={e => { e.dataTransfer.setData('text/plain', 'menu'); setDragKind('menu'); }} onDragEnd={() => setDragKind(null)} className="me-1 cursor-grab select-none self-center rounded px-1 text-xs" style={{ border: '1px dashed currentColor', opacity: 0.6 }}>⋮⋮</span>}
             <NavScrollRow mode={o.menuOverflow} more={{ label: ts('nav.more', 'More'), render: from => <NavMoreList items={items.slice(from)} accent={t.colors.accent} accentInk={t.colors.accentInk} /> }} navRef={navRef} ariaLabel={ts('pg.main', 'Main')} navClassName="items-center gap-1 [&>*]:shrink-0" wrapClassName="flex flex-wrap justify-center"
               arrow={{ bg: t.colors.bg, fg: t.colors.ink, border: t.colors.border, radius: Math.min(parseInt(String(t.buttonRadiusPx), 10) || 0, 14), fade: headerBg }}>
               {items.map(item => (
-                <div key={item.id} className="group relative" data-open={openMenu === item.id} data-dismissed={dismissedMenu === item.id} data-nav-group={item.id}
+                <div key={item.id} className="group relative" {...(inline && !header?.menuId ? { draggable: true, onDragStart: (e: React.DragEvent) => { e.stopPropagation(); setNavFrom(item.id); e.dataTransfer.setData('text/plain', item.id); }, onDragOver: (e: React.DragEvent) => { if (navFrom) e.preventDefault(); }, onDrop: (e: React.DragEvent) => { if (!navFrom) return; e.preventDefault(); e.stopPropagation(); const to = /^nav-(\d+)$/.exec(item.id); if (to) inline.onEdit('header', navFrom, 'moveTo', to[1]); setNavFrom(null); }, onDragEnd: () => setNavFrom(null) } : {})} data-open={openMenu === item.id} data-dismissed={dismissedMenu === item.id} data-nav-group={item.id}
                   onMouseEnter={() => { if (dismissedMenu === item.id) setDismissedMenu(null); }} onFocus={() => { if (dismissedMenu === item.id) setDismissedMenu(null); }}>
                   <div className={`inline-flex items-center rounded-full transition-colors ${o.navHoverStyle !== 'underline' ? 'group-hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)] group-data-[open=true]:bg-[color-mix(in_srgb,currentColor_8%,transparent)] group-data-[dismissed=true]:bg-transparent!' : ''}`}>
                   <NavAnchor link={item.link} {...styledNav(item.style, `inline-block whitespace-nowrap rounded-full py-2 text-sm font-medium no-underline ${item.children.length > 0 ? 'pl-4 pr-1' : 'px-4'}`, { color: fg })}>{/^nav-\d+$/.test(item.id) && !header?.menuId ? <EditableText value={item.label} settingKey="label" blockId={item.id} /> : cased('menu', item.label)}<NavBadge badge={item.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>

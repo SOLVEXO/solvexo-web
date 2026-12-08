@@ -20,7 +20,8 @@ import { NavBadge } from '../../navigation/NavBadge';
 import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
 import { useNavRuleContext } from '../../navigation/useNavRuleContext';
-import { useInlineEditActive } from '../../inlineEdit';
+import { useInlineEdit, useInlineEditActive } from '../../inlineEdit';
+import { DragZones } from '../../navigation/HeaderDragZones';
 import { useHeaderScroll } from '../../navigation/useHeaderScroll';
 import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
 import { techTheme as t } from '../theme.config';
@@ -180,6 +181,9 @@ export function TechNavbar() {
 
   // Menu items can carry show-when rules (signed-in state, country, language, schedule). The editor always shows every item.
   const editing = useInlineEditActive();
+  const inline = useInlineEdit();
+  const [dragKind, setDragKind] = useState<'logo' | 'menu' | null>(null);
+  const [navFrom, setNavFrom] = useState<string | null>(null);
   const ruleCtx = useNavRuleContext(!!header?.blocks?.some(b => b.type === 'nav_link' && navHasSchedule([b.settings as StorefrontNavItemSettings])));
   const items: ResolvedStorefrontNavItem[] = useMemo(() => {
     const lookup = buildNavImageLookup([], collections);
@@ -214,12 +218,13 @@ export function TechNavbar() {
   const ctaLink = cta && (
     <NavAnchor link={cta.link.startsWith('/') ? { to: cta.link } : { href: cta.link }} className="tx-btn tx-btn-sm no-underline" style={{ ...techButtonStyle('outline'), borderRadius: t.buttonRadiusPx }}>{cta.label}</NavAnchor>
   );
-  const navList = (className: string): ReactNode => (
+  const navList = (className: string, justify = ''): ReactNode => (
     <>
-    <NavScrollRow mode={o.menuOverflow} more={{ label: ts('nav.more', 'More'), render: from => <NavMoreList items={items.slice(from)} accent={t.colors.accent} accentInk={t.colors.accentInk} /> }} className={`hidden min-w-0 lg:flex ${className}`} navClassName="items-center gap-7 [&>*]:shrink-0" wrapClassName="min-w-0 flex-wrap justify-center gap-y-1" ariaLabel={ts('pg.main', 'Main')}
+    <NavScrollRow mode={o.menuOverflow} more={{ label: ts('nav.more', 'More'), render: from => <NavMoreList items={items.slice(from)} accent={t.colors.accent} accentInk={t.colors.accentInk} /> }} className={`hidden min-w-0 lg:flex ${className}`} navClassName={`items-center gap-7 [&>*]:shrink-0 ${justify ? `w-full ${justify}` : ''}`} wrapClassName="min-w-0 flex-wrap justify-center gap-y-1" ariaLabel={ts('pg.main', 'Main')}
       arrow={{ bg: t.colors.bg, fg: t.colors.ink, border: t.colors.border, radius: t.buttonRadiusPx, fade: t.colors.bg }}>
       {items.map(item => (
-        <div key={item.id} className="group relative" data-nav-group={item.id}>
+        <div key={item.id} className="group relative" data-nav-group={item.id}
+          {...(inline && !header?.menuId ? { draggable: true, onDragStart: (e: React.DragEvent) => { e.stopPropagation(); setNavFrom(item.id); e.dataTransfer.setData('text/plain', item.id); }, onDragOver: (e: React.DragEvent) => { if (navFrom) e.preventDefault(); }, onDrop: (e: React.DragEvent) => { if (!navFrom) return; e.preventDefault(); e.stopPropagation(); const to = /^nav-(\d+)$/.exec(item.id); if (to) inline.onEdit('header', navFrom, 'moveTo', to[1]); setNavFrom(null); }, onDragEnd: () => setNavFrom(null) } : {})}>
           <NavAnchor link={item.link} navStyle={item.style} className="tx-navlink inline-flex items-center gap-1 whitespace-nowrap py-3 text-sm font-medium no-underline" style={{ color: t.colors.ink }}>
             {cased('menu', item.label)}<NavBadge badge={item.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} />{item.children.length > 0 && <ChevronDown size={13} aria-hidden />}
           </NavAnchor>
@@ -263,8 +268,29 @@ export function TechNavbar() {
     <div className="px-4 pb-3 lg:hidden"><div className="mx-auto flex" style={{ maxWidth: t.layout.maxWidth }}><TechPredictiveSearch inputId="tx-search-m" focusOnMount onDone={() => setSearchOpen(false)} /></div></div>
   );
 
+  // Seller's own layout (Customize > Header > Layout): logo position, menu position and menu alignment are independent. Without any of them the theme's "Header layout" decides, as before.
+  const custom = header?.logoPosition != null || header?.menuPosition != null || header?.navAlignment != null;
+  const below = o.menuPosition === 'below';
+  const justify = o.navAlignment === 'right' ? '[justify-content:safe_flex-end]' : o.navAlignment === 'center' ? '[justify-content:safe_center]' : 'justify-start';
+  const gridCols = o.logoPosition === 'left' ? 'lg:grid-cols-[auto_minmax(0,1fr)_auto]' : o.logoPosition === 'center' ? 'lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_auto_auto]';
+  const logoCell = o.logoPosition === 'left' ? '' : 'lg:col-start-2 lg:justify-self-center';
+  const navCell = below
+    ? 'lg:col-span-3 lg:col-start-1 lg:row-start-2 lg:pt-1'
+    : o.logoPosition === 'left' ? 'lg:col-start-2 lg:row-start-1 lg:px-4' : 'lg:col-start-1 lg:row-start-1';
+
   let rows: ReactNode;
-  if (centered) {
+  if (custom) {
+    rows = (
+      <>
+        <div className={`mx-auto flex items-center gap-4 lg:grid ${gridCols} lg:gap-x-4`} style={box}>
+          {menuButton}
+          <div className={`flex items-center ${logoCell}`} {...(inline ? { draggable: true, title: 'Drag to move the logo', onDragStart: (e: React.DragEvent) => { e.dataTransfer.setData('text/plain', 'logo'); setDragKind('logo'); }, onDragEnd: () => setDragKind(null) } : {})}>{logoLink}</div>
+          {searchOpen && o.showSearch ? <div className="flex min-w-0 flex-1 lg:col-span-3 lg:row-start-2"><TechPredictiveSearch inputId="tx-search-x" focusOnMount onDone={() => setSearchOpen(false)} /></div> : <div className={`flex min-w-0 flex-1 ${navCell}`}>{inline && <span draggable title="Drag to move the menu" onDragStart={e => { e.dataTransfer.setData('text/plain', 'menu'); setDragKind('menu'); }} onDragEnd={() => setDragKind(null)} className="me-1 hidden cursor-grab select-none self-center rounded px-1 text-xs lg:inline" style={{ border: '1px dashed currentColor', opacity: 0.6 }}>⋮⋮</span>}{navList('flex-1', justify)}</div>}
+          <div className="ms-auto flex lg:col-start-3 lg:row-start-1 lg:justify-self-end">{icons}</div>
+        </div>
+      </>
+    );
+  } else if (centered) {
     rows = (
       <>
         <div className="mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-4" style={box}>
@@ -303,7 +329,7 @@ export function TechNavbar() {
       {t.topBar && bar && <TopBar bar={bar} />}
       <header ref={el => scroll.attach(el)} className="relative" style={{ ...scroll.style, background: t.colors.bg, color: t.colors.ink, borderBottom: `1px solid ${t.colors.border}`, fontFamily: t.fonts.body }}>
       <style>{headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk })}</style>
-        {rows}
+        <div className="relative">{rows}{inline && dragKind && <DragZones kind={dragKind} onPick={patch => { Object.entries(patch).forEach(([k, v]) => inline.onEdit('header', null, k, v)); setDragKind(null); }} />}</div>
       </header>
       {(header?.sections?.length ?? 0) > 0 && <TechSectionRenderer sections={header?.sections ?? []} />}
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} items={items} logo={wordmark} accountTo={accountTo} wishlistCount={wishlistCount} />

@@ -136,3 +136,12 @@ article[data-fx-align='center'] .lb-card-body :is(p.flex, ul.flex, div.flex.item
 .lb-card[data-fx-hover='lift']:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgba(2, 2, 3, .3); }
 .lb-card[data-fx-hover='none']:hover { transform: none; box-shadow: none; }
 .lb-card[data-fx-align='center'] > :is(p, a, div:not(.relative)) { text-align: center; align-items: center; justify-content: center; }
+
+/* Seller's header layout (desktop): logo position and menu alignment. Unset = the design as before. */
+@media (min-width: 1024px) {
+  .fc-row[data-logo='center'] .fc-logo { order: 2; margin-inline: auto; }
+  .fc-row[data-logo='right'] .fc-logo { order: 2; margin-inline: auto 0; }
+  .fc-row[data-logo='center'] .fc-actions, .fc-row[data-logo='right'] .fc-actions { order: 3; margin-inline-start: 0; }
+  .fc-row[data-navalign='center']:not([data-logo='center']):not([data-logo='right']) .fc-nav { margin-inline: auto; }
+  .fc-row[data-navalign='right']:not([data-logo='center']):not([data-logo='right']) .fc-nav { margin-inline: auto 0; }
+}

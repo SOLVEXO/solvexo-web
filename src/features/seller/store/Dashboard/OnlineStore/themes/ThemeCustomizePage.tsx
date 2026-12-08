@@ -333,8 +333,27 @@ export function ThemeCustomizePage() {
   const handleChromeEdit = (part: 'header' | 'footer', blockId: string | null, key: string, value: string) => {
     const hd = hf.headerDraft;
     const ft = hf.footerDraft;
+    // Dragging the logo / menu inside the preview sets the header layout (same fields as the Layout panel).
+    if (part === 'header' && !blockId && ['logoPosition', 'menuPosition', 'navAlignment'].includes(key)) {
+      if (!hd) return;
+      hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), [key]: value } }));
+      return;
+    }
     if (!hd || !ft || !blockId) return;
     if (part === 'header') {
+      // Dragging a menu link onto another one reorders the links (only for links typed in the header, not for a shared menu).
+      if (key === 'moveTo' && !hd.menuId) {
+        const from = /^nav-(\d+)$/.exec(blockId);
+        const to = Number(value);
+        const navs = hd.blocks.filter(b => b.type === 'nav_link' && b.enabled !== false);
+        if (!from || !Number.isInteger(to) || to < 0 || to >= navs.length || Number(from[1]) >= navs.length || Number(from[1]) === to) return;
+        const ordered = navs.slice();
+        const [moved] = ordered.splice(Number(from[1]), 1);
+        ordered.splice(to, 0, moved);
+        let k = 0;
+        hf.editor.edit(prev => ({ ...prev!, header: { ...hd, blocks: hd.blocks.map(b => (navs.includes(b) ? ordered[k++] : b)) } }));
+        return;
+      }
       if (hd.menuId) return;
       const m = /^nav-(\d+)$/.exec(blockId);
       if (!m) return;

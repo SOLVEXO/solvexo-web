@@ -17,6 +17,7 @@ import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu'
 import { GravityMobileMenu } from './GravityMobileMenu';
 import { GravityAnnouncement } from './GravityAnnouncement';
 import { useGravityNav } from './useGravityNav';
+import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import '../gravity-chrome.css';
 
 const accordionLook = {
@@ -60,6 +61,7 @@ export function GravityNavbar() {
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
   const logoUrl = header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo;
   const logo = logoImageProps(o);
+  const hd = useHeaderDrag({ below: false });
   const loggedIn = TokenStorage.isLoggedIn();
 
   useEffect(() => {
@@ -83,22 +85,24 @@ export function GravityNavbar() {
       <GravityAnnouncement bar={o.topBar} full={stuck} />
       <div className="gx-hwrap">
         <header className={`gx-header ${stuck ? 'is-stuck' : ''}`}>
-          <div className="gx-header-in">
+          <div className="gx-header-in" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined}>
+            {hd.zones}
             <div className="gx-burger-slot" style={{ display: 'contents' }}>
               <button type="button" className="gx-iconbtn gx-burger" aria-label={ts('nav.openMenu', 'Open menu')} aria-expanded={menuOpen} onClick={() => { setSearchOpen(false); setMenuOpen(true); }}>
                 <Menu aria-hidden />
               </button>
             </div>
-            <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="gx-logo">
+            <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="gx-logo" dragProps={hd.logoProps}>
               {logoUrl ? <img src={logoUrl} alt={store.name} className={logo.className} style={logo.style} /> : <span>{store.name}</span>}
             </NavAnchor>
 
             <nav className="gx-nav" aria-label={ts('nav.main', 'Main')}>
+              {hd.menuHandle}
               {items.map(it => {
                 const mega = isMega(it) && !(mobileMenuOptions.desktopAccordion && it.menuStyle !== 'mega');
                 const hasKids = it.children.length > 0;
                 return (
-                  <div key={it.id} className={`gx-nav-li ${mega ? 'is-mega' : ''}`}>
+                  <div key={it.id} className={`gx-nav-li ${mega ? 'is-mega' : ''}`} {...hd.navItemProps(it.id, !header?.menuId)}>
                     <NavAnchor link={it.link} navStyle={it.style} className={`gx-nav-link ${!mega ? 'is-slide' : ''}`} style={noCase}>
                       <span className="gx-nav-label"><span>{cased('menu', it.label)}</span><span aria-hidden>{cased('menu', it.label)}</span></span>
                       {hasKids && <ChevronDown className="gx-chev" aria-hidden />}

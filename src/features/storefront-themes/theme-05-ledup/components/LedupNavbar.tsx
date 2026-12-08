@@ -15,6 +15,7 @@ import { NavBadge } from '../../navigation/NavBadge';
 import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { NavScrollRow } from '../../navigation/NavScrollRow';
 import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
+import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
 import { ledupTheme } from '../theme.config';
 import { LedupMegaMenu } from './LedupMegaMenu';
@@ -41,6 +42,7 @@ export function LedupNavbar() {
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
   const logoUrl = header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo;
   const logo = logoImageProps(o);
+  const hd = useHeaderDrag({ below: false });
   const cta = o.cta;
   const iconPrefs = resolveIconPrefs(o, LEDUP_ICON_SETS);
   const panelOpen = megaId !== null || searchOpen;
@@ -86,8 +88,9 @@ export function LedupNavbar() {
       )}
       {panelOpen && <div className="ld-backdrop" aria-hidden onClick={closeAll} />}
       <header className={`ld-header ${megaId ? 'ld-header--menu' : ''} ${searchOpen ? 'ld-header--glass' : ''}`} onMouseLeave={() => setMegaId(null)}>
-        <div className="ld-header-row">
-          <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex shrink-0 items-center text-stone-900 no-underline">
+        <div className="ld-header-row" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} style={{ position: 'relative' }}>
+          {hd.zones}
+          <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex shrink-0 items-center text-stone-900 no-underline" dragProps={hd.logoProps}>
             {logoUrl
               ? <img src={logoUrl} alt={store.name} className={logo.className} style={{ ...logo.style, transition: 'filter .3s ease', ...(onDark ? { filter: 'brightness(0) invert(1)' } : {}) }} />
               : <span className="whitespace-nowrap text-2xl font-bold tracking-tight" style={{ color: onDark ? '#fff' : 'var(--ld-accent)', transition: 'color .3s ease' }}>{store.name}</span>}
@@ -95,14 +98,15 @@ export function LedupNavbar() {
 
           <NavScrollRow mode={o.menuOverflow} more={{ label: ts('nav.more', 'More'), render: from => <NavMoreList items={items.slice(from)} accent="#4b423b" accentInk="#ffffff" /> }} ariaLabel={ts('nav.main', 'Main')} className="ld-glass-pill" navClassName="items-center [justify-content:safe_center] [&>*]:shrink-0" wrapClassName="flex-wrap justify-center"
             arrow={{ bg: '#ffffff', fg: '#4b423b', border: '#e2dedb', radius: 9999, fade: 'rgba(246,246,246,.96)' }}>
+            {hd.menuHandle}
             {items.map(it => {
               const hasKids = it.children.length > 0;
               if (!hasKids) {
-                return <NavAnchor key={it.id} link={it.link} navStyle={it.style} className="ld-navlink" onMouseEnter={() => setMegaId(null)}>{cased('menu', it.label)}<NavBadge badge={it.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></NavAnchor>;
+                return <NavAnchor key={it.id} link={it.link} navStyle={it.style} className="ld-navlink" dragProps={hd.navItemProps(it.id, !header?.menuId)} onMouseEnter={() => setMegaId(null)}>{cased('menu', it.label)}<NavBadge badge={it.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></NavAnchor>;
               }
               const open = megaId === it.id;
               return (
-                <button key={it.id} type="button" className="ld-navlink inline-flex items-center gap-1" aria-expanded={open} aria-haspopup="true"
+                <button key={it.id} type="button" className="ld-navlink inline-flex items-center gap-1" {...hd.navItemProps(it.id, !header?.menuId)} aria-expanded={open} aria-haspopup="true"
                   onClick={() => { setSearchOpen(false); setMegaId(open ? null : it.id); }} onMouseEnter={() => { setSearchOpen(false); setMegaId(it.id); }}>
                   {cased('menu', it.label)}<NavBadge badge={it.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" />
                   <ChevronDown size={13} className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden />
@@ -111,7 +115,7 @@ export function LedupNavbar() {
             })}
           </NavScrollRow>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="ld-header-actions flex shrink-0 items-center gap-2">
             {cta && (
               <Link to={cta.link} className="ld-ctabtn ld-cta-desktop">{cta.label} <ArrowUpRight size={13} aria-hidden /></Link>
             )}

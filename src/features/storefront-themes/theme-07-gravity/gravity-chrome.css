@@ -111,6 +111,21 @@
 }
 .gv-root .gx-burger { display: none; }
 
+/* Seller's header layout (desktop only): logo position and menu alignment. Unset = the design above. */
+@media (min-width: 1241px) {
+  .gv-root .gx-header-in[data-logo='center'], .gv-root .gx-header-in[data-logo='right'] { grid-template-columns: 1fr auto 1fr; }
+  .gv-root .gx-header-in[data-logo='center'] .gx-logo, .gv-root .gx-header-in[data-logo='right'] .gx-logo { grid-column: 2; grid-row: 1; justify-self: center; }
+  .gv-root .gx-header-in[data-logo='center'] .gx-nav, .gv-root .gx-header-in[data-logo='right'] .gx-nav { grid-column: 1; grid-row: 1; }
+  .gv-root .gx-header-in[data-logo='center'] .gx-actions, .gv-root .gx-header-in[data-logo='right'] .gx-actions { grid-column: 3; grid-row: 1; }
+  .gv-root .gx-header-in[data-logo='right'] { grid-template-columns: 1fr auto auto; }
+  .gv-root .gx-header-in[data-logo='center'] .gx-nav-li, .gv-root .gx-header-in[data-logo='right'] .gx-nav-li { flex-shrink: 0; }
+  .gv-root .gx-header-in[data-logo='center'] .gx-nav, .gv-root .gx-header-in[data-logo='right'] .gx-nav { min-width: 0; overflow: hidden; justify-content: flex-start; }
+  .gv-root .gx-header-in[data-logo='center'] .gx-nav-link, .gv-root .gx-header-in[data-logo='right'] .gx-nav-link { padding: 0 9px; }
+  .gv-root .gx-header-in[data-navalign='left'] .gx-nav { justify-content: flex-start; }
+  .gv-root .gx-header-in[data-navalign='center'] .gx-nav { justify-content: center; }
+  .gv-root .gx-header-in[data-navalign='right'] .gx-nav { justify-content: flex-end; }
+}
+
 /* ---------- Mobile / tablet header (<= 1240px) ---------- */
 @media (max-width: 1240px) {
   .gv-root { --gv-header-h: 56px; }

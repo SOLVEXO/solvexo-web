@@ -12,6 +12,7 @@ import { useCartDrawer } from '../../cartDrawerContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
+import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
 import { freshcartTheme } from '../theme.config';
 import { FreshcartSearchPanel } from './FreshcartSearchPanel';
@@ -39,6 +40,7 @@ export function FreshcartNavbar() {
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
   const logoUrl = header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo;
   const logo = logoImageProps(o);
+  const hd = useHeaderDrag({ below: false });
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- close the open panels when the route changes
@@ -81,8 +83,9 @@ export function FreshcartNavbar() {
         </div>
       )}
       <header className="bg-white border-b border-gray-200">
-        <div className="mx-auto flex max-w-screen-xl flex-wrap items-center gap-5 p-4">
-          <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex shrink-0 items-center no-underline">
+        <div className="fc-row relative mx-auto flex max-w-screen-xl flex-wrap items-center gap-5 p-4" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined}>
+          {hd.zones}
+          <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="fc-logo flex shrink-0 items-center no-underline" dragProps={hd.logoProps}>
             {logoUrl
               ? <img src={logoUrl} alt={store.name} className={logo.className} style={logo.style} />
               : <span className="whitespace-nowrap text-2xl font-bold tracking-tight text-green-600">{store.name}</span>}
@@ -95,9 +98,10 @@ export function FreshcartNavbar() {
             </button>
           )}
 
-          <nav className="hidden lg:flex items-center gap-8" aria-label={ts('nav.main', 'Main')}>
+          <nav className="fc-nav hidden lg:flex items-center gap-8" aria-label={ts('nav.main', 'Main')}>
+            {hd.menuHandle}
             {items.map(it => (
-              <NavAnchor key={it.id} link={it.link} navStyle={it.style}
+              <NavAnchor key={it.id} link={it.link} navStyle={it.style} dragProps={hd.navItemProps(it.id, !header?.menuId)}
                 onMouseEnter={it.children.length > 0 ? () => setMega(it.id) : undefined}
                 onFocus={it.children.length > 0 ? () => setMega(it.id) : undefined}
                 className="text-gray-900 hover:text-green-700">
@@ -106,7 +110,7 @@ export function FreshcartNavbar() {
             ))}
           </nav>
 
-          <div className="ms-auto flex items-center gap-4">
+          <div className="fc-actions ms-auto flex items-center gap-4">
             {o.showSearch && (
               <button type="button" aria-label={ts('nav.search', 'Search')} onClick={() => { setSearchOpen(v => !v); setMobileOpen(false); }}
                 className="text-gray-600 hover:text-green-700">
