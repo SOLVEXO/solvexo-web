@@ -47,6 +47,8 @@ export interface DigitalMeta {
   linkExpiryDays:       number | null;
   /** "Only N copies will be sold"; null/absent = unlimited. */
   copiesLimit?:         number | null;
+  /** Digital bundle: ids of the digital products this one also gives. */
+  bundleProductIds?:    string[];
   pdfStampingEnabled:   boolean;
   licenseType:          'personal' | 'single_classroom' | 'school' | 'commercial';
   buyerDeliveryMessage: string;
