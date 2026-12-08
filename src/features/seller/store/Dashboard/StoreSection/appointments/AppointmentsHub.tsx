@@ -6,7 +6,7 @@ import {
   apiUpdateBookableService, apiListServicePackages, apiCreateServicePackage, apiUpdateServicePackage, apiArchiveServicePackage,
   apiSellerRescheduleBooking, apiMarkBookingNoShow, apiMarkBookingBalancePaid, apiListProviders, apiCalendarFeedLink, apiListResources, apiSetBookingTip,
   type ServiceResource, type BookableService, type BookingRow, type LocationType, type PaymentMode, type ServiceInput, type ServiceStatus,
-  type ServiceAvailabilityData, type ServicePackage,
+  type ServiceAvailabilityData, type ServicePackage, type PackageInput, type PackagePayMode,
 } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { ClosedDaysModal } from './ClosedDaysModal';
@@ -18,6 +18,7 @@ import { CalendarTab } from './CalendarTab';
 import { ClientsTab } from './ClientsTab';
 import { NewBookingModal } from './NewBookingModal';
 import { WaitlistTab } from './WaitlistTab';
+import { PackagePurchasesTab } from './PackagePurchasesTab';
 import { ReportsTab } from './ReportsTab';
 import { SettingsTab } from './SettingsTab';
 import { ReviewsTab } from './ReviewsTab';
@@ -232,17 +233,18 @@ function PackagesModal({ storeId, service, onClose }: { storeId: string; service
   const [sessions, setSessions] = useState('5');
   const [price, setPrice] = useState('');
   const [days, setDays] = useState('90');
+  const [payMode, setPayMode] = useState<'' | PackagePayMode>('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
   const open = (p: ServicePackage | 'new') => {
     setEditing(p); setErr('');
-    if (p === 'new') { setName(''); setSessions('5'); setPrice(''); setDays('90'); }
-    else { setName(p.name); setSessions(String(p.sessionsCount)); setPrice(String(p.price)); setDays(String(p.validityDays)); }
+    if (p === 'new') { setName(''); setSessions('5'); setPrice(''); setDays('90'); setPayMode(''); }
+    else { setName(p.name); setSessions(String(p.sessionsCount)); setPrice(String(p.price)); setDays(String(p.validityDays)); setPayMode(p.paymentMode ?? ''); }
   };
 
   async function save() {
-    const body = { name: name.trim(), sessionsCount: Number(sessions), price: Number(price), validityDays: Number(days) };
+    const body: PackageInput = { name: name.trim(), sessionsCount: Number(sessions), price: Number(price), validityDays: Number(days), ...(payMode ? { paymentMode: payMode } : {}) };
     if (!body.name) { setErr('Give the package a name.'); return; }
     if (!Number.isInteger(body.sessionsCount) || body.sessionsCount < 2) { setErr('A package needs at least 2 sessions.'); return; }
     if (!(body.price > 0)) { setErr('Enter a price above 0.'); return; }
@@ -265,7 +267,7 @@ function PackagesModal({ storeId, service, onClose }: { storeId: string; service
       footer={<Button size="sm" variant="outline" onClick={onClose}>Close</Button>}>
       {error ? <ErrorLine message={error} onRetry={retry} /> : (
         <div className="flex flex-col gap-3 text-[13px]">
-          <p className="m-0 text-slate">A package sells several sessions at one price. Clients pay once by card, then book each session from the package. Packages need card payments (your connected Stripe account).</p>
+          <p className="m-0 text-slate">A package sells several sessions at one price. Clients pay once (by card, or to you directly when you choose that below), then book each session from the package.</p>
           {editing ? (
             <div className="flex flex-col gap-2 rounded-lg border border-bone p-3">
               <Input label="Package name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. 5 sessions" />
@@ -274,6 +276,8 @@ function PackagesModal({ storeId, service, onClose }: { storeId: string; service
                 <Input label={`Price (${service.currency})`} type="number" min={0} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} />
                 <Input label="Valid (days)" type="number" min={1} value={days} onChange={(e) => setDays(e.target.value)} />
               </div>
+              <label className="flex flex-col gap-1 text-[12px] text-slate">How does the client pay?<Select value={payMode} onChange={(e) => setPayMode(e.target.value as '' | PackagePayMode)}><option value="">Same as this service</option><option value="online">By card online (needs a connected card account)</option><option value="pay_later">At the store / bank transfer: I mark it paid</option></Select></label>
+              {payMode === 'pay_later' && <p className="m-0 text-[12px] text-slate">The client reserves the package, pays you directly, and you press Mark as paid in the Packages tab. Only then can the client use the sessions. Solvexo never touches this money.</p>}
               {err && <p role="alert" className="m-0 text-error">{err}</p>}
               <div className="flex gap-2"><Button size="sm" loading={busy} onClick={() => void save()}>Save package</Button><Button size="sm" variant="outline" onClick={() => setEditing(null)}>Cancel</Button></div>
             </div>
@@ -448,7 +452,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
 
 export default function AppointmentsHub() {
   const { storeId, store } = useStoreWorkspace();
-  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'reports' | 'team' | 'reviews' | 'settings'>('services');
+  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'packages' | 'reports' | 'team' | 'reviews' | 'settings'>('services');
   const currency = store?.baseCurrency ?? 'USD';
   const toast = useToast();
   const [creating, setCreating] = useState(false);
@@ -462,10 +466,10 @@ export default function AppointmentsHub() {
       <StorePageHeader title="Appointments" subtitle="Services clients can book: consultations, coaching, visits"
         actions={<><Button size="sm" variant="outline" onClick={() => void copyFeed()}>Sync to my calendar</Button><Button size="sm" disabled={!lists.data} onClick={() => setCreating(true)}>New appointment</Button></>} />
       <div className="flex flex-col gap-4 px-4 pt-5 pb-10 lg:px-7">
-        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }, { id: 'reviews', label: 'Reviews' }, { id: 'settings', label: 'Settings' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
+        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'packages', label: 'Packages' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }, { id: 'reviews', label: 'Reviews' }, { id: 'settings', label: 'Settings' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
         {creating && lists.data && <NewBookingModal storeId={storeId} services={lists.data.services} providers={lists.data.providers} onClose={() => setCreating(false)} onCreated={() => setRefresh((n) => n + 1)} />}
         <div key={refresh} className="contents">
-        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'reviews' ? <ReviewsTab storeId={storeId} /> : tab === 'settings' ? <SettingsTab storeId={storeId} /> : tab === 'clients' ? <ClientsTab storeId={storeId} currency={currency} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'reports' ? <ReportsTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
+        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'reviews' ? <ReviewsTab storeId={storeId} /> : tab === 'settings' ? <SettingsTab storeId={storeId} /> : tab === 'clients' ? <ClientsTab storeId={storeId} currency={currency} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'packages' ? <PackagePurchasesTab storeId={storeId} currency={currency} /> : tab === 'reports' ? <ReportsTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
         </div>
       </div>
     </>

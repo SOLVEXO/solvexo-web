@@ -1817,6 +1817,8 @@
     "new_day": "Ngày mới",
     "no_times": "Ngày này không còn giờ trống. Hãy thử ngày khác.",
     "pkg_bought": "Đã mua gói \"{{name}}\". Hãy chọn giờ bên dưới và tích vào \"Dùng một buổi từ gói của tôi\".",
+    "pkg_reserve": "Đặt trước (thanh toán tại cửa hàng)",
+    "pkg_reserved": "Đã đặt trước gói \"{{name}}\". Hãy thanh toán tại cửa hàng, gói sẽ mở ngay khi họ xác nhận.",
     "rate_comment": "Hãy cho người khác biết bạn thích điều gì (tùy chọn)",
     "rate_err": "Không thể gửi đánh giá của bạn.",
     "rate_pick": "Chọn điểm từ 1 đến 5.",

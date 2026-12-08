@@ -1832,6 +1832,8 @@
     "new_day": "Neuer Tag",
     "no_times": "An diesem Tag sind keine Zeiten frei. Versuchen Sie einen anderen Tag.",
     "pkg_bought": "Paket „{{name}}“ gekauft. Wählen Sie unten eine Zeit und aktivieren Sie „Eine Sitzung aus meinem Paket verwenden“.",
+    "pkg_reserve": "Reservieren (Zahlung im Geschäft)",
+    "pkg_reserved": "Paket „{{name}}“ reserviert. Zahlen Sie im Geschäft, sobald die Zahlung bestätigt ist, wird es freigeschaltet.",
     "rate_comment": "Sagen Sie anderen, was Ihnen gefallen hat (optional)",
     "rate_err": "Ihre Bewertung konnte nicht gesendet werden.",
     "rate_pick": "Wählen Sie eine Bewertung von 1 bis 5.",

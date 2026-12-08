@@ -1,4 +1,4 @@
-import type { LocationType } from '@/api/services/bookings';
+import type { LocationType, ServicePackage } from '@/api/services/bookings';
 import { ts } from '@/utils/tStatic';
 
 /** Read at call time so the page language is always the current one. */
@@ -22,3 +22,5 @@ export function statusLabel(status: string): string {
     default: return status.replace(/_/g, ' ');
   }
 }
+/** The buy button of a package: a package the client pays the store for is a reservation, not a card payment. */
+export const pkgBuyLabel = (p: ServicePackage, cardLabel: string) => (p.paysLater ? ts('bkx.pkg_reserve', 'Reserve (pay at the store)') : cardLabel);

@@ -248,8 +248,9 @@ export const apiSaveServiceAvailability = (storeId: string, serviceId: string, d
     })),
   }) as Promise<{ conflicts?: AvailabilityConflict[] }>).then((r) => r.conflicts ?? []);
 
-export interface ServicePackage { _id: string; name: string; sessionsCount: number; price: number; currency: string; validityDays: number; status: 'active' | 'archived' }
-export interface PackageInput { name: string; sessionsCount: number; price: number; validityDays: number }
+export type PackagePayMode = 'online' | 'pay_later';
+export interface ServicePackage { _id: string; name: string; sessionsCount: number; price: number; currency: string; validityDays: number; status: 'active' | 'archived'; paymentMode?: PackagePayMode | null; /** Set by the server on the public list: true when the customer pays the store directly. */ paysLater?: boolean }
+export interface PackageInput { name: string; sessionsCount: number; price: number; validityDays: number; paymentMode?: PackagePayMode }
 
 export const apiListServicePackages = (storeId: string, serviceId: string) =>
   (client.get(`${base(storeId)}/services/${serviceId}/packages`) as Promise<Wrapped<ServicePackage[]>>).then((r) => r.data);
@@ -343,3 +344,13 @@ export const apiIntakeFileUrl = (storeId: string, bookingId: string, fileId: str
 
 /** The time on a slot button; a group class also says how many seats are left. */
 export const slotText = (sl: PublicSlot, left: (n: number) => string) => (sl.capacity && sl.capacity > 1 && sl.spotsLeft != null ? sl.startTime + ' · ' + left(sl.spotsLeft) : sl.startTime);
+
+// ── Packages the client will pay for at the store (seller side) ─────────────────────────────────────────────────────────
+export interface PackagePurchaseRow {
+  _id: string; packageName: string; serviceName: string; buyerName: string; buyerEmail: string; sessionsTotal: number; sessionsRemaining: number;
+  amountPaid: number; amountDue: number; currency: string; status: 'awaiting_payment' | 'active' | 'expired' | 'fully_used' | 'cancelled'; createdAt: string; expiresAt: string;
+}
+export const apiListPackagePurchases = (storeId: string, status?: string) =>
+  (client.get(`${base(storeId)}/package-purchases`, { params: status ? { status } : {} }) as Promise<Wrapped<PackagePurchaseRow[]>>).then((r) => r.data ?? []);
+export const apiMarkPackagePaid = (storeId: string, id: string) => client.patch(`${base(storeId)}/package-purchases/${id}/paid`, {}) as Promise<unknown>;
+export const apiCancelPendingPackage = (storeId: string, id: string) => client.patch(`${base(storeId)}/package-purchases/${id}/cancel`, {}) as Promise<unknown>;

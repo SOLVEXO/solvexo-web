@@ -1832,6 +1832,8 @@
     "new_day": "Yeni gün",
     "no_times": "Bu günde boş saat yok. Başka bir gün deneyin.",
     "pkg_bought": "\"{{name}}\" paketi satın alındı. Aşağıdan bir saat seçin ve \"Paketimden bir seans kullan\" seçeneğini işaretleyin.",
+    "pkg_reserve": "Ayırt (mağazada öde)",
+    "pkg_reserved": "\"{{name}}\" paketi ayrıldı. Mağazaya ödeyin; ödemeniz onaylanır onaylanmaz açılır.",
     "rate_comment": "Beğendiklerinizi başkalarına anlatın (isteğe bağlı)",
     "rate_err": "Yorumunuz gönderilemedi.",
     "rate_pick": "1 ile 5 arasında bir puan seçin.",

@@ -1862,6 +1862,8 @@
     "new_day": "Nowy dzień",
     "no_times": "Brak wolnych terminów w tym dniu. Wybierz inny dzień.",
     "pkg_bought": "Pakiet „{{name}}” został kupiony. Wybierz poniżej termin i zaznacz „Wykorzystaj sesję z mojego pakietu”.",
+    "pkg_reserve": "Zarezerwuj (płatność w sklepie)",
+    "pkg_reserved": "Pakiet „{{name}}” zarezerwowany. Zapłać w sklepie, a zostanie odblokowany po potwierdzeniu płatności.",
     "rate_comment": "Napisz innym, co Ci się podobało (opcjonalnie)",
     "rate_err": "Nie udało się wysłać opinii.",
     "rate_pick": "Wybierz ocenę od 1 do 5.",

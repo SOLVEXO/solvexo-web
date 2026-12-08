@@ -9,7 +9,7 @@ import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType } from '@/api/services/bookings';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
-import { LOCATION_LABEL, money } from '../../core/booking/bookingUi';
+import { LOCATION_LABEL, money, pkgBuyLabel } from '../../core/booking/bookingUi';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { ledupTheme as t } from '../theme.config';
 import { EmptyState, ErrorState, Field, Notice, Page, PageTitle, PillButton, SelectInput, SkeletonBlock, TextArea, TextInput } from '../ui/ledupForm';
@@ -220,7 +220,7 @@ export function LedupBookingsPage() {
                       <li key={p._id} className="flex flex-col gap-2 rounded-[20px] p-4 text-sm" style={{ background: '#f7f6f5' }}>
                         <span><bdi>{p.name}</bdi> · {p.sessionsCount} {ts('book.sessions', 'sessions')} · {money(p.price, p.currency)} · {ts('book.valid', 'valid')} {p.validityDays} {ts('book.days', 'days')}</span>
                         {signedIn && !guest
-                          ? <PillButton variant="outline" disabled={busy} onClick={() => void buyPackage(p)}>{ts('book.buyCard', 'Buy by card')}</PillButton>
+                          ? <PillButton variant="outline" disabled={busy} onClick={() => void buyPackage(p)}>{pkgBuyLabel(p, ts('book.buyCard', 'Buy by card'))}</PillButton>
                           : <Link to="/login" className="underline">{ts('book.signInBuy', 'Sign in to buy')}</Link>}
                       </li>
                     ))}

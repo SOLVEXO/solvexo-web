@@ -1817,6 +1817,8 @@
     "new_day": "Hari baru",
     "no_times": "Tidak ada waktu kosong di hari ini. Coba hari lain.",
     "pkg_bought": "Paket \"{{name}}\" berhasil dibeli. Pilih waktu di bawah dan centang \"Gunakan satu sesi dari paket saya\".",
+    "pkg_reserve": "Pesan (bayar di toko)",
+    "pkg_reserved": "Paket \"{{name}}\" dipesan. Bayar ke toko, paket terbuka begitu pembayaran dikonfirmasi.",
     "rate_comment": "Ceritakan kepada orang lain apa yang Anda suka (opsional)",
     "rate_err": "Ulasan Anda tidak dapat dikirim.",
     "rate_pick": "Pilih penilaian dari 1 sampai 5.",

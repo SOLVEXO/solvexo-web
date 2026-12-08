@@ -8,7 +8,7 @@ import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
-import { LOCATION_LABEL, money, todayIso } from '../../core/booking/bookingUi';
+import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from '../../core/booking/bookingUi';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { activeLocale } from '../../core/locale';
 import { useGravityPageTitle } from '../ui/gravityPageTitle';
@@ -204,7 +204,7 @@ export function GravityBookingsPage() {
                       <li key={p._id} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm" style={{ border: `1px solid ${t.colors.border}` }}>
                         <span><bdi>{p.name}</bdi> · {ts('bk.sessions', '{{n}} sessions', { n: p.sessionsCount })} · {money(p.price, p.currency)} · {ts('bk.valid_days', 'valid {{n}} days', { n: p.validityDays })}</span>
                         {signedIn && !guest
-                          ? <button type="button" style={gxbBtn(false)} disabled={busy} onClick={() => void buyPackage(p)}>{ts('bk.buy_card', 'Buy by card')}</button>
+                          ? <button type="button" style={gxbBtn(false)} disabled={busy} onClick={() => void buyPackage(p)}>{pkgBuyLabel(p, ts('bk.buy_card', 'Buy by card'))}</button>
                           : <Link to="/login" style={{ color: 'inherit' }}>{ts('bk.sign_in_buy', 'Sign in to buy')}</Link>}
                       </li>
                     ))}

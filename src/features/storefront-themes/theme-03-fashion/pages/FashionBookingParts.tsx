@@ -7,7 +7,7 @@ import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType, PublicBookableService } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { fashionTheme as t } from '../theme.config';
-import { LOCATION_LABEL, money } from '../../core/booking/bookingUi';
+import { LOCATION_LABEL, money, pkgBuyLabel } from '../../core/booking/bookingUi';
 import type { BookingFlow } from '../../core/booking/useBookingFlow';
 import { activeLocale } from '../../core/locale';
 import { PillButton, SelectInput, StatusPill, TextArea, TextInput } from '../ui/primitives';
@@ -149,7 +149,7 @@ export function PackagesStrip({ flow }: { flow: BookingFlow }) {
             <div className="flex items-center justify-between gap-2">
               <span className="text-lg">{money(p.price, p.currency)}</span>
               {signedIn && !guest
-                ? <PillButton variant="outline" disabled={busy} onClick={() => void flow.buyPackage(p)} style={{ height: 44 }}>{ts('bk.buy_card', 'Buy by card')}</PillButton>
+                ? <PillButton variant="outline" disabled={busy} onClick={() => void flow.buyPackage(p)} style={{ height: 44 }}>{pkgBuyLabel(p, ts('bk.buy_card', 'Buy by card'))}</PillButton>
                 : <Link to="/login" className="text-sm underline">{ts('bk.sign_in_buy', 'Sign in to buy')}</Link>}
             </div>
           </li>

@@ -1817,6 +1817,8 @@
     "new_day": "Hari baharu",
     "no_times": "Tiada masa kosong pada hari ini. Cuba hari lain.",
     "pkg_bought": "Pakej \"{{name}}\" telah dibeli. Pilih masa di bawah dan tandakan \"Guna satu sesi daripada pakej saya\".",
+    "pkg_reserve": "Tempah (bayar di kedai)",
+    "pkg_reserved": "Pakej \"{{name}}\" telah ditempah. Bayar kepada kedai, ia dibuka sebaik sahaja pembayaran disahkan.",
     "rate_comment": "Beritahu orang lain apa yang anda suka (pilihan)",
     "rate_err": "Ulasan anda tidak dapat dihantar.",
     "rate_pick": "Pilih penilaian dari 1 hingga 5.",

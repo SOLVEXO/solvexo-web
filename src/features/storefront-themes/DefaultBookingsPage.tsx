@@ -8,7 +8,7 @@ import type { LocationType } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
 import { useBookingFlow } from './core/booking/useBookingFlow';
-import { LOCATION_LABEL, money, todayIso } from './core/booking/bookingUi';
+import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from './core/booking/bookingUi';
 
 /**
  * Theme-neutral "Book an appointment" page (route key `bookings`, address `/book`). Every theme renders this one, inheriting
@@ -166,7 +166,7 @@ export function DefaultBookingsPage() {
                         <li key={p._id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                           <span><bdi>{p.name}</bdi> · {ts('bk.pkg_spec', '{{n}} sessions · {{days}} days', { n: p.sessionsCount, days: p.validityDays })} · {money(p.price, p.currency)}</span>
                           {signedIn && !guest
-                            ? <button type="button" className={btn} style={border} disabled={busy} onClick={() => void buyPackage(p)}>{ts('bk.buy_card', 'Buy by card')}</button>
+                            ? <button type="button" className={btn} style={border} disabled={busy} onClick={() => void buyPackage(p)}>{pkgBuyLabel(p, ts('bk.buy_card', 'Buy by card'))}</button>
                             : <Link to="/login">{ts('bk.sign_in_buy', 'Sign in to buy')}</Link>}
                         </li>
                       ))}

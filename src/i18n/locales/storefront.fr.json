@@ -1847,6 +1847,8 @@
     "new_day": "Nouveau jour",
     "no_times": "Aucun créneau libre ce jour-là. Essayez un autre jour.",
     "pkg_bought": "Forfait « {{name}} » acheté. Choisissez un horaire ci-dessous et cochez « Utiliser une séance de mon forfait ».",
+    "pkg_reserve": "Réserver (payer en boutique)",
+    "pkg_reserved": "Forfait « {{name}} » réservé. Payez en boutique : il sera débloqué dès que le paiement sera confirmé.",
     "rate_comment": "Dites aux autres ce que vous avez aimé (facultatif)",
     "rate_err": "Impossible d’envoyer votre avis.",
     "rate_pick": "Choisissez une note de 1 à 5.",

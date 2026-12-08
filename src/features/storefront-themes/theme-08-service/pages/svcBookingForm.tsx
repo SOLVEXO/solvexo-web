@@ -7,7 +7,7 @@ import type { LocationType, PublicBookableService } from '@/api/services/booking
 import { ts } from '@/utils/tStatic';
 import { svcTheme as t } from '../theme.config';
 import type { BookingFlow } from '../../core/booking/useBookingFlow';
-import { LOCATION_LABEL, money, todayIso } from '../../core/booking/bookingUi';
+import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from '../../core/booking/bookingUi';
 import { Field, Notice, PillButton, SelectInput, TextArea, TextInput } from '../ui/svcForm';
 
 export const MONO = { fontVariantNumeric: 'tabular-nums' } as const;
@@ -180,7 +180,7 @@ export function SvcBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBookab
               <li key={p._id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-[13px]" style={{ borderBottom: `1px dashed ${t.colors.border}` }}>
                 <span><bdi className="font-semibold">{p.name}</bdi><span className="block" style={{ ...MONO, ...muted }}>{ts('bk.pkg_spec', '{{n}} sessions · {{days}} days', { n: p.sessionsCount, days: p.validityDays })} · {money(p.price, p.currency)}</span></span>
                 {f.signedIn && !f.guest
-                  ? <PillButton variant="outline" disabled={f.busy} onClick={() => void f.buyPackage(p)}>{ts('bk.buy_card', 'Buy by card')}</PillButton>
+                  ? <PillButton variant="outline" disabled={f.busy} onClick={() => void f.buyPackage(p)}>{pkgBuyLabel(p, ts('bk.buy_card', 'Buy by card'))}</PillButton>
                   : <Link to="/login" className="font-semibold" style={{ color: t.colors.accent }}>{ts('bk.sign_in_to_buy', 'Sign in to buy')}</Link>}
               </li>
             ))}

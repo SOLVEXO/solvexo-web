@@ -1847,6 +1847,8 @@
     "new_day": "Nuevo día",
     "no_times": "No hay horarios libres este día. Prueba con otro día.",
     "pkg_bought": "Paquete \"{{name}}\" comprado. Elige un horario abajo y marca \"Usar una sesión de mi paquete\".",
+    "pkg_reserve": "Reservar (pagar en la tienda)",
+    "pkg_reserved": "Paquete \"{{name}}\" reservado. Paga en la tienda y se desbloqueará en cuanto confirmen tu pago.",
     "rate_comment": "Cuéntales a otros qué te gustó (opcional)",
     "rate_err": "No se pudo enviar tu reseña.",
     "rate_pick": "Elige una puntuación de 1 a 5.",

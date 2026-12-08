@@ -8,7 +8,7 @@ import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType, PublicBookableService } from '@/api/services/bookings';
 import { ManageBookingPanel, AddToCalendar } from '@/components/comman/bookings/ManageBookingPanel';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
-import { LOCATION_LABEL, money, todayIso } from '../../core/booking/bookingUi';
+import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from '../../core/booking/bookingUi';
 import { freshcartTheme as t } from '../theme.config';
 import { EmptyState, Field, Notice, PillButton, SelectInput, SkeletonBlock, TextArea, TextInput } from '../ui/freshcartForm';
 import { FreshcartMyBookings } from './FreshcartMyBookings';
@@ -197,7 +197,7 @@ export function FreshcartBookingsPage() {
                             <p className="m-0 text-sm text-gray-500">{ts('fc.book.pkgInfo', '{{n}} sessions · valid {{d}} days', { n: p.sessionsCount, d: p.validityDays })}</p>
                             <p className="m-0 text-lg font-bold" style={{ color: t.colors.accent }}>{money(p.price, p.currency)}</p>
                             {signedIn && !guest
-                              ? <PillButton full variant="outline" className="min-h-11" disabled={busy} onClick={() => void buyPackage(p)}>{ts('fc.book.buyCard', 'Buy by card')}</PillButton>
+                              ? <PillButton full variant="outline" className="min-h-11" disabled={busy} onClick={() => void buyPackage(p)}>{pkgBuyLabel(p, ts('fc.book.buyCard', 'Buy by card'))}</PillButton>
                               : <Link to="/login" className="inline-flex min-h-11 items-center text-sm font-medium text-green-700">{ts('fc.book.signInBuy', 'Sign in to buy')}</Link>}
                           </li>
                         ))}

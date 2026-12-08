@@ -116,7 +116,7 @@ export function useBookingFlow() {
     setBusy(true); setMessage(null);
     try {
       await apiPurchasePackage(storeId, p._id);
-      setMessage({ ok: true, text: ts('bkx.pkg_bought', 'Package "{{name}}" bought. Pick a time below and tick "Use a session from my package".', { name: p.name }) });
+      setMessage({ ok: true, text: p.paysLater ? ts('bkx.pkg_reserved', 'Package "{{name}}" reserved. Pay the store, and it is unlocked as soon as they confirm your payment.', { name: p.name }) : ts('bkx.pkg_bought', 'Package "{{name}}" bought. Pick a time below and tick "Use a session from my package".', { name: p.name }) });
       loadMine();
     } catch (err) { setMessage({ ok: false, text: errorMessage(err, ts('bkx.err_purchase', 'We could not complete this purchase.')) }); }
     finally { setBusy(false); }
