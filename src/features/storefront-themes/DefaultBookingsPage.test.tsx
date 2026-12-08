@@ -12,7 +12,9 @@ const setContact = vi.fn();
 const manageGet = vi.fn();
 let guest = false;
 let token: string | null = 'tok';
-vi.mock('@/api/services/bookings', () => ({
+vi.mock('@/api/services/bookings', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  apiPublicBookingSettings: () => Promise.resolve({ allowGuest: true, fields: { name: 'optional', phone: 'optional', email: 'required', note: 'optional' }, closedDays: [] }),
   apiPublicBookableServices: (...a: unknown[]) => services(...a),
   apiPublicServiceSlots: (...a: unknown[]) => slots(...a),
   apiBookAppointment: (...a: unknown[]) => book(...a),
