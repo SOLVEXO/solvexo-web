@@ -20,7 +20,7 @@ export function hostMode(): HostMode {
 
 const SELLER_PATHS = /^\/(login|register|signup|onboard|forgot-password|verify-otp|new-password|staff-login|staff-invite|staff-forgot-password|staff-reset-password|seller|store)(\/|$)/;
 const ADMIN_PATHS = /^\/(admin|admin-invite|admin-reset-password)(\/|$)/;
-const SHARED_PATHS = /^\/(maintenance|pay-invoice|theme-preview|access-denied)(\/|$)/;
+const SHARED_PATHS = /^\/(maintenance|pay-invoice|invoice|theme-preview|access-denied)(\/|$)/;
 // Seller-only paths that must not be served on the superadmin host (`/login` and `/forgot-password` are the admin's own there).
 const SELLER_ONLY_ON_SUPERADMIN = /^\/(register|signup|onboard|verify-otp|new-password|staff-login|staff-invite|staff-forgot-password|staff-reset-password|seller|store)(\/|$)/;
 

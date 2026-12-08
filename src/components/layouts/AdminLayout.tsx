@@ -8,7 +8,7 @@ import {
   PanelLeftClose, PanelLeftOpen, Image as ImageIcon, RefreshCw,
   BarChart3, Search, LogOut, Percent, Coins, Activity,
   TrendingUp, ChevronRight, ChevronDown, Palette, Smartphone, Mail,
-  Tag, Target, Handshake, Wallet, BookOpen,
+  Tag, Target, Handshake, Wallet, BookOpen, FileText,
   MousePointerClick, ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -47,6 +47,8 @@ export const ADMIN_NAV: AdminNavItem[] = [
   // still exist and redirect (see router/index.tsx), just no longer their
   // own nav entries.
   { id: 'billing',       Icon: RefreshCw,       label: 'Billing',         path: '/admin/billing'       },
+  // Invoices for services beyond the plan (custom-invoices module), to stores and outside clients.
+  { id: 'invoices',      Icon: FileText,        label: 'Invoices',        path: '/admin/invoices'      },
   { id: 'theme-catalog', Icon: Palette,         label: 'Theme Catalog',   path: '/admin/theme-catalog' },
   // Seller white-label branded-app requests — see MobileApp.tsx (seller
   // side) and StoreAppRequestsModule (backend) for the full flow. Distinct
@@ -156,6 +158,7 @@ export const ADMIN_MODULES: AdminModule[] = [
   // Solvexo's own double-entry books (company-book module): finance.view reads, books.manage changes.
   { id: 'books',     label: 'Company books',         Icon: BookOpen,       ids: ['books'] },
   { id: 'billing',   label: 'Billing',               Icon: RefreshCw,      ids: ['billing'] },
+  { id: 'invoices',  label: 'Invoices',              Icon: FileText,       ids: ['invoices'] },
   // Just one destination now (Moderation moved inside it as a tab — see
   // AdminClients.tsx), so this is a bare top-level link, same as
   // Content/Analytics below, not a group needing its own heading.
@@ -213,7 +216,7 @@ const NAV_PERMISSION: Record<string, string | string[]> = {
   // Partners (resellers / agents) and reps see their own commissions; the owner sees it too (it explains how to set it up).
   earnings: ['partner.portal', 'sales.access', 'sales.manage'],
   overview: 'analytics.view', analytics: 'analytics.view', 'saas-metrics': 'analytics.view', visitors: 'analytics.view', clients: 'clients.view', 'seller-trust': 'clients.view', 'activity-log': 'activity.view',
-  billing: 'billing.manage', 'theme-catalog': 'themes.manage', 'store-app-requests': 'apps.manage', finance: 'finance.view', books: ['finance.view', 'books.manage'],
+  billing: 'billing.manage', 'theme-catalog': 'themes.manage', 'store-app-requests': 'apps.manage', finance: 'finance.view', books: ['finance.view', 'books.manage'], invoices: ['billing.manage', 'finance.view'],
   'commission-rules': 'commission.manage', 'fx-settings': 'commission.manage', seo: 'seo.manage',
   content: 'content.manage', newsletter: 'content.manage', 'platform-coupons': 'marketing.manage', config: 'config.manage', 'app-platform': 'config.manage',
 };

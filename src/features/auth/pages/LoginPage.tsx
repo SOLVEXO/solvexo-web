@@ -11,7 +11,7 @@ import { SocialLoginRow } from '@/components/comman/ui/SocialIcons';
 import { Eye, EyeOff, Mail, LogIn, ShieldCheck, Sparkles, Store, AlertTriangle, Info, ArrowLeft, ChevronRight, UserPlus } from 'lucide-react';
 import { useForm } from '@/hooks/useForm';
 import { loginSchema, type LoginFormData } from '@/utils/validation/schemas';
-import { TokenStorage, LastRolePreference, RememberedAccount, getRoleRedirect, type AppRole } from '@/api/services/auth';
+import { TokenStorage, LastRolePreference, RememberedAccount, getRoleRedirect, apiResendOtp, AuthContext, type AppRole } from '@/api/services/auth';
 import { resolveSellerDestinationRemote } from '@/utils/sellerRouting';
 import { AuthSplitLayout } from '@/features/auth/components/AuthSplitLayout';
 import { TwoFactorStep } from '@/features/auth/components/TwoFactorStep';
@@ -112,6 +112,11 @@ export function LoginPage() {
   const showChooser = !!remembered && !explicitNewAccount && (!SELLER_ONLY_LOGIN || remembered.role === 'seller');
   const onPasswordStep = searchParams.get('step') === 'password';
 
+  // An account that never entered its sign-up code can't sign in: send a fresh code and open the code page,
+  // instead of leaving only the error (the backend refuses the sign-in before it checks the password).
+  const [sendingCode, setSendingCode] = useState(false);
+  const [sendCodeError, setSendCodeError] = useState('');
+
   const { values, errors, set, setValue, blur, handleSubmit } = useForm(
     loginSchema,
     { email: remembered?.email ?? '', password: '' },
@@ -122,6 +127,18 @@ export function LoginPage() {
       },
     },
   );
+
+  const verifyEmail = async () => {
+    const email = values.email.trim();
+    setSendingCode(true); setSendCodeError('');
+    try {
+      await apiResendOtp({ email, role });
+      AuthContext.set({ email, role, flow: 'register' });
+      navigate('/verify-otp');
+    } catch {
+      setSendCodeError(t.sendCodeFailed);
+    } finally { setSendingCode(false); }
+  };
 
   // Already signed in — send them to wherever they actually belong instead
   // of showing a login form to someone who doesn't need one.
@@ -400,7 +417,13 @@ export function LoginPage() {
                 </Button>
               </MagneticButton>
 
-              {login.error && (
+              {login.error && /not verified/i.test(login.error) ? (
+                <motion.div role="alert" className="flex flex-col gap-2 rounded-lg bg-error-bg px-[14px] py-[10px] mt-3 text-[13px] text-error" {...fadeSlide}>
+                  <span className="flex items-center gap-2"><AlertTriangle size={14} className="shrink-0" />{t.notVerified.replace('{email}', values.email.trim())}</span>
+                  <Button variant="outline" size="sm" loading={sendingCode} onClick={verifyEmail}>{t.verifyEmail}</Button>
+                  {sendCodeError && <span>{sendCodeError}</span>}
+                </motion.div>
+              ) : login.error && (
                 <motion.div role="alert" className="flex items-center gap-2 rounded-lg bg-error-bg px-[14px] py-[10px] mt-3 text-[13px] text-error" {...fadeSlide}>
                   <AlertTriangle size={14} className="shrink-0" />
                   <span>{login.error}</span>

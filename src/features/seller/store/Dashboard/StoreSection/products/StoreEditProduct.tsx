@@ -29,6 +29,8 @@ import { DigitalFilesEditor,DigitalDeliveryFields, DigitalLinksEditor, LicenseKe
 import { filesPayload, linksFromServer, linksPayload, rowsFromServer, type AccessLinkRow, type DigitalFileRow } from './digitalFiles';
 import { KeyStockFields } from './KeyStockFields';
 import { PayWhatYouWantFields } from './PayWhatYouWantFields';
+import { DigitalFilesEditor, DigitalDeliveryFields, LicenseKeyFields } from './DigitalFilesEditor';
+import { filesPayload, rowsFromServer, type DigitalFileRow } from './digitalFiles';
 import { Modal } from '@/components/comman/ui/Modal';
 import { currencySymbol as symbolForCurrency } from '@/utils/currency';
 import { VariantOptionsEditor, VariantTableEditor } from './VariantMatrixEditor';
@@ -633,6 +635,7 @@ export default function StoreEditProduct() {
               <DigitalVersionsEditor productId={productId} />
             </Card>
           )}
+          {(pType === 'digital' || pType === 'educational') && (<Card title="Versions"><DigitalVersionsEditor productId={productId} /></Card>)}
 
           {/* Digital/Educational: File Upload */}
           {(pType === 'digital' || pType === 'educational') && (
