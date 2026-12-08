@@ -89,7 +89,7 @@ export function SvcBookingsPage() {
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <StatusPill tone={b.status === 'confirmed' ? 'good' : b.status.startsWith('cancel') ? 'bad' : 'neutral'}>{b.status.replace(/_/g, ' ')}</StatusPill>
-                        {live && b.serviceId && <PillButton variant="outline" onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('bk.change', 'Change time')}</PillButton>}
+                        {live && b.serviceId && !b.departureId && <PillButton variant="outline" onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('bk.change', 'Change time')}</PillButton>}
                         {live && <PillButton variant="ghost" onClick={() => void cancel(b._id)}>{ts('bk.cancel', 'Cancel')}</PillButton>}
                       </div>
                     </div>

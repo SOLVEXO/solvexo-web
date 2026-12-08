@@ -33,7 +33,7 @@ export function FreshcartMyBookings({ flow }: { flow: BookingFlow }) {
                 )}
                 {['confirmed', 'pending_payment'].includes(b.status) && (
                   <>
-                    {b.serviceId && <PillButton variant="outline" className="min-h-11" onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('fc.book.change', 'Change time')}</PillButton>}
+                    {b.serviceId && !b.departureId && <PillButton variant="outline" className="min-h-11" onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('fc.book.change', 'Change time')}</PillButton>}
                     <PillButton variant="outline" className="min-h-11" onClick={() => void cancel(b._id)}>{ts('fc.book.cancel', 'Cancel')}</PillButton>
                   </>
                 )}

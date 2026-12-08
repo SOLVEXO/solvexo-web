@@ -78,7 +78,7 @@ function BookingDetail({ storeId, b, onClose, onChanged }: { storeId: string; b:
               {b.status === 'confirmed' && <Button size="xs" loading={busy} onClick={() => void run(() => apiCompleteBooking(storeId, b._id), 'Marked as completed')}>Mark completed</Button>}
               {['confirmed', 'completed'].includes(b.status) && started && <Button size="xs" variant="outline" loading={busy} onClick={() => void run(() => apiMarkBookingNoShow(storeId, b._id), 'Marked as no-show')}>No-show</Button>}
               {(b.balanceDue ?? 0) > 0 && ['confirmed', 'completed'].includes(b.status) && <Button size="xs" variant="outline" loading={busy} onClick={() => void run(() => apiMarkBookingBalancePaid(storeId, b._id), 'Balance marked as collected')}>Balance collected</Button>}
-              {open && b.serviceId && <Button size="xs" variant="outline" onClick={() => { setMode('move'); setPick(null); }}>Change time</Button>}
+              {open && b.serviceId && !b.departureId && <Button size="xs" variant="outline" onClick={() => { setMode('move'); setPick(null); }}>Change time</Button>}
               {open && <Button size="xs" variant="outline" onClick={() => setMode('cancel')}>Cancel</Button>}
               {open && b.seriesId && <Button size="xs" variant="outline" loading={busy} onClick={() => void run(() => apiCancelBookingSeries(storeId, b._id), 'All upcoming repeats cancelled')}>Cancel all repeats</Button>}
               {open && whatsapp && <a className="inline-flex h-7 items-center rounded-lg border border-bone px-2 text-[12px] text-brand-orange" href={whatsapp} target="_blank" rel="noreferrer">Remind on WhatsApp</a>}

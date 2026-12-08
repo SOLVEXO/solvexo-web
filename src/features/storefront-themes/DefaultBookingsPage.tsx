@@ -144,7 +144,7 @@ export function DefaultBookingsPage() {
                   <input type="tel" value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} className="h-10 rounded-lg border bg-transparent px-3" style={border} />
                 </label>
                 )}
-                {s.paymentMode === 'pay_later' && !usePkg && (
+                {s.paymentMode === 'pay_later' && !usePkg && s.bookingMode !== 'departures' && (
                   <label className="flex flex-col gap-1 text-sm">{ts('bk.repeat', 'Repeat')}
                     <select value={repeatWeeks} onChange={(e) => setRepeatWeeks(Number(e.target.value))} className="h-10 rounded-lg border bg-transparent px-3" style={border}>
                       <option value={0}>{ts('bk.once', 'Just this once')}</option>
@@ -211,7 +211,7 @@ export function DefaultBookingsPage() {
                 </span>
                 {['confirmed', 'pending_payment'].includes(b.status) && (
                   <span className="flex gap-2">
-                    {b.serviceId && <button type="button" className={btn} style={border} onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('bk.change_time', 'Change time')}</button>}
+                    {b.serviceId && !b.departureId && <button type="button" className={btn} style={border} onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('bk.change_time', 'Change time')}</button>}
                     <button type="button" className={btn} style={border} onClick={() => void cancel(b._id)}>{ts('bk.cancel', 'Cancel')}</button>
                   </span>
                 )}

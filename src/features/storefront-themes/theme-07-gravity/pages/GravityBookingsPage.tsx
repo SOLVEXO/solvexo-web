@@ -189,7 +189,7 @@ export function GravityBookingsPage() {
                 <input type="tel" style={gxbField} value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} />
               </GxbField>
               )}
-              {s.paymentMode === 'pay_later' && !usePkg && (
+              {s.paymentMode === 'pay_later' && !usePkg && s.bookingMode !== 'departures' && (
                 <GxbField label={ts('bk.repeat', 'Repeat')}>
                   <select style={gxbField} value={repeatWeeks} onChange={(e) => setRepeatWeeks(Number(e.target.value))}>
                     <option value={0}>{ts('bk.once', 'Just this once')}</option>
@@ -272,7 +272,7 @@ export function GravityBookingsPage() {
                 </span>
                 {['confirmed', 'pending_payment'].includes(b.status) && (
                   <span className="flex gap-2">
-                    {b.serviceId && <button type="button" style={gxbBtn(false)} onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('bk.change_time', 'Change time')}</button>}
+                    {b.serviceId && !b.departureId && <button type="button" style={gxbBtn(false)} onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('bk.change_time', 'Change time')}</button>}
                     <button type="button" style={gxbBtn(false)} onClick={() => void cancel(b._id)}>{ts('bk.cancel', 'Cancel')}</button>
                   </span>
                 )}

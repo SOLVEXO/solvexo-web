@@ -113,7 +113,7 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
 </div>
 )}
 {!(s.priceOptions?.length) && (s.maxPartySize ?? 1) > 1 && (
-          <Field label={ts('bk.party', 'How many people (up to {{max}})', { max: s.maxPartySize })}>{(p) => <TextInput {...p} type="number" min={1} max={s.maxPartySize} value={f.party} style={MONO} onChange={(e) => f.setParty(Math.min(s.maxPartySize ?? 1, Math.max(1, Number(e.target.value) || 1)))} />}</Field>
+          <Field label={ts('bk.party', 'How many people (up to {{n}})', { n: s.maxPartySize })}>{(p) => <TextInput {...p} type="number" min={1} max={s.maxPartySize} value={f.party} style={MONO} onChange={(e) => f.setParty(Math.min(s.maxPartySize ?? 1, Math.max(1, Number(e.target.value) || 1)))} />}</Field>
         )}
         {(s.addons?.length ?? 0) > 0 && (
           <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
@@ -151,7 +151,7 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
           );
         })}
         {!f.guestPhoneRequired(s) && <Field label={ts('bk.phone', 'Phone (optional, for reminders)')}>{(p) => <TextInput {...p} type="tel" maxLength={30} value={f.phone} onChange={(e) => f.setPhone(e.target.value)} />}</Field>}
-        {!cardOnly && !f.usePkg && (
+        {!cardOnly && !f.usePkg && s.bookingMode !== 'departures' && (
           <Field label={ts('bk.repeat', 'Repeat')}>{(p) => (
             <SelectInput {...p} value={f.repeatWeeks} onChange={(e) => f.setRepeatWeeks(Number(e.target.value))}>
               <option value={0}>{ts('bk.once', 'Just this once')}</option>

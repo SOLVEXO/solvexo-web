@@ -88,7 +88,7 @@ export function MyBookings({ flow }: { flow: BookingFlow }) {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusPill tone={b.status === 'confirmed' ? 'good' : live ? 'warn' : 'neutral'}>{b.status.replace(/_/g, ' ')}</StatusPill>
-                    {live && b.serviceId && <PillButton variant="outline" onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('book.changeTime', 'Change time')}</PillButton>}
+                    {live && b.serviceId && !b.departureId && <PillButton variant="outline" onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('book.changeTime', 'Change time')}</PillButton>}
                     {live && <PillButton variant="outline" onClick={() => void cancel(b._id)}>{ts('book.cancel', 'Cancel')}</PillButton>}
                   </div>
                 </div>

@@ -184,7 +184,7 @@ export function FreshcartBookingsPage() {
                     })}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       {!f.guestPhoneRequired(s) && <Field label={ts('fc.book.phone', 'Phone (optional, for reminders)')}>{(p) => <TextInput {...p} type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>}
-                      {s.paymentMode === 'pay_later' && !usePkg && (
+                      {s.paymentMode === 'pay_later' && !usePkg && s.bookingMode !== 'departures' && (
                         <Field label={ts('fc.book.repeat', 'Repeat')}>
                           {(p) => (
                             <SelectInput {...p} value={repeatWeeks} onChange={(e) => setRepeatWeeks(Number(e.target.value))}>

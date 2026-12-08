@@ -69,7 +69,7 @@ export function DetailsFields({ flow, s }: { flow: BookingFlow; s: PublicBookabl
 </div>
 )}
 {!(s.priceOptions?.length) && (s.maxPartySize ?? 1) > 1 && (
-        <Lab label={`${ts('bk.party', 'How many people')} (${ts('bk.up_to', 'up to')} ${s.maxPartySize})`}>{(id) => (
+        <Lab label={ts('bk.party', 'How many people (up to {{n}})', { n: s.maxPartySize })}>{(id) => (
           <TextInput id={id} type="number" min={1} max={s.maxPartySize} value={party} onChange={(e) => setParty(Math.min(s.maxPartySize ?? 1, Math.max(1, Number(e.target.value) || 1)))} />
         )}</Lab>
       )}
@@ -111,11 +111,11 @@ export function DetailsFields({ flow, s }: { flow: BookingFlow; s: PublicBookabl
         );
       })}
       {!guestPhoneRequired(s) && <Lab label={ts('bk.phone_reminders', 'Phone (optional, for reminders)')}>{(id) => <TextInput id={id} type="tel" dir="auto" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Lab>}
-      {s.paymentMode === 'pay_later' && !usePkg && (
+      {s.paymentMode === 'pay_later' && !usePkg && s.bookingMode !== 'departures' && (
         <Lab label={ts('bk.repeat', 'Repeat')}>{(id) => (
           <SelectInput id={id} value={repeatWeeks} onChange={(e) => setRepeatWeeks(Number(e.target.value))}>
             <option value={0}>{ts('bk.once', 'Just this once')}</option>
-            {[2, 3, 4, 6, 8].map((n) => <option key={n} value={n}>{ts('bk.every_week', 'Same time every week for')} {n} {ts('bk.weeks', 'weeks')}</option>)}
+            {[2, 3, 4, 6, 8].map((n) => <option key={n} value={n}>{ts('bk.every_week', 'Same time every week for {{n}} weeks', { n })}</option>)}
           </SelectInput>
         )}</Lab>
       )}
@@ -194,7 +194,7 @@ export function MyBookings({ flow }: { flow: BookingFlow }) {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <StatusPill tone={b.status === 'confirmed' ? 'good' : b.status.startsWith('cancel') ? 'bad' : 'neutral'}>{b.status.replace(/_/g, ' ')}</StatusPill>
-                {live && b.serviceId && <PillButton variant="outline" style={{ height: 44 }} aria-expanded={moving?._id === b._id} onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('bk.change_time', 'Change time')}</PillButton>}
+                {live && b.serviceId && !b.departureId && <PillButton variant="outline" style={{ height: 44 }} aria-expanded={moving?._id === b._id} onClick={() => { setMoving(moving?._id === b._id ? null : b); setMovePick(null); }}>{ts('bk.change_time', 'Change time')}</PillButton>}
                 {live && <PillButton variant="ghost" style={{ height: 44 }} onClick={() => void cancel(b._id)}>{ts('bk.cancel', 'Cancel')}</PillButton>}
               </div>
               {moving?._id === b._id && b.serviceId && (

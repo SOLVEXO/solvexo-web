@@ -178,7 +178,7 @@ export function LedupBookingsPage() {
                   })}
                   <div className="grid gap-4 sm:grid-cols-2">
                     {!f.guestPhoneRequired(s) && <Field label={ts('book.phoneOpt', 'Phone (optional, for reminders)')}>{(p) => <TextInput {...p} type="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>}
-                    {s.paymentMode === 'pay_later' && !usePkg && (
+                    {s.paymentMode === 'pay_later' && !usePkg && s.bookingMode !== 'departures' && (
                       <Field label={ts('book.repeat', 'Repeat')}>{(p) => (
                         <SelectInput {...p} value={repeatWeeks} onChange={(e) => setRepeatWeeks(Number(e.target.value))}>
                           <option value={0}>{ts('book.once', 'Just this once')}</option>

@@ -420,7 +420,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
         {(b.balanceDue ?? 0) > 0 && ['confirmed', 'completed'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => void run(() => apiMarkBookingBalancePaid(storeId, b._id), 'Balance marked as collected')}>Balance collected</Button>}
         {['confirmed', 'completed'].includes(b.status) && new Date(b.date).getTime() <= Date.now() && <Button size="xs" variant="outline" onClick={() => void run(() => apiMarkBookingNoShow(storeId, b._id), 'Marked as no-show')}>No-show</Button>}
         {b.locationType === 'virtual' && ['confirmed', 'pending_payment'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => { setLink(b); setLinkText(b.meetingLink ?? ''); }}>Meeting link</Button>}
-        {['confirmed', 'pending_payment'].includes(b.status) && b.serviceId && <Button size="xs" variant="outline" onClick={() => { setMove(b); setPick(null); }}>Change time</Button>}
+        {['confirmed', 'pending_payment'].includes(b.status) && b.serviceId && !b.departureId && <Button size="xs" variant="outline" onClick={() => { setMove(b); setPick(null); }}>Change time</Button>}
         {['confirmed', 'pending_payment'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => { setCancel(b); setReason(''); }}>Cancel</Button>}
       </div>
     ) },
