@@ -1,43 +1,91 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRightLeft } from 'lucide-react';
 import { Badge, MetricCard, Table, type TableColumn } from '@/components/comman/ui';
-import { apiShopifyMoves, type ShopifyMoveRow } from '@/api/services/shopifyMigration';
+import { apiShopifyMoves } from '@/api/services/shopifyMigration';
+import { apiWooMoves } from '@/api/services/wooMigration';
+import type { MoveListCommon } from '@/api/services/storeMove';
 import type { BadgeColor } from '@/types';
 import { longDate } from './sales.utils';
 
-const STATUS: Record<ShopifyMoveRow['status'], { label: string; color: BadgeColor }> = {
+const STATUS: Record<MoveListCommon['status'], { label: string; color: BadgeColor }> = {
   connected: { label: 'Connected', color: 'gray' }, queued: { label: 'Starting', color: 'blue' }, running: { label: 'Moving', color: 'blue' },
   done: { label: 'Finished', color: 'green' }, failed: { label: 'Stopped', color: 'red' },
 };
 
-/** Super Admin → Sales Ops → Store moves: every seller's move from Shopify, so onboarding can see who needs a hand. */
+type From = 'shopify' | 'wordpress';
+const FROM: Record<From, { label: string; color: BadgeColor; path: string }> = {
+  shopify: { label: 'Shopify', color: 'green', path: 'shopify-move' },
+  wordpress: { label: 'WordPress', color: 'blue', path: 'wordpress-move' },
+};
+
+/** One row of the list, whichever platform the store is moving from. */
+interface MoveRow extends MoveListCommon {
+  from: From; storeId: string; storeName: string | null;
+  /** The old shop: its name and address. */
+  sourceName: string | null; sourceAddress: string | null;
+  /** WordPress only: API keys and/or which export files. */
+  via?: string;
+}
+
+const UPLOAD_NAMES: Record<string, string> = { products_csv: 'products CSV', wordpress_xml: 'WordPress export' };
+
+/** Both lists, newest change first. A list that fails to load is named, and what did load is still shown. */
+async function loadMoves(): Promise<{ rows: MoveRow[]; failed: From[] }> {
+  const [shopify, wordpress] = await Promise.allSettled([apiShopifyMoves(), apiWooMoves()]);
+  const rows: MoveRow[] = [];
+  const failed: From[] = [];
+  if (shopify.status === 'fulfilled') {
+    rows.push(...(shopify.value ?? []).map(r => ({ ...r, from: 'shopify' as const, sourceName: r.shopName, sourceAddress: r.shopDomain })));
+  } else failed.push('shopify');
+  if (wordpress.status === 'fulfilled') {
+    rows.push(...(wordpress.value ?? []).map(r => ({
+      ...r, from: 'wordpress' as const, sourceName: r.siteName, sourceAddress: r.siteUrl,
+      via: [r.via?.api && 'API keys', ...(r.via?.uploads ?? []).map(u => UPLOAD_NAMES[u] ?? u)].filter(Boolean).join(' + '),
+    })));
+  } else failed.push('wordpress');
+  rows.sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
+  return { rows, failed };
+}
+
+/** Super Admin → Sales Ops → Store moves: every seller's move from Shopify or WordPress, so onboarding can see who needs a hand. */
 export function StoreMovesTab() {
   const navigate = useNavigate();
-  const [rows, setRows] = useState<ShopifyMoveRow[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [rows, setRows] = useState<MoveRow[] | null>(null);
+  const [failed, setFailed] = useState<From[]>([]);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
-    apiShopifyMoves().then(r => { if (live) { setRows(r); setFailed(false); } }).catch(() => { if (live) setFailed(true); });
+    loadMoves().then(r => { if (live) { setRows(r.rows); setFailed(r.failed); } });
     return () => { live = false; };
   }, [attempt]);
-  // While a move runs, refresh every 30 seconds so "Moving now" and the no-progress flag stay current.
+  // While a move runs, refresh every 30 seconds so "Moving now" and the no-progress flag stay current. A failed refresh keeps the last list.
   const anyRunning = (rows ?? []).some(r => r.status === 'queued' || r.status === 'running');
   useEffect(() => {
     if (!anyRunning) return;
-    const t = setInterval(() => { apiShopifyMoves().then(setRows).catch(() => undefined); }, 30_000);
+    const t = setInterval(() => { loadMoves().then(r => { if (!r.failed.length) setRows(r.rows); }).catch(() => undefined); }, 30_000);
     return () => clearInterval(t);
   }, [anyRunning]);
+  const retry = useCallback(() => { setRows(null); setFailed([]); setAttempt(a => a + 1); }, []);
 
   const list = rows ?? [];
-  const needsLook = (r: ShopifyMoveRow) => r.stuck || r.status === 'failed' || r.problems > 0;
-  const columns: TableColumn<ShopifyMoveRow>[] = [
+  const loading = !rows;
+  // Any list missing: the cards show a dash, never a number that looks complete.
+  const complete = !!rows && !failed.length;
+  const linkTo = (r: MoveRow) => `/admin/${FROM[r.from].path}/${r.storeId}`;
+  const needsLook = (r: MoveRow) => r.stuck || r.status === 'failed' || r.problems > 0;
+  const columns: TableColumn<MoveRow>[] = [
     { key: 'store', header: 'Store', essential: true, render: r => (
       <div className="min-w-0">
         {/* A real link, so the row can be opened from the keyboard too. */}
-        <Link to={`/admin/shopify-move/${r.storeId}`} onClick={e => e.stopPropagation()} className="block text-[13px] font-medium text-charcoal no-underline hover:text-brand-orange truncate">{r.storeName ?? 'Store removed'}</Link>
-        <p className="m-0 text-[11.5px] text-slate truncate">{r.shopName ? `${r.shopName} · ` : ''}{r.shopDomain}</p>
+        <Link to={linkTo(r)} onClick={e => e.stopPropagation()} className="block text-[13px] font-medium text-charcoal no-underline hover:text-brand-orange truncate">{r.storeName ?? 'Store removed'}</Link>
+        <p className="m-0 text-[11.5px] text-slate truncate">{[r.sourceName, r.sourceAddress].filter(Boolean).join(' · ')}</p>
+      </div>
+    ) },
+    { key: 'from', header: 'From', render: r => (
+      <div className="min-w-0">
+        <Badge color={FROM[r.from].color} size="sm">{FROM[r.from].label}</Badge>
+        {r.via && <p className="m-0 mt-0.5 text-[11.5px] text-slate truncate">{r.via}</p>}
       </div>
     ) },
     { key: 'status', header: 'Status', essential: true, render: r => (
@@ -53,25 +101,31 @@ export function StoreMovesTab() {
       <span className="text-slate">{r.startedAt ? longDate(r.startedAt) : '—'}{r.startedBy ? ` · ${r.startedBy.kind === 'admin' ? `${r.startedBy.name ?? 'Solvexo'} (Solvexo team)` : 'seller'}` : ''}</span>
     ) },
   ];
+  const metric = (n: number) => (complete ? n : '—');
 
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {/* After a failed load the cards show a dash, never a zero that looks like real data. */}
-        <MetricCard label="Stores connected" value={rows ? list.length : '—'} loading={!rows && !failed} />
-        <MetricCard label="Moving now" value={rows ? list.filter(r => r.status === 'queued' || r.status === 'running').length : '—'} loading={!rows && !failed} />
-        <MetricCard label="Finished" value={rows ? list.filter(r => r.status === 'done').length : '—'} loading={!rows && !failed} />
-        <MetricCard label="Needs a look" value={rows ? list.filter(needsLook).length : '—'} loading={!rows && !failed} sub="Stopped, stuck, or records to check" />
+        <MetricCard label="Stores connected" value={metric(list.length)} loading={loading} />
+        <MetricCard label="Moving now" value={metric(list.filter(r => r.status === 'queued' || r.status === 'running').length)} loading={loading} />
+        <MetricCard label="Finished" value={metric(list.filter(r => r.status === 'done').length)} loading={loading} />
+        <MetricCard label="Needs a look" value={metric(list.filter(needsLook).length)} loading={loading} sub="Stopped, stuck, or records to check" />
       </div>
+      {!!failed.length && !!list.length && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-bone bg-white px-4 py-3 text-[12.5px] text-charcoal">
+          <span className="flex-1">{failed.map(f => FROM[f].label).join(' and ')} moves could not be loaded, so this list is not complete.</span>
+          <button type="button" onClick={retry} className="bg-transparent border-0 p-0 cursor-pointer text-[12.5px] font-semibold text-brand-orange">Try again</button>
+        </div>
+      )}
       <Table
         columns={columns}
         data={list}
-        loading={!rows && !failed}
-        keyExtractor={r => r.storeId}
-        onRowClick={r => navigate(`/admin/shopify-move/${r.storeId}`)}
-        emptyState={failed
-          ? { icon: <ArrowRightLeft size={28} className="text-slate/50" />, title: 'Could not load the moves', description: 'Check your connection and try again.', action: { label: 'Try again', onClick: () => setAttempt(a => a + 1) } }
-          : { icon: <ArrowRightLeft size={28} className="text-slate/50" />, title: 'No store has connected Shopify yet', description: 'Open a client’s store and choose Move from Shopify to start one for them.' }}
+        loading={loading}
+        keyExtractor={r => `${r.from}:${r.storeId}`}
+        onRowClick={r => navigate(linkTo(r))}
+        emptyState={failed.length
+          ? { icon: <ArrowRightLeft size={28} className="text-slate/50" />, title: 'Could not load the moves', description: 'Check your connection and try again.', action: { label: 'Try again', onClick: retry } }
+          : { icon: <ArrowRightLeft size={28} className="text-slate/50" />, title: 'No store has started a move yet', description: 'Open a client’s store and choose Move from Shopify or Move from WordPress to start one for them.' }}
       />
     </div>
   );

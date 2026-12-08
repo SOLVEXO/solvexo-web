@@ -1,4 +1,7 @@
 import client from '../client';
+import type { InvitePreview, MoveStep } from './storeMove';
+
+export type { InvitePreview, MoveStep } from './storeMove';
 
 /** Move from Shopify (seller Settings → Move from Shopify; Super Admin acts for a store with sales.manage). */
 export type MoveStepId = 'products' | 'collections' | 'customers' | 'orders' | 'pages' | 'blogs' | 'redirects' | 'discounts' | 'giftCards';
@@ -7,7 +10,6 @@ export const MOVE_STEPS: { id: MoveStepId; label: string }[] = [
   { id: 'orders', label: 'Order history' }, { id: 'pages', label: 'Pages' }, { id: 'blogs', label: 'Blog posts' }, { id: 'redirects', label: 'Old links' },
   { id: 'discounts', label: 'Discount codes' }, { id: 'giftCards', label: 'Gift cards' },
 ];
-export interface MoveStep { status: 'pending' | 'running' | 'done' | 'skipped' | 'failed'; seen: number; created: number; updated: number; failed: number; note: string | null }
 export interface ShopifyMove {
   connected: boolean;
   shopDomain?: string;
@@ -31,7 +33,6 @@ export interface MoveReport {
   problems: number;
   giftCardsToReissue: number;
 }
-export interface InvitePreview { count: number; subject: string; html: string; link: string }
 export interface ConnectShopifyBody { shopDomain: string; clientId?: string; secret: string }
 
 /** The same four calls, for the seller's own store or (admin) for any store. */

@@ -179,6 +179,7 @@ export function StoresTab({ stores, onChanged }: StoresTabProps) {
             { label: 'View store as admin (read only)', icon: <ScanEye size={13} />, disabled: !can('clients.view'), onClick: () => { void viewAs(store); } },
             { label: 'View customers', icon: <Eye size={13} />, onClick: () => setCustomersFor(store) },
             { label: 'Move from Shopify', icon: <ArrowRightLeft size={13} />, disabled: !can('sales.manage'), onClick: () => navigate(`/admin/shopify-move/${store.id}`) },
+            { label: 'Move from WordPress', icon: <ArrowRightLeft size={13} />, disabled: !can('sales.manage'), onClick: () => navigate(`/admin/wordpress-move/${store.id}`) },
             { label: 'Commission rate', icon: <Percent size={13} />, onClick: () => setCommissionFor(store) },
             store.status === 'suspended'
               ? { label: 'Unsuspend this store', icon: <CheckCircle2 size={13} />, onClick: () => setConfirmStore(store) }
