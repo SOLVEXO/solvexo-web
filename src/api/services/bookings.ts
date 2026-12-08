@@ -354,3 +354,16 @@ export const apiListPackagePurchases = (storeId: string, status?: string) =>
   (client.get(`${base(storeId)}/package-purchases`, { params: status ? { status } : {} }) as Promise<Wrapped<PackagePurchaseRow[]>>).then((r) => r.data ?? []);
 export const apiMarkPackagePaid = (storeId: string, id: string) => client.patch(`${base(storeId)}/package-purchases/${id}/paid`, {}) as Promise<unknown>;
 export const apiCancelPendingPackage = (storeId: string, id: string) => client.patch(`${base(storeId)}/package-purchases/${id}/cancel`, {}) as Promise<unknown>;
+
+// ── Google Calendar link (seller) ──────────────────────────────────────────────────────────────────────────────────────
+export interface GoogleCalendarStatus {
+  configured: boolean; connected: boolean; blockBusy: boolean; createMeet: boolean;
+  status: 'active' | 'error' | null; lastError: string | null; connectedAt: string | null; redirectUri: string;
+}
+export const apiGetGoogleCalendar = (storeId: string) =>
+  (client.get(`${base(storeId)}/google-calendar`) as Promise<Wrapped<GoogleCalendarStatus>>).then((r) => r.data);
+export const apiConnectGoogleCalendar = (storeId: string) =>
+  (client.post(`${base(storeId)}/google-calendar/connect`, {}) as Promise<Wrapped<{ url: string }>>).then((r) => r.data);
+export const apiUpdateGoogleCalendar = (storeId: string, body: { blockBusy?: boolean; createMeet?: boolean }) =>
+  client.patch(`${base(storeId)}/google-calendar`, body) as Promise<unknown>;
+export const apiDisconnectGoogleCalendar = (storeId: string) => client.delete(`${base(storeId)}/google-calendar`) as Promise<unknown>;

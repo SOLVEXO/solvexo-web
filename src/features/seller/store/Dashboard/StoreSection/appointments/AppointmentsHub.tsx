@@ -452,7 +452,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
 
 export default function AppointmentsHub() {
   const { storeId, store } = useStoreWorkspace();
-  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'packages' | 'reports' | 'team' | 'reviews' | 'settings'>('services');
+  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'packages' | 'reports' | 'team' | 'reviews' | 'settings'>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('google') ? 'settings' : 'services'));
   const currency = store?.baseCurrency ?? 'USD';
   const toast = useToast();
   const [creating, setCreating] = useState(false);
