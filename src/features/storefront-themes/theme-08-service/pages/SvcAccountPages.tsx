@@ -80,7 +80,7 @@ function OrdersTable({ orders }: { orders: OrderSummary[] }) {
   const th = 'px-3 py-3 text-start text-xs font-semibold';
   return (
     <div className="overflow-x-auto" style={{ border: `1px solid ${t.colors.border}`, borderRadius: 'var(--sv-r-lg)' }}>
-      <table className="w-full border-collapse text-sm">
+      <table className="w-full border-collapse whitespace-nowrap text-sm">
         <caption className="sr-only">{ts('account.orders', 'My orders')}</caption>
         <thead style={{ background: t.colors.bgAlt, color: t.colors.inkMuted }}>
           <tr><th scope="col" className={th}>{ts('orders.orderLabel', 'Order')}</th><th scope="col" className={th}>{ts('orders.date', 'Date')}</th><th scope="col" className={th}>{ts('orders.payment', 'Payment')}</th><th scope="col" className={th}>{ts('orders.delivery', 'Delivery')}</th><th scope="col" className={`${th} text-end`}>{ts('checkout.total', 'Total')}</th></tr>
