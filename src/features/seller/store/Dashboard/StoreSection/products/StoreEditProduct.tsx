@@ -22,6 +22,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { CustomLevelInput } from './CustomLevelInput';
 import { useStoreCategoryTree } from '@/hooks/store/useStoreCategoryTree';
 import { ImageUpload, DateTimePickerModal, SkeletonBox } from '@/components/comman/ui';
+import { DigitalVersionsEditor } from './DigitalVersionsEditor';
 import { DigitalFilesEditor, DigitalDeliveryFields, LicenseKeyFields } from './DigitalFilesEditor';
 import { filesPayload, rowsFromServer, type DigitalFileRow } from './digitalFiles';
 import { Modal } from '@/components/comman/ui/Modal';
@@ -608,6 +609,8 @@ export default function StoreEditProduct() {
               }}
             />
           </Card>
+
+          {(pType === 'digital' || pType === 'educational') && (<Card title="Versions"><DigitalVersionsEditor productId={productId} /></Card>)}
 
           {/* Digital/Educational: File Upload */}
           {(pType === 'digital' || pType === 'educational') && (
