@@ -508,6 +508,10 @@ export default function StoreCustomerList() {
       key: 'orderCount', header: 'Orders', align: 'center', sortable: true,
       render: c => <Badge color={c.orderCount > 1 ? 'green' : 'orange'}>{c.orderCount}</Badge>,
     },
+    ...(store?.productTypes?.includes('services_bookings') ? [{
+      key: 'bookings', header: 'Appointments', align: 'center' as const,
+      render: (c: StoreCustomer) => <span className="text-slate">{c.bookingCount ? c.bookingCount : '—'}</span>,
+    }] : []),
     {
       key: 'totalSpent', header: 'Total Spent', align: 'right', sortable: true,
       render: c => <span className="font-semibold text-charcoal">{formatMoneyCompact(c.totalSpent, store?.baseCurrency)}</span>,
@@ -758,6 +762,12 @@ export default function StoreCustomerList() {
                       <p className="text-[15px] font-bold text-carbon">{sel.orderCount}</p>
                       <p className="text-[10px] text-slate uppercase tracking-[0.05em]">Orders</p>
                     </div>
+                    {(sel.bookingCount ?? 0) > 0 && (
+                      <div className="text-center">
+                        <p className="text-[15px] font-bold text-carbon">{sel.bookingCount}</p>
+                        <p className="text-[10px] text-slate uppercase tracking-[0.05em]">Appointments</p>
+                      </div>
+                    )}
                     <div className="text-center">
                       <p className="text-[15px] font-bold text-carbon">{formatMoneyCompact(sel.totalSpent, store?.baseCurrency)}</p>
                       <p className="text-[10px] text-slate uppercase tracking-[0.05em]">Spent</p>

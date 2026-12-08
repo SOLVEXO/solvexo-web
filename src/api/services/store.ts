@@ -870,6 +870,10 @@ export interface StoreCustomer {
   orderCount:     number;
   totalSpent:     number;
   lastOrderAt:    string | null;
+  /** Appointments this person booked (stores that take bookings); absent on older API versions. */
+  bookingCount?:  number;
+  bookingSpent?:  number;
+  lastBookingAt?: string | null;
   /** Computed at read time from order stats — never stored, see backend StoreCustomerMeta's doc comment. */
   segment:        StoreCustomerSegment;
   /** Seller-private, scoped to this store only. */
