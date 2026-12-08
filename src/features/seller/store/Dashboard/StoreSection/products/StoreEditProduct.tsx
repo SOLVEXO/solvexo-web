@@ -29,8 +29,6 @@ import { DigitalFilesEditor,DigitalDeliveryFields, DigitalLinksEditor, LicenseKe
 import { filesPayload, linksFromServer, linksPayload, rowsFromServer, type AccessLinkRow, type DigitalFileRow } from './digitalFiles';
 import { KeyStockFields } from './KeyStockFields';
 import { PayWhatYouWantFields } from './PayWhatYouWantFields';
-import { DigitalFilesEditor, DigitalDeliveryFields, LicenseKeyFields } from './DigitalFilesEditor';
-import { filesPayload, rowsFromServer, type DigitalFileRow } from './digitalFiles';
 import { Modal } from '@/components/comman/ui/Modal';
 import { currencySymbol as symbolForCurrency } from '@/utils/currency';
 import { VariantOptionsEditor, VariantTableEditor } from './VariantMatrixEditor';
