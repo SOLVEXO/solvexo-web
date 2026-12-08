@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { ImageLink } from '../HeroSlideLink';
+import { ImageLink } from '../../HeroSlideLink';
 import type { Block } from '@/api/services/storefrontTypes';
 import { columnCount } from '@/features/storefront/browse/gridLayout';
 import { RichContent } from '@/utils/richText';
 import { PreviewBlock } from '../../previewInspector';
 import { imageFit } from '../../imageFit';
-import { freshcartTheme as t, type FreshcartColors } from '../theme.config';
+import { freshcartTheme as t } from '../theme.config';
+import type { BaseColors } from '../theme.base';
 import { LinkButton, SectionShell } from './SectionShell';
 import type { SharedSectionProps } from './shared/types';
 
-function Column({ block, colors, ratio, center }: { block: Block; colors: FreshcartColors; ratio: unknown; center: boolean }) {
+function Column({ block, colors, ratio, center }: { block: Block; colors: BaseColors; ratio: unknown; center: boolean }) {
   const s = block.settings;
   const [errored, setErrored] = useState(false);
   const fit = imageFit(ratio, '4 / 3');

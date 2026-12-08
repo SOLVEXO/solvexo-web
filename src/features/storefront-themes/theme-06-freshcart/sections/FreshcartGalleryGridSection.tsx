@@ -6,11 +6,12 @@ import type { Block } from '@/api/services/storefrontTypes';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { PreviewBlock } from '../../previewInspector';
 import { imageFit } from '../../imageFit';
-import { freshcartTheme as t, type FreshcartColors } from '../theme.config';
+import { freshcartTheme as t } from '../theme.config';
+import type { BaseColors } from '../theme.base';
 import { SectionShell } from './SectionShell';
 import type { SharedSectionProps } from './shared/types';
 
-function Photo({ block, colors, ratio }: { block: Block; colors: FreshcartColors; ratio: unknown }) {
+function Photo({ block, colors, ratio }: { block: Block; colors: BaseColors; ratio: unknown }) {
   const { resolveLink } = useStorefront();
   const [errored, setErrored] = useState(false);
   const s = block.settings;

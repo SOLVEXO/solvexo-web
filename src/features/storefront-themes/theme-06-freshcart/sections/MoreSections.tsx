@@ -39,7 +39,7 @@ registerFreshcartSection('promo_cards',(section, blocks, colors) => <FreshcartPr
 registerFreshcartSection('logo_list',(section, blocks, colors) => <LogoListSection section={section} blocks={blocks} colors={colors} />);
 registerFreshcartSection('marquee', (section, blocks, colors) => <MarqueeSection section={section} blocks={blocks} colors={colors} />);
 registerFreshcartSection('custom_html', (section, blocks, colors) => <CustomHtmlSection section={section} blocks={blocks} colors={colors} />);
-registerFreshcartSection('image_banner', (section, _blocks, colors) => <FreshcartImageBannerSection section={section} colors={colors} />);
+registerFreshcartSection('image_banner', (section, blocks, colors) => <FreshcartImageBannerSection section={section} blocks={blocks} colors={colors} />);
 registerFreshcartSection('collection_list', (section, blocks, colors) => <CollectionListSection section={section} blocks={blocks} colors={colors} />);
 registerFreshcartSection('gallery_grid', (section, blocks, colors) => <FreshcartGalleryGridSection section={section} blocks={blocks} colors={colors} />);
 registerFreshcartSection('layout_grid', (section, blocks, colors) => <LayoutGridSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);

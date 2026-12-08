@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ImageLink } from '../HeroSlideLink';
-import { focalOf } from '../imageFit';
+import { ImageLink } from '../../HeroSlideLink';
+import { focalOf } from '../../imageFit';
 import { useMediaQuery } from '../../core/useMediaQuery';
-import { freshcartTheme as t, type FreshcartColors } from '../theme.config';
+import { freshcartTheme as t } from '../theme.config';
 import { LinkButton, SectionShell } from './SectionShell';
 import type { SharedSectionProps } from './shared/types';
 
@@ -30,7 +30,7 @@ export function FreshcartImageBannerSection({ section, colors }: SharedSectionPr
   const minHeight = adapt ? undefined : isPhone ? mobile : desktop;
   const textWidth = TEXT_WIDTH[s.contentWidth as keyof typeof TEXT_WIDTH] ?? TEXT_WIDTH.normal;
   return (
-    <SectionShell colors={colors} heading={undefined} eyebrow={undefined} align={align}>
+    <SectionShell colors={colors} heading={undefined} eyebrow={undefined} align={align === 'center' ? 'center' : 'left'}>
       <div className="relative mx-auto overflow-hidden" style={{ maxWidth: t.layout.maxWidth, borderRadius: t.cardRadiusPx, background: colors.bgAlt, minHeight }}>
         {hasImage && (
           <img src={s.imageUrl} alt="" onError={() => setErrored(true)}
