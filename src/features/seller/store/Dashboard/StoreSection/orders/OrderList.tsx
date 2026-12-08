@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { apiMarkOrderPaid, apiUpdateOrderStatus } from '@/api/services/orders';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
+import { AppointmentsStrip } from './AppointmentsStrip';
 import {
   Table,      type TableColumn,
   MetricCard,
@@ -444,6 +445,8 @@ export function StoreOrderList() {
       />
 
       <div className="px-4 lg:px-7 py-5 flex flex-col gap-5">
+
+        <AppointmentsStrip storeId={storeId} />
 
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

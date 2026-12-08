@@ -7,6 +7,7 @@ import { AnalyticsErrorState } from '@/components/comman/analytics/AnalyticsErro
 import { ChartCardSkeleton } from '@/components/comman/analytics/AnalyticsSkeletons';
 import { formatNumber, formatPercent, formatBucketLabel, formatDate } from '@/components/comman/analytics/format';
 import { formatMoneyCompact, currencySymbol } from '@/utils/currency';
+import { AppointmentsOverview } from './AppointmentsOverview';
 
 interface ComparisonRow { metric: string; current: string; previous: string }
 
@@ -79,6 +80,8 @@ export function SellerOverviewTab({ params, compareToPreviousPeriod, currency }:
           ? Array.from({ length: 8 }).map((_, i) => <MetricCard key={i} label="" value="" loading />)
           : metrics.map(m => <MetricCard key={m.label} {...m} />)}
       </div>
+
+      <AppointmentsOverview params={params} currency={currency} />
 
       {forecast.data && (
         <div className="bg-white border border-bone rounded-[10px] px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
