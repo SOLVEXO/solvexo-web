@@ -4,6 +4,11 @@ import { InlineEditProvider } from '../inlineEdit';
 import { StorefrontProvider, type StorefrontContextValue } from '@/features/storefront/StorefrontContext';
 import { HeaderEditBar } from './HeaderEditBar';
 
+vi.mock('../core/hooks/usePublicLists', () => ({
+  usePublicCollections: () => [{ _id: 'c1', slug: 'summer', name: 'Summer' }],
+  usePublicPages: () => [{ slug: 'about', title: 'About us' }],
+}));
+
 const withHeader = (header: object) => ({ theme: { header } }) as unknown as StorefrontContextValue;
 const bar = (header: object, onEdit = vi.fn()) => {
   render(<StorefrontProvider value={withHeader(header)}><InlineEditProvider sectionId="header" onEdit={onEdit}><HeaderEditBar /></InlineEditProvider></StorefrontProvider>);
@@ -50,8 +55,19 @@ describe('HeaderEditBar', () => {
     expect(onEdit).toHaveBeenCalledWith('header', null, 'addNav', 'Pricing');
   });
 
-  it('does not offer link editing for a shared Navigation menu', () => {
-    bar({ menuId: 'm1', blocks: [] });
+  it('does not offer link editing for a shared Navigation menu, but can turn it into links', () => {
+    const onEdit = bar({ menuId: 'm1', blocks: [{ type: 'nav_link', settings: { label: 'Home', linkType: 'home' } }] });
     expect(screen.queryByLabelText('New link name')).toBeNull();
+    fireEvent.click(screen.getByText('Edit the links here instead'));
+    expect(onEdit).toHaveBeenCalledWith('header', null, 'detachMenu', JSON.stringify([{ label: 'Home', linkType: 'home' }]));
+  });
+
+  it('points a link at a page or a collection', () => {
+    const onEdit = bar({ blocks: [{ type: 'nav_link', settings: { label: 'Info', linkType: 'page' } }] });
+    fireEvent.click(screen.getByLabelText('Edit Info'));
+    fireEvent.change(screen.getByLabelText('Page'), { target: { value: 'about' } });
+    expect(onEdit).toHaveBeenCalledWith('header', 'nav-0', 'setNav', JSON.stringify({ linkType: 'page', pageSlug: 'about' }));
+    fireEvent.change(screen.getByLabelText('Link type'), { target: { value: 'collection' } });
+    expect(onEdit).toHaveBeenCalledWith('header', 'nav-0', 'setNav', JSON.stringify({ linkType: 'collection' }));
   });
 });

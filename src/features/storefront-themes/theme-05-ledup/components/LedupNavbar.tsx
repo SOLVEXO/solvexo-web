@@ -42,7 +42,7 @@ export function LedupNavbar() {
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
   const logoUrl = header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo;
   const logo = logoImageProps(o);
-  const hd = useHeaderDrag({ below: false });
+  const hd = useHeaderDrag({ below: false, centerIcons: false });
   const cta = o.cta;
   const iconPrefs = resolveIconPrefs(o, LEDUP_ICON_SETS);
   const panelOpen = megaId !== null || searchOpen;
@@ -88,7 +88,7 @@ export function LedupNavbar() {
       )}
       {panelOpen && <div className="ld-backdrop" aria-hidden onClick={closeAll} />}
       <header className={`ld-header ${megaId ? 'ld-header--menu' : ''} ${searchOpen ? 'ld-header--glass' : ''}`} onMouseLeave={() => setMegaId(null)}>
-        <div className="ld-header-row" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} style={{ position: 'relative' }}>
+        <div className="ld-header-row" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} data-icons={header?.iconsPosition ?? undefined} style={{ position: 'relative' }}>
           {hd.zones}
           <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex shrink-0 items-center text-stone-900 no-underline" dragProps={hd.logoProps}>
             {logoUrl
@@ -115,7 +115,7 @@ export function LedupNavbar() {
             })}
           </NavScrollRow>
 
-          <div className="ld-header-actions flex shrink-0 items-center gap-2">
+          <div className="ld-header-actions flex shrink-0 items-center gap-2" {...hd.iconsProps}>
             {cta && (
               <Link to={cta.link} className="ld-ctabtn ld-cta-desktop">{cta.label} <ArrowUpRight size={13} aria-hidden /></Link>
             )}

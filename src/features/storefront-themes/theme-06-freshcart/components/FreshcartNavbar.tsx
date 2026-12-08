@@ -40,7 +40,7 @@ export function FreshcartNavbar() {
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
   const logoUrl = header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo;
   const logo = logoImageProps(o);
-  const hd = useHeaderDrag({ below: false });
+  const hd = useHeaderDrag({ below: false, centerIcons: false });
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- close the open panels when the route changes
@@ -83,7 +83,7 @@ export function FreshcartNavbar() {
         </div>
       )}
       <header className="bg-white border-b border-gray-200">
-        <div className="fc-row relative mx-auto flex max-w-screen-xl flex-wrap items-center gap-5 p-4" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined}>
+        <div className="fc-row relative mx-auto flex max-w-screen-xl flex-wrap items-center gap-5 p-4" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} data-icons={header?.iconsPosition ?? undefined}>
           {hd.zones}
           <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="fc-logo flex shrink-0 items-center no-underline" dragProps={hd.logoProps}>
             {logoUrl
@@ -110,7 +110,7 @@ export function FreshcartNavbar() {
             ))}
           </nav>
 
-          <div className="fc-actions ms-auto flex items-center gap-4">
+          <div className="fc-actions ms-auto flex items-center gap-4" {...hd.iconsProps}>
             {o.showSearch && (
               <button type="button" aria-label={ts('nav.search', 'Search')} onClick={() => { setSearchOpen(v => !v); setMobileOpen(false); }}
                 className="text-gray-600 hover:text-green-700">

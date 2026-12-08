@@ -43,6 +43,9 @@ export interface HeaderOptions {
   menuOverflow: 'scroll' | 'wrap' | 'more';
   /** Theme-defined slug (default 'icons'); each theme interprets the ones it offers. */
   searchPosition: string;
+  /** Seller's own choice for the icons group / the header button; null = the theme's own default. */
+  iconsPosition: 'left' | 'center' | 'right' | null;
+  ctaPosition: 'menu' | 'right' | null;
   /** Cart icon: on unless the seller turns it off. */
   showCart: boolean;
   /** Id of one of the active theme's icon sets; null = the theme's default set. */
@@ -145,6 +148,8 @@ export function readHeaderOptions(header: Partial<StorefrontHeader> | null | und
     navHoverStyle: h.navHoverStyle === 'underline' || h.navHoverStyle === 'pill' ? h.navHoverStyle : 'none',
     searchStyle: h.searchStyle === 'bar' ? 'bar' : 'icon',
     menuOverflow: h.menuOverflow === 'wrap' ? 'wrap' : h.menuOverflow === 'scroll' ? 'scroll' : 'more',
+    iconsPosition: h.iconsPosition === 'left' || h.iconsPosition === 'center' || h.iconsPosition === 'right' ? h.iconsPosition : null,
+    ctaPosition: h.ctaPosition === 'menu' || h.ctaPosition === 'right' ? h.ctaPosition : null,
     searchPosition: typeof h.searchPosition === 'string' && /^[a-z][a-z0-9_-]{0,31}$/.test(h.searchPosition) ? h.searchPosition : 'icons',
     showCart: h.showCart !== false,
     iconSet: typeof h.iconSet === 'string' && /^[a-z][a-z0-9_-]{0,31}$/.test(h.iconSet) ? h.iconSet : null,

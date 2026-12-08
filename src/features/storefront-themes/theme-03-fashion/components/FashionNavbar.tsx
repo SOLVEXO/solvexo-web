@@ -28,8 +28,8 @@ import { FashionPredictiveSearch } from './browse/FashionPredictiveSearch';
 import { FashionLocaleControls } from './FashionLocaleControls';
 import { FashionMobileNav } from './nav/MobileNavPanel';
 import { FashionSectionRenderer } from '../sections';
-import { EditableText, useInlineEdit, useInlineEditActive } from '../../inlineEdit';
-import { DragZones } from '../../navigation/HeaderDragZones';
+import { EditableText, useInlineEditActive } from '../../inlineEdit';
+import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { HeaderCta, HeaderTopBar } from './nav/HeaderExtras';
 
 /** Fashion header: centered wordmark between the menu (left) and the icons (right), thin rule, calm hover states. */
@@ -106,9 +106,7 @@ export function FashionNavbar() {
 
   // Menu items can carry show-when rules (signed-in state, country, language, schedule). The editor always shows every item.
   const editing = useInlineEditActive();
-  const inline = useInlineEdit();
-  const [dragKind, setDragKind] = useState<'logo' | 'menu' | null>(null);
-  const [navFrom, setNavFrom] = useState<string | null>(null);
+  const hd = useHeaderDrag({ centerIcons: false });
   const ruleCtx = useNavRuleContext(!!header?.blocks?.some(b => b.type === 'nav_link' && navHasSchedule([b.settings as StorefrontNavItemSettings])));
   const items: ResolvedStorefrontNavItem[] = useMemo(() => {
     const lookup = buildNavImageLookup([], collections);
@@ -141,17 +139,19 @@ export function FashionNavbar() {
   const searchBar = o.showSearch && o.searchStyle === 'bar';
   // "In the logo row" needs a free middle: logo on the left (the menu then drops to its own row). Otherwise it falls back to its own row.
   const rowBar = searchBar && o.searchPosition === 'row' && o.logoPosition === 'left';
-  const below = o.menuPosition === 'below' || rowBar;
+  const iconsLeft = o.iconsPosition === 'left';
+  const below = o.menuPosition === 'below' || rowBar || (iconsLeft && o.logoPosition !== 'left');
   const navJustify = o.navAlignment === 'right' ? '[justify-content:safe_flex-end]' : o.navAlignment === 'center' ? '[justify-content:safe_center]' : 'justify-start';
   // Search box (seller option): next to the icons, or centered on its own row between the logo row and the menu row.
   const centerBar = searchBar && (o.searchPosition === 'center' || (o.searchPosition === 'row' && !rowBar));
   const layout = {
-    grid: o.logoPosition === 'left' ? 'lg:grid-cols-[auto_1fr_auto]' : o.logoPosition === 'center' ? 'lg:grid-cols-[1fr_auto_1fr]' : 'lg:grid-cols-[1fr_auto_auto]',
-    logo: o.logoPosition === 'left' ? '' : 'lg:col-start-2 lg:justify-center',
+    grid: iconsLeft && o.logoPosition === 'left' ? 'lg:grid-cols-[auto_auto_minmax(0,1fr)]' : o.logoPosition === 'left' ? 'lg:grid-cols-[auto_1fr_auto]' : o.logoPosition === 'center' ? 'lg:grid-cols-[1fr_auto_1fr]' : 'lg:grid-cols-[1fr_auto_auto]',
+    logo: iconsLeft && o.logoPosition === 'left' ? 'lg:col-start-2' : o.logoPosition === 'left' ? '' : 'lg:col-start-2 lg:justify-center',
     nav: `${navJustify} ${below
       ? `lg:col-span-3 lg:col-start-1 lg:pt-2 ${centerBar ? 'lg:row-start-3' : 'lg:row-start-2'}`
-      : o.logoPosition === 'left' ? 'lg:col-start-2 lg:row-start-1 lg:px-6' : 'lg:col-start-1 lg:row-start-1'}`,
+      : iconsLeft && o.logoPosition === 'left' ? 'lg:col-start-3 lg:row-start-1 lg:px-6' : o.logoPosition === 'left' ? 'lg:col-start-2 lg:row-start-1 lg:px-6' : 'lg:col-start-1 lg:row-start-1'}`,
     rows: below || centerBar ? 'lg:gap-y-1.5' : '',
+    icons: iconsLeft ? 'lg:col-start-1 lg:row-start-1 lg:justify-start' : '',
   };
 
   const openCart = () => (drawerMounted ? openDrawer() : navigate('/cart'));
@@ -173,18 +173,18 @@ export function FashionNavbar() {
       <header className="relative" ref={el => scroll.attach(el)} data-sx-header={scope} style={{ ...scroll.style, background: headerBg, color: fg, borderBottom: o.showDivider && !(transparent && scroll.clear) ? `1px solid ${t.colors.border}` : '1px solid transparent', fontFamily: t.fonts.body, backdropFilter: o.stickyMode !== 'off' ? 'saturate(1.4) blur(10px)' : undefined }}>
         <style>{headerNavCss(scope, { ...o, navHoverStyle: o.navHoverStyle === 'pill' ? 'none' : o.navHoverStyle }) + maisonNoLinkNavCss(scope, o) + headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk }) + BLOCK_STYLE_CSS}</style>
         <div className={`relative mx-auto grid grid-cols-[1fr_auto_1fr] items-center ${layout.grid} ${layout.rows}`} style={{ maxWidth: t.layout.maxWidth, padding: `${padY}px ${t.layout.containerPadX}`, columnGap: 16 }}>
-          {inline && dragKind && <DragZones kind={dragKind} onPick={patch => { Object.entries(patch).forEach(([k, v]) => inline.onEdit('header', null, k, v)); setDragKind(null); }} />}
-          <div className={`col-start-1 row-start-1 flex min-w-0 items-center gap-2 ${layout.logo}`} {...(inline ? { draggable: true, title: 'Drag to move the logo', onDragStart: (e: React.DragEvent) => { e.dataTransfer.setData('text/plain', 'logo'); setDragKind('logo'); }, onDragEnd: () => setDragKind(null) } : {})}>
+          {hd.zones}
+          <div className={`col-start-1 row-start-1 flex min-w-0 items-center gap-2 ${layout.logo}`} {...hd.logoProps}>
             <button type="button" className={`${iconBtn} lg:hidden`} aria-label={ts('nav.openMenu', 'Open menu')} onClick={() => setMobileOpen(true)} style={{ color: fg }}><Menu size={22} /></button>
             <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex items-center no-underline" aria-label={store.name}>{wordmark}</NavAnchor>
           </div>
 
           <div className={`hidden min-w-0 lg:flex ${layout.nav}`}>
-            {inline && <span draggable title="Drag to move the menu" onDragStart={e => { e.dataTransfer.setData('text/plain', 'menu'); setDragKind('menu'); }} onDragEnd={() => setDragKind(null)} className="me-1 cursor-grab select-none self-center rounded px-1 text-xs" style={{ border: '1px dashed currentColor', opacity: 0.6 }}>⋮⋮</span>}
+            {hd.menuHandle}
             <NavScrollRow mode={o.menuOverflow} more={{ label: ts('nav.more', 'More'), render: from => <NavMoreList items={items.slice(from)} accent={t.colors.accent} accentInk={t.colors.accentInk} /> }} navRef={navRef} ariaLabel={ts('pg.main', 'Main')} navClassName="items-center gap-1 [&>*]:shrink-0" wrapClassName="flex flex-wrap justify-center"
               arrow={{ bg: t.colors.bg, fg: t.colors.ink, border: t.colors.border, radius: Math.min(parseInt(String(t.buttonRadiusPx), 10) || 0, 14), fade: headerBg }}>
               {items.map(item => (
-                <div key={item.id} className="group relative" {...(inline && !header?.menuId ? { draggable: true, onDragStart: (e: React.DragEvent) => { e.stopPropagation(); setNavFrom(item.id); e.dataTransfer.setData('text/plain', item.id); }, onDragOver: (e: React.DragEvent) => { if (navFrom) e.preventDefault(); }, onDrop: (e: React.DragEvent) => { if (!navFrom) return; e.preventDefault(); e.stopPropagation(); const to = /^nav-(\d+)$/.exec(item.id); if (to) inline.onEdit('header', navFrom, 'moveTo', to[1]); setNavFrom(null); }, onDragEnd: () => setNavFrom(null) } : {})} data-open={openMenu === item.id} data-dismissed={dismissedMenu === item.id} data-nav-group={item.id}
+                <div key={item.id} className="group relative" {...hd.navItemProps(item.id, !header?.menuId)} data-open={openMenu === item.id} data-dismissed={dismissedMenu === item.id} data-nav-group={item.id}
                   onMouseEnter={() => { if (dismissedMenu === item.id) setDismissedMenu(null); }} onFocus={() => { if (dismissedMenu === item.id) setDismissedMenu(null); }}>
                   <div className={`inline-flex items-center rounded-full transition-colors ${o.navHoverStyle !== 'underline' ? 'group-hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)] group-data-[open=true]:bg-[color-mix(in_srgb,currentColor_8%,transparent)] group-data-[dismissed=true]:bg-transparent!' : ''}`}>
                   <NavAnchor link={item.link} {...styledNav(item.style, `inline-block whitespace-nowrap rounded-full py-2 text-sm font-medium no-underline ${item.children.length > 0 ? 'pl-4 pr-1' : 'px-4'}`, { color: fg })}>{/^nav-\d+$/.test(item.id) && !header?.menuId ? <EditableText value={item.label} settingKey="label" blockId={item.id} /> : cased('menu', item.label)}<NavBadge badge={item.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
@@ -274,7 +274,7 @@ export function FashionNavbar() {
             </div>
           )}
 
-          <div className="col-start-3 row-start-1 flex items-center justify-end gap-0.5" style={{ color: fg }}>
+          <div className={`col-start-3 row-start-1 flex items-center justify-end gap-0.5 ${layout.icons}`} style={{ color: fg }} {...hd.iconsProps}>
             {o.cta && <HeaderCta cta={o.cta} bg={t.colors.accent} color={t.colors.accentInk} radius={t.buttonRadiusPx} fontFamily={t.fonts.body} />}
             <span className="hidden md:block"><FashionLocaleControls /></span>
             {searchBar && !centerBar && !rowBar && (

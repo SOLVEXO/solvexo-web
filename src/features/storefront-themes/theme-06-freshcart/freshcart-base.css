@@ -145,3 +145,8 @@ article[data-fx-align='center'] .lb-card-body :is(p.flex, ul.flex, div.flex.item
   .fc-row[data-navalign='center']:not([data-logo='center']):not([data-logo='right']) .fc-nav { margin-inline: auto; }
   .fc-row[data-navalign='right']:not([data-logo='center']):not([data-logo='right']) .fc-nav { margin-inline: auto 0; }
 }
+
+@media (min-width: 1024px) {
+  .fc-row[data-icons='left'] .fc-actions { order: -1; margin-inline: 0 1rem; }
+  .fc-row[data-icons='left'][data-logo='center'] .fc-actions, .fc-row[data-icons='left'][data-logo='right'] .fc-actions { order: -1; margin-inline: 0 1rem; }
+}

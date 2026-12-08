@@ -334,7 +334,7 @@ export function ThemeCustomizePage() {
     const hd = hf.headerDraft;
     const ft = hf.footerDraft;
     // Dragging the logo / menu inside the preview sets the header layout (same fields as the Layout panel).
-    if (part === 'header' && !blockId && ['logoPosition', 'menuPosition', 'navAlignment'].includes(key)) {
+    if (part === 'header' && !blockId && ['logoPosition', 'menuPosition', 'navAlignment', 'iconsPosition', 'ctaPosition'].includes(key)) {
       if (!hd) return;
       hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), [key]: value } }));
       return;
@@ -350,6 +350,15 @@ export function ThemeCustomizePage() {
       hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), ...(value === 'on' ? { ctaLabel: hd.ctaLabel?.trim() || 'Book now', ctaLink: hd.ctaLink || '/book' } : { ctaLabel: '' }) } }));
       return;
     }
+    // A shared Navigation menu turned into links edited here (the preview already holds its items as header links).
+    if (part === 'header' && !blockId && key === 'detachMenu') {
+      if (!hd) return;
+      let items: Record<string, unknown>[] = [];
+      try { const parsed: unknown = JSON.parse(value); if (Array.isArray(parsed)) items = parsed as Record<string, unknown>[]; } catch { return; }
+      const blocks = items.slice(0, 50).map((settings, i) => ({ _id: `nav-det-${Date.now()}-${i}`, type: 'nav_link', enabled: true, settings }));
+      hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), menuId: null, blocks: blocks as never } }));
+      return;
+    }
     // A new menu link typed into the bar (the seller sets where it points from the side panel).
     if (part === 'header' && !blockId && key === 'addNav' && value.trim() && !hd?.menuId) {
       if (!hd) return;
@@ -359,6 +368,18 @@ export function ThemeCustomizePage() {
     }
     if (!hd || !ft || !blockId) return;
     if (part === 'header') {
+      // A menu link pointed somewhere else (type + page / collection / address); old target keys are cleared.
+      if (key === 'setNav' && !hd.menuId) {
+        const at = /^nav-(\d+)$/.exec(blockId);
+        const navs = hd.blocks.filter(b => b.type === 'nav_link' && b.enabled !== false);
+        const target = at ? navs[Number(at[1])] : undefined;
+        let patch: Record<string, unknown>;
+        try { patch = JSON.parse(value) as Record<string, unknown>; } catch { return; }
+        if (!target || !patch || typeof patch !== 'object') return;
+        const cleared = { pageSlug: undefined, collectionId: undefined, categoryId: undefined, productId: undefined, url: undefined };
+        hf.editor.edit(prev => ({ ...prev!, header: { ...hd, blocks: hd.blocks.map(b => (b === target ? { ...b, settings: { ...b.settings, ...cleared, ...patch } } : b)) } }));
+        return;
+      }
       if (key === 'removeNav' && !hd.menuId) {
         const at = /^nav-(\d+)$/.exec(blockId);
         const navs = hd.blocks.filter(b => b.type === 'nav_link' && b.enabled !== false);

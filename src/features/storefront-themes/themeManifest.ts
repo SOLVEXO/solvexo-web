@@ -153,7 +153,7 @@ export interface ThemeStylePreset {
 /** Optional header controls a theme chooses to support. The Header settings panel only shows the ones its active theme lists
  *  (like a Shopify theme's own settings schema), so a control never appears for a theme that would ignore it. */
 export type HeaderOptionKey =
-  | 'logoPosition' | 'menuPosition' | 'menuAlignment' | 'searchBar' | 'searchPosition'
+  | 'logoPosition' | 'menuPosition' | 'menuAlignment' | 'iconsPosition' | 'ctaPosition' | 'searchBar' | 'searchPosition'
   | 'sticky' | 'transparent' | 'menuStyle' | 'menuOverflow' | 'button' | 'topBar' | 'colours' | 'icons' | 'dropdown';
 
 /** How a header icon set is drawn. Containers (circle/solid/tile/box) draw their own shape; the rest only change the glyph. */

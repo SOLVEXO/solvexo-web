@@ -61,7 +61,7 @@ export function GravityNavbar() {
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
   const logoUrl = header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo;
   const logo = logoImageProps(o);
-  const hd = useHeaderDrag({ below: false });
+  const hd = useHeaderDrag({ below: false, centerIcons: false });
   const loggedIn = TokenStorage.isLoggedIn();
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export function GravityNavbar() {
       <GravityAnnouncement bar={o.topBar} full={stuck} />
       <div className="gx-hwrap">
         <header className={`gx-header ${stuck ? 'is-stuck' : ''}`}>
-          <div className="gx-header-in" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined}>
+          <div className="gx-header-in" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} data-icons={header?.iconsPosition ?? undefined}>
             {hd.zones}
             <div className="gx-burger-slot" style={{ display: 'contents' }}>
               <button type="button" className="gx-iconbtn gx-burger" aria-label={ts('nav.openMenu', 'Open menu')} aria-expanded={menuOpen} onClick={() => { setSearchOpen(false); setMenuOpen(true); }}>
@@ -116,7 +116,7 @@ export function GravityNavbar() {
               })}
             </nav>
 
-            <div className="gx-actions">
+            <div className="gx-actions" {...hd.iconsProps}>
               {o.showSearch && (
                 <button type="button" className="gx-iconbtn" aria-label={ts('nav.search', 'Search')} onClick={() => { setMenuOpen(false); setSearchOpen(true); }}><Search aria-hidden /></button>
               )}

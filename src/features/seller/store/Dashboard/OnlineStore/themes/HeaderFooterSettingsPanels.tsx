@@ -220,6 +220,25 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
             </Select>
           </label>
         )}
+        {can('iconsPosition') && (
+          <label className="flex flex-col gap-1">
+            <span className="text-[11.5px] text-charcoal">Icons position</span>
+            <Select value={header.iconsPosition ?? 'right'} onChange={e => set({ iconsPosition: e.target.value as 'left' | 'center' | 'right' })}>
+              <option value="right">Right</option>
+              <option value="left">Left</option>
+              <option value="center">Center (when the menu is on its own row)</option>
+            </Select>
+          </label>
+        )}
+        {can('ctaPosition') && (
+          <label className="flex flex-col gap-1">
+            <span className="text-[11.5px] text-charcoal">Button position</span>
+            <Select value={header.ctaPosition ?? 'menu'} onChange={e => set({ ctaPosition: e.target.value as 'menu' | 'right' })}>
+              <option value="menu">Next to the menu</option>
+              <option value="right">On the right, next to the icons</option>
+            </Select>
+          </label>
+        )}
         {can('sticky') && <label className="flex flex-col gap-1">
           <span className="text-[11.5px] text-charcoal">While scrolling</span>
           <Select value={header.stickyMode ?? (header.sticky ? 'always' : 'off')} onChange={e => { const stickyMode = e.target.value as 'off' | 'always' | 'scroll-up'; set({ stickyMode, sticky: stickyMode !== 'off' }); }}>

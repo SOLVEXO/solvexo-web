@@ -308,3 +308,10 @@ a:hover > .lds-circ--dark, .lds-circ--dark:hover { background: var(--lds-ink); c
   .ld-header-row.ld-header-row[data-navalign='left'] .ld-glass-pill { margin-inline: 0 auto; }
   .ld-header-row.ld-header-row[data-navalign='right'] .ld-glass-pill { margin-inline: auto 0; }
 }
+
+@media (min-width: 1024px) {
+  .ld-header-row.ld-header-row[data-icons='left'] > .ld-header-actions { order: -1; }
+  .ld-header-row.ld-header-row[data-icons='left'][data-logo='center'], .ld-header-row.ld-header-row[data-icons='left'][data-logo='right'] { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .ld-header-row.ld-header-row[data-icons='left'][data-logo='center'] > .ld-header-actions, .ld-header-row.ld-header-row[data-icons='left'][data-logo='right'] > .ld-header-actions { order: 1; justify-self: start; }
+  .ld-header-row.ld-header-row[data-icons='left'][data-logo='center'] > .ld-glass-pill, .ld-header-row.ld-header-row[data-icons='left'][data-logo='right'] > .ld-glass-pill { order: 3; justify-self: end; }
+}

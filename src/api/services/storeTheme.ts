@@ -229,6 +229,10 @@ export interface StorefrontHeader {
   /** Search box only: next to the icons, or centered on its own row. */
   /** A choice the active theme offers (see its manifest `headerOptionChoices`); unknown values read as the default. */
   searchPosition?:      string;
+  /** Where the icons group sits in the header (null/absent = the theme's own). */
+  iconsPosition?:       'left' | 'center' | 'right' | null;
+  /** Where the header button sits: next to the menu or on the right (null/absent = the theme's own). */
+  ctaPosition?:         'menu' | 'right' | null;
   showCart?:            boolean;
   /** Id of one of the active theme's own icon sets (manifest `headerOptionChoices.iconSets`); unknown = the theme default. */
   iconSet?:             string | null;
