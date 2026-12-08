@@ -1,3 +1,4 @@
+import { PayWhatYouWantField, usePayWhatYouWant } from '../../core/product/payWhatYouWant';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
 import { cased } from '../../textCase';
 import { variantGallery } from '../../core/product/variantGallery';
@@ -172,12 +173,14 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   const maxQty = variantMaxQty(variant, isDigital);
   const rules = resolveQtyRules(detail.product, Number.isFinite(maxQty) ? maxQty : 999);
   const safeQty = clampQty(qty, rules);
+  const pw = usePayWhatYouWant(detail.product, variant, isDigital);
   const busy = adding === variant._id;
   const short = product.shortDescription?.trim();
 
   const add = async (goCheckout = false) => {
     if (embedded) return; // the editor preview never touches a real cart
-    const ok = await addToCart(detail.product._id, variant._id, isDigital ? 'digital' : 'physical', safeQty);
+    if (pw.invalid) return;
+    const ok = await addToCart(detail.product._id, variant._id, isDigital ? 'digital' : 'physical', pw.enabled ? 1 : safeQty, pw.enabled ? pw.value : undefined);
     if (!ok) return;
     if (giftWrap) await addGiftWrapProduct(addToCart);
     if (goCheckout) navigate('/checkout'); else if (drawerMounted) openDrawer(); else navigate('/cart');
@@ -237,8 +240,9 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             {!wholesale.locked && <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />}
 
             {!wholesale.locked && <GravityGiftWrapBox checked={giftWrap} onChange={setGiftWrap} />}
+            {!wholesale.locked && <PayWhatYouWantField pw={pw} currency={String(variant.currency ?? store.baseCurrency ?? '')} />}
             {!wholesale.locked && (
-              <GravityQtyBuy qty={safeQty} min={rules.min} max={rules.max} step={rules.step} onQty={n => setQty(clampQty(n, rules))} canBuy={canBuy} busy={busy}
+              <GravityQtyBuy qty={safeQty} min={rules.min} max={rules.max} step={rules.step} onQty={n => setQty(clampQty(n, rules))} canBuy={canBuy && !pw.invalid} busy={busy}
                 preorder={!!pre} soldOut={!canBuy} onAdd={() => void add()} onBuyNow={() => void add(true)} showBuyNow={hasBuyNow} />
             )}
             {!wholesale.locked && <GravityPaymentRow />}

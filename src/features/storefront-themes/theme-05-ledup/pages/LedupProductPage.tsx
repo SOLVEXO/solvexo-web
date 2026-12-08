@@ -1,3 +1,4 @@
+import { PayWhatYouWantField, usePayWhatYouWant } from '../../core/product/payWhatYouWant';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
 import { VariantOptionPicker } from '../../core/product/VariantOptionPicker';
 import { cased } from '../../textCase';
@@ -170,6 +171,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   const maxQty = variantMaxQty(variant, isDigital);
   const rules = resolveQtyRules(detail.product, Number.isFinite(maxQty) ? maxQty : 999);
   const safeQty = clampQty(qty, rules);
+  const pw = usePayWhatYouWant(detail.product, variant, isDigital);
   const busy = adding === variant._id;
   const mainImage = images[imageIndex] ?? '';
   const description = product.description ? sanitizeHtml(product.description) : '';
@@ -177,7 +179,8 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
 
   const add = async (goCheckout = false) => {
     if (embedded) return; // the editor preview never touches a real cart
-    const ok = await addToCart(detail.product._id, variant._id, isDigital ? 'digital' : 'physical', safeQty);
+    if (pw.invalid) return;
+    const ok = await addToCart(detail.product._id, variant._id, isDigital ? 'digital' : 'physical', pw.enabled ? 1 : safeQty, pw.enabled ? pw.value : undefined);
     if (!ok) return;
     if (goCheckout) navigate('/checkout'); else if (drawerMounted) openDrawer(); else navigate('/cart');
   };
@@ -280,13 +283,14 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             {!wholesale.locked && <div className="mt-3"><BundleIncludes bundle={detail.bundle} ink={t.colors.ink} inkMuted={t.colors.inkMuted} /></div>}
             {!wholesale.locked && <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />}
 
+            {!wholesale.locked && <PayWhatYouWantField pw={pw} currency={String(variant.currency ?? store.baseCurrency ?? '')} />}
             {!wholesale.locked && <div className="mt-4 flex flex-wrap items-center gap-4">
               <div className="flex items-center rounded-full border border-stone-300 bg-white px-3 py-1.5">
                 <button type="button" aria-label={ts('product.decreaseQty', 'Decrease quantity')} disabled={safeQty <= rules.min} onClick={() => setQty(clampQty(safeQty - rules.step, rules))} className="p-1 text-stone-500 hover:text-stone-900 disabled:opacity-30"><Minus size={14} aria-hidden /></button>
                 <span className="w-10 text-center text-sm font-semibold text-stone-900" aria-live="polite">{safeQty}</span>
                 <button type="button" aria-label={ts('product.increaseQty', 'Increase quantity')} disabled={safeQty >= rules.max} onClick={() => setQty(clampQty(safeQty + rules.step, rules))} className="p-1 text-stone-500 hover:text-stone-900 disabled:opacity-30"><Plus size={14} aria-hidden /></button>
               </div>
-              <LedupButton variant="primary" onClick={() => void add()} loading={busy} disabled={!canBuy} className="!h-12 !px-8 flex-1">
+              <LedupButton variant="primary" onClick={() => void add()} loading={busy} disabled={!canBuy || pw.invalid} className="!h-12 !px-8 flex-1">
                 <ShoppingBag size={16} aria-hidden /> {!canBuy ? ts('product.soldOut', 'Sold out') : pre ? ts('product.preorder', 'Pre-order') : ts('product.addToCart', 'Add to cart')}
               </LedupButton>
             </div>}
