@@ -131,7 +131,14 @@ export function GravityBookingsPage() {
 
           {s && (
             <GxbStep n="03" title={ts('bk.step_details', 'Your details')}>
-              {(s.maxPartySize ?? 1) > 1 && (
+              {(s.priceOptions?.length ?? 0) > 0 && (
+<div className="flex flex-col gap-2 md:col-span-2">
+{(s.priceOptions ?? []).map((o) => (
+<GxbField key={o.id} label={`${o.name} (${s.currency} ${o.price})`}><input type="number" style={gxbField} min={o.min} max={o.max} value={f.qtyOf(s, o)} onChange={(e) => f.setOptionQty(s, o.id ?? '', Number(e.target.value))} /></GxbField>
+))}
+</div>
+)}
+{!(s.priceOptions?.length) && (s.maxPartySize ?? 1) > 1 && (
                 <GxbField label={ts('bk.party', 'How many people (up to {{n}})', { n: s.maxPartySize })}>
                   <input type="number" style={gxbField} min={1} max={s.maxPartySize} value={party} onChange={(e) => setParty(Math.min(s.maxPartySize ?? 1, Math.max(1, Number(e.target.value) || 1)))} />
                 </GxbField>

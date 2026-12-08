@@ -117,7 +117,14 @@ export function LedupBookingsPage() {
                         </SelectInput>
                       )}</Field>
                     )}
-                    {(s.maxPartySize ?? 1) > 1 && (
+                    {(s.priceOptions?.length ?? 0) > 0 && (
+<div className="flex flex-col gap-2 md:col-span-2">
+{(s.priceOptions ?? []).map((o) => (
+<Field key={o.id} label={`${o.name} (${s.currency} ${o.price})`}>{(p) => <TextInput {...p} type="number" min={o.min} max={o.max} value={f.qtyOf(s, o)} onChange={(e) => f.setOptionQty(s, o.id ?? '', Number(e.target.value))} />}</Field>
+))}
+</div>
+)}
+{!(s.priceOptions?.length) && (s.maxPartySize ?? 1) > 1 && (
                       <Field label={`${ts('book.party', 'How many people')} (${ts('book.upTo', 'up to')} ${s.maxPartySize})`}>{(p) => (
                         <TextInput {...p} type="number" min={1} max={s.maxPartySize} value={party} onChange={(e) => setParty(Math.min(s.maxPartySize ?? 1, Math.max(1, Number(e.target.value) || 1)))} />
                       )}</Field>

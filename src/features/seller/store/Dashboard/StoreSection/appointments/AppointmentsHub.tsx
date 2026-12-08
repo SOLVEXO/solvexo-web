@@ -24,6 +24,7 @@ import { SettingsTab } from './SettingsTab';
 import { ReviewsTab } from './ReviewsTab';
 import { StarterSetup } from './StarterSetup';
 import { ServiceImagesField } from './ServiceImagesField';
+import { PriceOptionsField, rowsFromOptions, optionsFromRows, type PriceOptionRow } from './PriceOptionsField';
 import { ServiceExtrasFields, BLANK_EXTRAS, extrasFrom, extrasInput, type Extras } from './ServiceExtrasFields';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
@@ -101,6 +102,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
   const toast = useToast();
   const [f, setF] = useState<FormState>(service ? fromService(service) : BLANK);
   const [extras, setExtras] = useState<Extras>(service ? extrasFrom(service) : BLANK_EXTRAS);
+  const [optRows, setOptRows] = useState<PriceOptionRow[]>(service ? rowsFromOptions(service.priceOptions) : []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
@@ -114,7 +116,12 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
     if ('error' in r) { setErr(r.error); return; }
     const x = extrasInput(extras);
     if ('error' in x) { setErr(x.error); return; }
-    const payload = { ...r.input, ...x.input };
+    const o = optionsFromRows(optRows);
+    if ('error' in o) { setErr(o.error); return; }
+    // With price options the service's own price is the lowest one that costs something (shown as "from"); all-free options make it a free service.
+    const paid = o.options.map((q) => q.price).filter((v) => v > 0);
+    const base = o.options.length ? { price: paid.length ? Math.min(...paid) : 0, paymentMode: paid.length ? f.paymentMode : ('pay_later' as const) } : {};
+    const payload = { ...r.input, ...x.input, ...base, priceOptions: o.options };
     setBusy(true); setErr('');
     try {
       if (service) await apiUpdateBookableService(storeId, service._id, payload);
@@ -139,6 +146,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
           <Input label="Clients per time slot" type="number" min={1} value={f.capacityPerSlot} onChange={set('capacityPerSlot')} />
           <Input label="Free cancellation until (hours before)" type="number" min={0} value={f.cancellationWindowHours} onChange={set('cancellationWindowHours')} />
         </div>
+        <PriceOptionsField rows={optRows} onChange={setOptRows} currency={service?.currency ?? currency} />
         <fieldset className="flex flex-col gap-1.5 text-[12px]">
           <legend className="mb-1 font-medium">Where does it happen?</legend>
           {LOCATIONS.map((l) => (

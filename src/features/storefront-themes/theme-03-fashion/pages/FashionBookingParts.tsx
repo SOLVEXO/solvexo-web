@@ -61,7 +61,14 @@ export function DetailsFields({ flow, s }: { flow: BookingFlow; s: PublicBookabl
           <Lab label={ts('bk.phone_short', 'Phone')}>{(id) => <TextInput id={id} type="tel" dir="auto" value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} />}</Lab>
         </div>
       )}
-      {(s.maxPartySize ?? 1) > 1 && (
+      {(s.priceOptions?.length ?? 0) > 0 && (
+<div className="flex flex-col gap-2 md:col-span-2">
+{(s.priceOptions ?? []).map((o) => (
+<Lab key={o.id} label={`${o.name} (${s.currency} ${o.price})`}>{(id) => <TextInput id={id} type="number" min={o.min} max={o.max} value={flow.qtyOf(s, o)} onChange={(e) => flow.setOptionQty(s, o.id ?? '', Number(e.target.value))} />}</Lab>
+))}
+</div>
+)}
+{!(s.priceOptions?.length) && (s.maxPartySize ?? 1) > 1 && (
         <Lab label={`${ts('bk.party', 'How many people')} (${ts('bk.up_to', 'up to')} ${s.maxPartySize})`}>{(id) => (
           <TextInput id={id} type="number" min={1} max={s.maxPartySize} value={party} onChange={(e) => setParty(Math.min(s.maxPartySize ?? 1, Math.max(1, Number(e.target.value) || 1)))} />
         )}</Lab>

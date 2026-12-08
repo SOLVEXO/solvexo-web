@@ -10,8 +10,10 @@ export interface ServiceQuestion { id?: string; label: string; type: 'text' | 'l
 export interface ServiceAddon { id?: string; name: string; price: number }
 export interface BookingAnswer { questionId: string; label: string; answer: string; signedAt?: string }
 
+export interface ServicePriceOption { id?: string; name: string; price: number; min: number; max: number }
 export interface BookableService {
   _id: string;
+  priceOptions?: ServicePriceOption[];
   name: string;
   description: string;
   durationMinutes: number;
@@ -42,6 +44,7 @@ export interface BookableService {
 
 export interface ServiceInput {
   name: string;
+  priceOptions?: ServicePriceOption[];
   images?: string[];
   description?: string;
   durationMinutes: number;
@@ -94,6 +97,7 @@ export interface BookingRow {
   refundedAmount?: number;
   refundStatus?: 'refunded' | 'failed' | 'manual' | null;
   partySize?: number;
+  priceLines?: { optionId: string; name: string; price: number; qty: number }[];
   addons?: { id: string; name: string; price: number }[];
   answers?: BookingAnswer[];
   seriesId?: string | null;
@@ -216,7 +220,7 @@ export const apiBookAppointment = (
   storeId: string,
   body: {
     serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string; packagePurchaseId?: string; providerId?: string;
-    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[];
+    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; options?: { id: string; qty: number }[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[];
   },
 ) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string }; repeats?: { booked: string[]; skipped: string[] }; extras?: { booked: string[]; skipped: string[] } }>>;
 export interface MyBooking extends Omit<BookingRow, 'serviceName' | 'buyer'> { service?: { name: string } | null }

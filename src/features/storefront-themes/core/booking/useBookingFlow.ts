@@ -48,6 +48,20 @@ export function useBookingFlow() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [accept, setAccept] = useState(false);
   const [party, setParty] = useState(1);
+  // Services with price options (Adult / Child ...): how many of each. An option nobody touched starts at its minimum, or 1 for the first one.
+  const [optionQty, setOptionQtyState] = useState<Record<string, number>>({});
+  const qtyOf = (s: PublicBookableService, o: { id?: string; min: number }): number => {
+    const id = o.id ?? '';
+    if (id in optionQty) return optionQty[id];
+    if (o.min > 0) return o.min;
+    return s.priceOptions?.[0]?.id === id ? 1 : 0;
+  };
+  const setOptionQty = (s: PublicBookableService, id: string, n: number) => {
+    const o = s.priceOptions?.find((x) => x.id === id);
+    if (!o) return;
+    setOptionQtyState((q) => ({ ...q, [id]: Math.min(o.max, Math.max(o.min, Math.floor(n) || 0)) }));
+  };
+  const peopleFor = (s: PublicBookableService): number => (s.priceOptions?.length ? (s.priceOptions ?? []).reduce((n, o) => n + qtyOf(s, o), 0) : Math.max(1, party));
   const [addonIds, setAddonIds] = useState<string[]>([]);
   const [phone, setPhone] = useState('');
   const [repeatWeeks, setRepeatWeeks] = useState(0);
@@ -178,11 +192,11 @@ export function useBookingFlow() {
         ...(note.trim() ? { buyerNote: note.trim() } : {}),
         ...(Object.keys(answers).length ? { answers } : {}),
         ...(picked.cancellationPolicy ? { acceptPolicy: accept } : {}),
-        ...(party > 1 ? { partySize: party } : {}),
+        ...(picked.priceOptions?.length ? { options: picked.priceOptions.map((o) => ({ id: o.id ?? '', qty: qtyOf(picked, o) })) } : party > 1 ? { partySize: party } : {}),
         ...(addonIds.length ? { addonIds } : {}),
         ...(phone.trim() ? { phone: phone.trim() } : {}),
         ...(repeatWeeks > 1 && picked.paymentMode === 'pay_later' ? { repeatWeeks } : {}),
-        ...(extraIds.length && picked.paymentMode === 'pay_later' && !usePkg && party === 1 ? { extraServiceIds: extraIds } : {}),
+        ...(extraIds.length && picked.paymentMode === 'pay_later' && !usePkg && peopleFor(picked) === 1 ? { extraServiceIds: extraIds } : {}),
       });
       setMessage({ ok: true, text: usePkg ? ts('bkx.booked_pkg', 'Booked for {{date}} at {{time}} using your package.', { date, time: startTime }) : picked.paymentMode === 'pay_later' ? ts('bkx.booked_later', 'Booked for {{date}} at {{time}}. You pay at the appointment.', { date, time: startTime }) : ts('bkx.booked_paid', 'Booked and paid for {{date}} at {{time}}.', { date, time: startTime }) });
       const endTime = slots?.find((sl) => sl.startTime === startTime)?.endTime ?? startTime;
@@ -203,9 +217,13 @@ export function useBookingFlow() {
     catch (err) { setMessage({ ok: false, text: errorMessage(err, ts('bkx.err_cancel', 'Could not cancel this booking')) }); }
   }
 
-  const totalFor = (s: PublicBookableService) => (s.price + (s.addons ?? []).filter((a) => addonIds.includes(a.id ?? '')).reduce((n, a) => n + a.price, 0)) * Math.max(1, party);
+  const totalFor = (s: PublicBookableService) => {
+    const extras = (s.addons ?? []).filter((a) => addonIds.includes(a.id ?? '')).reduce((n, a) => n + a.price, 0);
+    if (s.priceOptions?.length) return s.priceOptions.reduce((n, o) => n + o.price * qtyOf(s, o), 0) + extras * peopleFor(s);
+    return (s.price + extras) * Math.max(1, party);
+  };
 
-  return { rules, guestOk, mustSignIn, showGuestForm, guestPhoneRequired, guestNameRule, storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, repeatWeeks, setRepeatWeeks, extraIds, setExtraIds, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
+  return { qtyOf, setOptionQty, peopleFor, rules, guestOk, mustSignIn, showGuestForm, guestPhoneRequired, guestNameRule, storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, repeatWeeks, setRepeatWeeks, extraIds, setExtraIds, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
 }
 
 export type BookingFlow = ReturnType<typeof useBookingFlow>;

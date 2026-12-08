@@ -96,7 +96,14 @@ export function DefaultBookingsPage() {
                     <input aria-label={ts('bk.phone', 'Phone')} placeholder={ts('bk.phone', 'Phone')} value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3 text-sm" style={border} />
                   </div>
                 )}
-                {(s.maxPartySize ?? 1) > 1 && (
+                {(s.priceOptions?.length ?? 0) > 0 && (
+<div className="flex flex-col gap-2 md:col-span-2">
+{(s.priceOptions ?? []).map((o) => (
+<label key={o.id} className="flex flex-col gap-1 text-sm">{`${o.name} (${s.currency} ${o.price})`}<input type="number" min={o.min} max={o.max} value={flow.qtyOf(s, o)} onChange={(e) => flow.setOptionQty(s, o.id ?? '', Number(e.target.value))} className="h-10 rounded-lg border bg-transparent px-3" style={border} /></label>
+))}
+</div>
+)}
+{!(s.priceOptions?.length) && (s.maxPartySize ?? 1) > 1 && (
                   <label className="flex flex-col gap-1 text-sm">{ts('bk.party', 'How many people (up to {{n}})', { n: s.maxPartySize })}
                     <input type="number" min={1} max={s.maxPartySize} value={party} onChange={(e) => setParty(Math.min(s.maxPartySize ?? 1, Math.max(1, Number(e.target.value) || 1)))} className="h-10 rounded-lg border bg-transparent px-3" style={border} />
                   </label>

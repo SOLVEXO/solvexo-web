@@ -102,7 +102,14 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
             <Field label={ts('bk.phone_short', 'Phone')} required>{(p) => <TextInput {...p} type="tel" value={f.address.phone} onChange={(e) => f.setAddress({ ...f.address, phone: e.target.value })} />}</Field>
           </div>
         )}
-        {(s.maxPartySize ?? 1) > 1 && (
+        {(s.priceOptions?.length ?? 0) > 0 && (
+<div className="flex flex-col gap-2 md:col-span-2">
+{(s.priceOptions ?? []).map((o) => (
+<Field key={o.id} label={`${o.name} (${s.currency} ${o.price})`}>{(p) => <TextInput {...p} type="number" min={o.min} max={o.max} value={f.qtyOf(s, o)} onChange={(e) => f.setOptionQty(s, o.id ?? '', Number(e.target.value))} />}</Field>
+))}
+</div>
+)}
+{!(s.priceOptions?.length) && (s.maxPartySize ?? 1) > 1 && (
           <Field label={ts('bk.party', 'How many people (up to {{max}})', { max: s.maxPartySize })}>{(p) => <TextInput {...p} type="number" min={1} max={s.maxPartySize} value={f.party} style={MONO} onChange={(e) => f.setParty(Math.min(s.maxPartySize ?? 1, Math.max(1, Number(e.target.value) || 1)))} />}</Field>
         )}
         {(s.addons?.length ?? 0) > 0 && (
@@ -169,7 +176,7 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
           <Row k={ts('bk.s_service', 'Service')} v={<bdi>{s.name}</bdi>} />
           <Row k={ts('bk.s_when', 'When')} v={`${f.date} · ${slot}`} />
           <Row k={ts('bk.s_where', 'Where')} v={locLabel(f.locationType)} />
-          {f.party > 1 && <Row k={ts('bk.s_people', 'People')} v={f.party} />}
+          {f.peopleFor(s) > 1 && <Row k={ts('bk.s_people', 'People')} v={f.peopleFor(s)} />}
           <Row k={ts('bk.s_total', 'Total')} v={f.usePkg ? ts('bk.s_package', '1 session') : total} />
         </dl>
         <p className="m-0 text-[13px]" style={muted}>{payNote}</p>

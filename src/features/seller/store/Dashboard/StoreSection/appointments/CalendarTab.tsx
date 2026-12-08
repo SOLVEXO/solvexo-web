@@ -65,7 +65,7 @@ function BookingDetail({ storeId, b, onClose, onChanged }: { storeId: string; b:
               <span className="text-slate">Status</span><span><StatusBadge status={b.status} size="sm" /></span>
               <span className="text-slate">Price</span><span>{money(b.price, b.currency)}{(b.balanceDue ?? 0) > 0 ? ` · ${money(b.balanceDue ?? 0, b.currency)} still to collect` : ''}</span>
               {b.buyer?.phone && <><span className="text-slate">Phone</span><span>{b.buyer.phone}</span></>}
-              {(b.partySize ?? 1) > 1 && <><span className="text-slate">People</span><span>{b.partySize}</span></>}
+              {(b.partySize ?? 1) > 1 && <><span className="text-slate">People</span><span>{b.priceLines?.length ? b.priceLines.map((l) => `${l.qty} × ${l.name}`).join(", ") : b.partySize}</span></>}
               {!!b.addons?.length && <><span className="text-slate">Extras</span><span>{b.addons.map((a) => a.name).join(', ')}</span></>}
               {b.answers?.map((a, i) => <span key={i} className="col-span-2"><span className="text-slate">{a.label}: </span><AnswerValue storeId={storeId} bookingId={b._id} answer={a.answer} /></span>)}
               {b.feeDue && <><span className="text-slate">Fee</span><span className="text-orange-700">A no-show / late-cancel fee is noted for you to collect</span></>}

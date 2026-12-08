@@ -130,7 +130,14 @@ export function FreshcartBookingsPage() {
                         <Field label={ts('fc.book.addrPhone', 'Phone')}>{(p) => <TextInput {...p} value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} />}</Field>
                       </div>
                     )}
-                    {(s.maxPartySize ?? 1) > 1 && (
+                    {(s.priceOptions?.length ?? 0) > 0 && (
+<div className="flex flex-col gap-2 md:col-span-2">
+{(s.priceOptions ?? []).map((o) => (
+<Field key={o.id} label={`${o.name} (${s.currency} ${o.price})`}>{(p) => <TextInput {...p} type="number" min={o.min} max={o.max} value={f.qtyOf(s, o)} onChange={(e) => f.setOptionQty(s, o.id ?? '', Number(e.target.value))} />}</Field>
+))}
+</div>
+)}
+{!(s.priceOptions?.length) && (s.maxPartySize ?? 1) > 1 && (
                       <Field label={ts('fc.book.party', 'How many people (up to {{n}})', { n: s.maxPartySize ?? 1 })}>
                         {(p) => <TextInput {...p} type="number" min={1} max={s.maxPartySize} value={party} onChange={(e) => setParty(Math.min(s.maxPartySize ?? 1, Math.max(1, Number(e.target.value) || 1)))} />}
                       </Field>
@@ -218,7 +225,7 @@ export function FreshcartBookingsPage() {
                     <dl className="m-0 flex flex-col gap-1 text-gray-500">
                       <div className="flex justify-between gap-3"><dt>{ts('fc.book.day', 'Day')}</dt><dd className="m-0 text-gray-800">{date}</dd></div>
                       <div className="flex justify-between gap-3"><dt>{ts('fc.book.time', 'Time')}</dt><dd className="m-0 text-gray-800">{startTime || '—'}</dd></div>
-                      {party > 1 && <div className="flex justify-between gap-3"><dt>{ts('fc.book.people', 'People')}</dt><dd className="m-0 text-gray-800">{party}</dd></div>}
+                      {f.peopleFor(s) > 1 && <div className="flex justify-between gap-3"><dt>{ts('fc.book.people', 'People')}</dt><dd className="m-0 text-gray-800">{f.peopleFor(s)}</dd></div>}
                     </dl>
                     {(s.addons ?? []).filter((a) => addonIds.includes(a.id ?? '')).map((a) => (
                       <div key={a.id} className="flex justify-between gap-3 text-gray-500"><span><bdi>{a.name}</bdi></span><span>+{money(a.price, s.currency)}</span></div>

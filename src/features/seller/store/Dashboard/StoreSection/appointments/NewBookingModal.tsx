@@ -24,6 +24,9 @@ export function NewBookingModal({ storeId, services, providers, onClose, onCreat
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [party, setParty] = useState('1');
+  // Price options: how many of each. An untouched option starts at its minimum, or 1 for the first one.
+  const [qty, setQty] = useState<Record<string, number>>({});
+  const qtyOf = (o: { id?: string; min: number }) => (o.id && o.id in qty ? qty[o.id] : o.min > 0 ? o.min : service?.priceOptions?.[0]?.id === o.id ? 1 : 0);
   const [addonIds, setAddonIds] = useState<string[]>([]);
   const [location, setLocation] = useState<LocationType | ''>('');
   const [address, setAddress] = useState({ addressLine1: '', city: '', phone: '' });
@@ -46,7 +49,7 @@ export function NewBookingModal({ storeId, services, providers, onClose, onCreat
       const r = await apiSellerCreateBooking(storeId, {
         serviceId, date: pick.date, startTime: pick.startTime, customerName: name.trim(), ...(email.trim() ? { customerEmail: email.trim() } : {}), ...(phone.trim() ? { customerPhone: phone.trim() } : {}),
         ...(providerId ? { providerId } : {}), locationType: loc, ...(loc === 'customer_address' ? { serviceAddress: { addressLine1: address.addressLine1.trim(), city: address.city.trim(), phone: address.phone.trim() } } : {}),
-        ...(note.trim() ? { note: note.trim() } : {}), partySize: Math.max(1, Number(party) || 1), ...(addonIds.length ? { addonIds } : {}),
+        ...(note.trim() ? { note: note.trim() } : {}), ...(service.priceOptions?.length ? { options: service.priceOptions.map((o) => ({ id: o.id ?? '', qty: qtyOf(o) })) } : { partySize: Math.max(1, Number(party) || 1) }), ...(addonIds.length ? { addonIds } : {}),
         paid, ...(Number(repeat) > 1 ? { repeatWeeks: Number(repeat) } : {}),
       });
       const skipped = r.repeats?.skipped.length ?? 0;
@@ -91,7 +94,10 @@ export function NewBookingModal({ storeId, services, providers, onClose, onCreat
               <Input label="Phone" value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} />
             </div>
           )}
-          {(service?.maxPartySize ?? 1) > 1 && <Input label={`People (up to ${service?.maxPartySize})`} type="number" min={1} max={service?.maxPartySize} value={party} onChange={(e) => setParty(e.target.value)} />}
+          {(service?.priceOptions ?? []).map((o) => (
+            <Input key={o.id} label={`${o.name} (${service?.currency} ${o.price})`} type="number" min={o.min} max={o.max} value={qtyOf(o)} onChange={(e) => setQty({ ...qty, [o.id ?? '']: Math.min(o.max, Math.max(o.min, Math.floor(Number(e.target.value)) || 0)) })} />
+          ))}
+          {!service?.priceOptions?.length && (service?.maxPartySize ?? 1) > 1 && <Input label={`People (up to ${service?.maxPartySize})`} type="number" min={1} max={service?.maxPartySize} value={party} onChange={(e) => setParty(e.target.value)} />}
           {(service?.addons?.length ?? 0) > 0 && (
             <fieldset className="flex flex-col gap-1">
               <legend className="mb-1 text-[12px] font-medium">Extras</legend>
