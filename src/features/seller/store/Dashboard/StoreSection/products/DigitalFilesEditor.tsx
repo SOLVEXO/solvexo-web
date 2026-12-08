@@ -36,6 +36,11 @@ export function DigitalFilesEditor({ value, onChange }: { value: DigitalFileRow[
             <input aria-label="Label" value={r.label} maxLength={100} onChange={(e) => patch(i, { label: e.target.value })} placeholder="Label (e.g. Source files)" className={inp} />
             <input aria-label="Version" value={r.version} maxLength={30} onChange={(e) => patch(i, { version: e.target.value })} placeholder="Version (e.g. 1.0)" className={inp} />
           </div>
+          {(r.mimeType ?? '').startsWith('video/') || (r.mimeType ?? '').startsWith('audio/') ? (
+            <label className="flex items-center gap-2 text-[12px]">
+              <input type="checkbox" checked={r.streamOnly} onChange={(e) => patch(i, { streamOnly: e.target.checked })} /> Play only in the library (no download)
+            </label>
+          ) : null}
           {r.mimeType === 'application/pdf' && (
             <label className="flex items-center gap-2 text-[12px]">
               <input type="checkbox" checked={r.stampPdf} onChange={(e) => patch(i, { stampPdf: e.target.checked })} /> Stamp buyer name on this PDF

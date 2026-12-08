@@ -1,4 +1,5 @@
 import { LibraryLinks } from './LibraryLinks';
+import { LibraryPlayer } from './LibraryPlayer';
 import { useCallback, useEffect, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -110,7 +111,7 @@ export function DefaultLibraryPage() {
               </div>
             </div>
             <ul className="flex flex-col gap-2">
-              {it.files.map((f) => (
+              {it.files.filter((f) => !f.streamOnly).map((f) => (
                 <li key={f.fileIndex} className="flex items-center gap-3 text-sm">
                   <span className="flex-1 min-w-0 truncate">
                     {f.label || f.name}
@@ -130,6 +131,7 @@ export function DefaultLibraryPage() {
                 </li>
               ))}
             </ul>
+            <LibraryPlayer storeId={storeId} productId={it.productId} files={it.files} recoveryToken={recovery} />
             <LibraryLinks links={it.accessLinks} />
           </li>
         ))}

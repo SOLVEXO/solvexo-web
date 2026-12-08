@@ -1,5 +1,6 @@
 /* eslint-disable jsx-a11y/media-has-caption -- lesson videos are seller uploads and carry no caption track */
 import { LibraryLinks } from '../../LibraryLinks';
+import { LibraryPlayer } from '../../LibraryPlayer';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Download, GraduationCap, KeyRound, Library, Crown, Play, Lock } from 'lucide-react';
@@ -81,7 +82,7 @@ function Library_() {
               </div>
             </div>
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {it.files.map((f) => (
+              {it.files.filter((f) => !f.streamOnly).map((f) => (
                 <li key={f.fileIndex} className="flex flex-wrap items-center gap-3 py-2" style={{ borderTop: `1px solid ${t.colors.border}` }}>
                   <span className="min-w-0 flex-1 text-sm">
                     <span className="fx-bidi">{f.label || f.name}</span>{f.version && <bdi style={muted}> v{f.version}</bdi>} {isRecent(f.updatedAt) && <StatusPill tone="good">{ts('dg.updated', 'Updated')}</StatusPill>}
@@ -92,6 +93,7 @@ function Library_() {
                 </li>
               ))}
             </ul>
+            <LibraryPlayer storeId={storeId} productId={it.productId} files={it.files} recoveryToken={recovery} />
             <LibraryLinks links={it.accessLinks} />
           </Card></li>
         ))}

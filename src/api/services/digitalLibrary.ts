@@ -8,6 +8,11 @@ export interface LibraryFile {
   updatedAt: string | null;
   changelog: string | null;
   size: number | null;
+  mimeType?: string | null;
+  /** video / audio: the library can play it. */
+  canStream?: boolean;
+  /** play only: no download button, the server refuses a download. */
+  streamOnly?: boolean;
 }
 
 export interface LibraryLink { label: string; url: string }
@@ -35,6 +40,12 @@ export const apiGetLibrary = (storeId: string, recoveryToken?: string): Promise<
 /** The server always answers `{ sent: true }`; the access link only travels by email. */
 export const apiRecoverLibrary = (storeId: string, orderRef: string, email: string): Promise<{ sent: boolean }> =>
   client.post(`${BASE}/recover`, { storeId, orderRef, email }) as Promise<{ sent: boolean }>;
+
+/** Player address for a bought video / audio file (the server re-checks access on every request of the stream). */
+export const apiStreamUrl = (storeId: string, productId: string, fileIndex: number, recoveryToken?: string): Promise<{ url: string; mimeType: string; name: string }> =>
+  (recoveryToken
+    ? client.post(`${BASE}/recovered/${encodeURIComponent(recoveryToken)}/stream-token`, { productId, fileIndex })
+    : client.post(`${BASE}/stream-token`, { storeId, productId, fileIndex })) as Promise<{ url: string; mimeType: string; name: string }>;
 
 /** Mints a single-use token, then returns the browser download URL for it. */
 export async function apiDownloadUrl(storeId: string, productId: string, fileIndex: number, recoveryToken?: string): Promise<string> {
