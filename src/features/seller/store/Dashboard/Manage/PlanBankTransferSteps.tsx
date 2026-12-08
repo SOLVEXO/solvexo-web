@@ -40,6 +40,9 @@ export function PlanBankTransferSteps({ payment, account, canManage, busy, actio
             <div>
               <p className="text-[11px] text-slate">Amount</p>
               <p className="text-[20px] font-bold text-carbon">{pkr(payment.amountPKR)}</p>
+              {payment.intro && (
+                <p className="text-[11px] text-slate">Intro offer, month {payment.intro.month} of {payment.intro.of}. Then {pkr(payment.intro.fullPKR)} a month.</p>
+              )}
             </div>
             <div>
               <p className="text-[11px] text-slate">Reference (type it in the transfer note)</p>

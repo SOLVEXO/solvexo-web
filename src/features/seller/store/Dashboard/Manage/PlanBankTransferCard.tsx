@@ -65,7 +65,11 @@ export function PlanBankTransferCard({ storeId, canManage, mayBeOffered, onPlanC
                 <div key={plan.platformPlanId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-fog last:border-b-0">
                   <div>
                     <p className="text-[13px] font-semibold text-charcoal">{plan.name}</p>
-                    <p className="text-[12px] text-slate">{pkr(plan.monthlyPKR)} a month</p>
+                    <p className="text-[12px] text-slate">
+                      {plan.intro
+                        ? `${pkr(plan.intro.amountPKR)} this month (intro offer, month ${plan.intro.month} of ${plan.intro.of}), then ${pkr(plan.monthlyPKR)} a month`
+                        : `${pkr(plan.monthlyPKR)} a month`}
+                    </p>
                   </div>
                   <Button size="sm" variant="outline" disabled={!canManage || busy !== null} loading={busy === `plan-${plan.platformPlanId}`} onClick={() => startPayment(plan.platformPlanId)}>
                     Pay by bank transfer

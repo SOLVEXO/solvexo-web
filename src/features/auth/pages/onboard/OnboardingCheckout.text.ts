@@ -69,6 +69,8 @@ export const ONBOARDING_CHECKOUT_TEXT = siteText({
     payByBank: 'Bank transfer',
     bankIntro: 'Pay from any Pakistani bank or wallet app. You get the exact amount and a payment reference, send the transfer, then upload the receipt. Your plan opens as soon as the receipt checks out.',
     bankAmount: (amount: string, plan: string) => `${amount} for one month of ${plan}`,
+    bankAmountIntro: (amount: string, plan: string, months: number, full: string) =>
+      `Intro offer: ${amount} a month for ${months === 1 ? 'this month' : `${months} months`} of ${plan}, then ${full} a month. You pay one month at a time.`,
     bankStart: 'Get payment details',
     bankOtherPlan: (plan: string) => `You already started a bank transfer for the ${plan} plan. Getting new details cancels it.`,
     bankUnavailable: 'Bank transfer isn\'t available for this store right now. Pay by card instead.',
@@ -192,6 +194,8 @@ export const ONBOARDING_CHECKOUT_TEXT = siteText({
     payByBank: 'تحويل بنكي',
     bankIntro: 'ادفع من أي بنك أو تطبيق محفظة في باكستان. ستحصل على المبلغ الدقيق ومرجع الدفع، ثم أرسل التحويل وارفع الإيصال. تُفتح باقتك فور التحقق من الإيصال.',
     bankAmount: (amount: string, plan: string) => `${amount} لشهر واحد من باقة ${plan}`,
+    bankAmountIntro: (amount: string, plan: string, months: number, full: string) =>
+      `عرض البداية: ${amount} شهريًا ${months === 1 ? 'لهذا الشهر' : `لمدة ${months} أشهر`} من باقة ${plan}، ثم ${full} شهريًا. تدفع شهرًا بشهر.`,
     bankStart: 'عرض تفاصيل الدفع',
     bankOtherPlan: (plan: string) => `لقد بدأت تحويلًا بنكيًا لباقة ${plan}. طلب تفاصيل جديدة يلغيه.`,
     bankUnavailable: 'التحويل البنكي غير متاح لهذا المتجر حاليًا. ادفع بالبطاقة بدلًا من ذلك.',
