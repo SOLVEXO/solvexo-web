@@ -131,7 +131,6 @@ const PRODUCT_TYPES = ([
   { id: 'educational_resources', Icon: BookOpen },
   { id: 'services_bookings', Icon: Calendar },
   { id: 'in_person_pos',     Icon: MonitorSmartphone },
-  // Bookings is hidden until it returns as an App (FEATURES.bookings), so it isn't offered here either.
 ] as { id: ProductType; Icon: React.ElementType }[]).filter(t => t.id !== 'services_bookings' || FEATURES.bookings);
 
 /** Seller kind for the live background photo. */

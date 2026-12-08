@@ -22,14 +22,14 @@ const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
   physical_products:    'Physical Products',
   digital_downloads:    'Digital Downloads',
   educational_resources:'Educational Resources',
-  services_bookings:    'Services / Bookings',
+  services_bookings:    'Services / Appointments',
   in_person_pos:        'In-Person / POS',
 };
 const PRODUCT_TYPE_HINTS: Record<ProductType, string> = {
   physical_products:    'Stocked items shipped to the buyer — variants, weight, shipping rates.',
   digital_downloads:    'Files delivered automatically after payment, no shipping step.',
   educational_resources:'Courses and study material your students can access.',
-  services_bookings:    'Time-slotted appointments the buyer reserves at checkout.',
+  services_bookings:    'Bookable services, classes and packages: clients pick a time and book online (managed under Appointments).',
   in_person_pos:        'Sold in person with the Solvexo POS app (a separate Android app) — your products and stock are shared.',
 };
 const SELLER_TYPE_LABELS: Record<SellerType, string> = {

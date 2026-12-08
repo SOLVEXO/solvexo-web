@@ -3,5 +3,5 @@
 export const FEATURES = {
   loyalty: true,
   affiliates: false,
-  bookings: false,
+  bookings: true, // Appointments are built into the store again: onboarding offers them (the sidebar item was never hidden)
 } as const;

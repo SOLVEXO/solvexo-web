@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import {
   Wallet, ShoppingBag, Palette, CreditCard, Truck, Globe2,
   Check, ArrowRight, ChevronDown, ChevronUp, ListChecks, ShieldCheck,
-  Package, FileDown, GraduationCap, Boxes, Smartphone,
+  Package, FileDown, GraduationCap, Boxes, Smartphone, CalendarClock,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { apiGetOnboardingProgress, apiGetStorePlatformPlan } from '@/api/services/platformPlans';
@@ -211,6 +211,13 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
       cta: 'Create plan', Icon: GraduationCap, path: 'digital', done: planCount > 0, manual: false,
     });
   }
+  if (focus.some(f => f.id === 'first_service')) {
+    productTasks.push({
+      id: 'service', label: 'Add your first service',
+      desc: 'Set a name, price, length and weekly hours under Appointments so clients can book a time.',
+      cta: 'Add service', Icon: CalendarClock, path: 'appointments', done: focusDone('first_service'), manual: false,
+    });
+  }
   if (focus.some(f => f.id === 'first_supplier')) {
     productTasks.push({
       id: 'supplier', label: 'Add your first supplier',
@@ -259,7 +266,7 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
   // Bring this seller's own priorities forward (billing always stays first); everything else keeps its order.
   const FOCUS_KEY: Record<string, SetupFocusTaskId> = {
     'product-physical': 'first_product_physical', 'product-digital': 'first_product_digital', course: 'first_course',
-    'license-keys': 'enable_license_keys', 'key-stock': 'load_key_stock', 'membership-plan': 'first_membership_plan',
+    'license-keys': 'enable_license_keys', 'key-stock': 'load_key_stock', 'membership-plan': 'first_membership_plan', service: 'first_service',
     supplier: 'first_supplier', shipping: 'shipping', verify: 'verify', domain: 'domain',
   };
   const rank = (id: string) => {

@@ -72,7 +72,7 @@ export function apiSuggestLocation() {
 export type CapabilityStatus = 'available' | 'separate_app' | 'coming_soon';
 export type CapabilityId = 'physical_products' | 'digital_downloads' | 'courses' | 'suppliers' | 'pos' | 'services_bookings' | 'dropshipping';
 export interface SellerCapability { id: CapabilityId; status: CapabilityStatus }
-export type SetupFocusTaskId = 'first_product_physical' | 'first_product_digital' | 'first_course' | 'enable_license_keys' | 'load_key_stock' | 'first_membership_plan' | 'first_supplier' | 'shipping' | 'verify' | 'domain';
+export type SetupFocusTaskId = 'first_product_physical' | 'first_product_digital' | 'first_course' | 'enable_license_keys' | 'load_key_stock' | 'first_membership_plan' | 'first_service' | 'first_supplier' | 'shipping' | 'verify' | 'domain';
 
 /** What kind of digital things a seller sells. Guidance only (setup checklist, Digital page tab order). */
 export type DigitalKind = 'ebooks_printables' | 'templates_design' | 'media' | 'software' | 'courses' | 'memberships' | 'keys_vouchers';
