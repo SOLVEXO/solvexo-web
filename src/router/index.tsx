@@ -303,6 +303,7 @@ const storefrontRouter = createBrowserRouter([
           { path: 'book', element: <ThemedRoute routeKey="bookings" /> },
           { path: 'memberships', element: <ThemedRoute routeKey="memberships" /> },
           { path: 'licenses', element: <ThemedRoute routeKey="licenses" /> },
+          { path: 'tickets', element: <ThemedRoute routeKey="tickets" /> },
           { path: 'learn', element: <ThemedRoute routeKey="learn" /> },
           { path: 'wholesale', element: <ThemedRoute routeKey="wholesale" /> },
           { path: 'subscriptions', element: <ThemedRoute routeKey="subscriptions" /> },

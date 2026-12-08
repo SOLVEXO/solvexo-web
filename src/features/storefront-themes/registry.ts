@@ -301,7 +301,7 @@ const GravityGate: NewThemeImpl['GatePage'] = props => createElement(Suspense, {
 export type StorefrontRouteKey =
   | 'home' | 'product' | 'category' | 'collection' | 'collections' | 'faqs' | 'search'
   | 'cart' | 'checkout' | 'checkoutReturn' | 'login' | 'register' | 'verifyOtp' | 'account' | 'wishlist'
-  | 'loyalty' | 'messages' | 'notifications' | 'returns' | 'giftCards' | 'giftCardView' | 'storeCredit' | 'orders' | 'orderDetail' | 'library' | 'bookings' | 'memberships' | 'licenses' | 'learn' | 'wholesale' | 'subscriptions' | 'codConfirm' | 'messagingPrefs' | 'orderStatus' | 'addresses' | 'myReviews'
+  | 'loyalty' | 'messages' | 'notifications' | 'returns' | 'giftCards' | 'giftCardView' | 'storeCredit' | 'orders' | 'orderDetail' | 'library' | 'bookings' | 'memberships' | 'licenses' | 'tickets' | 'learn' | 'wholesale' | 'subscriptions' | 'codConfirm' | 'messagingPrefs' | 'orderStatus' | 'addresses' | 'myReviews'
   | 'blogIndex' | 'blogPost' | 'customPage' | 'brands'
   | 'forgotPassword' | 'newPassword' | 'notFound';
 

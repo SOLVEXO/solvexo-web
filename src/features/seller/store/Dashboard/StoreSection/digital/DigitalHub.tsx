@@ -12,6 +12,7 @@ import { Badge, Button, Card, EmptyState, Input, MetricCard, Select, StatusBadge
 import { Modal } from '@/components/comman/ui/Modal';
 import type { TableColumn } from '@/components/comman/ui/Table';
 import { CoursesTab } from './CoursesTab';
+import { TicketsTab } from './TicketsTab';
 import { RenewalQueue } from './RenewalQueue';
 import { KeysImportButton } from './KeysImportButton';
 
@@ -401,6 +402,7 @@ export default function DigitalHub() {
             {tab === 'subscribers' && <Subscribers storeId={storeId} />}
             {tab === 'courses' && <CoursesTab storeId={storeId} />}
             {tab === 'licenses' && <Licenses storeId={storeId} />}
+            {tab === 'tickets' && <TicketsTab storeId={storeId} />}
             {tab === 'reports' && <Reports base={base} />}
             {tab === 'log' && <DeliveryLog base={base} />}
           </>

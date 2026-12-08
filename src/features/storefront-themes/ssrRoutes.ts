@@ -28,7 +28,7 @@ export const SSR_ROUTES: SsrRoute[] = [
 const RESERVED_FIRST_SEGMENTS = new Set([
   'blog', 'blogs', 'cart', 'discount', 'checkout', 'login', 'register', 'verify-otp', 'forgot-password', 'new-password', 'account',
   'wishlist', 'loyalty', 'messages', 'notifications', 'returns', 'gift-cards', 'store-credit', 'orders', 'library', 'book', 'memberships',
-  'licenses', 'learn', 'wholesale', 'subscriptions', 'cod-confirm', 'messaging-preferences', 'order-status', 'addresses', 'reviews',
+  'licenses', 'tickets', 'learn', 'wholesale', 'subscriptions', 'cod-confirm', 'messaging-preferences', 'order-status', 'addresses', 'reviews',
   'category', 'collections', 'faqs', 'product', 'search', 'collection', 'offline-catalog', 'brands',
 ]);
 

@@ -1,7 +1,7 @@
 import type { EntitlementsSummary } from '@/api/services/platformPlans';
 import { planGateFor } from '@/components/layouts/planGate';
 
-export type Tab = 'overview' | 'plans' | 'subscribers' | 'courses' | 'licenses' | 'reports' | 'log';
+export type Tab = 'overview' | 'plans' | 'subscribers' | 'courses' | 'licenses' | 'tickets' | 'reports' | 'log';
 
 /** `entitlement` = the plan feature the tab needs; the tab is hidden while the plan says `allowed: false`. */
 export const TABS: { id: Tab; label: string; perm: string; entitlement?: string }[] = [
@@ -10,6 +10,7 @@ export const TABS: { id: Tab; label: string; perm: string; entitlement?: string 
   { id: 'subscribers', label: 'Subscribers', perm: 'members.manage', entitlement: 'digitalMembershipsAllowed' },
   { id: 'courses', label: 'Courses', perm: 'courses.manage', entitlement: 'digitalCoursesAllowed' },
   { id: 'licenses', label: 'Licenses', perm: 'licenses.manage', entitlement: 'digitalLicensesAllowed' },
+  { id: 'tickets', label: 'Tickets', perm: 'digital.view' },
   { id: 'reports', label: 'Reports', perm: 'digital.view' },
   { id: 'log', label: 'Delivery log', perm: 'digital.view' },
 ];

@@ -49,6 +49,7 @@ export interface DigitalMeta {
   copiesLimit?:         number | null;
   /** Digital bundle: ids of the digital products this one also gives. */
   bundleProductIds?:    string[];
+  ticket?:              { enabled: boolean; startsAt: string | null; venue: string };
   pdfStampingEnabled:   boolean;
   licenseType:          'personal' | 'single_classroom' | 'school' | 'commercial';
   buyerDeliveryMessage: string;
