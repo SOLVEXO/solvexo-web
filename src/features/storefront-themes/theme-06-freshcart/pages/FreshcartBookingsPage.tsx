@@ -1,3 +1,4 @@
+import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, Clock, MapPin } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
@@ -153,6 +154,7 @@ export function FreshcartBookingsPage() {
                         <Field key={id} label={label}>
                           {(p) => q.type === 'longtext' ? <TextArea {...p} rows={2} value={answers[id] ?? ''} onChange={(e) => setAnswer(id, e.target.value)} />
                             : q.type === 'choice' ? <SelectInput {...p} value={answers[id] ?? ''} onChange={(e) => setAnswer(id, e.target.value)}><option value="">{ts('fc.book.choosePh', 'Choose…')}</option>{q.options.map((o) => <option key={o} value={o}>{o}</option>)}</SelectInput>
+                            : q.type === 'file' ? <IntakeFileField storeId={f.storeId} value={answers[id] ?? ''} onChange={(v) => setAnswer(id, v)} />
                             : q.type === 'yesno' ? <SelectInput {...p} value={answers[id] ?? ''} onChange={(e) => setAnswer(id, e.target.value)}><option value="">{ts('fc.book.choosePh', 'Choose…')}</option><option value="Yes">{ts('fc.book.yes', 'Yes')}</option><option value="No">{ts('fc.book.no', 'No')}</option></SelectInput>
                             : <TextInput {...p} maxLength={300} value={answers[id] ?? ''} onChange={(e) => setAnswer(id, e.target.value)} />}
                         </Field>

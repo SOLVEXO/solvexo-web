@@ -8,6 +8,8 @@ import { Modal } from '@/components/comman/ui/Modal';
 import type { TableColumn } from '@/components/comman/ui/Table';
 import { money } from './money';
 
+import { AnswerValue } from './AnswerValue';
+
 function ClientModal({ storeId, clientKey, currency, onClose, onSaved }: { storeId: string; clientKey: string; currency: string; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
   const loaded = useKeyedLoad(() => apiGetClient(storeId, clientKey), `client:${clientKey}`);
@@ -40,7 +42,7 @@ function ClientModal({ storeId, clientKey, currency, onClose, onSaved }: { store
                   <span>{b.serviceName} · {b.date} {b.startTime}</span><StatusBadge status={b.status} />
                 </div>
                 <div className="text-[12px] text-slate">{money(b.price, b.currency || currency)} · paid {money(b.amountPaid, b.currency || currency)}{b.balanceDue > 0 ? ` · owes ${money(b.balanceDue, b.currency || currency)}` : ''}</div>
-                {b.answers?.map((a, i) => <div key={i} className="text-[12px] text-slate">{a.label}: {a.answer}</div>)}
+                {b.answers?.map((a, i) => <div key={i} className="text-[12px] text-slate">{a.label}: <AnswerValue storeId={storeId} bookingId={b._id} answer={a.answer} /></div>)}
               </li>
             ))}
           </ul>

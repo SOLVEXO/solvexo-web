@@ -1,3 +1,4 @@
+import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ts } from '@/utils/tStatic';
@@ -88,6 +89,7 @@ export function DetailsFields({ flow, s }: { flow: BookingFlow; s: PublicBookabl
           <div key={q.id} className={q.type === 'longtext' ? 'md:col-span-2' : ''}>
             <Lab label={label}>{(id) => q.type === 'longtext' ? <TextArea id={id} rows={2} value={answers[qid] ?? ''} onChange={(e) => setAns(qid, e.target.value)} />
               : q.type === 'choice' ? <SelectInput id={id} value={answers[qid] ?? ''} onChange={(e) => setAns(qid, e.target.value)}><option value="">{ts('bk.choose_dots', 'Choose…')}</option>{q.options.map((o) => <option key={o} value={o}>{o}</option>)}</SelectInput>
+              : q.type === 'file' ? <IntakeFileField storeId={flow.storeId} value={answers[qid] ?? ''} onChange={(v) => setAns(qid, v)} />
               : q.type === 'yesno' ? <SelectInput id={id} value={answers[qid] ?? ''} onChange={(e) => setAns(qid, e.target.value)}><option value="">{ts('bk.choose_dots', 'Choose…')}</option><option value="Yes">{ts('bk.yes', 'Yes')}</option><option value="No">{ts('bk.no', 'No')}</option></SelectInput>
               : <TextInput id={id} maxLength={300} value={answers[qid] ?? ''} onChange={(e) => setAns(qid, e.target.value)} />}</Lab>
           </div>

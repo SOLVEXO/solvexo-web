@@ -1,4 +1,5 @@
 /* eslint-disable jsx-a11y/label-has-associated-control -- checkbox labels nest the input and the text */
+import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import { Link } from 'react-router-dom';
 import { Clock, MapPin } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
@@ -147,6 +148,7 @@ export function LedupBookingsPage() {
                       <Field key={id} label={label}>{(p) => (
                         q.type === 'longtext' ? <TextArea {...p} rows={2} value={answers[id] ?? ''} onChange={(e) => setAnswer(id, e.target.value)} />
                           : q.type === 'choice' ? <SelectInput {...p} value={answers[id] ?? ''} onChange={(e) => setAnswer(id, e.target.value)}><option value="">{ts('book.choose', 'Choose…')}</option>{q.options.map((o) => <option key={o} value={o}>{o}</option>)}</SelectInput>
+                          : q.type === 'file' ? <IntakeFileField storeId={f.storeId} value={answers[id] ?? ''} onChange={(v) => setAnswer(id, v)} />
                           : q.type === 'yesno' ? <SelectInput {...p} value={answers[id] ?? ''} onChange={(e) => setAnswer(id, e.target.value)}><option value="">{ts('book.choose', 'Choose…')}</option><option value="Yes">{ts('book.yes', 'Yes')}</option><option value="No">{ts('book.no', 'No')}</option></SelectInput>
                           : <TextInput {...p} maxLength={300} value={answers[id] ?? ''} onChange={(e) => setAnswer(id, e.target.value)} />
                       )}</Field>

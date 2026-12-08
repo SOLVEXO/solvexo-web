@@ -6,7 +6,7 @@ export type ServiceStatus = 'active' | 'inactive' | 'draft';
 
 export interface InPersonAddress { addressLine1: string; city: string; phone: string }
 
-export interface ServiceQuestion { id?: string; label: string; type: 'text' | 'longtext' | 'choice' | 'yesno' | 'consent'; required: boolean; options: string[] }
+export interface ServiceQuestion { id?: string; label: string; type: 'text' | 'longtext' | 'choice' | 'yesno' | 'consent' | 'file'; required: boolean; options: string[] }
 export interface ServiceAddon { id?: string; name: string; price: number }
 export interface BookingAnswer { questionId: string; label: string; answer: string; signedAt?: string }
 
@@ -326,3 +326,17 @@ export const apiListResources = (storeId: string) => (client.get(`${base(storeId
 export const apiCreateResource = (storeId: string, name: string) => client.post(`${base(storeId)}/resources`, { name }) as Promise<unknown>;
 export const apiRenameResource = (storeId: string, id: string, name: string) => client.patch(`${base(storeId)}/resources/${id}`, { name }) as Promise<unknown>;
 export const apiRemoveResource = (storeId: string, id: string) => client.delete(`${base(storeId)}/resources/${id}`) as Promise<unknown>;
+
+// ── Files a customer attaches to a booking form ─────────────────────────────────────────────────────────────────────
+export interface IntakeFileRef { id: string; name: string; t: 'image' | 'raw' }
+/** The answer to a file question is a JSON list of what the upload returned (the server checks every id again when booking). */
+export const parseIntakeAnswer = (answer: string): IntakeFileRef[] | null => {
+  if (!answer.startsWith('[')) return null;
+  try { const v = JSON.parse(answer); return Array.isArray(v) && v.every((f) => f && typeof f.id === 'string' && f.id.startsWith('private/booking-intake/')) ? v as IntakeFileRef[] : null; } catch { return null; }
+};
+export const apiPublicIntakeUpload = (storeId: string, file: File) => {
+  const fd = new FormData(); fd.append('file', file);
+  return (client.post(`/api/bookings/public/${storeId}/intake-upload`, fd) as Promise<Wrapped<IntakeFileRef & { size: number }>>).then((r) => r.data);
+};
+export const apiIntakeFileUrl = (storeId: string, bookingId: string, fileId: string) =>
+  (client.get(`${base(storeId)}/bookings/${bookingId}/intake-file`, { params: { fileId } }) as Promise<Wrapped<{ url: string }>>).then((r) => r.data.url);

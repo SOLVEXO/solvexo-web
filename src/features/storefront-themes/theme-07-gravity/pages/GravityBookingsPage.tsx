@@ -1,3 +1,4 @@
+import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import { Link } from 'react-router-dom';
 import type { LocationType } from '@/api/services/bookings';
 import { ts } from '@/utils/tStatic';
@@ -155,6 +156,7 @@ export function GravityBookingsPage() {
                   <GxbField key={id} label={`${q.label}${q.required ? ' *' : ''}`}>
                     {q.type === 'longtext' ? <textarea rows={2} style={gxbField} value={val} onChange={(e) => setAns(id, e.target.value)} />
                       : q.type === 'choice' ? <select style={gxbField} value={val} onChange={(e) => setAns(id, e.target.value)}><option value="">{ts('bk.choose_ellipsis', 'Choose…')}</option>{q.options.map((o) => <option key={o} value={o}>{o}</option>)}</select>
+                      : q.type === 'file' ? <IntakeFileField storeId={f.storeId} value={val} onChange={(v) => setAns(id, v)} />
                       : q.type === 'yesno' ? <select style={gxbField} value={val} onChange={(e) => setAns(id, e.target.value)}><option value="">{ts('bk.choose_ellipsis', 'Choose…')}</option><option value="Yes">{ts('bk.yes', 'Yes')}</option><option value="No">{ts('bk.no', 'No')}</option></select>
                       : <input style={gxbField} maxLength={300} value={val} onChange={(e) => setAns(id, e.target.value)} />}
                   </GxbField>

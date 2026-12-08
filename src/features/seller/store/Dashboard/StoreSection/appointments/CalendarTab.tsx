@@ -28,6 +28,8 @@ const TONE: Record<string, string> = {
   completed: 'border-slate-400 bg-slate-100 text-slate-700', no_show: 'border-red-500 bg-red-50 text-red-900',
 };
 
+import { AnswerValue } from './AnswerValue';
+
 function BookingDetail({ storeId, b, onClose, onChanged }: { storeId: string; b: BookingRow; onClose: () => void; onChanged: () => void }) {
   const toast = useToast();
   const [mode, setMode] = useState<'view' | 'move' | 'cancel'>('view');
@@ -65,7 +67,7 @@ function BookingDetail({ storeId, b, onClose, onChanged }: { storeId: string; b:
               {b.buyer?.phone && <><span className="text-slate">Phone</span><span>{b.buyer.phone}</span></>}
               {(b.partySize ?? 1) > 1 && <><span className="text-slate">People</span><span>{b.partySize}</span></>}
               {!!b.addons?.length && <><span className="text-slate">Extras</span><span>{b.addons.map((a) => a.name).join(', ')}</span></>}
-              {b.answers?.map((a, i) => <span key={i} className="col-span-2"><span className="text-slate">{a.label}: </span>{a.answer}</span>)}
+              {b.answers?.map((a, i) => <span key={i} className="col-span-2"><span className="text-slate">{a.label}: </span><AnswerValue storeId={storeId} bookingId={b._id} answer={a.answer} /></span>)}
               {b.feeDue && <><span className="text-slate">Fee</span><span className="text-orange-700">A no-show / late-cancel fee is noted for you to collect</span></>}
               {b.refundStatus && <><span className="text-slate">Refund</span><span className={b.refundStatus === 'refunded' ? '' : 'text-orange-700'}>{b.refundStatus === 'refunded' ? `${money(b.refundedAmount ?? 0, b.currency)} returned to the client's card` : b.refundStatus === 'failed' ? 'The card refund failed: return the money to the client yourself' : 'Return the money to the client yourself (it was not paid to your own Stripe account)'}</span></>}
               {b.buyerNote && <><span className="text-slate">Note</span><span>{b.buyerNote}</span></>}

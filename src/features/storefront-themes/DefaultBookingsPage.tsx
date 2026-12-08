@@ -1,3 +1,4 @@
+import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import { Link } from 'react-router-dom';
 import { ExtraServicesPicker } from '@/components/comman/bookings/ExtraServicesPicker';
 import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
@@ -110,6 +111,7 @@ export function DefaultBookingsPage() {
                   <label key={q.id} className="flex flex-col gap-1 text-sm"><bdi>{q.label}{q.required ? ' *' : ''}</bdi>
                     {q.type === 'longtext' ? <textarea rows={2} value={answers[q.id ?? ''] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id ?? '']: e.target.value })} className="rounded-lg border bg-transparent px-3 py-2" style={border} />
                       : q.type === 'choice' ? <select value={answers[q.id ?? ''] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id ?? '']: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3" style={border}><option value="">Choose…</option>{q.options.map((o) => <option key={o} value={o}>{o}</option>)}</select>
+                      : q.type === 'file' ? <IntakeFileField storeId={storeId} value={answers[q.id ?? ''] ?? ''} onChange={(v) => setAnswers({ ...answers, [q.id ?? '']: v })} />
                       : q.type === 'yesno' ? <select value={answers[q.id ?? ''] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id ?? '']: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3" style={border}><option value="">Choose…</option><option value="Yes">Yes</option><option value="No">No</option></select>
                       : <input value={answers[q.id ?? ''] ?? ''} maxLength={300} onChange={(e) => setAnswers({ ...answers, [q.id ?? '']: e.target.value })} className="h-10 rounded-lg border bg-transparent px-3" style={border} />}
                   </label>

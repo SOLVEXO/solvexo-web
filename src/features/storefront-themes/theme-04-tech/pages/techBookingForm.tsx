@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components -- shares the mono style and the location labels with the page file */
+import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { LocationType, PublicBookableService } from '@/api/services/bookings';
@@ -124,6 +125,7 @@ export function TechBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBooka
             <Field key={id} label={label} required={q.required}>{(p) => (
               q.type === 'longtext' ? <TextArea {...p} rows={2} value={f.answers[id] ?? ''} onChange={(e) => setAns(id, e.target.value)} />
               : q.type === 'choice' ? <SelectInput {...p} value={f.answers[id] ?? ''} onChange={(e) => setAns(id, e.target.value)}><option value="">{ts('bk.choose', 'Choose…')}</option>{q.options.map((o) => <option key={o} value={o}>{o}</option>)}</SelectInput>
+              : q.type === 'file' ? <IntakeFileField storeId={f.storeId} value={f.answers[id] ?? ''} onChange={(v) => setAns(id, v)} />
               : q.type === 'yesno' ? <SelectInput {...p} value={f.answers[id] ?? ''} onChange={(e) => setAns(id, e.target.value)}><option value="">{ts('bk.choose', 'Choose…')}</option><option value="Yes">{ts('bk.yes', 'Yes')}</option><option value="No">{ts('bk.no', 'No')}</option></SelectInput>
               : <TextInput {...p} maxLength={300} value={f.answers[id] ?? ''} onChange={(e) => setAns(id, e.target.value)} />
             )}</Field>
