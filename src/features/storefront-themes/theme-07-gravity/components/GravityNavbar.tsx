@@ -10,7 +10,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import { scrollRootRef } from '@/utils/scrollRoot';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
-import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { HeaderIconStyles } from '../../navigation/headerIcons';
 import { GravitySearchPanel } from './GravitySearchPanel';
 import { GravityMegaMenu } from './GravityMegaMenu';
@@ -60,7 +60,7 @@ export function GravityNavbar() {
 
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo);
+  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
   const logo = logoImageProps(o);
   const hd = useHeaderDrag({ below: false, centerIcons: false });
   const loggedIn = TokenStorage.isLoggedIn();

@@ -12,7 +12,7 @@ import { useWishlistContext } from '@/contexts/WishlistContext';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
-import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
 import { freshcartTheme } from '../theme.config';
@@ -39,7 +39,7 @@ export function FreshcartNavbar() {
 
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo);
+  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
   const logo = logoImageProps(o);
   const hd = useHeaderDrag({ below: false, centerIcons: false });
 

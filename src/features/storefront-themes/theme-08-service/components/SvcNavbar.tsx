@@ -26,7 +26,7 @@ import { useHeaderScroll } from '../../navigation/useHeaderScroll';
 import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { HeaderSlotRow } from '../../navigation/HeaderSlotRow';
 import { computeHeaderSlots } from '../../navigation/headerSlots';
-import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { svcTheme as t } from '../theme.config';
 import { SvcSectionRenderer } from '../sections/SvcSectionRenderer';
 import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
@@ -198,7 +198,7 @@ export function SvcNavbar() {
     return normalizeNavItems(auto, resolveLink, lookup, 'auto', locale);
   }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages]);
 
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo);
+  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
   const logo = logoImageProps(o);
   const accountTo = TokenStorage.isLoggedIn() ? '/account' : '/login';
   const openCart = () => (drawerMounted ? openDrawer() : navigate('/cart'));

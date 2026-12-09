@@ -23,7 +23,7 @@ import { useNavRuleContext } from '../../navigation/useNavRuleContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavScrollRow } from '../../navigation/NavScrollRow';
 import { useHeaderScroll } from '../../navigation/useHeaderScroll';
-import { headerNavCss, headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerNavCss, headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { fashionTheme as t } from '../theme.config';
 import { FashionPredictiveSearch } from './browse/FashionPredictiveSearch';
 import { FashionLocaleControls } from './FashionLocaleControls';
@@ -130,7 +130,7 @@ export function FashionNavbar() {
   const bg = o.bgColor ?? t.colors.bg;
   const fg = transparent && scroll.clear ? o.transparentTextColor : o.textColor ?? t.colors.ink;
   const headerBg = transparent && scroll.clear ? 'transparent' : bg;
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo);
+  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
   const logo = logoImageProps(o);
   const accountTo = TokenStorage.isLoggedIn() ? '/account' : '/login';
   const scope = 'fx-header';

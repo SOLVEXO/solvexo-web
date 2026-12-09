@@ -20,7 +20,10 @@ function withTransform(url: string, transform: string): string {
   const idx = url.indexOf(UPLOAD_MARKER);
   if (idx === -1) return url;
   const splicePoint = idx + UPLOAD_MARKER.length;
-  return `${url.slice(0, splicePoint)}${transform}/${url.slice(splicePoint)}`;
+  // The storefront already sizes section pictures once (see utils/optimizeSectionImages.ts). A size asked for here REPLACES that
+  // standard one instead of stacking a second transformation after it (same picture, shorter URL, one Cloudinary step).
+  const rest = url.slice(splicePoint).replace(/^w_\d+,c_limit,q_auto,f_auto\//, '');
+  return `${url.slice(0, splicePoint)}${transform}/${rest}`;
 }
 
 /** Width candidates covering mobile through 4K/retina hero banners. */

@@ -15,7 +15,7 @@ import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavBadge } from '../../navigation/NavBadge';
 import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { NavScrollRow } from '../../navigation/NavScrollRow';
-import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
 import { ledupTheme } from '../theme.config';
@@ -41,7 +41,7 @@ export function LedupNavbar() {
 
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo);
+  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
   const logo = logoImageProps(o);
   const hd = useHeaderDrag({ below: false, centerIcons: false });
   const cta = o.cta;

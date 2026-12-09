@@ -184,6 +184,12 @@ export function readHeaderOptions(header: Partial<StorefrontHeader> | null | und
 
 /** Class + style for a logo `<img>`: the legacy 40px-high cap until the retailer sets a width, then their width
  *  (separate on mobile), never wider than its container and never distorted. */
+/** Width (px) the header logo picture is delivered at: the widest the logo is ever shown, times 3 for sharp phone screens. */
+export function logoDeliveryWidth(opts: Pick<HeaderOptions, 'logoWidth' | 'mobileLogoWidth'>): number {
+  const shown = Math.max(opts.logoWidth ?? 180, opts.mobileLogoWidth ?? 0);
+  return Math.min(1200, Math.max(240, Math.round(shown * 3)));
+}
+
 export function logoImageProps(opts: Pick<HeaderOptions, 'logoWidth' | 'mobileLogoWidth'>): { className: string; style?: CSSProperties } {
   if (opts.logoWidth === null && opts.mobileLogoWidth === null) {
     return { className: 'h-10 w-auto max-w-[180px] object-contain' };

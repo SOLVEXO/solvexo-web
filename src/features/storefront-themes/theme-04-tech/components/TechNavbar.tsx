@@ -26,7 +26,7 @@ import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { HeaderSlotRow } from '../../navigation/HeaderSlotRow';
 import { computeHeaderSlots } from '../../navigation/headerSlots';
 import { useHeaderScroll } from '../../navigation/useHeaderScroll';
-import { headerPopupCss, logoImageProps, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { techTheme as t } from '../theme.config';
 import { TechSectionRenderer } from '../sections/TechSectionRenderer';
 import { techButtonStyle } from '../ui/techStyle';
@@ -197,7 +197,7 @@ export function TechNavbar() {
     return normalizeNavItems(auto, resolveLink, lookup, 'auto', locale);
   }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages]);
 
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo);
+  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
   const logo = logoImageProps(o);
   const accountTo = TokenStorage.isLoggedIn() ? '/account' : '/login';
   const openCart = () => (drawerMounted ? openDrawer() : navigate('/cart'));

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readHeaderOptions, logoImageProps, readFooterOptions, expandCopyright, footerLayoutBlocks, headerNavCss, footerColumnFlex } from './headerOptions';
+import { readHeaderOptions, logoImageProps, logoDeliveryWidth, readFooterOptions, expandCopyright, footerLayoutBlocks, headerNavCss, footerColumnFlex } from './headerOptions';
 import { resolveStorefrontLink } from '@/features/storefront/StorefrontContext';
 import type { StorefrontHeader, StorefrontFooter } from '@/api/services/storeTheme';
 
@@ -161,5 +161,16 @@ describe('resolveStorefrontLink — new link types', () => {
     expect(resolveStorefrontLink({ linkType: 'external', url: 'https://a.b', newTab: true })).toEqual({ href: 'https://a.b', newTab: true });
     expect(resolveStorefrontLink({ linkType: 'page', pageSlug: 'about' })).toEqual({ to: '/about' });
     expect(resolveStorefrontLink({ linkType: 'home' })).toEqual({ to: '/' });
+  });
+});
+
+describe('logoDeliveryWidth', () => {
+  it('default logo box (180 px) is delivered at 540 px', () => {
+    expect(logoDeliveryWidth({ logoWidth: null, mobileLogoWidth: null })).toBe(540);
+  });
+  it('follows the width the seller chose, and is capped', () => {
+    expect(logoDeliveryWidth({ logoWidth: 100, mobileLogoWidth: null })).toBe(300);
+    expect(logoDeliveryWidth({ logoWidth: 400, mobileLogoWidth: null })).toBe(1200);
+    expect(logoDeliveryWidth({ logoWidth: 40, mobileLogoWidth: 40 })).toBe(240);
   });
 });
