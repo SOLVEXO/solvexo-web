@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock } from 'lucide-react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import client from '@/api/client';
 import { errorMessage } from '@/api/errorMessage';
 import type { StaffPermission } from '@/api/services/staff';
@@ -20,7 +21,7 @@ interface Tok { _id: string; name: string; prefix: string; scopes: string[]; rev
 /** Webhooks and API tokens for connecting your store to other software. Secrets and tokens are shown once. */
 export default function DevelopersPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { storeId } = useStoreWorkspace();
-  const [tab, setTab] = useState('webhooks');
+  const [tab, setTab] = useUrlTab('webhooks', { param: embedded ? 'section' : 'tab', allowed: ['webhooks', 'tokens'] });
   return (
     <>
       {!embedded && <StorePageHeader title="Webhooks & API" subtitle="Connect your store to other software" />}

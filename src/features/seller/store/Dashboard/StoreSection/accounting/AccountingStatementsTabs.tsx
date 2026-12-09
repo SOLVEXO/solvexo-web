@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import client from '@/api/client';
 import { errorMessage } from '@/api/errorMessage';
 import type { StaffPermission } from '@/api/services/staff';
@@ -29,7 +30,7 @@ const yearStart = () => `${new Date().getFullYear()}-01-01`;
 // ── Statements ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export function StatementsTab(props: TabProps) {
-  const [view, setView] = useState('pnl');
+  const [view, setView] = useUrlTab('pnl', { param: 'view', allowed: ['pnl', 'bs', 'tax'] });
   return (
     <div className="flex flex-col gap-3">
       <TabBar tabs={[{ id: 'pnl', label: 'Profit and loss' }, { id: 'bs', label: 'Balance sheet' }, { id: 'tax', label: 'Sales tax' }]} active={view} onChange={setView} />

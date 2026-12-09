@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { Badge, Button, Card, DateField, DateTimeField, Input, Select, TabBar, Table } from '@/components/comman/ui';
 import { Modal } from '@/components/comman/ui/Modal';
 import type { TableColumn } from '@/components/comman/ui/Table';
@@ -17,7 +18,7 @@ const kind = (k: string) => KIND_LABEL[k] ?? k.replace(/_/g, ' ');
 
 /** Who worked when: what needs a look, the clock-in records (with corrections), the roster and the hours per person. */
 export function PosAttendance({ storeId }: { storeId: string }) {
-  const [section, setSection] = useState<Section>('attention');
+  const [section, setSection] = useUrlTab<Section>('attention', { param: 'view', allowed: ['attention', 'records', 'roster', 'hours'] });
   return (
     <div className="flex flex-col gap-4">
       <TabBar dense tabs={[{ id: 'attention', label: 'Needs a look' }, { id: 'records', label: 'Clock records' }, { id: 'roster', label: 'Roster' }, { id: 'hours', label: 'Hours' }]} active={section} onChange={(id) => setSection(id as Section)} />

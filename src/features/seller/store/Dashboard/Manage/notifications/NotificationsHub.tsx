@@ -50,7 +50,7 @@ export function NotificationsHub({ storeId, canManage }: Props) {
     setActiveTab(id);
     const next = new URLSearchParams(searchParams);
     next.set('view', id);
-    setSearchParams(next, { replace: true });
+    setSearchParams(next);
   };
 
   if (!canManage) {

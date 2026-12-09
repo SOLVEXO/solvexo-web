@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { Lock } from 'lucide-react';
 import type { StaffPermission } from '@/api/services/staff';
 import { errorMessage } from '@/api/errorMessage';
@@ -26,8 +27,8 @@ interface CatalogFull extends CatalogRow { defaultAdjustmentPercent: number | nu
 export default function WholesaleHub() {
   const { storeId } = useStoreWorkspace();
   const allowed = can('b2b.view' as StaffPermission);
-  const [tab, setTab] = useState<Tab>('companies');
-  const change = useCallback((id: string) => setTab(id as Tab), []);
+  const [tab, setTab] = useUrlTab<Tab>('companies', { allowed: TABS.map((t) => t.id) });
+  const change = useCallback((id: string) => setTab(id as Tab), [setTab]);
   const catalogs = useApi<CatalogFull[]>(`/api/b2b/${storeId}/catalogs`);
 
   return (

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { Button, Card, Input, TabBar, Textarea, Toggle } from '@/components/comman/ui';
 import { useToast } from '@/contexts/ToastContext';
 import { posWeb, type PosSettingsData } from '@/api/services/posWeb';
@@ -9,7 +10,7 @@ import { PosPermissions } from './PosPermissions';
 
 /** The POS settings a seller sets once: the business name and address printed on receipts, tax, receipt text and the returns rules. */
 export function PosSettings({ storeId }: { storeId: string }) {
-  const [section, setSection] = useState<'general' | 'rules'>('general');
+  const [section, setSection] = useUrlTab<'general' | 'rules'>('general', { param: 'view', allowed: ['general', 'rules'] });
   return (
     <div className="flex flex-col gap-4">
       <TabBar dense tabs={[{ id: 'general', label: 'Receipt & selling' }, { id: 'rules', label: 'Who may do what' }]} active={section} onChange={(id) => setSection(id as 'general' | 'rules')} />

@@ -1,4 +1,5 @@
 import { DiscountCodes } from './DiscountCodes';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { storeUrlFor } from '@/features/seller/store/Dashboard/Operations/marketing/emailDesign';
 import { CartUpsellCard } from '@/features/seller/store/Dashboard/StoreSection/products/MerchandisingCard';
 import { SegmentSelect } from '@/features/seller/store/Dashboard/StoreSection/customer/SegmentSelect';
@@ -338,7 +339,7 @@ export default function StoreDiscounts() {
   const [loading, setLoading] = useState(true);
   const [categoryTree, setCategoryTree] = useState<CategoryNode[]>([]);
   // Shopify's Discounts page has two methods: a code the customer types, or an automatic discount.
-  const [method, setMethod] = useState<'codes' | 'automatic'>('codes');
+  const [method, setMethod] = useUrlTab<'codes' | 'automatic'>('codes', { param: 'type', allowed: ['codes', 'automatic'] });
   const [createCodeOpen, setCreateCodeOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AutomaticDiscount | null>(null);

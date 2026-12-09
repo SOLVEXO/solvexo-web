@@ -31,7 +31,7 @@ export default function AppsHub() {
       <StorePageHeader title="Apps" subtitle="Solvexo POS, your own store app, and apps you connect to your store" />
       <div className="px-4 lg:px-7 pt-5 pb-10 w-full flex flex-col gap-5">
         {tabs.length > 1 && (
-          <TabBar tabs={tabs} active={tab} onChange={(id) => setParams(id === 'mobile' ? {} : { tab: id }, { replace: true })} />
+          <TabBar tabs={tabs} active={tab} onChange={(id) => setParams(id === 'mobile' ? {} : { tab: id })} />
         )}
         {tab === 'mobile' || !canSeeConnected ? (
           <StoreMobileApp embedded />

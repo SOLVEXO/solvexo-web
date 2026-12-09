@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { LayoutDashboard, DollarSign, Package, Users, Globe2, Activity, FileBarChart2 } from 'lucide-react';
 import { TabBar, type Tab } from '@/components/comman/ui';
-import { useKeepAliveTabs } from '@/hooks/useKeepAliveTabs';
+import { useUrlKeepAliveTabs } from '@/hooks/useUrlKeepAliveTabs';
 import { AnalyticsFilterBar } from '@/components/comman/analytics/AnalyticsFilterBar';
 import { SavedReportsPanel } from './SavedReportsPanel';
 import { useSellerAnalyticsExport } from '@/hooks/seller/useSellerAnalytics';
@@ -58,7 +58,7 @@ interface SellerAnalyticsViewProps {
  * Export (PDF/CSV) stays single-store only — hidden when `storeId` is null.
  */
 export function SellerAnalyticsView({ storeId, currency }: SellerAnalyticsViewProps) {
-  const { activeTab, setActiveTab, isVisited, paneClassName } = useKeepAliveTabs('overview');
+  const { activeTab, setActiveTab, isVisited, paneClassName } = useUrlKeepAliveTabs('overview', { allowed: TABS.map((t) => t.id) });
   const [filters, setFilters] = useState(DEFAULT_SELLER_ANALYTICS_FILTERS);
   const [csvSection, setCsvSection] = useState(TAB_TO_CSV_SECTION.overview);
   const { exportReport, exporting, exportingFormats, error: exportError } = useSellerAnalyticsExport();

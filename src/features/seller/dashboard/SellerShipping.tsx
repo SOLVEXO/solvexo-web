@@ -13,7 +13,7 @@ import { ConfirmDialog } from '@/features/seller/store/Dashboard/OnlineStore/bui
 import type { ShippingZone, ShippingCarrier, ShippingZoneType, ShippingRateType } from '@/api/services/shipping';
 import { currencySymbol, fmt2 } from '@/utils/currency';
 import { COUNTRY_OPTIONS } from '@/utils/countries';
-import { useKeepAliveTabs } from '@/hooks/useKeepAliveTabs';
+import { useUrlKeepAliveTabs } from '@/hooks/useUrlKeepAliveTabs';
 import { BulkImportButton } from '@/components/comman/bulk-import/BulkImportButton';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -553,7 +553,7 @@ function CarriersTab({ storeId }: { storeId: string }) {
 export function SellerShipping({ embedded = false }: { embedded?: boolean } = {}) {
   usePageTitle('Shipping');
   const { storeId } = useStoreWorkspace();
-  const { activeTab, setActiveTab, isVisited, paneClassName } = useKeepAliveTabs('zones');
+  const { activeTab, setActiveTab, isVisited, paneClassName } = useUrlKeepAliveTabs('zones', { param: embedded ? 'section' : 'tab', allowed: TABS.map(t => t.id) });
   // Shopify shipping profile whose rates are being managed ('general' = the default profile).
   const [profileRef, setProfileRef] = useState('general');
   const [showProfiles, setShowProfiles] = useState(false);

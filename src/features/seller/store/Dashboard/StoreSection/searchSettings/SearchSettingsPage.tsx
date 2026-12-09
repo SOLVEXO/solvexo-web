@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Lock } from 'lucide-react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import client from '@/api/client';
 import { errorMessage } from '@/api/errorMessage';
 import type { StaffPermission } from '@/api/services/staff';
@@ -20,7 +21,7 @@ const FILTER_LABEL: Record<string, string> = { availability: 'Availability', pri
 /** How shoppers find things: words that mean the same, products to show first, which filters appear, and searches that found nothing. */
 export default function SearchSettingsPage() {
   const { storeId } = useStoreWorkspace();
-  const [tab, setTab] = useState('synonyms');
+  const [tab, setTab] = useUrlTab('synonyms', { allowed: ['synonyms', 'pinned', 'filters', 'misses'] });
   return (
     <>
       <StorePageHeader title="Search & discovery" subtitle="Synonyms, pinned products, filters" />

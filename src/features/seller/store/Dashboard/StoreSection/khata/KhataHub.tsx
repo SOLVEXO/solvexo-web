@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import client from '@/api/client';
 import { errorMessage } from '@/api/errorMessage';
 import type { StaffPermission } from '@/api/services/staff';
@@ -34,7 +35,7 @@ export default function KhataHub() {
 }
 
 function KhataBody({ storeId }: { storeId: string }) {
-  const [tab, setTab] = useState('accounts');
+  const [tab, setTab] = useUrlTab('accounts', { allowed: ['accounts', 'aging'] });
   return (
     <>
       <TabBar tabs={[{ id: 'accounts', label: 'Customers' }, { id: 'aging', label: 'Aging report' }]} active={tab} onChange={setTab} />

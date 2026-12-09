@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Lock } from 'lucide-react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { errorMessage } from '@/api/errorMessage';
 import {
   apiDevCreateApp, apiDevCreateStore, apiDevDeleteApp, apiDevDeleteStore, apiDevRotateSecrets, apiDevSubmitApp, apiDevUpdateApp,
@@ -30,7 +31,7 @@ const bodyOf = (f: Form): DevAppInput => ({ name: f.name.trim(), description: f.
  * to the store this page is opened from, so staff see a note instead.
  */
 export default function BuildAppsPage() {
-  const [tab, setTab] = useState('apps');
+  const [tab, setTab] = useUrlTab('apps', { allowed: ['apps', 'stores'] });
   const isStaff = TokenStorage.getUser<{ role?: string }>()?.role === 'staff';
   return (
     <>

@@ -5,6 +5,7 @@ import { SkeletonBox, EmptyState, Badge, Input, MetricCard, Select } from '@/com
 import { Button } from '@/components/comman/ui/Button';
 import { Modal } from '@/components/comman/ui/Modal';
 import { TabBar, type Tab } from '@/components/comman/ui/TabBar';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { EntityPickerModal } from '@/features/seller/store/Dashboard/OnlineStore/builder/EntityPickerModal';
 import { useToast } from '@/contexts/ToastContext';
 import { TokenStorage } from '@/api/services/auth';
@@ -30,7 +31,7 @@ export default function SubscriptionsHub() {
   const currency = store?.baseCurrency ?? 'USD';
   const user = TokenStorage.getUser<{ role?: 'admin' | 'seller' | 'staff' | 'user'; permissions?: string[] }>();
   const canManage = hasNavPermission(user as never, ['product_subscriptions.manage']);
-  const [tab, setTab] = useState('subscriptions');
+  const [tab, setTab] = useUrlTab('subscriptions', { allowed: TABS.map((t) => t.id) });
   const [report, setReport] = useState<PlanReport | null>(null);
   const [plans, setPlans] = useState<PlanGroup[]>([]);
   const [rows, setRows] = useState<ContractRow[]>([]);

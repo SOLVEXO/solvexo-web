@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { Lock, MessageSquareOff } from 'lucide-react';
 import type { StaffPermission } from '@/api/services/staff';
 import { errorMessage } from '@/api/errorMessage';
@@ -32,10 +33,12 @@ export default function MessagingHub() {
 }
 
 function MessagingBody({ storeId }: { storeId: string }) {
-  const [channel, setChannel] = useState<Channel>('whatsapp');
-  const [tab, setTab] = useState('campaigns');
-  const changeChannel = useCallback((id: string) => { setChannel(id as Channel); setTab('campaigns'); }, []);
-  const changeTab = useCallback((id: string) => setTab(id), []);
+  const [channel, setChannel] = useUrlTab<Channel>('whatsapp', { param: 'channel', allowed: ['whatsapp', 'sms'], clear: ['tab'] });
+  const [rawTab, setTab] = useUrlTab('campaigns');
+  // A tab that does not exist for this channel (e.g. ?channel=sms&tab=templates) falls back to Campaigns.
+  const tab = (channel === 'whatsapp' ? WA_TABS : SMS_TABS).some((t) => t.id === rawTab) ? rawTab : 'campaigns';
+  const changeChannel = useCallback((id: string) => setChannel(id as Channel), [setChannel]);
+  const changeTab = useCallback((id: string) => setTab(id), [setTab]);
   // One cheap request tells us whether the feature is switched on for the platform.
   const probe = useApi<unknown>(`/api/messaging/${storeId}/consents?channel=whatsapp&limit=1`);
   const message = probe.error ? errorMessage(probe.error) : '';

@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { Lock } from 'lucide-react';
 import { EmptyState, TabBar } from '@/components/comman/ui';
 import { can } from '@/hooks/auth/useCan';
@@ -22,9 +23,9 @@ import { activePosTab, visiblePosTabs, type PosTab } from './posTabs';
 export default function PosHub() {
   const { storeId } = useStoreWorkspace();
   const visible = visiblePosTabs((perm) => can(perm));
-  const [chosen, setTab] = useState<PosTab>(visible[0]?.id ?? 'overview');
+  const [chosen, setTab] = useUrlTab<PosTab>(visible[0]?.id ?? 'overview', { clear: ['view'] });
   const tab = activePosTab(chosen, visible);
-  const change = useCallback((id: string) => setTab(id as PosTab), []);
+  const change = useCallback((id: string) => setTab(id as PosTab), [setTab]);
   return (
     <>
       <StorePageHeader title="POS" subtitle="Sales, shifts, cash and team of your shop. Selling happens on the POS app." />

@@ -1,6 +1,7 @@
 import '@/features/storefront-themes/editorThemes';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { Loader2, RotateCcw, History, Undo2, Redo2, Monitor, Tablet, Smartphone, Megaphone } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
@@ -38,7 +39,7 @@ export function ThemeHeaderFooterPage() {
   const themeInstance = useResolvedThemeInstance(storeId);
   const installedThemeId = themeInstance.status === 'ready' ? themeInstance.installedThemeId : undefined;
 
-  const [tab, setTab] = useState<'header' | 'footer' | 'announcement'>('header');
+  const [tab, setTab] = useUrlTab<'header' | 'footer' | 'announcement'>('header', { allowed: ['header', 'footer', 'announcement'] });
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [versionsOpen, setVersionsOpen] = useState(false);
 

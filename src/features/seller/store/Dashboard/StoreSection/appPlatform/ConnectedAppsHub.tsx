@@ -6,6 +6,7 @@ import { SkeletonBox, EmptyState, Badge } from '@/components/comman/ui';
 import { Button } from '@/components/comman/ui/Button';
 import { Modal } from '@/components/comman/ui/Modal';
 import { TabBar, type Tab } from '@/components/comman/ui/TabBar';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { useToast } from '@/contexts/ToastContext';
 import { TokenStorage } from '@/api/services/auth';
 import { apiAvailableApps, apiInstalledApps, apiUninstallApp, type AvailableApp, type InstalledApp } from '@/api/services/appPlatform';
@@ -23,7 +24,7 @@ export default function ConnectedAppsHub({ embedded = false }: { embedded?: bool
   const user = TokenStorage.getUser<{ role?: 'admin' | 'seller' | 'staff' | 'user'; permissions?: string[] }>();
   const canManage = hasNavPermission(user as never, ['apps.manage']);
   const isOwner = user?.role === 'seller'; // apps belong to a person's own account, so staff don't build them
-  const [tab, setTab] = useState('installed');
+  const [tab, setTab] = useUrlTab('installed', { param: embedded ? 'section' : 'tab', allowed: TABS.map((t) => t.id) });
   const [installed, setInstalled] = useState<InstalledApp[]>([]);
   const [available, setAvailable] = useState<AvailableApp[]>([]);
   const [loading, setLoading] = useState(true);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Lock, MessageCircleQuestion } from 'lucide-react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { errorMessage } from '@/api/errorMessage';
 import type { StaffPermission } from '@/api/services/staff';
 import { can } from '@/hooks/auth/useCan';
@@ -14,7 +15,7 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, {
 export default function ProductQuestionsPage() {
   const { storeId } = useStoreWorkspace();
   const toast = useToast();
-  const [tab, setTab] = useState('pending');
+  const [tab, setTab] = useUrlTab('pending', { allowed: ['pending', 'published', 'hidden', 'all'] });
   const [data, setData] = useState<SellerQuestionList | null>(null);
   const [error, setError] = useState('');
   const [drafts, setDrafts] = useState<Record<string, string>>({});

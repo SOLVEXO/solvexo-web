@@ -1,5 +1,6 @@
 import { can } from '@/hooks/auth/useCan';
 import { useEffect, useState } from 'react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import { StarRating, EmptyState, SkeletonBox, Card, Badge,
   Table, type TableColumn, ActionMenu, type ActionMenuItem,
@@ -33,7 +34,7 @@ export function StoreReviews() {
   const canManage = can('reviews.manage');
   const [replyStatusFilter, setReplyStatusFilter] = useState('');
   const [productIdFilter, setProductIdFilter] = useState('');
-  const [statusTab, setStatusTab] = useState<'all' | 'pending'>('all');
+  const [statusTab, setStatusTab] = useUrlTab<'all' | 'pending'>('all', { param: 'status', allowed: ['all', 'pending'] });
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState('');
   const [refreshKey, setRefreshKey] = useState(0);

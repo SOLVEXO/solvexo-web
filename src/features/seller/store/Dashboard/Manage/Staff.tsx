@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Users, Plus, Check, X, ShieldCheck, KeyRound, Trash2 } from 'lucide-react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { StorePageHeader, useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { EmptyState, Badge, Modal, Toggle, Select } from '@/components/comman/ui';
 import { Button } from '@/components/comman/ui/Button';
@@ -43,7 +44,7 @@ const EMPTY_ROLE_FORM = { name: '', description: '', permissions: [] as StaffPer
  *  login distinct from the seller's own. */
 export default function StaffPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { storeId } = useStoreWorkspace();
-  const [subTab, setSubTab] = useState<'staff' | 'roles'>('staff');
+  const [subTab, setSubTab] = useUrlTab<'staff' | 'roles'>('staff', { param: 'view', allowed: ['staff', 'roles'] });
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
   const [approvals, setApprovals] = useState<ApprovalRequestItem[]>([]);

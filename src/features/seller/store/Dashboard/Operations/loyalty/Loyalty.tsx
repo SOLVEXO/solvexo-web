@@ -12,7 +12,7 @@ import {
   type LoyaltyProgram, type LoyaltyOverview, type LoyaltyMember, type LoyaltyTransaction,
   type Reward, type RewardType, type LoyaltyTier, type RewardVoucher, type VoucherStatus,
 } from '@/api/services/loyalty';
-import { useKeepAliveTabs } from '@/hooks/useKeepAliveTabs';
+import { useUrlKeepAliveTabs } from '@/hooks/useUrlKeepAliveTabs';
 
 type TabId = 'overview' | 'tiers' | 'rewards' | 'vouchers' | 'members' | 'earning-rules';
 
@@ -46,7 +46,7 @@ const ACTIVITY_LABELS: Record<string, string> = {
 
 export function StoreLoyalty() {
   const { storeId } = useStoreWorkspace();
-  const { activeTab, setActiveTab, isVisited, paneClassName } = useKeepAliveTabs<TabId>('overview');
+  const { activeTab, setActiveTab, isVisited, paneClassName } = useUrlKeepAliveTabs<TabId>('overview', { allowed: TABS.map((t) => t.id) });
 
   const [program, setProgram] = useState<LoyaltyProgram | null>(null);
   const [showSettings, setShowSettings] = useState(false);

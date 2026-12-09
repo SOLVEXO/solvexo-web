@@ -5,6 +5,7 @@ import { SkeletonBox, EmptyState, Badge, Input, Select } from '@/components/comm
 import { Button } from '@/components/comman/ui/Button';
 import { Modal } from '@/components/comman/ui/Modal';
 import { TabBar, type Tab } from '@/components/comman/ui/TabBar';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { EntityPickerModal } from '@/features/seller/store/Dashboard/OnlineStore/builder/EntityPickerModal';
 import { useToast } from '@/contexts/ToastContext';
 import { TokenStorage } from '@/api/services/auth';
@@ -74,7 +75,8 @@ export default function CheckoutRulesHub({ embedded = false }: { embedded?: bool
   const toast = useToast();
   const user = TokenStorage.getUser<{ role?: 'admin' | 'seller' | 'staff' | 'user'; permissions?: string[] }>();
   const canManage = hasNavPermission(user as never, ['checkout_rules.manage']);
-  const [tab, setTab] = useState('rules');
+  // Embedded inside Settings it uses its own `section` parameter so it never clashes with the page's tab.
+  const [tab, setTab] = useUrlTab('rules', { param: embedded ? 'section' : 'tab', allowed: TABS.map((t) => t.id) });
   const [rules, setRules] = useState<CheckoutRuleRow[]>([]);
   const [fields, setFields] = useState<RuleFieldInfo[]>([]);
   const [zones, setZones] = useState<ShippingZone[]>([]);

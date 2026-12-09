@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import client from '@/api/client';
 import { errorMessage } from '@/api/errorMessage';
 import type { StaffPermission } from '@/api/services/staff';
@@ -76,7 +77,10 @@ function Setup({ storeId, currency, onDone }: { storeId: string; currency: strin
 }
 
 function Books({ storeId, settings, onSettingsChanged }: { storeId: string; settings: SettingsResponse; onSettingsChanged: () => void }) {
-  const [tab, setTab] = useState('overview');
+  const [tab, setTab] = useUrlTab('overview', {
+    allowed: ['overview', 'expenses', 'cash', 'suppliers', 'statements', 'settlements', 'profit', 'journal', 'trial', 'accounts', 'integrations'],
+    clear: ['view'],
+  });
   const [tick, setTick] = useState(0);
   const accounts = useApi<AccountRow[]>(`/api/accounting/${storeId}/accounts?t=${tick}`);
   const [entryId, setEntryId] = useState<string | null>(null);

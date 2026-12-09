@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { Badge, Button, Card, DateField, Input, TabBar, Table } from '@/components/comman/ui';
 import { Modal } from '@/components/comman/ui/Modal';
 import type { TableColumn } from '@/components/comman/ui/Table';
@@ -15,7 +16,7 @@ import { errText, fromMinor, moneyMinor, toMinor } from './posFormat';
 
 /** What the till sells beyond the plain price: price books (a different price list for some customers) and modifiers (sizes, extras). */
 export function PosCatalog({ storeId }: { storeId: string }) {
-  const [section, setSection] = useState<'books' | 'modifiers'>('books');
+  const [section, setSection] = useUrlTab<'books' | 'modifiers'>('books', { param: 'view', allowed: ['books', 'modifiers'] });
   return (
     <div className="flex flex-col gap-4">
       <TabBar dense tabs={[{ id: 'books', label: 'Price books' }, { id: 'modifiers', label: 'Modifiers' }]} active={section} onChange={(id) => setSection(id as 'books' | 'modifiers')} />

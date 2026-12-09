@@ -29,6 +29,7 @@ import { PersonQuestionsField, personRowsFrom, personQuestionsFrom, type PersonQ
 import { PriceOptionsField, rowsFromOptions, optionsFromRows, type PriceOptionRow } from './PriceOptionsField';
 import { ServiceExtrasFields, BLANK_EXTRAS, extrasFrom, extrasInput, type Extras } from './ServiceExtrasFields';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import { Badge, Button, Card, Input, Select, StatusBadge, TabBar, Table } from '@/components/comman/ui';
@@ -479,7 +480,11 @@ function BookingsTab({ storeId }: { storeId: string }) {
 
 export default function AppointmentsHub() {
   const { storeId, store } = useStoreWorkspace();
-  const [tab, setTab] = useState<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'packages' | 'reports' | 'team' | 'reviews' | 'settings'>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('google') ? 'settings' : 'services'));
+  // The tab is in the URL (?tab=settings). Coming back from Google's sign-in (?google=...) lands on Settings.
+  const [tab, setTab] = useUrlTab<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'packages' | 'reports' | 'team' | 'reviews' | 'settings'>(
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('google') ? 'settings' : 'services',
+    { allowed: ['services', 'calendar', 'bookings', 'clients', 'waitlist', 'packages', 'reports', 'team', 'reviews', 'settings'] },
+  );
   const currency = store?.baseCurrency ?? 'USD';
   const toast = useToast();
   const [creating, setCreating] = useState(false);

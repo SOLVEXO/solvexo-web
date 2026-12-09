@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { AlertCircle, Languages, Plus, RefreshCw } from 'lucide-react';
 import { Button, Pagination, SearchInput, Select, TabBar, type Tab } from '@/components/comman/ui';
 import { EmptyState } from '@/components/comman/ui/EmptyState';
@@ -37,7 +38,7 @@ export function TranslationsPage() {
   const { storeId, store } = useStoreWorkspace();
   // The language the store is written in is the source, never a translation target.
   const sourceLanguage = store?.defaultLanguage ?? 'en';
-  const [tab, setTab] = useState<TranslationResource | 'text' | 'ui'>('products');
+  const [tab, setTab] = useUrlTab<TranslationResource | 'text' | 'ui'>('products', { allowed: RESOURCE_TABS.map((t) => t.id) });
 
   // ── languages (from the store's markets, English excluded) ──
   const [langReload, setLangReload] = useState(0);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiGetSellerPersonalization } from '@/api/services/store';
 import { Lock } from 'lucide-react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import type { StaffPermission } from '@/api/services/staff';
 import client from '@/api/client';
 import { errorMessage } from '@/api/errorMessage';
@@ -256,7 +257,7 @@ function MembersList({ storeId }: { storeId: string }) {
 }
 
 function Subscribers({ storeId }: { storeId: string }) {
-  const [section, setSection] = useState<'members' | 'payments'>('members');
+  const [section, setSection] = useUrlTab<'members' | 'payments'>('members', { param: 'view', allowed: ['members', 'payments'] });
   const mode = useApi<{ mode: 'auto' | 'manual'; autoAvailable: boolean; reason: string | null }>(`/api/memberships/store/${storeId}/billing-mode`);
   const plans = useApi<Paged<Plan>>(`/api/memberships/store/${storeId}/plans?page=1&limit=100`);
   const queue = useApi<{ summary: Record<string, number> }>(`/api/memberships/store/${storeId}/invoices?limit=1`);
@@ -385,11 +386,11 @@ export default function DigitalHub() {
     return () => { off = true; };
   }, [storeId]);
   const visible = visibleDigitalTabs((perm) => can(perm as StaffPermission), entitlements, tabOrder);
-  const [chosen, setTab] = useState<Tab>(visible[0]?.id ?? 'overview');
+  const [chosen, setTab] = useUrlTab<Tab>(visible[0]?.id ?? 'overview', { clear: ['view'] });
   // The chosen tab can disappear (plan loads late, or changes): fall back to the first visible one.
   const tab = activeDigitalTab(chosen, visible);
   const base = `/api/digital/${storeId}`;
-  const change = useCallback((id: string) => setTab(id as Tab), []);
+  const change = useCallback((id: string) => setTab(id as Tab), [setTab]);
   return (
     <>
       <StorePageHeader title="Digital" subtitle="Downloads, memberships, courses and license keys" />

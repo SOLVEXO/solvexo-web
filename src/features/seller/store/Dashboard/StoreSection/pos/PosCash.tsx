@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useUrlTab } from '@/hooks/useUrlTab';
 import { Badge, Button, Card, DateField, Input, MetricCard, Select, TabBar, Table } from '@/components/comman/ui';
 import { Modal } from '@/components/comman/ui/Modal';
 import type { TableColumn } from '@/components/comman/ui/Table';
@@ -13,7 +14,7 @@ const words = (s: string) => s.replace(/_/g, ' ');
 
 /** The drawer's money: the daybook (every line of every shift of a day) and the expenses the shop recorded. */
 export function PosCash({ storeId }: { storeId: string }) {
-  const [section, setSection] = useState<'daybook' | 'expenses'>('daybook');
+  const [section, setSection] = useUrlTab<'daybook' | 'expenses'>('daybook', { param: 'view', allowed: ['daybook', 'expenses'] });
   return (
     <div className="flex flex-col gap-4">
       <TabBar dense tabs={[{ id: 'daybook', label: 'Daybook' }, { id: 'expenses', label: 'Expenses' }]} active={section} onChange={(id) => setSection(id as 'daybook' | 'expenses')} />
