@@ -16,8 +16,13 @@ import { RootLayout }   from '@/components/layouts/RootLayout';
 // Public layouts stay EAGER: they are what a visitor sees first. The dashboard layouts (store workspace, theme
 // editor, super admin) load on demand: they pull in the charts and payment libraries and much more, which used to
 // download with the public home page and made it slow on phones. Their first open shows RootLayout's spinner briefly.
-import { BuyerLayout }  from '@/components/layouts/BuyerLayout';
-import { PublicLayout } from '@/components/layouts/PublicLayout';
+// (Marketing-site chrome only: a store's own host never renders these, so they are loaded on demand and, on the Solvexo marketing
+// host itself, started right after boot - see the bottom of this file. Keeping them out of the entry bundle takes ~250 KB of
+// navbar / footer / mockup code off every storefront's first load.)
+const loadBuyerLayout  = () => import('@/components/layouts/BuyerLayout').then(m => ({ default: m.BuyerLayout }));
+const loadPublicLayout = () => import('@/components/layouts/PublicLayout').then(m => ({ default: m.PublicLayout }));
+const BuyerLayout  = lazy(loadBuyerLayout);
+const PublicLayout = lazy(loadPublicLayout);
 const AdminLayout       = lazy(() => import('@/components/layouts/AdminLayout').then(m => ({ default: m.AdminLayout })));
 const StoreLayout       = lazy(() => import('@/components/layouts/StoreLayout').then(m => ({ default: m.StoreLayout })));
 const ThemeEditorLayout = lazy(() => import('@/components/layouts/ThemeEditorLayout').then(m => ({ default: m.ThemeEditorLayout })));
@@ -717,3 +722,4 @@ const isStorefront = !!(getStoreSlugFromHost() || isCustomDomainCandidate());
 // Platform site only: remember the country in the URL (the edge middleware keeps sending the visitor there).
 if (!isStorefront && !['seller', 'superadmin'].includes(hostMode())) rememberCountry(countryFromPathname(window.location.pathname));
 export const router = isStorefront ? storefrontRouter : mainRouter;
+if (!isStorefront) { void loadBuyerLayout(); void loadPublicLayout(); }
