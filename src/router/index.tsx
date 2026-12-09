@@ -304,6 +304,7 @@ const storefrontRouter = createBrowserRouter([
           { path: 'orders', element: <ThemedRoute routeKey="orders" /> },
           { path: 'library', element: <ThemedRoute routeKey="library" /> },
           { path: 'book', element: <ThemedRoute routeKey="bookings" /> },
+          { path: 'book/:serviceId', element: <ThemedRoute routeKey="bookings" /> },
           { path: 'memberships', element: <ThemedRoute routeKey="memberships" /> },
           { path: 'licenses', element: <ThemedRoute routeKey="licenses" /> },
           { path: 'tickets', element: <ThemedRoute routeKey="tickets" /> },

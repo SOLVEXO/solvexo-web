@@ -31,6 +31,6 @@ export function useBookingSection(settings: BookingSectionSettings) {
     buttonLabel: settings.buttonLabel || 'Book now',
     showPrice: settings.showPrice !== false,
     showDuration: settings.showDuration !== false,
-    hrefFor: (serviceId?: string) => (serviceId ? `/book?service=${encodeURIComponent(serviceId)}` : '/book'),
+    hrefFor: (serviceId?: string) => (serviceId ? `/book/${encodeURIComponent(serviceId)}` : '/book'),
   };
 }

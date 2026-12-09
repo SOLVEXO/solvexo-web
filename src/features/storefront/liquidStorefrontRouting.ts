@@ -10,6 +10,7 @@ export function isLiquidStorefrontRoute(pathname: string): boolean {
   if (/^\/blog\/[^/]+$/.test(pathname)) return true;
   return !nativeRoutes.has(pathname)
     && !pathname.startsWith('/orders/')
+    && !pathname.startsWith('/book/')
     && !pathname.startsWith('/order-status/')
     && !pathname.startsWith('/gift-cards/view/')
     && !pathname.startsWith('/cod-confirm/')

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { errorMessage } from '@/api/errorMessage';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { TokenStorage, isGuestUser, startAndSaveGuestSession, apiSetGuestContact } from '@/api/services/auth';
@@ -39,7 +39,9 @@ export function useBookingFlow() {
   const [departureId, setDepartureId] = useState('');
   const [params] = useSearchParams();
   const manageToken = params.get('manage');
-  const wantedService = params.get('service');
+  // /book/<serviceId> (a link to one service) or the older /book?service=<id>
+  const routeParams = useParams<{ serviceId?: string }>();
+  const wantedService = routeParams.serviceId ?? params.get('service');
   const [providers, setProviders] = useState<PublicProvider[]>([]);
   const [providerId, setProviderId] = useState('');
   const [booked, setBooked] = useState<{ id: string; event: CalendarEvent } | null>(null);

@@ -164,6 +164,8 @@ export interface StorefrontLinkSettings {
   categoryId?:   string;
   collectionId?: string;
   productId?:    string;
+  /** One appointment service (`linkType: 'bookings'`); empty = the page with every service. */
+  serviceId?:    string;
   /** A document from the store's Documents library (`linkType: 'document'`). */
   documentId?:   string;
   /** Documents: open in the browser or really download. */
@@ -256,7 +258,7 @@ function resolveLinkTarget(link: StorefrontLinkSettings): { to?: string; href?: 
   if (link.linkType === 'cart') return { to: `/cart` };
   if (link.linkType === 'account') return { to: `/account` };
   if (link.linkType === 'faqs') return { to: `/faqs` };
-  if (link.linkType === 'bookings') return { to: `/book` };
+  if (link.linkType === 'bookings') return { to: link.serviceId ? `/book/${encodeURIComponent(link.serviceId)}` : `/book` };
   if (link.linkType === 'blog') return { to: `/blog` };
   if (link.linkType === 'search') return { to: `/search` };
   if (link.linkType === 'page' && link.pageSlug) return { to: `/${link.pageSlug}` };

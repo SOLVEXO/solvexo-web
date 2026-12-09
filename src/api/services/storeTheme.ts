@@ -185,6 +185,7 @@ export interface LogoLink {
   categoryId?: string;
   collectionId?: string;
   productId?: string;
+  serviceId?: string;
   newTab?: boolean;
 }
 
