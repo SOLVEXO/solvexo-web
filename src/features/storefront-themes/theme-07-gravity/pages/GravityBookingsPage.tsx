@@ -1,3 +1,4 @@
+import { ServicePhotos } from '../../core/booking/ServicePhotos';
 import { slotText } from '@/api/services/bookings';
 import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import { Link } from 'react-router-dom';
@@ -76,6 +77,7 @@ export function GravityBookingsPage() {
 
           {s && (
             <GxbStep n="02" title={ts('bk.step_time', 'Day and time')}>
+              <ServicePhotos images={s.images} name={s.name} radius={0} className="mb-6" />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {providers.length > 0 && (
                   <GxbField label={ts('bk.with', 'With')}>

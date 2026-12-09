@@ -1,3 +1,4 @@
+import { ServicePhotos } from './core/booking/ServicePhotos';
 import { ts } from '@/utils/tStatic';
 import { slotText } from '@/api/services/bookings';
 import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
@@ -54,6 +55,7 @@ export function DefaultBookingsPage() {
 
             {picked?._id === s._id && (
               <form onSubmit={book} className="mt-4 flex flex-col gap-3 border-t pt-4" style={border}>
+                <ServicePhotos images={s.images} name={s.name} radius={12} />
                 {providers.length > 0 && (
                   <label className="flex flex-col gap-1 text-sm">{ts('bk.with', 'With')}
                     <select value={providerId} onChange={(e) => { setProviderId(e.target.value); setStartTime(''); setSlots(null); }} className="h-10 rounded-lg border bg-transparent px-3" style={border}>

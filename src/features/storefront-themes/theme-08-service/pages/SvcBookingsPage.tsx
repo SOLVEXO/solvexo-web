@@ -1,3 +1,4 @@
+import { ServicePhotos } from '../../core/booking/ServicePhotos';
 import { CalendarClock, Check } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
@@ -65,7 +66,7 @@ export function SvcBookingsPage() {
 
           <div className="lg:sticky lg:top-24">
             <SvcPanel title={picked ? ts('bk.configure', 'Configure your slot') : ts('bk.your_slot', 'Your slot')}>
-              {picked ? <>{picked.description && <p className="m-0 mb-5 whitespace-pre-line text-sm leading-relaxed" style={muted}><bdi>{picked.description}</bdi></p>}<SvcBookingForm flow={flow} s={picked} /></>
+              {picked ? <><ServicePhotos images={picked.images} name={picked.name} radius={16} className="mb-5" />{picked.description &&<p className="m-0 mb-5 whitespace-pre-line text-sm leading-relaxed" style={muted}><bdi>{picked.description}</bdi></p>}<SvcBookingForm flow={flow} s={picked} /></>
                 : <p className="m-0 py-8 text-center text-sm" style={muted}>{ts('bk.pick_first', 'Select a service from the table to see its free times.')}</p>}
             </SvcPanel>
           </div>
