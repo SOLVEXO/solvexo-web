@@ -93,6 +93,50 @@ const SAMPLE_BLOCKS: Record<string, { type: string; settings: Record<string, unk
   multirow: [
     { type: 'multirow_row', settings: { heading: 'Designed with care', body: 'Tell your story here: what you make and why it matters.' } },
   ],
+  hero: [
+    { type: 'hero_slide', settings: { imageUrl: '', heading: 'Welcome to our store', subheading: 'The new collection just arrived.', ctaText: 'Shop now', ctaLink: { linkType: 'home' }, focalPoint: 'center' } },
+  ],
+  rich_text: [
+    { type: 'heading', settings: { text: 'Welcome to our store', level: 'h2' } },
+    { type: 'paragraph', settings: { text: 'We make quality products with care and love.' } },
+  ],
+  image_with_text: [
+    { type: 'image_text_pair', settings: { imageUrl: '', heading: 'About us', body: 'We design and make everything ourselves, right here.', ctaText: 'Read more', imagePosition: 'left' } },
+  ],
+  promo_cards: [
+    { type: 'promo_card', settings: { imageUrl: '', eyebrow: 'New this season', heading: 'Summer Sale', body: 'Up to 40% off everything in the shop.', ctaText: 'Shop now', ctaStyle: 'solid' } },
+  ],
+  image_mosaic: [
+    { type: 'mosaic_image', settings: { imageUrl: '', colSpan: 1, rowSpan: 1 } },
+    { type: 'mosaic_image', settings: { imageUrl: '', colSpan: 1, rowSpan: 1 } },
+    { type: 'mosaic_image', settings: { imageUrl: '', colSpan: 2, rowSpan: 1 } },
+  ],
+  collection_columns: [
+    { type: 'collection_column', settings: { heading: 'Featured', source: 'newArrivals', limit: 3 } },
+  ],
+  logo_list: [
+    { type: 'logo_item', settings: { imageUrl: '', alt: 'Brand logo' } },
+    { type: 'logo_item', settings: { imageUrl: '', alt: 'Brand logo' } },
+  ],
+  collection_list: [
+    { type: 'collection_item', settings: { title: 'Summer Collection', description: '', ctaText: 'Shop collection' } },
+    { type: 'collection_item', settings: { title: 'New Arrivals', description: '', ctaText: 'Shop collection' } },
+  ],
+  collage: [
+    { type: 'collage_item', settings: { imageUrl: '', heading: 'Featured look', link: { linkType: 'home' } } },
+    { type: 'collage_item', settings: { imageUrl: '', heading: '', link: { linkType: 'home' } } },
+  ],
+  layout_grid: [
+    { type: 'layout_item', settings: { kind: 'heading', column: 1, text: 'Welcome', headingTag: 'h2' } },
+    { type: 'layout_item', settings: { kind: 'text', column: 1, text: 'Your store, your way.' } },
+  ],
+  team_grid: [
+    { type: 'team_member', settings: { imageUrl: '', name: 'Jane Doe', role: 'Founder', bio: 'Made it all happen.' } },
+    { type: 'team_member', settings: { imageUrl: '', name: 'Ali Khan', role: 'Designer', bio: 'Every stitch tells a story.' } },
+  ],
+  store_locations: [
+    { type: 'location_item', settings: { name: 'Main Shop', address: '123 Market Street', phone: '+92 300 0000000', email: 'hello@shop.com', hours: 'Mon–Sat, 10am–8pm', mapUrl: '' } },
+  ],
 };
 const sampleBlocks = (type: string) => (SAMPLE_BLOCKS[type] ?? []).map(b => ({ ...b, settings: { ...b.settings } }));
 
