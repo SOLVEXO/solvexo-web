@@ -69,6 +69,20 @@ describe('Checkout: pay by bank transfer', () => {
     await waitFor(() => expect(onPaid).toHaveBeenCalledWith('basic', 's1'));
   });
 
+  it('asks for the intro price while the plan\'s intro offer applies, and says what comes after', async () => {
+    const intro = { amountPKR: 280, month: 1, of: 3 };
+    api.overview.mockResolvedValueOnce(overview({ plans: [{ platformPlanId: 'basic', name: 'Basic', monthlyPKR: 1660, intro }] }))
+      .mockResolvedValue(overview({ open: payment({ amountPKR: 280, intro: { month: 1, of: 3, fullPKR: 1660 } }) }));
+    api.request.mockResolvedValue(payment({ amountPKR: 280, intro: { month: 1, of: 3, fullPKR: 1660 } }));
+    mount({ storeId: 's1', onPaid: () => {} });
+
+    fireEvent.click(await screen.findByRole('button', { name: /Bank transfer/ }));
+    expect(screen.getByText('Rs 280')).toBeTruthy();
+    expect(screen.getByText('Intro offer: Rs 280 a month for 3 months of Basic, then Rs 1,660 a month. You pay one month at a time.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Get payment details' }));
+    expect(await screen.findByText('Intro offer, month 1 of 3. Then Rs 1,660 a month.')).toBeTruthy();
+  });
+
   it('creates the onboarding store first, then gets the payment details', async () => {
     api.request.mockResolvedValue(payment());
     const ensureStore = vi.fn(async () => 'new-store');

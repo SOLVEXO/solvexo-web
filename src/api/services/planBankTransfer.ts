@@ -8,6 +8,8 @@ export interface BankPayment {
   platformPlanId: string;
   planName: string;
   amountPKR: number;
+  /** Set when this payment is at the plan's intro price: which intro month, and the full monthly price after the intro. */
+  intro?: BankIntro | null;
   reference: string;
   status: BankPaymentStatus;
   /** Why the last receipt was not accepted (seller fixes and uploads again). */
@@ -20,6 +22,8 @@ export interface BankPayment {
   accepted?: boolean;
 }
 
+export interface BankIntro { month: number; of: number; fullPKR: number }
+
 export interface BankAccount { accountTitle: string; bankName: string; iban: string; accountNumber: string; qrImageUrl: string | null }
 
 export type BankTransferOverview =
@@ -27,7 +31,8 @@ export type BankTransferOverview =
   | {
     available: true;
     account: BankAccount;
-    plans: { platformPlanId: string; name: string; monthlyPKR: number }[];
+    /** `intro`: the price of the store's next month while the plan's intro offer still applies to it. */
+    plans: { platformPlanId: string; name: string; monthlyPKR: number; intro?: { amountPKR: number; month: number; of: number } | null }[];
     provisionalDays: number;
     open: BankPayment | null;
     history: BankPayment[];
@@ -68,7 +73,8 @@ export interface BankTransferSettings {
   /** 'company' when the account fields are blank and the company account from Payment settings is used. */
   accountFrom: 'own' | 'company';
   accountInUse: Omit<BankAccount, 'qrImageUrl'>;
-  plans: { platformPlanId: string; name: string; monthlyPriceUSD: number; monthlyPKR: number | null }[];
+  /** `intro`: what a new store pays in its first months at the saved PKR price, when the plan has an intro offer. */
+  plans: { platformPlanId: string; name: string; monthlyPriceUSD: number; monthlyPKR: number | null; intro?: { amountPKR: number; months: number } | null }[];
 }
 export type BankTransferSettingsInput = Partial<Pick<BankTransferSettings, 'enabled' | 'accountTitle' | 'bankName' | 'iban' | 'accountNumber' | 'pricesPKR' | 'provisionalDays'>>;
 
@@ -80,6 +86,7 @@ export interface AdminBankPayment {
   planName: string;
   amountPKR: number;
   amountUSD: number;
+  intro?: { month: number; of: number } | null;
   reference: string;
   status: BankPaymentStatus;
   reading: { amountPKR: number | null; transactionId: string | null; paidAt: string | null; toAccountHint: string | null; reference: string | null } | null;

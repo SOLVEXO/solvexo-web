@@ -136,6 +136,9 @@ export function BankTransferSettingsButton({ onSaved }: { onSaved: () => void })
                     <label htmlFor={`btp-${p.platformPlanId}`} className="flex-1 text-[12.5px] text-charcoal">
                       {p.name} <span className="text-slate">(${p.monthlyPriceUSD}/mo by card{form.prices[p.platformPlanId] ? `; ${formatPKR(Number(form.prices[p.platformPlanId]) || 0)} here` : ''})</span>
                     </label>
+                    {p.intro && p.monthlyPKR != null && form.prices[p.platformPlanId] === String(p.monthlyPKR) && (
+                      <span className="text-[12px] text-slate">Intro: {formatPKR(p.intro.amountPKR)} for the first {p.intro.months === 1 ? 'month' : `${p.intro.months} months`}</span>
+                    )}
                     <div className="w-[140px]">
                       <Input id={`btp-${p.platformPlanId}`} type="number" min={1} step={1} inputMode="numeric" leftAddon="Rs" value={form.prices[p.platformPlanId] ?? ''}
                         onChange={e => set('prices', { ...form.prices, [p.platformPlanId]: e.target.value })} />

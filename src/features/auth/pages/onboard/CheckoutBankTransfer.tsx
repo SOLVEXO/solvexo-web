@@ -80,7 +80,9 @@ export function CheckoutBankTransfer({ bt, storeId, ensureStore, plan, planName,
   if (!bt.data.available) return <Notice tone="info">{t.bankUnavailable}</Notice>;
 
   const { open, account } = bt.data;
-  const price = bt.data.plans.find(p => p.platformPlanId === plan._id)?.monthlyPKR;
+  const offered = bt.data.plans.find(p => p.platformPlanId === plan._id);
+  const price = offered?.monthlyPKR;
+  const intro = offered?.intro ?? null;
 
   if (open?.status === 'awaiting_receipt' && open.platformPlanId === plan._id) {
     return (
@@ -129,8 +131,10 @@ export function CheckoutBankTransfer({ bt, storeId, ensureStore, plan, planName,
   return (
     <div className="flex flex-col gap-4">
       <div className="rounded-lg border border-bone px-[14px] py-[12px]">
-        <p className="text-[20px] font-bold text-carbon m-0">{pkr(price)}</p>
-        <p className="text-[12.5px] text-slate m-0">{t.bankAmount(pkr(price), planName)}</p>
+        <p className="text-[20px] font-bold text-carbon m-0">{pkr(intro?.amountPKR ?? price)}</p>
+        <p className="text-[12.5px] text-slate m-0">
+          {intro ? t.bankAmountIntro(pkr(intro.amountPKR), planName, intro.of - intro.month + 1, pkr(price)) : t.bankAmount(pkr(price), planName)}
+        </p>
       </div>
       <Notice tone="info">{t.bankIntro}</Notice>
       {open?.status === 'awaiting_receipt' && <p className="text-[12px] text-slate m-0">{t.bankOtherPlan(open.planName)}</p>}

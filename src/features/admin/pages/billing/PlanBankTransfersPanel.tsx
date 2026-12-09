@@ -109,7 +109,7 @@ export function PlanBankTransfersPanel() {
       key: 'amountPKR', header: 'Plan and amount',
       render: (r) => (
         <span className="inline-flex flex-col">
-          <span className="text-[12.5px] text-charcoal">{r.planName} · <strong>{pkr(r.amountPKR)}</strong></span>
+          <span className="text-[12.5px] text-charcoal">{r.planName} · <strong>{pkr(r.amountPKR)}</strong>{r.intro ? ` · intro month ${r.intro.month} of ${r.intro.of}` : ''}</span>
           <span className="text-[11px] text-slate">{r.reference}</span>
         </span>
       ),
