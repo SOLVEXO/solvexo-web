@@ -60,6 +60,48 @@ function mergeTypes(cart: Cart): Cart {
   };
 }
 
+// ── Guest cart: product details kept on this device ──────────────────────────
+// Without this every page load re-fetched each product (an API round trip, 0.5-1.5 s on a slow network) before the cart
+// could show anything. The copy is shown at once and refreshed in the background, so prices never stay stale for long
+// (the server recomputes every price at checkout anyway).
+const GCP_KEY = 'sx:gcp:v1';
+const GCP_MAX_AGE = 60 * 60_000;
+const GCP_FRESH = 2 * 60_000;
+const GCP_MAX_ITEMS = 40;
+type CachedProduct = { product: MarketplaceProduct; variants: ProductVariant[]; at: number };
+
+function readPersistedProducts(): Map<string, CachedProduct> {
+  const out = new Map<string, CachedProduct>();
+  try {
+    const raw = JSON.parse(localStorage.getItem(GCP_KEY) || '{}') as Record<string, CachedProduct>;
+    const now = Date.now();
+    for (const [id, v] of Object.entries(raw)) {
+      if (v && typeof v.at === 'number' && now - v.at < GCP_MAX_AGE && v.product && Array.isArray(v.variants)) out.set(id, v);
+    }
+  } catch { /* unreadable: start empty */ }
+  return out;
+}
+
+function persistProducts(map: Map<string, CachedProduct>) {
+  try {
+    const newest = [...map.entries()].sort((a, b) => b[1].at - a[1].at).slice(0, GCP_MAX_ITEMS);
+    const slim: Record<string, CachedProduct> = {};
+    for (const [id, v] of newest) {
+      const p = v.product as unknown as Record<string, unknown>;
+      slim[id] = {
+        at: v.at,
+        product: {
+          _id: p._id, name: p.name, images: p.images,
+          orderMinQuantity: p.orderMinQuantity, orderMaxQuantity: p.orderMaxQuantity, orderQuantityStep: p.orderQuantityStep,
+          payWhatYouWant: p.payWhatYouWant,
+        } as unknown as MarketplaceProduct,
+        variants: v.variants.map(x => ({ _id: x._id, price: x.price, currency: x.currency, options: x.options }) as unknown as ProductVariant),
+      };
+    }
+    localStorage.setItem(GCP_KEY, JSON.stringify(slim));
+  } catch { /* storage full or blocked: the cart still works, it just refetches */ }
+}
+
 // ── Context ───────────────────────────────────────────────────────────────────
 
 interface CartContextValue {
@@ -103,7 +145,9 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
   // Guest-only: caches each product's fetched detail (name/image/variants)
   // by id, so re-rendering the guest cart after a quantity bump doesn't
   // re-fetch products already fetched this session.
-  const productCacheRef = useRef<Map<string, { product: MarketplaceProduct; variants: ProductVariant[] }>>(new Map());
+  const productCacheRef = useRef<Map<string, CachedProduct>>(new Map());
+  const cacheHydrated = useRef(false);
+  const refreshRef = useRef<() => Promise<void>>(async () => {});
 
   // Builds the same `Cart` shape the server returns, from the guest's
   // localStorage items — the rest of the app (BuyerNavbar's badge, CartPage,
@@ -113,19 +157,35 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
     const guestItems = getGuestCartItems();
     if (guestItems.length === 0) { if (!TokenStorage.isLoggedIn()) setCart(null); return; }
     if (storeId) trackStorefrontCartActive(storeId);
+    if (!cacheHydrated.current) {
+      cacheHydrated.current = true;
+      for (const [id, v] of readPersistedProducts()) if (!productCacheRef.current.has(id)) productCacheRef.current.set(id, v);
+    }
 
-    setLoading(true);
     const uniqueProductIds = Array.from(new Set(guestItems.map(i => i.productId)));
-    await Promise.all(uniqueProductIds.map(async pid => {
-      if (productCacheRef.current.has(pid)) return;
+    const now = Date.now();
+    const missing = uniqueProductIds.filter(pid => !productCacheRef.current.has(pid));
+    const stale = uniqueProductIds.filter(pid => { const c = productCacheRef.current.get(pid); return !!c && now - c.at > GCP_FRESH; });
+    const fetchOne = async (pid: string) => {
       try {
         const res = await apiGetProductById(pid);
-        productCacheRef.current.set(pid, { product: res.data.product, variants: res.data.variants });
+        productCacheRef.current.set(pid, { product: res.data.product, variants: res.data.variants, at: Date.now() });
       } catch {
-        // Left uncached — this item is dropped from the display below
+        // Left uncached (or keeps its older copy) — an item with no copy is dropped from the display below
         // (e.g. the product was removed/unpublished since it was added).
       }
-    }));
+    };
+
+    // Something is already known about every item: paint it now, refresh the stale ones afterwards.
+    if (missing.length === 0) {
+      if (stale.length) {
+        void Promise.all(stale.map(fetchOne)).then(() => { persistProducts(productCacheRef.current); void refreshRef.current(); });
+      }
+    } else {
+      setLoading(true);
+      await Promise.all(missing.map(fetchOne));
+      persistProducts(productCacheRef.current);
+    }
 
     const items: CartItem[] = [];
     for (const gi of guestItems) {
@@ -161,6 +221,7 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
     setCart({ userId: 'guest', items, totalItems, totalPrice });
     setLoading(false);
   }, [storeId]);
+  useEffect(() => { refreshRef.current = refreshGuestCartDisplay; }, [refreshGuestCartDisplay]);
 
   const fetchCart = useCallback(() => {
     if (!TokenStorage.isLoggedIn()) { refreshGuestCartDisplay(); return; }
@@ -227,7 +288,10 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
 
     if (!TokenStorage.isLoggedIn()) {
       addGuestCartItem(productId, productVariantId, type, quantity, customAmount);
-      await refreshGuestCartDisplay();
+      // The product is almost always cached already (the shopper just looked at it), so this is instant; when it is not,
+      // the button and the toast no longer wait for the lookup — the cart badge fills in as soon as it arrives.
+      const known = productCacheRef.current.has(productId);
+      if (known) await refreshGuestCartDisplay(); else void refreshGuestCartDisplay();
       setAdding(null);
       toast.success(ts('pg.added_to_cart', 'Added to cart'));
       const cached = productCacheRef.current.get(productId);

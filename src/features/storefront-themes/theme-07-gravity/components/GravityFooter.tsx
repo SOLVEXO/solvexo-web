@@ -1,3 +1,4 @@
+import { logoSrc } from '@/utils/cloudinaryImage';
 import { Link } from 'react-router-dom';
 import { usePublicPages } from '../../core/hooks/usePublicLists';
 import { handleOf } from '@/utils/activeStoreText';
@@ -39,7 +40,7 @@ export function GravityFooter() {
   const paymentIcons = blocks.filter(b => b.type === 'footer_payment_icons').flatMap(b => (Array.isArray(b.settings?.icons) ? b.settings.icons as string[] : []));
   const topLinks = pages.filter(p => p.showInFooter && !p.policyType);
   const legal = opts.showPolicyLinks ? pages.filter(p => p.policyType) : [];
-  const logoUrl = opts.logoSource === 'custom' ? opts.logoUrl : store.logo;
+  const logoUrl = logoSrc(opts.logoSource === 'custom' ? opts.logoUrl : store.logo);
 
   const cardTokens: FooterColumnTokens = {
     fontBody: t.fonts.body, fontDisplay: t.fonts.display, fg: cardInk, muted: cardMuted,

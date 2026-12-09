@@ -1,3 +1,4 @@
+import { logoSrc } from '@/utils/cloudinaryImage';
 import { usePublicCollections, usePublicPages } from '../../core/hooks/usePublicLists';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cased } from '../../textCase';
@@ -197,7 +198,7 @@ export function SvcNavbar() {
     return normalizeNavItems(auto, resolveLink, lookup, 'auto', locale);
   }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages]);
 
-  const logoUrl = header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo;
+  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo);
   const logo = logoImageProps(o);
   const accountTo = TokenStorage.isLoggedIn() ? '/account' : '/login';
   const openCart = () => (drawerMounted ? openDrawer() : navigate('/cart'));
