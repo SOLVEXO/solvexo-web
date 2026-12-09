@@ -319,6 +319,18 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
     }
   }, [refreshGuestCartDisplay, toast, storeId]);
 
+  // Signed-in quantity/remove changes are shown at once (optimistic) and sent to the server one after another per item;
+  // the buttons never wait for the round trip. The cart is re-read from the server only when the whole queue is done.
+  const queueRef = useRef(new Map<string, Promise<unknown>>());
+  const enqueue = useCallback((key: string, job: () => Promise<void>) => {
+    const prev = queueRef.current.get(key) ?? Promise.resolve();
+    const next: Promise<unknown> = prev.then(job, job).finally(() => {
+      if (queueRef.current.get(key) === next) queueRef.current.delete(key);
+      if (queueRef.current.size === 0 && storeId) syncCart(storeId, c => setCart(c));
+    });
+    queueRef.current.set(key, next);
+  }, [storeId]);
+
   const updateQty = useCallback(async (
     productId: string, productVariantId: string, action: 'increase' | 'decrease',
   ) => {
@@ -344,18 +356,17 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
     });
 
     setError(null);
-    try {
-      await apiUpdateCartQuantity(productId, productVariantId, action, storeId);
-      return true;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : ts('pg.failed_to_update_quantity', 'Failed to update quantity.');
-      setError(message);
-      toast.error(message);
-      return false;
-    } finally {
-      syncCart(storeId, c => setCart(c));
-    }
-  }, [refreshGuestCartDisplay, toast, storeId]);
+    enqueue(productVariantId, async () => {
+      try {
+        await apiUpdateCartQuantity(productId, productVariantId, action, storeId);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : ts('pg.failed_to_update_quantity', 'Failed to update quantity.');
+        setError(message);
+        toast.error(message);
+      }
+    });
+    return true;
+  }, [refreshGuestCartDisplay, toast, storeId, enqueue]);
 
   const setQty = useCallback(async (productId: string, productVariantId: string, quantity: number) => {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999) return false;
@@ -376,18 +387,17 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
         totalPrice: items.reduce((sum, item) => sum + (item.itemTotal ?? 0), 0),
       };
     });
-    try {
-      await apiSetCartQuantity(productId, productVariantId, quantity, storeId);
-      return true;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : ts('pg.failed_to_set_cart_quantity', 'Failed to set cart quantity.');
-      setError(message);
-      toast.error(message);
-      return false;
-    } finally {
-      syncCart(storeId, c => setCart(c));
-    }
-  }, [refreshGuestCartDisplay, storeId, toast]);
+    enqueue(productVariantId, async () => {
+      try {
+        await apiSetCartQuantity(productId, productVariantId, quantity, storeId);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : ts('pg.failed_to_set_cart_quantity', 'Failed to set cart quantity.');
+        setError(message);
+        toast.error(message);
+      }
+    });
+    return true;
+  }, [refreshGuestCartDisplay, storeId, toast, enqueue]);
 
   const removeItem = useCallback(async (productId: string, productVariantId: string) => {
     removeType(productVariantId);
@@ -410,19 +420,18 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
     });
 
     setError(null);
-    try {
-      await apiRemoveCartItem(productId, productVariantId, storeId);
-      toast.success(ts('pg.removed_from_cart', 'Removed from cart'));
-      return true;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : ts('pg.failed_to_remove_item', 'Failed to remove item.');
-      setError(message);
-      toast.error(message);
-      return false;
-    } finally {
-      syncCart(storeId, c => setCart(c));
-    }
-  }, [refreshGuestCartDisplay, toast, storeId]);
+    toast.success(ts('pg.removed_from_cart', 'Removed from cart'));
+    enqueue(productVariantId, async () => {
+      try {
+        await apiRemoveCartItem(productId, productVariantId, storeId);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : ts('pg.failed_to_remove_item', 'Failed to remove item.');
+        setError(message);
+        toast.error(message);
+      }
+    });
+    return true;
+  }, [refreshGuestCartDisplay, toast, storeId, enqueue]);
 
   const clearCart = useCallback(async (opts?: { silent?: boolean }) => {
     const silent = opts?.silent ?? false;
