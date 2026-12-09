@@ -14,6 +14,7 @@ import { currencySymbol, fmt2 } from '@/utils/currency';
 import { RichContent } from '@/utils/richText';
 import { PreviewBlock } from './previewInspector';
 import { imageFit } from './imageFit';
+import { cloudinarySrcSet, cloudinaryUrl } from '@/utils/cloudinaryImage';
 import { CtaButton, Heading, type SharedColors, type SharedThemeTokens } from './sharedSections';
 
 // Shopify Dawn sections that were missing: Divider, Multirow, Collage,
@@ -164,6 +165,18 @@ export function FeaturedProductSection({ section, colors, theme }: Props) {
     return () => { off = true; };
   }, [store.storeId, id]);
   const product = id && loaded && loaded.id === id ? loaded.product : null;
+  // While the product is still loading keep the section's space (same grid, same 1:1 picture box). Returning nothing here made
+  // everything below jump down by the full section height the moment the product arrived (a big layout shift).
+  if (id && !(loaded && loaded.id === id)) {
+    return (
+      <div style={box(theme)} aria-hidden>
+        <div className="mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 items-center" style={{ maxWidth: theme.layout.maxWidth }}>
+          <div className="sx-media" style={{ aspectRatio: '1 / 1', background: colors.bgAlt, borderRadius: theme.imageRadiusPx }} />
+          <div style={{ minHeight: 160 }} />
+        </div>
+      </div>
+    );
+  }
   if (!product) return null;
   const B = theme.Button;
   const onSale = product.compareAtPrice != null && product.defaultVariantPrice != null && product.compareAtPrice > product.defaultVariantPrice;
@@ -171,7 +184,7 @@ export function FeaturedProductSection({ section, colors, theme }: Props) {
     <div style={box(theme)}>
       <div className="mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 items-center" style={{ maxWidth: theme.layout.maxWidth }}>
         <div className="sx-media" style={{ aspectRatio: '1 / 1', background: colors.bgAlt, borderRadius: theme.imageRadiusPx, overflow: 'hidden' }}>
-          {product.images?.[0] && <img src={product.images[0]} alt={product.name} loading="lazy" className="w-full h-full" style={{ objectFit: 'cover' }} />}
+          {product.images?.[0] && <img src={cloudinaryUrl(product.images[0], 768)} srcSet={cloudinarySrcSet(product.images[0], [480, 768, 1024])} sizes="(min-width: 768px) 50vw, 100vw" decoding="async" alt={product.name} loading="lazy" className="w-full h-full" style={{ objectFit: 'cover' }} />}
         </div>
         <div className="flex flex-col gap-4 items-start">
           {section.settings.heading && <p style={{ fontFamily: theme.fonts.body, fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: colors.accent, margin: 0 }}>{section.settings.heading}</p>}
@@ -201,6 +214,8 @@ export function CollectionBannerSection({ section, colors, theme }: Props) {
     return () => { off = true; };
   }, [store.storeId, ref]);
   const c = ref && loadedCollection && loadedCollection.ref === ref ? loadedCollection.c : null;
+  // Keep a block of the banner's usual height while it loads, so the page below does not jump when it arrives.
+  if (ref && !(loadedCollection && loadedCollection.ref === ref)) return <div style={box(theme)} aria-hidden><div className="mx-auto" style={{ maxWidth: theme.layout.maxWidth, minHeight: 160 }} /></div>;
   if (!c) return null;
   const showImage = section.settings.showImage !== false && !!c.image;
   return (

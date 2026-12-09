@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { loadStripe, type Stripe, type StripeElementChangeEvent } from '@stripe/stripe-js';
+import { loadStripe } from '@stripe/stripe-js/pure';
+import type { Stripe, StripeElementChangeEvent } from '@stripe/stripe-js';
 import { Elements, CardNumberElement, CardExpiryElement, CardCvcElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { Button } from '@/components/comman/ui/Button';
 import { AlertTriangle, ChevronsUpDown, ShieldCheck } from 'lucide-react';

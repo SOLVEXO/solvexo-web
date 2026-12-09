@@ -1,4 +1,5 @@
 import type { Section, Block } from '@/api/services/storefrontTypes';
+import { optimizeImages } from './optimizeSectionImages';
 
 /** key → translated text, as served by GET api/public/store-text-translations/:storeId/:locale. Keys look like `s:<sectionId>#heading`. */
 export type TextStrings = Record<string, string>;
@@ -60,7 +61,9 @@ export function localizeSection(section: Section, index: TextIndex): Section {
 }
 
 export function localizeSections(sections: Section[], index: TextIndex): Section[] {
-  return index.size ? sections.map((s) => localizeSection(s, index)) : sections;
+  // Public storefront path (the editor never calls this): pictures are delivered resized, in a modern format.
+  const sized = optimizeImages(sections);
+  return index.size ? sized.map((s) => localizeSection(s, index)) : sized;
 }
 
 function localizeChromeBlocks(blocks: Block[] | undefined, prefix: 'hb' | 'fb', index: TextIndex): Block[] | undefined {

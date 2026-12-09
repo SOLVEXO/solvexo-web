@@ -17,7 +17,8 @@ function starterHeading(heading: string | undefined) {
 export function RelatedProductsSection({ section, colors }: SharedSectionProps) {
   const { currency } = useCurrencyPreference();
   const s = section.settings;
-  const { items } = useRecommendedProducts(s);
+  const { items, applicable } = useRecommendedProducts(s);
+  if (applicable && !items) return <div aria-hidden style={{ minHeight: 360 }} />;
   if (!items || items.length === 0) return null;
   const cols = columnCount(s.columns, 4);
   return (

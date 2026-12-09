@@ -5,6 +5,12 @@ import { waitUntil } from '@vercel/functions';
 const API_ORIGIN = (process.env.SOLVEXO_API_URL || process.env.VITE_API_URL || 'https://api.solvexo.store').replace(/\/$/, '');
 
 // A store without its own favicon shows no icon at all (never the platform's).
+// Sellers upload full-size pictures (300 KB+); a tab icon needs ~128 px.
+function sizedIcon(url) {
+  const i = typeof url === 'string' ? url.indexOf('/upload/') : -1;
+  if (i === -1 || !url.includes('res.cloudinary.com')) return url;
+  return url.slice(0, i + 8) + 'w_128,c_limit,q_auto,f_auto/' + url.slice(i + 8);
+}
 const BLANK_ICON = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 function escapeHtml(value = '') {
@@ -24,7 +30,7 @@ function injectMetadata(html, meta) {
     meta.description ? `<meta name="description" content="${escapeHtml(meta.description)}">` : '',
     meta.canonicalUrl ? `<link rel="canonical" href="${escapeHtml(meta.canonicalUrl)}">` : '',
     ...(Array.isArray(meta.alternates) ? meta.alternates.map((a) => `<link rel="alternate" hreflang="${escapeHtml(a.hreflang)}" href="${escapeHtml(a.href)}">`) : []),
-    `<link rel="icon" href="${meta.favicon ? escapeHtml(meta.favicon) : BLANK_ICON}">`,
+    `<link rel="icon" href="${meta.favicon ? escapeHtml(sizedIcon(meta.favicon)) : BLANK_ICON}">`,
     `<meta name="robots" content="${meta.noindex ? 'noindex, nofollow' : 'index, follow'}">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${escapeHtml(meta.ogTitle || meta.title || '')}">`,

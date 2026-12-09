@@ -48,7 +48,9 @@ function BlogPostsSection({ section, colors }: { section: Section; colors: Fashi
     return () => { off = true; };
   }, [store.storeId, limit]);
 
-  if (!posts || posts.length === 0) return null;
+  // Loading: keep roughly the section's height so what is below it does not jump when the posts arrive.
+  if (!posts) return <div aria-hidden style={{ minHeight: 320 }} />;
+  if (posts.length === 0) return null;
   return (
     <SectionShell colors={colors} heading={section.settings.heading} action={<TextLink to="/blog" colors={colors}>{copyText(section.settings, 'viewAllLabel', 'View all')}</TextLink>}>
       <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">

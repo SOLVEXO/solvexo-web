@@ -14,7 +14,8 @@ export function CollectionListSection({ section, blocks, colors }: SharedSection
   const tiles = useCollectionTiles(section, blocks);
   const pick = useCollectionPick(section, tiles);
   const { openDrawer, mounted: drawerMounted } = useCartDrawer();
-  if (!tiles || tiles.length === 0) return null;
+  if (!tiles) return <div aria-hidden style={{ minHeight: 280 }} />;
+  if (tiles.length === 0) return null;
   const cols = columnCount(section.settings.columns, 3);
   const opts = tileOptions(section.settings);
   const eyebrow = typeof section.settings.eyebrow === 'string' && section.settings.eyebrow.trim() ? section.settings.eyebrow.trim() : undefined;

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { logoSrc } from '@/utils/cloudinaryImage';
 
 const DEFAULT_FAVICON = '/favicon.png';
 const BLANK_FAVICON = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -19,7 +20,7 @@ export function useFavicon(url: string | null | undefined, fallbackUrl?: string 
     const previousHref = link.href;
     const previousType = link.getAttribute('type');
     // Public storefront: only the seller's own favicon, otherwise no icon (never the logo or the platform's).
-    link.href = url || (blank ? BLANK_FAVICON : fallbackUrl || DEFAULT_FAVICON);
+    link.href = (url ? logoSrc(url, 128) : null) || (blank ? BLANK_FAVICON : fallbackUrl || DEFAULT_FAVICON);
     if (url || blank) link.removeAttribute('type');
     return () => { link.href = previousHref; if (previousType) link.setAttribute('type', previousType); };
   }, [url, fallbackUrl, blank]);
