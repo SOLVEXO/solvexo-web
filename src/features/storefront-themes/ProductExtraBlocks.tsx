@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Ruler } from 'lucide-react';
-import { Modal } from '@/components/comman/ui';
+import { Modal } from '@/components/comman/ui/Modal';
 import type { PartTokens } from './ProductPageParts';
 
 type Settings = Record<string, unknown>;

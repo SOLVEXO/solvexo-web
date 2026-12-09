@@ -2,6 +2,7 @@
 import { ImageLink } from './HeroSlideLink';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { newTabProps } from '@/features/storefront-themes/linkTarget';
+import { useLoad } from './core/pageHooks';
 import { columnCount } from '@/features/storefront/browse/gridLayout';
 import { tt } from '@/utils/tStatic';
 import { Link, useParams } from 'react-router-dom';
@@ -154,20 +155,17 @@ export function FeaturedProductSection({ section, colors, theme }: Props) {
   const { store } = useStorefront();
   const price = usePrice();
   const id = Array.isArray(section.settings.productIds) ? section.settings.productIds[0] : undefined;
-  // the product that was loaded for THIS id (nothing is set inside the effect unless a request finishes)
-  const [loaded, setLoaded] = useState<{ id: string; product: PublicStoreProduct | null } | null>(null);
-  useEffect(() => {
-    if (!id) return;
-    let off = false;
-    apiGetPublicStoreProducts(store.storeId, { ids: [id], limit: 1 })
-      .then(r => { if (!off) setLoaded({ id, product: r.data?.products?.[0] ?? null }); })
-      .catch(() => { if (!off) setLoaded({ id, product: null }); });
-    return () => { off = true; };
-  }, [store.storeId, id]);
-  const product = id && loaded && loaded.id === id ? loaded.product : null;
+  // Loaded through the shared page loader so the server can render this section too: the product picture is then part of the
+  // first HTML (before, it only appeared after the app's JavaScript ran and fetched the product, which made it the page's
+  // slowest "largest image" on phones).
+  const { data: product, loading } = useLoad<PublicStoreProduct | null>(
+    () => (id ? apiGetPublicStoreProducts(store.storeId, { ids: [id], limit: 1 }).then(r => r.data?.products?.[0] ?? null).catch(() => null) : Promise.resolve(null)),
+    [store.storeId, id],
+    id ? `featured:${store.storeId}:${id}` : undefined,
+  );
   // While the product is still loading keep the section's space (same grid, same 1:1 picture box). Returning nothing here made
   // everything below jump down by the full section height the moment the product arrived (a big layout shift).
-  if (id && !(loaded && loaded.id === id)) {
+  if (id && loading) {
     return (
       <div style={box(theme)} aria-hidden>
         <div className="mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 items-center" style={{ maxWidth: theme.layout.maxWidth }}>
@@ -184,7 +182,7 @@ export function FeaturedProductSection({ section, colors, theme }: Props) {
     <div style={box(theme)}>
       <div className="mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 items-center" style={{ maxWidth: theme.layout.maxWidth }}>
         <div className="sx-media" style={{ aspectRatio: '1 / 1', background: colors.bgAlt, borderRadius: theme.imageRadiusPx, overflow: 'hidden' }}>
-          {product.images?.[0] && <img src={cloudinaryUrl(product.images[0], 768)} srcSet={cloudinarySrcSet(product.images[0], [480, 768, 1024])} sizes="(min-width: 768px) 50vw, 100vw" decoding="async" alt={product.name} loading="lazy" className="w-full h-full" style={{ objectFit: 'cover' }} />}
+          {product.images?.[0] && <img src={cloudinaryUrl(product.images[0], 768)} srcSet={cloudinarySrcSet(product.images[0], [480, 768, 1024])} sizes="(min-width: 768px) 50vw, 100vw" decoding="async" alt={product.name} loading="eager" className="w-full h-full" style={{ objectFit: 'cover' }} />}
         </div>
         <div className="flex flex-col gap-4 items-start">
           {section.settings.heading && <p style={{ fontFamily: theme.fonts.body, fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: colors.accent, margin: 0 }}>{section.settings.heading}</p>}
@@ -206,16 +204,13 @@ export function CollectionBannerSection({ section, colors, theme }: Props) {
   // Picked collection, else (on the Collection template) the one being viewed.
   const { slugOrId } = useParams();
   const ref = (section.settings.collectionId as string | undefined) || previewCollectionId || slugOrId || undefined;
-  const [loadedCollection, setLoadedCollection] = useState<{ ref: string; c: PublicCollectionSummary | null } | null>(null);
-  useEffect(() => {
-    if (!ref) return;
-    let off = false;
-    apiGetPublicCollectionBySlug(store.storeId, ref).then(r => { if (!off) setLoadedCollection({ ref, c: r.data ?? null }); }).catch(() => { if (!off) setLoadedCollection({ ref, c: null }); });
-    return () => { off = true; };
-  }, [store.storeId, ref]);
-  const c = ref && loadedCollection && loadedCollection.ref === ref ? loadedCollection.c : null;
+  const { data: c, loading: collectionLoading } = useLoad<PublicCollectionSummary | null>(
+    () => (ref ? apiGetPublicCollectionBySlug(store.storeId, ref).then(r => r.data ?? null).catch(() => null) : Promise.resolve(null)),
+    [store.storeId, ref],
+    ref ? `collbanner:${store.storeId}:${ref}` : undefined,
+  );
   // Keep a block of the banner's usual height while it loads, so the page below does not jump when it arrives.
-  if (ref && !(loadedCollection && loadedCollection.ref === ref)) return <div style={box(theme)} aria-hidden><div className="mx-auto" style={{ maxWidth: theme.layout.maxWidth, minHeight: 160 }} /></div>;
+  if (ref && collectionLoading) return <div style={box(theme)} aria-hidden><div className="mx-auto" style={{ maxWidth: theme.layout.maxWidth, minHeight: 160 }} /></div>;
   if (!c) return null;
   const showImage = section.settings.showImage !== false && !!c.image;
   return (

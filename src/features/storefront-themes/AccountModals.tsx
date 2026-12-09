@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Button } from '@/components/comman/ui';
+import { Modal } from '@/components/comman/ui/Modal';
+import { Button } from '@/components/comman/ui/Button';
 import { apiAddAddress, apiUpdateAddress, type Address, type AddressPayload } from '@/api/services/address';
 import { localizedCountryOptions } from './core/countryOptions';
 import { EMPTY_ADDRESS_FORM, addressToForm, validateAddressForm } from './accountUi';

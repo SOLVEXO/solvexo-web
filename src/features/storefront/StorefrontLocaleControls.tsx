@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Languages, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ActionMenu, CurrencySelector } from '@/components/comman/ui';
+import { ActionMenu } from '@/components/comman/ui/ActionMenu';
+import { CurrencySelector } from '@/components/comman/ui/BuyerNavbar';
 import { COUNTRY_OPTIONS } from '@/utils/countries';
 import { LOCALE_NAMES } from '@/i18n';
 import { useStorefrontMarketOptional } from './storefrontMarket';

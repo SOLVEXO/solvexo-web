@@ -2,7 +2,7 @@ import { Suspense, useEffect, useLayoutEffect, useState, useMemo, type Component
 import { Outlet } from 'react-router-dom';
 import { useStoreFonts } from '@/utils/customFonts';
 import { useLocation } from 'react-router-dom';
-import { SkeletonBox } from '@/components/comman/ui';
+import { SkeletonBox } from '@/components/comman/ui/SkeletonBox';
 import { Store } from 'lucide-react';
 import { apiGetPublicStore, apiGetStorefrontBootstrap, apiResolveStoreByDomain, type PublicStoreData } from '@/api/services/store';
 import { seedDedupedGet } from '@/utils/dedupedGet';
