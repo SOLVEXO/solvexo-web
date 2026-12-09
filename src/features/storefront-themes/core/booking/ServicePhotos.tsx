@@ -38,3 +38,10 @@ export function ServicePhotos({ images, name, radius = 12, className = '' }: { i
     </div>
   );
 }
+
+/** One cover picture for a service card (the first photo). Nothing is drawn when the service has no photo. */
+export function ServiceCover({ images, radius = 12, className = '' }: { images?: string[] | null; radius?: number; className?: string }) {
+  const src = (images ?? []).find((u) => typeof u === 'string' && u.trim());
+  if (!src) return null;
+  return <img src={src} alt="" loading="lazy" className={`block w-full object-cover ${className}`} style={{ aspectRatio: '16 / 9', borderRadius: radius }} />;
+}

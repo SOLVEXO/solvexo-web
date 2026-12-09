@@ -31,3 +31,15 @@ describe('ServicePhotos', () => {
     expect(screen.getAllByRole('button')).toHaveLength(8);
   });
 });
+
+describe('ServiceCover', () => {
+  afterEach(cleanup);
+  it('draws the first usable photo and nothing when there is none', async () => {
+    const { ServiceCover } = await import('./ServicePhotos');
+    const none = render(<ServiceCover images={['', '  ']} />);
+    expect(none.container.firstChild).toBeNull();
+    cleanup();
+    const { container } = render(<ServiceCover images={['', 'https://img.test/first.jpg', 'https://img.test/second.jpg']} />);
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('https://img.test/first.jpg');
+  });
+});

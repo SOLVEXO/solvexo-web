@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- section settings are seller-authored JSON */
+import { ServiceCover } from '../../core/booking/ServicePhotos';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock } from 'lucide-react';
@@ -72,6 +73,7 @@ export function LedupBookingSection({ section }: { section: { settings: Record<s
         {b.items.map((s) => (
           <li key={s._id} className="flex flex-col justify-between gap-6 rounded-[28px] bg-white p-7" style={{ boxShadow: '0 8px 40px rgba(75,66,59,.06)', color: INK }}>
             <div>
+              <ServiceCover images={s.images} radius={18} className="mb-4" />
               <p className="m-0 text-xl font-light"><bdi>{s.name}</bdi></p>
               {s.description && <p className="m-0 mt-2 line-clamp-3 text-sm font-light" style={{ color: t.colors.inkMuted }}><bdi>{s.description}</bdi></p>}
               <div className="mt-3">{meta(s)}</div>

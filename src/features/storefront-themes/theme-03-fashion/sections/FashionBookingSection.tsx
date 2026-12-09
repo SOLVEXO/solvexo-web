@@ -1,3 +1,4 @@
+import { ServiceCover } from '../../core/booking/ServicePhotos';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
@@ -44,6 +45,7 @@ function GridLayout({ b, colors }: { b: Booking; colors: FashionColors }) {
         <PreviewBlock key={s._id} blockId={s._id}>
           <article className="flex h-full flex-col justify-between gap-8 p-6" style={{ borderRadius: 24, background: colors.bgAlt, minHeight: 240 }}>
             <div>
+              <ServiceCover images={s.images} radius={16} className="mb-4" />
               <span dir="ltr" className="text-[12px] font-medium tracking-[0.22em]" style={{ color: colors.accent }}>{String(i + 1).padStart(2, '0')}</span>
               <h3 className="m-0 mt-3 text-[clamp(22px,2.4vw,28px)] leading-[1.15] tracking-[-0.015em]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight, color: colors.ink }}><bdi>{s.name}</bdi></h3>
               {s.description && <p className="m-0 mt-3 line-clamp-3 text-sm leading-relaxed" style={{ color: colors.inkMuted }}><bdi>{s.description}</bdi></p>}
