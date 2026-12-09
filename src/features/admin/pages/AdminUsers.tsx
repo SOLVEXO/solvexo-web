@@ -29,8 +29,8 @@ const SEGMENT_LABEL: Record<StoreCustomer['segment'], string> = {
   new: 'New', returning: 'Returning', vip: 'VIP', at_risk: 'At Risk',
 };
 
-function initialsOf(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
+function initialsOf(name: string | null | undefined) {
+  return String(name ?? '').split(' ').filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
 }
 
 // ── A store's own customers (buyers) — opened from inside SellerDetailModal,

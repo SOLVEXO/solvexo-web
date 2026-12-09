@@ -24,7 +24,8 @@ export interface AdminUsersQuery extends ClientTrustFilters {
 // (see StoreCustomer below for how buyers are actually managed, per-store).
 export interface SellerRow extends ClientTrustColumns {
   id: string;
-  name: string;
+  /** Can be missing: social sign-ins that shared no name. */
+  name: string | null;
   email: string;
   status: string;
   createdAt: string;

@@ -37,8 +37,9 @@ const TABS: Tab[] = [
   { id: 'moderation', label: 'Moderation', icon: <Shield size={14} /> },
 ];
 
-function initialsOf(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
+/** Some clients have no name (e.g. an Apple sign-in that shared none): never let one row break the page. */
+function initialsOf(name: string | null | undefined) {
+  return String(name ?? '').split(' ').filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
 }
 
 // ── Clients Manage — one page for everything about the businesses/sellers
@@ -95,7 +96,7 @@ export function AdminClients() {
           </div>
           <div className="min-w-0">
             <p className="text-[12px] font-semibold text-charcoal flex items-center gap-1.5">
-              {u.name}
+              {u.name || <span className="text-slate font-normal">No name</span>}
               {u.status !== 'active' && <StatusBadge status={u.status} size="sm" />}
             </p>
             <p className="text-[11px] text-slate truncate max-w-[220px]">{u.email}</p>
