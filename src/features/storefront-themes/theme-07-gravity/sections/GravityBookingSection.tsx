@@ -1,3 +1,4 @@
+import { ServiceCover } from '../../core/booking/ServicePhotos';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
@@ -73,6 +74,7 @@ export function GravityBookingSection({ section }: { section: { settings: Record
       <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {b.items.map((s, i) => (
           <li key={s._id} className="flex flex-col gap-3 p-6" style={gxbGlass}>
+            <ServiceCover images={s.images} radius={0} />
             <span aria-hidden style={{ fontSize: 56, lineHeight: 1, fontWeight: 300, color: 'transparent', WebkitTextStroke: `1px ${t.colors.borderStrong}` }}>{idx(i)}</span>
             <p className="m-0 text-lg font-semibold"><bdi>{s.name}</bdi></p>
             {meta(s) && <p className="m-0 text-sm" style={gxbMuted}>{meta(s)}</p>}

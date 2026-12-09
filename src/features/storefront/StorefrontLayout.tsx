@@ -232,14 +232,23 @@ export function StorefrontLayout() {
     if (isOfflineSyncFrame()) return; // a page visited only to be saved for offline use is not a visitor
     if (!cookieConsent.analytics && !cookieConsent.marketing) return; // rejected: nothing to load
     let cancelled = false;
-    apiGetPublicTrackingPixelSettings(store.storeId)
-      .then(res => {
-        if (cancelled) return;
-        loadPixelScripts(res.data, cookieConsent);
-        trackPixelEvent('PageView');
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
+    // Ad scripts are the heaviest third-party JS on a store; load them once the page has painted and the browser is idle
+    // (at most 4 s later) so they never compete with the first view. The PageView event still fires right after they load.
+    const run = () => {
+      apiGetPublicTrackingPixelSettings(store.storeId)
+        .then(res => {
+          if (cancelled) return;
+          loadPixelScripts(res.data, cookieConsent);
+          trackPixelEvent('PageView');
+        })
+        .catch(() => {});
+    };
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const handle = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 4000 }) : window.setTimeout(run, 1500);
+    return () => {
+      cancelled = true;
+      if (w.requestIdleCallback && w.cancelIdleCallback) w.cancelIdleCallback(handle); else window.clearTimeout(handle);
+    };
   }, [store?.storeId, cookieConsent]);
 
   // First-party store analytics (sessions, conversion funnel, Live View for the seller). Same consent rule as the

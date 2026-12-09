@@ -1,3 +1,4 @@
+import { ServicePhotos } from '../../core/booking/ServicePhotos';
 import { slotText } from '@/api/services/bookings';
 import { Link } from 'react-router-dom';
 import { ts } from '@/utils/tStatic';
@@ -72,6 +73,7 @@ export function FashionBookingsPage() {
 
             {picked && (
               <>
+                <ServicePhotos images={picked.images} name={picked.name} radius={16} className="mt-10" />
                 <div className="mt-12"><StepHeading n={2} title={ts('bk.step_time', 'Pick a day and time')} /></div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {providers.length > 0 && (

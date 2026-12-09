@@ -32,6 +32,15 @@ export function cloudinaryUrl(url: string, width: number): string {
   return withTransform(url, `w_${width},c_limit,q_auto,f_auto`);
 }
 
+/**
+ * A store logo / wordmark delivered at a sane size and format. Sellers upload full-size PNGs (300 KB+ for a 40 px-high logo);
+ * this keeps the picture sharp (up to 2x on a 400 px box) but serves it as WebP/AVIF. Non-Cloudinary URLs and empty values pass through.
+ */
+export function logoSrc<T extends string | null | undefined>(url: T, width = 800): T {
+  if (!url || !isCloudinaryUrl(url)) return url;
+  return withTransform(url, `w_${width},c_limit,q_auto,f_auto`) as T;
+}
+
 /** `srcset` string across `widths` — `undefined` for non-Cloudinary URLs, in which case the caller should omit `srcSet`/`sizes` entirely and fall back to a plain `src`. */
 export function cloudinarySrcSet(url: string, widths: number[] = HERO_SRCSET_WIDTHS): string | undefined {
   if (!isCloudinaryUrl(url)) return undefined;

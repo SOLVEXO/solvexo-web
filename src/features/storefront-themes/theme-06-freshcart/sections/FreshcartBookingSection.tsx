@@ -1,3 +1,4 @@
+import { ServiceCover } from '../../core/booking/ServicePhotos';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CalendarCheck, Clock } from 'lucide-react';
@@ -71,6 +72,7 @@ export function FreshcartBookingSection({ section }: { section: { settings: Reco
       <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((s) => (
           <li key={s._id} className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-5">
+            <ServiceCover images={s.images} radius={8} />
             <h3 className="m-0 text-base font-semibold"><bdi>{s.name}</bdi></h3>
             {s.description && <p className="m-0 line-clamp-2 text-sm text-gray-500"><bdi>{s.description}</bdi></p>}
             <div className="flex flex-wrap items-center justify-between gap-2">{meta(s)}</div>

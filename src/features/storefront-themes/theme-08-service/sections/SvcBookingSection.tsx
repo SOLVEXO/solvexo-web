@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- section settings are seller-authored JSON, like every other Svc section */
+import { ServiceCover } from '../../core/booking/ServicePhotos';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, CalendarClock } from 'lucide-react';
@@ -34,6 +35,7 @@ function Grid({ v, colors }: { v: View; colors: BaseColors }) {
     <ul className="m-0 grid list-none gap-4 p-0" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))' }}>
       {v.items.map((s, i) => (
         <li key={s._id} className="sv-lift flex flex-col gap-3 p-6" style={{ border: `1px solid ${colors.border}`, borderRadius: 'var(--sv-r-lg)', background: colors.bg, color: colors.ink }}>
+          <ServiceCover images={s.images} radius={14} />
           <span className="sv-svc-disc" aria-hidden><CalendarClock size={18} /><span className="sr-only">{i + 1}</span></span>
           <h3 className="m-0 text-lg font-bold" style={{ fontFamily: t.fonts.display }}><bdi>{s.name}</bdi></h3>
           {s.description && <p className="m-0 line-clamp-3 text-[13px]" style={{ color: colors.inkMuted }}><bdi>{s.description}</bdi></p>}

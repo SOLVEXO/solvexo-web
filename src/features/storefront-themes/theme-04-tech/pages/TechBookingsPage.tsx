@@ -1,3 +1,4 @@
+import { ServicePhotos } from '../../core/booking/ServicePhotos';
 import { CalendarClock, Check } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
@@ -66,7 +67,7 @@ export function TechBookingsPage() {
 
           <div className="lg:sticky lg:top-24">
             <TechPanel title={picked ? ts('bk.configure', 'Configure your slot') : ts('bk.your_slot', 'Your slot')}>
-              {picked ? <TechBookingForm flow={flow} s={picked} />
+              {picked ? <><ServicePhotos images={picked.images} name={picked.name} radius={10} className="mb-4" /><TechBookingForm flow={flow} s={picked} /></>
                 : <p className="m-0 py-8 text-center text-sm" style={muted}>{ts('bk.pick_first', 'Select a service from the table to see its free times.')}</p>}
             </TechPanel>
           </div>

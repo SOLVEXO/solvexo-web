@@ -186,7 +186,7 @@ export function readHeaderOptions(header: Partial<StorefrontHeader> | null | und
  *  (separate on mobile), never wider than its container and never distorted. */
 export function logoImageProps(opts: Pick<HeaderOptions, 'logoWidth' | 'mobileLogoWidth'>): { className: string; style?: CSSProperties } {
   if (opts.logoWidth === null && opts.mobileLogoWidth === null) {
-    return { className: 'max-h-10 max-w-[180px] object-contain' };
+    return { className: 'h-10 w-auto max-w-[180px] object-contain' };
   }
   const desktop = opts.logoWidth ?? 180;
   const mobile = opts.mobileLogoWidth ?? Math.min(desktop, 180);

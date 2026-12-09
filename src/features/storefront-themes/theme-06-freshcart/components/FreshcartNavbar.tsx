@@ -1,3 +1,4 @@
+import { logoSrc } from '@/utils/cloudinaryImage';
 import { useEffect, useState } from 'react';
 import { cased } from '../../textCase';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -38,7 +39,7 @@ export function FreshcartNavbar() {
 
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
-  const logoUrl = header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo;
+  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo);
   const logo = logoImageProps(o);
   const hd = useHeaderDrag({ below: false, centerIcons: false });
 

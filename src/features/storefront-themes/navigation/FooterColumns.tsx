@@ -1,4 +1,5 @@
-﻿import { socialHref, hasSocialTarget } from './socialLinks';
+﻿import { logoSrc } from '@/utils/cloudinaryImage';
+import { socialHref, hasSocialTarget } from './socialLinks';
 import { cased, textCaseOf } from '../textCase';
 import { Link } from 'react-router-dom';
 import { useContentLocale } from '@/features/storefront/storefrontMarket';
@@ -116,7 +117,7 @@ export function FooterColumns({ tokens: k }: { tokens: FooterColumnTokens }) {
   const blocks = visibleFooterBlocks(footer);
   const socials = blocks.filter(b => b.type === 'social_link' && hasSocialTarget(b));
   const hasColumnBlocks = blocks.some(b => b.type === 'footer_column');
-  const footerLogo = opts.logoSource === 'store' ? store.logo : opts.logoSource === 'custom' ? opts.logoUrl : null;
+  const footerLogo = logoSrc(opts.logoSource === 'store' ? store.logo : opts.logoSource === 'custom' ? opts.logoUrl : null);
   const center = opts.align === 'center';
   const body = { fontFamily: k.fontBody, fontSize: '13px', color: k.muted, lineHeight: 1.6 } as const;
   const link = { fontFamily: k.fontBody, fontSize: k.linkSize, color: k.fg } as const;

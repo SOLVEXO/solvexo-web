@@ -1,3 +1,4 @@
+import { ServicePhotos } from '../../core/booking/ServicePhotos';
 import { slotText } from '@/api/services/bookings';
 /* eslint-disable jsx-a11y/label-has-associated-control -- checkbox labels nest the input and the text */
 import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
@@ -80,7 +81,8 @@ export function LedupBookingsPage() {
 
             {s && (
               <>
-                <Step n={2} title={ts('book.pickTime', 'Pick a day and time')}>
+                <ServicePhotos images={s.images} name={s.name} radius={24} className="mb-6" />
+                <Step n={2}title={ts('book.pickTime', 'Pick a day and time')}>
                   {providers.length > 0 && (
                     <Field label={ts('book.with', 'With')}>{(p) => (
                       <SelectInput {...p} value={providerId} onChange={(e) => { setProviderId(e.target.value); setStartTime(''); setSlots(null); }}>

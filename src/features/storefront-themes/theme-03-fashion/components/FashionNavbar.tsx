@@ -1,3 +1,4 @@
+import { logoSrc } from '@/utils/cloudinaryImage';
 import { BLOCK_STYLE_CSS, blockStyle } from '../../blockStyle';
 import { usePublicCollections, usePublicPages } from '../../core/hooks/usePublicLists';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -129,7 +130,7 @@ export function FashionNavbar() {
   const bg = o.bgColor ?? t.colors.bg;
   const fg = transparent && scroll.clear ? o.transparentTextColor : o.textColor ?? t.colors.ink;
   const headerBg = transparent && scroll.clear ? 'transparent' : bg;
-  const logoUrl = header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo;
+  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo);
   const logo = logoImageProps(o);
   const accountTo = TokenStorage.isLoggedIn() ? '/account' : '/login';
   const scope = 'fx-header';

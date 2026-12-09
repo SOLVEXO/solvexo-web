@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- section settings are seller-authored JSON, like every other Tech section */
+import { ServiceCover } from '../../core/booking/ServicePhotos';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, CalendarClock } from 'lucide-react';
@@ -37,6 +38,7 @@ function Grid({ v, colors }: { v: View; colors: BaseColors }) {
     <ul className="m-0 grid list-none gap-4 p-0" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))' }}>
       {v.items.map((s, i) => (
         <li key={s._id} className="flex flex-col gap-3 p-5" style={{ border: `1px solid ${colors.border}`, borderTop: `3px solid ${colors.accent}`, borderRadius: t.productCardRadiusPx, background: colors.bg, color: colors.ink }}>
+          <ServiceCover images={s.images} radius={6} />
           <span className="text-[11px] font-bold uppercase" style={{ ...MONO, color: colors.inkMuted, letterSpacing: '.08em' }}>SVC-{String(i + 1).padStart(2, '0')}</span>
           <h3 className="m-0 text-lg font-semibold" style={{ fontFamily: t.fonts.display }}><bdi>{s.name}</bdi></h3>
           {s.description && <p className="m-0 line-clamp-3 text-[13px]" style={{ color: colors.inkMuted }}><bdi>{s.description}</bdi></p>}

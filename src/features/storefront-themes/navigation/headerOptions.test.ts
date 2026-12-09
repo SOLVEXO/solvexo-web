@@ -53,7 +53,7 @@ describe('header icon settings', () => {
 
 describe('logoImageProps', () => {
   it('keeps the theme\'s own 40px cap until a width is set', () => {
-    expect(logoImageProps({ logoWidth: null, mobileLogoWidth: null })).toEqual({ className: 'max-h-10 max-w-[180px] object-contain' });
+    expect(logoImageProps({ logoWidth: null, mobileLogoWidth: null })).toEqual({ className: 'h-10 w-auto max-w-[180px] object-contain' });
   });
   it('uses the retailer width on desktop and a separate (or capped) width on mobile, never distorting', () => {
     const both = logoImageProps({ logoWidth: 220, mobileLogoWidth: 90 });

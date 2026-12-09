@@ -1,3 +1,4 @@
+import { ServicePhotos } from '../../core/booking/ServicePhotos';
 import { slotText } from '@/api/services/bookings';
 import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
 import { Link } from 'react-router-dom';
@@ -76,6 +77,7 @@ export function FreshcartBookingsPage() {
 
               {s && (
                 <div className="mt-8">
+                  <ServicePhotos images={s.images} name={s.name} radius={12} className="mb-6" />
                   <h2 className="m-0 mb-4 border-b border-gray-300 pb-3 text-lg font-semibold">{ts('fc.book.step2', '2. Day and time')}</h2>
                   <div className={`${CARD} flex flex-col gap-4 p-5`}>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

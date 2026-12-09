@@ -2,6 +2,7 @@
 import { VideoBody, resolveVideo } from '../../VideoSection';
 import { ImageLink } from '../../HeroSlideLink';
 import { ts } from '@/utils/tStatic';
+import { imgProps } from '../components/imgProps';
 import { useState, type FormEvent } from 'react';
 import { Check, Gift, Headphones, Lock, RefreshCw, ShieldCheck, Star, Truck } from 'lucide-react';
 import type { Block } from '@/api/services/storefrontTypes';
@@ -34,7 +35,7 @@ registerFashionSection('image_with_text', (section, blocks, colors) => {
             <PreviewBlock key={bid(b, i)} blockId={bid(b, i)}>
               <div className={`grid items-center gap-8 md:grid-cols-2 md:gap-16 ${right ? 'md:[&>*:first-child]:order-2' : ''}`}>
                 <div className="sx-media relative overflow-hidden" style={{ ...fit.box, background: colors.bgAlt, borderRadius: t.imageRadiusPx }}>
-                  {s.imageUrl && <img src={s.imageUrl} alt={s.heading ?? ''} loading="lazy" style={fit.img} />}
+                  {s.imageUrl && <img {...imgProps(s.imageUrl, [480, 768, 1024, 1440], '(min-width: 1024px) 50vw, 100vw')} alt={s.heading ?? ''} loading="lazy" style={fit.img} />}
                   <ImageLink settings={s} label={s.heading} />
                 </div>
                 <div className="max-w-[480px]">
@@ -80,7 +81,7 @@ registerFashionSection('rich_text', (section, blocks, colors, dynamic) => {
           );
           else if (b.type === 'image' && bs.imageUrl) node = (
             <figure className="m-0 my-6">
-              <img src={bs.imageUrl} alt={bs.alt ?? ''} loading="lazy" className="h-auto w-full" />
+              <img {...imgProps(bs.imageUrl, [480, 768, 1024, 1440], '(min-width: 1024px) 50vw, 100vw')} alt={bs.alt ?? ''} loading="lazy" className="h-auto w-full" />
               {bs.caption && <figcaption className="mt-2 text-center text-sm" style={{ color: colors.inkMuted }}>{bs.caption}</figcaption>}
             </figure>
           );

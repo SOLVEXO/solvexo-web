@@ -5,6 +5,7 @@ import { apiGetCategoryById } from '@/api/services/categories';
 import { apiGetCollection } from '@/api/services/collections';
 import { apiGetMyProductById } from '@/api/services/product';
 import { apiListStoreDocuments, type StoreDocumentFile } from '@/api/services/storeDocuments';
+import { apiListBookableServices, type BookableService } from '@/api/services/bookings';
 
 export interface LinkTarget {
   linkType: 'home' | 'page' | 'blog' | 'search' | 'external' | 'category' | 'collection' | 'product' | 'cart' | 'account' | 'faqs' | 'bookings' | 'email' | 'phone' | 'document' | 'none';
@@ -13,6 +14,8 @@ export interface LinkTarget {
   categoryId?: string;
   collectionId?: string;
   productId?: string;
+  /** One appointment service (`linkType: 'bookings'`); empty = the page with every service. */
+  serviceId?: string;
   /** A document from the store's Documents library (`linkType: 'document'`). */
   documentId?: string;
   /** Documents can open in the browser or really download. */
@@ -44,6 +47,15 @@ export function LinkTargetFields({ value, onChange, pageOptions, storeId, allowN
     if (!storeId) return;
     apiListStoreDocuments(storeId, { limit: 100 }).then(r => setDocuments(r.items ?? [])).catch(() => setDocuments([]));
   }, [storeId]);
+
+  const [services, setServices] = useState<BookableService[]>([]);
+  const wantsServices = value.linkType === 'bookings';
+  useEffect(() => {
+    if (!storeId || !wantsServices) return;
+    let off = false;
+    apiListBookableServices(storeId).then(r => { if (!off) setServices(r.filter(s => s.status === 'active')); }).catch(() => { if (!off) setServices([]); });
+    return () => { off = true; };
+  }, [storeId, wantsServices]);
 
   useEffect(() => {
     setResolvedLabel('');
@@ -90,6 +102,15 @@ export function LinkTargetFields({ value, onChange, pageOptions, storeId, allowN
           <Select value={value.pageSlug ?? ''} onChange={e => onChange({ ...value, pageSlug: e.target.value })}>
             <option value="">Select a page</option>
             {pageOptions.map(p => <option key={p.slug} value={p.slug}>{p.title}</option>)}
+          </Select>
+        </Field>
+      )}
+      {value.linkType === 'bookings' && (
+        <Field label="Which service">
+          <Select value={value.serviceId ?? ''} onChange={e => onChange({ ...value, serviceId: e.target.value || undefined })}>
+            <option value="">All services (the booking page)</option>
+            {services.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}
+            {value.serviceId && !services.some(s => s._id === value.serviceId) && <option value={value.serviceId}>Selected service</option>}
           </Select>
         </Field>
       )}

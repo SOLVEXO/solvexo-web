@@ -1,3 +1,4 @@
+import { logoSrc } from '@/utils/cloudinaryImage';
 import { useEffect, useState } from 'react';
 import { cased } from '../../textCase';
 import { NavMoreList } from '../../navigation/NavMoreList';
@@ -40,7 +41,7 @@ export function LedupNavbar() {
 
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
-  const logoUrl = header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo;
+  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo);
   const logo = logoImageProps(o);
   const hd = useHeaderDrag({ below: false, centerIcons: false });
   const cta = o.cta;
