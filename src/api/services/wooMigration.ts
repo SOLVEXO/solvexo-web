@@ -12,7 +12,7 @@ export const WOO_MOVE_STEPS: { id: WooStepId; label: string }[] = [
 
 export type WooUploadKind = 'products_csv' | 'wordpress_xml';
 /** The server refuses bigger files; checked here too so nobody waits for a long upload to be turned down. */
-export const WOO_UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
+export const WOO_UPLOAD_MAX_BYTES = 100 * 1024 * 1024;
 
 export interface WooSite {
   name?: string | null; currency?: string | null; wcVersion?: string | null; wpVersion?: string | null;

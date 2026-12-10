@@ -298,7 +298,7 @@ function UploadFiles({ api, move, onChanged, locked }: { api: WooMoveApi; move: 
         </Note>
       )}
       {UPLOADS.map(u => <UploadRow key={u.kind} spec={u} uploaded={move.uploads[u.key]} api={api} onChanged={onChanged} locked={locked} />)}
-      <p className="m-0 text-[12px] text-slate">Upload each file exactly as WordPress made it, up to 25 MB. Uploading a file again replaces the last one; nothing is brought in until the move starts.</p>
+      <p className="m-0 text-[12px] text-slate">Upload each file exactly as WordPress made it, up to 100 MB. Uploading a file again replaces the last one; nothing is brought in until the move starts.</p>
     </div>
   );
 }
@@ -316,7 +316,7 @@ function UploadRow({ spec, uploaded, api, onChanged, locked }: { spec: (typeof U
 
   const pick = (f: File | null) => {
     setError('');
-    if (f && f.size > WOO_UPLOAD_MAX_BYTES) { setFile(null); setError('The file is larger than 25 MB. Export in smaller parts and upload each.'); return; }
+    if (f && f.size > WOO_UPLOAD_MAX_BYTES) { setFile(null); setError('The file is larger than 100 MB. Export in smaller parts and upload each.'); return; }
     if (f && f.name.toLowerCase().split('.').pop() !== spec.ext) { setFile(null); setError(`This needs the .${spec.ext} file WordPress made.`); return; }
     setFile(f);
   };

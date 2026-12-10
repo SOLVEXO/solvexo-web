@@ -101,9 +101,9 @@ describe('Move from WordPress', () => {
     fireEvent.change(xml.getByLabelText('Choose the WordPress export'), { target: { files: [new File(['x'], 'posts.csv')] } });
     expect(xml.getByRole('alert')).toHaveTextContent('needs the .xml file');
     const big = new File(['x'], 'site.xml');
-    Object.defineProperty(big, 'size', { value: 26 * 1024 * 1024 });
+    Object.defineProperty(big, 'size', { value: 101 * 1024 * 1024 });
     fireEvent.change(xml.getByLabelText('Choose the WordPress export'), { target: { files: [big] } });
-    expect(xml.getByRole('alert')).toHaveTextContent('larger than 25 MB');
+    expect(xml.getByRole('alert')).toHaveTextContent('larger than 100 MB');
     expect(api.upload).not.toHaveBeenCalled();
   });
 
