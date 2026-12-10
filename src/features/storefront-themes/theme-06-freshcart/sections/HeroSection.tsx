@@ -50,7 +50,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
           return (
             <div key={b._id ?? k} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: active ? 1 : 0, pointerEvents: active ? 'auto' : 'none' }} aria-hidden={!active}>
               <PreviewBlock blockId={b._id ?? String(k)}>
-                <img {...imgProps(b.settings.imageUrl as string, HERO_SRCSET_WIDTHS, '100vw')} alt={heading ?? ''} loading={k === 0 ? 'eager' : 'lazy'} className="h-full w-full object-cover" />
+                <img {...imgProps(b.settings.imageUrl as string, HERO_SRCSET_WIDTHS, '100vw')} alt={heading ?? ''} loading={k === 0 ? 'eager' : 'lazy'} fetchPriority={k === 0 ? 'high' : undefined} className="h-full w-full object-cover" />
               </PreviewBlock>
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12">

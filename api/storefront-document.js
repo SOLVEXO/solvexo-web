@@ -111,6 +111,29 @@ function skeletonHtml(themeId, p) {
   return `${css}<div class="sxb" aria-hidden="true" style="min-height:100vh;background:${p.bg}"><div style="height:72px;display:flex;align-items:center;gap:28px;padding:0 clamp(16px,4vw,40px);border-bottom:1px solid ${line}">${bar('112px', '22px', '8px')}<div style="margin-inline-start:auto;display:flex;gap:10px">${bar('34px', '34px', '999px')}${bar('34px', '34px', '999px')}${bar('34px', '34px', '999px')}</div></div><div style="padding:clamp(12px,2vw,24px) clamp(16px,4vw,40px)"><div style="height:min(70vh,560px);border-radius:28px;background:${block}"></div></div></div>`;
 }
 
+const HERO_WIDTHS = [480, 768, 1024, 1440, 1920, 2560];
+
+/**
+ * Starts the first hero picture downloading while the HTML is still being parsed (before any JS), so the largest paint is not
+ * waiting for the app, the API calls and the theme chunk. Same Cloudinary URLs as the themes' `imgProps(..., HERO_SRCSET_WIDTHS, '100vw')`;
+ * anything that is not a plain Cloudinary picture is skipped (a wrong preload would download the picture twice).
+ */
+function heroPreloadTag(home) {
+  try {
+    const first = (home?.sections ?? []).find((s) => s && s.isActive !== false && s.visible !== false);
+    if (!first || !/hero|banner|slideshow/i.test(String(first.type))) return '';
+    const raw = first.blocks?.find((b) => typeof b?.settings?.imageUrl === 'string')?.settings.imageUrl ?? first.settings?.imageUrl;
+    if (typeof raw !== 'string' || !raw.includes('res.cloudinary.com') || !raw.includes('/upload/') || /["<>\s]/.test(raw)) return '';
+    const cut = raw.indexOf('/upload/') + 8;
+    const rest = raw.slice(cut).replace(/^w_\d+,c_limit,q_auto,f_auto\//, '');
+    const at = (w) => `${raw.slice(0, cut)}w_${w},c_limit,q_auto,f_auto/${rest}`;
+    const srcset = HERO_WIDTHS.map((w) => `${at(w)} ${w}w`).join(', ');
+    return `\n    <link rel="preload" as="image" href="${at(1440)}" imagesrcset="${srcset}" imagesizes="100vw" fetchpriority="high">`;
+  } catch {
+    return '';
+  }
+}
+
 /**
  * Puts the store + theme + home page into the HTML (`window.__SX_BOOT__`) so the browser makes no bootstrap request and
  * paints the real storefront at once, and paints the seller's page colour + a themed placeholder before JS runs.
@@ -132,7 +155,7 @@ function injectBoot(html, boot, { omitHome = false } = {}) {
     ink: hexOr(theme.theme?.textColor, '#111111'),
     accent: hexOr(theme.theme?.primaryColor, '#111111'),
   };
-  const head = `<style>html,body{background:${palette.bg}}</style>\n    <script>window.__SX_BOOT__=${json};</script>`;
+  const head = `<style>html,body{background:${palette.bg}}</style>${heroPreloadTag(boot.home)}\n    <script>window.__SX_BOOT__=${json};</script>`;
   const themeId = typeof theme.themeDefinitionId === 'string' ? theme.themeDefinitionId : '';
   const withHead = html.replace('</head>', () => `    ${head}\n  </head>`);
   // The markers let `injectSsr` swap the placeholder for the real server-rendered page.
