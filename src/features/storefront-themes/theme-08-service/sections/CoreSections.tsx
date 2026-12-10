@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
 import { lazy, Suspense } from 'react';
+import { FormPagePreview } from '../../core/FormPagePreview';
 import { ts } from '@/utils/tStatic';
 import type { Section } from '@/api/services/storefrontTypes';
 import { baseTheme as t } from '../theme.base';
@@ -46,8 +47,8 @@ registerSvcSection('product_main', (section, _b, colors, _d, ctx) => {
   );
 });
 registerSvcSection('search_results', (_s, _b, colors) => <Placeholder title={ts('pg.search_results', 'Search results')} note="Matching products appear here." colors={colors} />);
-registerSvcSection('cart_items', (_s, _b, colors) => <Placeholder title={ts('pg.cart_items', 'Cart items')} note="The shopper's cart lines appear here." colors={colors} />);
-registerSvcSection('cart_summary', (_s, _b, colors) => <Placeholder title={ts('cart.summaryTitle', 'Order summary')} note="Subtotal and the checkout button appear here." colors={colors} />);
+registerSvcSection('cart_items', (_s, _b, colors, _d, ctx) => ctx?.formPreview ? <SectionShell colors={colors}><FormPagePreview part="items" ctx={ctx} colors={colors as unknown as Record<string, string>} /></SectionShell> : <Placeholder title={ts('pg.cart_items', 'Cart items')} note="The shopper's cart lines appear here." colors={colors} />);
+registerSvcSection('cart_summary', (_s, _b, colors, _d, ctx) => ctx?.formPreview ? <SectionShell colors={colors}><FormPagePreview part="summary" ctx={ctx} colors={colors as unknown as Record<string, string>} /></SectionShell> : <Placeholder title={ts('cart.summaryTitle', 'Order summary')} note="Subtotal and the checkout button appear here." colors={colors} />);
 registerSvcSection('blog_post_list', (_s, _b, colors, _d, ctx) => <Placeholder title={ctx?.blogName ?? 'Blog'} note={ctx?.recentPostTitles?.join(' · ') || 'Your latest posts appear here.'} colors={colors} />);
-registerSvcSection('page_content', (_s, _b, colors) => <Placeholder title="Main content" note="This page's form or list appears here. Add sections above or below it." colors={colors} />);
+registerSvcSection('page_content', (_s, _b, colors, _d, ctx) => ctx?.formPreview ? <SectionShell colors={colors}><FormPagePreview part="page" ctx={ctx} colors={colors as unknown as Record<string, string>} /></SectionShell> : <Placeholder title="Main content" note="This page's form or list appears here. Add sections above or below it." colors={colors} />);
 registerSvcSection('article_content', (_s, _b, colors, _d, ctx) => <Placeholder title={ctx?.articleTitle ?? 'Article'} note={ctx?.articleExcerpt ?? 'The article body appears here.'} colors={colors} />);

@@ -1,6 +1,6 @@
 ﻿import '@/features/storefront-themes/editorThemes';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { FormSettingsPanel, FORM_SETTING_SCOPES } from './FormSettingsPanel';
+import { FormSettingsPanel, FORM_SETTING_SCOPES, PREVIEW_PAGE_SCOPES } from './FormSettingsPanel';
 import { useStoreFonts } from '@/utils/customFonts';
 import { Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -1056,7 +1056,9 @@ export function ThemeCustomizePage() {
       ? { articleTitle: selectedArticleDetail.title, articleExcerpt: selectedArticleDetail.excerpt }
       : needsProductPicker && previewProduct
         ? { product: previewProduct }
-        : undefined;
+        : PREVIEW_PAGE_SCOPES.includes(scope) && workspaceStore
+          ? { formPreview: { pageKey: scope, settings: { checkoutForm: workspaceStore.checkoutForm, checkoutLabels: workspaceStore.checkoutLabels, checkoutFields: workspaceStore.checkoutFields, checkoutThankYou: workspaceStore.checkoutThankYou, cartSettings: workspaceStore.cartSettings } } }
+          : undefined;
 
   return (
     <div className="bg-[#FAF9F5] min-h-full">

@@ -7,6 +7,8 @@ import { Button } from '@/components/comman/ui/Button';
 import { CheckoutFormSection, type CheckoutFieldDef, type CheckoutFormValue, type CheckoutLabels } from '../../Manage/CheckoutFormSection';
 
 export const FORM_SETTING_SCOPES = ['checkout', 'register', 'cart', 'login'];
+/** Every page that shows a real-looking preview of its form/list in the editor. */
+export const PREVIEW_PAGE_SCOPES = [...FORM_SETTING_SCOPES, 'forgotPassword', 'resetPassword', 'verifyOtp', 'account', 'orders', 'orderDetail', 'addresses', 'wishlist'];
 
 /** Form settings of the page being customized (checkout, cart, sign-up, sign-in): the same switches as Settings, right next to the preview. */
 export function FormSettingsPanel({ scope }: { scope: string }) {
@@ -54,12 +56,12 @@ export function FormSettingsPanel({ scope }: { scope: string }) {
       <div className="flex flex-col gap-4 border-t border-fog px-4 py-4">
         {scope === 'checkout' && (
           <>
-            <CheckoutFormSection value={form} onChange={setForm} labels={labels} onLabels={setLabels} fields={fields} onFields={setFields} thankYou={thankYou} onThankYou={setThankYou} />
+            <CheckoutFormSection compact value={form} onChange={setForm} labels={labels} onLabels={setLabels} fields={fields} onFields={setFields} thankYou={thankYou} onThankYou={setThankYou} />
             <Link to={`/store/${storeId}/settings/checkout`} className="text-[13px] font-medium underline">Checkout logo, colour and footer links</Link>
           </>
         )}
         {scope === 'register' && (
-          <CheckoutFormSection only={['registerPhone', 'registerAddress']} extras={false} value={form} onChange={setForm} labels={labels} onLabels={setLabels} fields={fields} onFields={setFields} thankYou={thankYou} onThankYou={setThankYou} />
+          <CheckoutFormSection compact only={['registerPhone', 'registerAddress']} extras={false} value={form} onChange={setForm} labels={labels} onLabels={setLabels} fields={fields} onFields={setFields} thankYou={thankYou} onThankYou={setThankYou} />
         )}
         {scope === 'cart' && (
           <div className="flex flex-col gap-3 text-[13px]">

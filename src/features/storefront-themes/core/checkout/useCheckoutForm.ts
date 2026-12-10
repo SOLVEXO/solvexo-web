@@ -2,7 +2,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 
 export type CheckoutFieldKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox' | 'marketingBox' | 'registerPhone' | 'registerAddress';
 export type CheckoutFieldMode = 'required' | 'optional' | 'hidden';
-export type CheckoutFormConfig = Partial<Record<CheckoutFieldKey, CheckoutFieldMode>> | null | undefined;
+export type CheckoutFormConfig = Partial<Record<string, CheckoutFieldMode>> | null | undefined;
 export type AddressLabelKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode';
 
 /** A seller-defined extra checkout question. */
