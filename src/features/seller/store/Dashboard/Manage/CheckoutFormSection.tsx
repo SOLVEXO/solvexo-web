@@ -36,22 +36,26 @@ interface Props {
   only?: CheckoutFieldKey[];
   /** Show the confirmation message and extra questions cards (default: yes). */
   extras?: boolean;
+  /** Narrow side panel: stack every row. */
+  compact?: boolean;
 }
 
 /** Shopify "Checkout > Customer information": each address field is Required, Optional or Hidden, with the seller's own wording and extra questions. */
-export function CheckoutFormSection({ value, onChange, labels, onLabels, fields, onFields, thankYou, onThankYou, only, extras }: Props) {
+export function CheckoutFormSection({ value, onChange, labels, onLabels, fields, onFields, thankYou, onThankYou, only, extras, compact }: Props) {
   const setField = (i: number, patch: Partial<CheckoutFieldDef>) => onFields(fields.map((f, j) => (j === i ? { ...f, ...patch } : f)));
   const addField = () => onFields([...fields, { id: `f${Date.now().toString(36).slice(-6)}`, label: '', type: 'text', options: [], required: false }]);
   return (
     <>
       <SettingsCard title="Checkout address form" description="Choose which fields buyers see and what they are called. Name, country and street address are always asked.">
         {ROWS.filter(r => !only || only.includes(r.key)).map(r => (
-          <SettingsRow key={r.key} label={r.label} description={r.hint}>
+          <SettingsRow key={r.key} label={r.label} description={r.hint} stacked={compact}>
             <div className="flex flex-wrap items-center gap-2">
               {r.wording && (
                 <div className="w-44">
                   <Input
                     aria-label={`${r.label} wording`}
+                    name={`wording-${r.key}`}
+                    autoComplete="off"
                     maxLength={40}
                     placeholder="Your own wording"
                     value={(labels as Record<string, string | undefined>)[r.key] ?? ''}

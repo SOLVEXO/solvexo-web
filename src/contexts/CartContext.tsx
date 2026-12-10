@@ -134,7 +134,7 @@ function syncCart(storeId: string, setCart: (c: Cart) => void) {
 // storeId={...}>` inside `StorefrontLayout` (below where the store is
 // resolved) shadows the app-wide instance mounted in `main.tsx` for every
 // consumer under it — see `StorefrontLayout.tsx`.
-export function CartProvider({ storeId, children }: { storeId?: string; children: ReactNode }) {
+export function CartProvider({ storeId, sample, children }: { storeId?: string; sample?: Cart; children: ReactNode }) {
   const toast = useToast();
   const [cart,    setCart]    = useState<Cart | null>(null);
   const [loading, setLoading] = useState(false);
@@ -465,9 +465,13 @@ export function CartProvider({ storeId, children }: { storeId?: string; children
     }
   }, [cart, toast, storeId]);
 
-  const value = useMemo<CartContextValue>(() => ({
+  const noop = useCallback(async () => true, []);
+  const value = useMemo<CartContextValue>(() => sample ? ({
+    // Customize editor: a sample cart so the cart/checkout pages show real lines. Nothing is read or written.
+    cart: sample, cartCount: sample.totalItems, loading: false, adding: null, error: null, clearError: () => {}, addToCart: noop, updateQty: noop, setQty: noop, removeItem: noop, clearCart: async () => {}, refetch: () => {},
+  }) : ({
     cart, cartCount, loading, adding, error, clearError, addToCart, updateQty, setQty, removeItem, clearCart, refetch: fetchCart,
-  }), [cart, cartCount, loading, adding, error, clearError, addToCart, updateQty, setQty, removeItem, clearCart, fetchCart]);
+  }), [sample, noop, cart, cartCount, loading, adding, error, clearError, addToCart, updateQty, setQty, removeItem, clearCart, fetchCart]);
 
   return (
     <CartCtx.Provider value={value}>

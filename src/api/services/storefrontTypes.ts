@@ -107,6 +107,8 @@ export type SectionType = (typeof SECTION_TYPES)[number];
  *  own real content directly (see `FashionBlogIndexPage`
  *  and their another theme counterparts), this is editor-preview-only context. */
 export interface CoreSectionPreviewContext {
+  /** Checkout / cart / sign-up / sign-in templates: the seller's current form settings, so the editor preview shows the real page. */
+  formPreview?: { pageKey: string; themeId?: string; settings: { checkoutForm?: Partial<Record<string, 'required' | 'optional' | 'hidden'>> | null; checkoutLabels?: Partial<Record<string, string>> | null; checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[]; checkoutThankYou?: string; cartSettings?: { freeShippingAbove?: number | null; message?: string } | null } };
   blogName?: string;
   recentPostTitles?: string[];
   articleTitle?: string;

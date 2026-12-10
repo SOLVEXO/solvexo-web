@@ -1,8 +1,9 @@
 import { useStorefront } from '@/features/storefront/StorefrontContext';
+import { useEditorDraft } from '../editorPreview';
 
 export type CheckoutFieldKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox' | 'marketingBox' | 'registerPhone' | 'registerAddress';
 export type CheckoutFieldMode = 'required' | 'optional' | 'hidden';
-export type CheckoutFormConfig = Partial<Record<CheckoutFieldKey, CheckoutFieldMode>> | null | undefined;
+export type CheckoutFormConfig = Partial<Record<string, CheckoutFieldMode>> | null | undefined;
 export type AddressLabelKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode';
 
 /** A seller-defined extra checkout question. */
@@ -31,7 +32,8 @@ type StoreCheckout = { checkoutForm?: CheckoutFormConfig; checkoutLabels?: Parti
 /** Seller-controlled checkout form (Settings -> Checkout). Themes only draw what `show()` allows. */
 export function useCheckoutForm() {
   const { store } = useStorefront();
-  const s = (store as StoreCheckout | null | undefined) ?? {};
+  const draft = useEditorDraft();
+  const s = { ...((store as StoreCheckout | null | undefined) ?? {}), ...(draft ?? {}) } as StoreCheckout;
   const cfg = s.checkoutForm;
   return {
     cfg,

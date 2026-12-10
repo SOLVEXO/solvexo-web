@@ -10,7 +10,15 @@ import { apiGetPublicStore, type PublicStoreData, type StoreAnnouncementBar as S
 import { FloatingContactBar } from '@/features/storefront/FloatingContactBar';
 import type { StoreThemeData } from '@/api/services/storeTheme';
 import { StoreAnnouncementBar } from '@/components/comman/ui';
-import { CartProvider } from '@/contexts/CartContext';
+import { CartProvider, type Cart } from '@/contexts/CartContext';
+
+const SAMPLE_CART: Cart = {
+  userId: 'preview', totalItems: 3, totalPrice: 6100,
+  items: [
+    { productId: 'p1', productVariantId: 'v1', name: 'Sample product', quantity: 1, unitPrice: 2500, price: 2500, itemTotal: 2500, type: 'physical', options: [{ name: 'Size', value: 'M' }], image: [] },
+    { productId: 'p2', productVariantId: 'v2', name: 'Another product', quantity: 2, unitPrice: 1800, price: 1800, itemTotal: 3600, type: 'physical', options: [], image: [] },
+  ],
+};
 import { useCurrencyPreferenceOptional } from '@/contexts/CurrencyPreferenceContext';
 import type { Section, CoreSectionPreviewContext } from '@/api/services/storefrontTypes';
 import { apiListMenus, type Menu } from '@/api/services/menus';
@@ -513,5 +521,6 @@ export function ThemeLivePreview({
   // Search/Cart/Blog) skip mounting a real CartProvider (and its real
   // fetch) entirely, same as before this extraction.
   const frame = <ThemePreviewFrame fill={fill}>{body}</ThemePreviewFrame>;
-  return showChrome ? <CartProvider storeId={store.storeId}>{frame}</CartProvider> : frame;
+  const wantsSample = previewContext?.formPreview?.pageKey === 'cart' || previewContext?.formPreview?.pageKey === 'checkout';
+  return showChrome || wantsSample ? <CartProvider storeId={store.storeId} sample={wantsSample ? SAMPLE_CART : undefined}>{frame}</CartProvider> : frame;
 }
