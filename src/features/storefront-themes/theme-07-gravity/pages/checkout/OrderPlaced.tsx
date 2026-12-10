@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useCheckoutForm } from '../../../core/checkout/useCheckoutForm';
 import { AccentText } from '../../ui/gravityForm';
 import { ts } from '@/utils/tStatic';
 import { Check } from 'lucide-react';
@@ -19,6 +20,7 @@ interface Props {
 
 /** Order confirmation: shared by the checkout page and the gateway return page. */
 export function OrderPlaced({ orders, storeName, guestEmail, paymentConfirmed }: Props) {
+  const cf = useCheckoutForm();
   const unpaid = orders.some(o => o.isPaid === false);
   const cashOnly = unpaid && orders.filter(o => o.isPaid === false).every(o => o.paymentMethod === 'cash_on_delivery');
   const unpaidNote = cashOnly ? ` ${ts('checkout.payCashOnArrival', 'Pay in cash when it arrives.')}` : ` ${ts('checkout.confirmedOnPayment', 'It will be confirmed once the store receives your payment.')}`;
@@ -31,6 +33,7 @@ export function OrderPlaced({ orders, storeName, guestEmail, paymentConfirmed }:
           {paymentConfirmed ? ts('checkout.placedPaid', 'Your payment was confirmed and your order at {{store}} has been placed.', { store: storeName }) : ts('checkout.placed', 'Your order at {{store}} has been placed.', { store: storeName })}
           {unpaid ? unpaidNote : ''}
         </p>
+        {cf.thankYou && <p className="m-0 mt-1 max-w-[460px] whitespace-pre-line text-base">{cf.thankYou}</p>}
       </div>
 
       <div className="mt-8 flex flex-col gap-4">

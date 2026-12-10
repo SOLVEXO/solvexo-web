@@ -58,6 +58,8 @@ export interface DocumentOrder {
   items: DocumentItem[];
   totals: DocumentTotals | null;
   customerNote: string | null;
+  /** Answers to the seller's own checkout questions (label frozen when the order was placed). */
+  customFields?: { label: string; value: string }[];
   /** Filled in by the caller when FBR accepted this order's invoice: printed on the INVOICE (never the packing slip). */
   fbr?: { invoiceNumber: string; qrDataUrl: string; dated?: string | null; sandbox?: boolean } | null;
 }
@@ -96,6 +98,7 @@ export function toDocumentOrder(detail: SellerOrderDetail | null | undefined, fa
     items,
     totals: (loose.totals as DocumentTotals | undefined) ?? null,
     customerNote: note || null,
+    customFields: Array.isArray(loose.customFields) ? (loose.customFields as { label?: string; value?: string }[]).filter(f => f?.label && f?.value).map(f => ({ label: String(f.label), value: String(f.value) })) : [],
   };
 }
 
@@ -273,11 +276,12 @@ function slipHtml(kind: DocKind, o: DocumentOrder, s: OrderDocumentSettings, sto
   const collect = slip && s.slipShowPayment && !s.slipShowPrices && !o.isPaid && o.paymentType === 'cash_on_delivery' && o.totals
     ? `<div class="collect">Collect on delivery: <b>${esc(money(o.totals.payable, o.totals.currency))}</b></div>` : '';
   const note = slip && s.slipShowNote && o.customerNote ? `<div class="note"><h2>Note from customer</h2><p>${lines(o.customerNote)}</p></div>` : '';
+  const extras = o.customFields?.length ? `<div class="note"><h2>Checkout details</h2><p>${o.customFields.map(f => `${esc(f.label)}: ${esc(f.value)}`).join("<br>")}</p></div>` : '';
   const message = slip ? s.slipMessage : null;
   const foot = slip ? s.slipFooter : s.invoiceFooter;
   const terms = !slip && s.invoiceTerms ? `<div class="terms"><h2>Terms</h2><p>${lines(s.invoiceTerms)}</p></div>` : '';
   const showTotals = !slip || s.slipShowPrices;
-  return `<section class="slip">${headerHtml(kind, o, s, store)}${partiesHtml(kind, o)}${collect}${itemsHtml(kind, o, s)}${showTotals ? totalsHtml(o) : ''}${slip ? '' : fbrHtml(o)}${note}${terms}${message ? `<p class="msg">${lines(message)}</p>` : ''}${foot ? `<footer class="ft">${lines(foot)}</footer>` : ''}</section>`;
+  return `<section class="slip">${headerHtml(kind, o, s, store)}${partiesHtml(kind, o)}${collect}${itemsHtml(kind, o, s)}${showTotals ? totalsHtml(o) : ''}${slip ? '' : fbrHtml(o)}${extras}${note}${terms}${message ? `<p class="msg">${lines(message)}</p>` : ''}${foot ? `<footer class="ft">${lines(foot)}</footer>` : ''}</section>`;
 }
 
 function css(s: OrderDocumentSettings, preview: boolean): string {

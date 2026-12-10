@@ -26,7 +26,7 @@ export function fieldMode(cfg: CheckoutFormConfig, key: CheckoutFieldKey, countr
   return CHECKOUT_FIELD_DEFAULTS[key];
 }
 
-type StoreCheckout = { checkoutForm?: CheckoutFormConfig; checkoutLabels?: Partial<Record<AddressLabelKey, string>> | null; checkoutFields?: CheckoutCustomField[] };
+type StoreCheckout = { checkoutForm?: CheckoutFormConfig; checkoutLabels?: Partial<Record<AddressLabelKey, string>> | null; checkoutFields?: CheckoutCustomField[]; checkoutThankYou?: string };
 
 /** Seller-controlled checkout form (Settings -> Checkout). Themes only draw what `show()` allows. */
 export function useCheckoutForm() {
@@ -36,6 +36,8 @@ export function useCheckoutForm() {
   return {
     cfg,
     fields: s.checkoutFields ?? [],
+    /** The seller's own message on the order confirmation page. */
+    thankYou: (s.checkoutThankYou ?? '').trim(),
     show: (key: CheckoutFieldKey, country?: string | null) => fieldMode(cfg, key, country) !== 'hidden',
     required: (key: CheckoutFieldKey, country?: string | null) => fieldMode(cfg, key, country) === 'required',
     /** The seller's own wording for an address field, else the theme's translated text. */

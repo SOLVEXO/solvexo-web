@@ -166,6 +166,9 @@ export interface UpdateStorePayload {
 
   checkoutLabels?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', string>> | null;
 
+
+  checkoutThankYou?: string;
+
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   /** Only approved wholesale (B2B) buyers may buy (wholesale-only store). */
   wholesaleOnly?: boolean;
@@ -270,6 +273,9 @@ export interface StoreData {
   checkoutForm?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', 'required' | 'optional' | 'hidden'>> | null;
 
   checkoutLabels?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', string>> | null;
+
+
+  checkoutThankYou?: string;
 
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   wholesaleOnly?: boolean;
@@ -669,6 +675,9 @@ export interface PublicStoreData {
   checkoutForm?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', 'required' | 'optional' | 'hidden'>> | null;
 
   checkoutLabels?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', string>> | null;
+
+
+  checkoutThankYou?: string;
 
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   /** Only approved wholesale (B2B) buyers may buy; everyone else sees no prices or buy buttons. */
