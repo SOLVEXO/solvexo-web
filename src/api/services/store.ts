@@ -162,7 +162,7 @@ export interface UpdateStorePayload {
   /** Shopify "Customer accounts" — 'optional' allows guest checkout. */
   customerAccounts?: 'optional' | 'required';
   /** Which address fields checkout shows / requires (phone, addressLine2, city, state, zipCode). null = defaults. */
-  checkoutForm?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox' | 'marketingBox', 'required' | 'optional' | 'hidden'>> | null;
+  checkoutForm?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox' | 'marketingBox' | 'registerPhone' | 'registerAddress', 'required' | 'optional' | 'hidden'>> | null;
 
   checkoutLabels?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', string>> | null;
 

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useCheckoutForm } from '../../core/checkout/useCheckoutForm';
 import { ts } from '@/utils/tStatic';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useRegister } from '@/hooks/auth/useRegister';
@@ -29,6 +30,8 @@ function FashionRegisterPageContent() {
   const register = useRegister();
   const social = useStorefrontSocialLogin(store.storeId, redirectTo);
   const country = useDetectedCountry();
+  const cf = useCheckoutForm();
+
   const [form, setForm] = useState({ name: '', email: '', phone: '', address: '', password: '' });
   const [phoneError, setPhoneError] = useState('');
   const set = (patch: Partial<typeof form>) => setForm(f => ({ ...f, ...patch }));
@@ -36,7 +39,7 @@ function FashionRegisterPageContent() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!form.phone) { setPhoneError(ts('pg.enter_your_phone_number_2', 'Enter your phone number.')); return; }
+    if (cf.required('registerPhone') && !form.phone) { setPhoneError(ts('pg.enter_your_phone_number_2', 'Enter your phone number.')); return; }
     setPhoneError('');
     void register.execute({ name: form.name.trim(), email: form.email.trim(), password: form.password, phone: form.phone, address: form.address.trim(), role: 'user', storeId: store.storeId });
   };
@@ -48,8 +51,8 @@ function FashionRegisterPageContent() {
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Field label={ts('checkout.fullName', 'Full name')} required>{p => <TextInput {...p} required autoComplete="name" value={form.name} onChange={e => set({ name: e.target.value })} />}</Field>
         <Field label={ts('auth.email', 'Email')} required>{p => <TextInput {...p} type="email" required autoComplete="email" value={form.email} onChange={e => set({ email: e.target.value })} />}</Field>
-        <PhoneField required value={form.phone} onChange={v => set({ phone: v })} defaultCountry={country} error={phoneError} />
-        <Field label={ts('auth.address', 'Address')} required>{p => <TextInput {...p} required autoComplete="street-address" value={form.address} onChange={e => set({ address: e.target.value })} />}</Field>
+        {cf.show('registerPhone') && <PhoneField required={cf.required('registerPhone')} value={form.phone} onChange={v => set({ phone: v })} defaultCountry={country} error={phoneError} />}
+        {cf.show('registerAddress') && (<Field label={ts('auth.address', 'Address')} required={cf.required('registerAddress')}>{p => <TextInput {...p} required={cf.required('registerAddress')} autoComplete="street-address" value={form.address} onChange={e => set({ address: e.target.value })} />}</Field>)}
         <Field label={ts('auth.password', 'Password')} required>{p => <PasswordInput {...p} required autoComplete="new-password" value={form.password} onChange={e => set({ password: e.target.value })} />}</Field>
         <PillButton type="submit" full loading={register.loading}>{ts('orders.createAccountBtn', 'Create account')}</PillButton>
       </form>

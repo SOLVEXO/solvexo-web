@@ -104,6 +104,10 @@ export interface OrderSummary {
   totalAmount:      number;
   currency:         string;
   shippingAddress:  Record<string, unknown> | null;
+
+  customerNote?: string;
+
+  customFields?: { id: string; label: string; value: string }[];
   fulfillmentMethod?: 'ship' | 'pickup';
   localDelivery?: boolean;
   localDeliveryEta?: string | null;
@@ -141,6 +145,7 @@ export interface OrderDetail {
   totalAmount:     number;
   currency:        string;
   shippingAddress: Record<string, unknown> | null;
+  customFields?: { id: string; label: string; value: string }[];
   fulfillmentMethod?: 'ship' | 'pickup';
   localDelivery?: boolean;
   localDeliveryEta?: string | null;

@@ -1,14 +1,14 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { SettingsCard, SettingsRow } from '@/components/comman/settings';
 
-export type CheckoutFieldKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox' | 'marketingBox';
+export type CheckoutFieldKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox' | 'marketingBox' | 'registerPhone' | 'registerAddress';
 export type CheckoutFieldMode = 'required' | 'optional' | 'hidden';
 export type CheckoutFormValue = Partial<Record<CheckoutFieldKey, CheckoutFieldMode>>;
 export type CheckoutLabels = Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', string>>;
 export interface CheckoutFieldDef { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }
 
 export const CHECKOUT_FORM_DEFAULTS: Record<CheckoutFieldKey, CheckoutFieldMode> = {
-  phone: 'required', addressLine2: 'optional', city: 'required', state: 'required', zipCode: 'required', orderNote: 'optional', discountBox: 'optional', marketingBox: 'optional',
+  phone: 'required', addressLine2: 'optional', city: 'required', state: 'required', zipCode: 'required', orderNote: 'optional', discountBox: 'optional', marketingBox: 'optional', registerPhone: 'required', registerAddress: 'required',
 };
 
 type Row = { key: CheckoutFieldKey; label: string; hint: string; toggle?: boolean; wording?: boolean };
@@ -20,6 +20,8 @@ const ROWS: Row[] = [
   { key: 'zipCode', label: 'Postal code', hint: 'Optional by itself in countries like Pakistan or UAE, unless you set it here.', wording: true },
   { key: 'orderNote', label: 'Order note box', hint: 'Lets the buyer add a gift message or delivery instructions.', toggle: true },
   { key: 'discountBox', label: 'Discount code / gift card box', hint: 'Hide it if you do not run discounts or gift cards.', toggle: true },
+  { key: 'registerPhone', label: 'Sign-up form: phone number', hint: 'When a buyer creates an account.' },
+  { key: 'registerAddress', label: 'Sign-up form: address', hint: 'When a buyer creates an account.' },
   { key: 'marketingBox', label: '"Email me with offers" tick box', hint: 'Buyers who tick it join your email list.', toggle: true },
 ];
 

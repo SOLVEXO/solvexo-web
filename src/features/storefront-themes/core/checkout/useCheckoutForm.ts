@@ -1,6 +1,6 @@
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 
-export type CheckoutFieldKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox' | 'marketingBox';
+export type CheckoutFieldKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox' | 'marketingBox' | 'registerPhone' | 'registerAddress';
 export type CheckoutFieldMode = 'required' | 'optional' | 'hidden';
 export type CheckoutFormConfig = Partial<Record<CheckoutFieldKey, CheckoutFieldMode>> | null | undefined;
 export type AddressLabelKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode';
@@ -11,7 +11,7 @@ export interface CheckoutCustomField { id: string; label: string; type: 'text' |
 /** What a store gets when the seller never changed anything (the form as it always was). */
 export const CHECKOUT_FIELD_DEFAULTS: Record<CheckoutFieldKey, CheckoutFieldMode> = {
   phone: 'required', addressLine2: 'optional', city: 'required', state: 'required', zipCode: 'required',
-  orderNote: 'optional', discountBox: 'optional', marketingBox: 'optional',
+  orderNote: 'optional', discountBox: 'optional', marketingBox: 'optional', registerPhone: 'required', registerAddress: 'required',
 };
 
 // Countries without a state/province or postal code in everyday addresses: the field is optional there unless the seller chose otherwise.
