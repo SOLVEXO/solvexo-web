@@ -32,16 +32,20 @@ interface Props {
   labels: CheckoutLabels; onLabels: (v: CheckoutLabels) => void;
   fields: CheckoutFieldDef[]; onFields: (v: CheckoutFieldDef[]) => void;
   thankYou: string; onThankYou: (v: string) => void;
+  /** Show only these rows (default: all). */
+  only?: CheckoutFieldKey[];
+  /** Show the confirmation message and extra questions cards (default: yes). */
+  extras?: boolean;
 }
 
 /** Shopify "Checkout > Customer information": each address field is Required, Optional or Hidden, with the seller's own wording and extra questions. */
-export function CheckoutFormSection({ value, onChange, labels, onLabels, fields, onFields, thankYou, onThankYou }: Props) {
+export function CheckoutFormSection({ value, onChange, labels, onLabels, fields, onFields, thankYou, onThankYou, only, extras }: Props) {
   const setField = (i: number, patch: Partial<CheckoutFieldDef>) => onFields(fields.map((f, j) => (j === i ? { ...f, ...patch } : f)));
   const addField = () => onFields([...fields, { id: `f${Date.now().toString(36).slice(-6)}`, label: '', type: 'text', options: [], required: false }]);
   return (
     <>
       <SettingsCard title="Checkout address form" description="Choose which fields buyers see at checkout and what they are called. Name, country and street address are always asked.">
-        {ROWS.map(r => (
+        {ROWS.filter(r => !only || only.includes(r.key)).map(r => (
           <SettingsRow key={r.key} label={r.label} description={r.hint}>
             <div className="flex flex-wrap items-center gap-2">
               {r.wording && (
@@ -69,6 +73,7 @@ export function CheckoutFormSection({ value, onChange, labels, onLabels, fields,
         ))}
       </SettingsCard>
 
+      {extras !== false && (<>
       <SettingsCard title="Order confirmation message" description="Shown on the thank-you page after an order, for example delivery time, WhatsApp number or return policy.">
         <textarea aria-label="Order confirmation message" className="min-h-[84px] w-full rounded-lg border border-gray-300 bg-white p-3 text-sm" maxLength={500} placeholder="Thank you! We will call you to confirm within 24 hours." value={thankYou} onChange={e => onThankYou(e.target.value)} />
       </SettingsCard>
@@ -97,6 +102,7 @@ export function CheckoutFormSection({ value, onChange, labels, onLabels, fields,
           <button type="button" onClick={addField} className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50"><Plus size={15} /> Add a question</button>
         )}
       </SettingsCard>
+      </>)}
     </>
   );
 }

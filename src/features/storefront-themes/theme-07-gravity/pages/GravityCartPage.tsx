@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { CartExtras } from '../../core/cart/CartExtras';
 import { ts, tsNodes } from '@/utils/tStatic';
 import { useCartContext } from '@/contexts/CartContext';
 import { GravitySkeleton } from '../ui/gravityUi';
@@ -52,6 +53,7 @@ export function GravityCartPage() {
               {cfg.discount && <Link to="/checkout">{ts('cart.applyDiscount', 'Apply discount code')}</Link>}
             </div>
           )}
+          <CartExtras items={items} />
           {hasUnavailable
             ? <p role="alert" style={{ color: '#FCA5A5', fontSize: 13 }}>{ts('cart.removeUnavailable', 'Remove the unavailable items to continue.')}</p>
             : <button type="button" className="gxk-btn is-light" onClick={() => navigate('/checkout')}>{ts('cart.checkoutBtn', 'Checkout')}</button>}
