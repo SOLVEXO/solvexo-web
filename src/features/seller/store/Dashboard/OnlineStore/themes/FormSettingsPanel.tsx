@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { apiUpdateStore } from '@/api/services/store';
+import { Input } from '@/components/comman/ui';
+import { Button } from '@/components/comman/ui/Button';
 import { CheckoutFormSection, type CheckoutFieldDef, type CheckoutFormValue, type CheckoutLabels } from '../../Manage/CheckoutFormSection';
 
 export const FORM_SETTING_SCOPES = ['checkout', 'register', 'cart', 'login'];
-
-const INPUT = 'h-10 rounded-lg border border-gray-300 bg-white px-3 text-sm';
 
 /** Form settings of the page being customized (checkout, cart, sign-up, sign-in): the same switches as Settings, right next to the preview. */
 export function FormSettingsPanel({ scope }: { scope: string }) {
@@ -63,12 +63,8 @@ export function FormSettingsPanel({ scope }: { scope: string }) {
         )}
         {scope === 'cart' && (
           <div className="flex flex-col gap-3 text-[13px]">
-            <label className="flex flex-col gap-1">Free shipping progress bar: free above (store currency, empty = off)
-              <input className={INPUT} inputMode="decimal" value={freeShip} onChange={e => setFreeShip(e.target.value.replace(/[^\d.]/g, ''))} placeholder="e.g. 5000" />
-            </label>
-            <label className="flex flex-col gap-1">Short message under the cart total
-              <input className={INPUT} maxLength={120} value={cartMsg} onChange={e => setCartMsg(e.target.value)} placeholder="Cash on delivery available all over Pakistan" />
-            </label>
+            <Input label="Free shipping progress bar: free above (store currency, empty = off)" inputMode="decimal" value={freeShip} onChange={e => setFreeShip(e.target.value.replace(/[^\d.]/g, ''))} placeholder="e.g. 5000" />
+            <Input label="Short message under the cart total" maxLength={120} value={cartMsg} onChange={e => setCartMsg(e.target.value)} placeholder="Cash on delivery available all over Pakistan" />
             <p className="m-0 text-slate">Cart note and discount code are asked at checkout: switch them in the Checkout page settings.</p>
           </div>
         )}
@@ -80,7 +76,7 @@ export function FormSettingsPanel({ scope }: { scope: string }) {
         )}
         {(scope === 'checkout' || scope === 'register' || scope === 'cart') && (
           <div className="flex items-center gap-3">
-            <button type="button" disabled={saving} onClick={save} className="rounded-lg bg-charcoal px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
+            <Button variant="dark" size="sm" loading={saving} onClick={save}>Save</Button>
             {msg && <span role="status" className={`text-[12px] ${msg.ok ? 'text-green-700' : 'text-red-600'}`}>{msg.text}</span>}
           </div>
         )}
