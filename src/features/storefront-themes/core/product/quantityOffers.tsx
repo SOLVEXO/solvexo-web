@@ -26,6 +26,15 @@ export function offerRows(tiers: QuantityTier[], price: number): OfferRow[] {
   });
 }
 
+/** Readable text colour on top of a #RRGGBB background (white on dark, near-black on light). */
+export function inkOn(hex: string | undefined): string {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex ?? '');
+  if (!m) return '#fff';
+  const n = parseInt(m[1], 16);
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.6 ? '#111' : '#fff';
+}
+
 export interface OfferColors { accent?: string; accentInk?: string; border?: string; radius?: number }
 
 /**
@@ -56,7 +65,7 @@ export function QuantityOfferCards({ tiers, price, qty, onQty, show, colors }: {
           >
             <span className="flex items-center gap-2 text-sm font-bold">
               {savePct > 0 && (
-                <span className="rounded px-1.5 py-0.5 text-[10px] font-bold" style={{ background: accent, color: colors?.accentInk ?? '#fff' }}>
+                <span className="rounded px-1.5 py-0.5 text-[10px] font-bold" style={{ background: accent, color: colors?.accentInk ?? inkOn(colors?.accent) }}>
                   {ts('product.savePct', 'SAVE {{pct}}%', { pct: savePct })}
                 </span>
               )}
