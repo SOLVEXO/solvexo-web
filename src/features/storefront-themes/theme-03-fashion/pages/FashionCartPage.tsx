@@ -1,4 +1,5 @@
 import { CartOfferNote } from '../../core/product/quantityOffers';
+import { CartExtras } from '../../core/cart/CartExtras';
 import { cartLineNotes } from '../../core/merchandising/purchaseNotes';
 import { CartUpsell } from '../../core/merchandising/CartUpsell';
 import { useTranslation } from 'react-i18next';
@@ -119,6 +120,7 @@ export function FashionCartPage() {
               </dl>
               <div className="my-5 border-0 border-t" style={{ borderColor: t.colors.border, borderTopWidth: 1, borderStyle: 'solid' }} />
               <div className="mb-6 flex items-baseline justify-between"><span className="text-base font-semibold">{tr('cart.estimatedTotal', 'Estimated total')}</span><span className="text-2xl font-semibold">{subtotalText}</span></div>
+              <CartExtras items={items} />
               <FashionButton arrow fullWidth disabled={hasUnavailable} onClick={() => navigate('/checkout')}>{tr('cart.checkout', 'Checkout')}</FashionButton>
               <p className="m-0 mt-4 text-center text-xs" style={{ color: t.colors.inkMuted }}><Link to="/search" style={{ color: 'inherit' }}>{tr('cart.continueShoppingLower', 'Continue shopping')}</Link></p>
             </aside>

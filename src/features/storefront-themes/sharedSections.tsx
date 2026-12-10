@@ -186,7 +186,7 @@ export function ImageBannerSection({ section, colors, theme }: Props) {
     <div style={{ position: 'relative', overflow: 'hidden', background: colors.bgAlt, minHeight: adapt ? undefined : BANNER_HEIGHT[s.heightPreset as keyof typeof BANNER_HEIGHT] ?? BANNER_HEIGHT.medium }}>
       {s.imageUrl && !errored && (
         <img src={s.imageUrl} alt="" onError={() => setErrored(true)}
-          style={adapt ? { display: 'block', width: '100%', height: 'auto' } : { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: focalOf(s.focalPoint) }} />
+          style={adapt ? { display: 'block', width: '100%', height: 'auto', aspectRatio: 'auto 16 / 9' } : { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: focalOf(s.focalPoint) }} />
       )}
       {s.imageUrl && overlay > 0 && <div aria-hidden style={{ position: 'absolute', inset: 0, background: `rgba(0,0,0,${overlay / 100})` }} />}
       <div style={{ position: adapt ? 'absolute' : 'relative', inset: adapt ? 0 : undefined, minHeight: adapt ? undefined : 'inherit', display: 'flex', flexDirection: 'column', justifyContent: justify, alignItems, textAlign: align, gap: '14px', padding: `48px ${theme.layout.containerPadX}`, color: textColor }}>

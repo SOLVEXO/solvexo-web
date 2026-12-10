@@ -1,4 +1,5 @@
 import { CartOfferNote } from '../../core/product/quantityOffers';
+import { CartExtras } from '../../core/cart/CartExtras';
 import { Link, useNavigate } from 'react-router-dom';
 import { ImageOff, Minus, Plus, X } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
@@ -118,6 +119,7 @@ export function SvcCartPage() {
               </dl>
               <div className="my-4" style={{ borderTop: `1px solid ${t.colors.border}` }} />
               <div className="mb-5 flex items-baseline justify-between"><span className="text-sm font-semibold">{ts('cart.estimatedTotal', 'Estimated total')}</span><span className="sv-total">{subtotal}</span></div>
+              <CartExtras items={items} />
               <SvcButton block disabled={hasUnavailable} onClick={() => navigate('/checkout')}>{ts('cart.proceedToCheckout', 'Proceed to checkout')}</SvcButton>
             </aside>
           </div>
