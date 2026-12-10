@@ -6,6 +6,7 @@ import type { AddressPayload } from '@/api/services/address';
 import { freshcartTheme as t } from '../../theme.config';
 import { ErrorState, Field, Notice, PillButton, SelectInput, SkeletonBlock, TextInput } from '../../ui/freshcartForm';
 import { RadioRow, StepCard, TextLinkButton } from './CheckoutParts';
+import { useCheckoutForm } from '../../../core/checkout/useCheckoutForm';
 import { validateAddress, type AddressErrors } from '../../../core/checkout/checkoutMath';
 import { EMPTY_ADDRESS, type useAddressBook } from '../../../core/checkout/useAddressBook';
 
@@ -14,11 +15,12 @@ type Book = ReturnType<typeof useAddressBook>;
 function AddressForm({ book }: { book: Book }) {
   const [form, setForm] = useState<AddressPayload>(EMPTY_ADDRESS);
   const [errors, setErrors] = useState<AddressErrors>({});
+  const cf = useCheckoutForm();
   const set = <K extends keyof AddressPayload>(key: K, value: AddressPayload[K]) => setForm(f => ({ ...f, [key]: value }));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const found = validateAddress(form);
+    const found = validateAddress(form, cf.cfg);
     setErrors(found);
     if (Object.keys(found).length > 0) {
       // Move keyboard / screen-reader focus to the first field that needs fixing.
@@ -35,9 +37,11 @@ function AddressForm({ book }: { book: Book }) {
         <Field label={ts('checkout.fullName', 'Full name')} required error={errors.recipientName}>
           {p => <TextInput {...p} autoComplete="name" value={form.recipientName} onChange={e => set('recipientName', e.target.value)} invalid={!!errors.recipientName} />}
         </Field>
-        <Field label={ts('checkout.phone', 'Phone')} required error={errors.phoneNumber}>
-          {p => <TextInput {...p} type="tel" inputMode="tel" autoComplete="tel" value={form.phoneNumber} onChange={e => set('phoneNumber', e.target.value)} invalid={!!errors.phoneNumber} />}
-        </Field>
+        {cf.show('phone') && (
+          <Field label={ts('checkout.phone', 'Phone')} required={cf.required('phone')} error={errors.phoneNumber}>
+            {p => <TextInput {...p} type="tel" inputMode="tel" autoComplete="tel" value={form.phoneNumber} onChange={e => set('phoneNumber', e.target.value)} invalid={!!errors.phoneNumber} />}
+          </Field>
+        )}
       </div>
       <Field label={ts('addresses.country', 'Country')} required error={errors.country}>
         {p => (
@@ -50,19 +54,27 @@ function AddressForm({ book }: { book: Book }) {
       <Field label={ts('checkout.address', 'Address')} required error={errors.addressLine1}>
         {p => <TextInput {...p} autoComplete="address-line1" value={form.addressLine1} onChange={e => set('addressLine1', e.target.value)} invalid={!!errors.addressLine1} />}
       </Field>
-      <Field label={ts('checkout.apartment', 'Apartment, suite, etc. (optional)')}>
-        {p => <TextInput {...p} autoComplete="address-line2" value={form.addressLine2 ?? ''} onChange={e => set('addressLine2', e.target.value)} />}
-      </Field>
+      {cf.show('addressLine2') && (
+        <Field label={ts('checkout.apartment', 'Apartment, suite, etc. (optional)')}>
+          {p => <TextInput {...p} autoComplete="address-line2" value={form.addressLine2 ?? ''} onChange={e => set('addressLine2', e.target.value)} />}
+        </Field>
+      )}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label={ts('checkout.city', 'City')} required error={errors.city}>
-          {p => <TextInput {...p} autoComplete="address-level2" value={form.city} onChange={e => set('city', e.target.value)} invalid={!!errors.city} />}
-        </Field>
-        <Field label={ts('pg.state_province', 'State / province')} required error={errors.state}>
-          {p => <TextInput {...p} autoComplete="address-level1" value={form.state} onChange={e => set('state', e.target.value)} invalid={!!errors.state} />}
-        </Field>
-        <Field label={ts('checkout.postalCode', 'Postal code')} required error={errors.zipCode}>
-          {p => <TextInput {...p} autoComplete="postal-code" value={form.zipCode} onChange={e => set('zipCode', e.target.value)} invalid={!!errors.zipCode} />}
-        </Field>
+        {cf.show('city') && (
+          <Field label={ts('checkout.city', 'City')} required={cf.required('city')} error={errors.city}>
+            {p => <TextInput {...p} autoComplete="address-level2" value={form.city} onChange={e => set('city', e.target.value)} invalid={!!errors.city} />}
+          </Field>
+        )}
+        {cf.show('state') && (
+          <Field label={ts('pg.state_province', 'State / province')} required={cf.required('state')} error={errors.state}>
+            {p => <TextInput {...p} autoComplete="address-level1" value={form.state} onChange={e => set('state', e.target.value)} invalid={!!errors.state} />}
+          </Field>
+        )}
+        {cf.show('zipCode') && (
+          <Field label={ts('checkout.postalCode', 'Postal code')} required={cf.required('zipCode')} error={errors.zipCode}>
+            {p => <TextInput {...p} autoComplete="postal-code" value={form.zipCode} onChange={e => set('zipCode', e.target.value)} invalid={!!errors.zipCode} />}
+          </Field>
+        )}
       </div>
       {book.saveError && <Notice tone="error">{book.saveError}</Notice>}
       <div className="flex flex-wrap items-center gap-4">

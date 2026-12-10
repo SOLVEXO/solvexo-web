@@ -2,7 +2,8 @@ import { getCurrencyDecimals } from '@/utils/currency';
 import type { AddressPayload } from '@/api/services/address';
 
 import { moneyText } from '../money';
-import { ts } from '@/utils/tStatic';
+import { fieldMode, type CheckoutFieldKey, type CheckoutFormConfig } from './useCheckoutForm';
+import { ts } from '@/utils/tStatic';
 import type { PixelEventParams } from '@/utils/trackingPixels';
 export { moneyText };
 
@@ -71,16 +72,19 @@ export function newAttemptKey(prefix: string, checkoutId: string): string {
 
 export type AddressErrors = Partial<Record<'recipientName' | 'phoneNumber' | 'addressLine1' | 'city' | 'state' | 'zipCode' | 'country', string>>;
 
-export function validateAddress(a: AddressPayload): AddressErrors {
+export function validateAddress(a: AddressPayload, cfg?: CheckoutFormConfig): AddressErrors {
   const e: AddressErrors = {};
+  const mode = (k: CheckoutFieldKey) => fieldMode(cfg, k);
   if (!a.recipientName.trim()) e.recipientName = ts('pg.enter_the_recipient_name', 'Enter the recipient name.');
-  const digits = a.phoneNumber.replace(/\D/g, '');
-  if (!a.phoneNumber.trim()) e.phoneNumber = ts('pg.enter_a_phone_number', 'Enter a phone number.');
-  else if (digits.length < 5) e.phoneNumber = ts('pg.enter_a_valid_phone_number', 'Enter a valid phone number.');
+  const digits = (a.phoneNumber ?? '').replace(/\D/g, '');
+  if (mode('phone') !== 'hidden') {
+    if (!(a.phoneNumber ?? '').trim()) { if (mode('phone') === 'required') e.phoneNumber = ts('pg.enter_a_phone_number', 'Enter a phone number.'); }
+    else if (digits.length < 5) e.phoneNumber = ts('pg.enter_a_valid_phone_number', 'Enter a valid phone number.');
+  }
   if (!a.addressLine1.trim()) e.addressLine1 = ts('pg.enter_the_street_address', 'Enter the street address.');
-  if (!a.city.trim()) e.city = ts('pg.enter_the_city', 'Enter the city.');
-  if (!a.state.trim()) e.state = ts('pg.enter_the_state_or_province', 'Enter the state or province.');
-  if (!a.zipCode.trim()) e.zipCode = ts('pg.enter_the_postal_code', 'Enter the postal code.');
+  if (mode('city') === 'required' && !(a.city ?? '').trim()) e.city = ts('pg.enter_the_city', 'Enter the city.');
+  if (mode('state') === 'required' && !(a.state ?? '').trim()) e.state = ts('pg.enter_the_state_or_province', 'Enter the state or province.');
+  if (mode('zipCode') === 'required' && !(a.zipCode ?? '').trim()) e.zipCode = ts('pg.enter_the_postal_code', 'Enter the postal code.');
   if (!(a.country ?? '').trim()) e.country = ts('pg.select_a_country', 'Select a country.');
   return e;
 }

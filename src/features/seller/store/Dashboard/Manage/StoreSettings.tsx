@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CheckoutFormSection, type CheckoutFormValue } from './CheckoutFormSection';
 import { Store, CreditCard, Globe, Lock, Clock, EyeOff, ShieldCheck, MapPin, Languages, Landmark, Boxes, Info, Palette } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { DigitalKindPicker } from '@/components/comman/DigitalKindPicker';
@@ -514,12 +515,14 @@ export function TaxesTab() {
 export function CustomerAccountsTab() {
   const { store, storeId, loading, refetch } = useStoreWorkspace();
   const [customerAccounts, setCustomerAccounts] = useState<'optional' | 'required'>('optional');
+  const [checkoutForm, setCheckoutForm] = useState<CheckoutFormValue>({});
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     if (!store) return;
     setCustomerAccounts(store.customerAccounts === 'required' ? 'required' : 'optional');
+    setCheckoutForm(store.checkoutForm ?? {});
   }, [store]);
 
   const handleSave = async () => {
@@ -527,9 +530,9 @@ export function CustomerAccountsTab() {
     setSaving(true);
     setSaveMsg(null);
     try {
-      await apiUpdateStore({ storeId, customerAccounts });
+      await apiUpdateStore({ storeId, customerAccounts, checkoutForm });
       refetch();
-      setSaveMsg({ ok: true, text: 'Customer accounts updated successfully.' });
+      setSaveMsg({ ok: true, text: 'Checkout settings updated successfully.' });
     } catch (err) {
       setSaveMsg({ ok: false, text: err instanceof Error ? err.message : 'Failed to update customer accounts.' });
     } finally {
@@ -537,7 +540,8 @@ export function CustomerAccountsTab() {
     }
   };
 
-  const isDirty = !!store && customerAccounts !== (store.customerAccounts === 'required' ? 'required' : 'optional');
+  const isDirty = !!store && (customerAccounts !== (store.customerAccounts === 'required' ? 'required' : 'optional')
+    || JSON.stringify(checkoutForm) !== JSON.stringify(store.checkoutForm ?? {}));
 
   if (loading) return null;
 
@@ -545,6 +549,7 @@ export function CustomerAccountsTab() {
     <div className="px-4 lg:px-7 py-6">
       <div className="flex flex-col gap-5">
         {storeId && <CustomerAccountsSection storeId={storeId} mode={customerAccounts} onMode={setCustomerAccounts} />}
+        <CheckoutFormSection value={checkoutForm} onChange={setCheckoutForm} />
       </div>
 
       <SaveBar isDirty={isDirty} saving={saving} onSave={handleSave} saveMsg={saveMsg} />
