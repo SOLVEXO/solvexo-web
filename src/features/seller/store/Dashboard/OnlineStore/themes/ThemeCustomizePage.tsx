@@ -370,6 +370,11 @@ export function ThemeCustomizePage() {
       hf.editor.edit(prev => ({ ...prev!, footer: { ...(prev!.footer ?? ft), showCurrency: value === 'true' } }));
       return;
     }
+    if (part === 'header' && !blockId && key === 'searchStyle') {
+      if (!hd || (value !== 'bar' && value !== 'icon')) return;
+      hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), searchStyle: value } }));
+      return;
+    }
     // Icon order dragged in the bar (comma list of search / account / wishlist / cart).
     if (part === 'header' && !blockId && key === 'iconsOrder') {
       if (!hd) return;

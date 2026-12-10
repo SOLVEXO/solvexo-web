@@ -23,7 +23,7 @@ const chip = (on: boolean) => ({
 const field = { border: '1px solid #cbd5e1', borderRadius: 8, padding: '4px 8px', fontSize: 12, background: '#fff', color: '#0f172a' } as const;
 
 type NavBlock = { type: string; enabled?: boolean; settings?: Record<string, unknown> & { label?: string; linkType?: string; pageSlug?: string; collectionId?: string; url?: string } };
-type HeaderLike = { topBarItems?: { id: string; label: string; zone: string }[]; blocks?: NavBlock[]; menuId?: string | null; ctaLabel?: string; showSearch?: boolean; showAccount?: boolean; showWishlist?: boolean; showCart?: boolean };
+type HeaderLike = { searchStyle?: string; topBarItems?: { id: string; label: string; zone: string }[]; blocks?: NavBlock[]; menuId?: string | null; ctaLabel?: string; showSearch?: boolean; showAccount?: boolean; showWishlist?: boolean; showCart?: boolean };
 
 /**
  * Customize preview only (renders nothing on the live store): a floating bar shown while the header is selected. The seller switches header
@@ -73,6 +73,7 @@ export function HeaderEditBar() {
           onDragStart={e => { e.dataTransfer.setData('text/plain', id); setDragIcon(id); }} onDragOver={e => { if (dragIcon) e.preventDefault(); }} onDrop={e => { e.preventDefault(); dropIcon(id); }} onDragEnd={() => setDragIcon(null)}
           style={{ ...chip(on), cursor: 'grab' }}>{'⋮⋮ '}{on ? '✓ ' : '+ '}{x.label}</button>;
       })}
+      {header.showSearch !== false && <button type="button" aria-pressed={header.searchStyle === 'bar'} onClick={() => edit(null, 'searchStyle', header.searchStyle === 'bar' ? 'icon' : 'bar')} style={chip(header.searchStyle === 'bar')}>{header.searchStyle === 'bar' ? '✓ ' : '+ '}Search bar</button>}
       <button type="button" aria-pressed={hasCta} onClick={() => edit(null, 'cta', hasCta ? 'off' : 'on')} style={chip(hasCta)}>{hasCta ? '✓ ' : '+ '}Button</button>
       <span style={{ width: 1, alignSelf: 'stretch', background: '#e2e8f0', margin: '0 2px' }} />
       <button type="button" onClick={() => edit(null, 'announcementPlacement', 'above')} style={chip(false)}>Announcement above</button>
