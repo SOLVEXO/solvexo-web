@@ -79,7 +79,6 @@ const RAW_NAV: { group: string; items: NavItem[]; collapsible?: boolean; groupIc
       { id: 'inventory',       Icon: ClipboardList, label: 'Inventory',       path: 'inventory',       requiredPermission: ['inventory.view', 'inventory.adjust', 'inventory.receive', 'inventory.transfer', 'inventory.count', 'inventory.approve', 'purchase_orders.manage', 'settings.locations.manage'] },
       { id: 'categories',      Icon: FolderTree,    label: 'Categories',      path: 'categories',      requiredPermission: ['products.view', 'categories.manage'] },
       { id: 'collections',     Icon: Layers,        label: 'Collections',     path: 'collections',     requiredPermission: ['products.view', 'collections.manage'] },
-      { id: 'quantity-offers', Icon: Percent,       label: 'Quantity offers', path: 'products/quantity-offers', requiredPermission: 'products.edit' },
     ],
   },
   {
@@ -294,7 +293,7 @@ const pick = (ids: string[]): NavItem[] => ids.map(byId).filter((i): i is NavIte
 const LAYOUT: { group: string; ids: string[]; collapsible?: boolean; groupIcon?: LucideIcon }[] = [
   { group: 'Overview', ids: ['dashboard', 'analytics'] },
   { group: 'Orders', collapsible: true, groupIcon: Package, ids: ['orders', 'draft-orders', 'returns', 'disputes', 'payment-proofs'] },
-  { group: 'Products', collapsible: true, groupIcon: ShoppingBag, ids: ['products', 'collections', 'quantity-offers', 'categories', 'inventory', 'gift-cards', 'subscriptions', 'digital', 'appointments'] },
+  { group: 'Products', collapsible: true, groupIcon: ShoppingBag, ids: ['products', 'collections', 'categories', 'inventory', 'gift-cards', 'subscriptions', 'digital', 'appointments'] },
   { group: 'Customers', collapsible: true, groupIcon: Users, ids: ['customers', 'wholesale', 'khata', 'reviews', 'product-questions', 'messages', 'online-store-contact', 'loyalty'] },
   { group: 'Growth', collapsible: true, groupIcon: TrendingUp, ids: ['growth', 'marketing', 'forms', 'messaging', 'creatives', 'seo'] },
   { group: 'Discounts', ids: ['discounts'] },

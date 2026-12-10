@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { Button, Toggle } from '@/components/comman/ui';
-import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
+import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { useToast } from '@/contexts/ToastContext';
 import { apiGetStoreQuantityOffer, apiSetStoreQuantityOffer } from '@/api/services/product';
 import { apiListCollections, type CollectionData } from '@/api/services/collections';
 import { QuantityTiersEditor, tierRowsError, tierRowsFrom, tierRowsPayload, type TierRow } from './QuantityTiersEditor';
 
-/** Store-wide quantity offer ("any 2 items = 5% off"). A product's own offer (Edit product) wins over it. */
-export default function StoreQuantityOffers() {
-  const { storeId, store } = useStoreWorkspace();
+/** Store-wide quantity offer ("any 2 items = 5% off"). A product's own offer (Edit product) wins over it. Lives in Discounts → Quantity offers. */
+export function QuantityOffersPanel({ storeId, currency }: { storeId: string; currency?: string }) {
   const toast = useToast();
   const [enabled, setEnabled] = useState(false);
   const [rows, setRows] = useState<TierRow[]>([]);
@@ -42,46 +42,47 @@ export default function StoreQuantityOffers() {
     finally { setSaving(false); }
   };
 
-  return (
-    <>
-      <StorePageHeader title="Quantity offers" subtitle="Give buyers a discount when they buy more of the same product." />
-      <div className="px-4 lg:px-7 pt-5 pb-10 w-full space-y-5">
-        {state === 'loading' && <p className="text-[13px] text-ash">Loading…</p>}
-        {state === 'error' && (
-          <div role="alert" className="rounded-[10px] border border-bone bg-white p-4 text-[13px]">
-            Could not load. <button type="button" className="underline" onClick={() => { setState('loading'); setTick((n) => n + 1); }}>Try again</button>
-          </div>
-        )}
-        {state === 'ready' && (
-          <div className="bg-white border border-bone rounded-[10px] overflow-hidden">
-            <div className="px-5 py-4 flex items-center justify-between gap-3 border-b border-bone">
-              <div>
-                <p className="text-[13px] font-semibold text-charcoal">Store-wide offer</p>
-                <p className="text-[12px] text-ash">Applies to products that have no offer of their own. Not used on name-your-price or wholesale prices.</p>
-              </div>
-              <Toggle checked={enabled} onChange={setEnabled} />
-            </div>
-            <div className="px-5 py-4 space-y-4">
-              <QuantityTiersEditor rows={rows} onChange={setRows} currency={store?.baseCurrency} />
-              <div>
-                <p className="text-[13px] font-semibold text-charcoal mb-1">Which products</p>
-                <p className="text-[12px] text-ash mb-2">Leave all unticked to apply it to every product, or tick collections.</p>
-                <div className="flex flex-wrap gap-2">
-                  {collections.map((c) => {
-                    const on = picked.includes(c._id);
-                    return (
-                      <button key={c._id} type="button" aria-pressed={on} onClick={() => setPicked(on ? picked.filter((x) => x !== c._id) : [...picked, c._id])}
-                        className={`rounded-full border px-3 py-1 text-[12px] ${on ? 'border-charcoal bg-charcoal text-white' : 'border-bone bg-white text-charcoal'}`}>{c.name}</button>
-                    );
-                  })}
-                  {collections.length === 0 && <span className="text-[12px] text-ash">No manual collections yet: the offer applies to every product.</span>}
-                </div>
-              </div>
-              <Button type="button" onClick={save} disabled={saving || !!err}>{saving ? 'Saving…' : 'Save'}</Button>
-            </div>
-          </div>
-        )}
+  if (state === 'loading') return <p className="text-[13px] text-ash">Loading…</p>;
+  if (state === 'error') {
+    return (
+      <div role="alert" className="rounded-[10px] border border-bone bg-white p-4 text-[13px]">
+        Could not load. <button type="button" className="underline" onClick={() => { setState('loading'); setTick((n) => n + 1); }}>Try again</button>
       </div>
-    </>
+    );
+  }
+  return (
+    <div className="bg-white border border-bone rounded-[10px] overflow-hidden">
+      <div className="px-5 py-4 flex items-center justify-between gap-3 border-b border-bone">
+        <div>
+          <p className="text-[13px] font-semibold text-charcoal">Store-wide quantity offer</p>
+          <p className="text-[12px] text-ash">Applies to products that have no offer of their own (set a product's own offer in Edit product → Selling options). Not used on name-your-price or wholesale prices.</p>
+        </div>
+        <Toggle checked={enabled} onChange={setEnabled} />
+      </div>
+      <div className="px-5 py-4 space-y-4">
+        <QuantityTiersEditor rows={rows} onChange={setRows} currency={currency} />
+        <div>
+          <p className="text-[13px] font-semibold text-charcoal mb-1">Which products</p>
+          <p className="text-[12px] text-ash mb-2">Leave all unticked to apply it to every product, or tick collections.</p>
+          <div className="flex flex-wrap gap-2">
+            {collections.map((c) => {
+              const on = picked.includes(c._id);
+              return (
+                <button key={c._id} type="button" aria-pressed={on} onClick={() => setPicked(on ? picked.filter((x) => x !== c._id) : [...picked, c._id])}
+                  className={`rounded-full border px-3 py-1 text-[12px] ${on ? 'border-charcoal bg-charcoal text-white' : 'border-bone bg-white text-charcoal'}`}>{c.name}</button>
+              );
+            })}
+            {collections.length === 0 && <span className="text-[12px] text-ash">No manual collections yet: the offer applies to every product.</span>}
+          </div>
+        </div>
+        <Button type="button" onClick={save} disabled={saving || !!err}>{saving ? 'Saving…' : 'Save'}</Button>
+      </div>
+    </div>
   );
+}
+
+/** Old address (Products → Quantity offers): now part of Discounts. */
+export default function StoreQuantityOffers() {
+  const { storeId } = useStoreWorkspace();
+  return <Navigate to={`/store/${storeId}/discounts?type=offers`} replace />;
 }

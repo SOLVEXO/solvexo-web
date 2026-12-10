@@ -1,4 +1,7 @@
 import { DiscountCodes } from './DiscountCodes';
+import { DiscountSummary, useDiscountPerformance, usePerfColumns, type PerfRange } from './DiscountPerformance';
+import { QuantityOffersPanel } from '@/features/seller/store/Dashboard/StoreSection/products/StoreQuantityOffers';
+import { formatMoney } from '@/utils/currency';
 import { useUrlTab } from '@/hooks/useUrlTab';
 import { storeUrlFor } from '@/features/seller/store/Dashboard/Operations/marketing/emailDesign';
 import { CartUpsellCard } from '@/features/seller/store/Dashboard/StoreSection/products/MerchandisingCard';
@@ -339,7 +342,11 @@ export default function StoreDiscounts() {
   const [loading, setLoading] = useState(true);
   const [categoryTree, setCategoryTree] = useState<CategoryNode[]>([]);
   // Shopify's Discounts page has two methods: a code the customer types, or an automatic discount.
-  const [method, setMethod] = useUrlTab<'codes' | 'automatic'>('codes', { param: 'type', allowed: ['codes', 'automatic'] });
+  const [method, setMethod] = useUrlTab<'codes' | 'automatic' | 'offers'>('codes', { param: 'type', allowed: ['codes', 'automatic', 'offers'] });
+  const [range, setRange] = useState<PerfRange>('30d');
+  const perf = useDiscountPerformance(storeId, range);
+  const codePerf = usePerfColumns(perf.rows, perf.currency, perf.state, 'code', (c: any) => String(c.code));
+  const autoPerf = usePerfColumns(perf.rows, perf.currency, perf.state, 'automatic', (d: any) => String(d._id));
   const [createCodeOpen, setCreateCodeOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AutomaticDiscount | null>(null);
@@ -472,6 +479,7 @@ export default function StoreDiscounts() {
             <Button
               variant="primary"
               icon={<Plus size={14} />}
+              className={method === 'offers' ? 'hidden' : undefined}
               onClick={() => { if (method === 'codes') setCreateCodeOpen(true); else { setEditing(null); setModalOpen(true); } }}
             >
               Create discount
@@ -499,8 +507,10 @@ export default function StoreDiscounts() {
           </div>
         )}
 
+        <DiscountSummary rows={perf.rows} currency={perf.currency} state={perf.state} range={range} onRange={setRange} onRetry={perf.reload} />
+
         <div role="tablist" aria-label="Discount method" className="flex items-center gap-1 mb-4 border-b border-bone">
-          {([['codes', 'Discount codes'], ['automatic', 'Automatic discounts']] as const).map(([id, label]) => (
+          {([['codes', 'Discount codes'], ['automatic', 'Automatic discounts'], ['offers', 'Quantity offers']] as const).map(([id, label]) => (
             <button
               key={id}
               role="tab"
@@ -513,12 +523,12 @@ export default function StoreDiscounts() {
           ))}
         </div>
 
-        {method === 'codes' && <DiscountCodes storeId={storeId} storeCurrency={storeCurrency} storeUrl={storeUrlFor(store as never)} createOpen={createCodeOpen} onCreateClose={() => setCreateCodeOpen(false)} />}
+        {method === 'codes' && <DiscountCodes storeId={storeId} storeCurrency={storeCurrency} storeUrl={storeUrlFor(store as never)} perfColumns={codePerf as never} createOpen={createCodeOpen} onCreateClose={() => setCreateCodeOpen(false)} />}
 
         {method === 'automatic' && (
         <div className="bg-white border border-bone rounded-xl overflow-hidden">
           <Table
-            columns={columns}
+            columns={[...columns.slice(0, -1), ...(autoPerf as never[]), ...columns.slice(-1)]}
             data={discounts}
             keyExtractor={d => d._id}
             loading={loading}
@@ -530,6 +540,29 @@ export default function StoreDiscounts() {
             }}
           />
         </div>
+        )}
+
+        {method === 'offers' && (
+          <div className="space-y-5">
+            <QuantityOffersPanel storeId={storeId} currency={storeCurrency} />
+            <div className="bg-white border border-bone rounded-xl overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-bone"><p className="text-[13px] font-semibold text-carbon">Results</p></div>
+              {perf.state !== 'ready' ? (
+                <p className="px-5 py-4 text-[12.5px] text-slate">{perf.state === 'error' ? 'Could not load results.' : 'Loading…'}</p>
+              ) : perf.rows.filter(r => r.type === 'quantity_offer').length === 0 ? (
+                <p className="px-5 py-4 text-[12.5px] text-slate">No order used a quantity offer in this period.</p>
+              ) : (
+                <table className="w-full text-[12.5px]">
+                  <thead><tr className="text-left text-slate"><th className="px-5 py-2 font-medium">Offer</th><th className="px-3 py-2 font-medium">Orders</th><th className="px-3 py-2 font-medium">Sales</th><th className="px-3 py-2 font-medium">Discount given</th></tr></thead>
+                  <tbody>
+                    {perf.rows.filter(r => r.type === 'quantity_offer').map(r => (
+                      <tr key={r.id ?? r.name} className="border-t border-bone"><td className="px-5 py-2 text-carbon">{r.name}</td><td className="px-3 py-2">{r.orders}</td><td className="px-3 py-2">{formatMoney(r.netSales, perf.currency)}</td><td className="px-3 py-2">{formatMoney(r.discountAmount, perf.currency)}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
         )}
       </div>
 

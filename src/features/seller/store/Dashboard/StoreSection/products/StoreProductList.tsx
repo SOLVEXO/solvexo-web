@@ -308,7 +308,7 @@ export default function StoreProductList() {
         subtitle={loading ? 'Loading…' : `${totalProducts} product${totalProducts !== 1 ? 's' : ''}`}
         actions={
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={() => navigate(`/store/${storeId}/products/quantity-offers`)}>Quantity offers</Button>
+            <Button size="sm" variant="outline" onClick={() => navigate(`/store/${storeId}/discounts?type=offers`)}>Quantity offers</Button>
 {canImport && (
                 <BulkImportButton
                   entityLabel="digital products"

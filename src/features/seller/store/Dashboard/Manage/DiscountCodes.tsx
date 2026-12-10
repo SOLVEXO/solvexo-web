@@ -236,7 +236,7 @@ function ShareLinkModal({ coupon, link, onClose }: { coupon: Coupon; link: strin
   );
 }
 
-export function DiscountCodes({ storeId, storeCurrency, storeUrl, createOpen, onCreateClose }: { storeId: string; storeCurrency: string; storeUrl: string | null; createOpen: boolean; onCreateClose: () => void }) {
+export function DiscountCodes({ storeId, storeCurrency, storeUrl, createOpen, onCreateClose, perfColumns }: { perfColumns?: TableColumn<Coupon>[]; storeId: string; storeCurrency: string; storeUrl: string | null; createOpen: boolean; onCreateClose: () => void }) {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -320,6 +320,7 @@ export function DiscountCodes({ storeId, storeCurrency, storeUrl, createOpen, on
       },
     },
     { key: 'used', header: 'Used', render: c => <span className="text-[12.5px] text-carbon">{c.usageCount}{c.usageLimit != null ? ` / ${c.usageLimit}` : ''}</span> },
+    ...(perfColumns ?? []),
     { key: 'status', header: 'Status', render: c => { const s = couponStatus(c); return <Badge color={s.color}>{s.label}</Badge>; } },
     {
       key: 'dates', header: 'Active dates', render: c => (

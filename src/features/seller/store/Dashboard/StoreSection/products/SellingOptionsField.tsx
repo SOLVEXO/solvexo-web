@@ -102,7 +102,7 @@ export function SellingOptionsField({ value, onChange }: { value: SellingOptions
         <div className="space-y-2">
           <div>
             <p className="text-[13px] font-semibold text-charcoal">Quantity offers</p>
-            <p className="text-[12px] text-ash">Discount when buyers take more, e.g. 2 pcs = 5% off. Leave empty to use your store-wide offer (Products, then Quantity offers).</p>
+            <p className="text-[12px] text-ash">Discount when buyers take more, e.g. 2 pcs = 5% off. Leave empty to use your store-wide offer (Discounts, then Quantity offers).</p>
           </div>
           <QuantityTiersEditor rows={value.offers} onChange={(v) => set('offers', v)} />
         </div>
