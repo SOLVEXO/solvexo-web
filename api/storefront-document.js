@@ -128,7 +128,8 @@ function heroPreloadTag(home) {
     const rest = raw.slice(cut).replace(/^w_\d+,c_limit,q_auto,f_auto\//, '');
     const at = (w) => `${raw.slice(0, cut)}w_${w},c_limit,q_auto,f_auto/${rest}`;
     const srcset = HERO_WIDTHS.map((w) => `${at(w)} ${w}w`).join(', ');
-    return `\n    <link rel="preload" as="image" href="${at(1440)}" imagesrcset="${srcset}" imagesizes="100vw" fetchpriority="high">`;
+    const origin = raw.slice(0, raw.indexOf('/', 8));
+    return `\n    <link rel="preconnect" href="${origin}">\n    <link rel="preload" as="image" href="${at(1440)}" imagesrcset="${srcset}" imagesizes="100vw" fetchpriority="high">`;
   } catch {
     return '';
   }
@@ -155,9 +156,10 @@ function injectBoot(html, boot, { omitHome = false } = {}) {
     ink: hexOr(theme.theme?.textColor, '#111111'),
     accent: hexOr(theme.theme?.primaryColor, '#111111'),
   };
-  const head = `<style>html,body{background:${palette.bg}}</style>${heroPreloadTag(boot.home)}\n    <script>window.__SX_BOOT__=${json};</script>`;
+  const head = `<style>html,body{background:${palette.bg}}</style>\n    <script>window.__SX_BOOT__=${json};</script>`;
   const themeId = typeof theme.themeDefinitionId === 'string' ? theme.themeDefinitionId : '';
-  const withHead = html.replace('</head>', () => `    ${head}\n  </head>`);
+  // The hero picture goes FIRST in <head>, before the long list of script preloads that follow, so it is requested at once.
+  const withHead = html.replace('<head>', () => `<head>${heroPreloadTag(boot.home)}`).replace('</head>', () => `    ${head}\n  </head>`);
   // The markers let `injectSsr` swap the placeholder for the real server-rendered page.
   const withBody = withHead.replace(/<div id="root">\s*<\/div>/, () => `<div id="root"><!--sx-root-->${skeletonHtml(themeId, palette)}<!--/sx-root--></div>`);
   return { html: withBody, inlined: true };
