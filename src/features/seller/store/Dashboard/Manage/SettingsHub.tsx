@@ -211,9 +211,9 @@ const TAB_PERMS: Record<string, string[]> = {
   'content-types': ['content.menus.manage', 'content.metaobjects.manage'], 'activity-log': ['settings.general.manage'],
   // Store owner only: the verification endpoints are seller-only, so no staff permission unlocks this tab.
   verification: [],
-  // Store owner only: it brings a whole store in (the API is seller-only).
-  'move-from-shopify': [],
-  'move-from-wordpress': [],
+  // Brings a whole store in: the owner, or staff whose role has store_moves.manage (Store Manager has it).
+  'move-from-shopify': ['store_moves.manage'],
+  'move-from-wordpress': ['store_moves.manage'],
   shipping: ['settings.shipping.manage'], checkout: ['checkout_rules.view', 'checkout_rules.manage'],
   'cod-protection': ['settings.payments.manage'], developers: ['settings.general.manage'],
   taxes: ['settings.taxes.manage'], 'customer-accounts': ['settings.general.manage'],
