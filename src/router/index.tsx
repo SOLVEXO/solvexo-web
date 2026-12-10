@@ -138,6 +138,7 @@ const SellerMessages = lazy(() => import('@/features/seller/dashboard/SellerMess
 const StoreDashboard = lazy(() => import('@/features/seller/store/Dashboard/StoreDashboard'));
 const StoreNotFound = lazy(() => import('@/features/seller/store/Dashboard/StoreNotFound'));
 const StoreProductList = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/products/StoreProductList'));
+const StoreQuantityOffers = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/products/StoreQuantityOffers'));
 const StoreAddProduct = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/products/StoreAddProduct'));
 const StoreBulkEditor = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/products/bulk-editor/BulkEditorPage'));
 const StoreEditProduct = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/products/StoreEditProduct'));
@@ -493,6 +494,7 @@ const mainRouter = createBrowserRouter([
           { path: 'reorder-suggestions',               element: <ReorderSuggestions /> },
           { path: 'products',                         element: <StoreProductList /> },
           { path: 'products/add',                     element: <StoreAddProduct /> },
+          { path: 'products/quantity-offers',          element: <StoreQuantityOffers /> },
           { path: 'products/bulk-editor',              element: <StoreBulkEditor /> },
           { path: 'products/edit/:productId',         element: <StoreEditProduct /> },
           { path: 'products/detail/:productId',       element: <StoreProductDetail /> },

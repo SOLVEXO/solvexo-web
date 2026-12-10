@@ -1,0 +1,72 @@
+import { ts } from '../../../../utils/tStatic';
+
+export interface QuantityTier { qty: number; label: string; type: 'percent' | 'fixed'; value: number }
+
+/** Same maths as the server (`common/quantity-offers.util.ts`): the highest tier whose quantity is reached. */
+export function pickTier(tiers: QuantityTier[] | null | undefined, qty: number): QuantityTier | null {
+  let hit: QuantityTier | null = null;
+  for (const t of tiers ?? []) if (qty >= t.qty) hit = t;
+  return hit;
+}
+
+export function tierUnitPrice(price: number, tier: QuantityTier): number {
+  const unit = tier.type === 'fixed' ? tier.value / tier.qty : price * (1 - tier.value / 100);
+  return Math.min(price, Math.round(unit * 100) / 100);
+}
+
+export interface OfferRow { tier: QuantityTier; total: number; original: number; savePct: number }
+
+/** One row per tier: what that many units cost together, what they cost without the offer, and the saving. */
+export function offerRows(tiers: QuantityTier[], price: number): OfferRow[] {
+  return tiers.map((tier) => {
+    const unit = tierUnitPrice(price, tier);
+    const total = Math.round(unit * tier.qty * 100) / 100;
+    const original = Math.round(price * tier.qty * 100) / 100;
+    return { tier, total, original, savePct: original > 0 ? Math.round((1 - total / original) * 100) : 0 };
+  });
+}
+
+export interface OfferColors { accent?: string; accentInk?: string; border?: string; radius?: number }
+
+/**
+ * Tier cards ("SINGLE / 2 PCS - Save 5%"). Pure markup that inherits the page's text colour; each theme passes its own
+ * accent, border and radius. Renders nothing without tiers. Picking a card sets the quantity; the server prices the line.
+ */
+export function QuantityOfferCards({ tiers, price, qty, onQty, show, colors }: {
+  tiers: QuantityTier[] | undefined | null;
+  price: number;
+  qty: number;
+  onQty: (n: number) => void;
+  show: (n: number, compare?: boolean) => string;
+  colors?: OfferColors;
+}) {
+  if (!tiers || tiers.length === 0 || !(price > 0)) return null;
+  const rows = offerRows(tiers, price);
+  const active = pickTier(tiers, qty);
+  const accent = colors?.accent ?? 'currentColor';
+  return (
+    <div role="radiogroup" aria-label={ts('product.quantityOffers', 'Quantity offers')} className="my-3 grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(rows.length, 3)}, minmax(0, 1fr))` }}>
+      {rows.map(({ tier, total, original, savePct }) => {
+        const on = active?.qty === tier.qty;
+        return (
+          <button
+            key={tier.qty} type="button" role="radio" aria-checked={on} onClick={() => onQty(tier.qty)}
+            className="flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-1 bg-transparent px-2 py-3 text-center"
+            style={{ color: 'inherit', border: `2px solid ${on ? accent : (colors?.border ?? 'rgba(128,128,128,.35)')}`, borderRadius: colors?.radius ?? 12, background: on ? 'color-mix(in srgb, currentColor 6%, transparent)' : 'transparent' }}
+          >
+            <span className="flex items-center gap-2 text-sm font-bold">
+              {savePct > 0 && (
+                <span className="rounded px-1.5 py-0.5 text-[10px] font-bold" style={{ background: accent, color: colors?.accentInk ?? '#fff' }}>
+                  {ts('product.savePct', 'SAVE {{pct}}%', { pct: savePct })}
+                </span>
+              )}
+              {tier.label}
+            </span>
+            <span className="text-sm">{show(total)}</span>
+            {savePct > 0 && <span className="text-xs line-through opacity-60">{show(original)}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

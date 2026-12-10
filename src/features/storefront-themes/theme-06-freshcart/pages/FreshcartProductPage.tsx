@@ -1,3 +1,4 @@
+import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { PayWhatYouWantField, usePayWhatYouWant } from '../../core/product/payWhatYouWant';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
 import { VariantOptionPicker } from '../../core/product/VariantOptionPicker';
@@ -299,6 +300,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
               </div>
             )}
             {!wholesale.locked && wholesalePrice && !wholesalePrice.available && wholesalePrice.error && <p role="alert" className="mt-2 text-xs font-medium" style={{ color: t.colors.danger }}>{wholesalePrice.error}</p>}
+            {!pw.enabled && !wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail?.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ radius: 8 }} />}
             {!wholesale.locked && <PayWhatYouWantField pw={pw} currency={String(variant?.currency ?? store.baseCurrency ?? '')} />}
             {!wholesale.locked && (
               <div className="mt-4 flex flex-wrap items-center gap-3">

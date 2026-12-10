@@ -1,3 +1,4 @@
+import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { PayWhatYouWantField, usePayWhatYouWant } from '../../core/product/payWhatYouWant';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
 import { cased } from '../../textCase';
@@ -240,6 +241,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             {!wholesale.locked && <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />}
 
             {!wholesale.locked && <GravityGiftWrapBox checked={giftWrap} onChange={setGiftWrap} />}
+            {!pw.enabled && !wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ radius: 0 }} />}
             {!wholesale.locked && <PayWhatYouWantField pw={pw} currency={String(variant.currency ?? store.baseCurrency ?? '')} />}
             {!wholesale.locked && (
               <GravityQtyBuy qty={safeQty} min={rules.min} max={rules.max} step={rules.step} onQty={n => setQty(clampQty(n, rules))} canBuy={canBuy && !pw.invalid} busy={busy}

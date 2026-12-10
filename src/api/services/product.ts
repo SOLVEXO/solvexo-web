@@ -144,6 +144,7 @@ export interface ProductSellingOptions {
   orderMaxQuantity?: number | null;
   orderQuantityStep?: number;
   preorder?: { enabled: boolean; availableOn: string | null };
+  quantityOffers?: { qty: number; label: string; type: 'percent' | 'fixed'; value: number }[];
 }
 
 export interface StoreProduct extends ProductSellingOptions {
@@ -1073,4 +1074,14 @@ export function apiGetTrendingProducts(storeId: string, limit = 12) {
 export interface ArchiveImpact { draftOrders: number; purchaseOrders: number; menus: number; carts: number; total: number }
 export function apiArchiveImpact(storeId: string, ids: string[]) {
   return client.get<never, ApiResponse<ArchiveImpact>>(`/api/products/store-products/${storeId}/archive-impact`, { params: { ids: ids.join(',') } });
+}
+
+// ── Quantity offers ("2 pcs = 5% off") ──
+export interface QuantityTierData { qty: number; label: string; type: 'percent' | 'fixed'; value: number }
+export interface StoreQuantityOfferData { enabled: boolean; collectionIds: string[]; tiers: QuantityTierData[] }
+export function apiGetStoreQuantityOffer(storeId: string) {
+  return client.get<never, StoreQuantityOfferData>(`/api/products/store-quantity-offer/${storeId}`);
+}
+export function apiSetStoreQuantityOffer(storeId: string, body: StoreQuantityOfferData) {
+  return client.put<never, StoreQuantityOfferData>(`/api/products/store-quantity-offer/${storeId}`, body);
 }

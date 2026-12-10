@@ -56,6 +56,7 @@ export interface MarketplaceProduct {
   _id:               string;
   /** "Name your price" (digital): the listed price is the suggested price, minPrice is the floor. */
   payWhatYouWant?:   { enabled: boolean; minPrice: number };
+  quantityOffers?:   { qty: number; label: string; type: 'percent' | 'fixed'; value: number }[];
   /** Brand / vendor label and seller-set selling options. */
   vendor?:           string;
   orderMinQuantity?: number;

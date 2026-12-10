@@ -1,19 +1,20 @@
 import { Field, Input, Toggle, DateField, ColorField } from '@/components/comman/ui';
-import type { ProductSellingOptions } from '@/api/services/product';
+import type { ProductSellingOptions, QuantityTierData } from '@/api/services/product';
+import { QuantityTiersEditor, tierRowsFrom, tierRowsPayload, type TierRow } from './QuantityTiersEditor';
 import { badgeAccent } from '@/features/storefront-themes/cardBadgeTheme';
 
 /** Form-state shape (strings so inputs stay editable); `sellingOptionsPayload` turns it into the API fields. */
 export interface SellingOptionsForm {
-  vendor: string; cardBadgeText: string; cardBadgeColor: string; orderMin: string; orderMax: string; orderStep: string; preorder: boolean; preorderOn: string;
+  vendor: string; cardBadgeText: string; cardBadgeColor: string; orderMin: string; orderMax: string; orderStep: string; preorder: boolean; preorderOn: string; offers: TierRow[];
 }
 
-export const initSellingOptions: SellingOptionsForm = { vendor: '', cardBadgeText: '', cardBadgeColor: '', orderMin: '', orderMax: '', orderStep: '', preorder: false, preorderOn: '' };
+export const initSellingOptions: SellingOptionsForm = { vendor: '', cardBadgeText: '', cardBadgeColor: '', orderMin: '', orderMax: '', orderStep: '', preorder: false, preorderOn: '', offers: [] };
 
 /** Colour names older products saved before any colour could be chosen; they are shown (and saved again) as the colour itself. */
 const LEGACY_BADGE_COLORS: Record<string, string> = { dark: '#111827', green: '#15803D', red: '#DC2626', blue: '#2563EB', amber: '#F59E0B' };
 const toHex = (c: string | undefined) => (c && LEGACY_BADGE_COLORS[c]) || (c && /^#[0-9a-fA-F]{6}$/.test(c) ? c.toUpperCase() : '');
 
-export function sellingOptionsFromProduct(p: { vendor?: string; cardBadgeText?: string; cardBadgeColor?: string; orderMinQuantity?: number; orderMaxQuantity?: number | null; orderQuantityStep?: number; preorder?: { enabled: boolean; availableOn: string | null } }): SellingOptionsForm {
+export function sellingOptionsFromProduct(p: { vendor?: string; cardBadgeText?: string; cardBadgeColor?: string; orderMinQuantity?: number; orderMaxQuantity?: number | null; orderQuantityStep?: number; preorder?: { enabled: boolean; availableOn: string | null }; quantityOffers?: QuantityTierData[] }): SellingOptionsForm {
   return {
     vendor: p.vendor ?? '',
     cardBadgeText: p.cardBadgeText ?? '',
@@ -23,6 +24,7 @@ export function sellingOptionsFromProduct(p: { vendor?: string; cardBadgeText?: 
     orderStep: p.orderQuantityStep && p.orderQuantityStep > 1 ? String(p.orderQuantityStep) : '',
     preorder: !!p.preorder?.enabled,
     preorderOn: p.preorder?.availableOn ? p.preorder.availableOn.slice(0, 10) : '',
+    offers: tierRowsFrom(p.quantityOffers),
   };
 }
 
@@ -36,6 +38,7 @@ export function sellingOptionsPayload(f: SellingOptionsForm): ProductSellingOpti
     orderMaxQuantity: n(f.orderMax),
     orderQuantityStep: n(f.orderStep) ?? 1,
     preorder: { enabled: f.preorder, availableOn: f.preorder && f.preorderOn ? f.preorderOn : null },
+    quantityOffers: tierRowsPayload(f.offers),
   };
 }
 
@@ -95,6 +98,13 @@ export function SellingOptionsField({ value, onChange }: { value: SellingOptions
             <p className="text-[12px] text-ash">Buyers see a "Pre-order" button instead of "Add to Cart".</p>
           </div>
           <Toggle checked={value.preorder} onChange={v => set('preorder', v)} />
+        </div>
+        <div className="space-y-2">
+          <div>
+            <p className="text-[13px] font-semibold text-charcoal">Quantity offers</p>
+            <p className="text-[12px] text-ash">Discount when buyers take more, e.g. 2 pcs = 5% off. Leave empty to use your store-wide offer (Products, then Quantity offers).</p>
+          </div>
+          <QuantityTiersEditor rows={value.offers} onChange={(v) => set('offers', v)} />
         </div>
         {value.preorder && (
           <Field label="Expected ship date (optional)"><DateField value={value.preorderOn} onChange={e => set('preorderOn', e.target.value)} aria-label="Pre-order ship date" /></Field>

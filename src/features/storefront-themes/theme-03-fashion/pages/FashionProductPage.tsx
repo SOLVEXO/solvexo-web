@@ -1,3 +1,4 @@
+import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
 import { useProductReviews } from '../../core/hooks/useProductReviews';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -265,6 +266,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
     ),
     product_quantity: () => wholesale.locked ? null : (
       <div>
+        {!wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ accent: t.colors.ink, border: t.colors.border, radius: 14 }} />}
         <p className="m-0 mb-3 text-sm font-medium">{tr('product.quantity', 'Quantity')}</p>
         <div className="flex flex-wrap items-center gap-4">
           <div className="inline-flex items-center" style={{ border: `1px solid ${t.colors.border}`, borderRadius: 9999 }}>
