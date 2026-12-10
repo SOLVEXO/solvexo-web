@@ -36,7 +36,6 @@ export const STAFF_PERMISSIONS = [
   'checkout_rules.view', 'checkout_rules.manage',
   'experiments.view', 'experiments.manage',
   'apps.view', 'apps.manage',
-  'store_moves.manage',
   'pos.view', 'pos.sales.manage', 'pos.refund', 'pos.cash.manage', 'pos.team.manage', 'pos.devices.manage', 'pos.reports.view', 'pos.settings.manage',
   'analytics.view',
   'marketing.manage', 'discounts.manage',
@@ -50,6 +49,8 @@ export const STAFF_PERMISSIONS = [
   'loyalty.view', 'loyalty.manage', 'loyalty.points.award',
   'seo.view', 'seo.manage',
   'staff.manage',
+  // Settings → Move from Shopify / Move from WordPress (shown in the Settings group)
+  'store_moves.manage',
 ] as const;
 export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
 
@@ -174,13 +175,12 @@ export const PERMISSION_AREAS: { title: string; prefixes: string[] }[] = [
   { title: 'Checkout rules', prefixes: ['checkout_rules'] },
   { title: 'A/B experiments', prefixes: ['experiments'] },
   { title: 'Apps', prefixes: ['apps'] },
-  { title: 'Store moves (Shopify, WordPress)', prefixes: ['store_moves'] },
   { title: 'Point of sale (POS)', prefixes: ['pos'] },
   { title: 'Customer credit (khata)', prefixes: ['khata'] },
   { title: 'Accounting', prefixes: ['accounting'] },
   { title: 'Online store', prefixes: ['onlinestore', 'content', 'files'] },
   { title: 'Finance', prefixes: ['finance'] },
-  { title: 'Settings, activity & team', prefixes: ['settings', 'activity_log', 'staff'] },
+  { title: 'Settings, activity & team', prefixes: ['settings', 'activity_log', 'staff', 'store_moves'] },
 ];
 
 /** Groups a permission list by area (only known permissions; anything unmatched lands in "Other"). */
