@@ -1,5 +1,4 @@
 import { Suspense, useEffect, useState, type ComponentType } from 'react';
-import { MemoryRouter } from 'react-router-dom';
 import type { CoreSectionPreviewContext } from '@/api/services/storefrontTypes';
 import { EditorPreviewCtx, useEditorPreview } from './editorPreview';
 import { FormPagePreview } from './FormPagePreview';
@@ -29,7 +28,7 @@ export function RealPagePreview({ ctx, colors }: { ctx: CoreSectionPreviewContex
   return (
     <div style={{ pointerEvents: 'none' }}>
       <EditorPreviewCtx.Provider value>
-        <MemoryRouter><Suspense fallback={<div style={{ minHeight: 240 }} />}><Page /></Suspense></MemoryRouter>
+        <Suspense fallback={<div style={{ minHeight: 240 }} />}><Page /></Suspense>
       </EditorPreviewCtx.Provider>
     </div>
   );
