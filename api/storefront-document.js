@@ -120,7 +120,7 @@ const HERO_WIDTHS = [480, 768, 1024, 1440, 1920, 2560];
  */
 function heroPreloadTag(home) {
   try {
-    const first = (home?.sections ?? []).find((s) => s && s.isActive !== false && s.visible !== false);
+    const first = (home?.sections ?? []).find((s) => s && s.enabled !== false && s.isActive !== false && s.visible !== false);
     if (!first || !/hero|banner|slideshow/i.test(String(first.type))) return '';
     const raw = first.blocks?.find((b) => typeof b?.settings?.imageUrl === 'string')?.settings.imageUrl ?? first.settings?.imageUrl;
     if (typeof raw !== 'string' || !raw.includes('res.cloudinary.com') || !raw.includes('/upload/') || /["<>\s]/.test(raw)) return '';
