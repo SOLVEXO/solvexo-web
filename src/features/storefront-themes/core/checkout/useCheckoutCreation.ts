@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEditorPreview } from '../editorPreview';
 import { ts } from '@/utils/tStatic';
 import {
   apiAddShippingToCheckout, apiCreateCheckout, type Checkout, type CheckoutSummary, type ShippingSelectionPayload,
@@ -44,7 +45,8 @@ export interface CreationInput {
  * (used when the old one expired or was completed).
  */
 export function useCheckoutCreation(input: CreationInput) {
-  const wantKey = input.ready ? JSON.stringify([input.storeId, input.cartSig, input.choiceKey, input.buyNow, input.guest]) : null;
+  const inEditor = useEditorPreview(); // the Customize preview never creates a real checkout
+  const wantKey = input.ready && !inEditor ? JSON.stringify([input.storeId, input.cartSig, input.choiceKey, input.buyNow, input.guest]) : null;
   const [attempt, setAttempt] = useState(0);
   const runKey = wantKey === null ? null : `${wantKey}#${attempt}`;
   const [live, setLive] = useState<LiveCheckout | null>(null);

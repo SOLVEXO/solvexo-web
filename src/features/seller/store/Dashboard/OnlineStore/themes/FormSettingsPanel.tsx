@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { setEditorDraft } from '@/features/storefront-themes/core/editorPreview';
 import { Link } from 'react-router-dom';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { apiUpdateStore } from '@/api/services/store';
@@ -20,6 +21,7 @@ export function FormSettingsPanel({ scope }: { scope: string }) {
   const [freeShip, setFreeShip] = useState('');
   const [cartMsg, setCartMsg] = useState('');
   const [saving, setSaving] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
@@ -30,7 +32,15 @@ export function FormSettingsPanel({ scope }: { scope: string }) {
     setThankYou(store.checkoutThankYou ?? '');
     setFreeShip(store.cartSettings?.freeShippingAbove ? String(store.cartSettings.freeShippingAbove) : '');
     setCartMsg(store.cartSettings?.message ?? '');
+    setLoaded(true);
   }, [store]);
+
+  // Every change reaches the preview at once, before anything is saved.
+  useEffect(() => {
+    if (!loaded) return;
+    setEditorDraft({ checkoutForm: form, checkoutLabels: labels, checkoutFields: fields, checkoutThankYou: thankYou, cartSettings: { freeShippingAbove: Number(freeShip) > 0 ? Number(freeShip) : null, message: cartMsg } });
+  }, [loaded, form, labels, fields, thankYou, freeShip, cartMsg]);
+  useEffect(() => () => setEditorDraft(null), []);
 
   const save = async () => {
     if (!storeId || saving) return;
@@ -43,7 +53,7 @@ export function FormSettingsPanel({ scope }: { scope: string }) {
         await apiUpdateStore({ storeId, checkoutForm: form, checkoutLabels: labels, checkoutFields: fields, checkoutThankYou: thankYou });
       }
       refetch();
-      setMsg({ ok: true, text: 'Saved. Refresh the preview to see it.' });
+      setMsg({ ok: true, text: 'Saved.' });
     } catch (err) {
       setMsg({ ok: false, text: err instanceof Error ? err.message : 'Could not save.' });
     } finally { setSaving(false); }

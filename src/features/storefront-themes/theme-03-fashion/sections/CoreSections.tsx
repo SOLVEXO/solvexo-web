@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
 import { ts } from '@/utils/tStatic';
-import { FormPagePreview } from '../../core/FormPagePreview';
+import { RealPagePreview } from '../../core/RealPagePreview';
 import { columnCount } from '@/features/storefront/browse/gridLayout';
 import { lazy, Suspense, useContext } from 'react';
 import { FashionProductBrowser } from '../components/browse/FashionProductBrowser';
@@ -78,8 +78,8 @@ registerFashionSection('product_main', (section, _b, colors, _d, ctx) => {
   );
 });
 registerFashionSection('search_results', (_s, _b, colors) => <Placeholder title={ts('pg.search_results', 'Search results')} note="Matching products appear here." colors={colors} />);
-registerFashionSection('cart_items', (_s, _b, colors, _d, ctx) => ctx?.formPreview ? <SectionShell colors={colors}><FormPagePreview part="items" ctx={ctx} colors={colors as unknown as Record<string, string>} /></SectionShell> : <Placeholder title={ts('pg.cart_items', 'Cart items')} note="The shopper's cart lines appear here." colors={colors} />);
-registerFashionSection('cart_summary', (_s, _b, colors, _d, ctx) => ctx?.formPreview ? <SectionShell colors={colors}><FormPagePreview part="summary" ctx={ctx} colors={colors as unknown as Record<string, string>} /></SectionShell> : <Placeholder title={ts('cart.summaryTitle', 'Order summary')} note="Subtotal and the checkout button appear here." colors={colors} />);
+registerFashionSection('cart_items', (_s, _b, colors, _d, ctx) => ctx?.formPreview ? <RealPagePreview ctx={ctx} colors={colors as unknown as Record<string, string>} /> : <Placeholder title={ts('pg.cart_items', 'Cart items')} note="The shopper's cart lines appear here." colors={colors} />);
+registerFashionSection('cart_summary', (_s, _b, colors, _d, ctx) => ctx?.formPreview ? null : <Placeholder title={ts('cart.summaryTitle', 'Order summary')} note="Subtotal and the checkout button appear here." colors={colors} />);
 registerFashionSection('blog_post_list', (_s, _b, colors, _d, ctx) => <Placeholder title={ctx?.blogName ?? 'Blog'} note={ctx?.recentPostTitles?.join(' · ') || 'Your latest posts appear here.'} colors={colors} />);
-registerFashionSection('page_content', (_s, _b, colors, _d, ctx) => ctx?.formPreview ? <SectionShell colors={colors}><FormPagePreview part="page" ctx={ctx} colors={colors as unknown as Record<string, string>} /></SectionShell> : <Placeholder title="Main content" note="This page's form or list appears here. Add sections above or below it." colors={colors} />);
+registerFashionSection('page_content', (_s, _b, colors, _d, ctx) => ctx?.formPreview ? <RealPagePreview ctx={ctx} colors={colors as unknown as Record<string, string>} /> : <Placeholder title="Main content" note="This page's form or list appears here. Add sections above or below it." colors={colors} />);
 registerFashionSection('article_content', (_s, _b, colors, _d, ctx) => <Placeholder title={ctx?.articleTitle ?? 'Article'} note={ctx?.articleExcerpt ?? 'The article body appears here.'} colors={colors} />);

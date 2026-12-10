@@ -1057,7 +1057,7 @@ export function ThemeCustomizePage() {
       : needsProductPicker && previewProduct
         ? { product: previewProduct }
         : PREVIEW_PAGE_SCOPES.includes(scope) && workspaceStore
-          ? { formPreview: { pageKey: scope, settings: { checkoutForm: workspaceStore.checkoutForm, checkoutLabels: workspaceStore.checkoutLabels, checkoutFields: workspaceStore.checkoutFields, checkoutThankYou: workspaceStore.checkoutThankYou, cartSettings: workspaceStore.cartSettings } } }
+          ? { formPreview: { pageKey: scope, themeId: draftTheme?.themeDefinitionId ?? undefined, settings: { checkoutForm: workspaceStore.checkoutForm, checkoutLabels: workspaceStore.checkoutLabels, checkoutFields: workspaceStore.checkoutFields, checkoutThankYou: workspaceStore.checkoutThankYou, cartSettings: workspaceStore.cartSettings } } }
           : undefined;
 
   return (

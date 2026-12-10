@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { apiAddAddress, apiGetMyAddresses, type Address, type AddressPayload } from '@/api/services/address';
 import { useLoad } from '../pageHooks';
+import { useEditorPreview } from '../editorPreview';
 import { ts } from '@/utils/tStatic';
 
 export const EMPTY_ADDRESS: AddressPayload = {
@@ -8,7 +9,9 @@ export const EMPTY_ADDRESS: AddressPayload = {
 };
 
 /** Saved addresses of the signed-in (or guest) buyer + adding a new one. Selection is derived: the buyer's pick, else the default. */
-export function useAddressBook(active: boolean) {
+export function useAddressBook(activeIn: boolean) {
+  const inEditor = useEditorPreview();
+  const active = activeIn && !inEditor; // the Customize preview never loads or saves a real address
   const load = useLoad<Address[]>(() => (active ? apiGetMyAddresses().then(r => r.data ?? []) : Promise.resolve([])), [active]);
   const [added, setAdded] = useState<Address[]>([]);
   const [chosenId, setChosenId] = useState<string | null>(null);
