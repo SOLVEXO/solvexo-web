@@ -1,12 +1,12 @@
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 
-export type CheckoutFieldKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode';
+export type CheckoutFieldKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox';
 export type CheckoutFieldMode = 'required' | 'optional' | 'hidden';
 export type CheckoutFormConfig = Partial<Record<CheckoutFieldKey, CheckoutFieldMode>> | null | undefined;
 
 /** What a store gets when the seller never changed anything (the form as it always was). */
 export const CHECKOUT_FIELD_DEFAULTS: Record<CheckoutFieldKey, CheckoutFieldMode> = {
-  phone: 'required', addressLine2: 'optional', city: 'required', state: 'required', zipCode: 'required',
+  phone: 'required', addressLine2: 'optional', city: 'required', state: 'required', zipCode: 'required', orderNote: 'optional', discountBox: 'optional',
 };
 
 export function fieldMode(cfg: CheckoutFormConfig, key: CheckoutFieldKey): CheckoutFieldMode {

@@ -27,6 +27,7 @@ import { ShippingStep } from './ShippingStep';
 import type { ShipOption } from '../../../core/checkout/shippingOptions';
 import { useAddressBook } from '../../../core/checkout/useAddressBook';
 import { useCheckoutCreation } from '../../../core/checkout/useCheckoutCreation';
+import { useCheckoutForm } from '../../../core/checkout/useCheckoutForm';
 import { useCheckoutDiscounts } from '../../../core/checkout/useCheckoutDiscounts';
 import { useCheckoutPayment } from '../../../core/checkout/useCheckoutPayment';
 import { useShippingChoice } from '../../../core/checkout/useShippingChoice';
@@ -74,6 +75,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
   const credit = useStoreCredit({ storeId, checkout, setCheckout, loggedIn: loggedIn && !guest });
   // Nothing left to pay: store credit covers it, or the order is free (free download, 100% discount). The server decides which endpoint places it.
   const creditCoversAll = !!checkout && checkout.totalAmount <= 0;
+  const cf = useCheckoutForm();
   const discounts = useCheckoutDiscounts({ checkout, setCheckout, resyncCredit: credit.resync });
 
   // --- finishing: one-time side effects when an order is placed ---
@@ -196,7 +198,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
           )}
           {!isDigital && <AddressStep step={addressStep} book={book} pickup={!!ship.pickupSelected} />}
           {!isDigital && <ShippingStep step={shippingStep} ship={ship} priceText={priceText} dutiesNotice={!!summary?.internationalDutiesNotice} addressReady={addressOk} />}
-          {checkout && <Card><OrderNoteField key={checkout._id} checkoutId={checkout._id} initial={checkout.customerNote} /></Card>}
+          {checkout && cf.show('orderNote') && <Card><OrderNoteField key={checkout._id} checkoutId={checkout._id} initial={checkout.customerNote} /></Card>}
           <PaymentStep
             step={paymentStep} storeName={storeName} currency={currency} total={total} checkoutId={checkout?._id ?? null}
             waitingFor={waitingFor} creating={creation.creating} createError={creation.error} restart={creation.restart}
@@ -218,7 +220,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
             tax={rows.tax} includedTax={summary?.includedTaxAmount ?? 0} coupon={coupon} giftCard={giftCard} storeCredit={storeCredit}
             adjustment={rows.adjustment} total={total} estimate={!checkout}
           >
-            {checkout ? <DiscountPanel checkout={checkout} discounts={discounts} credit={credit} currency={currency} storeCreditShown={storeCredit} /> : null}
+            {checkout && cf.show('discountBox') ? <DiscountPanel checkout={checkout} discounts={discounts} credit={credit} currency={currency} storeCreditShown={storeCredit} /> : null}
           </OrderSummary>
         </div>
       </div>
