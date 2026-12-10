@@ -56,6 +56,8 @@ export default defineConfig(({ isSsrBuild }) => ({
           // Charts and Stripe are NOT grouped here any more: a named group also captured small shared pieces the
           // public pages need (part of React, prop-types), so the whole charts and Stripe bundles downloaded with the
           // home page. Left alone, the bundler keeps them in the lazy chunks of the dashboard and checkout pages.
+          // ~140 one-icon files used to be requested one by one (and preloaded in the head, competing with the hero picture): one chunk instead.
+          if (pkg === 'lucide-react') return 'vendor-icons';
           if (['socket.io-client', 'engine.io-client', 'socket.io-parser'].includes(pkg)) return 'vendor-socket';
           return undefined;
         },
