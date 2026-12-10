@@ -44,7 +44,7 @@ export function LedupLayout({ children }: { children: ReactNode }) {
         <style>{baseTypographyCss('main')}{cardBorderCss('.ld-product-card', baseTheme.cardBorder, t.colors.border)}</style>
         <LedupPreloader />
         <LedupNavbar />
-        <main className="flex-1 w-full">{children}</main>
+        <main className="min-h-[100svh] flex-1 w-full">{children}</main>
         <LedupFooter />
       </div>
       <LedupToaster />

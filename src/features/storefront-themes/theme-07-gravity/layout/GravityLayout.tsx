@@ -55,7 +55,7 @@ export function GravityLayout({ children }: { children: ReactNode }) {
           <GravityNavbar />
           <GravityPageBanner />
           {/* The header floats over the page: the home page starts with its hero and inner pages with the banner; checkout and the password page need room for the bar. */}
-          <main className={isHome ? 'w-full flex-1' : `mx-auto w-full max-w-[1720px] flex-1 [--gx-box-padx:0px] px-[50px] pb-16 max-[1299px]:px-[30px] max-[640px]:px-[15px] ${banner ? 'pt-10' : 'pt-[140px]'}`}>{children}</main>
+          <main className={isHome ? 'min-h-[100svh] w-full flex-1' : `min-h-[100svh] mx-auto w-full max-w-[1720px] flex-1 [--gx-box-padx:0px] px-[50px] pb-16 max-[1299px]:px-[30px] max-[640px]:px-[15px] ${banner ? 'pt-10' : 'pt-[140px]'}`}>{children}</main>
         </GravityPageTitleProvider>
         <GravityFooter />
       </div>

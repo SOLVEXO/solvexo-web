@@ -26,7 +26,7 @@ export function FashionLayout({ children }: { children: ReactNode }) {
         {above && announcement}
         <FashionNavbar />
         {!above && announcement}
-        <main className="flex-1">{children}</main>
+        <main className="min-h-[100svh] flex-1">{children}</main>
         <FashionFooter />
       </div>
       <FashionToaster />

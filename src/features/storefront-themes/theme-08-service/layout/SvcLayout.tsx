@@ -29,7 +29,7 @@ export function SvcLayout({ children }: { children: ReactNode }) {
         {above && announcement}
         <SvcNavbar />
         {!above && announcement}
-        <main className="flex-1">{children}</main>
+        <main className="min-h-[100svh] flex-1">{children}</main>
         <SvcFooter />
         {t.compare && <SvcCompareBar />}
       </div>

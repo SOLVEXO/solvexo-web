@@ -29,7 +29,7 @@ export function TechLayout({ children }: { children: ReactNode }) {
         {above && announcement}
         <TechNavbar />
         {!above && announcement}
-        <main className="flex-1">{children}</main>
+        <main className="min-h-[100svh] flex-1">{children}</main>
         <TechFooter />
         {t.compare && <TechCompareBar />}
       </div>
