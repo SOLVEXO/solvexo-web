@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { InlineEditProvider } from '@/features/storefront-themes/inlineEdit';
 import { HeaderEditBar } from '@/features/storefront-themes/navigation/HeaderEditBar';
+import { FooterEditBar } from '@/features/storefront-themes/navigation/FooterEditBar';
 import { StorefrontProvider, resolveStorefrontCfg, resolveStorefrontLink, type StorefrontContextValue } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicStore, type PublicStoreData, type StoreAnnouncementBar as StoreAnnouncementBarValue, type FloatingContactConfig } from '@/api/services/store';
 import { FloatingContactBar } from '@/features/storefront/FloatingContactBar';
@@ -506,7 +507,7 @@ export function ThemeLivePreview({
             dynamicSourceValues={dynamicSourceValues}
           />
         </div>
-        {showChrome && chrome('footer', withEdit('footer', <Footer />))}
+        {showChrome && chrome('footer', withEdit('footer', <><Footer />{selectedChrome === 'footer' && <FooterEditBar />}</>))}
         {floatingContact?.enabled && floatingContact.items?.length !== 0 && (
           <div style={{ pointerEvents: 'auto' }}>
             <FloatingContactBar config={floatingContact} brandColor={(t.colors as { accent?: string }).accent ?? '#25D366'} font={t.fonts.body} />

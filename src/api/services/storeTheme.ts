@@ -232,6 +232,8 @@ export interface StorefrontHeader {
   searchPosition?:      string;
   /** Where the icons group sits in the header (null/absent = the theme's own). */
   iconsPosition?:       'left' | 'center' | 'right' | null;
+  /** Order of the header icons (search / account / wishlist / cart); empty = the theme's own. */
+  iconsOrder?:          string[];
   /** Where the header button sits: next to the menu or on the right (null/absent = the theme's own). */
   ctaPosition?:         'menu' | 'right' | null;
   showCart?:            boolean;

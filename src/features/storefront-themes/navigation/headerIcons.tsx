@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Handbag, Heart, Search, ShoppingBag, ShoppingBasket, ShoppingCart, User, UserRound, CircleUser, type LucideIcon } from 'lucide-react';
 import type { HeaderIconSetDef } from '../themeManifest';
 import type { HeaderOptions } from './headerOptions';
+import { useStorefrontOptional } from '@/features/storefront/StorefrontContext';
 
 /**
  * Header icon system shared by every theme (headless logic + one tooltip/label/glyph component).
@@ -129,6 +130,9 @@ export function HeaderIconButton({
   className: string; wrapClassName?: string; style?: CSSProperties; badge?: ReactNode;
   align?: 'center' | 'end' | 'start'; base?: number; glyph?: ReactNode;
 }) {
+  const sf = useStorefrontOptional();
+  const orderList = (sf?.theme?.header as { iconsOrder?: string[] } | undefined)?.iconsOrder;
+  const at = Array.isArray(orderList) ? orderList.indexOf(kind) : -1;
   const below = prefs.labels === 'below';
   const text = prefs.tips?.[kind]?.trim() || label;
   const content = (
@@ -148,7 +152,7 @@ export function HeaderIconButton({
     '--tip-bg': tipBg, '--tip-ink': tipInk, '--tip-radius': `${skin.tipRadius}px`, '--tip-font': skin.tipFont, '--tip-shadow': tipShadow,
   } as CSSProperties;
   return (
-    <span className={`sx-hi ${wrapClassName ?? ''}`}>
+    <span className={`sx-hi ${wrapClassName ?? ''}`} style={at >= 0 ? { order: at } : undefined}>
       {to
         ? <Link to={to} className={cls} aria-label={aria} style={style}>{content}</Link>
         : <button type="button" className={cls} aria-label={aria} aria-expanded={expanded} aria-haspopup={popup ? 'true' : undefined} onClick={onClick} style={style}>{content}</button>}

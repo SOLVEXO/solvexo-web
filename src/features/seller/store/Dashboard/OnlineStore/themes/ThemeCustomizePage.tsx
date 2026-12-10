@@ -340,6 +340,43 @@ export function ThemeCustomizePage() {
       hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), [key]: value } }));
       return;
     }
+    // Announcement bar moved above / below the header (dragged in the bar).
+    if (part === 'header' && !blockId && key === 'announcementPlacement') {
+      if (value !== 'above' && value !== 'below') return;
+      hf.setAnnouncementForm(prev => ({ ...(prev ?? DEFAULT_ANNOUNCEMENT), placement: value }));
+      return;
+    }
+    // Top strip items: reorder (value "from,to") or move to another zone (value "index,zone").
+    if (part === 'header' && !blockId && (key === 'moveTop' || key === 'topZone')) {
+      if (!hd) return;
+      const items = [...(hd.topBarItems ?? [])];
+      const [a, b] = value.split(',');
+      const i = Number(a);
+      if (!Number.isInteger(i) || i < 0 || i >= items.length) return;
+      if (key === 'moveTop') {
+        const j = Number(b);
+        if (!Number.isInteger(j) || j < 0 || j >= items.length || i === j) return;
+        const [m] = items.splice(i, 1);
+        items.splice(j, 0, m);
+      } else {
+        if (!['left', 'center', 'right'].includes(b)) return;
+        items[i] = { ...items[i], zone: b as 'left' | 'center' | 'right' };
+      }
+      hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), topBarItems: items } }));
+      return;
+    }
+    if (part === 'footer' && !blockId && key === 'showCurrency') {
+      if (!ft) return;
+      hf.editor.edit(prev => ({ ...prev!, footer: { ...(prev!.footer ?? ft), showCurrency: value === 'true' } }));
+      return;
+    }
+    // Icon order dragged in the bar (comma list of search / account / wishlist / cart).
+    if (part === 'header' && !blockId && key === 'iconsOrder') {
+      if (!hd) return;
+      const order = value.split(',').filter(k => ['search', 'account', 'wishlist', 'cart'].includes(k));
+      hf.editor.edit(prev => ({ ...prev!, header: { ...(prev!.header ?? hd), iconsOrder: order } }));
+      return;
+    }
     // Header items switched on or off from the bar under the preview.
     if (part === 'header' && !blockId && ['showSearch', 'showAccount', 'showWishlist', 'showCart'].includes(key)) {
       if (!hd) return;
@@ -368,6 +405,40 @@ export function ThemeCustomizePage() {
       return;
     }
     if (!hd || !ft || !blockId) return;
+    if (part === 'header' && (key === 'moveChild' || key === 'removeChild') && !hd.menuId) {
+      const at = /^nav-(\d+)$/.exec(blockId);
+      const navs = hd.blocks.filter(b => b.type === 'nav_link' && b.enabled !== false);
+      const target = at ? navs[Number(at[1])] : undefined;
+      const kids = target && Array.isArray(target.settings?.children) ? [...(target.settings.children as unknown[])] : null;
+      if (!target || !kids) return;
+      const [a, b] = value.split(',').map(Number);
+      if (!Number.isInteger(a) || a < 0 || a >= kids.length) return;
+      if (key === 'removeChild') kids.splice(a, 1);
+      else { if (!Number.isInteger(b) || b < 0 || b >= kids.length || a === b) return; const [m] = kids.splice(a, 1); kids.splice(b, 0, m); }
+      hf.editor.edit(prev => ({ ...prev!, header: { ...hd, blocks: hd.blocks.map(x => (x === target ? { ...x, settings: { ...x.settings, children: kids } } : x)) } }));
+      return;
+    }
+    if (part === 'footer' && (key === 'moveBlock' || key === 'moveLink' || key === 'removeLink')) {
+      if (key === 'moveBlock') {
+        const from = ft.blocks.findIndex(b => b._id === blockId);
+        const to = ft.blocks.findIndex(b => b._id === value);
+        if (from < 0 || to < 0 || from === to) return;
+        const next = [...ft.blocks];
+        const [m] = next.splice(from, 1);
+        next.splice(to, 0, m);
+        hf.editor.edit(prev => ({ ...prev!, footer: { ...ft, blocks: next } }));
+        return;
+      }
+      const col = ft.blocks.find(b => b._id === blockId);
+      const links = col && Array.isArray(col.settings?.links) ? [...(col.settings.links as unknown[])] : null;
+      if (!col || !links) return;
+      const [a, b] = value.split(',').map(Number);
+      if (!Number.isInteger(a) || a < 0 || a >= links.length) return;
+      if (key === 'removeLink') links.splice(a, 1);
+      else { if (!Number.isInteger(b) || b < 0 || b >= links.length || a === b) return; const [m] = links.splice(a, 1); links.splice(b, 0, m); }
+      hf.editor.edit(prev => ({ ...prev!, footer: { ...ft, blocks: ft.blocks.map(x => (x === col ? { ...x, settings: { ...x.settings, links } } : x)) } }));
+      return;
+    }
     if (part === 'header') {
       // A menu link pointed somewhere else (type + page / collection / address); old target keys are cleared.
       if (key === 'setNav' && !hd.menuId) {
