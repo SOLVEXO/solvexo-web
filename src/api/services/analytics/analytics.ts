@@ -196,7 +196,7 @@ export interface VariantSalesRow {
   productId: string; variantId: string | null; name: string; sku: string | null; variantTitle: string | null;
   orders: number; units: number; grossSales: number; discounts: number; returns: number; netSales: number;
 }
-export interface DiscountSalesRow { type: 'code' | 'automatic' | 'campaign' | 'quantity_offer'; id: string | null; name: string; orders: number; discountAmount: number; grossSales: number; netSales: number }
+export interface DiscountSalesRow { type: 'code' | 'automatic' | 'campaign' | 'quantity_offer'; id: string | null; customers?: number; newCustomers?: number; name: string; orders: number; discountAmount: number; grossSales: number; netSales: number }
 export interface ChannelSalesRow extends SalesMoneyTotals { channel: string; label: string }
 
 export type SalesByDimension = 'variant' | 'discount' | 'channel';

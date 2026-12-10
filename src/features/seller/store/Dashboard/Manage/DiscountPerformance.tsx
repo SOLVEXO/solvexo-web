@@ -7,7 +7,7 @@ export const PERF_RANGES: { id: PerfRange; label: string }[] = [
   { id: '7d', label: 'Last 7 days' }, { id: '30d', label: 'Last 30 days' }, { id: '90d', label: 'Last 90 days' },
 ];
 
-export interface Perf { orders: number; discount: number; sales: number }
+export interface Perf { orders: number; discount: number; sales: number; customers: number; newCustomers: number }
 
 /** One report call for every discount kind (codes, automatic, quantity offers): what each one sold and cost. */
 export function useDiscountPerformance(storeId: string, range: PerfRange) {
@@ -29,7 +29,7 @@ export function useDiscountPerformance(storeId: string, range: PerfRange) {
 
 export function perfOf(rows: DiscountSalesRow[], type: DiscountSalesRow['type'], id: string): Perf | null {
   const r = rows.find((x) => x.type === type && x.id === id);
-  return r ? { orders: r.orders, discount: r.discountAmount, sales: r.netSales } : null;
+  return r ? { orders: r.orders, discount: r.discountAmount, sales: r.netSales, customers: r.customers ?? 0, newCustomers: r.newCustomers ?? 0 } : null;
 }
 
 /** The three performance cells used by every discount table: orders, sales, discount given (or a plain "No orders"). */
@@ -43,6 +43,7 @@ export function usePerfColumns(rows: DiscountSalesRow[], currency: string, state
     };
     return [
       { key: 'perf-orders', header: 'Orders', render: cell((p) => String(p.orders)) },
+      { key: 'perf-customers', header: 'Customers', render: cell((p) => `${p.customers}${p.customers ? ` (${p.newCustomers} new)` : ''}`) },
       { key: 'perf-sales', header: 'Sales', render: cell((p) => formatMoney(p.sales, currency)) },
       { key: 'perf-given', header: 'Discount given', render: cell((p) => formatMoney(p.discount, currency)) },
     ];
@@ -84,7 +85,7 @@ export function DiscountSummary({ rows, currency, state, range, onRange, onRetry
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Card label="Sales with a discount" value={v(formatMoney(sales, currency))} hint="Net sales of discounted orders" />
         <Card label="Discount given" value={v(formatMoney(given, currency))} hint="Money you gave away" />
-        <Card label="Times used" value={v(String(uses))} hint="Codes, automatic and quantity offers" />
+        <Card label="Times used" value={v(String(uses))} hint={state === 'ready' ? `${mine.reduce((s, r) => s + (r.newCustomers ?? 0), 0)} new customers` : undefined} />
         <Card label="Best discount" value={v(best ? best.name : 'None yet')} hint={state === 'ready' && best ? `${formatMoney(best.netSales, currency)} in sales` : undefined} />
       </div>
       {state === 'ready' && uses === 0 && (

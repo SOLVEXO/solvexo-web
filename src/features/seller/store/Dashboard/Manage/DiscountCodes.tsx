@@ -321,7 +321,7 @@ export function DiscountCodes({ storeId, storeCurrency, storeUrl, createOpen, on
     },
     { key: 'used', header: 'Used', render: c => <span className="text-[12.5px] text-carbon">{c.usageCount}{c.usageLimit != null ? ` / ${c.usageLimit}` : ''}</span> },
     ...(perfColumns ?? []),
-    { key: 'status', header: 'Status', render: c => { const s = couponStatus(c); return <Badge color={s.color}>{s.label}</Badge>; } },
+    { key: 'status', header: 'Status', render: c => { const s = couponStatus(c); return <div><Badge color={s.color}>{s.label}</Badge>{(c as any).failedAttempts > 0 && <p className="mt-1 text-[11px] text-red-600" title={(c as any).lastFailReason ?? ''}>{(c as any).failedAttempts} buyer{(c as any).failedAttempts === 1 ? '' : 's'} refused: {(c as any).lastFailReason ?? 'not valid'}</p>}</div>; } },
     {
       key: 'dates', header: 'Active dates', render: c => (
         <span className="text-[12px] text-slate whitespace-nowrap">
