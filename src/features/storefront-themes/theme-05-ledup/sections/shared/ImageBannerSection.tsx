@@ -38,7 +38,7 @@ export function ImageBannerSection({ section, colors }: SharedSectionProps) {
       <div className="relative mx-auto overflow-hidden" style={{ maxWidth: t.layout.maxWidth, borderRadius: t.sectionRadiusPx, background: colors.bgAlt, minHeight }}>
         {hasImage && (
           <img src={s.imageUrl} alt="" onError={() => setErrored(true)}
-            style={adapt ? { display: 'block', width: '100%', height: 'auto' } : { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: focalOf(s.focalPoint) }} />
+            style={adapt ? { display: 'block', width: '100%', height: 'auto', aspectRatio: 'auto 16 / 9' } : { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: focalOf(s.focalPoint) }} />
         )}
         {hasImage && overlay > 0 && <div aria-hidden className="absolute inset-0" style={{ background: `rgba(0,0,0,${overlay / 100})` }} />}
         <ImageLink settings={s} label={s.heading} />
