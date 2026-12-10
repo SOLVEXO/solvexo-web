@@ -162,7 +162,11 @@ export interface UpdateStorePayload {
   /** Shopify "Customer accounts" — 'optional' allows guest checkout. */
   customerAccounts?: 'optional' | 'required';
   /** Which address fields checkout shows / requires (phone, addressLine2, city, state, zipCode). null = defaults. */
-  checkoutForm?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', 'required' | 'optional' | 'hidden'>> | null;
+  checkoutForm?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox' | 'marketingBox', 'required' | 'optional' | 'hidden'>> | null;
+
+  checkoutLabels?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', string>> | null;
+
+  checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   /** Only approved wholesale (B2B) buyers may buy (wholesale-only store). */
   wholesaleOnly?: boolean;
   dashboardMetrics?: string[] | null;
@@ -264,6 +268,10 @@ export interface StoreData {
   /** Shopify "Customer accounts" setting; absent on older stores = 'optional'. */
   customerAccounts?: 'optional' | 'required';
   checkoutForm?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', 'required' | 'optional' | 'hidden'>> | null;
+
+  checkoutLabels?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', string>> | null;
+
+  checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   wholesaleOnly?: boolean;
   /** Real Shopify-equivalent "customize your dashboard metrics" — which
    *  metric cards the seller's own Store Dashboard shows, and in what
@@ -659,6 +667,10 @@ export interface PublicStoreData {
   guestCheckoutEnabled: boolean;
   /** Seller-chosen address fields at checkout (null = the default form). */
   checkoutForm?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', 'required' | 'optional' | 'hidden'>> | null;
+
+  checkoutLabels?: Partial<Record<'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode', string>> | null;
+
+  checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   /** Only approved wholesale (B2B) buyers may buy; everyone else sees no prices or buy buttons. */
   wholesaleOnly?: boolean;
   /** The store's primary custom domain (null when the free address is primary). */

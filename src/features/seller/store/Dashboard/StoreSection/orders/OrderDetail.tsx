@@ -775,6 +775,14 @@ export function StoreOrderDetail() {
               </Card>
             )}
 
+            {detail.customFields && detail.customFields.length > 0 && (
+              <Card title="Checkout details" icon={StickyNote}>
+                <dl className="m-0 flex flex-col gap-2 text-[13px]">
+                  {detail.customFields.map(f => (<div key={f.id}><dt className="text-slate">{f.label}</dt><dd className="m-0 text-ink whitespace-pre-line">{f.value}</dd></div>))}
+                </dl>
+              </Card>
+            )}
+
             {detail.codProtection && <CodRiskCard storeId={storeId} orderId={orderId} cod={detail.codProtection} onChanged={load} />}
 
             <OrderNotesCard

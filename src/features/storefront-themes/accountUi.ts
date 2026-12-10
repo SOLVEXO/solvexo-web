@@ -13,7 +13,7 @@ export const EMPTY_ADDRESS_FORM: AddressPayload = {
 
 /** Same required fields as the checkout's "new address" form. Returns '' when valid. */
 export function validateAddressForm(f: AddressPayload, cfg?: CheckoutFormConfig): string {
-  const need = (k: CheckoutFieldKey, v: string | undefined | null) => fieldMode(cfg, k) === 'required' && !(v ?? '').trim();
+  const need = (k: CheckoutFieldKey, v: string | undefined | null) => fieldMode(cfg, k, f.country) === 'required' && !(v ?? '').trim();
   if (!f.recipientName.trim() || !f.addressLine1.trim() || !f.country
     || need('phone', f.phoneNumber) || need('city', f.city) || need('state', f.state) || need('zipCode', f.zipCode)) {
     return ts('pg.please_fill_in_every_field', 'Please fill in every field.');

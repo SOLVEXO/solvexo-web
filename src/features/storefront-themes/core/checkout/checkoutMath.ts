@@ -74,7 +74,7 @@ export type AddressErrors = Partial<Record<'recipientName' | 'phoneNumber' | 'ad
 
 export function validateAddress(a: AddressPayload, cfg?: CheckoutFormConfig): AddressErrors {
   const e: AddressErrors = {};
-  const mode = (k: CheckoutFieldKey) => fieldMode(cfg, k);
+  const mode = (k: CheckoutFieldKey) => fieldMode(cfg, k, a.country);
   if (!a.recipientName.trim()) e.recipientName = ts('pg.enter_the_recipient_name', 'Enter the recipient name.');
   const digits = (a.phoneNumber ?? '').replace(/\D/g, '');
   if (mode('phone') !== 'hidden') {

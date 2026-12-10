@@ -1,26 +1,44 @@
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 
-export type CheckoutFieldKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox';
+export type CheckoutFieldKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode' | 'orderNote' | 'discountBox' | 'marketingBox';
 export type CheckoutFieldMode = 'required' | 'optional' | 'hidden';
 export type CheckoutFormConfig = Partial<Record<CheckoutFieldKey, CheckoutFieldMode>> | null | undefined;
+export type AddressLabelKey = 'phone' | 'addressLine2' | 'city' | 'state' | 'zipCode';
+
+/** A seller-defined extra checkout question. */
+export interface CheckoutCustomField { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }
 
 /** What a store gets when the seller never changed anything (the form as it always was). */
 export const CHECKOUT_FIELD_DEFAULTS: Record<CheckoutFieldKey, CheckoutFieldMode> = {
-  phone: 'required', addressLine2: 'optional', city: 'required', state: 'required', zipCode: 'required', orderNote: 'optional', discountBox: 'optional',
+  phone: 'required', addressLine2: 'optional', city: 'required', state: 'required', zipCode: 'required',
+  orderNote: 'optional', discountBox: 'optional', marketingBox: 'optional',
 };
 
-export function fieldMode(cfg: CheckoutFormConfig, key: CheckoutFieldKey): CheckoutFieldMode {
+// Countries without a state/province or postal code in everyday addresses: the field is optional there unless the seller chose otherwise.
+const NO_STATE = ['PK', 'AE', 'QA', 'KW', 'BH', 'OM', 'SG', 'HK', 'LB', 'JO', 'Pakistan', 'United Arab Emirates', 'Qatar', 'Kuwait', 'Bahrain', 'Oman', 'Singapore', 'Hong Kong', 'Lebanon', 'Jordan'];
+const NO_POSTAL = ['PK', 'AE', 'QA', 'HK', 'Pakistan', 'United Arab Emirates', 'Qatar', 'Hong Kong'];
+
+export function fieldMode(cfg: CheckoutFormConfig, key: CheckoutFieldKey, country?: string | null): CheckoutFieldMode {
   const v = cfg?.[key];
-  return v === 'required' || v === 'optional' || v === 'hidden' ? v : CHECKOUT_FIELD_DEFAULTS[key];
+  if (v === 'required' || v === 'optional' || v === 'hidden') return v;
+  const c = (country ?? '').trim();
+  if (c && ((key === 'state' && NO_STATE.includes(c)) || (key === 'zipCode' && NO_POSTAL.includes(c)))) return 'optional';
+  return CHECKOUT_FIELD_DEFAULTS[key];
 }
 
-/** Seller-controlled address fields (Settings -> Checkout). Themes only draw what `show()` allows. */
+type StoreCheckout = { checkoutForm?: CheckoutFormConfig; checkoutLabels?: Partial<Record<AddressLabelKey, string>> | null; checkoutFields?: CheckoutCustomField[] };
+
+/** Seller-controlled checkout form (Settings -> Checkout). Themes only draw what `show()` allows. */
 export function useCheckoutForm() {
   const { store } = useStorefront();
-  const cfg = (store as { checkoutForm?: CheckoutFormConfig } | null | undefined)?.checkoutForm;
+  const s = (store as StoreCheckout | null | undefined) ?? {};
+  const cfg = s.checkoutForm;
   return {
     cfg,
-    show: (key: CheckoutFieldKey) => fieldMode(cfg, key) !== 'hidden',
-    required: (key: CheckoutFieldKey) => fieldMode(cfg, key) === 'required',
+    fields: s.checkoutFields ?? [],
+    show: (key: CheckoutFieldKey, country?: string | null) => fieldMode(cfg, key, country) !== 'hidden',
+    required: (key: CheckoutFieldKey, country?: string | null) => fieldMode(cfg, key, country) === 'required',
+    /** The seller's own wording for an address field, else the theme's translated text. */
+    label: (key: AddressLabelKey, fallback: string) => s.checkoutLabels?.[key]?.trim() || fallback,
   };
 }

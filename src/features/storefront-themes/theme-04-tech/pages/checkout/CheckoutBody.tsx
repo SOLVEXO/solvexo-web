@@ -19,6 +19,7 @@ import { cartSignature, moneyText, placedPixelParams, reconcileSummary } from '.
 import { ContactStep } from './ContactStep';
 import { DiscountPanel } from './DiscountPanel';
 import { OrderNoteField } from './OrderNoteField';
+import { CustomFieldsBlock } from './CustomFieldsBlock';
 import { OrderSummary, type SummaryLine } from './OrderSummary';
 import { checkoutPreorderNotes } from '../../../core/merchandising/purchaseNotes';
 import { PaymentStep } from './PaymentStep';
@@ -185,6 +186,8 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
           {!isDigital && <AddressStep step={addressStep} book={book} pickup={!!ship.pickupSelected} />}
           {!isDigital && <ShippingStep step={shippingStep} ship={ship} priceText={priceText} dutiesNotice={!!summary?.internationalDutiesNotice} addressReady={addressOk} />}
           {checkout && cf.show('orderNote') && <Card><OrderNoteField key={checkout._id} checkoutId={checkout._id} initial={checkout.customerNote} /></Card>}
+
+          {checkout && cf.fields.length > 0 && <Card><CustomFieldsBlock key={checkout._id + 'cf'} checkoutId={checkout._id} fields={cf.fields} initial={checkout.customFields} /></Card>}
           <PaymentStep
             step={paymentStep} storeName={storeName} currency={currency} total={total} checkoutId={checkout?._id ?? null}
             waitingFor={waitingFor} creating={creation.creating} createError={creation.error} restart={creation.restart}

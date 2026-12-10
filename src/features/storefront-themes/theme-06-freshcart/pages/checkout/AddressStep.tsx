@@ -38,7 +38,7 @@ function AddressForm({ book }: { book: Book }) {
           {p => <TextInput {...p} autoComplete="name" value={form.recipientName} onChange={e => set('recipientName', e.target.value)} invalid={!!errors.recipientName} />}
         </Field>
         {cf.show('phone') && (
-          <Field label={ts('checkout.phone', 'Phone')} required={cf.required('phone')} error={errors.phoneNumber}>
+          <Field label={cf.label('phone', ts('checkout.phone', 'Phone'))} required={cf.required('phone')} error={errors.phoneNumber}>
             {p => <TextInput {...p} type="tel" inputMode="tel" autoComplete="tel" value={form.phoneNumber} onChange={e => set('phoneNumber', e.target.value)} invalid={!!errors.phoneNumber} />}
           </Field>
         )}
@@ -55,23 +55,23 @@ function AddressForm({ book }: { book: Book }) {
         {p => <TextInput {...p} autoComplete="address-line1" value={form.addressLine1} onChange={e => set('addressLine1', e.target.value)} invalid={!!errors.addressLine1} />}
       </Field>
       {cf.show('addressLine2') && (
-        <Field label={ts('checkout.apartment', 'Apartment, suite, etc. (optional)')}>
+        <Field label={cf.label('addressLine2', ts('checkout.apartment', 'Apartment, suite, etc. (optional)'))}>
           {p => <TextInput {...p} autoComplete="address-line2" value={form.addressLine2 ?? ''} onChange={e => set('addressLine2', e.target.value)} />}
         </Field>
       )}
       <div className="grid gap-4 sm:grid-cols-3">
         {cf.show('city') && (
-          <Field label={ts('checkout.city', 'City')} required={cf.required('city')} error={errors.city}>
+          <Field label={cf.label('city', ts('checkout.city', 'City'))} required={cf.required('city')} error={errors.city}>
             {p => <TextInput {...p} autoComplete="address-level2" value={form.city} onChange={e => set('city', e.target.value)} invalid={!!errors.city} />}
           </Field>
         )}
-        {cf.show('state') && (
-          <Field label={ts('pg.state_province', 'State / province')} required={cf.required('state')} error={errors.state}>
+        {cf.show('state', form.country) && (
+          <Field label={cf.label('state', ts('pg.state_province', 'State / province'))} required={cf.required('state', form.country)} error={errors.state}>
             {p => <TextInput {...p} autoComplete="address-level1" value={form.state} onChange={e => set('state', e.target.value)} invalid={!!errors.state} />}
           </Field>
         )}
-        {cf.show('zipCode') && (
-          <Field label={ts('checkout.postalCode', 'Postal code')} required={cf.required('zipCode')} error={errors.zipCode}>
+        {cf.show('zipCode', form.country) && (
+          <Field label={cf.label('zipCode', ts('checkout.postalCode', 'Postal code'))} required={cf.required('zipCode', form.country)} error={errors.zipCode}>
             {p => <TextInput {...p} autoComplete="postal-code" value={form.zipCode} onChange={e => set('zipCode', e.target.value)} invalid={!!errors.zipCode} />}
           </Field>
         )}

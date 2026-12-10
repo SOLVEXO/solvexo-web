@@ -40,6 +40,7 @@ export interface Checkout {
   _id:               string;
   /** The buyer's note to the seller (Shopify cart note). */
   customerNote?:     string;
+  customFields?:     Record<string, string>;
   userId:            string;
   addressId:         string;
   currency:          string;
@@ -272,6 +273,11 @@ export function apiRemoveGiftCard(checkoutId: string) {
 /** Saves the buyer's note to the seller on the open checkout (copied onto the order when it is placed). */
 export function apiSetCheckoutNote(checkoutId: string, note: string) {
   return client.post<never, { success: boolean; data: { customerNote: string } }>(ENDPOINTS.CHECKOUT.CUSTOMER_NOTE, { checkoutId, note });
+}
+
+/** Saves the buyer's answers to the seller's extra checkout questions. */
+export function apiSetCheckoutCustomFields(checkoutId: string, values: Record<string, string>) {
+  return client.post<never, { success: boolean; data: { customFields: Record<string, string> } }>(ENDPOINTS.CHECKOUT.CUSTOM_FIELDS, { checkoutId, values });
 }
 
 export function apiApplyStoreCredit(checkoutId: string) {

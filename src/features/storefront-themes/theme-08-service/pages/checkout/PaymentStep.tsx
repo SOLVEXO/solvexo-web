@@ -1,4 +1,5 @@
 import { localePath } from '@/i18n';
+import { useCheckoutForm } from '../../../core/checkout/useCheckoutForm';
 import { ts } from '@/utils/tStatic';
 import { Banknote, CreditCard, Landmark, Loader2, PackageCheck } from 'lucide-react';
 import { svcTheme as t } from '../../theme.config';
@@ -50,6 +51,8 @@ function ErrorWithRestart({ message, stale, restart }: { message: string; stale:
 }
 
 function Consent({ value, onChange, storeName }: { value: boolean; onChange: (v: boolean) => void; storeName: string }) {
+  const cf = useCheckoutForm();
+  if (!cf.show('marketingBox')) return null;
   return (
     <label className="flex cursor-pointer items-center gap-3 text-sm">
       <input type="checkbox" checked={value} onChange={e => onChange(e.target.checked)} className="size-4" style={{ accentColor: t.colors.accent }} />

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CheckoutFormSection, type CheckoutFormValue } from './CheckoutFormSection';
+import { CheckoutFormSection, type CheckoutFormValue, type CheckoutLabels, type CheckoutFieldDef } from './CheckoutFormSection';
 import { Store, CreditCard, Globe, Lock, Clock, EyeOff, ShieldCheck, MapPin, Languages, Landmark, Boxes, Info, Palette } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { DigitalKindPicker } from '@/components/comman/DigitalKindPicker';
@@ -516,6 +516,8 @@ export function CustomerAccountsTab() {
   const { store, storeId, loading, refetch } = useStoreWorkspace();
   const [customerAccounts, setCustomerAccounts] = useState<'optional' | 'required'>('optional');
   const [checkoutForm, setCheckoutForm] = useState<CheckoutFormValue>({});
+  const [checkoutLabels, setCheckoutLabels] = useState<CheckoutLabels>({});
+  const [checkoutFields, setCheckoutFields] = useState<CheckoutFieldDef[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -523,6 +525,8 @@ export function CustomerAccountsTab() {
     if (!store) return;
     setCustomerAccounts(store.customerAccounts === 'required' ? 'required' : 'optional');
     setCheckoutForm(store.checkoutForm ?? {});
+    setCheckoutLabels(store.checkoutLabels ?? {});
+    setCheckoutFields(store.checkoutFields ?? []);
   }, [store]);
 
   const handleSave = async () => {
@@ -530,7 +534,7 @@ export function CustomerAccountsTab() {
     setSaving(true);
     setSaveMsg(null);
     try {
-      await apiUpdateStore({ storeId, customerAccounts, checkoutForm });
+      await apiUpdateStore({ storeId, customerAccounts, checkoutForm, checkoutLabels, checkoutFields });
       refetch();
       setSaveMsg({ ok: true, text: 'Checkout settings updated successfully.' });
     } catch (err) {
@@ -541,7 +545,9 @@ export function CustomerAccountsTab() {
   };
 
   const isDirty = !!store && (customerAccounts !== (store.customerAccounts === 'required' ? 'required' : 'optional')
-    || JSON.stringify(checkoutForm) !== JSON.stringify(store.checkoutForm ?? {}));
+    || JSON.stringify(checkoutForm) !== JSON.stringify(store.checkoutForm ?? {})
+    || JSON.stringify(checkoutLabels) !== JSON.stringify(store.checkoutLabels ?? {})
+    || JSON.stringify(checkoutFields) !== JSON.stringify(store.checkoutFields ?? []));
 
   if (loading) return null;
 
@@ -549,7 +555,7 @@ export function CustomerAccountsTab() {
     <div className="px-4 lg:px-7 py-6">
       <div className="flex flex-col gap-5">
         {storeId && <CustomerAccountsSection storeId={storeId} mode={customerAccounts} onMode={setCustomerAccounts} />}
-        <CheckoutFormSection value={checkoutForm} onChange={setCheckoutForm} />
+        <CheckoutFormSection value={checkoutForm} onChange={setCheckoutForm} labels={checkoutLabels} onLabels={setCheckoutLabels} fields={checkoutFields} onFields={setCheckoutFields} />
       </div>
 
       <SaveBar isDirty={isDirty} saving={saving} onSave={handleSave} saveMsg={saveMsg} />
