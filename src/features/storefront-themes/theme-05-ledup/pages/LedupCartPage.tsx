@@ -1,4 +1,5 @@
 import { CartOfferNote } from '../../core/product/quantityOffers';
+import { CartExtras } from '../../core/cart/CartExtras';
 import { Link, useNavigate } from 'react-router-dom';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowUpRight } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
@@ -109,6 +110,7 @@ export function LedupCartPage() {
 
               {hasUnavailable && <p role="alert" className="text-xs font-medium text-red-600">{ts('cart.removeUnavailable', 'Remove the unavailable items to continue.')}</p>}
 
+              <CartExtras items={items} />
               <LedupButton variant="primary" disabled={hasUnavailable} onClick={() => navigate('/checkout')} className="w-full !h-12 !text-sm">
                 {ts('cart.checkout', 'Checkout')} <ArrowUpRight size={15} aria-hidden />
               </LedupButton>

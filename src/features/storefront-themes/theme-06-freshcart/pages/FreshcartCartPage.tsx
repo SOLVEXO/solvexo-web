@@ -1,4 +1,5 @@
 import { CartOfferNote } from '../../core/product/quantityOffers';
+import { CartExtras } from '../../core/cart/CartExtras';
 import { Link, useNavigate } from 'react-router-dom';
 import { Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
@@ -125,6 +126,7 @@ export function FreshcartCartPage() {
               {ts('cart.totalPrice', 'Total Price')}{' '}
               <span className="text-green-600">{subtotal}</span>
             </h3>
+            <CartExtras items={items} />
             {hasUnavailable ? (
               <p role="alert" className="max-w-[50%] text-xs font-medium text-red-600">{ts('cart.removeUnavailable', 'Remove the unavailable items to continue.')}</p>
             ) : (

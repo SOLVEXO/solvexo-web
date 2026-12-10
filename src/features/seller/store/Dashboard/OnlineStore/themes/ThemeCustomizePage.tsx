@@ -1,5 +1,6 @@
 ﻿import '@/features/storefront-themes/editorThemes';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { FormSettingsPanel, FORM_SETTING_SCOPES } from './FormSettingsPanel';
 import { useStoreFonts } from '@/utils/customFonts';
 import { Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -1269,6 +1270,7 @@ export function ThemeCustomizePage() {
             <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1">Header</p>
             {chromeGroup('announcement')}
             {chromeGroup('header')}
+            {FORM_SETTING_SCOPES.includes(scope) && storeId && <FormSettingsPanel key={scope} scope={scope} />}
             <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">Template — {scopeLabel(scope)}</p>
             <PageSectionsEditor
               onHoverSection={setHoverSectionId}

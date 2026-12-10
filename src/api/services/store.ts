@@ -169,6 +169,10 @@ export interface UpdateStorePayload {
 
   checkoutThankYou?: string;
 
+
+
+  cartSettings?: { freeShippingAbove?: number | null; message?: string } | null;
+
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   /** Only approved wholesale (B2B) buyers may buy (wholesale-only store). */
   wholesaleOnly?: boolean;
@@ -276,6 +280,10 @@ export interface StoreData {
 
 
   checkoutThankYou?: string;
+
+
+
+  cartSettings?: { freeShippingAbove?: number | null; message?: string } | null;
 
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   wholesaleOnly?: boolean;
@@ -678,6 +686,10 @@ export interface PublicStoreData {
 
 
   checkoutThankYou?: string;
+
+
+
+  cartSettings?: { freeShippingAbove?: number | null; message?: string } | null;
 
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   /** Only approved wholesale (B2B) buyers may buy; everyone else sees no prices or buy buttons. */
