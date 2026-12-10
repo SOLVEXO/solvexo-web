@@ -32,13 +32,16 @@ export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveAp
   const loadReport = useCallback(() => api.report().then(toReportView), [api]);
 
   // While a move runs, refresh every few seconds.
-  const running = move?.status === 'queued' || move?.status === 'running';
+  const inProgress = move?.status === 'queued' || move?.status === 'running';
+  // Stuck (the worker never took it, or stopped): the buttons open again so the move can be started again.
+  const stuck = inProgress && !!move?.stuck;
+  const running = inProgress && !stuck;
   const inviting = move?.invites?.status === 'queued' || move?.invites?.status === 'sending';
   useEffect(() => {
-    if (!running && !inviting) return;
+    if (!inProgress && !inviting) return;
     const t = setInterval(() => { api.get().then(m => { setMove(m); setPollFailed(false); }).catch(() => setPollFailed(true)); }, 4000);
     return () => clearInterval(t);
-  }, [running, inviting, api]);
+  }, [inProgress, inviting, api]);
 
   const act = async (kind: 'start' | 'catchUp' | 'disconnect') => {
     setBusy(kind);
@@ -99,7 +102,7 @@ export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveAp
         </div>
       </SettingsCard>
 
-      {hasRun && <MoveProgressCard steps={MOVE_STEPS} move={move} running={running} forSeller={forSeller} pollFailed={pollFailed} />}
+      {hasRun && <MoveProgressCard steps={MOVE_STEPS} move={move} running={running} stuck={stuck} forSeller={forSeller} pollFailed={pollFailed} />}
       {hasRun && !running && (
         <MoveReportCard
           load={loadReport}

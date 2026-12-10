@@ -159,6 +159,21 @@ describe('Move from WordPress', () => {
     expect(screen.getByText(/upload fresh export files and run the move again/)).toBeInTheDocument();
   });
 
+  it('a stalled move says so and can be started again; a running one cannot', async () => {
+    const pending = { status: 'pending' as const, seen: 0, created: 0, updated: 0, failed: 0, note: null };
+    const queued: WooMove = { ...connected, status: 'queued', startedAt: '2026-12-10T13:00:00Z', steps: { products: pending, collections: pending } };
+    render(<WordPressMovePanel api={fakeApi({ get: vi.fn(async () => queued) })} />);
+    expect(await screen.findByText('Moving your store')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Run the full move again/ })).toBeDisabled();
+    cleanup();
+    const api = fakeApi({ get: vi.fn(async () => ({ ...queued, stuck: true })), start: vi.fn(async () => queued) });
+    render(<WordPressMovePanel api={api} />);
+    expect(await screen.findByText('The move has stalled')).toBeInTheDocument();
+    expect(screen.getByText(/background work behind it has stopped/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Run the full move again/ }));
+    await waitFor(() => expect(api.start).toHaveBeenCalledWith(false));
+  });
+
   it('asks before disconnecting', async () => {
     const api = fakeApi({ get: vi.fn(async () => connected), disconnect: vi.fn(async () => notConnected) });
     render(<WordPressMovePanel api={api} />);

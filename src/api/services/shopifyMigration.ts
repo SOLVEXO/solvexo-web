@@ -16,6 +16,8 @@ export interface ShopifyMove {
   authKind?: 'client' | 'token';
   shop?: { name?: string; currencyCode?: string; primaryDomain?: string; plan?: string; counts?: { products: number | null; customers: number | null; orders: number | null } } | null;
   status?: 'connected' | 'queued' | 'running' | 'done' | 'failed';
+  /** Queued and never taken, or running with no progress for a while: it can be started again. */
+  stuck?: boolean;
   steps?: Partial<Record<MoveStepId, MoveStep>>;
   problems?: { step: MoveStepId; ref: string; message: string }[];
   giftCardsToReissue?: { lastCharacters: string; balance: number; currency: string; customerEmail: string | null; expiresOn: string | null }[];
