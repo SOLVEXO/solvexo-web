@@ -25,7 +25,7 @@ describe('HeaderEditBar', () => {
 
   it('switches header items on and off', () => {
     const onEdit = bar({ showSearch: true, showCart: false });
-    fireEvent.click(screen.getByText(/Search/));
+    fireEvent.click(screen.getByText(/Search$/));
     expect(onEdit).toHaveBeenCalledWith('header', null, 'showSearch', 'false');
     fireEvent.click(screen.getByText(/Cart/));
     expect(onEdit).toHaveBeenCalledWith('header', null, 'showCart', 'true');
