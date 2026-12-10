@@ -249,7 +249,8 @@
     "qty": "Cant.",
     "summary": "Resumen",
     "proceedToCheckout": "Continuar al pago",
-    "youMayLike": "También te puede gustar"
+    "youMayLike": "También te puede gustar",
+    "quantityOffer": "Oferta {{label}} aplicada"
   },
   "category": {
     "notFound": "Categoría no encontrada",
@@ -906,6 +907,7 @@
     "none": "Aún no hay pedidos",
     "notFound": "Pedido no encontrado",
     "nothingToReorder": "Nada de este pedido se puede volver a añadir a tu carrito.",
+    "offerApplied": "Oferta {{label}} aplicada",
     "orderLabel": "Pedido",
     "orderNumber": "Pedido n.º {{number}}",
     "payment": "Pago",
@@ -1638,7 +1640,10 @@
     "preorderLeft": "Quedan {{count}}",
     "nameYourPrice": "Elige tu precio",
     "minPriceError": "Introduce al menos {{min}}",
-    "minPriceHelp": "Paga lo que quieras, mínimo {{min}}"
+    "minPriceHelp": "Paga lo que quieras, mínimo {{min}}",
+    "quantityOffers": "Ofertas por cantidad",
+    "savePct": "AHORRA {{pct}}%",
+    "saveUpTo": "Ahorra hasta {{pct}}%"
   },
   "returns": {
     "approved": "Devolución aprobada",

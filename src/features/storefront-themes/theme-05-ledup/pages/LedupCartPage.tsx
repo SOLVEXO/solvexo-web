@@ -1,3 +1,4 @@
+import { CartOfferNote } from '../../core/product/quantityOffers';
 import { Link, useNavigate } from 'react-router-dom';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowUpRight } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
@@ -66,6 +67,7 @@ export function LedupCartPage() {
                       </Link>
                       <div className="min-w-0">
                         <Link to={`/product/${item.productId}`} className="text-base font-semibold text-stone-900 no-underline hover:underline">{item.name}</Link>
+                        <CartOfferNote item={item} />
                         {item.options && item.options.length > 0 && (
                           <p className="mt-0.5 text-xs text-stone-500">{item.options.map(o => `${o.name}: ${o.value}`).join(' · ')}</p>
                         )}

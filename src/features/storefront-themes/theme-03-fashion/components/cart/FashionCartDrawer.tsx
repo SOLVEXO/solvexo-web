@@ -1,3 +1,4 @@
+import { CartOfferNote } from '../../../core/product/quantityOffers';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AccentText } from '../../ui/AccentText';
 import { imgProps } from '../imgProps';
@@ -137,6 +138,7 @@ function DrawerPanel({ onClose }: { onClose: () => void }) {
                         <p className="m-0 text-sm font-medium leading-snug">{item.name}</p>
                         <p className="m-0 shrink-0 text-sm font-semibold">{line}</p>
                       </div>
+                      <CartOfferNote item={item} />
                       {(item.options?.length ?? 0) > 0 && <p className="m-0 text-[13px]" style={{ color: t.colors.inkMuted }}>{item.options?.map(o => o.value).join(' / ')}</p>}
                       {item.quantity > 1 && <p className="m-0 text-[13px]" style={{ color: t.colors.inkMuted }}>{unit} {ts('cart.each', 'each')}</p>}
                       {hint && <p className="m-0 text-xs" style={{ color: t.colors.inkMuted }}>{hint}</p>}

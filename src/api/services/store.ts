@@ -709,6 +709,8 @@ export interface PublicStoreProduct {
   slug:        string;
   name:        string;
   vendor?:     string;
+  /** Biggest saving of the product's quantity offer, in whole %. */
+  quantityOfferPct?: number;
   /** Colours the seller chose for option values (Shopify: the colour entry of a Color value). */
   optionSwatches?: { option: string; value: string; color: string }[];
   /** Names for the card's info line (filled by the public product list). */

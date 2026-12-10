@@ -248,7 +248,8 @@
     "qty": "मात्रा",
     "summary": "सारांश",
     "proceedToCheckout": "चेकआउट पर आगे बढ़ें",
-    "youMayLike": "आपको यह भी पसंद आ सकता है"
+    "youMayLike": "आपको यह भी पसंद आ सकता है",
+    "quantityOffer": "{{label}} ऑफ़र लागू"
   },
   "category": {
     "notFound": "श्रेणी नहीं मिली",
@@ -901,6 +902,7 @@
     "none": "अभी कोई ऑर्डर नहीं",
     "notFound": "ऑर्डर नहीं मिला",
     "nothingToReorder": "इस ऑर्डर का कुछ भी दोबारा आपके कार्ट में नहीं जोड़ा जा सकता।",
+    "offerApplied": "{{label}} ऑफ़र लागू",
     "orderLabel": "ऑर्डर",
     "orderNumber": "ऑर्डर #{{number}}",
     "payment": "भुगतान",
@@ -1626,7 +1628,10 @@
     "preorderLeft": "{{count}} बचे हैं",
     "nameYourPrice": "अपनी कीमत तय करें",
     "minPriceError": "कम से कम {{min}} दर्ज करें",
-    "minPriceHelp": "जितना चाहें उतना दें, न्यूनतम {{min}}"
+    "minPriceHelp": "जितना चाहें उतना दें, न्यूनतम {{min}}",
+    "quantityOffers": "मात्रा ऑफ़र",
+    "savePct": "{{pct}}% बचाएँ",
+    "saveUpTo": "{{pct}}% तक बचाएँ"
   },
   "returns": {
     "approved": "रिटर्न स्वीकृत",

@@ -25,6 +25,7 @@ import { DigitalFilesEditor, DigitalDeliveryFields, DigitalLinksEditor, LicenseK
 import { filesPayload, linksPayload, type AccessLinkRow, type DigitalFileRow } from './digitalFiles';
 import { KeyStockFields } from './KeyStockFields';
 import { PayWhatYouWantFields } from './PayWhatYouWantFields';
+import { QuantityTiersEditor, tierRowsPayload, type TierRow } from './QuantityTiersEditor';
 import { Modal } from '@/components/comman/ui/Modal';
 import { currencySymbol as symbolForCurrency } from '@/utils/currency';
 import { VariantOptionsEditor, VariantTableEditor } from './VariantMatrixEditor';
@@ -122,6 +123,7 @@ const initDig = {
   links: [] as AccessLinkRow[],
   keyStock: false,
   pwywEnabled: false, pwywMin: '',
+  offers: [] as TierRow[],
   licenseEnabled: false, licenseLimit: '1',
   downloadLimit: 'unlimited', linkExpiryDays: '', copiesLimit: '', bundleProductIds: [] as string[], ticketEnabled: false, ticketStartsAt: '', ticketVenue: '',
   pdfStampingEnabled: false, licenseType: 'personal' as LicenseType,
@@ -265,6 +267,7 @@ export default function StoreAddProduct() {
           scheduledAt: finalStatus === 'scheduled' ? dig.scheduledAt || null : null,
           price: Number(dig.price), compareAtPrice: dig.compareAtPrice ? Number(dig.compareAtPrice) : null,
           payWhatYouWant: { enabled: dig.pwywEnabled, minPrice: dig.pwywEnabled ? Number(dig.pwywMin) || 0 : 0 },
+          quantityOffers: dig.pwywEnabled ? [] : tierRowsPayload(dig.offers),
           digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue }), pdfStampingEnabled: dig.pdfStampingEnabled, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileIndex: 0 } },
         });
         addCachedProduct(storeId, { product: res.data.product, variant: res.data.defaultVariant });
@@ -463,6 +466,13 @@ export default function StoreAddProduct() {
                 <DigitalDeliveryFields downloadLimit={dig.downloadLimit} linkExpiryDays={dig.linkExpiryDays} onLimit={v => sd('downloadLimit', v)} onExpiry={v => sd('linkExpiryDays', v)} copiesLimit={dig.copiesLimit} onCopies={v => sd('copiesLimit', v)} />
                 <LicenseKeyFields enabled={dig.licenseEnabled} limit={dig.licenseLimit} onEnabled={v => sd('licenseEnabled', v)} onLimit={v => sd('licenseLimit', v)} />
                 <PayWhatYouWantFields enabled={dig.pwywEnabled} min={dig.pwywMin} onEnabled={v => sd('pwywEnabled', v)} onMin={v => sd('pwywMin', v)} />
+                {!dig.pwywEnabled && (
+                  <div className="space-y-2">
+                    <p className="text-[13px] font-semibold text-charcoal">Quantity offers</p>
+                    <p className="text-[12px] text-ash">Discount when buyers take more, e.g. 2 copies = 5% off.</p>
+                    <QuantityTiersEditor rows={dig.offers} onChange={v => sd('offers', v)} />
+                  </div>
+                )}
                 <KeyStockFields enabled={dig.keyStock} onEnabled={v => sd('keyStock', v)} storeId={storeId} />
                 <DigitalBundleFields storeId={storeId} value={dig.bundleProductIds} onChange={v => sd('bundleProductIds', v)} />
                 <TicketFields value={{ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue }} onChange={t => { sd('ticketEnabled', t.enabled); sd('ticketStartsAt', t.startsAt); sd('ticketVenue', t.venue); }} />

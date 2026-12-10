@@ -247,7 +247,8 @@
     "qty": "SL",
     "summary": "Tóm tắt",
     "proceedToCheckout": "Tiến hành thanh toán",
-    "youMayLike": "Có thể bạn cũng thích"
+    "youMayLike": "Có thể bạn cũng thích",
+    "quantityOffer": "Đã áp dụng ưu đãi {{label}}"
   },
   "category": {
     "notFound": "Không tìm thấy danh mục",
@@ -896,6 +897,7 @@
     "none": "Chưa có đơn hàng",
     "notFound": "Không tìm thấy đơn hàng",
     "nothingToReorder": "Không thể thêm lại sản phẩm nào của đơn hàng này vào giỏ hàng.",
+    "offerApplied": "Đã áp dụng ưu đãi {{label}}",
     "orderLabel": "Đơn hàng",
     "orderNumber": "Đơn hàng #{{number}}",
     "payment": "Thanh toán",
@@ -1614,7 +1616,10 @@
     "preorderLeft": "Còn {{count}}",
     "nameYourPrice": "Đặt giá của bạn",
     "minPriceError": "Nhập ít nhất {{min}}",
-    "minPriceHelp": "Trả theo ý bạn, tối thiểu {{min}}"
+    "minPriceHelp": "Trả theo ý bạn, tối thiểu {{min}}",
+    "quantityOffers": "Ưu đãi theo số lượng",
+    "savePct": "TIẾT KIỆM {{pct}}%",
+    "saveUpTo": "Tiết kiệm đến {{pct}}%"
   },
   "returns": {
     "approved": "Đã duyệt trả hàng",

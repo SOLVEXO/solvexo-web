@@ -248,7 +248,8 @@
     "qty": "Adet",
     "summary": "Özet",
     "proceedToCheckout": "Ödemeye geç",
-    "youMayLike": "Bunları da beğenebilirsiniz"
+    "youMayLike": "Bunları da beğenebilirsiniz",
+    "quantityOffer": "{{label}} fırsatı uygulandı"
   },
   "category": {
     "notFound": "Kategori bulunamadı",
@@ -901,6 +902,7 @@
     "none": "Henüz sipariş yok",
     "notFound": "Sipariş bulunamadı",
     "nothingToReorder": "Bu siparişteki hiçbir şey sepetinize yeniden eklenemez.",
+    "offerApplied": "{{label}} fırsatı uygulandı",
     "orderLabel": "Sipariş",
     "orderNumber": "Sipariş #{{number}}",
     "payment": "Ödeme",
@@ -1626,7 +1628,10 @@
     "preorderLeft": "{{count}} adet kaldı",
     "nameYourPrice": "Fiyatını belirle",
     "minPriceError": "En az {{min}} girin",
-    "minPriceHelp": "İstediğiniz kadar ödeyin, en az {{min}}"
+    "minPriceHelp": "İstediğiniz kadar ödeyin, en az {{min}}",
+    "quantityOffers": "Adet fırsatları",
+    "savePct": "%{{pct}} TASARRUF",
+    "saveUpTo": "%{{pct}}'e varan tasarruf"
   },
   "returns": {
     "approved": "İade onaylandı",

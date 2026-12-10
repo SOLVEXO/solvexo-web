@@ -247,7 +247,8 @@
     "qty": "Kuantiti",
     "summary": "Ringkasan",
     "proceedToCheckout": "Teruskan ke pembayaran",
-    "youMayLike": "Anda mungkin juga suka"
+    "youMayLike": "Anda mungkin juga suka",
+    "quantityOffer": "Tawaran {{label}} digunakan"
   },
   "category": {
     "notFound": "Kategori tidak ditemui",
@@ -896,6 +897,7 @@
     "none": "Belum ada pesanan",
     "notFound": "Pesanan tidak ditemui",
     "nothingToReorder": "Tiada apa-apa daripada pesanan ini boleh ditambah semula ke troli anda.",
+    "offerApplied": "Tawaran {{label}} digunakan",
     "orderLabel": "Pesanan",
     "orderNumber": "Pesanan #{{number}}",
     "payment": "Pembayaran",
@@ -1614,7 +1616,10 @@
     "preorderLeft": "{{count}} lagi",
     "nameYourPrice": "Tentukan harga anda",
     "minPriceError": "Masukkan sekurang-kurangnya {{min}}",
-    "minPriceHelp": "Bayar mengikut kemampuan anda, minimum {{min}}"
+    "minPriceHelp": "Bayar mengikut kemampuan anda, minimum {{min}}",
+    "quantityOffers": "Tawaran kuantiti",
+    "savePct": "JIMAT {{pct}}%",
+    "saveUpTo": "Jimat sehingga {{pct}}%"
   },
   "returns": {
     "approved": "Pemulangan diluluskan",

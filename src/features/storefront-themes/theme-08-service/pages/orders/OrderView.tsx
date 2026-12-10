@@ -84,6 +84,7 @@ export function OrderView({ order, mode, actions }: { order: OrderDetail; mode: 
                           <div className="min-w-0">
                             <p className="m-0 text-[15px] font-semibold">{item.name}</p>
                             {item.options && item.options.length > 0 && <p className="m-0 mt-0.5 text-[13px]" style={muted}>{item.options.map(o => `${o.name}: ${o.value}`).join(' / ')}</p>}
+                            {item.quantityOfferLabel && <p className="m-0 mt-0.5 text-[13px]" style={muted}>{ts('orders.offerApplied', '{{label}} offer applied', { label: item.quantityOfferLabel })}</p>}
                             <p className="m-0 mt-0.5 text-[13px] sm:hidden" style={muted}>{money(item.price)} x {item.quantity}</p>
                             {(item.refundedAmount ?? 0) > 0 && !(account && item.exchangeOrderId) && <p className="m-0 mt-1 text-[13px]" style={{ color: t.colors.danger }}>{ts('pg.refunded_amount', 'Refunded {{amount}}', { amount: money(item.refundedAmount ?? 0) })}</p>}
                             {item.status === 'cancelled' && <p className="m-0 mt-1 text-[13px]" style={{ color: t.colors.danger }}>{ts('order.cancelled', 'Cancelled')}</p>}

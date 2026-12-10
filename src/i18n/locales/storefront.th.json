@@ -247,7 +247,8 @@
     "qty": "จำนวน",
     "summary": "สรุป",
     "proceedToCheckout": "ดำเนินการชำระเงิน",
-    "youMayLike": "สินค้าที่คุณอาจชอบ"
+    "youMayLike": "สินค้าที่คุณอาจชอบ",
+    "quantityOffer": "ใช้ข้อเสนอ {{label}} แล้ว"
   },
   "category": {
     "notFound": "ไม่พบหมวดหมู่",
@@ -896,6 +897,7 @@
     "none": "ยังไม่มีคำสั่งซื้อ",
     "notFound": "ไม่พบคำสั่งซื้อ",
     "nothingToReorder": "ไม่สามารถเพิ่มสินค้าใดจากคำสั่งซื้อนี้ลงในตะกร้าอีกครั้งได้",
+    "offerApplied": "ใช้ข้อเสนอ {{label}} แล้ว",
     "orderLabel": "คำสั่งซื้อ",
     "orderNumber": "คำสั่งซื้อ #{{number}}",
     "payment": "การชำระเงิน",
@@ -1614,7 +1616,10 @@
     "preorderLeft": "เหลือ {{count}}",
     "nameYourPrice": "กำหนดราคาของคุณ",
     "minPriceError": "กรอกอย่างน้อย {{min}}",
-    "minPriceHelp": "จ่ายตามที่ต้องการ ขั้นต่ำ {{min}}"
+    "minPriceHelp": "จ่ายตามที่ต้องการ ขั้นต่ำ {{min}}",
+    "quantityOffers": "ข้อเสนอตามจำนวน",
+    "savePct": "ประหยัด {{pct}}%",
+    "saveUpTo": "ประหยัดสูงสุด {{pct}}%"
   },
   "returns": {
     "approved": "อนุมัติการคืนสินค้าแล้ว",

@@ -1,3 +1,4 @@
+import { OfferSaveChip } from '../../core/product/quantityOffers';
 import { useFilteredVariant } from '../../core/product/filteredVariant';
 import { useState, type MouseEvent } from 'react';
 import { cased } from '../../textCase';
@@ -82,6 +83,7 @@ export function GravityProductCard({ product, currency, className = '', panel = 
     <span className="gxc-price">
       {sale.onSale && <s>{money(sale.compareAmount, true)}</s>}
       <span>{money(price)}</span>
+      <OfferSaveChip product={product} />
     </span>
   ) : <span className="gxc-price">{ts('pg.view', 'View')}</span>;
   const name = cased('product', p.name);

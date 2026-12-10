@@ -250,7 +250,8 @@
     "qty": "Кол-во",
     "summary": "Итого",
     "proceedToCheckout": "Перейти к оформлению",
-    "youMayLike": "Вам также может понравиться"
+    "youMayLike": "Вам также может понравиться",
+    "quantityOffer": "Применена акция {{label}}"
   },
   "category": {
     "notFound": "Категория не найдена",
@@ -911,6 +912,7 @@
     "none": "Заказов пока нет",
     "notFound": "Заказ не найден",
     "nothingToReorder": "Ничего из этого заказа нельзя снова добавить в корзину.",
+    "offerApplied": "Применена акция {{label}}",
     "orderLabel": "Заказ",
     "orderNumber": "Заказ №{{number}}",
     "payment": "Оплата",
@@ -1650,7 +1652,10 @@
     "preorderLeft": "Осталось {{count}}",
     "nameYourPrice": "Назовите свою цену",
     "minPriceError": "Введите не менее {{min}}",
-    "minPriceHelp": "Заплатите сколько хотите, минимум {{min}}"
+    "minPriceHelp": "Заплатите сколько хотите, минимум {{min}}",
+    "quantityOffers": "Скидки за количество",
+    "savePct": "СКИДКА {{pct}}%",
+    "saveUpTo": "Скидка до {{pct}}%"
   },
   "returns": {
     "approved": "Возврат одобрен",

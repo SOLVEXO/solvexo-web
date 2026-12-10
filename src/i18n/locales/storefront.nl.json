@@ -248,7 +248,8 @@
     "qty": "Aantal",
     "summary": "Overzicht",
     "proceedToCheckout": "Doorgaan naar afrekenen",
-    "youMayLike": "Misschien vind je dit ook leuk"
+    "youMayLike": "Misschien vind je dit ook leuk",
+    "quantityOffer": "Aanbieding {{label}} toegepast"
   },
   "category": {
     "notFound": "Categorie niet gevonden",
@@ -901,6 +902,7 @@
     "none": "Nog geen bestellingen",
     "notFound": "Bestelling niet gevonden",
     "nothingToReorder": "Niets uit deze bestelling kan opnieuw aan je winkelwagen worden toegevoegd.",
+    "offerApplied": "Aanbieding {{label}} toegepast",
     "orderLabel": "Bestelling",
     "orderNumber": "Bestelling #{{number}}",
     "payment": "Betaling",
@@ -1626,7 +1628,10 @@
     "preorderLeft": "Nog {{count}}",
     "nameYourPrice": "Bepaal je prijs",
     "minPriceError": "Voer minimaal {{min}} in",
-    "minPriceHelp": "Betaal wat je wilt, minimaal {{min}}"
+    "minPriceHelp": "Betaal wat je wilt, minimaal {{min}}",
+    "quantityOffers": "Hoeveelheidskorting",
+    "savePct": "BESPAAR {{pct}}%",
+    "saveUpTo": "Bespaar tot {{pct}}%"
   },
   "returns": {
     "approved": "Retour goedgekeurd",

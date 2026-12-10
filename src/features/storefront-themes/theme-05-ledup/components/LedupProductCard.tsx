@@ -1,3 +1,4 @@
+import { OfferSaveChip } from '../../core/product/quantityOffers';
 import { useFilteredVariant } from '../../core/product/filteredVariant';
 import { useCardOverrides } from '../../core/product/cardOverrides';
 import type { MouseEvent } from 'react';
@@ -139,6 +140,7 @@ export function LedupProductCard({ product, currency, className = '' }: LedupPro
           {hasPrice ? (
             <span className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-[#4b423b]">
               <span>{displayMoney({ currency: shown, convert, canConvert }, price, base, ref)}</span>
+              <OfferSaveChip product={product} />
               {sale.onSale && <s className="text-xs font-normal text-[#a1948c]">{displayMoney({ currency: shown, convert, canConvert }, sale.compareAmount, base, { ...ref, compare: true })}</s>}
             </span>
           ) : (

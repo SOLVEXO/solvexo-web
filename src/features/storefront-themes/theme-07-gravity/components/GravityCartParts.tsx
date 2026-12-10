@@ -1,3 +1,4 @@
+import { CartOfferNote } from '../../core/product/quantityOffers';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ImageOff, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
@@ -63,6 +64,7 @@ export function GravityCartLine({ item, onNavigate, page }: { item: CartItem; on
           {!page && <span className="gxk-total">{fmt(item, unit(item) * item.quantity)}</span>}
         </div>
         <p className="gxk-price">{fmt(item, unit(item))}</p>
+        <CartOfferNote item={item} />
         {item.options?.map(o => <p key={o.name} className="gxk-opt">{o.name}: {o.value}</p>)}
         {item.isBundle && <p className="gxk-opt">{ts('product.bundleBadge', 'Bundle')}</p>}
         {hint && <p className="gxk-opt">{hint}</p>}

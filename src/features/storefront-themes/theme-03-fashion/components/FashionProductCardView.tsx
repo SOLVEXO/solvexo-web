@@ -1,3 +1,4 @@
+import { OfferSaveChip } from '../../core/product/quantityOffers';
 import { useCardOverrides } from '../../core/product/cardOverrides';
 import { useRef, type MouseEventHandler } from 'react';
 import { cased } from '../../textCase';
@@ -18,6 +19,8 @@ export interface ProductCardViewProps {
   tag?: string;
   /** Where the tag leads (e.g. the vendor's products); the tag is plain text when omitted. */
   tagHref?: string;
+  /** Biggest quantity-offer saving of the product, in whole %. */
+  offerPct?: number | null;
   /** The seller's own per-product badge (text + resolved colours). */
   badge?: { text: string; bg: string; ink: string } | null;
   rating?: number;
@@ -43,7 +46,7 @@ export interface ProductCardViewProps {
 const BORDER: Record<string, string> = { theme: '1px solid var(--fx-b)', flat: 'none', outlined: '1px solid var(--fx-b)', elevated: 'none' };
 
 /** Presentational product card shared by the live storefront and the Theme Library demo (no store/cart context needed). */
-export function FashionProductCardView({ to, name, image, secondImage, tag, tagHref, badge, rating = 0, price, comparePrice, percentOff = 0, soldOut, wished = null, onWish, onAdd, adding, onQuickView, swatches, onSwatch, hoverVideo }: ProductCardViewProps) {
+export function FashionProductCardView({ to, name, image, secondImage, tag, tagHref, offerPct, badge, rating = 0, price, comparePrice, percentOff = 0, soldOut, wished = null, onWish, onAdd, adding, onQuickView, swatches, onSwatch, hoverVideo }: ProductCardViewProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const onSale = t.saleBadge && !!comparePrice && percentOff > 0;
   const stars = Math.round(rating);
@@ -110,6 +113,7 @@ export function FashionProductCardView({ to, name, image, secondImage, tag, tagH
           {price && (
             <p className="m-0 flex items-baseline gap-2">
               <span data-color-role="price" className="text-base font-semibold md:text-lg" style={{ color: onSale ? t.colors.danger : t.colors.price }}>{price}</span>
+              <OfferSaveChip product={{ quantityOfferPct: offerPct }} />
               {onSale && <span className="text-sm line-through" style={{ color: t.colors.inkMuted }}>{comparePrice}</span>}
             </p>
           )}

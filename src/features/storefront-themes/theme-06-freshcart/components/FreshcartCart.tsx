@@ -1,3 +1,4 @@
+import { CartOfferNote } from '../../core/product/quantityOffers';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ImageOff, Trash2, Truck, X } from 'lucide-react';
@@ -185,6 +186,7 @@ function MiniCart({ onClose }: { onClose: () => void }) {
                   </Link>
                   <div className="ml-3 min-w-0 flex-1">
                     <Link to={`/product/${i.productId}`} onClick={onClose} className="text-inherit no-underline"><h6 className="m-0 text-sm font-semibold leading-snug">{i.name}</h6></Link>
+                    <CartOfferNote item={i} />
                     {variant && <span className="block"><small style={{ color: t.colors.inkMuted }}>{variant}</small></span>}
                     <div className="mt-2 leading-none">
                       <button type="button" onClick={() => remove(i.productId, i.productVariantId)} disabled={busy === i.productVariantId} aria-label={ts('cart.removeItem', 'Remove {{name}}', { name: i.name })} className="flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 disabled:opacity-40" style={{ color: t.colors.accent }}>

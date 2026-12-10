@@ -1,3 +1,4 @@
+import { CartOfferNote } from '../../core/product/quantityOffers';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ImageOff, X } from 'lucide-react';
@@ -123,6 +124,7 @@ function MiniCart({ onClose }: { onClose: () => void }) {
                 </Link>
                 <div className="min-w-0 flex-1">
                   <p className="m-0 line-clamp-2 text-xs font-medium leading-snug">{i.name}</p>
+                  <CartOfferNote item={i} />
                   <p className="m-0 mt-1 text-xs font-semibold">{displayMoney(conv, unit(i) * i.quantity, i.currency ?? base, { productId: i.productId, variantId: i.productVariantId })}</p>
                   {i.isBundle && <p className="m-0 text-[11px]" style={{ color: t.colors.inkMuted }}>{ts('product.bundleBadge', 'Bundle')}</p>}
                   {cartLineNotes(i).preorder &&<p role="status" className="m-0 text-[11px]" style={{ color: t.colors.inkMuted }}>{cartLineNotes(i).preorder}</p>}

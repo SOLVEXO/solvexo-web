@@ -70,3 +70,20 @@ export function QuantityOfferCards({ tiers, price, qty, onQty, show, colors }: {
     </div>
   );
 }
+
+/** One small line under a cart item that was priced by a quantity offer ("2 PCS offer applied"). */
+export function CartOfferNote({ item, className }: { item: { quantityOffer?: { label: string } | null }; className?: string }) {
+  if (!item.quantityOffer) return null;
+  return <p className={className ?? 'm-0 mt-0.5 text-xs opacity-70'}>{ts('cart.quantityOffer', '{{label}} offer applied', { label: item.quantityOffer.label })}</p>;
+}
+
+/** Small "Save up to 10%" chip for product cards. Shows only when the server found a quantity offer for the product. */
+export function OfferSaveChip({ product }: { product: { quantityOfferPct?: number | null } }) {
+  const pct = product.quantityOfferPct;
+  if (!pct || pct <= 0) return null;
+  return (
+    <span className="ms-2 inline-block whitespace-nowrap rounded border border-current px-1.5 py-px align-middle text-[10px] font-semibold opacity-80">
+      {ts('product.saveUpTo', 'Save up to {{pct}}%', { pct })}
+    </span>
+  );
+}

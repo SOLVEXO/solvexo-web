@@ -79,6 +79,7 @@ export function FashionProductCard({ product, currency }: { product: PublicStore
       hoverVideo={previewVideoSrc(product.videoUrl)}
       tag={cardInfoText(product, t.cardInfoLine)}
       badge={cardBadgeOf(product, badgeAccent(t.cardBadgeColor, { bg: t.colors.accent, ink: t.colors.accentInk }))}
+      offerPct={product.quantityOfferPct}
       tagHref={t.cardInfoLine === 'vendor' && product.vendor ? vendorPath(product.vendor) : undefined}
       rating={product.averageRating ?? 0}
       price={!priceLocked && price != null ? show(price) : undefined}

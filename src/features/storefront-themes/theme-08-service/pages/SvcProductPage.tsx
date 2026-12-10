@@ -1,3 +1,4 @@
+import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
 import { useProductReviews } from '../../core/hooks/useProductReviews';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
@@ -241,6 +242,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
       <div>
         <p className="m-0 mb-2 text-sm font-semibold">{ts('product.quantity', 'Quantity')}</p>
         <div className="flex flex-wrap items-center gap-4">
+          {!wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ accent: t.colors.ink, radius: 14 }} />}
           {stepper}
           <span className="text-sm font-medium" hidden={(!b.showStockStatus || isDigital) && state !== 'sold_out'} style={{ color: state === 'sold_out' ? t.colors.danger : state === 'low' ? t.colors.warning : t.colors.success }}>
             {state === 'preorder' ? ts('product.preorder', 'Pre-order') : state === 'sold_out' ? ts('product.soldOut', 'Sold out') : state === 'low' ? ts('product.onlyLeft', 'Only {{count}} left', { count: variantAvailable(variant, isDigital) }) : state === 'backorder' ? ts('product.backorder', 'Available on backorder') : ts('product.inStock', 'In stock')}

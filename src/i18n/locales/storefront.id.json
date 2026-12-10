@@ -247,7 +247,8 @@
     "qty": "Jml",
     "summary": "Ringkasan",
     "proceedToCheckout": "Lanjut ke pembayaran",
-    "youMayLike": "Anda mungkin juga suka"
+    "youMayLike": "Anda mungkin juga suka",
+    "quantityOffer": "Penawaran {{label}} diterapkan"
   },
   "category": {
     "notFound": "Kategori tidak ditemukan",
@@ -896,6 +897,7 @@
     "none": "Belum ada pesanan",
     "notFound": "Pesanan tidak ditemukan",
     "nothingToReorder": "Tidak ada item dari pesanan ini yang dapat ditambahkan lagi ke keranjang.",
+    "offerApplied": "Penawaran {{label}} diterapkan",
     "orderLabel": "Pesanan",
     "orderNumber": "Pesanan #{{number}}",
     "payment": "Pembayaran",
@@ -1614,7 +1616,10 @@
     "preorderLeft": "Sisa {{count}}",
     "nameYourPrice": "Tentukan harga Anda",
     "minPriceError": "Masukkan minimal {{min}}",
-    "minPriceHelp": "Bayar sesuai keinginan, minimal {{min}}"
+    "minPriceHelp": "Bayar sesuai keinginan, minimal {{min}}",
+    "quantityOffers": "Penawaran jumlah",
+    "savePct": "HEMAT {{pct}}%",
+    "saveUpTo": "Hemat hingga {{pct}}%"
   },
   "returns": {
     "approved": "Pengembalian disetujui",

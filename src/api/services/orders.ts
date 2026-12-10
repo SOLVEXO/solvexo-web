@@ -36,6 +36,8 @@ export interface BuyerReturnLabel {
 }
 
 export interface OrderLineItem {
+  /** Quantity offer that priced this line ("2 PCS"). */
+  quantityOfferLabel?: string | null;
   itemId:     string;
   productId:  string;
   name:       string;

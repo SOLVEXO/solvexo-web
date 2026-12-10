@@ -492,6 +492,7 @@ export function StoreOrderDetail() {
                       <p className="text-[11px] text-slate mt-0.5">
                         {item.options.length > 0 ? item.options.map(o => `${o.name}: ${o.value}`).join(' · ') + ' · ' : ''}
                         {item.sku ? `SKU: ${item.sku} · ` : ''}Qty: {item.quantity}
+                        {item.quantityOfferLabel ? ` · Offer: ${item.quantityOfferLabel}` : ''}
                         {!isPickup && (shippedQty[item._id] ?? 0) > 0 ? ` · ${Math.min(item.quantity, shippedQty[item._id])} shipped` : ''}
                       </p>
                       {item.cancelReason && <p className="text-[11px] text-error mt-0.5">Cancelled — {item.cancelReason}</p>}

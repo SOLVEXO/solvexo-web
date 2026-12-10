@@ -1,3 +1,4 @@
+import { CartOfferNote } from '../../core/product/quantityOffers';
 import { Link, useNavigate } from 'react-router-dom';
 import { ImageOff, Minus, Plus, X } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
@@ -75,6 +76,7 @@ export function SvcCartPage() {
                               <Link to={`/product/${i.productId}`} className="text-sm font-medium no-underline hover:underline" style={{ color: t.colors.ink }}>{i.name}</Link>
                               {cartLineNotes(i).preorder && <p role="status" className="m-0 mt-1 text-xs font-medium" style={{ color: t.colors.inkMuted }}>{cartLineNotes(i).preorder}</p>}
                               {i.isBundle && <p className="m-0 mt-1 text-xs" style={{ color: t.colors.inkMuted }}>{ts('product.bundleBadge', 'Bundle')}</p>}
+                              <CartOfferNote item={i} />
                               {(i.options?.length ?? 0) > 0 && <p className="m-0 mt-1 text-xs" style={{ color: t.colors.inkMuted }}>{i.options?.map(o => o.value).join(' / ')}</p>}
                               {hint && <p className="m-0 mt-1 text-xs" style={{ color: t.colors.inkMuted }}>{hint}</p>}
                               {(i.unavailable || i.b2bError) && <p role="alert" className="m-0 mt-1 text-xs font-medium" style={{ color: t.colors.danger }}>{i.b2bError ?? ts('cart.itemUnavailable', 'This item is no longer available. Please remove it to check out.')}</p>}

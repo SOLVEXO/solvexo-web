@@ -1,3 +1,4 @@
+import { CartOfferNote } from '../../core/product/quantityOffers';
 import { cartLineNotes } from '../../core/merchandising/purchaseNotes';
 import { CartUpsell } from '../../core/merchandising/CartUpsell';
 import { useTranslation } from 'react-i18next';
@@ -83,6 +84,7 @@ export function FashionCartPage() {
                           <Link to={`/product/${i.productId}`} className="no-underline" style={{ color: t.colors.ink }}><h2 className="m-0 truncate text-base font-medium">{i.name}</h2></Link>
                           {cartLineNotes(i).preorder && <p role="status" className="m-0 mt-1 text-xs font-medium" style={{ color: t.colors.inkMuted }}>{cartLineNotes(i).preorder}</p>}
                           {i.isBundle && <p className="m-0 mt-1 text-xs" style={{ color: t.colors.inkMuted }}>{tr('product.bundleBadge', 'Bundle')}</p>}
+                          <CartOfferNote item={i} />
                           {(i.options?.length ?? 0) > 0 && <p className="m-0 mt-1 text-sm" style={{ color: t.colors.inkMuted }}>{i.options?.map(o => o.value).join(' / ')}</p>}
                           {hint && <p className="m-0 mt-1 text-xs" style={{ color: t.colors.inkMuted }}>{hint}</p>}
                           {(i.unavailable || i.b2bError) && <p role="alert" className="m-0 mt-1 text-xs font-medium" style={{ color: t.colors.danger }}>{i.b2bError ?? tr('cart.itemUnavailable', 'This item is no longer available. Please remove it to check out.')}</p>}

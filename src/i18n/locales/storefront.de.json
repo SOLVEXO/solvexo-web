@@ -248,7 +248,8 @@
     "qty": "Menge",
     "summary": "Zusammenfassung",
     "proceedToCheckout": "Zur Kasse gehen",
-    "youMayLike": "Das könnte Ihnen auch gefallen"
+    "youMayLike": "Das könnte Ihnen auch gefallen",
+    "quantityOffer": "Angebot {{label}} angewendet"
   },
   "category": {
     "notFound": "Kategorie nicht gefunden",
@@ -901,6 +902,7 @@
     "none": "Noch keine Bestellungen",
     "notFound": "Bestellung nicht gefunden",
     "nothingToReorder": "Nichts aus dieser Bestellung kann erneut in Ihren Warenkorb gelegt werden.",
+    "offerApplied": "Angebot {{label}} angewendet",
     "orderLabel": "Bestellung",
     "orderNumber": "Bestellung Nr. {{number}}",
     "payment": "Zahlung",
@@ -1626,7 +1628,10 @@
     "preorderLeft": "{{count}} übrig",
     "nameYourPrice": "Nenne deinen Preis",
     "minPriceError": "Gib mindestens {{min}} ein",
-    "minPriceHelp": "Zahle, was du möchtest, mindestens {{min}}"
+    "minPriceHelp": "Zahle, was du möchtest, mindestens {{min}}",
+    "quantityOffers": "Mengenrabatte",
+    "savePct": "{{pct}}% SPAREN",
+    "saveUpTo": "Bis zu {{pct}}% sparen"
   },
   "returns": {
     "approved": "Rücksendung genehmigt",

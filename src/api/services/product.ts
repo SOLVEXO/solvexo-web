@@ -224,6 +224,7 @@ export interface CreatePhysicalPayload extends ProductSellingOptions {
 }
 
 export interface CreateDigitalPayload {
+  quantityOffers?: { qty: number; label: string; type: 'percent' | 'fixed'; value: number }[];
   payWhatYouWant?: { enabled: boolean; minPrice: number };
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
@@ -282,6 +283,7 @@ export interface EditPhysicalPayload extends ProductSellingOptions {
 }
 
 export interface EditDigitalPayload {
+  quantityOffers?: { qty: number; label: string; type: 'percent' | 'fixed'; value: number }[];
   payWhatYouWant?: { enabled: boolean; minPrice: number };
   productId:      string;
   variantId:      string | null;
@@ -863,6 +865,8 @@ export interface SellerOrderDetailItem {
   /** Bundle snapshot (per ONE bundle) and pre-order flags captured at purchase time. */
   bundleComponents?: { productId: string; variantId: string; quantity: number; name?: string | null }[];
   isPreorder?: boolean;
+  /** Quantity offer that priced this line ("2 PCS"). */
+  quantityOfferLabel?: string | null;
   preorderExpectedDate?: string | null;
   preorderMessage?: string | null;
   _id:          string;

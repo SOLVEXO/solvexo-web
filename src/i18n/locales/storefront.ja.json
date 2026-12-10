@@ -247,7 +247,8 @@
     "qty": "数量",
     "summary": "ご注文内容",
     "proceedToCheckout": "レジに進む",
-    "youMayLike": "こちらもおすすめ"
+    "youMayLike": "こちらもおすすめ",
+    "quantityOffer": "{{label}}の特典を適用済み"
   },
   "category": {
     "notFound": "カテゴリが見つかりません",
@@ -896,6 +897,7 @@
     "none": "まだ注文がありません",
     "notFound": "注文が見つかりません",
     "nothingToReorder": "この注文の商品は、カートに再追加できません。",
+    "offerApplied": "{{label}}の特典を適用済み",
     "orderLabel": "注文",
     "orderNumber": "注文番号 {{number}}",
     "payment": "お支払い",
@@ -1614,7 +1616,10 @@
     "preorderLeft": "残り{{count}}点",
     "nameYourPrice": "価格を決めてください",
     "minPriceError": "{{min}}以上を入力してください",
-    "minPriceHelp": "お好きな金額でお支払いください（最低{{min}}）"
+    "minPriceHelp": "お好きな金額でお支払いください（最低{{min}}）",
+    "quantityOffers": "まとめ買い特典",
+    "savePct": "{{pct}}%お得",
+    "saveUpTo": "最大{{pct}}%お得"
   },
   "returns": {
     "approved": "返品が承認されました",

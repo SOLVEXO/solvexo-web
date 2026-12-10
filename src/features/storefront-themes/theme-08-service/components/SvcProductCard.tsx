@@ -1,3 +1,4 @@
+import { OfferSaveChip } from '../../core/product/quantityOffers';
 import { useMemo, useState, type MouseEvent } from 'react';
 import { cased } from '../../textCase';
 import { useWholesaleGate } from '../../core/b2b/useWholesale';
@@ -132,6 +133,7 @@ export function SvcProductCard({ product, currency, layout = 'grid' }: { product
     <p className="m-0 flex flex-col leading-tight">
       {sale.onSale && <s className="text-[13px]" style={{ color: t.colors.inkMuted }}>{show(sale.compareAmount, true)}</s>}
       <span className="sv-price text-[17px] font-bold" style={{ color: t.colors.price, fontFamily: t.fonts.display }}>{show(price)}</span>
+      <OfferSaveChip product={product} />
     </p>
   );
   const addBtnBase = hasVariant && inStock

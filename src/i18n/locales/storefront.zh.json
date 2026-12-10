@@ -247,7 +247,8 @@
     "qty": "数量",
     "summary": "订单摘要",
     "proceedToCheckout": "前往结算",
-    "youMayLike": "你可能还喜欢"
+    "youMayLike": "你可能还喜欢",
+    "quantityOffer": "已应用 {{label}} 优惠"
   },
   "category": {
     "notFound": "未找到分类",
@@ -896,6 +897,7 @@
     "none": "暂无订单",
     "notFound": "未找到订单",
     "nothingToReorder": "此订单中的商品都无法再次加入购物车。",
+    "offerApplied": "已应用 {{label}} 优惠",
     "orderLabel": "订单",
     "orderNumber": "订单 #{{number}}",
     "payment": "付款",
@@ -1614,7 +1616,10 @@
     "preorderLeft": "剩余 {{count}} 件",
     "nameYourPrice": "自定价格",
     "minPriceError": "请至少输入 {{min}}",
-    "minPriceHelp": "随意支付，最低 {{min}}"
+    "minPriceHelp": "随意支付，最低 {{min}}",
+    "quantityOffers": "数量优惠",
+    "savePct": "立省 {{pct}}%",
+    "saveUpTo": "最高立省 {{pct}}%"
   },
   "returns": {
     "approved": "退货已批准",

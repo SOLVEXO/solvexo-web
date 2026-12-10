@@ -252,7 +252,8 @@
     "qty": "الكمية",
     "summary": "الملخص",
     "proceedToCheckout": "المتابعة إلى الدفع",
-    "youMayLike": "قد يعجبك أيضًا"
+    "youMayLike": "قد يعجبك أيضًا",
+    "quantityOffer": "تم تطبيق عرض {{label}}"
   },
   "category": {
     "notFound": "الفئة غير موجودة",
@@ -902,7 +903,8 @@
     "product": "المنتج",
     "price": "السعر",
     "qty": "الكمية",
-    "lineTotal": "الإجمالي"
+    "lineTotal": "الإجمالي",
+    "offerApplied": "تم تطبيق عرض {{label}}"
   },
   "otp": {
     "didntReceive": "لم تستلمه؟",
@@ -1626,7 +1628,10 @@
     "preorderLeft": "متبقي {{count}}",
     "nameYourPrice": "حدد سعرك",
     "minPriceError": "أدخل {{min}} على الأقل",
-    "minPriceHelp": "ادفع ما تشاء، الحد الأدنى {{min}}"
+    "minPriceHelp": "ادفع ما تشاء، الحد الأدنى {{min}}",
+    "quantityOffers": "عروض الكمية",
+    "savePct": "وفّر {{pct}}%",
+    "saveUpTo": "وفّر حتى {{pct}}%"
   },
   "returns": {
     "approved": "تمت الموافقة على الإرجاع",

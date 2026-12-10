@@ -1,3 +1,4 @@
+import { OfferSaveChip } from '../../core/product/quantityOffers';
 import { useFilteredVariant } from '../../core/product/filteredVariant';
 import type { MouseEvent } from 'react';
 import { cased } from '../../textCase';
@@ -81,6 +82,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
               <>
                 {sale.onSale && <span className="me-2 text-red-600 line-through">{displayMoney({ currency: shown, convert, canConvert }, sale.compareAmount, base, { ...ref, compare: true })}</span>}
                 <span style={{ color: t.colors.ink }}>{displayMoney({ currency: shown, convert, canConvert }, price, base, ref)}</span>
+                <OfferSaveChip product={product} />
               </>
             ) : (
               <span className="text-sm" style={{ color: t.colors.inkMuted }}>{ts('pg.view', 'View')}</span>

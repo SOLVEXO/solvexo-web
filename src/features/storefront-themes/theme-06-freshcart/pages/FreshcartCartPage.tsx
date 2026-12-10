@@ -1,3 +1,4 @@
+import { CartOfferNote } from '../../core/product/quantityOffers';
 import { Link, useNavigate } from 'react-router-dom';
 import { Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
@@ -87,6 +88,7 @@ export function FreshcartCartPage() {
                         </td>
                         <td className="px-6 py-4 font-semibold text-gray-900">
                           <Link to={`/product/${item.productId}`} className="no-underline hover:underline">{item.name}</Link>
+                          <CartOfferNote item={item} />
                           {item.options && item.options.length > 0 && (
                             <p className="mt-0.5 text-xs font-normal text-gray-500">{item.options.map(o => `${o.name}: ${o.value}`).join(' · ')}</p>
                           )}

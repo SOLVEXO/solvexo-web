@@ -32,6 +32,8 @@ export interface CartItem {
   isBundle?: boolean;
   /** "Name your price" product: the seller's minimum (store currency). The line's unitPrice is the buyer's chosen amount. */
   payWhatYouWant?: { enabled: boolean; minPrice: number } | null;
+  /** Set when a quantity offer priced this line (server-side). */
+  quantityOffer?: { label: string; qty: number; listUnitPrice: number } | null;
   /** Pre-order notice (only while the variant is out of stock and pre-order is on). */
   preorder?: { label: string; expectedDate: string | null; message: string | null; remaining: number | null; soldOut: boolean } | null;
 }

@@ -248,7 +248,8 @@
     "qty": "مقدار",
     "summary": "خلاصہ",
     "proceedToCheckout": "چیک آؤٹ کی طرف بڑھیں",
-    "youMayLike": "آپ کو یہ بھی پسند آ سکتا ہے"
+    "youMayLike": "آپ کو یہ بھی پسند آ سکتا ہے",
+    "quantityOffer": "{{label}} آفر لاگو ہو گئی"
   },
   "category": {
     "notFound": "زمرہ نہیں ملا",
@@ -901,6 +902,7 @@
     "none": "ابھی کوئی آرڈر نہیں",
     "notFound": "آرڈر نہیں ملا",
     "nothingToReorder": "اس آرڈر میں سے کچھ دوبارہ کارٹ میں شامل نہیں کیا جا سکتا۔",
+    "offerApplied": "{{label}} آفر لاگو ہو گئی",
     "orderLabel": "آرڈر",
     "orderNumber": "آرڈر #{{number}}",
     "payment": "ادائیگی",
@@ -1633,7 +1635,10 @@
     "preorderLeft": "{{count}} باقی",
     "nameYourPrice": "اپنی قیمت خود طے کریں",
     "minPriceError": "کم از کم {{min}} درج کریں",
-    "minPriceHelp": "جتنا چاہیں ادا کریں، کم از کم {{min}}"
+    "minPriceHelp": "جتنا چاہیں ادا کریں، کم از کم {{min}}",
+    "quantityOffers": "مقدار کی پیشکش",
+    "savePct": "{{pct}}% بچت",
+    "saveUpTo": "{{pct}}% تک بچت"
   },
   "returns": {
     "approved": "واپسی منظور",

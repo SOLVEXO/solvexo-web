@@ -1,3 +1,4 @@
+import { ts } from '@/utils/tStatic';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
@@ -148,6 +149,7 @@ export function OrderStatusView({ look: t }: { look: OrderStatusLook }) {
               </div>
               <div className="min-w-0 flex-1">
                 <p style={{ ...body, fontWeight: t.headingWeight }}>{item.name}</p>
+                {item.quantityOfferLabel && <p style={{ ...muted, marginTop: '2px' }}>{ts('orders.offerApplied', '{{label}} offer applied', { label: item.quantityOfferLabel })}</p>}
                 {item.options && item.options.length > 0 && (
                   <p style={{ ...muted, marginTop: '2px' }}>{item.options.map(o => `${o.name}: ${o.value}`).join(' / ')}</p>
                 )}

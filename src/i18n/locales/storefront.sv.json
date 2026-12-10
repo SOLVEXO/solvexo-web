@@ -248,7 +248,8 @@
     "qty": "Antal",
     "summary": "Sammanfattning",
     "proceedToCheckout": "Gå till kassan",
-    "youMayLike": "Du kanske också gillar"
+    "youMayLike": "Du kanske också gillar",
+    "quantityOffer": "Erbjudandet {{label}} tillämpat"
   },
   "category": {
     "notFound": "Kategorin hittades inte",
@@ -901,6 +902,7 @@
     "none": "Inga beställningar än",
     "notFound": "Beställningen hittades inte",
     "nothingToReorder": "Inget i den här beställningen kan läggas i din varukorg igen.",
+    "offerApplied": "Erbjudandet {{label}} tillämpat",
     "orderLabel": "Order",
     "orderNumber": "Beställning nr {{number}}",
     "payment": "Betalning",
@@ -1626,7 +1628,10 @@
     "preorderLeft": "{{count}} kvar",
     "nameYourPrice": "Ange ditt pris",
     "minPriceError": "Ange minst {{min}}",
-    "minPriceHelp": "Betala vad du vill, minst {{min}}"
+    "minPriceHelp": "Betala vad du vill, minst {{min}}",
+    "quantityOffers": "Mängdrabatter",
+    "savePct": "SPARA {{pct}}%",
+    "saveUpTo": "Spara upp till {{pct}}%"
   },
   "returns": {
     "approved": "Retur godkänd",

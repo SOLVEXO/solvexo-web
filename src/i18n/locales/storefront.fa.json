@@ -248,7 +248,8 @@
     "qty": "تعداد",
     "summary": "خلاصه",
     "proceedToCheckout": "ادامه به پرداخت",
-    "youMayLike": "شاید این‌ها را هم بپسندید"
+    "youMayLike": "شاید این‌ها را هم بپسندید",
+    "quantityOffer": "تخفیف {{label}} اعمال شد"
   },
   "category": {
     "notFound": "دسته‌بندی یافت نشد",
@@ -901,6 +902,7 @@
     "none": "هنوز سفارشی نیست",
     "notFound": "سفارش یافت نشد",
     "nothingToReorder": "هیچ‌چیز از این سفارش را نمی‌توان دوباره به سبد خرید اضافه کرد.",
+    "offerApplied": "تخفیف {{label}} اعمال شد",
     "orderLabel": "سفارش",
     "orderNumber": "سفارش #{{number}}",
     "payment": "پرداخت",
@@ -1626,7 +1628,10 @@
     "preorderLeft": "{{count}} عدد باقی مانده",
     "nameYourPrice": "قیمت خود را تعیین کنید",
     "minPriceError": "حداقل {{min}} وارد کنید",
-    "minPriceHelp": "هر مبلغی که می‌خواهید بپردازید، حداقل {{min}}"
+    "minPriceHelp": "هر مبلغی که می‌خواهید بپردازید، حداقل {{min}}",
+    "quantityOffers": "تخفیف تعدادی",
+    "savePct": "{{pct}}٪ صرفه‌جویی",
+    "saveUpTo": "تا {{pct}}٪ صرفه‌جویی"
   },
   "returns": {
     "approved": "مرجوعی تأیید شد",
