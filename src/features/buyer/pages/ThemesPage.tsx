@@ -47,8 +47,8 @@ export function ThemesPage() {
                   <span className="size-2 rounded-full bg-[#e9e6dc]" /><span className="size-2 rounded-full bg-[#e9e6dc]" /><span className="size-2 rounded-full bg-[#e9e6dc]" />
                   <span className="ml-auto truncate rounded-full bg-[#f4f2ea] px-3 py-0.5 text-[11px]" style={{ color: MUTED }}>{new URL(s.url).host}</span>
                 </div>
-                <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-[#f4f2ea]">
-                  <img src={s.image} alt={`${s.name} storefront`} loading="lazy" className="h-full w-full object-cover object-top transition-[object-position] duration-[7000ms] ease-linear group-hover:object-bottom" />
+                <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-[#f4f2ea] [container-type:size]">
+                  <img src={s.image} alt={`${s.name} storefront`} loading="lazy" className="block w-full transition-transform duration-[8000ms] ease-linear group-hover:[transform:translateY(min(0px,calc(100cqh-100%)))]" />
                 </div>
               </div>
               <div className="mt-5 flex items-center justify-between px-2">
