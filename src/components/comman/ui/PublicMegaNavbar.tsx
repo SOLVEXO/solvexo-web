@@ -400,6 +400,9 @@ export function PublicMegaNavbar() {
               <DesktopNavLink to="/pricing" label={t.pricing} light={overHero} />
             </div>
             <div onMouseEnter={() => openNow(null)}>
+              <DesktopNavLink to="/themes" label={t.themes} light={overHero} />
+            </div>
+            <div onMouseEnter={() => openNow(null)}>
               <DesktopNavLink to="/sellers" label={t.forSellers} light={overHero} />
             </div>
           </nav>
@@ -753,6 +756,12 @@ export function PublicMegaNavbar() {
                 </MobileAccordionRow>
 
                 <div className="overflow-hidden">
+                  <motion.div variants={navRowVariants}>
+                    <Link to="/themes" onClick={closeMenu} className="group flex items-center justify-between py-[18px] border-b border-carbon/10">
+                      <span className="text-[26px] sm:text-[30px] font-extrabold text-carbon tracking-tight">{t.themes}</span>
+                      <ArrowRight size={20} className="text-slate rtl:-scale-x-100 transition-transform duration-200 group-active:translate-x-1 rtl:group-active:-translate-x-1 group-active:text-brand-orange" />
+                    </Link>
+                  </motion.div>
                   <motion.div variants={navRowVariants}>
                     <Link to="/pricing" onClick={closeMenu} className="group flex items-center justify-between py-[18px] border-b border-carbon/10">
                       <span className="text-[26px] sm:text-[30px] font-extrabold text-carbon tracking-tight">{t.pricing}</span>

@@ -69,7 +69,7 @@ const FOOTER_COLUMNS: { heading: string; links: FooterLink[] }[] = [
       { label: 'For Sellers',   path: '/sellers' },
       { label: 'Become a partner', path: '/partners' },
       { label: 'Pricing',       path: '/pricing' },
-    ],
+      { label: 'Themes',        path: '/themes' },    ],
   },
   {
     heading: 'Legal',
@@ -299,7 +299,7 @@ export function Footer({ showNewsletter = true }: { showNewsletter?: boolean }) 
               key={col.heading}
               id={col.heading}
               heading={t.columns[ci].heading}
-              links={col.links.map((link, li) => ({ ...link, label: t.columns[ci].links[li] }))}
+              links={col.links.map((link, li) => ({ ...link, label: t.columns[ci].links[li] ?? link.label }))}
               navigate={footerNavigate}
             />
           ))}

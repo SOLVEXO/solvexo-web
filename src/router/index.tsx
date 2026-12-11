@@ -67,6 +67,7 @@ const NewPasswordPage    = lazy(() => import('@/features/auth/pages/NewPasswordP
 // Public marketing pages
 const Homepage             = lazy(() => import('@/features/buyer/pages/Homepage').then(m => ({ default: m.Homepage })));
 const BookDemoPage         = lazy(() => import('@/features/buyer/pages/BookDemoPage').then(m => ({ default: m.BookDemoPage })));
+const ThemesPage           = lazy(() => import('@/features/buyer/pages/ThemesPage').then(m => ({ default: m.ThemesPage })));
 const PricingPage          = lazy(() => import('@/features/buyer/pages/PricingPage').then(m => ({ default: m.PricingPage })));
 const ForSellersPage       = lazy(() => import('@/features/buyer/pages/ForSellersPage').then(m => ({ default: m.ForSellersPage })));
 const FaqPage              = lazy(() => import('@/features/buyer/pages/FaqPage').then(m => ({ default: m.FaqPage })));
@@ -363,6 +364,7 @@ const mainRouter = createBrowserRouter([
             children: [
               { index: true,             element: <Homepage /> },
               { path: 'pricing',         element: <PricingPage /> },
+              { path: 'themes',          element: <ThemesPage /> },
               { path: 'sellers',         element: <ForSellersPage /> },
               { path: 'faq',             element: <FaqPage /> },
               { path: 'help',            element: <Navigate to="/faq" replace /> },

@@ -1,6 +1,6 @@
 import '@/features/storefront-themes/editorThemes';
 import { useState, useEffect, useRef } from 'react';
-import { ChevronDown, ChevronUp, Trash2, Plus, LayoutTemplate, GripVertical, Eye, EyeOff, Copy, Lock, Info, MoreHorizontal, ClipboardPaste, Bookmark } from 'lucide-react';
+import { ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Trash2, Plus, LayoutTemplate, GripVertical, Eye, EyeOff, Copy, Lock, Info, MoreHorizontal, ClipboardPaste, Bookmark } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import type { SavedSectionEntry } from '@/api/services/savedSections';
 import { useSavedSectionLibrary, type SavedSectionLibrary } from './useSavedSectionLibrary';
@@ -162,10 +162,12 @@ function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onCh
   );
 }
 
-function SectionCard({ section, sectionId, isSelected, selectedBlockId, onSelectSection, onSelectBlock, onChange, onRemove, onDuplicate, onPersistBlockRemove, pageOptions, storeId, colorSchemes, installedApps, ownerResource, savedEntry, library, embedded, canPaste, onCopy, onPasteBelow, onSaveToLibrary, onDetach, moveBlock, onMoveStartBlock, onMoveEndBlock, onDropBlock }: {
+function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, onSelectSection, onSelectBlock, onChange, onRemove, onDuplicate, onPersistBlockRemove, pageOptions, storeId, colorSchemes, installedApps, ownerResource, savedEntry, library, embedded, canPaste, onCopy, onPasteBelow, onSaveToLibrary, onDetach, moveBlock, onMoveStartBlock, onMoveEndBlock, onDropBlock }: {
   /** Saved (global) sections: the library entry this card points at, and the library itself. */
   savedEntry?: SavedSectionEntry;
   library: SavedSectionLibrary;
+  /** Drill-in mode (the section list): the card never expands inline. `active` = this is the one open section (shown alone, with a back arrow). */
+  drill?: { active: boolean; onOpen: () => void; onBack: () => void };
   /** The card edits a library entry's content inside a saved-section card: no move / hide / copy / lock actions of its own. */
   embedded?: boolean;
   canPaste?: boolean;
@@ -213,7 +215,8 @@ function SectionCard({ section, sectionId, isSelected, selectedBlockId, onSelect
 
 }) {
   // Closed by default: the seller opens only the section they want to edit.
-  const [open, setOpen] = useState(!!embedded);
+  const [openState, setOpen] = useState(!!embedded);
+  const open = drill ? drill.active : openState;
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const meta = resolveSectionMeta(section);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -271,14 +274,23 @@ function SectionCard({ section, sectionId, isSelected, selectedBlockId, onSelect
         <div className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0" style={{ background: `${meta?.color ?? '#8C8A82'}18` }}>
           {meta ? <meta.Icon size={16} style={{ color: meta.color }} /> : <LayoutTemplate size={16} className="text-slate" />}
         </div>
-        <button type="button" onClick={() => { headerClicked.current = !isSelected; setOpen(o => !o); onSelectSection?.(sectionId); }} className="flex-1 min-w-0 flex flex-col items-start bg-transparent border-none cursor-pointer text-left p-0">
+        <button type="button" onClick={() => { if (drill) { onSelectSection?.(sectionId); if (!drill.active) drill.onOpen(); return; } headerClicked.current = !isSelected; setOpen(o => !o); onSelectSection?.(sectionId); }} className="flex-1 min-w-0 flex flex-col items-start bg-transparent border-none cursor-pointer text-left p-0">
           <span className="text-[13.5px] font-bold text-charcoal truncate">{title}</span>
           {isSaved ? <span className="text-[11.5px] text-slate truncate">Saved section{(savedEntry?.usedOn ?? 0) > 1 ? ` · used on ${savedEntry?.usedOn} pages` : ''}</span> : section.settings?.heading && <span className="text-[11.5px] text-slate truncate">{section.settings.heading}</span>}
         </button>
+        {drill ? (
+          drill.active ? null : (
+            <button type="button" onClick={drill.onOpen} aria-label="Open section"
+              className="w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-cream bg-transparent border-none cursor-pointer shrink-0">
+              <ChevronRight size={15} />
+            </button>
+          )
+        ) : (
         <button type="button" onClick={() => setOpen(o => !o)} aria-label={open ? 'Collapse' : 'Expand'}
           className="w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-cream bg-transparent border-none cursor-pointer shrink-0">
           {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         </button>
+        )}
         {locked ? (
           <span title="Core content — always shown, can't be removed" className="w-7 h-7 flex items-center justify-center text-slate shrink-0">
             <Lock size={13} />
@@ -536,6 +548,11 @@ export function PageSectionsEditor({ sections, onChange, onPersist, pageOptions,
 }) {
   const [showAdd, setShowAdd] = useState(false);
   const [insertAt, setInsertAt] = useState(sections.length);
+  // Drill-in: one section open on its own (back arrow returns to the list), like a native app settings screen.
+  const [drillId, setDrillId] = useState<string | null>(null);
+  const drillIndex = drillId === null ? -1 : sections.findIndex((s, i) => String(s._id ?? i) === drillId);
+  const drilled = drillIndex >= 0 ? sections[drillIndex] : null;
+  useEffect(() => { if (selectedSectionId != null && sections.some((s, i) => String(s._id ?? i) === selectedSectionId)) setDrillId(selectedSectionId); }, [selectedSectionId]); // eslint-disable-line react-hooks/exhaustive-deps
   const sectionsFull = sections.length >= MAX_SECTIONS_PER_PAGE;
   const toast = useToast();
   const library = useSavedSectionLibrary(storeId);
@@ -638,12 +655,18 @@ export function PageSectionsEditor({ sections, onChange, onPersist, pageOptions,
 
       {sections.length > 0 && (
         <>
+          {drilled && (
+            <button type="button" onClick={() => setDrillId(null)}
+              className="flex items-center gap-1.5 self-start px-2 py-1.5 -ml-1 text-[12.5px] font-semibold text-slate hover:text-charcoal bg-transparent border-none cursor-pointer rounded-md hover:bg-cream">
+              <ArrowLeft size={14} /> All sections
+            </button>
+          )}
           <SortableList
-            items={sections}
+            items={drilled ? [drilled] : sections}
             keyFor={(s, i) => s._id ?? `new-${i}`}
-            onReorder={onChange}
-            isLocked={s => !!SECTION_META_BY_TYPE[s.type]?.locked || !!s.locked}
-            renderInsertion={index => index < sections.length && !sectionsFull ? (
+            onReorder={drilled ? () => {} : onChange}
+            isLocked={s => !!drilled || !!SECTION_META_BY_TYPE[s.type]?.locked || !!s.locked}
+            renderInsertion={index => !drilled && index < sections.length && !sectionsFull ? (
               <button
                 type="button"
                 aria-label={`Add section at position ${index + 1}`}
@@ -656,7 +679,8 @@ export function PageSectionsEditor({ sections, onChange, onPersist, pageOptions,
               </button>
             ) : null}
           >
-            {(section, i) => {
+            {(section, iArg) => {
+              const i = drilled ? drillIndex : iArg;
               // Must match `FashionSectionRenderer`'s own `String(section._id
               // ?? i)` exactly — same array, same order, same fallback — so a
               // click in the preview and a card here agree on "which section."
@@ -664,6 +688,7 @@ export function PageSectionsEditor({ sections, onChange, onPersist, pageOptions,
               return (
                 <div onMouseEnter={() => onHoverSection?.(sectionId)} onMouseLeave={() => onHoverSection?.(null)}>
                 <SectionCard
+                  drill={{ active: !!drilled, onOpen: () => setDrillId(sectionId), onBack: () => setDrillId(null) }}
                   section={section}
                   sectionId={sectionId}
                   isSelected={selectedSectionId === sectionId}
@@ -705,7 +730,7 @@ export function PageSectionsEditor({ sections, onChange, onPersist, pageOptions,
             }}
           </SortableList>
 
-          <div className="flex gap-2">
+          {!drilled && <div className="flex gap-2">
           <button
             onClick={() => { setInsertAt(sections.length); setShowAdd(true); }}
             disabled={sectionsFull}
@@ -717,7 +742,7 @@ export function PageSectionsEditor({ sections, onChange, onPersist, pageOptions,
             className="flex items-center justify-center gap-1.5 px-4 py-[10px] text-[13px] font-semibold rounded-[9px] border-2 border-dashed border-bone bg-transparent text-slate hover:border-brand-orange/40 hover:text-brand-orange cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-bone disabled:hover:text-slate">
             <ClipboardPaste size={14} /> Paste
           </button>
-          </div>
+          </div>}
           {sectionsFull && <p className="text-[11.5px] text-slate text-center -mt-1">Limit reached: {MAX_SECTIONS_PER_PAGE} sections</p>}
         </>
       )}

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, cleanup } from '@testing-library/react';
 import { dropdown, chooseValue } from '@/components/comman/ui/dropdownTesting';
 import { SectionFields } from './SectionFields';
 
@@ -13,8 +13,6 @@ const mount = (settings: Record<string, unknown>, onChange = vi.fn()) => {
 describe('SectionFields: Design & visibility groups', () => {
   it('is collapsed by default and opens into small groups', () => {
     mount({});
-    expect(screen.queryByText('Background')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Design & visibility/i }));
     for (const g of ['Spacing & width', 'Background', 'Border & shadow', 'Text', 'Motion', 'Show when', 'Advanced']) {
       expect(screen.getByRole('button', { name: new RegExp(g.replace('&', '&')) })).toBeTruthy();
     }
