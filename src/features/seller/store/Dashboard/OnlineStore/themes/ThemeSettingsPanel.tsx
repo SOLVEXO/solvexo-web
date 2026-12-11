@@ -453,8 +453,10 @@ function SettingsTransfer({ manifest, current, onImport, onError }: {
   );
 }
 
-export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, onDirtyChange }: {
+export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, onDirtyChange, initialQuery }: {
   storeId: string;
+  /** Pre-fills the settings search (set when a field was picked in the editor's side search). */
+  initialQuery?: string;
   /** The specific installed theme row this panel edits — resolved by the
    *  parent from the URL's `:themeId` (see `useResolvedThemeInstance`).
    *  Every call below threads it through so Theme Settings always acts on
@@ -476,7 +478,8 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [doc, setDoc] = useState<StoreThemeData | null>(null);
   const [discarding, setDiscarding] = useState(false);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery ?? '');
+  useEffect(() => { if (initialQuery) setQuery(initialQuery); }, [initialQuery]);
   const [tipsHidden, setTipsHidden] = useState(() => { try { return localStorage.getItem('sx-theme-tips') === '1'; } catch { return false; } });
   const [versionsOpen, setVersionsOpen] = useState(false);
   const [versionsLoading, setVersionsLoading] = useState(false);

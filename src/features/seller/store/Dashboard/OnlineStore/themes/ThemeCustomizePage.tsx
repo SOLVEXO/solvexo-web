@@ -178,6 +178,7 @@ export function ThemeCustomizePage() {
   const [sectionDrilled, setSectionDrilled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
+  const [themeFieldQuery, setThemeFieldQuery] = useState('');
   const paneOpen = !!selectedChrome || sectionDrilled || searchOpen;
   const [paneAnim, setPaneAnim] = useState('');
   const paneFirst = useRef(true);
@@ -1352,7 +1353,7 @@ export function ThemeCustomizePage() {
       {scope === 'theme' ? (
         <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4 lg:h-full lg:grid-rows-[minmax(0,1fr)] items-start">
           <div className={`min-w-0 ${mobilePane === 'preview' ? 'hidden lg:block' : ''}`}>
-          <ThemeSettingsPanel storeId={storeId} installedThemeId={installedThemeId} onDraftChange={setThemeScopePreview} onDirtyChange={setThemeSettingsDirty} />
+          <ThemeSettingsPanel initialQuery={themeFieldQuery} storeId={storeId} installedThemeId={installedThemeId} onDraftChange={setThemeScopePreview} onDirtyChange={setThemeSettingsDirty} />
           </div>
           <div className={`min-w-0 border border-bone bg-white overflow-hidden shadow-[0_2px_14px_rgba(0,0,0,0.08)] lg:h-full! ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
             <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5] p-2">
@@ -1409,13 +1410,14 @@ export function ThemeCustomizePage() {
                   <ArrowLeft size={14} /> All sections
                 </button>
                 <input autoFocus value={searchQ} onChange={e => setSearchQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }}
-                  placeholder="Search sections, header, footer…" aria-label="Search sections"
+                  placeholder="Search sections, header, footer, settings…" aria-label="Search sections"
                   className="w-full px-3 py-2.5 text-[14px] rounded-xl border border-bone bg-white outline-none focus:border-brand-orange" />
                 <div className="flex flex-col">
                   {[
                     ...(['announcement', 'header', 'footer'] as const).map(c => ({ key: c, label: c === 'announcement' ? 'Announcement bar' : c === 'header' ? 'Header' : 'Footer', run: () => { selectChrome(c); } })),
                     ...(editor.workingCopy ?? []).map((sec, i) => ({ key: String(sec._id ?? i), label: resolveSectionMeta(sec)?.label ?? sec.type, run: () => { selectChrome(null); selectPreviewSection(String(sec._id ?? i)); } })),
-                  ].filter(it => it.label.toLowerCase().includes(searchQ.trim().toLowerCase())).map(it => (
+                    ...(searchQ.trim().length >= 2 ? manifest.themeSettingsFields.filter(f => f.label.toLowerCase().includes(searchQ.trim().toLowerCase())).slice(0, 12).map(f => ({ key: 'tf-' + f.key, label: `${f.label} · ${f.group ?? 'Theme settings'}`, run: () => { setThemeFieldQuery(f.label); if (scope !== 'theme') changeScope('theme'); } })) : []),
+                  ].filter(it => it.key.startsWith('tf-') || it.label.toLowerCase().includes(searchQ.trim().toLowerCase())).map(it => (
                     <button key={it.key} type="button" onClick={() => { setSearchOpen(false); it.run(); }}
                       className="flex items-center justify-between text-left px-3 py-3 text-[14px] font-medium text-charcoal bg-transparent border-none border-b border-bone cursor-pointer rounded-lg hover:bg-cream">{it.label}<ChevronRight size={14} className="text-slate" /></button>
                   ))}
