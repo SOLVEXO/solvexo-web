@@ -36,7 +36,7 @@ export function EditorTopBar({ exitTo, title, subtitle, children, exitInRail }: 
   }, [store?.name, title]);
 
   return (
-    <div className="bg-white border-b border-bone px-4 md:px-6 py-2.5 flex items-center gap-3 flex-wrap justify-between sticky top-0 z-10 shrink-0">
+    <div className="bg-white border-b border-bone px-4 md:px-5 py-1.5 flex items-center gap-3 flex-wrap justify-between sticky top-0 z-10 shrink-0">
       <div className="flex items-center gap-3 min-w-0">
         <Link
           to={exitTo}
@@ -45,9 +45,10 @@ export function EditorTopBar({ exitTo, title, subtitle, children, exitInRail }: 
         >
           <ArrowLeft size={14} /> Themes
         </Link>
+        <img src="/brand/solvexo-logo.png" alt="Solvexo" className="hidden lg:block h-6 w-auto shrink-0 object-contain" />
         <div className="min-w-0">
-          <p className="text-[13.5px] font-bold text-charcoal truncate leading-tight">{title}</p>
-          {subtitle && <p className="text-[11px] text-slate truncate leading-tight">{subtitle}</p>}
+          <p className="text-[12.5px] font-semibold text-charcoal truncate leading-tight">{title}</p>
+          {subtitle && <p className="text-[10px] text-slate truncate leading-tight">{subtitle}</p>}
         </div>
       </div>
       <div className="flex items-center gap-2 flex-wrap justify-end min-w-0">

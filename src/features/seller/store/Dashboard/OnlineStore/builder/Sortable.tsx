@@ -37,7 +37,7 @@ export function SortableList<T>({
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-0">
           {items.map((item, i) => (
             <Fragment key={ids[i]}>
               {renderInsertion?.(i)}

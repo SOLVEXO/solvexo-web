@@ -1309,20 +1309,20 @@ export function ThemeCustomizePage() {
             { key: 'theme', label: 'Theme settings', Icon: Palette, active: scope === 'theme', onClick: () => { if (scope !== 'theme') changeScope('theme'); } },
           ] as const).map(it => (
             <button key={it.key} type="button" title={it.label} aria-label={it.label} aria-pressed={it.active} onClick={it.onClick}
-              className={`w-10 h-10 flex items-center justify-center rounded-xl border-none cursor-pointer ${it.active ? 'bg-brand-pale-orange text-brand-orange' : 'bg-transparent text-slate hover:bg-cream'}`}>
+              className={`w-10 h-10 flex items-center justify-center rounded-xl border-none cursor-pointer ${it.active ? 'bg-cream text-black' : 'bg-transparent text-black hover:bg-cream'}`}>
               <it.Icon size={18} />
             </button>
           ))}
           <button type="button" title="Search" aria-label="Search" onClick={() => { setSearchQ(''); if (scope === 'theme') changeScope(lastPageScope.current); setSearchOpen(true); }}
-            className="w-10 h-10 flex items-center justify-center rounded-xl border-none bg-transparent text-slate hover:bg-cream cursor-pointer">
+            className="w-10 h-10 flex items-center justify-center rounded-xl border-none bg-transparent text-black hover:bg-cream cursor-pointer">
             <SearchIcon size={18} />
           </button>
           <button type="button" title="Media library" aria-label="Media library" onClick={() => setMediaOpen(true)}
-            className="w-10 h-10 flex items-center justify-center rounded-xl border-none bg-transparent text-slate hover:bg-cream cursor-pointer">
+            className="w-10 h-10 flex items-center justify-center rounded-xl border-none bg-transparent text-black hover:bg-cream cursor-pointer">
             <ImageIcon size={18} />
           </button>
           <Link to={`/store/${storeId}/online-store/themes`} title="Exit editor — back to Themes" aria-label="Exit editor"
-            className="mt-auto w-10 h-10 flex items-center justify-center rounded-xl text-slate hover:bg-cream no-underline">
+            className="mt-auto w-10 h-10 flex items-center justify-center rounded-xl text-black hover:bg-cream no-underline">
             <LogOut size={18} className="rotate-180" />
           </Link>
         </nav>
@@ -1412,6 +1412,7 @@ export function ThemeCustomizePage() {
             {!selectedChrome && !sectionDrilled && chromeGroup('header')}
             {!selectedChrome && <div className="flex flex-col gap-2 lg:flex-1 lg:min-h-0 lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {!sectionDrilled && FORM_SETTING_SCOPES.includes(scope) && storeId && <FormSettingsPanel key={scope} scope={scope} />}
+            {!sectionDrilled && <div className="border-t border-bone" />}
             {!sectionDrilled && <p className="text-[10.5px] leading-none font-bold uppercase tracking-wide text-slate px-1 mt-1 -mb-0.5">{scopeLabel(scope)} — Body</p>}
             <PageSectionsEditor
               onDrillChange={setSectionDrilled}
@@ -1434,6 +1435,7 @@ export function ThemeCustomizePage() {
               ownerResource={dynamicSourceOwnerResource}
             />
             </div>}
+            {!selectedChrome && !sectionDrilled && <div className="border-t border-bone" />}
             {!selectedChrome && !sectionDrilled && <p className="text-[10.5px] leading-none font-bold uppercase tracking-wide text-slate px-1 mt-1 -mb-0.5">Footer</p>}
             {!selectedChrome && !sectionDrilled && chromeGroup('footer')}
           </div>

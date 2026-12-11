@@ -270,22 +270,17 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
   }, [isSelected]);
 
   return (
-    <div ref={cardRef} className={`group/row border rounded-2xl bg-white overflow-hidden transition-shadow ${isSelected ? 'border-brand-orange ring-2 ring-brand-orange/25' : open ? 'border-bone shadow-[0_1px_8px_rgba(0,0,0,0.04)]' : 'border-bone'}`}>
-      <div className="flex items-center gap-2.5 px-3.5 py-2">
-        <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${meta?.color ?? '#8C8A82'}18` }}>
-          {meta ? <meta.Icon size={14} style={{ color: meta.color }} /> : <LayoutTemplate size={14} className="text-slate" />}
+    <div ref={cardRef} className={`group/row border rounded-lg overflow-hidden transition-colors ${drill?.active ? 'border-transparent' : isSelected ? 'border-transparent bg-[#F3EFE6]' : open ? 'border-bone bg-white' : 'border-transparent hover:bg-[#F3EFE6]'}`}>
+      <div className="flex items-center gap-2 px-2 py-1">
+        <div className="w-6 h-6 rounded-md flex items-center justify-center shrink-0" >
+          {meta ? <meta.Icon size={14} className="text-black" /> : <LayoutTemplate size={14} className="text-black" />}
         </div>
         <button type="button" onClick={() => { if (drill) { onSelectSection?.(sectionId); if (!drill.active) drill.onOpen(); return; } headerClicked.current = !isSelected; setOpen(o => !o); onSelectSection?.(sectionId); }} className="flex-1 min-w-0 flex flex-col items-start bg-transparent border-none cursor-pointer text-left p-0">
-          <span className="text-[12.5px] font-semibold text-charcoal truncate max-w-full">{title}</span>
-          {isSaved ? <span className="text-[10.5px] text-slate truncate max-w-full">Saved section{(savedEntry?.usedOn ?? 0) > 1 ? ` · used on ${savedEntry?.usedOn} pages` : ''}</span> : section.settings?.heading && <span className="text-[10.5px] text-slate truncate max-w-full">{section.settings.heading}</span>}
+          <span className="text-[12px] font-medium text-charcoal break-words max-w-full text-left">{title}</span>
+          {isSaved ? <span className="text-[10px] text-slate break-words max-w-full text-left">Saved section{(savedEntry?.usedOn ?? 0) > 1 ? ` · used on ${savedEntry?.usedOn} pages` : ''}</span> : section.settings?.heading && <span className="text-[10px] text-slate break-words max-w-full text-left">{section.settings.heading}</span>}
         </button>
         {drill ? (
-          drill.active ? null : (
-            <button type="button" onClick={drill.onOpen} aria-label="Open section"
-              className="w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-cream bg-transparent border-none cursor-pointer shrink-0 transition-opacity lg:opacity-0 lg:group-hover/row:opacity-100 focus-visible:opacity-100">
-              <ChevronRight size={15} />
-            </button>
-          )
+          null
         ) : (
         <button type="button" onClick={() => setOpen(o => !o)} aria-label={open ? 'Collapse' : 'Expand'}
           className="w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-cream bg-transparent border-none cursor-pointer shrink-0">
@@ -304,9 +299,17 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
                 <Lock size={14} />
               </button>
             )}
+            <button type="button" onClick={onDuplicate} aria-label="Duplicate section" title="Duplicate"
+              className="w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-cream bg-transparent border-none cursor-pointer shrink-0 transition-opacity lg:opacity-0 lg:group-hover/row:opacity-100 focus-visible:opacity-100">
+              <Copy size={14} />
+            </button>
             <button type="button" onClick={() => onChange({ ...section, enabled: !hidden ? false : true })} disabled={userLocked} aria-label={hidden ? 'Show section' : 'Hide section'} title={userLocked ? 'Unlock the section to hide it' : hidden ? 'Show section' : 'Hide section'}
               className={`w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-cream bg-transparent border-none cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity ${hidden ? '' : 'lg:opacity-0 lg:group-hover/row:opacity-100 focus-visible:opacity-100'}`}>
               {hidden ? <EyeOff size={14} /> : <Eye size={14} />}
+            </button>
+            <button type="button" onClick={() => setConfirmingRemove(true)} disabled={userLocked} aria-label="Remove section" title="Remove"
+              className="w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-red-50 hover:text-red-600 bg-transparent border-none cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity lg:opacity-0 lg:group-hover/row:opacity-100 focus-visible:opacity-100">
+              <Trash2 size={14} />
             </button>
             <ActionMenu
               align="right"
@@ -677,7 +680,7 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
             keyFor={(s, i) => s._id ?? `new-${i}`}
             onReorder={drilled ? () => {} : onChange}
             isLocked={s => !!drilled || !!SECTION_META_BY_TYPE[s.type]?.locked || !!s.locked}
-            renderInsertion={index => !drilled && index < sections.length && !sectionsFull ? (
+            renderInsertion={index => false && index < sections.length ? (
               <button
                 type="button"
                 aria-label={`Add section at position ${index + 1}`}
