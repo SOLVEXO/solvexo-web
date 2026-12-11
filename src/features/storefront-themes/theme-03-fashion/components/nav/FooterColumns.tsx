@@ -11,6 +11,7 @@ import { localizeMenuItemLabel } from '@/utils/localize';
 import { apiSubscribeNewsletter } from '@/api/services/newsletter';
 import type { Block } from '@/api/services/storefrontTypes';
 import { NavAnchor } from '../../../navigation/NavAnchor';
+import { applyBlockStyle } from '../../../blockStyle';
 import { NavBadge } from '../../../navigation/NavBadge';
 import { normalizeBadge } from '../../../navigation/megaNav';
 import { useNavRuleContext } from '../../../navigation/useNavRuleContext';
@@ -258,19 +259,31 @@ export function FooterColumns({ tokens: k }: { tokens: FooterColumnTokens }) {
     }
   };
 
-  const cell = (key: string, width: unknown, node: ReactNode) => node == null ? null : (
-    <div key={key} className="min-w-0 [flex:1_1_100%] sm:[flex:var(--fc)]" style={{ '--fc': footerColumnFlex(width), textAlign: opts.align } as CSSProperties}>{node}</div>
+  const cell = (key: string, b: Block | null, width: unknown, node: ReactNode) => node == null ? null : applyBlockStyle(
+    <div key={key} className="min-w-0 [flex:1_1_100%] sm:[flex:var(--fc)]" style={{ '--fc': footerColumnFlex(width, opts.colGap), textAlign: opts.align, ...(b?.settings.valign ? { alignSelf: ({ start: 'flex-start', end: 'flex-end', center: 'center' } as Record<string, string>)[b.settings.valign as string] } : {}) } as CSSProperties}>{node}</div>,
+    b?.settings.style,
   );
 
   const columns = blocks.filter(b => FOOTER_COLUMN_TYPES.includes(b.type));
   // The built-in Shop/Account columns stand in for link columns until the retailer adds their own.
   const showDefaults = !hasColumnBlocks && opts.showDefaultColumns;
   const brandAt = columns.findIndex(b => b.type === 'footer_brand');
-  const out: ReactNode[] = [];
+  // Rows: blocks that share a row number sit side by side; each row wraps on its own.
+  const rows = new Map<number, ReactNode[]>();
+  const put = (row: number, n: ReactNode) => { if (n != null) rows.set(row, [...(rows.get(row) ?? []), n]); };
+  const rowOf = (b: Block) => { const r = Number(b.settings.row); return Number.isInteger(r) && r >= 1 && r <= 6 ? r : 1; };
   columns.forEach((b, i) => {
-    out.push(cell(b._id ?? `${b.type}-${i}`, b.settings.width, content(b, i)));
-    if (showDefaults && i === Math.max(0, brandAt)) defaultColumns.forEach(([key, node]) => out.push(cell(key, 'auto', node)));
+    put(rowOf(b), cell(b._id ?? `${b.type}-${i}`, b, b.settings.width, content(b, i)));
+    if (showDefaults && i === Math.max(0, brandAt)) defaultColumns.forEach(([key, node]) => put(1, cell(key, null, 'auto', node)));
   });
-  if (showDefaults && columns.length === 0) defaultColumns.forEach(([key, node]) => out.push(cell(key, 'auto', node)));
-  return <>{out}</>;
+  if (showDefaults && columns.length === 0) defaultColumns.forEach(([key, node]) => put(1, cell(key, null, 'auto', node)));
+  const justify = opts.justify ? ({ start: 'flex-start', end: 'flex-end', center: 'center', between: 'space-between' } as Record<string, string>)[opts.justify] : undefined;
+  const align = opts.valign ? ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[opts.valign] : undefined;
+  return (
+    <div className="flex min-w-0 flex-col [flex:1_1_100%]" style={{ rowGap: opts.rowGap }}>
+      {[...rows.keys()].sort((a, b) => a - b).map(r => (
+        <div key={r} className="flex flex-wrap" style={{ columnGap: opts.colGap, rowGap: opts.rowGap, justifyContent: justify, alignItems: align }}>{rows.get(r)}</div>
+      ))}
+    </div>
+  );
 }

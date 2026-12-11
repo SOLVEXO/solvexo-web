@@ -221,6 +221,10 @@ export interface FooterOptions {
   bgOverlay: number;
   align: 'left' | 'center';
   headingUppercase: boolean;
+  colGap: number;
+  rowGap: number;
+  justify: string | null;
+  valign: string | null;
   socialStyle: 'plain' | 'circle' | 'square' | null;
   /** null = the theme's own colour. */
   socialColor: 'brand' | 'custom' | null;
@@ -249,14 +253,13 @@ export interface FooterOptions {
 const FOOTER_PADDING = { compact: { columns: 32, compact: 22 }, normal: { columns: 56, compact: 32 }, spacious: { columns: 80, compact: 48 } } as const;
 
 /** Flex sizing for a footer column block's `width` setting (auto = share the row). */
-export function footerColumnFlex(width: unknown): string {
-  switch (width) {
-    case 'quarter': return '0 0 calc(25% - 30px)';
-    case 'third': return '0 0 calc(33.333% - 27px)';
-    case 'half': return '0 0 calc(50% - 20px)';
-    case 'full': return '0 0 100%';
-    default: return '1 1 180px';
-  }
+const FOOTER_FRACTIONS: Record<string, number> = { sixth: 1 / 6, fifth: 1 / 5, quarter: 1 / 4, third: 1 / 3, half: 1 / 2, twothirds: 2 / 3, threequarters: 3 / 4 };
+/** Flex value of one footer column; `gap` is the real space between columns so the widths always add up. */
+export function footerColumnFlex(width: unknown, gap = 40): string {
+  if (width === 'full') return '0 0 100%';
+  const f = typeof width === 'string' ? FOOTER_FRACTIONS[width] : undefined;
+  if (!f) return '1 1 180px';
+  return `0 0 calc(${(f * 100).toFixed(3)}% - ${(gap * (1 - f)).toFixed(2)}px)`;
 }
 
 export function readFooterOptions(footer: Partial<StorefrontFooter> | null | undefined, defaultBlogLabel: string): FooterOptions {
@@ -280,6 +283,10 @@ export function readFooterOptions(footer: Partial<StorefrontFooter> | null | und
     bgOverlay: typeof f.bgOverlay === 'number' && Number.isFinite(f.bgOverlay) ? Math.min(85, Math.max(0, f.bgOverlay)) : 50,
     align: f.align === 'center' ? 'center' : 'left',
     headingUppercase: f.headingUppercase !== false,
+    colGap: width(f.columnGap, 0, 160) ?? 40,
+    rowGap: width(f.rowGap, 0, 160) ?? 40,
+    justify: f.columnsJustify === 'start' || f.columnsJustify === 'center' || f.columnsJustify === 'end' || f.columnsJustify === 'between' ? f.columnsJustify : null,
+    valign: f.columnsAlign === 'start' || f.columnsAlign === 'center' || f.columnsAlign === 'end' || f.columnsAlign === 'stretch' ? f.columnsAlign : null,
     socialStyle: f.socialStyle === 'plain' || f.socialStyle === 'circle' || f.socialStyle === 'square' ? f.socialStyle : null,
     socialColor: f.socialColor === 'brand' || f.socialColor === 'custom' ? f.socialColor : null,
     socialCustomColor: hex(f.socialCustomColor),

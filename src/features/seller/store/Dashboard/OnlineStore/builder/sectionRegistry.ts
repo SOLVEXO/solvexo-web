@@ -857,9 +857,13 @@ export const SECTION_META_BY_TYPE: Record<SectionType, SectionMeta> = Object.fro
 
 export const FOOTER_WIDTH_OPTIONS = [
   { value: 'auto', label: 'Automatic (share the row)' },
+  { value: 'sixth', label: 'One sixth' },
+  { value: 'fifth', label: 'One fifth' },
   { value: 'quarter', label: 'Quarter' },
   { value: 'third', label: 'One third' },
   { value: 'half', label: 'Half' },
+  { value: 'twothirds', label: 'Two thirds' },
+  { value: 'threequarters', label: 'Three quarters' },
   { value: 'full', label: 'Full width' },
 ];
 

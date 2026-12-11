@@ -302,6 +302,10 @@ export interface StorefrontFooter {
   bgOverlay?:            number;
   align?:                'left' | 'center';
   headingUppercase?:     boolean;
+  columnGap?:            number | null;
+  rowGap?:               number | null;
+  columnsJustify?:       'start' | 'center' | 'end' | 'between' | null;
+  columnsAlign?:         'start' | 'center' | 'end' | 'stretch' | null;
   socialStyle?:          'plain' | 'circle' | 'square' | null;
   /** null = theme colour, 'brand' = each platform's own colour, 'custom' = `socialCustomColor`. */
   socialColor?:          'brand' | 'custom' | null;
@@ -334,7 +338,7 @@ export interface StorefrontFooter {
 /** The footer settings the editor can save alongside its blocks. */
 export type FooterSettingsPatch = Partial<Pick<StorefrontFooter,
   'logoSource' | 'logoUrl' | 'logoLink' | 'logoWidth' | 'showNewsletter' | 'newsletterHeading' | 'newsletterText' |
-  'showDefaultColumns' | 'shopColumnHeading' | 'accountColumnHeading' | 'blogLinkLabel' | 'bgColor' | 'textColor' | 'blockLayout' | 'paddingY' | 'bgImageUrl' | 'bgOverlay' | 'align' | 'headingUppercase' | 'socialStyle' | 'socialColor' | 'socialCustomColor' | 'socialFilled' | 'socialSize' |
+  'showDefaultColumns' | 'shopColumnHeading' | 'accountColumnHeading' | 'blogLinkLabel' | 'bgColor' | 'textColor' | 'blockLayout' | 'paddingY' | 'bgImageUrl' | 'bgOverlay' | 'align' | 'headingUppercase' | 'columnGap' | 'rowGap' | 'columnsJustify' | 'columnsAlign' | 'socialStyle' | 'socialColor' | 'socialCustomColor' | 'socialFilled' | 'socialSize' |
   'newsletterTop' | 'mobileAccordion' | 'showPolicyLinks' | 'showCurrency' | 'showBackToTop' | 'showPoweredBy' | 'poweredByText' | 'poweredByUrl' | 'footerShape' | 'wordmarkSource' | 'wordmarkUrl' | 'wordmarkWidth' | 'bottomLayout' | 'preset' | 'sections'>>;
 
 export type IdentityBannerLayout = 'standard' | 'compact' | 'immersive';

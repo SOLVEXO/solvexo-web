@@ -471,6 +471,28 @@ export function FooterSettingsPanel({ footer, onChange, storeId, pageOptions, su
             )}
           </div>
         )}
+        <div className="grid grid-cols-2 gap-3">
+          {([['columnGap', 'Space between columns'], ['rowGap', 'Space between rows']] as const).map(([key, label]) => (
+            <label key={key} className="flex flex-col gap-1">
+              <span className="text-[11.5px] text-charcoal">{label}</span>
+              <Select value={footer[key] == null ? '' : String(footer[key])} onChange={e => set({ [key]: e.target.value === '' ? null : Number(e.target.value) })}>
+                <option value="">Default</option>{[0, 8, 16, 24, 32, 48, 64, 96, 128].map(n => <option key={n} value={n}>{n}px</option>)}
+              </Select>
+            </label>
+          ))}
+          <label className="flex flex-col gap-1">
+            <span className="text-[11.5px] text-charcoal">Columns sit</span>
+            <Select value={footer.columnsJustify ?? ''} onChange={e => set({ columnsJustify: (e.target.value || null) as StorefrontFooter['columnsJustify'] })}>
+              <option value="">Default</option><option value="start">At the start</option><option value="center">Centred</option><option value="end">At the end</option><option value="between">Spread apart</option>
+            </Select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-[11.5px] text-charcoal">Columns line up</span>
+            <Select value={footer.columnsAlign ?? ''} onChange={e => set({ columnsAlign: (e.target.value || null) as StorefrontFooter['columnsAlign'] })}>
+              <option value="">Default</option><option value="start">Top</option><option value="center">Middle</option><option value="end">Bottom</option><option value="stretch">Stretch</option>
+            </Select>
+          </label>
+        </div>
         {can('newsletterTop') && (
           <SwitchRow label="Email sign-up as a wide strip on top" hint="Uses your Email sign-up block; add one if you have none."
             checked={footer.newsletterTop === true} onChange={v => set({ newsletterTop: v })} />

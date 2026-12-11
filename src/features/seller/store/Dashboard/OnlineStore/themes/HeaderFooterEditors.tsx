@@ -11,7 +11,23 @@ import { PageSectionsEditor } from '../builder/PageSectionsEditor';
 import type { Section, SectionType } from '@/api/services/storefrontTypes';
 import { ConfirmDialog } from '../builder/ConfirmDialog';
 import { HeaderSettingsPanel, FooterSettingsPanel, Group } from './HeaderFooterSettingsPanels';
-import { footerLayoutBlocks } from '@/features/storefront-themes/navigation/headerOptions';
+import { footerLayoutBlocks, FOOTER_COLUMN_TYPES } from '@/features/storefront-themes/navigation/headerOptions';
+
+/** Footer column blocks: which row they sit in, their vertical position, and the same Style panel sections have. */
+function FooterBlockLayout({ settings, onChange }: { settings: Record<string, any>; onChange: (next: Record<string, any>) => void }) {
+  const set = (p: Record<string, unknown>) => onChange({ ...settings, ...p });
+  return (
+    <div className="mt-3 flex flex-col gap-2 border-t border-bone/70 pt-3">
+      <div className="grid grid-cols-2 gap-2">
+        <label className="flex flex-col gap-1"><span className="text-[11.5px] text-charcoal">Row</span>
+          <Select value={String(settings.row ?? 1)} onChange={e => set({ row: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>Row {n}</option>)}</Select></label>
+        <label className="flex flex-col gap-1"><span className="text-[11.5px] text-charcoal">Vertical position</span>
+          <Select value={settings.valign ?? ''} onChange={e => set({ valign: e.target.value || null })}><option value="">Row default</option><option value="start">Top</option><option value="center">Middle</option><option value="end">Bottom</option></Select></label>
+      </div>
+      <BlockStylePanel settings={settings} onChange={onChange} />
+    </div>
+  );
+}
 import { hasSocialTarget } from '@/features/storefront-themes/navigation/socialLinks';
 import type { HeaderFooterDraftState } from './useHeaderFooterDraft';
 import type { FooterOptionKey, HeaderOptionKey, ThemeManifest } from '@/features/storefront-themes/themeManifest';
@@ -102,7 +118,7 @@ function BlockRow({ block, onChange, onRemove, onDuplicate, pageOptions, storeId
         </button>
         <button type="button" onClick={() => setConfirming(true)} className="text-error text-[11px] font-semibold px-2 py-1 hover:bg-error-bg rounded-md bg-transparent border-none cursor-pointer shrink-0">Remove</button>
       </div>
-      {open && <div className="px-3 pb-3 pt-1 border-t border-bone/70"><BlockFields type={block.type} settings={block.settings} onChange={settings => onChange({ ...block, settings })} pageOptions={pageOptions} storeId={storeId} />{block.type === 'nav_link' && <BlockStylePanel variant="nav" settings={block.settings} onChange={settings => onChange({ ...block, settings })} />}</div>}
+      {open && <div className="px-3 pb-3 pt-1 border-t border-bone/70"><BlockFields type={block.type} settings={block.settings} onChange={settings => onChange({ ...block, settings })} pageOptions={pageOptions} storeId={storeId} />{block.type === 'nav_link' && <BlockStylePanel variant="nav" settings={block.settings} onChange={settings => onChange({ ...block, settings })} />}{FOOTER_COLUMN_TYPES.includes(block.type) && <FooterBlockLayout settings={block.settings} onChange={settings => onChange({ ...block, settings })} />}</div>}
       {confirming && (
         <ConfirmDialog title="Remove item" message={`Remove "${label}"? This cannot be undone.`} confirmLabel="Remove" onCancel={() => setConfirming(false)} onConfirm={() => { setConfirming(false); onRemove(); }} />
       )}
