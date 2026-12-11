@@ -34,6 +34,11 @@ export interface BookableService {
   minNoticeHours?: number;
   maxAdvanceDays?: number;
   depositPercent?: number;
+  /** Hours a seat is held while the advance is on its way (1-168). */
+  advanceHoldHours?: number;
+  /** The balance is due this many days before the start (0 = at the appointment). */
+  balanceDueDaysBefore?: number;
+  cancellationTiers?: CancellationTier[];
   questions?: ServiceQuestion[];
   addons?: ServiceAddon[];
   cancellationPolicy?: string;
@@ -44,6 +49,9 @@ export interface BookableService {
   status: ServiceStatus;
   hasAvailability?: boolean;
 }
+
+/** Cancelling within `withinHours` of the start keeps `chargePercent` % of the price. */
+export interface CancellationTier { withinHours: number; chargePercent: number }
 
 export interface ServiceInput {
   name: string;
@@ -67,6 +75,9 @@ export interface ServiceInput {
   minNoticeHours?: number;
   maxAdvanceDays?: number;
   depositPercent?: number;
+  advanceHoldHours?: number;
+  balanceDueDaysBefore?: number;
+  cancellationTiers?: CancellationTier[];
   questions?: ServiceQuestion[];
   addons?: ServiceAddon[];
   cancellationPolicy?: string;
@@ -110,6 +121,19 @@ export interface BookingRow {
   answers?: BookingAnswer[];
   seriesId?: string | null;
   createdBy?: 'customer' | 'seller';
+  /** Advance / balance requests with the customer's receipts (seller view). */
+  payments?: SellerPayment[];
+  holdExpiresAt?: string | null;
+  /** Money the customer is owed back after a cancellation (you return it yourself). */
+  refundDue?: number;
+}
+
+export interface SellerPayment {
+  id: string; kind: 'advance' | 'balance'; amount: number; dueAt: string | null;
+  status: 'awaiting' | 'submitted' | 'paid' | 'rejected' | 'void';
+  reference: string | null; senderName: string | null; submissionCount: number; rejectionReason: string | null;
+  hasProof: boolean; proofIsImage: boolean; paidAt: string | null; paidVia: 'proof' | 'seller' | null;
+  audit: { at: string; action: string; by: string; note: string }[];
 }
 
 interface Wrapped<T> { success: boolean; data: T }
@@ -130,7 +154,7 @@ export const apiSetServiceAvailability = (storeId: string, serviceId: string, we
   client.put(`${base(storeId)}/services/${serviceId}/availability`, { weeklyRules }) as Promise<unknown>;
 
 // ── Seller: bookings ─────────────────────────────────────────────────────────
-export const apiListSellerBookings = (storeId: string, params: { status?: string; page?: number; limit?: number; from?: string; to?: string; providerId?: string; serviceId?: string }) =>
+export const apiListSellerBookings = (storeId: string, params: { needs?: 'review' | 'advance_waiting' | 'balance_overdue'; status?: string; page?: number; limit?: number; from?: string; to?: string; providerId?: string; serviceId?: string }) =>
   (client.get(`${base(storeId)}/bookings`, { params }) as Promise<Wrapped<{ pagination: { page: number; limit: number; total: number; pages: number }; bookings: BookingRow[] }>>).then((r) => r.data);
 export const apiConfirmBooking = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/confirm`, {}) as Promise<unknown>;
 export const apiCompleteBooking = (storeId: string, id: string, tipAmount?: number) => client.patch(`${base(storeId)}/bookings/${id}/complete`, tipAmount ? { tipAmount } : {}) as Promise<unknown>;
@@ -395,3 +419,12 @@ export const apiConnectGoogleCalendar = (storeId: string) =>
 export const apiUpdateGoogleCalendar = (storeId: string, body: { blockBusy?: boolean; createMeet?: boolean }) =>
   client.patch(`${base(storeId)}/google-calendar`, body) as Promise<unknown>;
 export const apiDisconnectGoogleCalendar = (storeId: string) => client.delete(`${base(storeId)}/google-calendar`) as Promise<unknown>;
+
+// ── Seller: advance / balance receipts ───────────────────────────────────────
+const pay = (storeId: string, id: string, paymentId: string) => `${base(storeId)}/bookings/${id}/payments/${paymentId}`;
+export const apiApproveBookingPayment = (storeId: string, id: string, paymentId: string) => client.patch(`${pay(storeId, id, paymentId)}/approve`, {}) as Promise<unknown>;
+export const apiMarkBookingPaymentPaid = (storeId: string, id: string, paymentId: string) => client.patch(`${pay(storeId, id, paymentId)}/mark-paid`, {}) as Promise<unknown>;
+export const apiRejectBookingPayment = (storeId: string, id: string, paymentId: string, reason: string) => client.patch(`${pay(storeId, id, paymentId)}/reject`, { reason }) as Promise<unknown>;
+export const apiBookingPaymentProofUrl = (storeId: string, id: string, paymentId: string) =>
+  (client.get(`${pay(storeId, id, paymentId)}/proof-url`) as Promise<Wrapped<{ url: string }>>).then((r) => r.data.url);
+export const apiBookingRefundReturned = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/refund-returned`, {}) as Promise<unknown>;
