@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { FormSettingsPanel, FORM_SETTING_SCOPES, PREVIEW_PAGE_SCOPES } from './FormSettingsPanel';
 import { useStoreFonts } from '@/utils/customFonts';
-import { Search as SearchIcon, ArrowLeft, LogOut, LayoutList, Palette, Image as ImageIcon, Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil } from 'lucide-react';
+import { Search as SearchIcon, ArrowLeft, LogOut, LayoutList, Palette, Image as ImageIcon, Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil, ChevronRight } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MediaLibraryPickerModal } from '../builder/MediaLibraryPickerModal';
 import { resolveSectionMeta } from '../builder/themeSectionMeta';
@@ -1312,7 +1312,7 @@ export function ThemeCustomizePage() {
               <it.Icon size={18} />
             </button>
           ))}
-          <button type="button" title="Search" aria-label="Search" onClick={() => { setSearchQ(''); setSearchOpen(true); }}
+          <button type="button" title="Search" aria-label="Search" onClick={() => { setSearchQ(''); if (scope === 'theme') changeScope(lastPageScope.current); setSearchOpen(true); }}
             className="w-10 h-10 flex items-center justify-center rounded-xl border-none bg-transparent text-slate hover:bg-cream cursor-pointer">
             <SearchIcon size={18} />
           </button>
@@ -1378,7 +1378,27 @@ export function ThemeCustomizePage() {
         <div className="p-10 text-center"><p className="text-[14px] text-slate">Couldn't load this template.</p></div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4">
-          <div className={`min-w-0 flex flex-col gap-3 lg:sticky lg:top-[61px] lg:h-[calc(100vh-77px)] lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
+          <div className={`min-w-0 flex flex-col gap-3 lg:sticky lg:top-[61px] lg:h-[calc(100vh-77px)] lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${searchOpen ? '[&>*:not(.sx-search)]:hidden' : ''} ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
+            {searchOpen && (
+              <div className="sx-search flex flex-col gap-2" role="search">
+                <button type="button" onClick={() => setSearchOpen(false)}
+                  className="flex items-center gap-1.5 self-start px-2 py-1.5 -ml-1 text-[12.5px] font-semibold text-slate hover:text-charcoal bg-transparent border-none cursor-pointer rounded-md hover:bg-cream">
+                  <ArrowLeft size={14} /> All sections
+                </button>
+                <input autoFocus value={searchQ} onChange={e => setSearchQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }}
+                  placeholder="Search sections, header, footer…" aria-label="Search sections"
+                  className="w-full px-3 py-2.5 text-[14px] rounded-xl border border-bone bg-white outline-none focus:border-brand-orange" />
+                <div className="flex flex-col">
+                  {[
+                    ...(['announcement', 'header', 'footer'] as const).map(c => ({ key: c, label: c === 'announcement' ? 'Announcement bar' : c === 'header' ? 'Header' : 'Footer', run: () => { selectChrome(c); } })),
+                    ...(editor.workingCopy ?? []).map((sec, i) => ({ key: String(sec._id ?? i), label: resolveSectionMeta(sec)?.label ?? sec.type, run: () => { selectChrome(null); selectPreviewSection(String(sec._id ?? i)); } })),
+                  ].filter(it => it.label.toLowerCase().includes(searchQ.trim().toLowerCase())).map(it => (
+                    <button key={it.key} type="button" onClick={() => { setSearchOpen(false); it.run(); }}
+                      className="flex items-center justify-between text-left px-3 py-3 text-[14px] font-medium text-charcoal bg-transparent border-none border-b border-bone cursor-pointer rounded-lg hover:bg-cream">{it.label}<ChevronRight size={14} className="text-slate" /></button>
+                  ))}
+                </div>
+              </div>
+            )}
             {selectedChrome && (
               <button type="button" onClick={() => selectChrome(null)}
                 className="flex items-center gap-1.5 self-start px-2 py-1.5 -ml-1 text-[12.5px] font-semibold text-slate hover:text-charcoal bg-transparent border-none cursor-pointer rounded-md hover:bg-cream">
@@ -1445,25 +1465,6 @@ export function ThemeCustomizePage() {
       )}
         </div>
       </div>
-
-      {searchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-[12vh] px-4" onClick={() => setSearchOpen(false)} role="dialog" aria-label="Search sections">
-          <div className="w-full max-w-[460px] rounded-2xl bg-white border border-bone p-3 shadow-lg" onClick={e => e.stopPropagation()}>
-            <input autoFocus value={searchQ} onChange={e => setSearchQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }}
-              placeholder="Search sections on this page, header, footer…" aria-label="Search sections"
-              className="w-full px-3 py-2.5 text-[14px] rounded-lg border border-bone outline-none focus:border-brand-orange" />
-            <div className="mt-2 max-h-[50vh] overflow-y-auto flex flex-col">
-              {[
-                ...(['announcement', 'header', 'footer'] as const).map(c => ({ key: c, label: c === 'announcement' ? 'Announcement bar' : c === 'header' ? 'Header' : 'Footer', run: () => { changeScope(scope === 'theme' ? lastPageScope.current : scope); selectChrome(c); } })),
-                ...(editor.workingCopy ?? []).map((sec, i) => ({ key: String(sec._id ?? i), label: resolveSectionMeta(sec)?.label ?? sec.type, run: () => { if (scope === 'theme') changeScope(lastPageScope.current); selectChrome(null); selectPreviewSection(String(sec._id ?? i)); } })),
-              ].filter(it => it.label.toLowerCase().includes(searchQ.trim().toLowerCase())).map(it => (
-                <button key={it.key} type="button" onClick={() => { setSearchOpen(false); it.run(); }}
-                  className="text-left px-3 py-2.5 text-[13.5px] text-charcoal bg-transparent border-none cursor-pointer rounded-lg hover:bg-cream">{it.label}</button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
       <MediaLibraryPickerModal open={mediaOpen} onClose={() => setMediaOpen(false)} storeId={storeId} onSelect={url => { void navigator.clipboard?.writeText(url); setMediaOpen(false); }} />
 
