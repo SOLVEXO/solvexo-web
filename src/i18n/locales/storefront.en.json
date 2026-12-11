@@ -125,6 +125,11 @@
     "too_many": "Too many attempts. Please contact the store.",
     "upload_title": "Then send your receipt"
   },
+  "bkq": {
+    "title": "Price details",
+    "subtotal": "Price",
+    "total": "Total"
+  },
   "blog": {
     "err": {
       "comment": "Failed to submit comment."

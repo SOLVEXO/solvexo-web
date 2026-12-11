@@ -39,6 +39,7 @@ export interface BookableService {
   /** The balance is due this many days before the start (0 = at the appointment). */
   balanceDueDaysBefore?: number;
   cancellationTiers?: CancellationTier[];
+  priceRules?: PriceRule[];
   questions?: ServiceQuestion[];
   addons?: ServiceAddon[];
   cancellationPolicy?: string;
@@ -48,6 +49,12 @@ export interface BookableService {
   images?: string[];
   status: ServiceStatus;
   hasAvailability?: boolean;
+}
+
+/** A weekend / season / evening / last-minute price rule. Every condition it has must hold; percentages add up. */
+export interface PriceRule {
+  id?: string; label: string; kind: 'surcharge' | 'discount'; percent?: number; amount?: number;
+  when: { weekdays?: number[]; from?: string; to?: string; yearly?: boolean; timeFrom?: string; timeTo?: string; withinHours?: number };
 }
 
 /** Cancelling within `withinHours` of the start keeps `chargePercent` % of the price. */
@@ -78,6 +85,7 @@ export interface ServiceInput {
   advanceHoldHours?: number;
   balanceDueDaysBefore?: number;
   cancellationTiers?: CancellationTier[];
+  priceRules?: PriceRule[];
   questions?: ServiceQuestion[];
   addons?: ServiceAddon[];
   cancellationPolicy?: string;
@@ -264,8 +272,8 @@ export interface PublicProvider { _id: string; name: string; image: string | nul
 export interface PublicBookableService extends BookableService { images?: string[]; providers?: PublicProvider[]; timeZone?: string }
 
 /** A fixed date of a service that sells seats (a trip, a class, a multi-day stay). */
-export interface ServiceDeparture { _id: string; label: string; date: string; endDate: string | null; startTime: string; capacity: number; cutoffHours?: number; status?: 'open' | 'closed' | 'cancelled'; seatsTaken?: number; seatsLeft: number }
-export interface DepartureInput { date?: string; endDate?: string | null; startTime?: string; capacity?: number; cutoffHours?: number; label?: string; status?: 'open' | 'closed' | 'cancelled' }
+export interface ServiceDeparture { price?: number | null; _id: string; label: string; date: string; endDate: string | null; startTime: string; capacity: number; cutoffHours?: number; status?: 'open' | 'closed' | 'cancelled'; seatsTaken?: number; seatsLeft: number }
+export interface DepartureInput { price?: number | null; date?: string; endDate?: string | null; startTime?: string; capacity?: number; cutoffHours?: number; label?: string; status?: 'open' | 'closed' | 'cancelled' }
 export const apiListDepartures = (storeId: string, serviceId: string) =>
   (client.get(`${base(storeId)}/services/${serviceId}/departures`) as Promise<Wrapped<ServiceDeparture[]>>).then((r) => r.data);
 export const apiCreateDeparture = (storeId: string, serviceId: string, body: DepartureInput) =>
@@ -448,3 +456,11 @@ export const apiRejectBookingPayment = (storeId: string, id: string, paymentId: 
 export const apiBookingPaymentProofUrl = (storeId: string, id: string, paymentId: string) =>
   (client.get(`${pay(storeId, id, paymentId)}/proof-url`) as Promise<Wrapped<{ url: string }>>).then((r) => r.data.url);
 export const apiBookingRefundReturned = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/refund-returned`, {}) as Promise<unknown>;
+
+// ── Customer: the exact price of a choice (rules applied by the server) ──────
+export interface BookingQuote {
+  currency: string; party: number; subtotal: number; total: number; advance: number; balance: number;
+  adjustments: { id: string; label: string; amount: number }[];
+}
+export const apiQuoteBooking = (storeId: string, serviceId: string, body: { date?: string; startTime?: string; options?: { id: string; qty: number }[]; partySize?: number; addonIds?: string[]; departureId?: string }) =>
+  (client.post(`/api/bookings/public/${storeId}/services/${serviceId}/quote`, body) as Promise<Wrapped<BookingQuote>>).then((r) => r.data);

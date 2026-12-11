@@ -25,6 +25,7 @@ export function DeparturesModal({ storeId, service, onClose }: { storeId: string
   const [seats, setSeats] = useState('10');
   const [cutoff, setCutoff] = useState('24');
   const [label, setLabel] = useState('');
+  const [price, setPrice] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -33,9 +34,11 @@ export function DeparturesModal({ storeId, service, onClose }: { storeId: string
     if (endDate && endDate < date) { setErr('The last day cannot be before the first day.'); return; }
     const capacity = Math.floor(Number(seats));
     if (!(capacity >= 1)) { setErr('Seats must be 1 or more.'); return; }
+    const unitPrice = price.trim() === '' ? null : Number(price);
+    if (unitPrice !== null && !(unitPrice >= 0)) { setErr('Price must be 0 or more, or empty to use the service price.'); return; }
     setBusy(true); setErr('');
     try {
-      await apiCreateDeparture(storeId, service._id, { date, ...(endDate ? { endDate } : {}), startTime: time, capacity, cutoffHours: Math.max(0, Math.floor(Number(cutoff) || 0)), label: label.trim() });
+      await apiCreateDeparture(storeId, service._id, { date, ...(endDate ? { endDate } : {}), startTime: time, capacity, cutoffHours: Math.max(0, Math.floor(Number(cutoff) || 0)), label: label.trim(), price: unitPrice });
       toast.success('Date added');
       setDate(''); setEndDate(''); setLabel('');
       retry();
@@ -58,6 +61,7 @@ export function DeparturesModal({ storeId, service, onClose }: { storeId: string
           <Input label="Starts at" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
           <Input label="Seats" type="number" min={1} value={seats} onChange={(e) => setSeats(e.target.value)} />
           <Input label="Booking closes (hours before)" type="number" min={0} value={cutoff} onChange={(e) => setCutoff(e.target.value)} />
+          <Input label="Price for this date (optional)" type="number" min={0} value={price} placeholder="Service price" onChange={(e) => setPrice(e.target.value)} />
           <Input label="Name (optional)" value={label} maxLength={80} placeholder="e.g. Eid special" onChange={(e) => setLabel(e.target.value)} />
         </div>
         {err && <p role="alert" className="m-0 text-[12px] text-red-600">{err}</p>}
@@ -70,7 +74,7 @@ export function DeparturesModal({ storeId, service, onClose }: { storeId: string
             <li key={d._id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-bone p-2">
               <div className="flex flex-col">
                 <span className="font-medium text-carbon">{when(d)} · {d.startTime}{d.label ? ` · ${d.label}` : ''}</span>
-                <span className="text-[12px] text-slate">{d.seatsTaken ?? 0} of {d.capacity} seats booked · {d.seatsLeft} left</span>
+                <span className="text-[12px] text-slate">{d.seatsTaken ?? 0} of {d.capacity} seats booked · {d.seatsLeft} left{typeof d.price === "number" ? ` · price ${d.price}` : ""}</span>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 {d.status === 'closed' && <Badge color="orange" size="sm">Closed</Badge>}

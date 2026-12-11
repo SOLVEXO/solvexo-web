@@ -28,6 +28,8 @@ import { ServiceImagesField } from './ServiceImagesField';
 import { PersonQuestionsField, personRowsFrom, personQuestionsFrom, type PersonQuestionRow } from './PersonQuestionsField';
 import { PriceOptionsField, rowsFromOptions, optionsFromRows, type PriceOptionRow } from './PriceOptionsField';
 import { ServicePaymentFields } from './ServicePaymentFields';
+import { PriceRulesField } from './PriceRulesField';
+import { rowsToRules, rulesToRows, type PriceRuleRow } from './priceRules';
 import { BLANK_PAYMENT_FIELDS, paymentFieldsFrom, paymentFieldsInput, type PaymentFieldsValue } from './paymentFields';
 import { BookingPaymentsModal } from './BookingPaymentsModal';
 import { ServiceExtrasFields, BLANK_EXTRAS, extrasFrom, extrasInput, type Extras } from './ServiceExtrasFields';
@@ -111,6 +113,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
   const [personRows, setPersonRows] = useState<PersonQuestionRow[]>(service ? personRowsFrom(service.personQuestions) : []);
   const [mode, setMode] = useState<BookingMode>(service?.bookingMode ?? 'slots');
   const [payFields, setPayFields] = useState<PaymentFieldsValue>(service ? paymentFieldsFrom(service) : BLANK_PAYMENT_FIELDS);
+  const [ruleRows, setRuleRows] = useState<PriceRuleRow[]>(service ? rulesToRows(service.priceRules) : []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
@@ -135,7 +138,9 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
     const effectivePrice = (base as { price?: number }).price ?? r.input.price;
     const pf = paymentFieldsInput(payFields, effectiveMode, effectivePrice);
     if ('error' in pf) { setErr(pf.error); return; }
-    const payload = { ...r.input, ...x.input, ...base, ...pf.input, priceOptions: o.options, personQuestions: pq.questions, bookingMode: mode };
+    const pr = rowsToRules(ruleRows);
+    if ('error' in pr) { setErr(pr.error); return; }
+    const payload = { ...r.input, priceRules: pr.rules, ...x.input, ...base, ...pf.input, priceOptions: o.options, personQuestions: pq.questions, bookingMode: mode };
     setBusy(true); setErr('');
     try {
       if (service) await apiUpdateBookableService(storeId, service._id, payload);
@@ -189,6 +194,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
           </Select>
         </label>
         <ServicePaymentFields mode={f.paymentMode} value={payFields} onChange={setPayFields} free={Number(f.price) === 0 && optRows.length === 0} />
+        <PriceRulesField rows={ruleRows} onChange={setRuleRows} currency={currency} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Input label="Gap after each appointment (minutes)" type="number" min={0} max={120} value={f.bufferMinutes} onChange={set('bufferMinutes')} />
           <Input label="Book at least (hours ahead)" type="number" min={0} max={720} value={f.minNoticeHours} onChange={set('minNoticeHours')} />

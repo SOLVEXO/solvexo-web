@@ -5,8 +5,8 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { TokenStorage, isGuestUser, startAndSaveGuestSession, apiSetGuestContact } from '@/api/services/auth';
 import {
   apiBookAppointment, apiCancelMyBooking, apiMyBookings, apiPublicBookableServices, apiPublicServiceSlots, apiPublicServiceDepartures,
-  apiPublicServiceDetail, apiPublicBookingSettings, apiJoinWaitlist, apiMyPackages, apiPurchasePackage, apiRescheduleMyBooking,
-  type LocationType, type MyBooking, type MyPackage, type PublicBookableService, type PublicBookingSettings, type PublicProvider, type PublicSlot, type ServicePackage, type ServiceDeparture,
+  apiPublicServiceDetail, apiQuoteBooking, apiPublicBookingSettings, apiJoinWaitlist, apiMyPackages, apiPurchasePackage, apiRescheduleMyBooking,
+  type BookingQuote, type LocationType, type MyBooking, type MyPackage, type PublicBookableService, type PublicBookingSettings, type PublicProvider, type PublicSlot, type ServicePackage, type ServiceDeparture,
 } from '@/api/services/bookings';
 import { calendarEventOf } from '@/components/comman/bookings/ManageBookingPanel';
 import type { CalendarEvent } from '@/utils/calendarLinks';
@@ -254,13 +254,35 @@ export function useBookingFlow() {
     catch (err) { setMessage({ ok: false, text: errorMessage(err, ts('bkx.err_cancel', 'Could not cancel this booking')) }); }
   }
 
+  // The exact price from the server (weekend / season / evening / last-minute rules, a trip date's own price) for the choice on screen.
+  const [quote, setQuote] = useState<{ key: string; data: BookingQuote } | null>(null);
+  const quoteKey = picked && !usePkg && (picked.bookingMode === 'departures' ? departureId : date && startTime)
+    ? JSON.stringify([picked._id, picked.bookingMode === 'departures' ? departureId : date, picked.bookingMode === 'departures' ? '' : startTime, party, addonIds, picked.priceOptions?.map((o) => [o.id, qtyOf(picked, o)])])
+    : '';
+  useEffect(() => {
+    if (!quoteKey || !picked) return undefined;
+    let live = true;
+    const t = setTimeout(() => {
+      apiQuoteBooking(storeId, picked._id, {
+        ...(picked.bookingMode === 'departures' ? { departureId } : { date, startTime }),
+        partySize: party, addonIds,
+        ...(picked.priceOptions?.length ? { options: picked.priceOptions.map((o) => ({ id: o.id ?? '', qty: qtyOf(picked, o) })) } : {}),
+      }).then((data) => { if (live) setQuote({ key: quoteKey, data }); }).catch(() => { if (live) setQuote(null); });
+    }, 250);
+    return () => { live = false; clearTimeout(t); };
+    // qtyOf/picked are rebuilt each render: the key already captures everything the request depends on
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quoteKey, storeId]);
+  const liveQuote = quote && quote.key === quoteKey && picked ? quote.data : null;
+
   const totalFor = (s: PublicBookableService) => {
+    if (liveQuote && picked && s._id === picked._id) return liveQuote.total;
     const extras = (s.addons ?? []).filter((a) => addonIds.includes(a.id ?? '')).reduce((n, a) => n + a.price, 0);
     if (s.priceOptions?.length) return s.priceOptions.reduce((n, o) => n + o.price * qtyOf(s, o), 0) + extras * peopleFor(s);
     return (s.price + extras) * Math.max(1, party);
   };
 
-  return { departures, departureId, pickDeparture, people, setPersonAnswer, qtyOf, setOptionQty, peopleFor, rules, guestOk, mustSignIn, showGuestForm, guestPhoneRequired, guestNameRule, storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, repeatWeeks, setRepeatWeeks, extraIds, setExtraIds, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
+  return { quote: liveQuote, departures, departureId, pickDeparture, people, setPersonAnswer, qtyOf, setOptionQty, peopleFor, rules, guestOk, mustSignIn, showGuestForm, guestPhoneRequired, guestNameRule, storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, repeatWeeks, setRepeatWeeks, extraIds, setExtraIds, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
 }
 
 export type BookingFlow = ReturnType<typeof useBookingFlow>;

@@ -10,6 +10,25 @@ const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)
  * so every theme can drop it into its booking form. Only services paid at the appointment can be chained (no card involved).
  */
 export function ExtraServicesPicker({ flow, s }: { flow: BookingFlow; s: PublicBookableService }) {
+  return (<><PriceQuoteNote flow={flow} s={s} /><ExtraServicesList flow={flow} s={s} /></>);
+}
+
+/** Why the price is not the listed one: "Weekend +PKR 20" lines from the server's quote. Shows nothing when no rule applies. */
+export function PriceQuoteNote({ flow, s }: { flow: BookingFlow; s: PublicBookableService }) {
+  const q = flow.quote;
+  if (!q || q.adjustments.length === 0 || flow.picked?._id !== s._id) return null;
+  return (
+    <ul className="col-span-full m-0 flex list-none flex-col gap-1 rounded-xl border p-3 text-sm md:col-span-2" style={border} aria-label={ts('bkq.title', 'Price details')}>
+      <li className="flex justify-between gap-3"><span>{ts('bkq.subtotal', 'Price')}</span><span>{money(q.subtotal, q.currency)}</span></li>
+      {q.adjustments.map((a) => (
+        <li key={a.id} className="flex justify-between gap-3"><span><bdi>{a.label}</bdi></span><span>{a.amount > 0 ? '+' : '-'}{money(Math.abs(a.amount), q.currency)}</span></li>
+      ))}
+      <li className="flex justify-between gap-3 border-t pt-1 font-semibold" style={border}><span>{ts('bkq.total', 'Total')}</span><span>{money(q.total, q.currency)}</span></li>
+    </ul>
+  );
+}
+
+function ExtraServicesList({ flow, s }: { flow: BookingFlow; s: PublicBookableService }) {
   const { services, extraIds, setExtraIds, usePkg, party } = flow;
   if (s.paymentMode !== 'pay_later' || usePkg || party !== 1 || flow.mustSignIn(s)) return null;
   const options = (services ?? []).filter((x) => x._id !== s._id && x.paymentMode === 'pay_later' && x.status === 'active');
