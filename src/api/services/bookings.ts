@@ -231,7 +231,27 @@ export interface ManagedBooking {
   id: string; storeId: string; serviceId: string; storeName: string; timeZone?: string; serviceName: string; durationMinutes: number | null; providerName: string | null;
   date: string; startTime: string; endTime: string; status: string; locationType: LocationType; meetingLink: string | null;
   price: number; currency: string; amountPaid: number; balanceDue: number; cancellationWindowHours: number; canChange: boolean;
+  /** Set while the booking waits for its advance: the seat is held until then. */
+  holdExpiresAt?: string | null;
+  /** What the store still has to give back after a cancellation. */
+  refundDue?: number;
+  payments?: PublicPaymentRequest[];
 }
+
+/** What the customer sees of an advance / balance request (never the seller's notes or the receipt file). */
+export interface PublicPaymentRequest {
+  id: string; kind: 'advance' | 'balance'; amount: number; dueAt: string | null;
+  status: 'awaiting' | 'submitted' | 'paid' | 'rejected' | 'void';
+  instructions: { label: string; details: string }[];
+  reference: string | null; senderName: string | null; submissionsLeft: number; rejectionReason: string | null; hasProof: boolean; paidAt: string | null;
+}
+export const apiManageSubmitPaymentProof = (token: string, paymentId: string, body: { file?: File | null; reference?: string; senderName?: string }) => {
+  const fd = new FormData();
+  if (body.file) fd.append('file', body.file);
+  if (body.reference) fd.append('reference', body.reference);
+  if (body.senderName) fd.append('senderName', body.senderName);
+  return (client.post(`/api/bookings/manage/${encodeURIComponent(token)}/payments/${paymentId}/proof`, fd) as Promise<Wrapped<PublicPaymentRequest[]>>).then((r) => r.data);
+};
 export const apiManageGetBooking = (token: string) =>
   (client.get(`/api/bookings/manage/${encodeURIComponent(token)}`) as Promise<Wrapped<ManagedBooking>>).then((r) => r.data);
 export const apiManageCancelBooking = (token: string, reason?: string) =>
@@ -268,7 +288,7 @@ export const apiBookAppointment = (
     serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string; packagePurchaseId?: string; providerId?: string;
     answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; departureId?: string; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[];
   },
-) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string }; repeats?: { booked: string[]; skipped: string[] }; extras?: { booked: string[]; skipped: string[] } }>>;
+) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string }; repeats?: { booked: string[]; skipped: string[] }; extras?: { booked: string[]; skipped: string[] }; awaitingAdvance?: boolean; manageToken?: string }>>;
 export interface MyBooking extends Omit<BookingRow, 'serviceName' | 'buyer'> { service?: { name: string } | null }
 export const apiMyBookings = (storeId: string) =>
   (client.get('/api/bookings/my', { params: { storeId } }) as Promise<Wrapped<{ bookings: MyBooking[] }> | Wrapped<MyBooking[]>>).then((r) => {

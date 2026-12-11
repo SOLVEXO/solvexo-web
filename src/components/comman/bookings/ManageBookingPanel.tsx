@@ -4,6 +4,7 @@ import { apiManageCancelBooking, apiManageGetBooking, apiManageRescheduleBooking
 import { downloadIcs, googleCalendarUrl, type CalendarEvent } from '@/utils/calendarLinks';
 import { ReschedulePicker } from './ReschedulePicker';
 import { ReviewForm } from './ReviewForm';
+import { BookingPaymentPanel } from './BookingPaymentPanel';
 import { ts, tsNodes } from '@/utils/tStatic';
 import { money, statusLabel } from '@/features/storefront-themes/core/booking/bookingUi';
 
@@ -71,8 +72,10 @@ export function ManageBookingPanel({ token }: { token: string }) {
     <section className="mb-8 rounded-xl border p-4" style={border} aria-label={ts('bkx.your_appt', 'Your appointment')}>
       <h2 className="m-0 mb-1 text-lg font-semibold">{ts('bkx.your_appt', 'Your appointment')}</h2>
       <p className="m-0 text-sm"><b><bdi>{b.serviceName}</bdi></b>{b.providerName && <> {tsNodes('bkx.with_name', 'with {{name}}', { name: <bdi>{b.providerName}</bdi> })}</>} · {new Date(b.date).toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })} · {b.startTime}-{b.endTime}</p>
-      <p className="m-0 mt-1 text-sm opacity-80">{LOCATION[b.locationType]} · {ts('bkx.status_word', 'status: {{status}}', { status: label })}{b.balanceDue > 0 ? ` · ${ts('bkx.balance_due', '{{amount}} to pay at the appointment', { amount: money(b.balanceDue, b.currency) })}` : ''}</p>
+      <p className="m-0 mt-1 text-sm opacity-80">{LOCATION[b.locationType]} · {ts('bkx.status_word', 'status: {{status}}', { status: label })}{b.balanceDue > 0 && b.status !== 'pending_payment' && !(b.payments ?? []).some((p) => p.kind === 'balance' && p.status !== 'void') ? ` · ${ts('bkx.balance_due', '{{amount}} to pay at the appointment', { amount: money(b.balanceDue, b.currency) })}` : ''}</p>
       {b.meetingLink && live && <p className="m-0 mt-1 text-sm"><a href={b.meetingLink} target="_blank" rel="noopener noreferrer nofollow">{ts('bkx.join_call', 'Join the video call')}</a></p>}
+      {live && b.payments && b.payments.length > 0 && <BookingPaymentPanel token={token} payments={b.payments} currency={b.currency} holdExpiresAt={b.holdExpiresAt} onChanged={load} />}
+      {(b.refundDue ?? 0) > 0 && <p role="status" className="mt-3 mb-0 rounded-lg border px-3 py-2 text-sm" style={border}>{ts('bkp.refund_due', 'The store owes you a refund of {{amount}} and will send it to you.', { amount: money(b.refundDue ?? 0, b.currency) })}</p>}
       {message && <p role={message.ok ? 'status' : 'alert'} className="mt-3 mb-0 rounded-lg border px-3 py-2 text-sm" style={border}>{message.text}</p>}
 
       {b.status === 'completed' && <ReviewForm token={token} />}

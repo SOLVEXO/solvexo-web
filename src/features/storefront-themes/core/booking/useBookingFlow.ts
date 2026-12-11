@@ -37,7 +37,7 @@ export function useBookingFlow() {
   // A service that sells seats on fixed dates: the dates the seller added (null = still loading) and the one the customer chose.
   const [departures, setDepartures] = useState<ServiceDeparture[] | null>(null);
   const [departureId, setDepartureId] = useState('');
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const manageToken = params.get('manage');
   // /book/<serviceId> (a link to one service) or the older /book?service=<id>
   const routeParams = useParams<{ serviceId?: string }>();
@@ -227,6 +227,14 @@ export function useBookingFlow() {
         ...(repeatWeeks > 1 && picked.paymentMode === 'pay_later' ? { repeatWeeks } : {}),
         ...(extraIds.length && picked.paymentMode === 'pay_later' && !usePkg && peopleFor(picked) === 1 ? { extraServiceIds: extraIds } : {}),
       });
+      // A booking that waits for an advance: open its own page (the same one the e-mail links to) where the customer sees what to send and uploads the receipt.
+      if (res?.data?.awaitingAdvance && res.data.manageToken) {
+        setPicked(null); setStartTime(''); setSlots(null); setNote(''); setDepartures(null); setDepartureId('');
+        setMessage({ ok: true, text: ts('bkp.held', 'Your time is held. Send the advance below and upload the receipt to confirm it.') });
+        loadMine();
+        setParams((prev) => { const n = new URLSearchParams(prev); n.set('manage', res.data.manageToken as string); n.delete('service'); return n; });
+        return;
+      }
       setMessage({ ok: true, text: usePkg ? ts('bkx.booked_pkg', 'Booked for {{date}} at {{time}} using your package.', { date, time: startTime }) : picked.paymentMode === 'pay_later' ? ts('bkx.booked_later', 'Booked for {{date}} at {{time}}. You pay at the appointment.', { date, time: startTime }) : ts('bkx.booked_paid', 'Booked and paid for {{date}} at {{time}}.', { date, time: startTime }) });
       const endTime = slots?.find((sl) => sl.startTime === startTime)?.endTime ?? startTime;
       const who = providerId ? providers.find((p) => p._id === providerId)?.name : undefined;
