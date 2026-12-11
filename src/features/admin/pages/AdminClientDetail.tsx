@@ -35,8 +35,9 @@ const BASE_TABS: Tab[] = [
   { id: 'moderation', label: 'Moderation',   icon: <Shield size={14} /> },
 ];
 
-function initialsOf(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
+/** Some clients have no name (e.g. an Apple sign-in that shared none): never let one row break the page. */
+function initialsOf(name: string | null | undefined) {
+  return String(name ?? '').split(' ').filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
 }
 
 // ── The Clients workspace's single detail page — one client (a Seller
@@ -97,7 +98,7 @@ export function AdminClientDetail() {
   return (
     <>
       <AdminPageHeader
-        title={seller.name}
+        title={seller.name || seller.email || 'No name'}
         subtitle={seller.email}
         icon={
           <button

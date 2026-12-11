@@ -36,7 +36,7 @@ async function searchSellersByName(query: string): Promise<EntityOption[]> {
   // apiListAdminUsers is sellers-only now (see AdminUsersService's doc
   // comment) — no `role` filter needed/accepted any more.
   const res = await apiListAdminUsers({ search: query, limit: 8 });
-  return res.data.items.map(u => ({ id: u.id, label: u.name, sub: u.email }));
+  return res.data.items.map(u => ({ id: u.id, label: u.name || u.email, sub: u.email }));
 }
 
 const TABS: Tab[] = [

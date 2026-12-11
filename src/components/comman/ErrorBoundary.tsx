@@ -88,6 +88,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <p className="text-[13px] text-slate mt-1 max-w-[360px]">
             This page ran into an unexpected error. You can try again, or reload the app.
           </p>
+          {this.state.error.message && (
+            <p className="text-[11.5px] text-slate/80 mt-2 max-w-[420px] break-words">Details: {this.state.error.message}</p>
+          )}
         </div>
         <div className="flex items-center gap-2 mt-1">
           <Button variant="ghost" size="sm" onClick={this.handleReset}>
