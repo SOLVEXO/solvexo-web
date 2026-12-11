@@ -1,6 +1,8 @@
 import { createContext, useContext, useCallback, useState, useRef, type ReactNode } from 'react';
 import { TokenStorage } from '@/api/services/auth';
-import { canStartGuestSession, ensureGuestSession, hasRealAccount } from '@/utils/guestSession';
+import { canStartGuestSession, ensureGuestSessionResult, hasRealAccount } from '@/utils/guestSession';
+import { useToast } from '@/contexts/ToastContext';
+import { ts } from '@/utils/tStatic';
 
 // Guards a guest-only action (add to cart, wishlist, follow, message) behind
 // an inline "sign in to continue" prompt instead of letting it hit the API,
@@ -46,6 +48,9 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
   const queueRef = useRef<PendingAction[]>([]);
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [themed, setThemed] = useState(false);
+  const toast = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
 
   const requireAuth = useCallback((run: () => void, reason: string, opts?: { allowGuest?: boolean }) => {
     const enqueue = () => {
@@ -56,8 +61,15 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
     if (opts?.allowGuest) {
       if (TokenStorage.isLoggedIn()) { run(); return true; } // already a guest session
       if (canStartGuestSession()) {
-        // Silent guest session; a 403 (store requires accounts) falls back to the login modal.
-        void ensureGuestSession().then(ok => { if (ok) run(); else enqueue(); });
+        // Silent guest session. 'required' (store needs accounts) -> login modal. 'failed' (network/server) -> one quiet
+        // retry, then a plain error: the buyer must not be told to sign in because of a hiccup.
+        void (async () => {
+          let r = await ensureGuestSessionResult();
+          if (r === 'failed') { await new Promise(res => setTimeout(res, 800)); r = await ensureGuestSessionResult(); }
+          if (r === 'ok') run();
+          else if (r === 'required') enqueue();
+          else toastRef.current.error(ts('cart.sessionFailed', 'Something went wrong. Check your connection and try again.'));
+        })();
         return false;
       }
     }
