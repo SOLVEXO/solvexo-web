@@ -40,6 +40,9 @@ export interface BookableService {
   balanceDueDaysBefore?: number;
   cancellationTiers?: CancellationTier[];
   priceRules?: PriceRule[];
+  itinerary?: { title: string; text: string }[];
+  included?: string[];
+  excluded?: string[];
   questions?: ServiceQuestion[];
   addons?: ServiceAddon[];
   cancellationPolicy?: string;
@@ -86,6 +89,9 @@ export interface ServiceInput {
   balanceDueDaysBefore?: number;
   cancellationTiers?: CancellationTier[];
   priceRules?: PriceRule[];
+  itinerary?: { title: string; text: string }[];
+  included?: string[];
+  excluded?: string[];
   questions?: ServiceQuestion[];
   addons?: ServiceAddon[];
   cancellationPolicy?: string;
@@ -272,8 +278,14 @@ export interface PublicProvider { _id: string; name: string; image: string | nul
 export interface PublicBookableService extends BookableService { images?: string[]; providers?: PublicProvider[]; timeZone?: string }
 
 /** A fixed date of a service that sells seats (a trip, a class, a multi-day stay). */
-export interface ServiceDeparture { price?: number | null; _id: string; label: string; date: string; endDate: string | null; startTime: string; capacity: number; cutoffHours?: number; status?: 'open' | 'closed' | 'cancelled'; seatsTaken?: number; seatsLeft: number }
-export interface DepartureInput { price?: number | null; date?: string; endDate?: string | null; startTime?: string; capacity?: number; cutoffHours?: number; label?: string; status?: 'open' | 'closed' | 'cancelled' }
+export interface ServiceDeparture { minSeats?: number; decideHoursBefore?: number; runDecision?: 'pending' | 'confirmed' | 'cancelled'; guide?: string; vehicle?: string; price?: number | null; _id: string; label: string; date: string; endDate: string | null; startTime: string; capacity: number; cutoffHours?: number; status?: 'open' | 'closed' | 'cancelled'; seatsTaken?: number; seatsLeft: number }
+export interface DepartureInput { minSeats?: number; decideHoursBefore?: number; guide?: string; vehicle?: string; price?: number | null; date?: string; endDate?: string | null; startTime?: string; capacity?: number; cutoffHours?: number; label?: string; status?: 'open' | 'closed' | 'cancelled' }
+export interface ManifestBooking { _id: string; customerName: string; customerPhone: string; customerEmail: string; partySize: number; status: string; price: number; amountPaid: number; balanceDue: number; note: string; people: Record<string, string>[]; answers: Record<string, string> }
+export interface DepartureManifest { departure: ServiceDeparture & { _id: string }; bookings: ManifestBooking[] }
+export const apiDepartureManifest = (storeId: string, serviceId: string, id: string) =>
+  (client.get(`${base(storeId)}/services/${serviceId}/departures/${id}/manifest`) as Promise<Wrapped<DepartureManifest>>).then((r) => r.data);
+export const apiDecideDeparture = (storeId: string, serviceId: string, id: string, action: 'confirm' | 'cancel') =>
+  client.post(`${base(storeId)}/services/${serviceId}/departures/${id}/decide`, { action }) as Promise<unknown>;
 export const apiListDepartures = (storeId: string, serviceId: string) =>
   (client.get(`${base(storeId)}/services/${serviceId}/departures`) as Promise<Wrapped<ServiceDeparture[]>>).then((r) => r.data);
 export const apiCreateDeparture = (storeId: string, serviceId: string, body: DepartureInput) =>

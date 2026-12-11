@@ -1,7 +1,7 @@
 import { slotText } from '@/api/services/bookings';
 /* eslint-disable react-refresh/only-export-components -- shares the mono style and the location labels with the page file */
 import { IntakeFileField } from '@/components/comman/bookings/IntakeFileField';
-import { PriceQuoteNote } from '@/components/comman/bookings/ExtraServicesPicker';
+import { PriceQuoteNote, ServiceDetailsNote } from '@/components/comman/bookings/ExtraServicesPicker';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { LocationType, PublicBookableService } from '@/api/services/bookings';
@@ -114,6 +114,7 @@ export function SvcBookingForm({ flow, s }: { flow: BookingFlow; s: PublicBookab
           <Field label={ts('bk.party', 'How many people (up to {{n}})', { n: s.maxPartySize })}>{(p) => <TextInput {...p} type="number" min={1} max={s.maxPartySize} value={f.party} style={MONO} onChange={(e) => f.setParty(Math.min(s.maxPartySize ?? 1, Math.max(1, Number(e.target.value) || 1)))} />}</Field>
         )}
         <PriceQuoteNote flow={f} s={s} />
+        <ServiceDetailsNote s={s} />
         {(s.addons?.length ?? 0) > 0 && (
           <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
             <legend className="mb-1 p-0 text-[13px] font-semibold">{ts('bk.extras', 'Extras')}</legend>

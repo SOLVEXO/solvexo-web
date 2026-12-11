@@ -33,7 +33,11 @@ export function DepartureList({ flow, className, optionStyle, mutedStyle }: {
               <span className="text-sm font-medium"><bdi>{d.label || range}</bdi></span>
               <span className="text-xs opacity-70" dir="ltr">{d.label ? `${range} · ` : ''}{d.startTime}</span>
             </span>
-            <span className="text-xs">{full ? ts('bk.full', 'Full') : ts('bk.seats_left', '{{n}} seats left', { n: d.seatsLeft })}</span>
+            <span className="flex flex-col items-end gap-0.5 text-xs">
+              <span>{full ? ts('bk.full', 'Full') : ts('bk.seats_left', '{{n}} seats left', { n: d.seatsLeft })}</span>
+              {(d.minSeats ?? 0) > 0 && d.runDecision !== 'confirmed' && <span className="opacity-70">{ts('bk.needs_min', 'Runs with {{min}} travellers ({{n}} booked)', { min: d.minSeats, n: d.seatsTaken ?? 0 })}</span>}
+              {d.runDecision === 'confirmed' && <span className="opacity-70">{ts('bk.will_run', 'Will run')}</span>}
+            </span>
           </button>
         );
       })}

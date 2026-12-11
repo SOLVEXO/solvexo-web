@@ -130,6 +130,12 @@
     "subtotal": "قیمت",
     "total": "کل"
   },
+  "bkt": {
+    "itinerary": "پروگرام",
+    "day": "دن {{n}}",
+    "included": "شامل ہے",
+    "excluded": "شامل نہیں"
+  },
   "blog": {
     "err": {
       "comment": "تبصرہ جمع نہیں ہو سکا۔"
@@ -2072,7 +2078,9 @@
     "your_bookings": "آپ کی بکنگز",
     "your_email": "آپ کی ای میل",
     "your_name": "آپ کا نام",
-    "your_slot": "آپ کا وقت"
+    "your_slot": "آپ کا وقت",
+    "needs_min": "{{min}} مسافر ہونے پر چلے گا ({{n}} بکنگ)",
+    "will_run": "چلے گا"
   },
   "book": {
     "acceptPolicy": "میں منسوخی کی پالیسی قبول کرتا/کرتی ہوں:",

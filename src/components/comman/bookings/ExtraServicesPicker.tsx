@@ -10,7 +10,44 @@ const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)
  * so every theme can drop it into its booking form. Only services paid at the appointment can be chained (no card involved).
  */
 export function ExtraServicesPicker({ flow, s }: { flow: BookingFlow; s: PublicBookableService }) {
-  return (<><PriceQuoteNote flow={flow} s={s} /><ExtraServicesList flow={flow} s={s} /></>);
+  return (<><PriceQuoteNote flow={flow} s={s} /><ExtraServicesList flow={flow} s={s} /><ServiceDetailsNote s={s} /></>);
+}
+
+/** The plan day by day and what the price covers (trips, classes, stays). Shows nothing for a service without them. */
+export function ServiceDetailsNote({ s }: { s: PublicBookableService }) {
+  const days = s.itinerary ?? []; const inc = s.included ?? []; const exc = s.excluded ?? [];
+  if (!days.length && !inc.length && !exc.length) return null;
+  return (
+    <div className="col-span-full flex flex-col gap-3 md:col-span-2">
+      {days.length > 0 && (
+        <section aria-label={ts('bkt.itinerary', 'Itinerary')} className="flex flex-col gap-1">
+          <h4 className="m-0 text-sm font-semibold">{ts('bkt.itinerary', 'Itinerary')}</h4>
+          {days.map((d, i) => (
+            <details key={i} className="rounded-xl border p-3 text-sm" style={border} open={i === 0}>
+              <summary className="cursor-pointer font-medium"><bdi>{ts('bkt.day', 'Day {{n}}', { n: i + 1 })}{d.title ? `: ${d.title}` : ''}</bdi></summary>
+              {d.text && <p className="m-0 mt-2 whitespace-pre-line"><bdi>{d.text}</bdi></p>}
+            </details>
+          ))}
+        </section>
+      )}
+      {(inc.length > 0 || exc.length > 0) && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {inc.length > 0 && (
+            <section aria-label={ts('bkt.included', 'Included')}>
+              <h4 className="m-0 mb-1 text-sm font-semibold">{ts('bkt.included', 'Included')}</h4>
+              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">{inc.map((x) => <li key={x}><span aria-hidden="true">✓ </span><bdi>{x}</bdi></li>)}</ul>
+            </section>
+          )}
+          {exc.length > 0 && (
+            <section aria-label={ts('bkt.excluded', 'Not included')}>
+              <h4 className="m-0 mb-1 text-sm font-semibold">{ts('bkt.excluded', 'Not included')}</h4>
+              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">{exc.map((x) => <li key={x}><span aria-hidden="true">✕ </span><bdi>{x}</bdi></li>)}</ul>
+            </section>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** Why the price is not the listed one: "Weekend +PKR 20" lines from the server's quote. Shows nothing when no rule applies. */

@@ -130,6 +130,12 @@
     "subtotal": "Price",
     "total": "Total"
   },
+  "bkt": {
+    "itinerary": "Itinerary",
+    "day": "Day {{n}}",
+    "included": "Included",
+    "excluded": "Not included"
+  },
   "blog": {
     "err": {
       "comment": "Failed to submit comment."
@@ -2070,7 +2076,9 @@
     "loading_dates": "Loading dates…",
     "pick_date": "Choose a date",
     "full": "Full",
-    "seats_left": "{{n}} seats left"
+    "seats_left": "{{n}} seats left",
+    "needs_min": "Runs with {{min}} travellers ({{n}} booked)",
+    "will_run": "Will run"
   },
   "book": {
     "acceptPolicy": "I accept the cancellation policy:",
