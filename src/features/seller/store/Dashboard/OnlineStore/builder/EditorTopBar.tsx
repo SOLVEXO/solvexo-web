@@ -45,7 +45,7 @@ export function EditorTopBar({ exitTo, title, subtitle, children, exitInRail }: 
         >
           <ArrowLeft size={14} /> Themes
         </Link>
-        <img src="/brand/solvexo-logo.png" alt="Solvexo" className="hidden lg:block h-6 w-auto shrink-0 object-contain" />
+        <img src="/brand/solvexo-logo.png" alt="Solvexo" className="hidden lg:block h-9 w-auto shrink-0 object-contain" />
         <div className="min-w-0">
           <p className="text-[12.5px] font-semibold text-charcoal truncate leading-tight">{title}</p>
           {subtitle && <p className="text-[10px] text-slate truncate leading-tight">{subtitle}</p>}

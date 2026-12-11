@@ -277,7 +277,6 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
         </div>
         <button type="button" onClick={() => { if (drill) { onSelectSection?.(sectionId); if (!drill.active) drill.onOpen(); return; } headerClicked.current = !isSelected; setOpen(o => !o); onSelectSection?.(sectionId); }} className="flex-1 min-w-0 flex flex-col items-start bg-transparent border-none cursor-pointer text-left p-0">
           <span className="text-[12px] font-medium text-charcoal break-words max-w-full text-left">{title}</span>
-          {isSaved ? <span className="text-[10px] text-slate break-words max-w-full text-left">Saved section{(savedEntry?.usedOn ?? 0) > 1 ? ` · used on ${savedEntry?.usedOn} pages` : ''}</span> : section.settings?.heading && <span className="text-[10px] text-slate break-words max-w-full text-left">{section.settings.heading}</span>}
         </button>
         {drill ? (
           null
@@ -642,7 +641,7 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={`flex flex-col gap-3${drilled ? " sx-drilled" : ""}`}>
       {helperText && !drilled && (
         <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-brand-pale-orange/60 border border-brand-orange/15">
           <Info size={15} className="text-brand-orange shrink-0 mt-0.5" />
