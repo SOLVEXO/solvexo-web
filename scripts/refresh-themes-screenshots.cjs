@@ -8,8 +8,8 @@ const SITES = [
   ['amarawears', 'https://amarawears.com/'], ['mpublishers', 'https://www.mpublishers.com/'],
   ['elvoris', 'https://elvoris-watches.solvexo.store/'], ['booknest', 'https://book-nest.solvexo.store/'],
   ['kksfoods', 'https://kks-foods.solvexo.store/'], ['unitedking', 'https://united-king-bakery.solvexo.store/'],
-  ['arfabrics', 'https://ar-fabrics.solvexo.store/'], ['hhemani', 'https://hhemani.solvexo.store/'],
-  ['saeedanwaroud', 'https://saeedanwaroud.solvexo.store/'], ['vitanox', 'https://www.vitanoxpk.com/'],
+  
+  ['saeedanwaroud', 'https://saeedanwaroud.solvexo.store/'], 
   ['pawsy', 'https://pawsy.solvexo.store/'],
 ];
 (async () => {

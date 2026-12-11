@@ -18,10 +18,7 @@ const STORES: Showcase[] = [
   { name: 'Book Nest', kind: 'Books', url: 'https://book-nest.solvexo.store/', image: '/themes-showcase/booknest.jpg' },
   { name: 'KKS Foods', kind: 'Food & Grocery', url: 'https://kks-foods.solvexo.store/', image: '/themes-showcase/kksfoods.jpg' },
   { name: 'United King Bakery', kind: 'Bakery & Food', url: 'https://united-king-bakery.solvexo.store/', image: '/themes-showcase/unitedking.jpg' },
-  { name: 'AR Fabrics', kind: 'Fabrics & Clothing', url: 'https://ar-fabrics.solvexo.store/', image: '/themes-showcase/arfabrics.jpg' },
-  { name: 'H. Hemani', kind: 'Health & Wellness', url: 'https://hhemani.solvexo.store/', image: '/themes-showcase/hhemani.jpg' },
   { name: 'Saeed Anwar Oud', kind: 'Fragrance', url: 'https://saeedanwaroud.solvexo.store/', image: '/themes-showcase/saeedanwaroud.jpg' },
-  { name: 'Vitanox', kind: 'Health & Supplements', url: 'https://www.vitanoxpk.com/', image: '/themes-showcase/vitanox.jpg' },
   { name: 'Pawsy', kind: 'Pet Supplies', url: 'https://pawsy.solvexo.store/', image: '/themes-showcase/pawsy.jpg' },
 ];
 
