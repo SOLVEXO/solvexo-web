@@ -247,10 +247,16 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
             <option value="scroll-up">Hides on scroll down, shows on scroll up</option>
           </Select>
         </label>}
-        {can('transparent') && <><SwitchRow label="See-through on the home page" hint="Sits over your first section (e.g. the banner) until shoppers scroll."
-          checked={header.transparentOnHome === true} onChange={v => set({ transparentOnHome: v })} />
+        {can('transparent') && <><label className="flex flex-col gap-1">
+          <span className="text-[11.5px] text-charcoal">Header over banner (home page)</span>
+          <Select value={header.transparentOnHome ? 'over' : 'solid'} onChange={e => set({ transparentOnHome: e.target.value === 'over' })}>
+            <option value="solid">Solid: the banner starts below the header</option>
+            <option value="over">Over the banner: transparent, turns solid on scroll</option>
+          </Select>
+          <span className="text-[11px] text-slate-500">Pair it with a banner width of "Full width" or "Full screen" in the banner's own settings.</span>
+        </label>
         {header.transparentOnHome && (
-          <ColorField label="Text and icons while see-through" value={header.transparentTextColor} fallback="#ffffff" onChange={v => set({ transparentTextColor: v })} />
+          <ColorField label="Text and icons over the banner" value={header.transparentTextColor} fallback="#ffffff" onChange={v => set({ transparentTextColor: v })} />
         )}</>}
       </Group>
 

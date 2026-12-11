@@ -1,4 +1,5 @@
 ﻿/* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
+import { heroFrame } from '../../heroFrame';
 import { imgProps } from '../components/imgProps';
 import { HERO_SRCSET_WIDTHS } from '@/utils/cloudinaryImage';
 import { ts } from '@/utils/tStatic';
@@ -13,6 +14,7 @@ import { HeroSlideLink } from '../../HeroSlideLink';
 /** FreshCart Home Default hero: a full-width image slider (fade, autoplay, dot pagination) with a yellow badge, big heading, light sub-text and a dark "Shop Now" button over each image. */
 function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Block[] }) {
   const slides = blocks.filter(b => b.type === 'hero_slide' && b.settings.imageUrl);
+  const hf = heroFrame(settings, { top: 0, side: '0px', radius: 8, maxWidth: null });
   const [i, setI] = useState(0);
   const [hover, setHover] = useState(false);
   const n = slides.length;
@@ -36,11 +38,11 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
 
   return (
     <section aria-roledescription="carousel" aria-label={ts('browse.sort.featured', 'Featured')}
-      className="relative w-full"
+      className="relative w-full" style={hf.mode === 'contained' ? hf.section : { ...hf.section, width: '100vw', marginInlineStart: 'calc(50% - 50vw)' }}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       onTouchStart={e => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={e => { if (touch.current != null) { const d = e.changedTouches[0].clientX - touch.current; const s = swipeStep(d, rtl); if (s) go(s); touch.current = null; } }}>
-      <div className={`relative w-full overflow-hidden rounded-lg ${height}`}>
+      <div className={`relative w-full overflow-hidden ${height}`} style={{ borderRadius: hf.radius, ...(hf.maxWidth ? { maxWidth: hf.maxWidth, marginInline: 'auto' } : null) }}>
         {slides.map((b, k) => {
           const active = k === cur;
           const badge = b.settings.badge as string | undefined;

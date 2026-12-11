@@ -1,4 +1,5 @@
 ﻿/* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
+import { heroFrame } from '../../heroFrame';
 import { HeroSlideVideo, slideHasVideo } from '../../HeroSlideVideo';
 import { imgProps } from '../components/imgProps';
 import { HERO_SRCSET_WIDTHS } from '@/utils/cloudinaryImage';
@@ -102,6 +103,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
   const hm = heightOf(mob, settings.mobileCustomHeight ?? settings.customHeight);
   const whole = settings.imageFit === 'whole';
   const maxW = typeof settings.maxWidth === 'number' && settings.maxWidth >= 320 ? Math.min(2400, settings.maxWidth) : null;
+  const hf = heroFrame(settings, { top: 0, side: '0px', radius: 0, maxWidth: maxW });
   const pagination = settings.pagination ?? 'dots';
   const below = settings.mobileTextLayout === 'below';
   // One slide = the image box + (phones, "Below image" only) its text underneath.
@@ -118,11 +120,11 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
 
   return (
     <div className="grid grid-cols-12">
-    <section aria-roledescription="carousel" aria-label={ts('browse.sort.featured', 'Featured')} className="relative col-span-12 md:col-span-8" style={{ padding: 0 }} {...drag} onMouseEnter={() => settings.pauseOnHover !== false && setHover(true)} onMouseLeave={() => setHover(false)}
+    <section aria-roledescription="carousel" aria-label={ts('browse.sort.featured', 'Featured')} className={`relative col-span-12 ${hf.mode === 'contained' ? 'md:col-span-8' : ''}`} style={hf.section} {...drag} onMouseEnter={() => settings.pauseOnHover !== false && setHover(true)} onMouseLeave={() => setHover(false)}
       onTouchStart={e => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={e => { if (touch.current != null) { const d = e.changedTouches[0].clientX - touch.current; const s = swipeStep(d, rtl); if (s) go(s); touch.current = null; } }}>
       <style>{`.gv-herobox{--h:${hm ?? 'auto'}}@media(min-width:768px){.gv-herobox{--h:${hd ?? 'auto'}}}.gv-herobox .gv-h{height:var(--h)!important}`}</style>
-      <div className="gv-herobox gv-hero overflow-hidden" style={{ ...(maxW ? { maxWidth: maxW, marginInline: 'auto' } : null) }}>
+      <div className="gv-herobox gv-hero overflow-hidden" style={{ ...hf.box, marginInline: 'auto' }}>
         {fade ? (
           <div className="relative">
             {slides.map((b, k) => (

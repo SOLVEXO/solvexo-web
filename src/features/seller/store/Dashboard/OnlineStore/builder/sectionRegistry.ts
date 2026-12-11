@@ -83,6 +83,12 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'imageFit', kind: 'select', label: 'Image fit', showIf: s => s.heightPreset !== 'adapt', hint: '"Show the whole image" never crops the picture; the space around it is filled with a soft blur of the same picture.', options: [
         { value: 'fill', label: 'Fill the slide (edges may be cropped)' }, { value: 'whole', label: 'Show the whole image' },
       ] },
+      { key: 'bannerWidth', kind: 'select', label: 'Banner width', hint: 'Full screen removes every gap, so the banner can sit under a see-through header.', options: [
+        { value: 'contained', label: 'Contained (theme page width)' }, { value: 'full', label: 'Full width (edge to edge)' }, { value: 'screen', label: 'Full screen (no gaps at all)' },
+      ] },
+      { key: 'gapTop', kind: 'number', label: 'Gap above (px)', min: 0, max: 200, placeholder: 'Theme default', half: true },
+      { key: 'gapSide', kind: 'number', label: 'Gap left and right (px)', min: 0, max: 200, placeholder: 'Theme default', half: true },
+      { key: 'cornerRadius', kind: 'number', label: 'Corner radius (px)', min: 0, max: 80, placeholder: 'Theme default', hint: '0 = square corners. Leave empty for the theme\'s own.' },
       { key: 'maxWidth', kind: 'number', label: 'Max width (px)', min: 320, max: 2400, placeholder: 'Theme width', hint: 'Optional. Leave empty to use the theme\'s page width.' },
       { key: 'mobileHeightPreset', kind: 'select', label: 'Slide height on mobile', options: [
         { value: 'same', label: 'Same as desktop' }, { value: 'adapt', label: 'Adapt to image' },
