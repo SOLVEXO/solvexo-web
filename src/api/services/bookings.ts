@@ -242,7 +242,7 @@ export const apiRemoveProvider = (storeId: string, id: string) =>
 
 // ── Customer: manage one booking through the link in the email (no login) ────
 export interface ManagedBooking {
-  id: string; storeId: string; serviceId: string; storeName: string; timeZone?: string; serviceName: string; durationMinutes: number | null; providerName: string | null;
+  id: string; storeId: string; serviceId: string; departureId?: string | null; storeName: string; timeZone?: string; serviceName: string; durationMinutes: number | null; providerName: string | null;
   date: string; startTime: string; endTime: string; status: string; locationType: LocationType; meetingLink: string | null;
   price: number; currency: string; amountPaid: number; balanceDue: number; cancellationWindowHours: number; canChange: boolean;
   /** Set while the booking waits for its advance: the seat is held until then. */
@@ -270,7 +270,7 @@ export const apiManageGetBooking = (token: string) =>
   (client.get(`/api/bookings/manage/${encodeURIComponent(token)}`) as Promise<Wrapped<ManagedBooking>>).then((r) => r.data);
 export const apiManageCancelBooking = (token: string, reason?: string) =>
   client.patch(`/api/bookings/manage/${encodeURIComponent(token)}/cancel`, { reason }) as Promise<unknown>;
-export const apiManageRescheduleBooking = (token: string, body: { date: string; startTime: string }) =>
+export const apiManageRescheduleBooking = (token: string, body: { date: string; startTime: string } | { departureId: string }) =>
   client.patch(`/api/bookings/manage/${encodeURIComponent(token)}/reschedule`, body) as Promise<unknown>;
 
 // ── Buyer (storefront) ───────────────────────────────────────────────────────
@@ -353,7 +353,7 @@ export const apiUpdateServicePackage = (storeId: string, serviceId: string, pack
 export const apiArchiveServicePackage = (storeId: string, serviceId: string, packageId: string) =>
   client.delete(`${base(storeId)}/services/${serviceId}/packages/${packageId}`) as Promise<unknown>;
 
-export const apiSellerRescheduleBooking = (storeId: string, id: string, body: { date: string; startTime: string }) =>
+export const apiSellerRescheduleBooking = (storeId: string, id: string, body: { date: string; startTime: string } | { departureId: string }) =>
   client.patch(`${base(storeId)}/bookings/${id}/reschedule`, body) as Promise<unknown>;
 export const apiRescheduleMyBooking = (storeId: string, id: string, body: { date: string; startTime: string }) =>
   client.patch(`/api/bookings/my/${id}/reschedule`, { ...body, storeId }) as Promise<unknown>;

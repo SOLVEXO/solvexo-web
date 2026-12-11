@@ -3,6 +3,7 @@ import { errorMessage } from '@/api/errorMessage';
 import { apiManageCancelBooking, apiManageGetBooking, apiManageRescheduleBooking, type ManagedBooking } from '@/api/services/bookings';
 import { downloadIcs, googleCalendarUrl, type CalendarEvent } from '@/utils/calendarLinks';
 import { ReschedulePicker } from './ReschedulePicker';
+import { DepartureReschedulePicker } from './DepartureReschedulePicker';
 import { ReviewForm } from './ReviewForm';
 import { BookingPaymentPanel } from './BookingPaymentPanel';
 import { ts, tsNodes } from '@/utils/tStatic';
@@ -41,6 +42,7 @@ export function ManageBookingPanel({ token }: { token: string }) {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [moving, setMoving] = useState(false);
   const [pick, setPick] = useState<{ date: string; startTime: string } | null>(null);
+  const [depPick, setDepPick] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -57,9 +59,9 @@ export function ManageBookingPanel({ token }: { token: string }) {
   const label = statusLabel(b.status);
 
   async function move() {
-    if (!pick) return;
+    if (!pick && !depPick) return;
     setBusy(true);
-    try { await apiManageRescheduleBooking(token, pick); setMessage({ ok: true, text: ts('bkx.moved_short', 'Moved to {{date}} at {{time}}.', { date: pick.date, time: pick.startTime }) }); setMoving(false); setPick(null); load(); }
+    try { await apiManageRescheduleBooking(token, depPick ? { departureId: depPick } : pick!); setMessage({ ok: true, text: depPick ? ts('bkx.moved_date', 'Your booking was moved to the new date.') : ts('bkx.moved_short', 'Moved to {{date}} at {{time}}.', { date: pick!.date, time: pick!.startTime }) }); setDepPick(null); setMoving(false); setPick(null); load(); }
     catch (e) { setMessage({ ok: false, text: errorMessage(e, ts('bkx.err_move', 'Could not move this appointment.')) }); } finally { setBusy(false); }
   }
   async function cancel() {
@@ -91,8 +93,8 @@ export function ManageBookingPanel({ token }: { token: string }) {
           ) : <p className="m-0 text-sm opacity-70">{ts('bkx.changes_window', 'Changes are possible up to {{n}} hours before the appointment. Please contact the store.', { n: b.cancellationWindowHours })}</p>}
           {moving && (
             <div className="border-t pt-3" style={border}>
-              <ReschedulePicker storeId={b.storeId} serviceId={b.serviceId} onChange={setPick} />
-              <button type="button" className={btn + ' mt-3'} style={{ ...border, borderColor: 'currentColor' }} disabled={!pick || busy} onClick={() => void move()}>{ts('bkx.move_btn', 'Move my appointment')}</button>
+              {b.departureId ? <DepartureReschedulePicker storeId={b.storeId} serviceId={b.serviceId} currentId={b.departureId} currency={b.currency} onChange={setDepPick} /> : <ReschedulePicker storeId={b.storeId} serviceId={b.serviceId} onChange={setPick} />}
+              <button type="button" className={btn + ' mt-3'} style={{ ...border, borderColor: 'currentColor' }} disabled={(!pick && !depPick) || busy} onClick={() => void move()}>{ts('bkx.move_btn', 'Move my appointment')}</button>
             </div>
           )}
           {confirmCancel && (

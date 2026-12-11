@@ -9,6 +9,7 @@ import {
   type ServiceAvailabilityData, type ServicePackage, type PackageInput, type PackagePayMode, type BookingMode,
 } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
+import { DepartureReschedulePicker } from '@/components/comman/bookings/DepartureReschedulePicker';
 import { ClosedDaysModal } from './ClosedDaysModal';
 import { StaffTab } from './StaffTab';
 import { HoursEditor } from './HoursEditor';
@@ -420,6 +421,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
   const [move, setMove] = useState<BookingRow | null>(null);
   const [payFor, setPayFor] = useState<BookingRow | null>(null);
   const [pick, setPick] = useState<{ date: string; startTime: string } | null>(null);
+  const [depPick, setDepPick] = useState<string | null>(null);
 
   const run = useCallback(async (fn: () => Promise<unknown>, ok: string) => {
     try { await fn(); toast.success(ok); retry(); } catch (e) { toast.error(errorMessage(e)); }
@@ -441,7 +443,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
         {(b.balanceDue ?? 0) > 0 && ['confirmed', 'completed'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => void run(() => apiMarkBookingBalancePaid(storeId, b._id), 'Balance marked as collected')}>Balance collected</Button>}
         {['confirmed', 'completed'].includes(b.status) && new Date(b.date).getTime() <= Date.now() && <Button size="xs" variant="outline" onClick={() => void run(() => apiMarkBookingNoShow(storeId, b._id), 'Marked as no-show')}>No-show</Button>}
         {b.locationType === 'virtual' && ['confirmed', 'pending_payment'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => { setLink(b); setLinkText(b.meetingLink ?? ''); }}>Meeting link</Button>}
-        {['confirmed', 'pending_payment'].includes(b.status) && b.serviceId && !b.departureId && <Button size="xs" variant="outline" onClick={() => { setMove(b); setPick(null); }}>Change time</Button>}
+        {['confirmed', 'pending_payment'].includes(b.status) && b.serviceId && <Button size="xs" variant="outline" onClick={() => { setMove(b); setPick(null); setDepPick(null); }}>{b.departureId ? 'Change date' : 'Change time'}</Button>}
         {['confirmed', 'pending_payment'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => { setCancel(b); setReason(''); }}>Cancel</Button>}
       </div>
     ) },
@@ -470,11 +472,11 @@ function BookingsTab({ storeId }: { storeId: string }) {
         </Modal>
       )}
       {move && move.serviceId && (
-        <Modal title="Change the time" onClose={() => setMove(null)} width={460} mobileSheet={false}
-          footer={<><Button variant="outline" size="sm" onClick={() => setMove(null)}>Cancel</Button><Button size="sm" disabled={!pick} onClick={() => { const b = move; const p = pick; setMove(null); if (p) void run(() => apiSellerRescheduleBooking(storeId, b._id, p), 'Appointment moved'); }}>Move appointment</Button></>}>
+        <Modal title={move.departureId ? 'Change the date' : 'Change the time'} onClose={() => setMove(null)} width={460} mobileSheet={false}
+          footer={<><Button variant="outline" size="sm" onClick={() => setMove(null)}>Cancel</Button><Button size="sm" disabled={move.departureId ? !depPick : !pick} onClick={() => { const b = move; const p = b.departureId ? (depPick ? { departureId: depPick } : null) : pick; setMove(null); if (p) void run(() => apiSellerRescheduleBooking(storeId, b._id, p), 'Appointment moved'); }}>Move appointment</Button></>}>
           <div className="flex flex-col gap-2 text-[13px]">
             <p className="m-0 text-slate">Now: {new Date(move.date).toLocaleDateString()} · {move.startTime}. The client is told about the new time.</p>
-            <ReschedulePicker storeId={storeId} serviceId={move.serviceId} onChange={setPick} />
+            {move.departureId ? <DepartureReschedulePicker storeId={storeId} serviceId={move.serviceId} currentId={move.departureId} currency={move.currency} onChange={setDepPick} /> : <ReschedulePicker storeId={storeId} serviceId={move.serviceId} onChange={setPick} />}
           </div>
         </Modal>
       )}
