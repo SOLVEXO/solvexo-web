@@ -139,6 +139,18 @@ const CHROME_CSS = '.editor-chrome-target{outline:2px solid transparent;outline-
   + '[data-inline-edit]:hover{outline-color:rgba(217,119,87,.7)}'
   + '[data-inline-edit]:focus{outline:2px solid #D97757;background:rgba(217,119,87,.08)}';
 
+/** The preview must open instantly: the last public store + menus are kept in memory and shown at once,
+ *  then refreshed quietly in the background. `prefetchPreviewData` warms them as soon as the editor opens. */
+const storeCache = new Map<string, PublicStoreData>();
+const menuCache = new Map<string, Menu[]>();
+export function prefetchPreviewData(slug?: string | null) {
+  if (!slug) return;
+  apiGetPublicStore(slug).then(res => {
+    storeCache.set(slug, res.data);
+    apiListMenus(res.data.storeId).then(m => menuCache.set(res.data.storeId, m.data)).catch(() => undefined);
+  }).catch(() => undefined);
+}
+
 export type AnnouncementBarPreviewValue = Omit<StoreAnnouncementBarValue, 'isActive' | 'startAt' | 'endAt' | 'preset'>;
 
 /** A real, isolated `StorefrontProvider` for a live preview panel — built
@@ -256,10 +268,14 @@ export function ThemeLivePreview({
    *  so the seller sees the buttons while editing instead of only on the live store. */
   floatingContact?: FloatingContactConfig | null;
 }) {
-  const [storeResult, setStoreResult] = useState<{ slug: string; store?: PublicStoreData; error?: string } | null>(null);
-  const [loadAttempt, setLoadAttempt] = useState(0);
-  const [menus, setMenus] = useState<Menu[]>([]);
   const { store: workspaceStore } = useStoreWorkspace();
+  const [storeResult, setStoreResult] = useState<{ slug: string; store?: PublicStoreData; error?: string } | null>(() => {
+    const slug = workspaceStore?.slug;
+    const hit = slug ? storeCache.get(slug) : undefined;
+    return slug && hit ? { slug, store: hit } : null;
+  });
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [menus, setMenus] = useState<Menu[]>(() => { const sid = workspaceStore?.slug ? storeCache.get(workspaceStore.slug)?.storeId : undefined; return (sid && menuCache.get(sid)) || []; });
   const rootRef = useRef<HTMLDivElement | null>(null);
   // the preview root lives inside the iframe and mounts later than this component: a state copy re-runs the observers once it exists
   const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
@@ -360,7 +376,7 @@ export function ThemeLivePreview({
     if (!workspaceStore?.slug) return;
     let cancelled = false;
     apiGetPublicStore(workspaceStore.slug)
-      .then(res => { if (!cancelled) setStoreResult({ slug: workspaceStore.slug, store: res.data }); })
+      .then(res => { storeCache.set(workspaceStore.slug, res.data); if (!cancelled) setStoreResult({ slug: workspaceStore.slug, store: res.data }); })
       .catch(err => {
         if (!cancelled) {
           setStoreResult({
@@ -378,7 +394,7 @@ export function ThemeLivePreview({
     if (!store?.storeId || !showChrome) return;
     let cancelled = false;
     apiListMenus(store.storeId)
-      .then(res => { if (!cancelled) setMenus(res.data); })
+      .then(res => { menuCache.set(store.storeId, res.data); if (!cancelled) setMenus(res.data); })
       .catch(() => { if (!cancelled) setMenus([]); });
     return () => { cancelled = true; };
   }, [store?.storeId, showChrome]);

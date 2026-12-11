@@ -39,7 +39,8 @@ import { VersionHistoryModal } from '../builder/VersionHistoryModal';
 import { useEditorState } from '../builder/editor/useEditorState';
 import { useAutosave } from '../builder/editor/useAutosave';
 import { useUndoRedoShortcuts } from '../builder/editor/useUndoRedoShortcuts';
-import { ThemeLivePreview } from './ThemeLivePreview';
+import { ThemeLivePreview, prefetchPreviewData } from './ThemeLivePreview';
+import { DeviceStage } from './DeviceStage';
 import { ThemeSettingsPanel } from './ThemeSettingsPanel';
 import { useHeaderFooterDraft } from './useHeaderFooterDraft';
 import { HeaderEditor, FooterEditor } from './HeaderFooterEditors';
@@ -62,7 +63,6 @@ import { DEFAULT_THEME_ID } from '@/features/storefront-themes/registry';
 import { useThemeEditorUnsavedChanges } from '@/components/layouts/ThemeEditorUnsavedContext';
 import { UnsavedChangesDialog } from '@/components/layouts/UnsavedChangesDialog';
 
-const DEVICE_WIDTH: Record<'desktop' | 'tablet' | 'mobile', string> = { desktop: '100%', tablet: '768px', mobile: '390px' };
 
 /** Every real customization surface for the active theme. `'theme'` is a
  *  fixed sentinel scope (not part of any theme's manifest) for the
@@ -141,6 +141,7 @@ export function ThemeCustomizePage() {
     urlParam('section') ? { section: urlParam('section'), block: urlParam('block') } : null);
   const wantTemplate = useRef<string | null>(urlParam('template'));
   const { storeId, loading: storeLoading, store: workspaceStore, refetch: refetchStore } = useStoreWorkspace();
+  useEffect(() => { prefetchPreviewData(workspaceStore?.slug); }, [workspaceStore?.slug]);
   useStoreFonts(storeId);
   const toast = useToast();
   const flash = (ok: boolean, text: string, onClick?: () => void) => { if (ok) toast.success(text); else toast.error(text, onClick); };
@@ -1333,9 +1334,9 @@ export function ThemeCustomizePage() {
           </div>
           <div className={`min-w-0 border border-bone bg-white overflow-hidden shadow-[0_2px_14px_rgba(0,0,0,0.08)] lg:h-full! ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
             <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5] p-2">
-              <div style={{ width: DEVICE_WIDTH[device], maxWidth: '100%', height: '100%', background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
+              <DeviceStage device={device} background={previewPanelBg}>
                 <ThemeLivePreview fill sections={homeDraftSections} showChrome colorPick draftTheme={effectiveDraftTheme} announcementOverride={hf.announcementForm ?? undefined} />
-              </div>
+              </DeviceStage>
             </div>
           </div>
         </div>
@@ -1439,7 +1440,7 @@ export function ThemeCustomizePage() {
 
           <div className={`min-w-0 border border-bone bg-white overflow-hidden shadow-[0_2px_14px_rgba(0,0,0,0.08)] lg:h-full! ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
             <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5] p-2">
-              <div style={{ width: DEVICE_WIDTH[device], maxWidth: '100%', height: '100%', background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
+              <DeviceStage device={device} background={previewPanelBg}>
                 <ThemeLivePreview
                   fill
                   sections={editor.workingCopy ?? []}
@@ -1460,7 +1461,7 @@ export function ThemeCustomizePage() {
                   onSelectChrome={selectChrome}
                   hoverSectionId={hoverSectionId}
                 />
-              </div>
+              </DeviceStage>
             </div>
           </div>
         </div>
