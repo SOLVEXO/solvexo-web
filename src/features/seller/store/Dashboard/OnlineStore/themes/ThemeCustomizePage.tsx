@@ -1371,7 +1371,7 @@ export function ThemeCustomizePage() {
         <div className="p-10 text-center"><p className="text-[14px] text-slate">Couldn't load this template.</p></div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4">
-          <div className={`min-w-0 flex flex-col gap-3 lg:bg-white lg:rounded-2xl lg:border lg:border-bone lg:p-3 lg:sticky lg:top-[78px] lg:h-[calc(100vh-92px)] lg:overflow-y-auto ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
+          <div className={`min-w-0 flex flex-col gap-3 lg:sticky lg:top-[78px] lg:h-[calc(100vh-92px)] lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
             {selectedChrome && (
               <button type="button" onClick={() => selectChrome(null)}
                 className="flex items-center gap-1.5 self-start px-2 py-1.5 -ml-1 text-[12.5px] font-semibold text-slate hover:text-charcoal bg-transparent border-none cursor-pointer rounded-md hover:bg-cream">
