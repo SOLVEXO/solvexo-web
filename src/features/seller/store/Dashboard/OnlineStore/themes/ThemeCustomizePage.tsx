@@ -1378,7 +1378,7 @@ export function ThemeCustomizePage() {
         <div className="p-10 text-center"><p className="text-[14px] text-slate">Couldn't load this template.</p></div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4">
-          <div className={`min-w-0 flex flex-col gap-3 lg:sticky lg:top-[61px] lg:h-[calc(100vh-77px)] lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${searchOpen ? '[&>*:not(.sx-search)]:hidden' : ''} ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
+          <div className={`min-w-0 flex flex-col gap-3 lg:sticky lg:top-[61px] lg:h-[calc(100vh-77px)] ${selectedChrome || searchOpen ? 'lg:overflow-y-auto' : 'lg:overflow-hidden'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${searchOpen ? '[&>*:not(.sx-search)]:hidden' : ''} ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
             {searchOpen && (
               <div className="sx-search flex flex-col gap-2" role="search">
                 <button type="button" onClick={() => setSearchOpen(false)}
@@ -1409,9 +1409,10 @@ export function ThemeCustomizePage() {
             {!selectedChrome && !sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1">Header</p>}
             {!selectedChrome && !sectionDrilled && chromeGroup('announcement')}
             {!selectedChrome && !sectionDrilled && chromeGroup('header')}
-            {!selectedChrome && !sectionDrilled && FORM_SETTING_SCOPES.includes(scope) && storeId && <FormSettingsPanel key={scope} scope={scope} />}
-            {!selectedChrome && !sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">{scopeLabel(scope)} — Body</p>}
-            {!selectedChrome && <PageSectionsEditor
+            {!selectedChrome && <div className="flex flex-col gap-3 lg:flex-1 lg:min-h-0 lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {!sectionDrilled && FORM_SETTING_SCOPES.includes(scope) && storeId && <FormSettingsPanel key={scope} scope={scope} />}
+            {!sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">{scopeLabel(scope)} — Body</p>}
+            <PageSectionsEditor
               onDrillChange={setSectionDrilled}
               onHoverSection={setHoverSectionId}
               sections={editor.workingCopy ?? []}
@@ -1430,7 +1431,8 @@ export function ThemeCustomizePage() {
               helperText={SCOPE_HELPER_TEXT[scope]}
               installedApps={installedApps}
               ownerResource={dynamicSourceOwnerResource}
-            />}
+            />
+            </div>}
             {!selectedChrome && !sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">Footer</p>}
             {!selectedChrome && !sectionDrilled && chromeGroup('footer')}
           </div>
