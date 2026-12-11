@@ -574,6 +574,8 @@ export interface StoreAnnouncementBar {
   preset?:        string | null;
   linkStyle?:     'underline' | 'button';
   barHeight?:     'sm' | 'md' | 'lg';
+  showOn?:        'all' | 'home';
+  borderColor?:   string | null;
   rotateSeconds?: number;
   closable?:      boolean;
   bgColor?:       string | null;
@@ -786,8 +788,25 @@ export function apiGetPublicStore(slug: string) {
   return client.get<never, ApiResponse<PublicStoreData>>(ENDPOINTS.STORE.PUBLIC_BY_SLUG(slug));
 }
 
+/** Inside the seller dashboard the same product list is asked for again and again (editor preview, scope switches):
+ *  keep each answer for a few seconds so it comes back at once. Buyers' storefronts are never cached here. */
+const EDITOR_PRODUCT_CACHE = new Map<string, { at: number; p: Promise<ApiResponse<PublicStoreProductsData>> }>();
+const inSellerDashboard = () => typeof window !== 'undefined' && /^\/store\/[^/]+\//.test(window.location.pathname);
+
 /** GET /api/store/public/:storeId/products */
 export function apiGetPublicStoreProducts(storeId: string, params?: PublicStoreProductsParams, signal?: AbortSignal) {
+  if (!inSellerDashboard()) return fetchPublicStoreProducts(storeId, params, signal);
+  const key = storeId + JSON.stringify(params ?? {});
+  const hit = EDITOR_PRODUCT_CACHE.get(key);
+  if (hit && Date.now() - hit.at < 20_000) return hit.p;
+  const p = fetchPublicStoreProducts(storeId, params);
+  EDITOR_PRODUCT_CACHE.set(key, { at: Date.now(), p });
+  p.catch(() => EDITOR_PRODUCT_CACHE.delete(key));
+  if (EDITOR_PRODUCT_CACHE.size > 60) EDITOR_PRODUCT_CACHE.delete(EDITOR_PRODUCT_CACHE.keys().next().value as string);
+  return p;
+}
+
+function fetchPublicStoreProducts(storeId: string, params?: PublicStoreProductsParams, signal?: AbortSignal) {
   const query = new URLSearchParams();
   if (params?.page)       query.set('page',       String(params.page));
   if (params?.limit)      query.set('limit',      String(params.limit));

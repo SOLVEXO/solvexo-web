@@ -1334,7 +1334,7 @@ export function ThemeCustomizePage() {
               <it.Icon size={18} />
             </button>
           ))}
-          <button type="button" title="Search" aria-label="Search" onClick={() => { setSearchQ(''); if (scope === 'theme') changeScope(lastPageScope.current); setSearchOpen(true); }}
+          <button type="button" title="Search" aria-label="Search" onClick={() => { if (scope === 'theme') { document.querySelector<HTMLInputElement>('input[placeholder^="Search settings"]')?.focus(); return; } setSearchQ(''); setSearchOpen(true); }}
             className="w-10 h-10 flex items-center justify-center rounded-xl border-none bg-transparent text-black hover:bg-cream cursor-pointer">
             <SearchIcon size={18} />
           </button>
@@ -1492,7 +1492,7 @@ export function ThemeCustomizePage() {
         </div>
       </div>
 
-      <MediaLibraryPickerModal open={mediaOpen} onClose={() => setMediaOpen(false)} storeId={storeId} onSelect={url => { void navigator.clipboard?.writeText(url); setMediaOpen(false); }} />
+      <MediaLibraryPickerModal open={mediaOpen} onClose={() => setMediaOpen(false)} storeId={storeId} onSelect={url => { void navigator.clipboard?.writeText(url); toast.success('Image link copied — paste it into any image field'); setMediaOpen(false); }} />
 
       {draftConflict && (
         <UnsavedChangesDialog
