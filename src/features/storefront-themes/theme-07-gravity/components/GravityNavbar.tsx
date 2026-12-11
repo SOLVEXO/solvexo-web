@@ -63,6 +63,7 @@ export function GravityNavbar() {
   const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
   const logo = logoImageProps(o);
   const hd = useHeaderDrag({ below: false, centerIcons: false });
+  const clearNow = o.transparentOnHome && pathname === '/' && !stuck;
   const loggedIn = TokenStorage.isLoggedIn();
 
   useEffect(() => {
@@ -85,7 +86,7 @@ export function GravityNavbar() {
     <>
       <GravityAnnouncement bar={o.topBar} full={stuck} />
       <div className="gx-hwrap">
-        <header className={`gx-header ${stuck ? 'is-stuck' : ''}`}>
+        <header className={`gx-header ${stuck ? 'is-stuck' : ''}`} data-clear={clearNow ? '1' : undefined} style={clearNow ? { color: o.transparentTextColor } : undefined}>
           <div className="gx-header-in" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} data-icons={header?.iconsPosition ?? undefined}>
             {hd.zones}
             <div className="gx-burger-slot" style={{ display: 'contents' }}>

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { cased } from '../../textCase';
 import { NavMoreList } from '../../navigation/NavMoreList';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useHeaderScroll } from '../../navigation/useHeaderScroll';
 import { ChevronDown, Search, User, Menu, X, ArrowUpRight, Phone } from 'lucide-react';
 import { HeaderIconButton, HeaderIconStyles, resolveIconPrefs } from '../../navigation/headerIcons';
 import { LEDUP_ICON_SETS, LEDUP_ICON_SKIN } from '../headerIconSets';
@@ -41,6 +42,9 @@ export function LedupNavbar() {
 
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
+  const transparent = o.transparentOnHome && pathname === '/';
+  const scroll = useHeaderScroll('always', transparent);
+  const clearNow = transparent && scroll.clear;
   const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
   const logo = logoImageProps(o);
   const hd = useHeaderDrag({ below: false, centerIcons: false });
@@ -88,7 +92,7 @@ export function LedupNavbar() {
           popup={{ variant: 'glass' }} />
       )}
       {panelOpen && <div className="ld-backdrop" aria-hidden onClick={closeAll} />}
-      <header className={`ld-header ${megaId ? 'ld-header--menu' : ''} ${searchOpen ? 'ld-header--glass' : ''}`} onMouseLeave={() => setMegaId(null)}>
+      <header ref={el => scroll.attach(el)} data-clear={clearNow && !megaId && !searchOpen ? '1' : undefined} style={{ ...scroll.style, zIndex: 100, ...(clearNow && !megaId && !searchOpen ? { color: o.transparentTextColor } : null) }} className={`ld-header ${megaId ? 'ld-header--menu' : ''} ${searchOpen ? 'ld-header--glass' : ''}`} onMouseLeave={() => setMegaId(null)}>
         <div className="ld-header-row" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} data-icons={header?.iconsPosition ?? undefined} style={{ position: 'relative' }}>
           {hd.zones}
           <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex shrink-0 items-center text-stone-900 no-underline" dragProps={hd.logoProps}>

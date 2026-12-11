@@ -315,3 +315,6 @@ a:hover > .lds-circ--dark, .lds-circ--dark:hover { background: var(--lds-ink); c
   .ld-header-row.ld-header-row[data-icons='left'][data-logo='center'] > .ld-header-actions, .ld-header-row.ld-header-row[data-icons='left'][data-logo='right'] > .ld-header-actions { order: 1; justify-self: start; }
   .ld-header-row.ld-header-row[data-icons='left'][data-logo='center'] > .ld-glass-pill, .ld-header-row.ld-header-row[data-icons='left'][data-logo='right'] > .ld-glass-pill { order: 3; justify-self: end; }
 }
+
+.ld-root .ld-header[data-clear="1"] .ld-glass-pill, .ld-root .ld-header[data-clear="1"] .ld-header-actions > * { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-color: transparent; color: inherit; }
+.ld-root .ld-header[data-clear="1"] a, .ld-root .ld-header[data-clear="1"] button { color: inherit; }
