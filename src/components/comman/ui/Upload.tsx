@@ -1,4 +1,4 @@
-import { type ChangeEvent, type KeyboardEvent, useEffect, useRef, useState, lazy, Suspense } from 'react';
+import { type ChangeEvent, type KeyboardEvent, useEffect, useId, useRef, useState, lazy, Suspense } from 'react';
 import { Camera, Plus, Upload, Loader2, X, File as FileIcon, FolderOpen, Link2 } from 'lucide-react';
 import { clsx } from 'clsx';
 import {
@@ -81,9 +81,27 @@ interface ImageUploadProps {
   tags?: Record<string, string>;
 }
 
-export function ImageUpload({
-  value, onChange, maxFiles = 1, accept = 'image/png,image/jpeg,image/webp', className, storeId, showCover = false, tags,
-}: ImageUploadProps) {
+// The image field the seller touched last. The Customize rail's media library
+// hands its pick to it through insertIntoActiveImage().
+const imageTargets = new Map<string, (url: string) => boolean>();
+let activeImageId: string | null = null;
+export function insertIntoActiveImage(url: string): boolean {
+  const fn = activeImageId ? imageTargets.get(activeImageId) : undefined;
+  return fn ? fn(url) : false;
+}
+
+export function ImageUpload(props: ImageUploadProps) {
+  const id = useId();
+  return (
+    <div style={{ display: 'contents' }} onPointerDownCapture={() => { activeImageId = id; }} onFocusCapture={() => { activeImageId = id; }}>
+      <ImageUploadInner {...props} uploadId={id} />
+    </div>
+  );
+}
+
+function ImageUploadInner({
+  value, onChange, maxFiles = 1, accept = 'image/png,image/jpeg,image/webp', className, storeId, showCover = false, tags, uploadId,
+}: ImageUploadProps & { uploadId: string }) {
   const { upload, uploadUrl, uploading: plainUploading, error: plainError } = useUpload('public');
   const [libraryUploading, setLibraryUploading] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -107,6 +125,12 @@ export function ImageUpload({
     if (maxFiles === 1) onChange([url]);
     else onChange([...value, url].slice(0, maxFiles));
   };
+  const addUrlRef = useRef(addUrl);
+  addUrlRef.current = addUrl;
+  useEffect(() => {
+    imageTargets.set(uploadId, url => { addUrlRef.current(url); return true; });
+    return () => { imageTargets.delete(uploadId); if (activeImageId === uploadId) activeImageId = null; };
+  }, [uploadId]);
 
   const uploadOne = async (original: File): Promise<string> => {
     const file = await compressImage(original);

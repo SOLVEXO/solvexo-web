@@ -4,6 +4,7 @@ import { FormSettingsPanel, FORM_SETTING_SCOPES, PREVIEW_PAGE_SCOPES } from './F
 import { useStoreFonts } from '@/utils/customFonts';
 import { Search as SearchIcon, ArrowLeft, LogOut, LayoutList, Palette, Image as ImageIcon, Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil, ChevronRight } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { insertIntoActiveImage } from '@/components/comman/ui/Upload';
 import { MediaLibraryPickerModal } from '../builder/MediaLibraryPickerModal';
 import { resolveSectionMeta } from '../builder/themeSectionMeta';
 import { useToast } from '@/contexts/ToastContext';
@@ -1492,7 +1493,7 @@ export function ThemeCustomizePage() {
         </div>
       </div>
 
-      <MediaLibraryPickerModal open={mediaOpen} onClose={() => setMediaOpen(false)} storeId={storeId} onSelect={url => { void navigator.clipboard?.writeText(url); toast.success('Image link copied — paste it into any image field'); setMediaOpen(false); }} />
+      <MediaLibraryPickerModal open={mediaOpen} onClose={() => setMediaOpen(false)} storeId={storeId} onSelect={url => { if (insertIntoActiveImage(url)) toast.success('Image added to the field'); else { void navigator.clipboard?.writeText(url); toast.success('Image link copied — click an image field first to insert directly'); } setMediaOpen(false); }} />
 
       {draftConflict && (
         <UnsavedChangesDialog
