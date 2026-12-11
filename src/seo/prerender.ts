@@ -52,6 +52,8 @@ function crumbName(page: PublicPageSeo): string {
 
 /** The visible heading: the title without the brand suffix ("Pricing: Online Store & POS Plans"). */
 function headingFor(page: PublicPageSeo): string {
+  const post = blogSlug(page.path) ? getBlogPost(blogSlug(page.path)!) : undefined;
+  if (post) return post.title; // the full title; the page title may be a shorter one for search results
   return page.path === '/' ? 'Solvexo' : page.title.replace(/\s*\|\s*Solvexo( Blog)?$/, '');
 }
 
@@ -261,5 +263,28 @@ export function deferThemeFonts(html: string): string {
 
 /** Every pre-built file: [published path inside the build, html]. */
 export function prerenderAll(template: string): [string, string][] {
-  return SITEMAP_PAGES.map(page => [prerenderedFile(page.path)!.slice(1), buildPrerenderedHtml(template, page)]);
+  return [
+    ...SITEMAP_PAGES.map(page => [prerenderedFile(page.path)!.slice(1), buildPrerenderedHtml(template, page)] as [string, string]),
+    [NOT_FOUND_FILE.slice(1), buildNotFoundHtml(template)],
+  ];
+}
+
+/** The page middleware.ts sends, with a 404 status, for an address that is no page of the public site. */
+export const NOT_FOUND_FILE = `/${PRERENDER_DIR}/404.html`;
+
+/** Not-found page: noindex, no canonical, links to the main pages. The app still boots and shows its own not-found page. */
+export function buildNotFoundHtml(template: string): string {
+  const title = 'Page not found | Solvexo';
+  let html = template.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
+  html = html.replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${esc(title)}" />`);
+  html = html.replace('<!--/solvexo-platform-head-->', '<meta name="robots" content="noindex, follow" />\n    <!--/solvexo-platform-head-->');
+  html = deferThemeFonts(html);
+  const body = [
+    '<main id="solvexo-static" style="max-width:720px;margin:0 auto;padding:48px 24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1d1b;line-height:1.6">',
+    '<h1 style="font-size:30px;margin:0">Page not found</h1>',
+    '<p>This address is not a page on Solvexo. These are:</p>',
+    `<nav aria-label="Solvexo">${links(NAV)}</nav>`,
+    '</main>',
+  ].join('\n      ');
+  return html.replace(/<!--solvexo-platform-body-->[\s\S]*?<!--\/solvexo-platform-body-->/, `<!--solvexo-platform-body-->\n      ${body}\n    <!--/solvexo-platform-body-->`);
 }

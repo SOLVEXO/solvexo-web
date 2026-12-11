@@ -3,7 +3,7 @@ import { siteText } from '@/i18n/site/siteText';
 /** Every visible string of the home page's light hero, including the illustrative mock-up. Plain data (no React). */
 export const HOME_HERO_TEXT = siteText({
   en: {
-    eyebrow: 'Your next chapter in commerce',
+    eyebrow: 'Online store builder & POS in one platform',
     headline1: 'Big ideas.',
     headline2: 'Beautiful stores.',
     headline3: 'Connected business.',
@@ -38,7 +38,7 @@ export const HOME_HERO_TEXT = siteText({
     sharedInventorySub: 'Online store + point of sale',
   },
   ar: {
-    eyebrow: 'فصلك القادم في التجارة',
+    eyebrow: 'منشئ متاجر إلكترونية ونقاط بيع في منصة واحدة',
     headline1: 'أفكار كبيرة.',
     headline2: 'متاجر جميلة.',
     headline3: 'أعمال متكاملة.',

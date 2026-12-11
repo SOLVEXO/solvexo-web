@@ -9,7 +9,7 @@ export const HOME_HERO_SHELL_ID = 'solvexo-home-shell';
 
 /** English copy: must match HOME_HERO_TEXT.en (homeHeroShell.test.ts checks it). */
 export const HOME_HERO_SHELL_TEXT = {
-  eyebrow: 'Your next chapter in commerce',
+  eyebrow: 'Online store builder & POS in one platform',
   headline1: 'Big ideas.',
   headline2: 'Beautiful stores.',
   headline3: 'Connected business.',

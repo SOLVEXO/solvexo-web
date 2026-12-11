@@ -10,6 +10,7 @@ import { Footer } from '@/components/comman/ui/Footer';
 import { formatUsd, yearlyMonthlyEquivalent, yearlyTotal, maxYearlySavingsPercent } from '@/utils/planPricing';
 import { salesMailto } from '@/utils/contact';
 import { displayPrice, gatewayFeeRange, money, planCopy, planFeatures } from './pricing/planFeatures';
+import { jsonLdScript, pricingJsonLd } from './pricing/structuredData';
 import { PLAN_FEATURES_TEXT } from './pricing/planFeatures.text';
 import { FeatureHelp } from './pricing/FeatureHelp';
 import { formatLocal, useLocalCurrency } from './pricing/localPrice';
@@ -182,10 +183,12 @@ export function PricingPage() {
     ? window.location.assign(salesMailto(`${plan.name} Plan Inquiry`))
     : sellEntry.goWithPlan(plan._id, billing);
   const ctaLabel = (p: PlatformPlan) => (p.isCustomPricing ? t.contactSales : trialCta(p));
+  const structuredData = pricingJsonLd(plans);
   const cols = { gridTemplateColumns: `minmax(0,1.5fr) repeat(${Math.max(plans.length, 1)}, minmax(0,1fr))` };
 
   return (
     <div className="min-h-screen bg-[#faf9f5]" style={{ color: INK }}>
+      {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(structuredData) }} />}
       {/* Hero */}
       <section className="px-4 md:px-8 pt-[104px] md:pt-[128px] pb-6 max-w-[1240px] mx-auto text-center">
         {(webxMin > 0 || maxOff > 0) && (
@@ -196,11 +199,13 @@ export function PricingPage() {
           </Reveal>
         )}
         <Reveal delay={0.05}>
-          <h1 className="mt-5 mb-4 text-[34px] md:text-[52px] leading-[1.1] font-semibold tracking-[-0.03em]">
+          {/* The heading search engines read names the page; the slogan below is the large text. */}
+          <h1 className="mt-5 text-[13px] md:text-[14px] font-semibold uppercase tracking-[0.12em] rtl:tracking-normal" style={{ color: MUTED }}>{t.seoHeading}</h1>
+          <p className="mt-3 mb-4 text-[34px] md:text-[52px] leading-[1.1] font-semibold tracking-[-0.03em]">
             {t.heroTitle}{webxMin > 0
               ? <><br /><span style={{ color: ACCENT }}>{t.webxHero}</span></>
               : maxOff > 0 && <><br /><span style={{ color: ACCENT }}>{t.heroOff(minOff, maxOff)}</span></>}
-          </h1>
+          </p>
         </Reveal>
         <Reveal delay={0.1}>
           <p className="mx-auto max-w-[660px] text-[16px] md:text-[17px] leading-[1.65]" style={{ color: MUTED }}>

@@ -15,6 +15,8 @@ export type BlogBlock =
 export interface BlogPost {
   slug: string;
   title: string;
+  /** Shorter title for search results when `title` + " | Solvexo" would pass 60 characters (Google cuts it). */
+  seoTitle?: string;
   /** Search result description: 120–160 characters. */
   description: string;
   /** ISO date. */
@@ -34,6 +36,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'how-to-start-an-online-store-in-pakistan',
     title: 'How to Start an Online Store in Pakistan: A Step-by-Step Guide',
+    seoTitle: 'Start an Online Store in Pakistan: Step-by-Step',
     description: 'A practical, step-by-step guide to starting your own online store in Pakistan: products, pricing, delivery, cash on delivery and getting your first orders.',
     published: '2026-11-09',
     category: 'Getting started',
@@ -75,6 +78,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'instagram-whatsapp-vs-your-own-online-store',
     title: 'Selling on Instagram and WhatsApp? Why Your Own Online Store Still Matters',
+    seoTitle: 'Why Instagram Sellers Still Need an Online Store',
     description: 'Instagram and WhatsApp are great for finding customers, but an online store of your own saves time, builds trust and keeps your business in your hands.',
     published: '2026-11-09',
     category: 'Selling online',
@@ -105,6 +109,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'pos-for-clothing-shops',
     title: 'POS for Clothing Shops: Sell In-Store and Online From One Stock List',
+    seoTitle: 'POS for Clothing Shops: In-Store & Online Sales',
     description: 'How clothing and fashion shops can use one point of sale and one stock list for the shop counter and the online store, so sizes never oversell.',
     published: '2026-11-09',
     category: 'In-store selling',
@@ -139,6 +144,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'cash-on-delivery-online-store-guide',
     title: 'Cash on Delivery for Online Stores: How to Reduce Returns and Fake Orders',
+    seoTitle: 'Cash on Delivery: Cut Returns and Fake Orders',
     description: 'Cash on delivery helps you sell more in Pakistan, but returned parcels cost money. Practical steps to keep COD orders real and reduce returns.',
     published: '2026-11-09',
     category: 'Orders & delivery',

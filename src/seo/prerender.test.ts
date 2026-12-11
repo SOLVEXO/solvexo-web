@@ -2,15 +2,15 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
-import { buildPrerenderedHtml, prerenderAll, prerenderedFile, stripCountryPrefix } from './prerender';
+import { buildNotFoundHtml, buildPrerenderedHtml, NOT_FOUND_FILE, prerenderAll, prerenderedFile, stripCountryPrefix } from './prerender';
 import { seoForPath, SITEMAP_PAGES } from './publicPages';
 
 const template = readFileSync(path.resolve(__dirname, '../../index.html'), 'utf8');
 
 describe('pre-built public pages', () => {
-  it('writes one file per sitemap page', () => {
+  it('writes one file per sitemap page, plus the not-found page', () => {
     const files = prerenderAll(template);
-    expect(files).toHaveLength(SITEMAP_PAGES.length);
+    expect(files).toHaveLength(SITEMAP_PAGES.length + 1);
     expect(new Set(files.map(([f]) => f)).size).toBe(files.length);
     expect(prerenderedFile('/products/pos/')).toBe('/_pages/products__pos.html');
     expect(prerenderedFile('/login')).toBeNull();
@@ -101,5 +101,14 @@ describe('blog pages', () => {
     const pk = buildPrerenderedHtml(template, seoForPath('/online-store-pakistan')!);
     expect(pk).toContain('<h1 style="font-size:30px;margin:0">Online Store Builder &amp; POS System in Pakistan</h1>');
     expect(pk).toContain('<link rel="canonical" href="https://www.solvexo.store/online-store-pakistan"');
+  });
+
+  it('builds a noindex not-found page with no canonical', () => {
+    const html = buildNotFoundHtml(template);
+    expect(html).toContain('<title>Page not found | Solvexo</title>');
+    expect(html).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(prerenderAll(template).some(([f]) => f === NOT_FOUND_FILE.slice(1))).toBe(true);
   });
 });

@@ -4,6 +4,7 @@ export const FOR_SELLERS_TEXT = siteText({
   en: {
     pageTitle: 'For Sellers',
     trustedBy: (count: string) => `Trusted by ${count}+ sellers worldwide`,
+    seoHeading: 'Sell online & in person with Solvexo',
     heroLine1: 'Sell more. Do less.',
     heroWith: 'With',
     heroIntro1: 'The all-in-one commerce platform for educators, creators, and independent sellers.',
@@ -47,6 +48,7 @@ export const FOR_SELLERS_TEXT = siteText({
   ar: {
     pageTitle: 'للبائعين',
     trustedBy: (count: string) => `يثق بنا أكثر من ${count} بائع حول العالم`,
+    seoHeading: 'بِع عبر الإنترنت وفي متجرك مع Solvexo',
     heroLine1: 'بِع أكثر، بجهد أقل.',
     heroWith: 'مع',
     heroIntro1: 'منصة تجارة متكاملة للمعلّمين وصنّاع المحتوى والبائعين المستقلين.',

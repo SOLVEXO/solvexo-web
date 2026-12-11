@@ -147,7 +147,7 @@ const BLOG_PAGES: PublicPageSeo[] = [
     priority: 0.6,
     changefreq: 'monthly' as const,
     lastmod: p.updated ?? p.published,
-    title: t(p.title),
+    title: t(p.seoTitle ?? p.title),
     description: p.description,
   })),
 ];

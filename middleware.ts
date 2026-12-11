@@ -1,5 +1,6 @@
 import { next, rewrite } from '@vercel/functions';
-import { prerenderedFile, stripCountryPrefix } from './src/seo/prerender';
+import { NOT_FOUND_FILE, prerenderedFile, stripCountryPrefix } from './src/seo/prerender';
+import { isUnknownPublicPath } from './src/seo/knownPaths';
 
 // Platform pages that live under a country prefix (`/pk/pricing`). Dashboards (/store, /admin, ...) never get one.
 const COUNTRY_PAGES = new Set(['/', '/login', '/register', '/signup', '/forgot-password', '/new-password', '/verify-otp', '/onboard', '/pricing', '/about', '/contact', '/contact-us', '/faq', '/help', '/terms-of-service', '/privacy-policy', '/cookie-policy', '/mobile-app', '/start', '/sellers', '/products', '/book-demo', '/security', '/manuals']);
@@ -34,6 +35,8 @@ export default function middleware(request: Request) {
   if (hostname && PLATFORM_HOSTS.has(hostname) && (request.method === 'GET' || request.method === 'HEAD')) {
     const file = prerenderedFile(stripCountryPrefix(pathname));
     if (file) return rewrite(new URL(file, request.url));
+    // No such page: a real 404 status (an unknown address answering 200 is a "soft 404" to search engines).
+    if (isUnknownPublicPath(stripCountryPrefix(pathname))) return notFound(request);
   }
   if (pathname.startsWith('/_solvexo/')) return next(); // platform marker script — must never be rewritten to the HTML shell
   // The service worker file and the bare app shell are static build files: on a store's own host they must not become the store's HTML
@@ -52,6 +55,16 @@ export default function middleware(request: Request) {
   const ssrParam = new URL(request.url).searchParams.get('__ssr');
   if (ssrParam === '1' || ssrParam === '2' || ssrParam === '0') target.searchParams.set('ssr', ssrParam);
   return rewrite(target);
+}
+
+/** The pre-built not-found page with a 404 status. The app boots from it as usual and shows its own not-found page. */
+async function notFound(request: Request): Promise<Response> {
+  const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate', 'X-Robots-Tag': 'noindex' };
+  try {
+    const page = await fetch(new URL(NOT_FOUND_FILE, request.url));
+    if (page.ok) return new Response(request.method === 'HEAD' ? null : page.body, { status: 404, headers });
+  } catch { /* fall through to the plain page */ }
+  return new Response('<!doctype html><title>Page not found | Solvexo</title><h1>Page not found</h1><p><a href="/">Go to the Solvexo home page</a></p>', { status: 404, headers });
 }
 
 /** First visit to a platform page without a country: send the visitor to `/<cc>/...` (cookie they chose, else the
