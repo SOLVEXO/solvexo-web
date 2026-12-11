@@ -175,6 +175,13 @@ export function ThemeCustomizePage() {
   const [sectionDrilled, setSectionDrilled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
+  const paneOpen = !!selectedChrome || sectionDrilled || searchOpen;
+  const [paneAnim, setPaneAnim] = useState('');
+  const paneFirst = useRef(true);
+  useEffect(() => {
+    if (paneFirst.current) { paneFirst.current = false; return; }
+    setPaneAnim(paneOpen ? 'sx-pane-in-r' : 'sx-pane-in-l');
+  }, [paneOpen]);
   if (scope !== 'theme') lastPageScope.current = scope;
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>(() => DEVICE_IDS.find(d => d === urlParam('device')) ?? 'desktop');
   const [discarding, setDiscarding] = useState(false);
@@ -1379,7 +1386,7 @@ export function ThemeCustomizePage() {
         <div className="p-10 text-center"><p className="text-[14px] text-slate">Couldn't load this template.</p></div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4 lg:h-full lg:grid-rows-[minmax(0,1fr)]">
-          <div className={`min-w-0 flex flex-col gap-2 lg:h-full ${selectedChrome || searchOpen ? 'lg:overflow-y-auto' : 'lg:overflow-hidden'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${searchOpen ? '[&>*:not(.sx-search)]:hidden' : ''} ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
+          <div className={`${paneAnim} min-w-0 flex flex-col gap-2 lg:h-full ${selectedChrome || searchOpen ? 'lg:overflow-y-auto' : 'lg:overflow-hidden'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${searchOpen ? '[&>*:not(.sx-search)]:hidden' : ''} ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
             {searchOpen && (
               <div className="sx-search flex flex-col gap-2" role="search">
                 <button type="button" onClick={() => setSearchOpen(false)}
