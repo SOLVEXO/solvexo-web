@@ -1,79 +1,40 @@
-import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { Reveal } from '@/components/comman/motion/Reveal';
 import { Footer } from '@/components/comman/ui/Footer';
 
-// Live previews of real stores running on Solvexo (the actual sites, not screenshots).
+// Live previews of real stores running on Solvexo (full-page screenshots; refresh with scripts/refresh-themes-screenshots.cjs).
 const INK = '#1c1d1b';
 const MUTED = '#6f6e69';
 const LINE = '#e9e6dc';
 
-interface Showcase { name: string; kind: string; url: string }
+interface Showcase { name: string; kind: string; url: string; image: string }
 
 const STORES: Showcase[] = [
-  { name: 'Amara Wears', kind: 'Fashion & Apparel', url: 'https://amarawears.com/' },
-  { name: 'M. Publishers', kind: 'Books & Education', url: 'https://www.mpublishers.com/' },
-  { name: 'Elvoris Watches', kind: 'Watches & Accessories', url: 'https://elvoris-watches.solvexo.store/' },
-  { name: 'Book Nest', kind: 'Books', url: 'https://book-nest.solvexo.store/' },
-  { name: 'KKS Foods', kind: 'Food & Grocery', url: 'https://kks-foods.solvexo.store/' },
-  { name: 'United King Bakery', kind: 'Bakery & Food', url: 'https://united-king-bakery.solvexo.store/' },
-  { name: 'AR Fabrics', kind: 'Fabrics & Clothing', url: 'https://ar-fabrics.solvexo.store/' },
-  { name: 'H. Hemani', kind: 'Health & Wellness', url: 'https://hhemani.solvexo.store/' },
-  { name: 'Saeed Anwar Oud', kind: 'Fragrance', url: 'https://saeedanwaroud.solvexo.store/' },
-  { name: 'Vitanox', kind: 'Health & Supplements', url: 'https://www.vitanoxpk.com/' },
-  { name: 'Pawsy', kind: 'Pet Supplies', url: 'https://pawsy.solvexo.store/' },
+  { name: 'Amara Wears', kind: 'Fashion & Apparel', url: 'https://amarawears.com/', image: '/themes-showcase/amarawears.jpg' },
+  { name: 'M. Publishers', kind: 'Books & Education', url: 'https://www.mpublishers.com/', image: '/themes-showcase/mpublishers.jpg' },
+  { name: 'Elvoris Watches', kind: 'Watches & Accessories', url: 'https://elvoris-watches.solvexo.store/', image: '/themes-showcase/elvoris.jpg' },
+  { name: 'Book Nest', kind: 'Books', url: 'https://book-nest.solvexo.store/', image: '/themes-showcase/booknest.jpg' },
+  { name: 'KKS Foods', kind: 'Food & Grocery', url: 'https://kks-foods.solvexo.store/', image: '/themes-showcase/kksfoods.jpg' },
+  { name: 'United King Bakery', kind: 'Bakery & Food', url: 'https://united-king-bakery.solvexo.store/', image: '/themes-showcase/unitedking.jpg' },
+  { name: 'AR Fabrics', kind: 'Fabrics & Clothing', url: 'https://ar-fabrics.solvexo.store/', image: '/themes-showcase/arfabrics.jpg' },
+  { name: 'H. Hemani', kind: 'Health & Wellness', url: 'https://hhemani.solvexo.store/', image: '/themes-showcase/hhemani.jpg' },
+  { name: 'Saeed Anwar Oud', kind: 'Fragrance', url: 'https://saeedanwaroud.solvexo.store/', image: '/themes-showcase/saeedanwaroud.jpg' },
+  { name: 'Vitanox', kind: 'Health & Supplements', url: 'https://www.vitanoxpk.com/', image: '/themes-showcase/vitanox.jpg' },
+  { name: 'Pawsy', kind: 'Pet Supplies', url: 'https://pawsy.solvexo.store/', image: '/themes-showcase/pawsy.jpg' },
 ];
-
-const FRAME_W = 1440;
-const FRAME_H = 1900;
-
-function LivePreview({ url, title }: { url: string; title: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.3);
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setScale(el.clientWidth / FRAME_W));
-    ro.observe(el);
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShow(true); io.disconnect(); } }, { rootMargin: '300px' });
-    io.observe(el);
-    return () => { ro.disconnect(); io.disconnect(); };
-  }, []);
-
-  return (
-    <div ref={box} className="relative w-full overflow-hidden rounded-2xl bg-[#f4f2ea]" style={{ aspectRatio: `${FRAME_W} / ${FRAME_H}` }}>
-      {show && (
-        <iframe
-          src={url}
-          title={title}
-          loading="lazy"
-          tabIndex={-1}
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 border-0 bg-white"
-          style={{ width: FRAME_W, height: FRAME_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}
-        />
-      )}
-    </div>
-  );
-}
 
 export function ThemesPage() {
   usePageTitle('Themes');
   return (
     <div style={{ background: '#fbfaf6', color: INK }}>
       <section className="mx-auto max-w-[1100px] px-5 pb-10 pt-16 text-center sm:pt-24">
-        <span className="inline-block rounded-full border px-4 py-1.5 text-sm" style={{ borderColor: LINE, background: '#fff' }}>
-          Store themes
-        </span>
-        <h1 className="mt-6 text-[34px] font-medium leading-[1.1] tracking-tight sm:text-[56px]">
+        <h1 className=" text-[34px] font-medium leading-[1.1] tracking-tight sm:text-[56px]">
           Beautiful storefronts.<br />Built for speed, sales &amp; simplicity.
         </h1>
         <p className="mx-auto mt-5 max-w-[640px] text-base sm:text-lg" style={{ color: MUTED }}>
-          Real stores running on Solvexo today. These are the live websites, not screenshots.
+          Real stores running on Solvexo today. Hover a store to scroll through its full page.
         </p>
       </section>
 
@@ -81,12 +42,14 @@ export function ThemesPage() {
         {STORES.map((s, i) => (
           <Reveal key={s.url} delay={(i % 3) * 0.06}>
             <a href={s.url} target="_blank" rel="noopener noreferrer" className="group block">
-              <div className="overflow-hidden rounded-[22px] border bg-white p-2 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_24px_48px_-20px_rgba(28,29,27,.28)]" style={{ borderColor: LINE }}>
+              <div className="overflow-hidden rounded-[22px] border bg-white p-2 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_10px_24px_-14px_rgba(28,29,27,.18)]" style={{ borderColor: LINE }}>
                 <div className="flex items-center gap-1.5 px-3 pb-2 pt-1.5">
                   <span className="size-2 rounded-full bg-[#e9e6dc]" /><span className="size-2 rounded-full bg-[#e9e6dc]" /><span className="size-2 rounded-full bg-[#e9e6dc]" />
-                  <span className="ml-2 truncate rounded-full bg-[#f4f2ea] px-3 py-0.5 text-[11px]" style={{ color: MUTED }}>{new URL(s.url).host}</span>
+                  <span className="ml-auto truncate rounded-full bg-[#f4f2ea] px-3 py-0.5 text-[11px]" style={{ color: MUTED }}>{new URL(s.url).host}</span>
                 </div>
-                <LivePreview url={s.url} title={`${s.name} live store`} />
+                <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-[#f4f2ea]">
+                  <img src={s.image} alt={`${s.name} storefront`} loading="lazy" className="h-full w-full object-cover object-top transition-[object-position] duration-[7000ms] ease-linear group-hover:object-bottom" />
+                </div>
               </div>
               <div className="mt-5 flex items-center justify-between px-2">
                 <div>
