@@ -2,8 +2,9 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { FormSettingsPanel, FORM_SETTING_SCOPES, PREVIEW_PAGE_SCOPES } from './FormSettingsPanel';
 import { useStoreFonts } from '@/utils/customFonts';
-import { Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil } from 'lucide-react';
+import { LayoutList, Palette, Image as ImageIcon, Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { MediaLibraryPickerModal } from '../builder/MediaLibraryPickerModal';
 import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { SkeletonBox, Select } from '@/components/comman/ui';
@@ -167,6 +168,9 @@ export function ThemeCustomizePage() {
   const [mobilePane, setMobilePane] = useState<'edit' | 'preview'>('edit');
 
   const [scope, setScope] = useState<string>(() => urlParam('page') ?? 'home');
+  const lastPageScope = useRef('home');
+  const [mediaOpen, setMediaOpen] = useState(false);
+  if (scope !== 'theme') lastPageScope.current = scope;
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>(() => DEVICE_IDS.find(d => d === urlParam('device')) ?? 'desktop');
   const [discarding, setDiscarding] = useState(false);
   const [versionsOpen, setVersionsOpen] = useState(false);
@@ -1292,6 +1296,23 @@ export function ThemeCustomizePage() {
           ))}
         </div>
       )}
+      <div className="flex items-start">
+        <nav aria-label="Editor tools" className="hidden lg:flex sticky top-[78px] flex-col items-center gap-2 w-14 shrink-0 py-5 ml-3">
+          {([
+            { key: 'sections', label: 'Sections', Icon: LayoutList, active: scope !== 'theme', onClick: () => { if (scope === 'theme') changeScope(lastPageScope.current); } },
+            { key: 'theme', label: 'Theme settings', Icon: Palette, active: scope === 'theme', onClick: () => { if (scope !== 'theme') changeScope('theme'); } },
+          ] as const).map(it => (
+            <button key={it.key} type="button" title={it.label} aria-label={it.label} aria-pressed={it.active} onClick={it.onClick}
+              className={`w-10 h-10 flex items-center justify-center rounded-xl border-none cursor-pointer ${it.active ? 'bg-brand-pale-orange text-brand-orange' : 'bg-transparent text-slate hover:bg-cream'}`}>
+              <it.Icon size={18} />
+            </button>
+          ))}
+          <button type="button" title="Media library" aria-label="Media library" onClick={() => setMediaOpen(true)}
+            className="w-10 h-10 flex items-center justify-center rounded-xl border-none bg-transparent text-slate hover:bg-cream cursor-pointer">
+            <ImageIcon size={18} />
+          </button>
+        </nav>
+        <div className="flex-1 min-w-0">
       {scope === 'theme' ? (
         <div className="grid grid-cols-1 lg:grid-cols-[420px_minmax(0,1fr)] gap-5 px-4 lg:px-7 py-5 items-start">
           <div className={`min-w-0 ${mobilePane === 'preview' ? 'hidden lg:block' : ''}`}>
@@ -1401,6 +1422,10 @@ export function ThemeCustomizePage() {
           </div>
         </div>
       )}
+        </div>
+      </div>
+
+      <MediaLibraryPickerModal open={mediaOpen} onClose={() => setMediaOpen(false)} storeId={storeId} onSelect={url => { void navigator.clipboard?.writeText(url); setMediaOpen(false); }} />
 
       {draftConflict && (
         <UnsavedChangesDialog
