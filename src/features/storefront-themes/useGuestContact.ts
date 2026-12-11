@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiSetGuestContact, isGuestUser, TokenStorage } from '@/api/services/auth';
-import { ensureGuestSession } from '@/utils/guestSession';
+import { ensureGuestSessionResult } from '@/utils/guestSession';
 import { ts } from '@/utils/tStatic';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -11,22 +11,29 @@ export function useCheckoutSession() {
   const [, bump] = useState(0);
   const [preparing, setPreparing] = useState(() => !TokenStorage.isLoggedIn());
   const [denied, setDenied] = useState(false);
-  const started = useRef(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const started = useRef(-1);
 
   useEffect(() => {
     // already signed in at first render: `preparing` started false, so there is nothing to start or update
     if (TokenStorage.isLoggedIn()) return;
-    if (started.current) return;
-    started.current = true;
-    void ensureGuestSession().then(ok => {
-      if (!ok) setDenied(true);
+    if (started.current === attempt) return;
+    started.current = attempt;
+    void (async () => {
+      let r = await ensureGuestSessionResult();
+      if (r === 'failed') { await new Promise(res => setTimeout(res, 800)); r = await ensureGuestSessionResult(); } // one quiet retry
+      if (r === 'required') setDenied(true);
+      setFailed(r === 'failed');
       setPreparing(false);
       bump(n => n + 1); // cookies changed outside React state — re-read them
-    });
-  }, []);
+    })();
+  }, [attempt]);
+
+  const retry = useCallback(() => { setFailed(false); setPreparing(true); setAttempt(a => a + 1); }, []);
 
   const loggedIn = TokenStorage.isLoggedIn();
-  return { loggedIn, guest: loggedIn && isGuestUser(), preparing, denied };
+  return { loggedIn, guest: loggedIn && isGuestUser(), preparing, denied, failed, retry };
 }
 
 /** Email the guest checks out with (Shopify "Contact" step). `commit` pushes it to the backend only when changed. */

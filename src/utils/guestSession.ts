@@ -18,13 +18,20 @@ export function hasRealAccount(): boolean {
  * as a guest session), false when the store requires accounts / the call failed (caller falls back to login).
  */
 export function ensureGuestSession(): Promise<boolean> {
-  if (TokenStorage.isLoggedIn()) return Promise.resolve(true);
-  if (!canStartGuestSession()) return Promise.resolve(false);
+  return ensureGuestSessionResult().then(r => r === 'ok');
+}
+
+/** Like `ensureGuestSession` but tells WHY there is no session: 'required' = the store needs a real account
+ *  (login is the right answer), 'failed' = guest checkout is allowed but starting it failed (network/server:
+ *  retry, do not send the buyer to login). */
+export function ensureGuestSessionResult(): Promise<'ok' | 'required' | 'failed'> {
+  if (TokenStorage.isLoggedIn()) return Promise.resolve('ok');
+  if (!canStartGuestSession()) return Promise.resolve('required');
   if (!inFlight) {
     inFlight = startAndSaveGuestSession(getCurrentStorefrontStoreId()!)
       .then(() => true)
       .catch(() => false)
       .finally(() => { inFlight = null; });
   }
-  return inFlight;
+  return inFlight.then(ok => (ok ? 'ok' : 'failed'));
 }

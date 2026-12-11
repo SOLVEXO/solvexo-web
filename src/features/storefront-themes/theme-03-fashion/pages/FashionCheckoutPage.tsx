@@ -24,7 +24,7 @@ export function FashionCheckoutPage() {
 function FashionCheckoutPageContent() {
   const { store } = useStorefront();
   const [params] = useSearchParams();
-  const { loggedIn, guest, preparing, denied } = useCheckoutSession();
+  const { loggedIn, guest, preparing, denied, failed, retry: retrySession } = useCheckoutSession();
   const { cart, loading, error, refetch, clearCart } = useCartContext();
   const [placed, setPlaced] = useState<{ orders: PlacedLike[]; guestEmail: string | null } | null>(null);
   useStorefrontSeo({ title: placed ? ts('checkout.orderConfirmed', 'Order confirmed') : ts('checkout.title', 'Checkout'), noindex: true });
@@ -52,6 +52,7 @@ function FashionCheckoutPageContent() {
 
   if (placed) return <OrderPlaced orders={placed.orders} storeName={store.name} guestEmail={placed.guestEmail} />;
   if (preparing) return <CheckoutSkeleton />;
+  if (failed) return <Page><ErrorState message={ts('checkout.sessionFailed', 'We could not start your checkout. Check your connection and try again.')} onRetry={retrySession} /></Page>;
   if (!loggedIn || denied) return <Navigate to={`/login?redirect=${encodeURIComponent('/checkout')}`} replace />;
 
   // A local guest cart (userId 'guest') is being merged into the server cart right after the session starts.
