@@ -217,6 +217,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
   // Closed by default: the seller opens only the section they want to edit.
   const [openState, setOpen] = useState(!!embedded);
   const open = drill ? drill.active : openState;
+  const [blocksOpen, setBlocksOpen] = useState(true);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const meta = resolveSectionMeta(section);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -385,7 +386,12 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
               onDragLeave={acceptsMove ? e => { if (e.currentTarget.contains(e.relatedTarget as Node | null)) return; setDropAt(null); } : undefined}
               onDrop={acceptsMove ? e => { e.preventDefault(); setDropAt(null); onDropBlock?.(sectionId, section.blocks.length); } : undefined}
             >
-              <p className="text-[10.5px] font-bold uppercase tracking-wide text-slate px-1">{meta.blockLabel}s</p>
+              <button type="button" onClick={() => setBlocksOpen(o => !o)} aria-expanded={blocksOpen}
+                className="w-full flex items-center gap-2 bg-transparent border-none cursor-pointer p-0 py-1.5 text-left text-[14px] font-semibold text-charcoal normal-case">
+                {meta.blockLabel}s <span className="text-[11.5px] font-medium text-slate">({section.blocks.length})</span>
+                <span className="ml-auto text-slate">{blocksOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</span>
+              </button>
+              <div className={blocksOpen ? 'contents' : 'hidden'}>
               {section.type === 'hero' && section.blocks.length === 0 && (
                 <p className="text-[12px] text-slate px-1">
                   No slides added — this section is showing your Store Banners (Online Store → Banners) here. Add a slide to use your own slides instead.
@@ -487,6 +493,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
                   ]}
                 />
               ))}
+              </div>
             </div>
           )}
         </div>
@@ -552,6 +559,7 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
   const [insertAt, setInsertAt] = useState(sections.length);
   // Drill-in: one section open on its own (back arrow returns to the list), like a native app settings screen.
   const [drillId, setDrillId] = useState<string | null>(null);
+  const [confirmRemoveDrill, setConfirmRemoveDrill] = useState(false);
   const drillIndex = drillId === null ? -1 : sections.findIndex((s, i) => String(s._id ?? i) === drillId);
   const drilled = drillIndex >= 0 ? sections[drillIndex] : null;
   useEffect(() => { onDrillChange?.(!!drilled); return () => onDrillChange?.(false); }, [!!drilled]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -733,6 +741,26 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
             }}
           </SortableList>
 
+          {drilled && (() => {
+            const lockedCore = !!SECTION_META_BY_TYPE[drilled.type as SectionType]?.locked || !!drilled.locked;
+            return (
+              <div className="sticky bottom-0 -mx-1 mt-2 flex gap-2 border-t border-bone bg-[#FAF9F5] px-1 pb-1 pt-3">
+                <button type="button" disabled={lockedCore} onClick={() => setConfirmRemoveDrill(true)} title={lockedCore ? 'This section cannot be removed' : undefined}
+                  className="flex-1 px-3 py-2.5 text-[13px] font-semibold rounded-[9px] border border-error/20 bg-error/5 text-error cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Remove Section</button>
+                <button type="button" onClick={() => setSaveTarget(drillIndex)}
+                  className="flex-1 px-3 py-2.5 text-[13px] font-semibold rounded-[9px] border border-bone bg-white text-charcoal cursor-pointer hover:bg-cream">Save Preset</button>
+              </div>
+            );
+          })()}
+          {confirmRemoveDrill && drilled && (
+            <ConfirmDialog
+              title="Remove section"
+              message="Remove this section and everything in it? This cannot be undone."
+              confirmLabel="Remove Section"
+              onCancel={() => setConfirmRemoveDrill(false)}
+              onConfirm={() => { setConfirmRemoveDrill(false); const next = sections.filter((_, j) => j !== drillIndex); onChange(next); onPersist(next); }}
+            />
+          )}
           {!drilled && <div className="flex gap-2">
           <button
             onClick={() => { setInsertAt(sections.length); setShowAdd(true); }}

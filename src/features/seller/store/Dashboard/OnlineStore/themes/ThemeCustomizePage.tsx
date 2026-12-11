@@ -2,9 +2,10 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { FormSettingsPanel, FORM_SETTING_SCOPES, PREVIEW_PAGE_SCOPES } from './FormSettingsPanel';
 import { useStoreFonts } from '@/utils/customFonts';
-import { ArrowLeft, LogOut, LayoutList, Palette, Image as ImageIcon, Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil } from 'lucide-react';
+import { Search as SearchIcon, ArrowLeft, LogOut, LayoutList, Palette, Image as ImageIcon, Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MediaLibraryPickerModal } from '../builder/MediaLibraryPickerModal';
+import { resolveSectionMeta } from '../builder/themeSectionMeta';
 import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { SkeletonBox, Select } from '@/components/comman/ui';
@@ -171,6 +172,8 @@ export function ThemeCustomizePage() {
   const lastPageScope = useRef('home');
   const [mediaOpen, setMediaOpen] = useState(false);
   const [sectionDrilled, setSectionDrilled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQ, setSearchQ] = useState('');
   if (scope !== 'theme') lastPageScope.current = scope;
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>(() => DEVICE_IDS.find(d => d === urlParam('device')) ?? 'desktop');
   const [discarding, setDiscarding] = useState(false);
@@ -1309,6 +1312,10 @@ export function ThemeCustomizePage() {
               <it.Icon size={18} />
             </button>
           ))}
+          <button type="button" title="Search" aria-label="Search" onClick={() => { setSearchQ(''); setSearchOpen(true); }}
+            className="w-10 h-10 flex items-center justify-center rounded-xl border-none bg-transparent text-slate hover:bg-cream cursor-pointer">
+            <SearchIcon size={18} />
+          </button>
           <button type="button" title="Media library" aria-label="Media library" onClick={() => setMediaOpen(true)}
             className="w-10 h-10 flex items-center justify-center rounded-xl border-none bg-transparent text-slate hover:bg-cream cursor-pointer">
             <ImageIcon size={18} />
@@ -1324,7 +1331,7 @@ export function ThemeCustomizePage() {
           <div className={`min-w-0 ${mobilePane === 'preview' ? 'hidden lg:block' : ''}`}>
           <ThemeSettingsPanel storeId={storeId} installedThemeId={installedThemeId} onDraftChange={setThemeScopePreview} onDirtyChange={setThemeSettingsDirty} />
           </div>
-          <div className={`min-w-0 border border-bone rounded-2xl bg-white overflow-hidden lg:sticky lg:top-[78px] ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 92px)' }}>
+          <div className={`min-w-0 border border-bone rounded-2xl bg-white overflow-hidden lg:sticky lg:top-[61px] ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
             <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5] p-2">
               <div style={{ width: DEVICE_WIDTH[device], maxWidth: '100%', height: '100%', background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
                 <ThemeLivePreview fill sections={homeDraftSections} showChrome colorPick draftTheme={effectiveDraftTheme} announcementOverride={hf.announcementForm ?? undefined} />
@@ -1371,7 +1378,7 @@ export function ThemeCustomizePage() {
         <div className="p-10 text-center"><p className="text-[14px] text-slate">Couldn't load this template.</p></div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4">
-          <div className={`min-w-0 flex flex-col gap-3 lg:sticky lg:top-[78px] lg:h-[calc(100vh-92px)] lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
+          <div className={`min-w-0 flex flex-col gap-3 lg:sticky lg:top-[61px] lg:h-[calc(100vh-77px)] lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
             {selectedChrome && (
               <button type="button" onClick={() => selectChrome(null)}
                 className="flex items-center gap-1.5 self-start px-2 py-1.5 -ml-1 text-[12.5px] font-semibold text-slate hover:text-charcoal bg-transparent border-none cursor-pointer rounded-md hover:bg-cream">
@@ -1408,7 +1415,7 @@ export function ThemeCustomizePage() {
             {!selectedChrome && !sectionDrilled && chromeGroup('footer')}
           </div>
 
-          <div className={`min-w-0 border border-bone rounded-2xl bg-white overflow-hidden lg:sticky lg:top-[78px] ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 92px)' }}>
+          <div className={`min-w-0 border border-bone rounded-2xl bg-white overflow-hidden lg:sticky lg:top-[61px] ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
             <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5] p-2">
               <div style={{ width: DEVICE_WIDTH[device], maxWidth: '100%', height: '100%', background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
                 <ThemeLivePreview
@@ -1438,6 +1445,25 @@ export function ThemeCustomizePage() {
       )}
         </div>
       </div>
+
+      {searchOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-[12vh] px-4" onClick={() => setSearchOpen(false)} role="dialog" aria-label="Search sections">
+          <div className="w-full max-w-[460px] rounded-2xl bg-white border border-bone p-3 shadow-lg" onClick={e => e.stopPropagation()}>
+            <input autoFocus value={searchQ} onChange={e => setSearchQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }}
+              placeholder="Search sections on this page, header, footer…" aria-label="Search sections"
+              className="w-full px-3 py-2.5 text-[14px] rounded-lg border border-bone outline-none focus:border-brand-orange" />
+            <div className="mt-2 max-h-[50vh] overflow-y-auto flex flex-col">
+              {[
+                ...(['announcement', 'header', 'footer'] as const).map(c => ({ key: c, label: c === 'announcement' ? 'Announcement bar' : c === 'header' ? 'Header' : 'Footer', run: () => { changeScope(scope === 'theme' ? lastPageScope.current : scope); selectChrome(c); } })),
+                ...(editor.workingCopy ?? []).map((sec, i) => ({ key: String(sec._id ?? i), label: resolveSectionMeta(sec)?.label ?? sec.type, run: () => { if (scope === 'theme') changeScope(lastPageScope.current); selectChrome(null); selectPreviewSection(String(sec._id ?? i)); } })),
+              ].filter(it => it.label.toLowerCase().includes(searchQ.trim().toLowerCase())).map(it => (
+                <button key={it.key} type="button" onClick={() => { setSearchOpen(false); it.run(); }}
+                  className="text-left px-3 py-2.5 text-[13.5px] text-charcoal bg-transparent border-none cursor-pointer rounded-lg hover:bg-cream">{it.label}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <MediaLibraryPickerModal open={mediaOpen} onClose={() => setMediaOpen(false)} storeId={storeId} onSelect={url => { void navigator.clipboard?.writeText(url); setMediaOpen(false); }} />
 
