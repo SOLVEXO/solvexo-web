@@ -346,6 +346,17 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
         </label>
         <SwitchRow label="Show a line under the header" checked={header.showDivider !== false} onChange={v => set({ showDivider: v })} />
         <ColorField label="Line colour (optional)" value={header.dividerColor ?? null} fallback="#e5e5e5" onChange={dividerColor => set({ dividerColor })} />
+        <div className="grid grid-cols-2 gap-3">
+          {([['headerPadPx', 'Header space, desktop'], ['headerPadPxMobile', 'Header space, phone']] as const).map(([key, label]) => (
+            <label key={key} className="flex flex-col gap-1">
+              <span className="text-[11.5px] text-charcoal">{label}</span>
+              <Select value={header[key] == null ? '' : String(header[key])} onChange={e => set({ [key]: e.target.value === '' ? null : Number(e.target.value) })}>
+                <option value="">Theme default</option>{[0, 4, 8, 12, 16, 20, 24, 32, 40, 56, 80].map(n => <option key={n} value={n}>{n}px top and bottom</option>)}
+              </Select>
+            </label>
+          ))}
+        </div>
+        <ColorField label="Phone header background (optional)" value={header.headerBgMobile ?? null} fallback="#ffffff" onChange={headerBgMobile => set({ headerBgMobile })} />
         <label className="flex flex-col gap-1">
           <span className="text-[11.5px] text-charcoal">Header shadow</span>
           <Select value={header.headerShadow ?? ''} onChange={e => set({ headerShadow: (e.target.value || null) as StorefrontHeader['headerShadow'] })}>

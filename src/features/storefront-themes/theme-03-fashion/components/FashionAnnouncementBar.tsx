@@ -8,7 +8,7 @@ import { isDocumentRtl } from '../carouselDirection';
 import { fashionTheme as t } from '../theme.config';
 
 export type AnnouncementType = 'info' | 'sale' | 'coupon' | 'warning' | 'shipping' | 'holiday';
-interface AnnouncementMessage { message: string; ctaLabel?: string | null; ctaLink?: string | null; couponCode?: string | null; hidden?: boolean }
+interface AnnouncementMessage { message: string; ctaLabel?: string | null; ctaLink?: string | null; couponCode?: string | null; hidden?: boolean; icon?: string | null; bg?: string | null; fg?: string | null }
 
 interface Props {
   storeId: string;
@@ -39,6 +39,9 @@ interface Props {
   linkStyle?: 'underline' | 'button';
   barHeight?: 'sm' | 'md' | 'lg';
   showOn?: 'all' | 'home';
+  messageIcon?: string | null;
+  messageBg?: string | null;
+  messageFg?: string | null;
   borderColor?: string | null;
 }
 
@@ -106,11 +109,11 @@ function CouponButton({ code }: { code: string }) {
 export function FashionAnnouncementBar({
   storeId, message, type, ctaLabel, ctaLink, couponCode, moreMessages, rotateSeconds = 5, closable = true, bgColor, bgColor2, textColor,
   align = 'left', animation = 'slide', marqueeSpeed = 'normal', fontSize = 'sm', uppercase = false, bold = false, showIcon = true,
-  device = 'all', dismissFor = 'forever', countdownEndAt, linkStyle = 'underline', barHeight = 'md', showOn = 'all', borderColor,
+  device = 'all', dismissFor = 'forever', countdownEndAt, linkStyle = 'underline', barHeight = 'md', showOn = 'all', borderColor, messageIcon, messageBg, messageFg,
 }: Props) {
   const { pathname } = useLocation();
   const messages: AnnouncementMessage[] = [
-    ...(message ? [{ message, ctaLabel, ctaLink, couponCode }] : []),
+    ...(message ? [{ message, ctaLabel, ctaLink, couponCode, icon: messageIcon, bg: messageBg, fg: messageFg }] : []),
     ...(moreMessages ?? []).filter(m => m.message && !m.hidden),
   ];
   // Any change to the wording brings a dismissed bar back.
@@ -132,11 +135,11 @@ export function FashionAnnouncementBar({
 
   if (count === 0 || dismissed || (showOn === 'home' && pathname !== '/')) return null;
   const current = messages[Math.min(index, count - 1)];
-  const Icon = ICON[type] ?? Info;
+  const Icon = ICON[(current.icon as AnnouncementType) ?? type] ?? ICON[type] ?? Info;
 
-  const fg = textColor || t.colors.bg;
-  const from = bgColor || t.colors.ink;
-  const palette: CSSProperties = { background: bgColor2 ? `linear-gradient(90deg, ${from}, ${bgColor2})` : from, color: fg };
+  const fg = current.fg || textColor || t.colors.bg;
+  const from = current.bg || bgColor || t.colors.ink;
+  const palette: CSSProperties = { background: bgColor2 && !current.bg ? `linear-gradient(90deg, ${from}, ${bgColor2})` : from, color: fg };
   const typeStyle: CSSProperties = {
     fontSize: FONT_SIZE[fontSize], fontWeight: bold ? 700 : 500, fontFamily: t.fonts.body,
     textTransform: uppercase && !textCaseOf('announcement') ? 'uppercase' : undefined, letterSpacing: uppercase || textCaseOf('announcement') === 'uppercase' ? '0.06em' : undefined,

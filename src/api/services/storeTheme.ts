@@ -222,6 +222,9 @@ export interface StorefrontHeader {
   showDivider?:         boolean;
   dividerColor?:        string | null;
   headerShadow?:        'none' | 'soft' | 'strong' | null;
+  headerPadPx?:         number | null;
+  headerPadPxMobile?:   number | null;
+  headerBgMobile?:      string | null;
   stickyMode?:          'off' | 'always' | 'scroll-up' | null;
   transparentOnHome?:   boolean;
   transparentTextColor?: string | null;

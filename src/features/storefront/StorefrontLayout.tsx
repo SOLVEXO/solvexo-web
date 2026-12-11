@@ -87,18 +87,19 @@ function readSavedConsent(storeId: string): CookieConsentCategories | null {
 // every child route (home, custom pages, blog), and renders the seller's
 // own zero-Solvexo-branding navbar/footer around them.
 /** The seller's header line colour and shadow, applied to the theme's own <header> whichever theme draws it. */
-function HeaderExtras({ shadow, line }: { shadow?: string | null; line?: string | null }) {
+function HeaderExtras({ shadow, line, pad, padMobile, bgMobile }: { shadow?: string | null; line?: string | null; pad?: number | null; padMobile?: number | null; bgMobile?: string | null }) {
+  const any = !!(shadow || line || pad != null || padMobile != null || bgMobile);
   useEffect(() => {
-    if (!shadow && !line) return;
+    if (!any) return;
     let mark: Element | null = null;
     const put = () => { const h = document.querySelector('header'); if (h && h !== mark) { mark?.removeAttribute('data-sx-hx'); h.setAttribute('data-sx-hx', '1'); mark = h; } };
     put();
     const timer = setInterval(put, 600);
     return () => { clearInterval(timer); mark?.removeAttribute('data-sx-hx'); };
-  }, [shadow, line]);
-  if (!shadow && !line) return null;
+  }, [any]);
+  if (!any) return null;
   const sh = shadow === 'none' ? 'none' : shadow === 'soft' ? '0 2px 10px rgba(0,0,0,.08)' : shadow === 'strong' ? '0 6px 24px rgba(0,0,0,.18)' : null;
-  return <style>{`header[data-sx-hx]{${sh ? `box-shadow:${sh}!important;` : ''}${line ? `border-bottom:1px solid ${line}!important;` : ''}}`}</style>;
+  return <style>{`header[data-sx-hx]{${sh ? `box-shadow:${sh}!important;` : ''}${line ? `border-bottom:1px solid ${line}!important;` : ''}${pad != null ? `padding-top:${pad}px!important;padding-bottom:${pad}px!important;` : ''}}${padMobile != null || bgMobile ? `@media(max-width:1023px){header[data-sx-hx]{${padMobile != null ? `padding-top:${padMobile}px!important;padding-bottom:${padMobile}px!important;` : ''}${bgMobile ? `background:${bgMobile}!important;` : ''}}}` : ''}`}</style>;
 }
 
 /** Mounts the theme's own sign-in prompt and tells the platform one to step aside while it is there. */
@@ -472,7 +473,7 @@ export function StorefrontLayout() {
             ? <PublishedLiquidStorefront key={`${store.storeId}:${theme.sourcePackageVersion}`} storeId={store.storeId} />
             // A theme loaded on demand (Tech, Ledup) has a lazy Layout: show that theme's own skeleton while its chunk arrives.
             : <Suspense fallback={<SsrSnapshot fallback={BootSkeleton ? <BootSkeleton theme={theme} /> : <div style={{ minHeight: '100vh' }} aria-busy="true" />} />}><Layout><Outlet /></Layout></Suspense>}
-          <HeaderExtras shadow={theme?.header?.headerShadow} line={theme?.header?.dividerColor} />
+          <HeaderExtras shadow={theme?.header?.headerShadow} line={theme?.header?.dividerColor} pad={theme?.header?.headerPadPx} padMobile={theme?.header?.headerPadPxMobile} bgMobile={theme?.header?.headerBgMobile} />
           {impl.AuthGateModal && <ThemedAuthGateHost Gate={impl.AuthGateModal} />}
           {store.floatingContact?.enabled && (
             <FloatingContactBar config={store.floatingContact} brandColor={cfg.primaryColor} font={cfg.font} radius={cfg.buttonRadiusPx} />

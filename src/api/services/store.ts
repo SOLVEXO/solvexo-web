@@ -559,8 +559,11 @@ export interface StoreAnnouncementBar {
   endAt:    string | null;
   messageHidden?: boolean;
   couponCode?:    string | null;
+  messageIcon?:   string | null;
+  messageBg?:     string | null;
+  messageFg?:     string | null;
   /** Up to 9 extra rotating messages. Optional: a bar saved before these existed omits them. */
-  moreMessages?:  { message: string; ctaLabel?: string | null; ctaLink?: string | null; hidden?: boolean; couponCode?: string | null }[];
+  moreMessages?:  { message: string; ctaLabel?: string | null; ctaLink?: string | null; hidden?: boolean; couponCode?: string | null; icon?: string | null; bg?: string | null; fg?: string | null }[];
   animation?:     'slide' | 'fade' | 'marquee';
   marqueeSpeed?:  'slow' | 'normal' | 'fast';
   bgColor2?:      string | null;

@@ -11,7 +11,7 @@ const LABEL = 'text-[11.5px] text-charcoal';
 const ACCENT = '#D97757';
 
 type Value = StoreAnnouncementBarValue;
-type Block = { message: string; ctaLabel: string | null; ctaLink: string | null; couponCode: string | null; hidden: boolean };
+type Block = { message: string; ctaLabel: string | null; ctaLink: string | null; couponCode: string | null; hidden: boolean; icon?: string | null; bg?: string | null; fg?: string | null };
 
 // `datetime-local` inputs need `YYYY-MM-DDTHH:mm` in the browser's own local time, with no trailing `Z`/offset.
 function toDatetimeLocal(iso: string | null | undefined): string {
@@ -29,9 +29,9 @@ function fromDatetimeLocal(value: string): string | null {
 
 function toBlocks(v: Value): Block[] {
   const first: Block[] = v.message !== null || v.ctaLabel || v.ctaLink
-    ? [{ message: v.message ?? '', ctaLabel: v.ctaLabel, ctaLink: v.ctaLink, couponCode: v.couponCode ?? null, hidden: !!v.messageHidden }]
+    ? [{ message: v.message ?? '', ctaLabel: v.ctaLabel, ctaLink: v.ctaLink, couponCode: v.couponCode ?? null, hidden: !!v.messageHidden, icon: v.messageIcon ?? null, bg: v.messageBg ?? null, fg: v.messageFg ?? null }]
     : [];
-  return [...first, ...(v.moreMessages ?? []).map(m => ({ message: m.message, ctaLabel: m.ctaLabel ?? null, ctaLink: m.ctaLink ?? null, couponCode: m.couponCode ?? null, hidden: !!m.hidden }))];
+  return [...first, ...(v.moreMessages ?? []).map(m => ({ message: m.message, ctaLabel: m.ctaLabel ?? null, ctaLink: m.ctaLink ?? null, couponCode: m.couponCode ?? null, hidden: !!m.hidden, icon: m.icon ?? null, bg: m.bg ?? null, fg: m.fg ?? null }))];
 }
 function fromBlocks(v: Value, blocks: Block[]): Value {
   const [first, ...rest] = blocks;
@@ -42,6 +42,9 @@ function fromBlocks(v: Value, blocks: Block[]): Value {
     ctaLink: first?.ctaLink || null,
     couponCode: first?.couponCode || null,
     messageHidden: !!first?.hidden,
+    messageIcon: first?.icon || null,
+    messageBg: first?.bg || null,
+    messageFg: first?.fg || null,
     moreMessages: rest,
   };
 }
@@ -119,6 +122,12 @@ export function AnnouncementForm({ value, onChange }: { value: Value; onChange: 
           <input value={b.couponCode ?? ''} maxLength={40} placeholder="WELCOME10" onChange={e => patchBlock(selected, { couponCode: e.target.value.toUpperCase().replace(/\s/g, '') || null })} className={INPUT} />
           <span className="text-[10.5px] text-slate">Shoppers see the code with a Copy button. Create the code itself under Discounts.</span>
         </label>
+        <div className="grid grid-cols-3 gap-3">
+          <SelectField label="Icon (this message)" value={(b.icon ?? '') as string} onChange={icon => patchBlock(selected, { icon: icon || null })} options={[['', 'Bar default'], ['info', 'Info'], ['sale', 'Sale %'], ['coupon', 'Tag'], ['warning', 'Warning'], ['shipping', 'Truck'], ['holiday', 'Party']]} />
+          <ColorField label="Background" value={b.bg ?? null} fallback="#161412" onChange={bg => patchBlock(selected, { bg })} />
+          <ColorField label="Text" value={b.fg ?? null} fallback="#ffffff" onChange={fg => patchBlock(selected, { fg })} />
+        </div>
+        {(b.bg || b.fg) && <button type="button" onClick={() => patchBlock(selected, { bg: null, fg: null })} className="text-[11.5px] text-slate underline bg-transparent border-0 cursor-pointer p-0 self-start">Use the bar colours</button>}
         <div className="flex items-center gap-4">
           <button type="button" onClick={() => { const next = [...blocks]; next.splice(selected + 1, 0, { ...b }); setBlocks(next); setSelected(selected + 1); }}
             className="flex items-center gap-1.5 text-[12.5px] font-semibold text-slate bg-transparent border-0 cursor-pointer p-0">
