@@ -130,8 +130,9 @@ function groupInUse(fields: FieldSchema[], settings: Record<string, unknown> | u
   });
 }
 
-function DesignGroup({ title, fields, settings, onChange, storeId, pageOptions, ownerResource }: {
+function DesignGroup({ defaultOpen, title, fields, settings, onChange, storeId, pageOptions, ownerResource }: {
   title: string;
+  defaultOpen?: boolean;
   fields: FieldSchema[];
   settings: Record<string, unknown>;
   onChange: Parameters<typeof SchemaForm>[0]['onChange'];
@@ -139,13 +140,14 @@ function DesignGroup({ title, fields, settings, onChange, storeId, pageOptions, 
   pageOptions?: PageOption[];
   ownerResource?: MetafieldOwnerResource | null;
 }) {
-  const [open, setOpen] = useState(() => groupInUse(fields, settings));
+  const [open, setOpen] = useState(() => !!defaultOpen || groupInUse(fields, settings));
   return (
-    <div className="border-t border-bone/50 first:border-t-0">
+    <div className="border-b border-bone">
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className="w-full flex items-center gap-1.5 bg-transparent border-none cursor-pointer p-0 py-1.5 text-left text-[12px] font-medium text-charcoal">
-        {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />} {title}
-        {!open && groupInUse(fields, settings) && <span className="ml-auto size-1.5 rounded-full bg-brand-orange" aria-label="In use" />}
+        className="w-full flex items-center gap-2 bg-transparent border-none cursor-pointer p-0 py-3 text-left text-[14px] font-semibold text-charcoal">
+        {title}
+        {!open && groupInUse(fields, settings) && <span className="size-1.5 rounded-full bg-brand-orange" aria-label="In use" />}
+        <span className="ml-auto text-slate">{open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</span>
       </button>
       {open && (
         <div className="pb-2 pt-1">
@@ -171,27 +173,21 @@ export function SectionFields({ type, settings, onChange, storeId, pageOptions, 
   const meta = type === 'theme_section' ? resolveSectionMeta({ type, settings }) : SECTION_META_BY_TYPE[type];
   const schema = meta?.settingsSchema ?? [];
   const isLocked = meta?.locked;
-  const hasDesign = DESIGN_GROUPS.some(g => groupInUse(g.fields, settings));
-  const [designOpen, setDesignOpen] = useState(hasDesign);
   return (
     <div className="flex flex-col gap-3">
-      <SchemaForm schema={schema} settings={settings} onChange={onChange} storeId={storeId} pageOptions={pageOptions} ownerResource={ownerResource} />
+      {isLocked || schema.length === 0 ? (
+        <SchemaForm schema={schema} settings={settings} onChange={onChange} storeId={storeId} pageOptions={pageOptions} ownerResource={ownerResource} />
+      ) : (
+        <DesignGroup defaultOpen title="Content" fields={schema} settings={settings} onChange={onChange} storeId={storeId} pageOptions={pageOptions} ownerResource={ownerResource} />
+      )}
       {!isLocked && (
         <ContentItemsEditor value={settings.contentItems} onChange={contentItems => onChange({ ...settings, contentItems })} storeId={storeId} pageOptions={pageOptions} />
       )}
       {!isLocked && (
-        <div className="border-t border-bone/70 pt-2">
-          <button type="button" onClick={() => setDesignOpen(o => !o)} aria-expanded={designOpen}
-            className="w-full flex items-center gap-1.5 bg-transparent border-none cursor-pointer p-0 py-1 text-left text-[11.5px] font-semibold uppercase tracking-wide text-slate">
-            {designOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />} Design &amp; visibility
-          </button>
-          {designOpen && (
-            <div className="pt-1">
-              {DESIGN_GROUPS.map(g => (
-                <DesignGroup key={g.id} title={g.title} fields={g.fields} settings={settings} onChange={onChange} storeId={storeId} pageOptions={pageOptions} ownerResource={ownerResource} />
-              ))}
-            </div>
-          )}
+        <div>
+          {DESIGN_GROUPS.map(g => (
+            <DesignGroup key={g.id} title={g.title} fields={g.fields} settings={settings} onChange={onChange} storeId={storeId} pageOptions={pageOptions} ownerResource={ownerResource} />
+          ))}
         </div>
       )}
     </div>
