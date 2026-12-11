@@ -235,6 +235,9 @@ export function AnnouncementForm({ value, onChange }: { value: Value; onChange: 
           <SelectField label="After closing, show it again" value={value.dismissFor ?? 'forever'} onChange={dismissFor => set({ dismissFor })}
             options={[['session', 'On their next visit'], ['day', 'After 24 hours'], ['forever', 'Only when the message changes']]} />
         )}
+        <SelectField label="Show on" value={value.showOn ?? 'all'} onChange={showOn => set({ showOn })} options={[['all', 'Every page'], ['home', 'Home page only']]} />
+        <ColorField label="Bottom line colour (optional)" value={value.borderColor ?? null} fallback="#000000" onChange={borderColor => set({ borderColor })} />
+        {value.borderColor && <button type="button" onClick={() => set({ borderColor: null })} className="text-[11.5px] text-slate underline bg-transparent border-0 cursor-pointer p-0 self-start">Remove line</button>}
         <p className={`${LABEL} mt-1`}>Schedule (optional)</p>
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1">

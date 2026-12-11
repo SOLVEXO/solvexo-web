@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { useLocation } from 'react-router-dom';
 import { cased, textCaseOf } from '../../textCase';
 import { ts } from '@/utils/tStatic';
 import { Info, Percent, Tag, AlertTriangle, Truck, PartyPopper, X, ChevronLeft, ChevronRight, Copy, Check, type LucideIcon } from 'lucide-react';
@@ -37,6 +38,8 @@ interface Props {
   countdownEndAt?: string | null;
   linkStyle?: 'underline' | 'button';
   barHeight?: 'sm' | 'md' | 'lg';
+  showOn?: 'all' | 'home';
+  borderColor?: string | null;
 }
 
 const ICON: Record<AnnouncementType, LucideIcon> = { info: Info, sale: Percent, coupon: Tag, warning: AlertTriangle, shipping: Truck, holiday: PartyPopper };
@@ -103,8 +106,9 @@ function CouponButton({ code }: { code: string }) {
 export function TechAnnouncementBar({
   storeId, message, type, ctaLabel, ctaLink, couponCode, moreMessages, rotateSeconds = 5, closable = true, bgColor, bgColor2, textColor,
   align = 'left', animation = 'slide', marqueeSpeed = 'normal', fontSize = 'sm', uppercase = false, bold = false, showIcon = true,
-  device = 'all', dismissFor = 'forever', countdownEndAt, linkStyle = 'underline', barHeight = 'md',
+  device = 'all', dismissFor = 'forever', countdownEndAt, linkStyle = 'underline', barHeight = 'md', showOn = 'all', borderColor,
 }: Props) {
+  const { pathname } = useLocation();
   const messages: AnnouncementMessage[] = [
     ...(message ? [{ message, ctaLabel, ctaLink, couponCode }] : []),
     ...(moreMessages ?? []).filter(m => m.message && !m.hidden),
@@ -126,7 +130,7 @@ export function TechAnnouncementBar({
     return () => clearInterval(timer);
   }, [count, paused, rotateSeconds, marquee]);
 
-  if (count === 0 || dismissed) return null;
+  if (count === 0 || dismissed || (showOn === 'home' && pathname !== '/')) return null;
   const current = messages[Math.min(index, count - 1)];
   const Icon = ICON[type] ?? Info;
 
@@ -155,7 +159,7 @@ export function TechAnnouncementBar({
   return (
     <div
       className={`${DEVICE_CLASS[device]} relative items-center gap-3 overflow-hidden px-4`}
-      style={{ ...palette, paddingTop: BAR_PAD_Y[barHeight], paddingBottom: BAR_PAD_Y[barHeight] }}
+      style={{ ...palette, paddingTop: BAR_PAD_Y[barHeight], paddingBottom: BAR_PAD_Y[barHeight], ...(borderColor ? { borderBottom: `1px solid ${borderColor}` } : {}) }}
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
       role="region" aria-label={ts('pg.announcement', 'Announcement')}
     >

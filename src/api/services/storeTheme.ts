@@ -220,6 +220,8 @@ export interface StorefrontHeader {
   textColor?:           string | null;
   paddingY?:            'compact' | 'normal' | 'spacious';
   showDivider?:         boolean;
+  dividerColor?:        string | null;
+  headerShadow?:        'none' | 'soft' | 'strong' | null;
   stickyMode?:          'off' | 'always' | 'scroll-up' | null;
   transparentOnHome?:   boolean;
   transparentTextColor?: string | null;

@@ -86,6 +86,21 @@ function readSavedConsent(storeId: string): CookieConsentCategories | null {
 // Fetches the store + its StoreTheme ONCE, provides both via context to
 // every child route (home, custom pages, blog), and renders the seller's
 // own zero-Solvexo-branding navbar/footer around them.
+/** The seller's header line colour and shadow, applied to the theme's own <header> whichever theme draws it. */
+function HeaderExtras({ shadow, line }: { shadow?: string | null; line?: string | null }) {
+  useEffect(() => {
+    if (!shadow && !line) return;
+    let mark: Element | null = null;
+    const put = () => { const h = document.querySelector('header'); if (h && h !== mark) { mark?.removeAttribute('data-sx-hx'); h.setAttribute('data-sx-hx', '1'); mark = h; } };
+    put();
+    const timer = setInterval(put, 600);
+    return () => { clearInterval(timer); mark?.removeAttribute('data-sx-hx'); };
+  }, [shadow, line]);
+  if (!shadow && !line) return null;
+  const sh = shadow === 'none' ? 'none' : shadow === 'soft' ? '0 2px 10px rgba(0,0,0,.08)' : shadow === 'strong' ? '0 6px 24px rgba(0,0,0,.18)' : null;
+  return <style>{`header[data-sx-hx]{${sh ? `box-shadow:${sh}!important;` : ''}${line ? `border-bottom:1px solid ${line}!important;` : ''}}`}</style>;
+}
+
 /** Mounts the theme's own sign-in prompt and tells the platform one to step aside while it is there. */
 function ThemedAuthGateHost({ Gate }: { Gate: ComponentType }) {
   const { setThemed } = useAuthGate();
@@ -457,6 +472,7 @@ export function StorefrontLayout() {
             ? <PublishedLiquidStorefront key={`${store.storeId}:${theme.sourcePackageVersion}`} storeId={store.storeId} />
             // A theme loaded on demand (Tech, Ledup) has a lazy Layout: show that theme's own skeleton while its chunk arrives.
             : <Suspense fallback={<SsrSnapshot fallback={BootSkeleton ? <BootSkeleton theme={theme} /> : <div style={{ minHeight: '100vh' }} aria-busy="true" />} />}><Layout><Outlet /></Layout></Suspense>}
+          <HeaderExtras shadow={theme?.header?.headerShadow} line={theme?.header?.dividerColor} />
           {impl.AuthGateModal && <ThemedAuthGateHost Gate={impl.AuthGateModal} />}
           {store.floatingContact?.enabled && (
             <FloatingContactBar config={store.floatingContact} brandColor={cfg.primaryColor} font={cfg.font} radius={cfg.buttonRadiusPx} />
