@@ -490,6 +490,28 @@ export function FooterSettingsPanel({ footer, onChange, storeId, pageOptions, su
           </div>
         )}
         <div className="grid grid-cols-2 gap-3">
+          {([['headingSize', 'Heading size', [12, 13, 14, 16, 18, 20, 24]], ['linkSize', 'Link size', [12, 13, 14, 15, 16, 18]], ['linkGap', 'Space between links', [2, 4, 8, 12, 16, 24]]] as const).map(([key, label, sizes]) => (
+            <label key={key} className="flex flex-col gap-1">
+              <span className="text-[11.5px] text-charcoal">{label}</span>
+              <Select value={footer[key] == null ? '' : String(footer[key])} onChange={e => set({ [key]: e.target.value === '' ? null : Number(e.target.value) })}>
+                <option value="">Theme default</option>{sizes.map(n => <option key={n} value={n}>{n}px</option>)}
+              </Select>
+            </label>
+          ))}
+          <label className="flex flex-col gap-1">
+            <span className="text-[11.5px] text-charcoal">Heading weight</span>
+            <Select value={footer.headingWeight == null ? '' : String(footer.headingWeight)} onChange={e => set({ headingWeight: e.target.value === '' ? null : Number(e.target.value) })}>
+              <option value="">Theme default</option><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semi-bold</option><option value="700">Bold</option><option value="800">Extra bold</option>
+            </Select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-[11.5px] text-charcoal">Link hover</span>
+            <Select value={footer.linkHover ?? ''} onChange={e => set({ linkHover: (e.target.value || null) as StorefrontFooter['linkHover'] })}>
+              <option value="">Fade</option><option value="underline">Underline</option><option value="none">No effect</option>
+            </Select>
+          </label>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
           {([['columnGap', 'Space between columns'], ['rowGap', 'Space between rows']] as const).map(([key, label]) => (
             <label key={key} className="flex flex-col gap-1">
               <span className="text-[11.5px] text-charcoal">{label}</span>

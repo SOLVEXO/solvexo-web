@@ -4,6 +4,7 @@ import { baseTypographyCss, baseTheme } from '../theme.base';
 import { pageBackgroundCss, cardBorderCss } from '../../pageBackground';
 import { PageBgLayer } from '../../PageBgLayer';
 import { LedupNavbar } from '../components/LedupNavbar';
+import { LedupAnnouncementBar } from '../components/LedupAnnouncementBar';
 import { LedupFooter } from '../components/LedupFooter';
 import { LedupCartProvider } from '../components/LedupCart';
 import { LedupPreloader } from '../components/LedupPreloader';
@@ -16,7 +17,7 @@ import '../ledup-base.css';
 import '../ledup-signature.css';
 
 export function LedupLayout({ children }: { children: ReactNode }) {
-  const { theme } = useStorefront();
+  const { store, theme } = useStorefront();
   applyMerchantThemeOverrides(theme?.theme ?? null);
 
   const vars = ledupCssVars();
@@ -43,6 +44,7 @@ export function LedupLayout({ children }: { children: ReactNode }) {
         <PageBgLayer bg={t.colors.bg} p={baseTheme.pageBg} />
         <style>{baseTypographyCss('main')}{cardBorderCss('.ld-product-card', baseTheme.cardBorder, t.colors.border)}</style>
         <LedupPreloader />
+        {store.announcementBar?.message && <LedupAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
         <LedupNavbar />
         <main className="min-h-[100svh] flex-1 w-full">{children}</main>
         <LedupFooter />

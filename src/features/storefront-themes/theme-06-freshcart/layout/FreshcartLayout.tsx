@@ -4,6 +4,7 @@ import { baseTypographyCss, baseTheme } from '../theme.base';
 import { pageBackgroundCss, cardBorderCss } from '../../pageBackground';
 import { PageBgLayer } from '../../PageBgLayer';
 import { FreshcartNavbar } from '../components/FreshcartNavbar';
+import { FreshcartAnnouncementBar } from '../components/FreshcartAnnouncementBar';
 import { FreshcartFooter } from '../components/FreshcartFooter';
 import { FreshcartCartProvider } from '../components/FreshcartCart';
 import { FreshcartPreloader } from '../components/FreshcartPreloader';
@@ -14,7 +15,7 @@ import '../freshcart.css';
 import '../freshcart-base.css';
 
 export function FreshcartLayout({ children }: { children: ReactNode }) {
-  const { theme } = useStorefront();
+  const { store, theme } = useStorefront();
   applyMerchantThemeOverrides(theme?.theme ?? null);
 
   const vars = freshcartCssVars();
@@ -40,6 +41,7 @@ export function FreshcartLayout({ children }: { children: ReactNode }) {
         <PageBgLayer bg={t.colors.bg} p={baseTheme.pageBg} />
         <style>{baseTypographyCss('main')}{cardBorderCss('.fc-product-card', baseTheme.cardBorder, t.colors.border)}</style>
         <FreshcartPreloader />
+        {store.announcementBar?.message && <FreshcartAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
         <FreshcartNavbar />
         <main className="min-h-[100svh] mx-auto my-8 w-full max-w-screen-xl flex-1">{children}</main>
         <FreshcartFooter />

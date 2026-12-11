@@ -169,13 +169,14 @@ export function FooterColumns({ tokens: k }: { tokens: FooterColumnTokens }) {
   const footerLogo = logoSrc(opts.logoSource === 'store' ? store.logo : opts.logoSource === 'custom' ? opts.logoUrl : null);
   const center = opts.align === 'center';
   const body = { fontFamily: k.fontBody, fontSize: '14px', color: k.muted, lineHeight: 1.65, margin: 0 } as const;
-  const link = { fontFamily: k.fontBody, fontSize: k.linkSize, color: k.fg } as const;
+  const link = { fontFamily: k.fontBody, fontSize: opts.linkSize ? `${opts.linkSize}px` : k.linkSize, color: k.fg } as const;
   const parts = { fontFamily: k.fontBody, color: k.fg, muted: k.muted, fontSize: '14px' };
   // the seller's "Text case → Footer headings" choice; unset = the old capital-letters switch
   const hMode = textCaseOf('footerHeading') || (opts.headingUppercase ? 'uppercase' : 'none');
-  const heading: CSSProperties = hMode === 'uppercase'
+  const heading0: CSSProperties = hMode === 'uppercase'
     ? { ...k.heading, textTransform: 'none', letterSpacing: '.08em', fontSize: '13px' }
     : { ...k.heading, textTransform: 'none', letterSpacing: 'normal', fontSize: '14px' };
+  const heading: CSSProperties = { ...heading0, ...(opts.headingSize ? { fontSize: `${opts.headingSize}px` } : {}), ...(opts.headingWeight ? { fontWeight: opts.headingWeight } : {}) };
 
   /** Column heading; on phones (when the retailer allows it) it folds the column open/closed. */
   const fold = (id: string, rawTitle: ReactNode, children: ReactNode, key?: string) => {
@@ -194,8 +195,8 @@ export function FooterColumns({ tokens: k }: { tokens: FooterColumnTokens }) {
     );
   };
 
-  const linkList = (items: ReactNode) => <div className={`flex flex-col gap-3 ${center ? 'items-center' : ''}`}>{items}</div>;
-  const linkCls = 'no-underline transition-opacity hover:opacity-70';
+  const linkList = (items: ReactNode) => <div className={`flex flex-col gap-3 ${center ? 'items-center' : ''}`} style={opts.linkGap != null ? { gap: opts.linkGap } : undefined}>{items}</div>;
+  const linkCls = opts.linkHover === 'underline' ? 'no-underline hover:underline' : opts.linkHover === 'none' ? 'no-underline' : 'no-underline transition-opacity hover:opacity-70';
   const defaultColumns: [string, ReactNode][] = [
     ['d-shop', fold('d-shop', opts.shopColumnHeading, linkList(<>
       <Link to="/#shop" className={linkCls} style={link}>{tr('footer.allProducts', 'All Products')}</Link>

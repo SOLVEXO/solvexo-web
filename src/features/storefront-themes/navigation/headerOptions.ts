@@ -225,6 +225,11 @@ export interface FooterOptions {
   rowGap: number;
   justify: string | null;
   valign: string | null;
+  headingSize: number | null;
+  headingWeight: number | null;
+  linkSize: number | null;
+  linkGap: number | null;
+  linkHover: 'fade' | 'underline' | 'none';
   socialStyle: 'plain' | 'circle' | 'square' | null;
   /** null = the theme's own colour. */
   socialColor: 'brand' | 'custom' | null;
@@ -283,6 +288,11 @@ export function readFooterOptions(footer: Partial<StorefrontFooter> | null | und
     bgOverlay: typeof f.bgOverlay === 'number' && Number.isFinite(f.bgOverlay) ? Math.min(85, Math.max(0, f.bgOverlay)) : 50,
     align: f.align === 'center' ? 'center' : 'left',
     headingUppercase: f.headingUppercase !== false,
+    headingSize: width(f.headingSize, 10, 32),
+    headingWeight: typeof f.headingWeight === 'number' && [400, 500, 600, 700, 800].includes(f.headingWeight) ? f.headingWeight : null,
+    linkSize: width(f.linkSize, 11, 24),
+    linkGap: width(f.linkGap, 0, 40),
+    linkHover: f.linkHover === 'underline' || f.linkHover === 'none' ? f.linkHover : 'fade',
     colGap: width(f.columnGap, 0, 160) ?? 40,
     rowGap: width(f.rowGap, 0, 160) ?? 40,
     justify: f.columnsJustify === 'start' || f.columnsJustify === 'center' || f.columnsJustify === 'end' || f.columnsJustify === 'between' ? f.columnsJustify : null,
