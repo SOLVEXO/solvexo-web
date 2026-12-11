@@ -495,7 +495,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
   );
 }
 
-export function PageSectionsEditor({ sections, onChange, onPersist, pageOptions, storeId, selectedSectionId, selectedBlockId, onSelectSection, onSelectBlock, supportedSectionTypes, layoutThemeId, layoutScope, colorSchemes = [], helperText, installedApps, ownerResource, onHoverSection }: {
+export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersist, pageOptions, storeId, selectedSectionId, selectedBlockId, onSelectSection, onSelectBlock, supportedSectionTypes, layoutThemeId, layoutScope, colorSchemes = [], helperText, installedApps, ownerResource, onHoverSection }: {
   sections: Section[];
   /** Hovering a card outlines that section in the live preview (null on leave). */
   onHoverSection?: (sectionId: string | null) => void;
@@ -512,6 +512,8 @@ export function PageSectionsEditor({ sections, onChange, onPersist, pageOptions,
    *  component behaves exactly as before wherever a caller doesn't pass
    *  them. */
   selectedSectionId?: string | null;
+  /** Tells the page when one section is opened on its own (so it can hide everything else in the side panel). */
+  onDrillChange?: (drilled: boolean) => void;
   selectedBlockId?: string | null;
   onSelectSection?: (sectionId: string) => void;
   onSelectBlock?: (sectionId: string, blockId: string) => void;
@@ -552,6 +554,7 @@ export function PageSectionsEditor({ sections, onChange, onPersist, pageOptions,
   const [drillId, setDrillId] = useState<string | null>(null);
   const drillIndex = drillId === null ? -1 : sections.findIndex((s, i) => String(s._id ?? i) === drillId);
   const drilled = drillIndex >= 0 ? sections[drillIndex] : null;
+  useEffect(() => { onDrillChange?.(!!drilled); return () => onDrillChange?.(false); }, [!!drilled]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (selectedSectionId != null && sections.some((s, i) => String(s._id ?? i) === selectedSectionId)) setDrillId(selectedSectionId); }, [selectedSectionId]); // eslint-disable-line react-hooks/exhaustive-deps
   const sectionsFull = sections.length >= MAX_SECTIONS_PER_PAGE;
   const toast = useToast();
@@ -629,7 +632,7 @@ export function PageSectionsEditor({ sections, onChange, onPersist, pageOptions,
 
   return (
     <div className="flex flex-col gap-3">
-      {helperText && (
+      {helperText && !drilled && (
         <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-brand-pale-orange/60 border border-brand-orange/15">
           <Info size={15} className="text-brand-orange shrink-0 mt-0.5" />
           <p className="text-[12.5px] text-charcoal leading-relaxed">{helperText}</p>

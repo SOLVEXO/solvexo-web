@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { FormSettingsPanel, FORM_SETTING_SCOPES, PREVIEW_PAGE_SCOPES } from './FormSettingsPanel';
 import { useStoreFonts } from '@/utils/customFonts';
-import { LayoutList, Palette, Image as ImageIcon, Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil } from 'lucide-react';
+import { ArrowLeft, LogOut, LayoutList, Palette, Image as ImageIcon, Loader2, RotateCcw, Undo2, Redo2, History, Monitor, Tablet, Smartphone, Plus, ExternalLink, Trash2, Pencil } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MediaLibraryPickerModal } from '../builder/MediaLibraryPickerModal';
 import { useToast } from '@/contexts/ToastContext';
@@ -170,6 +170,7 @@ export function ThemeCustomizePage() {
   const [scope, setScope] = useState<string>(() => urlParam('page') ?? 'home');
   const lastPageScope = useRef('home');
   const [mediaOpen, setMediaOpen] = useState(false);
+  const [sectionDrilled, setSectionDrilled] = useState(false);
   if (scope !== 'theme') lastPageScope.current = scope;
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>(() => DEVICE_IDS.find(d => d === urlParam('device')) ?? 'desktop');
   const [discarding, setDiscarding] = useState(false);
@@ -1143,6 +1144,7 @@ export function ThemeCustomizePage() {
   return (
     <div className="bg-[#FAF9F5] min-h-full">
       <EditorTopBar
+        exitInRail
         exitTo={`/store/${storeId}/online-store/themes`}
         title={`Customize — ${manifest.name}`}
         subtitle="Edits save to a draft — nothing goes live until you Publish."
@@ -1297,7 +1299,7 @@ export function ThemeCustomizePage() {
         </div>
       )}
       <div className="flex items-start">
-        <nav aria-label="Editor tools" className="hidden lg:flex sticky top-[78px] flex-col items-center gap-2 w-14 shrink-0 py-5 ml-3">
+        <nav aria-label="Editor tools" className="hidden lg:flex sticky top-[78px] flex-col items-center gap-2 w-14 shrink-0 py-5 ml-3 h-[calc(100vh-92px)]">
           {([
             { key: 'sections', label: 'Sections', Icon: LayoutList, active: scope !== 'theme', onClick: () => { if (scope === 'theme') changeScope(lastPageScope.current); } },
             { key: 'theme', label: 'Theme settings', Icon: Palette, active: scope === 'theme', onClick: () => { if (scope !== 'theme') changeScope('theme'); } },
@@ -1311,6 +1313,10 @@ export function ThemeCustomizePage() {
             className="w-10 h-10 flex items-center justify-center rounded-xl border-none bg-transparent text-slate hover:bg-cream cursor-pointer">
             <ImageIcon size={18} />
           </button>
+          <Link to={`/store/${storeId}/online-store/themes`} title="Exit editor — back to Themes" aria-label="Exit editor"
+            className="mt-auto w-10 h-10 flex items-center justify-center rounded-xl text-slate hover:bg-cream no-underline">
+            <LogOut size={18} className="rotate-180" />
+          </Link>
         </nav>
         <div className="flex-1 min-w-0">
       {scope === 'theme' ? (
@@ -1366,12 +1372,20 @@ export function ThemeCustomizePage() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-5 px-4 lg:px-7 py-5">
           <div className={`min-w-0 flex flex-col gap-3 ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
-            <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1">Header</p>
-            {chromeGroup('announcement')}
-            {chromeGroup('header')}
-            {FORM_SETTING_SCOPES.includes(scope) && storeId && <FormSettingsPanel key={scope} scope={scope} />}
-            <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">Template — {scopeLabel(scope)}</p>
-            <PageSectionsEditor
+            {selectedChrome && (
+              <button type="button" onClick={() => selectChrome(null)}
+                className="flex items-center gap-1.5 self-start px-2 py-1.5 -ml-1 text-[12.5px] font-semibold text-slate hover:text-charcoal bg-transparent border-none cursor-pointer rounded-md hover:bg-cream">
+                <ArrowLeft size={14} /> All sections
+              </button>
+            )}
+            {selectedChrome && chromeGroup(selectedChrome)}
+            {!selectedChrome && !sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1">Header</p>}
+            {!selectedChrome && !sectionDrilled && chromeGroup('announcement')}
+            {!selectedChrome && !sectionDrilled && chromeGroup('header')}
+            {!selectedChrome && !sectionDrilled && FORM_SETTING_SCOPES.includes(scope) && storeId && <FormSettingsPanel key={scope} scope={scope} />}
+            {!selectedChrome && !sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">Template — {scopeLabel(scope)}</p>}
+            {!selectedChrome && <PageSectionsEditor
+              onDrillChange={setSectionDrilled}
               onHoverSection={setHoverSectionId}
               sections={editor.workingCopy ?? []}
               onChange={editor.edit}
@@ -1389,9 +1403,9 @@ export function ThemeCustomizePage() {
               helperText={SCOPE_HELPER_TEXT[scope]}
               installedApps={installedApps}
               ownerResource={dynamicSourceOwnerResource}
-            />
-            <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">Footer</p>
-            {chromeGroup('footer')}
+            />}
+            {!selectedChrome && !sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">Footer</p>}
+            {!selectedChrome && !sectionDrilled && chromeGroup('footer')}
           </div>
 
           <div className={`min-w-0 border border-bone rounded-2xl bg-white overflow-hidden lg:sticky lg:top-[78px] ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 92px)' }}>

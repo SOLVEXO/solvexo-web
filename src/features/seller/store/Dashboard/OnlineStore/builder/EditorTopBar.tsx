@@ -18,8 +18,10 @@ import { apiCreatePreviewLink } from '@/api/services/storeTheme';
  * only supplies the exit link, title/subtitle, and the sticky slim-bar
  * layout, so no editor behavior is duplicated or reimplemented here.
  */
-export function EditorTopBar({ exitTo, title, subtitle, children }: {
+export function EditorTopBar({ exitTo, title, subtitle, children, exitInRail }: {
   exitTo: string;
+  /** The editor shows its own exit button in a side rail on large screens: hide this one there. */
+  exitInRail?: boolean;
   title: string;
   subtitle?: string;
   children?: ReactNode;
@@ -38,7 +40,7 @@ export function EditorTopBar({ exitTo, title, subtitle, children }: {
       <div className="flex items-center gap-3 min-w-0">
         <Link
           to={exitTo}
-          className="shrink-0 flex items-center gap-1.5 text-[12.5px] font-semibold text-charcoal no-underline px-2.5 py-[7px] rounded-lg border border-bone bg-white hover:bg-cream"
+          className={`shrink-0 flex items-center gap-1.5 text-[12.5px] font-semibold text-charcoal no-underline px-2.5 py-[7px] rounded-lg border border-bone bg-white hover:bg-cream ${exitInRail ? 'lg:hidden' : ''}`}
           title="Exit editor — back to Themes"
         >
           <ArrowLeft size={14} /> Themes
