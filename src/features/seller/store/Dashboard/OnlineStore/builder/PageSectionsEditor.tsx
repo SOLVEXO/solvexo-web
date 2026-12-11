@@ -1,5 +1,5 @@
 import '@/features/storefront-themes/editorThemes';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Trash2, Plus, LayoutTemplate, GripVertical, Eye, EyeOff, Copy, Lock, Info, MoreHorizontal, ClipboardPaste, Bookmark } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import type { SavedSectionEntry } from '@/api/services/savedSections';
@@ -564,7 +564,7 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
   const [confirmRemoveDrill, setConfirmRemoveDrill] = useState(false);
   const drillIndex = drillId === null ? -1 : sections.findIndex((s, i) => String(s._id ?? i) === drillId);
   const drilled = drillIndex >= 0 ? sections[drillIndex] : null;
-  useEffect(() => { onDrillChange?.(!!drilled); return () => onDrillChange?.(false); }, [!!drilled]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { onDrillChange?.(!!drilled); return () => onDrillChange?.(false); }, [!!drilled]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (selectedSectionId != null && sections.some((s, i) => String(s._id ?? i) === selectedSectionId)) setDrillId(selectedSectionId); }, [selectedSectionId]); // eslint-disable-line react-hooks/exhaustive-deps
   const sectionsFull = sections.length >= MAX_SECTIONS_PER_PAGE;
   const toast = useToast();

@@ -63,6 +63,8 @@ import { DEFAULT_THEME_ID } from '@/features/storefront-themes/registry';
 import { useThemeEditorUnsavedChanges } from '@/components/layouts/ThemeEditorUnsavedContext';
 import { UnsavedChangesDialog } from '@/components/layouts/UnsavedChangesDialog';
 
+const PRELOADED_IMAGES = new Set<string>();
+
 
 /** Every real customization surface for the active theme. `'theme'` is a
  *  fixed sentinel scope (not part of any theme's manifest) for the
@@ -1088,6 +1090,18 @@ export function ThemeCustomizePage() {
     : baseDraftTheme;
   // Theme settings preview shows the real home page, not an empty body.
   const homeSource = (pages.length ? pages : linkPages).find(p => p.type === 'home');
+  // Warm the browser cache with every picture the sections use, so the preview shows them at once instead of loading them one by one.
+  useEffect(() => {
+    const urls = new Set<string>();
+    const walk = (v: unknown, depth: number) => {
+      if (depth > 6 || v == null) return;
+      if (typeof v === 'string') { if (/^https?:\/\/\S+\.(png|jpe?g|webp|gif|avif|svg)(\?\S*)?$/i.test(v) || /^https?:\/\/res\.cloudinary\.com\//i.test(v)) urls.add(v); return; }
+      if (Array.isArray(v)) { v.forEach(x => walk(x, depth + 1)); return; }
+      if (typeof v === 'object') Object.values(v as Record<string, unknown>).forEach(x => walk(x, depth + 1));
+    };
+    walk(editor.workingCopy, 0);
+    urls.forEach(u => { if (!PRELOADED_IMAGES.has(u) && PRELOADED_IMAGES.size < 400) { PRELOADED_IMAGES.add(u); const img = new Image(); img.decoding = 'async'; img.src = u; } });
+  }, [editor.workingCopy]);
   const homeDraftSections: Section[] = homeSource?.draft?.sections ?? homeSource?.sections ?? [];
   const chromeError = (msg: string) => flash(false, msg);
   const anyDirty = editor.dirty || chromeDirty;

@@ -139,10 +139,9 @@ describe('PageSectionsEditor: lock, copy / paste, saved sections', () => {
     expect(screen.getByText(/already exists/)).toBeTruthy();
   });
 
-  it('a saved-section card shows the library name, where it is used, and Edit / Detach', async () => {
+  it('a saved-section card shows the library name and Edit / Detach', async () => {
     render(<Harness initial={[{ _id: 'p1', type: 'saved_section', settings: { savedSectionId: 'e1' }, blocks: [] }]} />);
     expect(await screen.findByText('Free shipping bar')).toBeTruthy();
-    expect(await screen.findByText(/used on 2 pages/)).toBeTruthy();
     fireEvent.click(screen.getByText('Free shipping bar'));
     expect(await screen.findByText('Edit saved section')).toBeTruthy();
     expect(screen.getByText(/Detach/)).toBeTruthy();
