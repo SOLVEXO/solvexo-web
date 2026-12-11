@@ -39,6 +39,8 @@ export interface WooMove {
   /** What export files cannot bring (WooCommerce has no export for them). */
   uploadCannotBring: { step: WooStepId; message: string }[];
   status?: MoveStatus;
+  /** Queued and never taken, or running with no progress for a while: it can be started again. */
+  stuck?: boolean;
   steps?: Partial<Record<WooStepId, MoveStep>>;
   problems?: MoveProblem[];
   startedAt?: string | null; finishedAt?: string | null; syncedFrom?: string | null; error?: string | null;

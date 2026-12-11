@@ -13,6 +13,7 @@ import { displayPrice, gatewayFeeRange, money, planCopy, planFeatures } from './
 import { PLAN_FEATURES_TEXT } from './pricing/planFeatures.text';
 import { FeatureHelp } from './pricing/FeatureHelp';
 import { formatLocal, useLocalCurrency } from './pricing/localPrice';
+import { WEBX_CHECKED, rupees, webxComparison } from './pricing/competitor';
 import { countryFromPathname } from '@/utils/countryPrefix';
 import { trialDaysForPlan } from '@/utils/planTrial';
 import { ltr } from './pricing/arabicCount';
@@ -163,6 +164,11 @@ export function PricingPage() {
   const local = useLocalCurrency();
   // US$ only: English "US$6", Arabic "$6" (the note under the cards says the prices are in US dollars).
   const price = (usd: number) => (local ? formatLocal(usd, local, pageLang) : pageLang === 'ar' ? ltr(money(usd)) : `US${money(usd)}`);
+  // Pakistan page: each plan next to its Webx match (only while we are really cheaper at today's rate).
+  const vsWebx = (p: PlatformPlan) => webxComparison(p, local);
+  const webxMatches = priced.map(vsWebx).filter(c => c != null);
+  const webxMin = webxMatches.length ? Math.min(...webxMatches.map(c => Math.min(c.percentLess.monthly, c.percentLess.yearly))) : 0;
+  const webxDate = new Date(`${WEBX_CHECKED}T00:00:00Z`).toLocaleDateString(pageLang === 'ar' ? 'ar' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const introPlan = plans.find(p => p.introOfferEnabled && p.introPriceUSD != null && p.introDurationCycles != null);
   const introText = introPlan ? t.introText(price(introPlan.introPriceUSD!), introPlan.introDurationCycles!) : null;
   const feeRangeRaw = gatewayFeeRange(plans);
@@ -182,16 +188,18 @@ export function PricingPage() {
     <div className="min-h-screen bg-[#faf9f5]" style={{ color: INK }}>
       {/* Hero */}
       <section className="px-4 md:px-8 pt-[104px] md:pt-[128px] pb-6 max-w-[1240px] mx-auto text-center">
-        {maxOff > 0 && (
+        {(webxMin > 0 || maxOff > 0) && (
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full px-4 py-[7px] text-[13px] font-semibold text-white" style={{ background: ACCENT, boxShadow: '0 6px 18px rgba(217,119,87,.3)' }}>
-              <PartyPopper size={15} aria-hidden /> {t.launchOffer(minOff, maxOff)}
+              <PartyPopper size={15} aria-hidden /> {webxMin > 0 ? t.webxPill(webxMin) : t.launchOffer(minOff, maxOff)}
             </span>
           </Reveal>
         )}
         <Reveal delay={0.05}>
           <h1 className="mt-5 mb-4 text-[34px] md:text-[52px] leading-[1.1] font-semibold tracking-[-0.03em]">
-            {t.heroTitle}{maxOff > 0 && <><br /><span style={{ color: ACCENT }}>{t.heroOff(minOff, maxOff)}</span></>}
+            {t.heroTitle}{webxMin > 0
+              ? <><br /><span style={{ color: ACCENT }}>{t.webxHero}</span></>
+              : maxOff > 0 && <><br /><span style={{ color: ACCENT }}>{t.heroOff(minOff, maxOff)}</span></>}
           </h1>
         </Reveal>
         <Reveal delay={0.1}>
@@ -229,7 +237,10 @@ export function PricingPage() {
               ? <p className="col-span-full text-center py-10" style={{ color: MUTED }}>{t.emptyPre}<a className="underline" style={{ color: ACCENT }} href={salesMailto()}>{t.emptyLink}</a>{t.emptyPost}</p>
               : plans.map((plan, i) => {
                 const popular = !!plan.badge;
-                const { now, was, percentOff } = displayPrice(plan, billing);
+                const { now, was: listWas, percentOff } = displayPrice(plan, billing);
+                const vs = vsWebx(plan);
+                // With a Webx match, the card's "was" line is the Webx price instead of the list price.
+                const was = vs ? null : listWas;
                 const prev = i > 0 ? plans[i - 1] : null;
                 const { name, description, badge } = copy(plan);
                 const allFeatures = planFeatures(plan, prev, pageLang);
@@ -254,7 +265,8 @@ export function PricingPage() {
                       <p className="text-[36px] font-bold tracking-[-0.03em]">{plan.isFree ? t.free : t.custom}</p>
                     ) : (
                       <>
-                        <div className="min-h-[24px] flex items-center gap-2 text-[14px] text-[#9a988f]">
+                        <div className={clsx('min-h-[24px] flex flex-wrap items-center gap-x-2 gap-y-1 text-[#9a988f]', vs ? 'text-[13px]' : 'text-[14px]')}>
+                          {vs && <><s className="whitespace-nowrap">{t.webxWas(vs.webxName, rupees(billing === 'annual' ? vs.webx.yearly : vs.webx.monthly))}</s><span className="whitespace-nowrap rounded-md px-2 py-[2px] text-[11.5px] font-bold" style={{ background: '#eaf6ec', color: GREEN }}>{t.webxLess(billing === 'annual' ? vs.percentLess.yearly : vs.percentLess.monthly)}</span></>}
                           {was != null && <><s>{price(was)}</s><span className="rounded-md px-2 py-[2px] text-[11.5px] font-bold" style={{ background: '#eaf6ec', color: GREEN }}>{t.percentOff(percentOff)}</span></>}
                         </div>
                         <p className="mt-1 flex items-baseline gap-1">
@@ -313,6 +325,7 @@ export function PricingPage() {
               })}
         </div>
         <p className="mt-6 text-center text-[13px]" style={{ color: MUTED }}>
+          {webxMatches.length > 0 && t.webxNote(webxDate)}
           {local
             ? t.localNote(local.code, local.ratePerUSD.toFixed(2))
             : t.usdNote}
@@ -395,7 +408,17 @@ export function PricingPage() {
           <h2 className="text-[21px] font-semibold leading-[1.35]">{t.eachSaleTitle}</h2>
           <div><p className="text-[26px] font-bold" style={{ color: GREEN }}>0%</p><p className="mt-1 text-[13px] leading-[1.55]" style={{ color: MUTED }}>{t.codPre}<strong style={{ color: INK }}>{t.codStrong}</strong>{t.codPost}</p></div>
           {!isPk && <div><p className="text-[26px] font-bold" style={{ color: GREEN }}>0%</p><p className="mt-1 text-[13px] leading-[1.55]" style={{ color: MUTED }}>{t.cardPre}<strong style={{ color: INK }}>{t.cardStrong}</strong>{t.cardPost}</p></div>}
-          {feeRange && <div><p className="text-[26px] font-bold">{feeRange}</p><p className="mt-1 text-[13px] leading-[1.55]" style={{ color: MUTED }}>{t.gatewayPre}<strong style={{ color: INK }}>{t.gatewayStrong}</strong>{t.gatewayPost}</p></div>}
+          {feeRange && (
+            <div>
+              <p className="text-[26px] font-bold">{feeRange}</p>
+              <p className="mt-1 text-[13px] leading-[1.55]" style={{ color: MUTED }}>{t.gatewayPre}<strong style={{ color: INK }}>{t.gatewayStrong}</strong>{t.gatewayPost}</p>
+              <ul className="mt-2 list-none p-0 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px]" style={{ color: MUTED }}>
+                {plans.filter(p => typeof p.limits?.transactionFeeRate === 'number').map(p => (
+                  <li key={p._id}>{copy(p).name} <strong style={{ color: INK }}>{pageLang === 'ar' ? ltr(pct(p.limits.transactionFeeRate)!) : pct(p.limits.transactionFeeRate)}</strong></li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </section>
 

@@ -49,13 +49,14 @@ interface ProgressMove {
 }
 
 /** Each step of the move with its state and counts, refreshed while it runs. */
-export function MoveProgressCard({ steps, move, running, forSeller, pollFailed }: { steps: StepDef[]; move: ProgressMove; running: boolean; forSeller: boolean; pollFailed: boolean }) {
-  const title = running ? (forSeller ? 'Moving your store' : 'Moving the store') : move.status === 'failed' ? 'The move stopped' : 'Move finished';
+export function MoveProgressCard({ steps, move, running, stuck = false, forSeller, pollFailed }: { steps: StepDef[]; move: ProgressMove; running: boolean; stuck?: boolean; forSeller: boolean; pollFailed: boolean }) {
+  const stopped = stuck || move.status === 'failed';
+  const title = stuck ? 'The move has stalled' : running ? (forSeller ? 'Moving your store' : 'Moving the store') : move.status === 'failed' ? 'The move stopped' : 'Move finished';
   return (
     <SettingsCard
       title={title}
-      tone={!running && move.status === 'failed' ? 'danger' : 'default'}
-      icon={running ? <Loader2 size={14} className="animate-spin" /> : move.status === 'failed' ? <AlertCircle size={14} /> : <CheckCircle2 size={14} />}
+      tone={!running && stopped ? 'danger' : 'default'}
+      icon={running ? <Loader2 size={14} className="animate-spin" /> : stopped ? <AlertCircle size={14} /> : <CheckCircle2 size={14} />}
       description={[
         move.startedAt && `Started ${when(move.startedAt)}${move.startedBy?.kind === 'admin' ? ` by ${move.startedBy.name ?? 'Solvexo'} (Solvexo team)` : ''}`,
         move.finishedAt && !running && `finished ${when(move.finishedAt)}`,
@@ -63,6 +64,7 @@ export function MoveProgressCard({ steps, move, running, forSeller, pollFailed }
     >
       <div className="flex flex-col gap-2">
         {move.error && <ErrorText>{move.error}</ErrorText>}
+        {stuck && <ErrorText>Nothing has happened on this move for a while, so the background work behind it has stopped. Start it again with the button above: what already came over is updated, never copied twice.</ErrorText>}
         {pollFailed && running && <ErrorText>Progress could not be refreshed. The move keeps running; this page tries again every few seconds.</ErrorText>}
         <ul role="status" aria-live="polite" className="m-0 p-0 list-none divide-y divide-fog">
           {steps.map(s => {
