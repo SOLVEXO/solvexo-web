@@ -1331,8 +1331,8 @@ export function ThemeCustomizePage() {
           <div className={`min-w-0 ${mobilePane === 'preview' ? 'hidden lg:block' : ''}`}>
           <ThemeSettingsPanel storeId={storeId} installedThemeId={installedThemeId} onDraftChange={setThemeScopePreview} onDirtyChange={setThemeSettingsDirty} />
           </div>
-          <div className={`min-w-0 border border-bone rounded-2xl bg-white overflow-hidden lg:sticky lg:top-[61px] ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
-            <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5] p-2">
+          <div className={`min-w-0 overflow-hidden lg:sticky lg:top-[61px] ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
+            <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5]">
               <div style={{ width: DEVICE_WIDTH[device], maxWidth: '100%', height: '100%', background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
                 <ThemeLivePreview fill sections={homeDraftSections} showChrome colorPick draftTheme={effectiveDraftTheme} announcementOverride={hf.announcementForm ?? undefined} />
               </div>
@@ -1410,7 +1410,7 @@ export function ThemeCustomizePage() {
             {!selectedChrome && !sectionDrilled && chromeGroup('announcement')}
             {!selectedChrome && !sectionDrilled && chromeGroup('header')}
             {!selectedChrome && !sectionDrilled && FORM_SETTING_SCOPES.includes(scope) && storeId && <FormSettingsPanel key={scope} scope={scope} />}
-            {!selectedChrome && !sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">Template — {scopeLabel(scope)}</p>}
+            {!selectedChrome && !sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">{scopeLabel(scope)} — Body</p>}
             {!selectedChrome && <PageSectionsEditor
               onDrillChange={setSectionDrilled}
               onHoverSection={setHoverSectionId}
@@ -1435,8 +1435,8 @@ export function ThemeCustomizePage() {
             {!selectedChrome && !sectionDrilled && chromeGroup('footer')}
           </div>
 
-          <div className={`min-w-0 border border-bone rounded-2xl bg-white overflow-hidden lg:sticky lg:top-[61px] ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
-            <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5] p-2">
+          <div className={`min-w-0 overflow-hidden lg:sticky lg:top-[61px] ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
+            <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5]">
               <div style={{ width: DEVICE_WIDTH[device], maxWidth: '100%', height: '100%', background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
                 <ThemeLivePreview
                   fill

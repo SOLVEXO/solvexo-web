@@ -270,19 +270,19 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
   }, [isSelected]);
 
   return (
-    <div ref={cardRef} className={`border rounded-2xl bg-white overflow-hidden transition-shadow ${isSelected ? 'border-brand-orange ring-2 ring-brand-orange/25' : open ? 'border-bone shadow-[0_1px_8px_rgba(0,0,0,0.04)]' : 'border-bone'}`}>
+    <div ref={cardRef} className={`group/row border rounded-2xl bg-white overflow-hidden transition-shadow ${isSelected ? 'border-brand-orange ring-2 ring-brand-orange/25' : open ? 'border-bone shadow-[0_1px_8px_rgba(0,0,0,0.04)]' : 'border-bone'}`}>
       <div className="flex items-center gap-3 px-4 py-3.5">
         <div className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0" style={{ background: `${meta?.color ?? '#8C8A82'}18` }}>
           {meta ? <meta.Icon size={16} style={{ color: meta.color }} /> : <LayoutTemplate size={16} className="text-slate" />}
         </div>
         <button type="button" onClick={() => { if (drill) { onSelectSection?.(sectionId); if (!drill.active) drill.onOpen(); return; } headerClicked.current = !isSelected; setOpen(o => !o); onSelectSection?.(sectionId); }} className="flex-1 min-w-0 flex flex-col items-start bg-transparent border-none cursor-pointer text-left p-0">
-          <span className="text-[13.5px] font-bold text-charcoal truncate">{title}</span>
-          {isSaved ? <span className="text-[11.5px] text-slate truncate">Saved section{(savedEntry?.usedOn ?? 0) > 1 ? ` · used on ${savedEntry?.usedOn} pages` : ''}</span> : section.settings?.heading && <span className="text-[11.5px] text-slate truncate">{section.settings.heading}</span>}
+          <span className="text-[13.5px] font-bold text-charcoal truncate max-w-full">{title}</span>
+          {isSaved ? <span className="text-[11.5px] text-slate truncate max-w-full">Saved section{(savedEntry?.usedOn ?? 0) > 1 ? ` · used on ${savedEntry?.usedOn} pages` : ''}</span> : section.settings?.heading && <span className="text-[11.5px] text-slate truncate max-w-full">{section.settings.heading}</span>}
         </button>
         {drill ? (
           drill.active ? null : (
             <button type="button" onClick={drill.onOpen} aria-label="Open section"
-              className="w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-cream bg-transparent border-none cursor-pointer shrink-0">
+              className="w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-cream bg-transparent border-none cursor-pointer shrink-0 transition-opacity lg:opacity-0 lg:group-hover/row:opacity-100 focus-visible:opacity-100">
               <ChevronRight size={15} />
             </button>
           )
@@ -305,13 +305,13 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
               </button>
             )}
             <button type="button" onClick={() => onChange({ ...section, enabled: !hidden ? false : true })} disabled={userLocked} aria-label={hidden ? 'Show section' : 'Hide section'} title={userLocked ? 'Unlock the section to hide it' : hidden ? 'Show section' : 'Hide section'}
-              className="w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-cream bg-transparent border-none cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed">
+              className={`w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-cream bg-transparent border-none cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity ${hidden ? '' : 'lg:opacity-0 lg:group-hover/row:opacity-100 focus-visible:opacity-100'}`}>
               {hidden ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
             <ActionMenu
               align="right"
               trigger={<span aria-label="More section actions" title="More" className="w-7 h-7 flex items-center justify-center text-slate rounded-md hover:bg-cream cursor-pointer"><MoreHorizontal size={15} /></span>}
-              triggerClassName="bg-transparent border-none cursor-pointer p-0 shrink-0"
+              triggerClassName="bg-transparent border-none cursor-pointer p-0 shrink-0 transition-opacity lg:opacity-0 lg:group-hover/row:opacity-100 focus-visible:opacity-100"
               items={[
                 { label: 'Copy section', icon: <Copy size={13} />, onClick: () => onCopy?.() },
                 ...(canPaste ? [{ label: 'Paste below', icon: <ClipboardPaste size={13} />, onClick: () => onPasteBelow?.() }] : []),
