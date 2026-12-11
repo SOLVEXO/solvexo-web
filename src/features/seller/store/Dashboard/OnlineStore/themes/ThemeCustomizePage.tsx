@@ -1299,7 +1299,7 @@ export function ThemeCustomizePage() {
         </div>
       )}
       <div className="flex items-start">
-        <nav aria-label="Editor tools" className="hidden lg:flex sticky top-[78px] flex-col items-center gap-2 w-12 shrink-0 py-4 ml-2 bg-white rounded-2xl border border-bone h-[calc(100vh-92px)]">
+        <nav aria-label="Editor tools" className="hidden lg:flex sticky top-[77px] flex-col items-center gap-2 w-14 shrink-0 py-4 bg-white border-r border-bone h-[calc(100vh-77px)]">
           {([
             { key: 'sections', label: 'Sections', Icon: LayoutList, active: scope !== 'theme', onClick: () => { if (scope === 'theme') changeScope(lastPageScope.current); } },
             { key: 'theme', label: 'Theme settings', Icon: Palette, active: scope === 'theme', onClick: () => { if (scope !== 'theme') changeScope('theme'); } },
