@@ -176,7 +176,10 @@ export function SvcNavbar() {
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
   const hd = useHeaderDrag();
-  const scroll = useHeaderScroll(t.stickyHeader ? 'always' : 'off', false);
+  const { pathname: navPath } = useLocation();
+  const transparent = o.transparentOnHome && navPath === '/';
+  const scroll = useHeaderScroll(o.stickyMode !== 'off' ? o.stickyMode : (t.stickyHeader ? 'always' : 'off'), transparent);
+  const clearNow = transparent && scroll.clear;
   const variant = t.header;
   const centered = variant === 'centered';
   const searchFirst = variant === 'search-first';
@@ -330,7 +333,7 @@ export function SvcNavbar() {
   return (
     <>
       {t.topBar && bar && <TopBar bar={bar} />}
-      <header ref={el => scroll.attach(el)} className="sv-header" style={{ ...scroll.style, color: t.colors.ink, fontFamily: t.fonts.body }}>
+      <header ref={el => scroll.attach(el)} className="sv-header" data-clear={clearNow ? '1' : undefined} style={{ ...scroll.style, color: clearNow ? o.transparentTextColor : t.colors.ink, fontFamily: t.fonts.body }}>
       <style>{headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk })}</style>
         <div className={tall ? 'sv-dock sv-dock-tall' : 'sv-dock'} style={{ maxWidth: t.layout.maxWidth, position: 'relative' }}>{rows}{hd.zones}</div>
       </header>

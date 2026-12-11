@@ -285,3 +285,6 @@ article[data-fx-hover='lift']:hover { transform: translateY(-4px); box-shadow: 0
 
 .sv-root .sv-lift-img { transition: transform .3s ease; } .sv-root li:hover > a > .sv-lift-img, .sv-root a:hover > .sv-lift-img { transform: scale(1.03); }
 @media (prefers-reduced-motion: reduce) { .sv-root .sv-lift-img { transition: none; } .sv-root a:hover > .sv-lift-img { transform: none; } }
+
+.sv-root .sv-header[data-clear="1"] .sv-dock { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-color: transparent; }
+.sv-root .sv-header[data-clear="1"] .sv-dock a, .sv-root .sv-header[data-clear="1"] .sv-dock button { color: inherit; }

@@ -175,7 +175,10 @@ export function TechNavbar() {
   const pages = usePublicPages(store.storeId);
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
-  const scroll = useHeaderScroll(t.stickyHeader ? 'always' : 'off', false);
+  const { pathname: navPath } = useLocation();
+  const transparent = o.transparentOnHome && navPath === '/';
+  const scroll = useHeaderScroll(o.stickyMode !== 'off' ? o.stickyMode : (t.stickyHeader ? 'always' : 'off'), transparent);
+  const clearNow = transparent && scroll.clear;
   const variant = t.header;
   const centered = variant === 'centered';
   const searchFirst = variant === 'search-first';
@@ -324,7 +327,7 @@ export function TechNavbar() {
   return (
     <>
       {t.topBar && bar && <TopBar bar={bar} />}
-      <header ref={el => scroll.attach(el)} className="relative" style={{ ...scroll.style, background: t.colors.bg, color: t.colors.ink, borderBottom: `1px solid ${t.colors.border}`, fontFamily: t.fonts.body }}>
+      <header ref={el => scroll.attach(el)} className="relative" style={{ ...scroll.style, background: clearNow ? 'transparent' : t.colors.bg, color: clearNow ? o.transparentTextColor : t.colors.ink, borderBottom: clearNow ? '1px solid transparent' : `1px solid ${t.colors.border}`, fontFamily: t.fonts.body }}>
       <style>{headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk })}</style>
         <div className="relative">{rows}{hd.zones}</div>
       </header>

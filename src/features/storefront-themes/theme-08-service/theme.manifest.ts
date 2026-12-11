@@ -66,7 +66,7 @@ export const svcThemeManifest: ThemeManifest = {
   name: 'Service',
   supportsAnnouncementBar: true,
   headerOptionChoices: { iconSets: SVC_ICON_SETS },
-  supportedHeaderOptions: ['logoPosition', 'iconsPosition', 'ctaPosition', 'menuPosition', 'menuAlignment', 'searchBar', 'sticky', 'button', 'topBar', 'colours', 'menuStyle', 'menuOverflow', 'icons', 'dropdown'],
+  supportedHeaderOptions: ['logoPosition', 'iconsPosition', 'ctaPosition', 'menuPosition', 'menuAlignment', 'searchBar', 'sticky', 'transparent', 'button', 'topBar', 'colours', 'menuStyle', 'menuOverflow', 'icons', 'dropdown'],
   supportedFooterOptions: ['spacing', 'newsletterTop', 'mobileAccordion', 'colours', 'headings', 'socialStyle', 'socialColour', 'socialSize', 'policyLinks', 'currency', 'logo', 'defaultColumns', 'wordmark', 'bottomLayout', 'poweredBy'],
   defaultSettings: DEFAULTS,
   styles: STYLES,

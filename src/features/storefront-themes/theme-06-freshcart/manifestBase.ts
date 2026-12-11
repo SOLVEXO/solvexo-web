@@ -92,7 +92,7 @@ export const baseManifest: ThemeManifest = {
   name: 'Freshcart',
   supportsAnnouncementBar: true,
   headerOptionChoices: { iconSets: FRESHCART_ICON_SETS },
-  supportedHeaderOptions: ['logoPosition', 'iconsPosition', 'menuAlignment', 'sticky', 'menuOverflow', 'button', 'topBar', 'colours', 'icons', 'dropdown'],
+  supportedHeaderOptions: ['logoPosition', 'iconsPosition', 'menuAlignment', 'sticky', 'transparent', 'menuOverflow', 'button', 'topBar', 'colours', 'icons', 'dropdown'],
   supportedFooterOptions: ['spacing', 'colours', 'headings', 'policyLinks', 'currency', 'defaultColumns'],
   templates: [
     { id: 'home', label: 'Home', group: 'home', showChrome: true, resource: { kind: 'store-page', pageType: 'home' } },
