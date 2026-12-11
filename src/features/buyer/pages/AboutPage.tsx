@@ -93,16 +93,17 @@ export function AboutPage() {
         <div className="relative max-w-[1180px] mx-auto grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-10 lg:gap-16 items-end">
           <div>
             <Reveal>
-              <p className="text-[11px] font-semibold text-brand-orange uppercase tracking-[0.12em] rtl:tracking-normal mb-4">{t.kicker}</p>
+              {/* The heading search engines read names the page; the slogan below is the large text. */}
+              <h1 className="text-[11px] font-semibold text-brand-orange uppercase tracking-[0.12em] rtl:tracking-normal mb-4">{t.kicker}</h1>
             </Reveal>
-            <h1 className="text-[36px] sm:text-[52px] lg:text-[66px] font-bold text-carbon" style={{ fontFamily: SERIF, lineHeight: 1.04 }}>
+            <div className="text-[36px] sm:text-[52px] lg:text-[66px] font-bold text-carbon" style={{ fontFamily: SERIF, lineHeight: 1.04 }}>
               <SplitText
                 text={t.headline}
                 as="span"
                 animateOnMount
                 className="block"
               />
-            </h1>
+            </div>
           </div>
           <div className="lg:pb-2">
             <Reveal delay={0.35}>

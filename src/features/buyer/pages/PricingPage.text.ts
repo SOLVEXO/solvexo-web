@@ -81,6 +81,7 @@ export const PRICING_TEXT = siteText({
     },
     // Hero
     launchOffer: (minOff: number, maxOff: number) => `Launch offer: ${minOff > 0 ? `${minOff}% off every plan` : `up to ${maxOff}% off`}`,
+    seoHeading: 'Solvexo pricing: online store & POS plans',
     heroTitle: 'Everything you need to sell.',
     heroOff: (minOff: number, maxOff: number) => `Now ${minOff > 0 ? `${minOff}%` : `up to ${maxOff}%`} off.`,
     // Pakistan page: our plans next to their Webx match (prices in pricing/competitor.ts)
@@ -211,6 +212,7 @@ export const PRICING_TEXT = siteText({
       advanced: { quote: 'أدير عدة فروع أو علامة تجارية كبيرة.', body: (l: PlatformPlanLimits) => `${arN(l.maxPosLocations, AR_LOCATIONS, 'مواقع غير محدودة')}، و${arN(l.maxStaffAccounts, AR_STAFF, 'حسابات غير محدودة للموظفين')}${l.whiteLabelAllowed ? '، وعلامتك التجارية وحدها' : ''}${l.calculatedShippingRatesAllowed ? '، وأسعار شركات التوصيل المباشرة عند الدفع' : ''}.` },
     },
     launchOffer: (minOff: number, maxOff: number) => `عرض الإطلاق: ${minOff > 0 ? `خصم ${minOff}% على كل الباقات` : `خصم يصل إلى ${maxOff}%`}`,
+    seoHeading: 'أسعار Solvexo: باقات المتجر الإلكتروني ونقاط البيع',
     heroTitle: 'كل ما تحتاجه للبيع.',
     heroOff: (minOff: number, maxOff: number) => `الآن بخصم ${minOff > 0 ? `${minOff}%` : `يصل إلى ${maxOff}%`}.`,
     webxPill: (n: number) => `أقل من Webx بنسبة ${n}% على الأقل في كل باقة مماثلة`,

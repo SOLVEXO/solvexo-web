@@ -90,12 +90,14 @@ export function ForSellersPage() {
               </Reveal>
             )}
 
-            <h1 className="block text-3xl md:text-5xl lg:text-[46px] font-bold text-white leading-[1.15] mb-5" style={{ fontFamily: SERIF }}>
+            {/* The heading search engines read names the page; the slogan below is the large text. */}
+            <h1 className="text-[12px] font-semibold uppercase tracking-[0.12em] rtl:tracking-normal text-brand-orange mb-3">{t.seoHeading}</h1>
+            <div className="block text-3xl md:text-5xl lg:text-[46px] font-bold text-white leading-[1.15] mb-5" style={{ fontFamily: SERIF }}>
               <ClipReveal as="div" delay={0.06}>{t.heroLine1}</ClipReveal>
               {/* The two lines are inline blocks; the shorter Arabic lines would otherwise sit side by side. */}
               {pageLang === 'ar' && <br />}
               <ClipReveal as="div" delay={0.18}>{t.heroWith} Solvex<span className="text-brand-orange">o</span>.</ClipReveal>
-            </h1>
+            </div>
 
             <Reveal delay={0.16}>
               <p className="text-sm md:text-[17px] text-[#b0aea8] leading-[1.7] max-w-[480px] mx-auto lg:mx-0 mb-9">

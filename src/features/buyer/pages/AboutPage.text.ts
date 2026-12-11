@@ -5,7 +5,7 @@ export const ABOUT_TEXT = siteText({
     pageTitle: 'About',
     chipLabel: 'One data model',
     chipText: 'Store, POS and analytics read the same real numbers.',
-    kicker: 'About Solvexo',
+    kicker: 'About Solvexo: one connected commerce platform',
     // "\n" breaks the headline into lines.
     headline: 'Commerce shouldn’t\nneed five different\nlogins.',
     lede: 'Solvexo exists because running a business online and in person usually means juggling a store builder, a POS system, an inventory tracker and an analytics tool that don\'t talk to each other. We built one platform where they all share the same real data instead.',
@@ -41,7 +41,7 @@ export const ABOUT_TEXT = siteText({
     pageTitle: 'من نحن',
     chipLabel: 'نموذج بيانات واحد',
     chipText: 'المتجر ونقطة البيع والتحليلات تقرأ الأرقام الحقيقية نفسها.',
-    kicker: 'عن Solvexo',
+    kicker: 'عن Solvexo: منصة تجارة واحدة مترابطة',
     headline: 'التجارة لا تحتاج\nإلى خمسة حسابات\nمختلفة.',
     lede: 'وُجدت Solvexo لأن إدارة نشاط تجاري عبر الإنترنت وفي المحل تعني عادةً التنقل بين أداة لبناء المتجر ونظام لنقطة البيع وأداة لتتبّع المخزون وأخرى للتحليلات، دون أن تتواصل فيما بينها. لذلك بنينا منصة واحدة تتشارك فيها كل هذه الأدوات البيانات الحقيقية نفسها.',
     pillarsKicker: 'كيف بنيناها',

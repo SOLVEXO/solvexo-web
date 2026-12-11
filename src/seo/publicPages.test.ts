@@ -15,7 +15,7 @@ describe('public site SEO', () => {
   });
 
   it('keeps titles to 60 characters and descriptions whole (Google cuts longer titles, "…" reads as broken)', () => {
-    for (const p of SITEMAP_PAGES.filter(x => !x.path.startsWith('/blog/'))) {
+    for (const p of SITEMAP_PAGES) {
       expect(p.title.length, p.path).toBeLessThanOrEqual(60);
       expect(p.description.endsWith('…'), p.path).toBe(false);
       expect(p.description.length, p.path).toBeLessThanOrEqual(158);
