@@ -162,6 +162,9 @@ function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onCh
   );
 }
 
+/** Fixed parts of a page: the server refuses to put these in the library (keep in step with NOT_SAVEABLE in solvexo-api saved-sections.service.ts). */
+const NOT_LIBRARY_SAVEABLE: readonly string[] = ['saved_section', 'product_main', 'search_results', 'cart_items', 'cart_summary', 'blog_post_list', 'article_content', 'page_content'];
+
 function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, onSelectSection, onSelectBlock, onChange, onRemove, onDuplicate, onPersistBlockRemove, pageOptions, storeId, colorSchemes, installedApps, ownerResource, savedEntry, library, embedded, canPaste, onCopy, onPasteBelow, onSaveToLibrary, onDetach, moveBlock, onMoveStartBlock, onMoveEndBlock, onDropBlock }: {
   /** Saved (global) sections: the library entry this card points at, and the library itself. */
   savedEntry?: SavedSectionEntry;
@@ -319,7 +322,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
                 ...(canPaste ? [{ label: 'Paste below', icon: <ClipboardPaste size={13} />, onClick: () => onPasteBelow?.() }] : []),
                 ...(isSaved
                   ? (savedEntry ? [{ label: 'Detach (make a copy here)', icon: <Bookmark size={13} />, disabled: userLocked, onClick: () => onDetach?.(savedEntry) }] : [])
-                  : [{ label: 'Save to library…', icon: <Bookmark size={13} />, onClick: () => onSaveToLibrary?.() }]),
+                  : (NOT_LIBRARY_SAVEABLE.includes(section.type) ? [] : [{ label: 'Save to library…', icon: <Bookmark size={13} />, onClick: () => onSaveToLibrary?.() }])),
                 { label: userLocked ? 'Unlock section' : 'Lock section', icon: <Lock size={13} />, onClick: () => onChange({ ...section, locked: !userLocked }) },
                 { label: 'Duplicate section', icon: <Copy size={13} />, disabled: false, onClick: onDuplicate },
                 { label: 'Remove section', icon: <Trash2 size={13} />, danger: true, disabled: userLocked, title: userLocked ? 'Unlock the section to remove it' : undefined, onClick: () => setConfirmingRemove(true) },
