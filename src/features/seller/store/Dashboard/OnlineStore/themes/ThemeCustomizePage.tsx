@@ -1145,7 +1145,7 @@ export function ThemeCustomizePage() {
           : undefined;
 
   return (
-    <div className="bg-[#FAF9F5] min-h-full">
+    <div className="bg-[#FAF9F5] min-h-full lg:fixed lg:inset-0 lg:z-30 lg:flex lg:flex-col">
       <EditorTopBar
         exitInRail
         exitTo={`/store/${storeId}/online-store/themes`}
@@ -1301,8 +1301,8 @@ export function ThemeCustomizePage() {
           ))}
         </div>
       )}
-      <div className="flex items-start lg:h-[calc(100vh-61px)] lg:overflow-hidden">
-        <nav aria-label="Editor tools" className="hidden lg:flex sticky top-[61px] flex-col items-center gap-2 w-14 shrink-0 py-4 bg-white border-r border-bone h-[calc(100vh-61px)]">
+      <div className="flex items-start lg:flex-1 lg:min-h-0 lg:overflow-hidden">
+        <nav aria-label="Editor tools" className="hidden lg:flex flex-col items-center gap-2 w-14 shrink-0 py-4 bg-white border-r border-bone lg:h-full">
           {([
             { key: 'sections', label: 'Sections', Icon: LayoutList, active: scope !== 'theme', onClick: () => { if (scope === 'theme') changeScope(lastPageScope.current); } },
             { key: 'theme', label: 'Theme settings', Icon: Palette, active: scope === 'theme', onClick: () => { if (scope !== 'theme') changeScope('theme'); } },
@@ -1325,13 +1325,13 @@ export function ThemeCustomizePage() {
             <LogOut size={18} className="rotate-180" />
           </Link>
         </nav>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 lg:h-full">
       {scope === 'theme' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4 lg:pb-0 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4 lg:h-full lg:grid-rows-[minmax(0,1fr)] items-start">
           <div className={`min-w-0 ${mobilePane === 'preview' ? 'hidden lg:block' : ''}`}>
           <ThemeSettingsPanel storeId={storeId} installedThemeId={installedThemeId} onDraftChange={setThemeScopePreview} onDirtyChange={setThemeSettingsDirty} />
           </div>
-          <div className={`min-w-0 overflow-hidden lg:sticky lg:top-[61px] ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
+          <div className={`min-w-0 overflow-hidden lg:h-full! ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
             <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5]">
               <div style={{ width: DEVICE_WIDTH[device], maxWidth: '100%', height: '100%', background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
                 <ThemeLivePreview fill sections={homeDraftSections} showChrome colorPick draftTheme={effectiveDraftTheme} announcementOverride={hf.announcementForm ?? undefined} />
@@ -1377,8 +1377,8 @@ export function ThemeCustomizePage() {
       ) : docMissing ? (
         <div className="p-10 text-center"><p className="text-[14px] text-slate">Couldn't load this template.</p></div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4 lg:pb-0">
-          <div className={`min-w-0 flex flex-col gap-3 lg:sticky lg:top-[61px] lg:h-[calc(100vh-77px)] ${selectedChrome || searchOpen ? 'lg:overflow-y-auto' : 'lg:overflow-hidden'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${searchOpen ? '[&>*:not(.sx-search)]:hidden' : ''} ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
+        <div className="grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4 lg:h-full lg:grid-rows-[minmax(0,1fr)]">
+          <div className={`min-w-0 flex flex-col gap-2 lg:h-full ${selectedChrome || searchOpen ? 'lg:overflow-y-auto' : 'lg:overflow-hidden'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${searchOpen ? '[&>*:not(.sx-search)]:hidden' : ''} ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
             {searchOpen && (
               <div className="sx-search flex flex-col gap-2" role="search">
                 <button type="button" onClick={() => setSearchOpen(false)}
@@ -1406,12 +1406,12 @@ export function ThemeCustomizePage() {
               </button>
             )}
             {selectedChrome && chromeGroup(selectedChrome)}
-            {!selectedChrome && !sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1">Header</p>}
+            {!selectedChrome && !sectionDrilled && <p className="text-[10.5px] leading-none font-bold uppercase tracking-wide text-slate px-1 -mb-0.5">Header</p>}
             {!selectedChrome && !sectionDrilled && chromeGroup('announcement')}
             {!selectedChrome && !sectionDrilled && chromeGroup('header')}
-            {!selectedChrome && <div className="flex flex-col gap-3 lg:flex-1 lg:min-h-0 lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {!selectedChrome && <div className="flex flex-col gap-2 lg:flex-1 lg:min-h-0 lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {!sectionDrilled && FORM_SETTING_SCOPES.includes(scope) && storeId && <FormSettingsPanel key={scope} scope={scope} />}
-            {!sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">{scopeLabel(scope)} — Body</p>}
+            {!sectionDrilled && <p className="text-[10.5px] leading-none font-bold uppercase tracking-wide text-slate px-1 mt-1 -mb-0.5">{scopeLabel(scope)} — Body</p>}
             <PageSectionsEditor
               onDrillChange={setSectionDrilled}
               onHoverSection={setHoverSectionId}
@@ -1433,11 +1433,11 @@ export function ThemeCustomizePage() {
               ownerResource={dynamicSourceOwnerResource}
             />
             </div>}
-            {!selectedChrome && !sectionDrilled && <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1 mt-2">Footer</p>}
+            {!selectedChrome && !sectionDrilled && <p className="text-[10.5px] leading-none font-bold uppercase tracking-wide text-slate px-1 mt-1 -mb-0.5">Footer</p>}
             {!selectedChrome && !sectionDrilled && chromeGroup('footer')}
           </div>
 
-          <div className={`min-w-0 overflow-hidden lg:sticky lg:top-[61px] ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
+          <div className={`min-w-0 overflow-hidden lg:h-full! ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
             <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5]">
               <div style={{ width: DEVICE_WIDTH[device], maxWidth: '100%', height: '100%', background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
                 <ThemeLivePreview
