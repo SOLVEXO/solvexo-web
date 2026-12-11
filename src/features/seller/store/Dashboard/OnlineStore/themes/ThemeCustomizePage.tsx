@@ -1299,7 +1299,7 @@ export function ThemeCustomizePage() {
         </div>
       )}
       <div className="flex items-start">
-        <nav aria-label="Editor tools" className="hidden lg:flex sticky top-[78px] flex-col items-center gap-2 w-14 shrink-0 py-5 ml-3 h-[calc(100vh-92px)]">
+        <nav aria-label="Editor tools" className="hidden lg:flex sticky top-[78px] flex-col items-center gap-2 w-12 shrink-0 py-4 ml-1 h-[calc(100vh-92px)]">
           {([
             { key: 'sections', label: 'Sections', Icon: LayoutList, active: scope !== 'theme', onClick: () => { if (scope === 'theme') changeScope(lastPageScope.current); } },
             { key: 'theme', label: 'Theme settings', Icon: Palette, active: scope === 'theme', onClick: () => { if (scope !== 'theme') changeScope('theme'); } },
@@ -1320,7 +1320,7 @@ export function ThemeCustomizePage() {
         </nav>
         <div className="flex-1 min-w-0">
       {scope === 'theme' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-[420px_minmax(0,1fr)] gap-5 px-4 lg:px-7 py-5 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-3 px-4 lg:pl-1 lg:pr-4 py-4 items-start">
           <div className={`min-w-0 ${mobilePane === 'preview' ? 'hidden lg:block' : ''}`}>
           <ThemeSettingsPanel storeId={storeId} installedThemeId={installedThemeId} onDraftChange={setThemeScopePreview} onDirtyChange={setThemeSettingsDirty} />
           </div>
@@ -1370,7 +1370,7 @@ export function ThemeCustomizePage() {
       ) : docMissing ? (
         <div className="p-10 text-center"><p className="text-[14px] text-slate">Couldn't load this template.</p></div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-5 px-4 lg:px-7 py-5">
+        <div className="grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] gap-3 px-4 lg:pl-1 lg:pr-4 py-4">
           <div className={`min-w-0 flex flex-col gap-3 ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
             {selectedChrome && (
               <button type="button" onClick={() => selectChrome(null)}
