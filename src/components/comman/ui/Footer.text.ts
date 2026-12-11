@@ -11,7 +11,7 @@ export const FOOTER_TEXT = siteText({
       { heading: 'Products', links: ['Store Builder', 'Point of Sale', 'Inventory', 'Orders & Customers', 'AI Commerce', 'Analytics', 'Loyalty & Rewards'] },
       { heading: 'Solutions', links: ['Retail', 'Fashion', 'Restaurants & Food', 'Beauty & Cosmetics', 'Creators & Digital Sellers', 'Small Business', 'Online store in Pakistan'] },
       { heading: 'Learn & Support', links: ['Blog', 'User manuals', 'Developers', 'FAQ', 'Contact Us'] },
-      { heading: 'Company', links: ['About Solvexo', 'Security', 'For Sellers', 'Become a partner', 'Pricing'] },
+      { heading: 'Company', links: ['About Solvexo', 'Security', 'For Sellers', 'Become a partner', 'Pricing', 'Themes'] },
       { heading: 'Legal', links: ['Privacy Policy', 'Terms of Service', 'Cookie Policy'] },
     ],
     subscribeError: 'Something went wrong. Please try again.',
