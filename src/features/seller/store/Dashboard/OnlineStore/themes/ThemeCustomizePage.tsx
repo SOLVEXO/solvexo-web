@@ -1331,8 +1331,8 @@ export function ThemeCustomizePage() {
           <div className={`min-w-0 ${mobilePane === 'preview' ? 'hidden lg:block' : ''}`}>
           <ThemeSettingsPanel storeId={storeId} installedThemeId={installedThemeId} onDraftChange={setThemeScopePreview} onDirtyChange={setThemeSettingsDirty} />
           </div>
-          <div className={`min-w-0 overflow-hidden lg:h-full! ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
-            <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5]">
+          <div className={`min-w-0 overflow-hidden lg:rounded-xl lg:shadow-[0_2px_14px_rgba(0,0,0,0.08)] lg:h-full! ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
+            <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5] p-3">
               <div style={{ width: DEVICE_WIDTH[device], maxWidth: '100%', height: '100%', background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
                 <ThemeLivePreview fill sections={homeDraftSections} showChrome colorPick draftTheme={effectiveDraftTheme} announcementOverride={hf.announcementForm ?? undefined} />
               </div>
@@ -1437,8 +1437,8 @@ export function ThemeCustomizePage() {
             {!selectedChrome && !sectionDrilled && chromeGroup('footer')}
           </div>
 
-          <div className={`min-w-0 overflow-hidden lg:h-full! ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
-            <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5]">
+          <div className={`min-w-0 overflow-hidden lg:rounded-xl lg:shadow-[0_2px_14px_rgba(0,0,0,0.08)] lg:h-full! ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>
+            <div className="h-full overflow-hidden flex justify-center bg-[#F1EDE5] p-3">
               <div style={{ width: DEVICE_WIDTH[device], maxWidth: '100%', height: '100%', background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
                 <ThemeLivePreview
                   fill
