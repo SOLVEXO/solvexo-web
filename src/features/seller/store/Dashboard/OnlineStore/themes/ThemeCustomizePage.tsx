@@ -1301,7 +1301,7 @@ export function ThemeCustomizePage() {
           ))}
         </div>
       )}
-      <div className="flex items-start">
+      <div className="flex items-start lg:h-[calc(100vh-61px)] lg:overflow-hidden">
         <nav aria-label="Editor tools" className="hidden lg:flex sticky top-[61px] flex-col items-center gap-2 w-14 shrink-0 py-4 bg-white border-r border-bone h-[calc(100vh-61px)]">
           {([
             { key: 'sections', label: 'Sections', Icon: LayoutList, active: scope !== 'theme', onClick: () => { if (scope === 'theme') changeScope(lastPageScope.current); } },
@@ -1327,7 +1327,7 @@ export function ThemeCustomizePage() {
         </nav>
         <div className="flex-1 min-w-0">
       {scope === 'theme' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4 lg:pb-0 items-start">
           <div className={`min-w-0 ${mobilePane === 'preview' ? 'hidden lg:block' : ''}`}>
           <ThemeSettingsPanel storeId={storeId} installedThemeId={installedThemeId} onDraftChange={setThemeScopePreview} onDirtyChange={setThemeSettingsDirty} />
           </div>
@@ -1377,7 +1377,7 @@ export function ThemeCustomizePage() {
       ) : docMissing ? (
         <div className="p-10 text-center"><p className="text-[14px] text-slate">Couldn't load this template.</p></div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4">
+        <div className="grid grid-cols-1 lg:grid-cols-[330px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4 lg:pb-0">
           <div className={`min-w-0 flex flex-col gap-3 lg:sticky lg:top-[61px] lg:h-[calc(100vh-77px)] ${selectedChrome || searchOpen ? 'lg:overflow-y-auto' : 'lg:overflow-hidden'} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${searchOpen ? '[&>*:not(.sx-search)]:hidden' : ''} ${mobilePane === 'preview' ? 'hidden lg:flex' : ''}`}>
             {searchOpen && (
               <div className="sx-search flex flex-col gap-2" role="search">
