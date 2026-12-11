@@ -271,13 +271,13 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
 
   return (
     <div ref={cardRef} className={`group/row border rounded-2xl bg-white overflow-hidden transition-shadow ${isSelected ? 'border-brand-orange ring-2 ring-brand-orange/25' : open ? 'border-bone shadow-[0_1px_8px_rgba(0,0,0,0.04)]' : 'border-bone'}`}>
-      <div className="flex items-center gap-3 px-4 py-3.5">
-        <div className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0" style={{ background: `${meta?.color ?? '#8C8A82'}18` }}>
-          {meta ? <meta.Icon size={16} style={{ color: meta.color }} /> : <LayoutTemplate size={16} className="text-slate" />}
+      <div className="flex items-center gap-2.5 px-3.5 py-2">
+        <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${meta?.color ?? '#8C8A82'}18` }}>
+          {meta ? <meta.Icon size={14} style={{ color: meta.color }} /> : <LayoutTemplate size={14} className="text-slate" />}
         </div>
         <button type="button" onClick={() => { if (drill) { onSelectSection?.(sectionId); if (!drill.active) drill.onOpen(); return; } headerClicked.current = !isSelected; setOpen(o => !o); onSelectSection?.(sectionId); }} className="flex-1 min-w-0 flex flex-col items-start bg-transparent border-none cursor-pointer text-left p-0">
-          <span className="text-[13.5px] font-bold text-charcoal truncate max-w-full">{title}</span>
-          {isSaved ? <span className="text-[11.5px] text-slate truncate max-w-full">Saved section{(savedEntry?.usedOn ?? 0) > 1 ? ` · used on ${savedEntry?.usedOn} pages` : ''}</span> : section.settings?.heading && <span className="text-[11.5px] text-slate truncate max-w-full">{section.settings.heading}</span>}
+          <span className="text-[12.5px] font-semibold text-charcoal truncate max-w-full">{title}</span>
+          {isSaved ? <span className="text-[10.5px] text-slate truncate max-w-full">Saved section{(savedEntry?.usedOn ?? 0) > 1 ? ` · used on ${savedEntry?.usedOn} pages` : ''}</span> : section.settings?.heading && <span className="text-[10.5px] text-slate truncate max-w-full">{section.settings.heading}</span>}
         </button>
         {drill ? (
           drill.active ? null : (
@@ -682,7 +682,7 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
                 type="button"
                 aria-label={`Add section at position ${index + 1}`}
                 onClick={() => { setInsertAt(index); setShowAdd(true); }}
-                className="group flex h-3 w-full items-center justify-center border-0 bg-transparent p-0 cursor-pointer transition-[height] hover:h-8 focus-visible:h-8"
+                className="group flex h-1.5 w-full items-center justify-center border-0 bg-transparent p-0 cursor-pointer transition-[height] hover:h-8 focus-visible:h-8"
               >
                 <span className="flex items-center gap-1 rounded-full border border-bone bg-white px-2 py-1 text-[10px] font-semibold text-slate opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                   <Plus size={11} /> Add section here

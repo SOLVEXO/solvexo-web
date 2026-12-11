@@ -37,7 +37,7 @@ export function SortableList<T>({
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-0.5">
           {items.map((item, i) => (
             <Fragment key={ids[i]}>
               {renderInsertion?.(i)}
@@ -59,10 +59,10 @@ function SortableRow({ id, children, locked }: { id: string; children: ReactNode
   return (
     <div ref={setNodeRef} style={style} className="flex items-start gap-1">
       {locked ? (
-        <span className="mt-3 shrink-0 w-6 h-6" aria-hidden="true" />
+        <span className="mt-1.5 shrink-0 w-6 h-6" aria-hidden="true" />
       ) : (
         <button {...attributes} {...listeners} type="button" aria-label="Drag to reorder"
-          className="mt-3 shrink-0 w-6 h-6 flex items-center justify-center cursor-grab active:cursor-grabbing bg-transparent border-none text-slate hover:text-charcoal">
+          className="mt-1.5 shrink-0 w-6 h-6 flex items-center justify-center cursor-grab active:cursor-grabbing bg-transparent border-none text-slate hover:text-charcoal">
           <GripVertical size={15} />
         </button>
       )}
