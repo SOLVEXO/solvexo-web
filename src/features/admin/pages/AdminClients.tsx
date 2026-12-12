@@ -12,12 +12,13 @@ import {
 import type { TableColumn } from '@/components/comman/ui';
 import { AnalyticsErrorState } from '@/components/comman/analytics/AnalyticsErrorState';
 import { formatDate, formatNumber } from '@/components/comman/analytics/format';
-import { Users2, Store as StoreIcon, Shield, HeartPulse, Download } from 'lucide-react';
+import { Users2, Store as StoreIcon, Shield, HeartPulse, Download, Sparkles } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { apiExportClients, type RiskLevel, type VerificationStatus, type YesNo } from '@/api/services/admin/adminSellerTrust';
 import { NtnValue, RiskPill, VerificationPill } from './sellerTrust/TrustBits';
 import { COUNTRY_OPTIONS, RISK_OPTIONS, VERIFICATION_OPTIONS, countryName } from './sellerTrust/trust.utils';
 import { MerchantHealthTab } from './clients/MerchantHealthTab';
+import { DemoStoresTab } from './clients/DemoStoresTab';
 import { AdminModeration } from './AdminModeration';
 
 const STATUS_OPTIONS = [
@@ -35,6 +36,7 @@ const TABS: Tab[] = [
   { id: 'clients', label: 'Clients', icon: <Users2 size={14} /> },
   { id: 'health', label: 'Health', icon: <HeartPulse size={14} /> },
   { id: 'moderation', label: 'Moderation', icon: <Shield size={14} /> },
+  { id: 'demo', label: 'Demo stores', icon: <Sparkles size={14} /> },
 ];
 
 /** An account can have no name yet (signed up by e-mail code only): the initials then come from the e-mail, else a dash. */
@@ -52,7 +54,7 @@ function initialsOf(name: string | null | undefined, email?: string | null) {
 export function AdminClients() {
   usePageTitle('Clients Manage');
   const navigate = useNavigate();
-  const { activeTab, setActiveTab, isVisited, paneClassName } = useKeepAliveTabs<'clients' | 'health' | 'moderation'>('clients');
+  const { activeTab, setActiveTab, isVisited, paneClassName } = useKeepAliveTabs<'clients' | 'health' | 'moderation' | 'demo'>('clients');
 
   const { data: stats, loading: statsLoading, error: statsError, refetch: refetchStats } = useAdminUsersStats();
 
@@ -179,6 +181,12 @@ export function AdminClients() {
           <div className="px-4 sm:px-7 pt-6 pb-8">
             <AdminModeration embedded />
           </div>
+        </div>
+      )}
+
+      {isVisited('demo') && (
+        <div className={paneClassName('demo')}>
+          <DemoStoresTab />
         </div>
       )}
     </>
