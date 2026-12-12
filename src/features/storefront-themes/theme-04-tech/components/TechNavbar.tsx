@@ -18,7 +18,7 @@ import { buildNavImageLookup, isMegaItem, navHasSchedule, normalizeNavItems } fr
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavScrollRow } from '../../navigation/NavScrollRow';
 import { NavBadge } from '../../navigation/NavBadge';
-import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
+import { DesktopFlyout, MobileAccordion, desktopMenuItems, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
 import { useNavRuleContext } from '../../navigation/useNavRuleContext';
 import { useInlineEditActive } from '../../inlineEdit';
@@ -227,7 +227,7 @@ export function TechNavbar() {
     <>
     <NavScrollRow mode={o.menuOverflow} more={{ label: ts('nav.more', 'More'), render: from => <NavMoreList items={items.slice(from)} accent={t.colors.accent} accentInk={t.colors.accentInk} /> }} className={`hidden min-w-0 lg:flex ${className}`} navClassName={`items-center gap-7 [&>*]:shrink-0 ${justify ? `w-full ${justify}` : ''}`} wrapClassName="min-w-0 flex-wrap justify-center gap-y-1" ariaLabel={ts('pg.main', 'Main')}
       arrow={{ bg: t.colors.bg, fg: t.colors.ink, border: t.colors.border, radius: t.buttonRadiusPx, fade: t.colors.bg }}>
-      {items.map(item => (
+      {desktopMenuItems(items, isMegaItem).map(item => (
         <div key={item.id} className="group relative" data-nav-group={item.id}
           {...hd.navItemProps(item.id, !header?.menuId)}>
           <NavAnchor link={item.link} navStyle={item.style} className="tx-navlink inline-flex items-center gap-1 whitespace-nowrap py-3 text-sm font-medium no-underline" style={{ color: t.colors.ink }}>
@@ -237,7 +237,7 @@ export function TechNavbar() {
             <div data-nav-panel className={`invisible absolute start-0 top-full z-50 pt-1 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${isMegaItem(item) ? 'w-[min(920px,92vw)]' : 'min-w-[220px]'}`}>
               {isMegaItem(item) ? <MegaPanel item={item} /> : (
                 <ul data-nav-card className="tx-pop m-0 list-none p-2" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', ...(mobileMenuOptions.desktopAccordion ? { maxHeight: '70vh', overflowY: 'auto', minWidth: 260 } : {}) }}>
-                  {mobileMenuOptions.desktopAccordion ? <MobileAccordion items={item.children} parent={item} onNavigate={() => undefined} look={deskLook} /> : item.children.map(c => (
+                  {mobileMenuOptions.desktopAccordion ? <MobileAccordion items={item.children} parent={item} onNavigate={() => undefined} look={deskLook} /> : mobileMenuOptions.desktopFlyout ? <DesktopFlyout items={item.children} look={deskLook} card={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', color: t.colors.ink }} /> : item.children.map(c => (
                     <li key={c.id}>
                       <NavAnchor link={c.link} navStyle={c.style} className="block px-4 py-2.5 text-sm no-underline hover:underline" style={{ color: t.colors.ink }}>{cased('megaLink', c.label)}<NavBadge badge={c.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
                       {c.children.map(g => <NavAnchor key={g.id} link={g.link} navStyle={g.style} className="block px-4 py-1.5 ps-7 text-[13px] no-underline hover:underline" style={{ color: t.colors.inkMuted }}>{cased('megaLink', g.label)}<NavBadge badge={g.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>)}
