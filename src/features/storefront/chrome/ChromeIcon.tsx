@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { SocialIcon } from '@/features/storefront-themes/navigation/FooterParts';
+import { isSafeIconPath } from './iconPath';
 
 const LINE: Record<string, ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean }>> = {
   phone: Phone, mail: Mail, 'message-circle': MessageCircle, 'map-pin': MapPin, store: Store, truck: Truck, package: Package,
@@ -13,9 +14,10 @@ const LINE: Record<string, ComponentType<{ size?: number; strokeWidth?: number; 
 
 const BRAND = new Set(['whatsapp', 'facebook', 'instagram', 'x', 'youtube', 'linkedin', 'tiktok']);
 
-/** One icon: the seller's uploaded image, a brand glyph, or a line icon. Colour follows `currentColor`. */
-export function ChromeIcon({ icon, iconUrl, size = 16 }: { icon: string; iconUrl?: string; size?: number }) {
+/** One icon: the seller's uploaded image, a picked brand icon (saved SVG path), a built-in brand glyph, or a line icon. Colour follows `currentColor`. */
+export function ChromeIcon({ icon, iconUrl, iconPath, size = 16 }: { icon: string; iconUrl?: string; iconPath?: string; size?: number }) {
   if (iconUrl) return <img src={iconUrl} alt="" width={size} height={size} style={{ width: size, height: size, objectFit: 'contain' }} />;
+  if (isSafeIconPath(iconPath)) return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden focusable={false} fill="currentColor"><path d={iconPath} /></svg>;
   if (BRAND.has(icon)) return <SocialIcon platform={icon} size={size} />;
   const common = { width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true as const, focusable: false as const, fill: 'currentColor' };
   if (icon === 'telegram') return <svg {...common}><path d="M21.5 4.3 2.9 11.5c-.9.4-.9 1.1-.2 1.3l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.2-15.1c.3-1.2-.4-1.7-1.5-1.3zM8.6 13.7l9.7-6.1c.5-.3.9-.1.5.2l-8 7.2-.3 3.3-1.9-4.6z" /></svg>;

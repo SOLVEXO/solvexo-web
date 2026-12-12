@@ -19,6 +19,8 @@ import { sectionAllowed } from '../../../sectionRules';
 import { socialHref, hasSocialTarget } from '../../../navigation/socialLinks';
 import { readFooterOptions, visibleFooterBlocks, footerColumnFlex, FOOTER_COLUMN_TYPES } from '../../../navigation/headerOptions';
 import { SocialIcon, FooterContact, socialBrandColor } from './FooterParts';
+import { SocialGlyph } from '@/features/storefront/chrome/SocialGlyph';
+import { socialLabel } from '@/features/storefront/chrome/iconPath';
 
 /** Colors and fonts for the footer, resolved by TechFooter (the merchant can recolor the footer panel). */
 export interface FooterColumnTokens {
@@ -143,9 +145,9 @@ export function SocialRow({ socials, k, look, center, color, customColor, filled
             }
             : { color: tone ?? k.fg, width: boxSize, height: boxSize, borderRadius: radius, background: `color-mix(in srgb, ${tone ?? k.fg} ${tone ? 16 : 10}%, transparent)` };
         return (
-          <a key={b._id ?? i} href={socialHref(b.settings) ?? undefined} target="_blank" rel="noopener noreferrer" aria-label={platform}
+          <a key={b._id ?? i} href={socialHref(b.settings) ?? undefined} target="_blank" rel="noopener noreferrer" aria-label={socialLabel(b.settings)}
             className="grid place-items-center transition-opacity hover:opacity-70" style={box}>
-            <SocialIcon platform={platform} size={glyph} />
+            <SocialGlyph settings={b.settings} size={glyph}><SocialIcon platform={platform} size={glyph} /></SocialGlyph>
           </a>
         );
       })}

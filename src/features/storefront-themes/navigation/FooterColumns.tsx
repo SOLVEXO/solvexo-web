@@ -12,6 +12,8 @@ import { apiSubscribeNewsletter } from '@/api/services/newsletter';
 import type { Block } from '@/api/services/storefrontTypes';
 import { NavAnchor } from './NavAnchor';
 import { SocialIcon, FooterContact } from './FooterParts';
+import { SocialGlyph } from '@/features/storefront/chrome/SocialGlyph';
+import { socialLabel } from '@/features/storefront/chrome/iconPath';
 import { readFooterOptions, visibleFooterBlocks, footerColumnFlex, FOOTER_COLUMN_TYPES } from './headerOptions';
 
 export interface FooterColumnTokens {
@@ -97,9 +99,9 @@ export function SocialRow({ socials, k, look, center }: { socials: Block[]; k: P
   return (
     <div className={`flex items-center gap-3 flex-wrap ${center ? 'justify-center' : ''}`} style={{ marginTop: '16px' }}>
       {socials.map((b, i) => (
-        <a key={b._id ?? i} href={socialHref(b.settings) ?? undefined} target="_blank" rel="noopener noreferrer" aria-label={b.settings.platform as string}
+        <a key={b._id ?? i} href={socialHref(b.settings) ?? undefined} target="_blank" rel="noopener noreferrer" aria-label={socialLabel(b.settings)}
           className="flex items-center justify-center transition-opacity hover:opacity-75" style={box}>
-          <SocialIcon platform={b.settings.platform as string} size={style === 'plain' ? 17 : 15} />
+          <SocialGlyph settings={b.settings} size={style === 'plain' ? 17 : 15}><SocialIcon platform={b.settings.platform as string} size={style === 'plain' ? 17 : 15} /></SocialGlyph>
         </a>
       ))}
     </div>

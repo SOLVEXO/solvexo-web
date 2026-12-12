@@ -14,6 +14,9 @@ import { apiListMetafieldDefinitions, type MetafieldDefinition, type MetafieldOw
 import { FOCAL_POINTS } from '@/features/storefront-themes/imageFit';
 import { ProductRichEditor } from '@/features/seller/store/Dashboard/StoreSection/products/ProductContentFields';
 import { FormFieldsEditor } from './FormFieldsEditor';
+import { SocialIcon } from '@/features/storefront-themes/navigation/FooterParts';
+import { ChromeIcon } from '@/features/storefront/chrome/ChromeIcon';
+import { BrandIconSearch } from './BrandIconSearch';
 import { ServicePickerField } from './ServicePickerField';
 
 const MediaLibraryPickerModal = lazy(() => import('./MediaLibraryPickerModal').then(m => ({ default: m.MediaLibraryPickerModal })));
@@ -43,6 +46,7 @@ const MediaLibraryPickerModal = lazy(() => import('./MediaLibraryPickerModal').t
  */
 
 export type FieldKind =
+  | 'socialIcon'
   | 'text' | 'textarea' | 'richtext' | 'number' | 'select' | 'checkbox'
   | 'image' | 'video' | 'url' | 'link' | 'datetime' | 'color' | 'focalPoint'
   | 'categoryPicker' | 'collectionPicker' | 'categoryMultiPicker' | 'productMultiPicker' | 'serviceMultiPicker'
@@ -51,7 +55,8 @@ export type FieldKind =
   /** A short list of tags / vendors as chips (`listSource`), and a live "N products match" line for a section's product rules. */
   | 'valueList' | 'productRulesPreview';
 
-export interface FieldOption { value: string; label: string }
+/** `socialIcon` = a social platform key (facebook, instagram…): the dropdown shows that brand's icon beside the label. */
+export interface FieldOption { value: string; label: string; socialIcon?: string }
 
 /** The saved moment (ISO, UTC) shown on the seller's own clock: a datetime-local input has no zone, so showing the UTC digits moved every time by the seller's UTC offset. */
 function isoToLocalInput(value: unknown): string {
@@ -333,6 +338,30 @@ const parseShareLines = (text: unknown): Array<{ label: string; link: string }> 
     return i > 0 ? [{ label: line.slice(0, i).trim(), link: line.slice(i + 1).trim() }] : [];
   });
 
+/** A social link's own icon: search the whole brand-icon library, or upload any image. Saves `icon` (name), `iconPath` (SVG path) or `iconUrl` (image). */
+export function SocialIconField({ settings, set, storeId }: { settings: Record<string, any>; set: (patch: Record<string, any>) => void; storeId: string }) {
+  const iconUrl = typeof settings.iconUrl === 'string' ? settings.iconUrl : '';
+  const iconPath = typeof settings.iconPath === 'string' ? settings.iconPath : '';
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-center gap-2 text-[12px] text-slate">
+        <span className="grid h-8 w-8 place-items-center rounded border border-bone bg-bone text-charcoal">
+          {(iconUrl || iconPath) ? <ChromeIcon icon="link" iconUrl={iconUrl} iconPath={iconPath} size={18} /> : <ChromeIcon icon="link" size={18} />}
+        </span>
+        {iconUrl ? 'Your uploaded image' : iconPath ? `${settings.label || settings.icon || 'Brand'} icon` : 'No icon picked yet. Search below, or upload your own.'}
+      </div>
+      <BrandIconSearch
+        selectedSlug={iconUrl ? undefined : String(settings.icon ?? '')}
+        onPick={p => set({ icon: p.icon, iconPath: p.iconPath, iconUrl: '', ...(settings.label ? {} : { label: p.title }) })}
+      />
+      <div>
+        <div className="mb-1 text-[11.5px] text-slate">Or upload your own icon</div>
+        <ImageUpload value={iconUrl ? [iconUrl] : []} onChange={urls => set({ iconUrl: urls[0] ?? '', ...(urls[0] ? { iconPath: '', icon: '' } : {}) })} maxFiles={1} storeId={storeId} />
+      </div>
+    </div>
+  );
+}
+
 /** Product Share popup: switch networks on/off and add any other site with its own share link. */
 function ShareNetworksField({ settings, set }: { settings: Record<string, any>; set: (patch: Record<string, any>) => void }) {
   const [name, setName] = useState('');
@@ -428,11 +457,16 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
         />
       );
 
+    case 'socialIcon':
+      return <SocialIconField settings={settings} set={set} storeId={storeId} />;
+
     case 'select':
       return (
-        <Select value={String(value ?? field.options?.[0]?.value ?? '')} onChange={e => set({ [field.key]: field.numeric ? Number(e.target.value) : e.target.value })}>
-          {(field.options ?? []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </Select>
+        <Select
+          value={String(value ?? field.options?.[0]?.value ?? '')}
+          onChange={e => set({ [field.key]: field.numeric ? Number(e.target.value) : e.target.value })}
+          options={(field.options ?? []).map(o => ({ value: o.value, label: o.label, icon: o.socialIcon ? <SocialIcon platform={o.socialIcon} size={14} /> : undefined }))}
+        />
       );
 
     case 'checkbox':

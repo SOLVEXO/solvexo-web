@@ -24,7 +24,7 @@ function StripItem({ item, color, theme, stripRef }: { item: ChromeItem; color: 
   const cls = `items-center gap-1.5 whitespace-nowrap ${DEVICE_CLASS[item.device] ?? 'inline-flex'}`;
   const inner = (
     <>
-      {(item.icon || item.iconUrl) && <ChromeIcon icon={item.icon} iconUrl={item.iconUrl} size={item.fontSize > 0 ? Math.round(item.fontSize * 1.15) : 14} />}
+      {(item.icon || item.iconUrl || item.iconPath) && <ChromeIcon icon={item.icon} iconUrl={item.iconUrl} iconPath={item.iconPath} size={item.fontSize > 0 ? Math.round(item.fontSize * 1.15) : 14} />}
       {item.label && <span>{item.label}</span>}
     </>
   );

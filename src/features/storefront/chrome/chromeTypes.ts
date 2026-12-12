@@ -75,6 +75,8 @@ export interface ChromeItem {
   label: string;
   icon: string;
   iconUrl: string;
+  /** SVG path data of a brand icon picked from the icon library ('' = none). */
+  iconPath: string;
   url: string;
   newTab: boolean;
   bg: string;
@@ -101,7 +103,7 @@ export function newChromeItem(kind: ChromeItem['kind'], zone: ChromeZone = 'righ
   return {
     id: `i${Math.random().toString(36).slice(2, 9)}`,
     kind, zone, label: kind === 'text' ? 'Your text' : kind === 'popup' ? 'Open popup' : 'Link',
-    icon: kind === 'popup' ? 'message-circle' : '', iconUrl: '', url: '', newTab: false, bg: '', fg: '', device: 'all', fontSize: 0, bold: false,
+    icon: kind === 'popup' ? 'message-circle' : '', iconUrl: '', iconPath: '', url: '', newTab: false, bg: '', fg: '', device: 'all', fontSize: 0, bold: false,
     popup: kind === 'popup' ? { ...DEFAULT_POPUP, title: 'Your heading', body: 'Write anything here.' } : null,
   };
 }

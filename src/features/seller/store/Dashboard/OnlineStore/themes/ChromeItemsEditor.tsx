@@ -9,6 +9,7 @@ import {
   type ChromeItem, type ChromePopup, type ChromeQr, type PopupLink,
 } from '@/features/storefront/chrome/chromeTypes';
 import { ColorField } from './HeaderFooterSettingsPanels';
+import { BrandIconSearch } from '../builder/BrandIconSearch';
 
 const INPUT = 'w-full px-3 py-2 text-[13px] border border-bone rounded-lg text-charcoal bg-white outline-none';
 
@@ -31,22 +32,40 @@ function Switch({ label, checked, onChange }: { label: string; checked: boolean;
   );
 }
 
-function IconPicker({ icon, iconUrl, storeId, onChange }: { icon: string; iconUrl: string; storeId: string; onChange: (p: { icon: string; iconUrl: string }) => void }) {
+function IconPicker({ icon, iconUrl, iconPath, storeId, onChange }: {
+  icon: string; iconUrl: string; iconPath: string; storeId: string;
+  onChange: (p: { icon: string; iconUrl: string; iconPath: string }) => void;
+}) {
+  const [more, setMore] = useState(false);
+  const none = !icon && !iconUrl && !iconPath;
+  // A built-in icon is selected only when no picked-brand path or upload overrides it.
+  const builtIn = (k: string) => icon === k && !iconUrl && !iconPath;
   return (
     <div className="flex flex-col gap-2">
       <span className="text-[11.5px] text-charcoal">Icon</span>
       <div className="grid grid-cols-8 gap-1">
-        <button type="button" onClick={() => onChange({ icon: '', iconUrl: '' })} aria-label="No icon" aria-pressed={!icon && !iconUrl}
-          className={`h-8 rounded border text-[10px] cursor-pointer ${!icon && !iconUrl ? 'border-charcoal bg-bone' : 'border-bone bg-white'}`}>None</button>
+        <button type="button" onClick={() => onChange({ icon: '', iconUrl: '', iconPath: '' })} aria-label="No icon" aria-pressed={none}
+          className={`h-8 rounded border text-[10px] cursor-pointer ${none ? 'border-charcoal bg-bone' : 'border-bone bg-white'}`}>None</button>
         {CHROME_ICON_KEYS.map(k => (
-          <button key={k} type="button" title={k} aria-label={k} aria-pressed={icon === k && !iconUrl} onClick={() => onChange({ icon: k, iconUrl: '' })}
-            className={`h-8 grid place-items-center rounded border cursor-pointer text-charcoal ${icon === k && !iconUrl ? 'border-charcoal bg-bone' : 'border-bone bg-white'}`}>
+          <button key={k} type="button" title={k} aria-label={k} aria-pressed={builtIn(k)} onClick={() => onChange({ icon: k, iconUrl: '', iconPath: '' })}
+            className={`h-8 grid place-items-center rounded border cursor-pointer text-charcoal ${builtIn(k) ? 'border-charcoal bg-bone' : 'border-bone bg-white'}`}>
             <ChromeIcon icon={k} size={15} />
           </button>
         ))}
       </div>
+      {iconPath && (
+        <div className="flex items-center gap-2 text-[11.5px] text-slate">
+          <span className="grid h-8 w-8 place-items-center rounded border border-charcoal bg-bone text-charcoal"><ChromeIcon icon="link" iconPath={iconPath} size={16} /></span>
+          Picked from the icon library
+        </div>
+      )}
+      <button type="button" onClick={() => setMore(m => !m)} aria-expanded={more}
+        className="w-fit cursor-pointer rounded border border-bone bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-charcoal">
+        {more ? 'Hide icon library' : 'Search thousands more icons'}
+      </button>
+      {more && <BrandIconSearch selectedSlug={iconPath ? icon : undefined} onPick={p => onChange({ icon: p.icon, iconUrl: '', iconPath: p.iconPath })} />}
       <span className="text-[10.5px] text-slate">Or upload your own icon (a small square image, PNG or SVG):</span>
-      <ImageUpload value={iconUrl ? [iconUrl] : []} onChange={urls => onChange({ icon: urls[0] ? '' : icon, iconUrl: urls[0] ?? '' })} maxFiles={1} storeId={storeId} />
+      <ImageUpload value={iconUrl ? [iconUrl] : []} onChange={urls => onChange({ icon: urls[0] ? '' : icon, iconUrl: urls[0] ?? '', iconPath: urls[0] ? '' : iconPath })} maxFiles={1} storeId={storeId} />
     </div>
   );
 }
@@ -310,7 +329,7 @@ export function ChromeItemsEditor({ items, onChange, showZone, itemName = 'item'
             <div className="flex items-center gap-1 px-2 py-1.5">
               <button type="button" onClick={() => setOpenId(open ? null : it.id)} aria-expanded={open}
                 className="flex min-w-0 flex-1 items-center gap-2 bg-transparent border-0 cursor-pointer p-0 text-left text-[12.5px] text-charcoal">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded bg-bone"><ChromeIcon icon={it.icon || (it.kind === 'text' ? 'info' : 'link')} iconUrl={it.iconUrl} size={14} /></span>
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded bg-bone"><ChromeIcon icon={it.icon || (it.kind === 'text' ? 'info' : 'link')} iconUrl={it.iconUrl} iconPath={it.iconPath} size={14} /></span>
                 <span className="truncate">{it.label || '(no text)'}</span>
                 <span className="shrink-0 rounded bg-bone px-1.5 text-[10px] text-slate">{it.kind}</span>
                 <ChevronDown size={14} className={`ml-auto shrink-0 text-slate transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -339,7 +358,7 @@ export function ChromeItemsEditor({ items, onChange, showZone, itemName = 'item'
                   )}
                 </div>
                 <Row label="Text"><input className={INPUT} value={it.label} maxLength={80} onChange={e => update(it.id, { label: e.target.value })} /></Row>
-                <IconPicker icon={it.icon} iconUrl={it.iconUrl} storeId={sid} onChange={p => update(it.id, p)} />
+                <IconPicker icon={it.icon} iconUrl={it.iconUrl} iconPath={it.iconPath} storeId={sid} onChange={p => update(it.id, p)} />
                 {it.kind === 'link' && (
                   <>
                     <Row label="Link" hint="https://…, a page like /pages/contact, tel:+92…, or mailto:…">
