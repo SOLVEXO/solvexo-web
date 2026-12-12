@@ -56,6 +56,8 @@ export const PAGE_LAYOUTS: { id: string; name: string; description: string; pres
   // ── Service (theme-08-service): shared designs only; its own Services, Process, Pricing, Portfolio... sections are added from "Add section". ──
   { id: 'service-home', themeId: 'theme-08-service', name: 'Service · Home', description: 'Big banner, benefits, reviews, common questions',
     presets: ['banner-hero', 'benefits-3', 'reviews-3', 'faq-basics'] },
+  { id: 'service-clinic', themeId: 'theme-08-service', name: 'Service · Clinic', description: 'Big banner, benefits, the team, numbers, reviews, common questions, contact form',
+    presets: ['banner-hero', 'benefits-3', 'team-3', 'stats-4', 'reviews-3', 'faq-basics', 'form-contact'] },
   { id: 'service-landing', themeId: 'theme-08-service', name: 'Service · Landing page', description: 'Banner, benefits, reviews, sign-up',
     presets: ['banner-hero', 'benefits-3', 'reviews-3', 'newsletter-offer'] },
   // ── Ledup (theme-05-ledup): only designs its renderers draw (banner, product row, collections, benefit cards, statement). ──

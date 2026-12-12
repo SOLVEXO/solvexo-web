@@ -26,6 +26,10 @@ const STYLES: ThemeStylePreset[] = [
     settings: { ...DEFAULTS, bgColor: '#FFF8F1', textColor: '#2B1B12', primaryColor: '#C2410C', saleColor: '#B91C1C', font: 'Nunito', headingFont: 'Fraunces', headingWeight: 'semibold', cardStyle: 'flat', themeSettings: { svcShape: 'rounded', svcCardStyle: 'shadow', svcDarkColor: '#2B1B12' } } },
   { id: 'studio', name: 'Studio (agency, tech, consulting)', description: 'Dark navy pages, a violet accent and sharp corners.',
     settings: { ...DEFAULTS, bgColor: '#0B0F1A', textColor: '#F1F5F9', primaryColor: '#8B5CF6', borderColor: '#232A3D', saleColor: '#F87171', font: 'Inter', headingFont: 'Space Grotesk', headingWeight: 'bold', headingTracking: 'tight', cardStyle: 'outlined', themeSettings: { svcShape: 'square', svcCardStyle: 'outlined', svcDarkColor: '#05070D' } } },
+  { id: 'clinic', name: 'Aesthetic clinic (skin, beauty, dental)', description: 'Warm cream pages, a bronze accent, an elegant serif headline and soft rounded shapes. The look of the Noor Skin & Aesthetics demo store.',
+    settings: { ...DEFAULTS, bgColor: '#FBF7F2', textColor: '#2B2320', primaryColor: '#9C6B4F', accentColor: '#9C6B4F', borderColor: '#E8DDD3', saleColor: '#B4453A', starColor: '#C9A24D', headingColor: '#2B2320',
+      font: 'DM Sans', headingFont: 'Cormorant Garamond', headingWeight: 'medium', headingTracking: 'tight', headingScale: 'large', buttonStyle: 'solid', buttonRadius: 'full', inputRadius: 'medium', sectionRadius: 'large',
+      cardStyle: 'flat', cardHover: 'lift', themeSettings: { svcShape: 'rounded', svcCardStyle: 'flat', svcDarkColor: '#2B2320', svcHighlight: '#E9D5C3', svcFooterTone: 'dark', svcTopBar: 'hide', svcBookPosition: 'right' } } },
   { id: 'mono', name: 'Mono', description: 'Black and white, square corners, no frames. Quiet and fast.',
     settings: { ...DEFAULTS, bgColor: '#FFFFFF', textColor: '#111111', primaryColor: '#111111', headingWeight: 'medium', cardStyle: 'flat', themeSettings: { svcShape: 'square', svcCardStyle: 'flat', svcDarkColor: '#111111' } } },
 ];
