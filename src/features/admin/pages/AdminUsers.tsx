@@ -29,8 +29,9 @@ const SEGMENT_LABEL: Record<StoreCustomer['segment'], string> = {
   new: 'New', returning: 'Returning', vip: 'VIP', at_risk: 'At Risk',
 };
 
-function initialsOf(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
+/** An account can have no name yet (signed up by e-mail code only): the initials then come from the e-mail, else a dash. */
+function initialsOf(name: string | null | undefined, email?: string | null) {
+  return String(name || email || '').split(/[\s@]+/).filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
 }
 
 // ── A store's own customers (buyers) — opened from inside SellerDetailModal,
@@ -194,10 +195,10 @@ function SellerDetailModal({ sellerId, onClose, onChanged }: { sellerId: string;
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-brand-pale-orange text-brand-deep-orange text-[13px] font-bold flex items-center justify-center shrink-0">
-                {initialsOf(seller.name)}
+                {initialsOf(seller.name, seller.email)}
               </div>
               <div>
-                <p className="text-[14px] font-semibold text-charcoal">{seller.name}</p>
+                <p className="text-[14px] font-semibold text-charcoal">{seller.name || seller.email || 'No name yet'}</p>
                 <p className="text-[12px] text-slate">{seller.email}</p>
               </div>
               <div className="ml-auto"><StatusBadge status={seller.status} size="sm" /></div>
@@ -253,8 +254,8 @@ function SellerDetailModal({ sellerId, onClose, onChanged }: { sellerId: string;
         >
           <p className="text-[13px] text-charcoal leading-[1.6]">
             {isSuspended
-              ? <>Restore "<strong>{seller.name}</strong>"'s account? Every store that was suspended along with it will be restored too.</>
-              : <>Suspend "<strong>{seller.name}</strong>"'s account? This suspends <strong>all {seller.stores.length} of their store(s)</strong> along with it, not just one.</>}
+              ? <>Restore "<strong>{seller.name || seller.email}</strong>"'s account? Every store that was suspended along with it will be restored too.</>
+              : <>Suspend "<strong>{seller.name || seller.email}</strong>"'s account? This suspends <strong>all {seller.stores.length} of their store(s)</strong> along with it, not just one.</>}
           </p>
         </Modal>
       )}
@@ -319,10 +320,10 @@ export function AdminUsers() {
       render: (u) => (
         <div className="flex items-center gap-[10px]">
           <div className="w-7 h-7 rounded-full bg-brand-pale-orange text-brand-deep-orange text-[9px] font-bold flex items-center justify-center shrink-0">
-            {initialsOf(u.name)}
+            {initialsOf(u.name, u.email)}
           </div>
           <div>
-            <p className="text-[12px] font-semibold text-charcoal">{u.name}</p>
+            <p className="text-[12px] font-semibold text-charcoal">{u.name || u.email || 'No name yet'}</p>
             <p className="text-[11px] text-slate">{u.id.slice(-8)}</p>
           </div>
         </div>
@@ -346,7 +347,7 @@ export function AdminUsers() {
       header: 'Actions',
       render: (u) => (
         <ActionMenu
-          ariaLabel={`Actions for ${u.name}`}
+          ariaLabel={`Actions for ${u.name || u.email}`}
           items={[{ label: 'View', icon: <Eye size={13} />, onClick: () => setViewingId(u.id) }]}
         />
       ),
