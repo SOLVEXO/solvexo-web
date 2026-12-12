@@ -17,7 +17,7 @@ import { TokenStorage } from '@/api/services/auth';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { buildNavImageLookup, isMegaItem, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
 import { NavBadge } from '../../navigation/NavBadge';
-import { DesktopFlyout, MobileAccordion, desktopMenuItems, mobileMenuOptions } from '../../navigation/mobileMenu';
+import { DesktopSubMenu, deskPanel, deskSubStyle, desktopMenuItems, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
 import { useNavRuleContext } from '../../navigation/useNavRuleContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
@@ -242,12 +242,12 @@ export function FashionNavbar() {
                   })()}
                   {item.children.length > 0 && !isMegaItem(item) && (
                     <div data-nav-panel className="invisible absolute left-0 top-full z-50 min-w-[220px] pt-3 opacity-0 transition-all duration-200 group-data-[open=true]:visible group-data-[open=true]:opacity-100 group-hover:visible group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100 group-data-[dismissed=true]:invisible! group-data-[dismissed=true]:opacity-0!">
-                      <ul data-nav-card className="m-0 list-none p-2" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, borderRadius: 16, ...(mobileMenuOptions.desktopAccordion ? { maxHeight: '70vh', overflowY: 'auto', minWidth: 260 } : {}) }}>
-                        {mobileMenuOptions.desktopAccordion ? <MobileAccordion items={item.children} parent={item} onNavigate={() => undefined} look={deskLook} /> : mobileMenuOptions.desktopFlyout ? <DesktopFlyout items={item.children} look={deskLook} card={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, borderRadius: 16, color: t.colors.ink }} /> : item.children.map(c => (
+                      <ul data-nav-card className="m-0 list-none p-2" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, borderRadius: 16, ...deskPanel() }}>
+                        {mobileMenuOptions.desktopCustom ? <DesktopSubMenu items={item.children} parent={item} look={deskLook} card={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, borderRadius: 16, color: t.colors.ink }} /> : item.children.map(c => (
                           <li key={c.id}>
                             <NavAnchor link={c.link} navStyle={c.style} className="block rounded-xl px-4 py-2.5 text-sm no-underline hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]" style={{ color: t.colors.ink }}>{cased('megaLink', c.label)}<NavBadge badge={c.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
                             {c.children.map(g => (
-                              <NavAnchor key={g.id} link={g.link} navStyle={g.style} className="block rounded-xl px-4 py-1.5 pl-7 text-[13px] no-underline hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]" style={{ color: t.colors.inkMuted }}>{cased('megaLink', g.label)}<NavBadge badge={g.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
+                              <NavAnchor key={g.id} link={g.link} navStyle={g.style} className="block rounded-xl px-4 py-1.5 pl-7 text-[13px] no-underline hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]" style={{ color: t.colors.inkMuted, ...deskSubStyle() }}>{cased('megaLink', g.label)}<NavBadge badge={g.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
                             ))}
                           </li>
                         ))}

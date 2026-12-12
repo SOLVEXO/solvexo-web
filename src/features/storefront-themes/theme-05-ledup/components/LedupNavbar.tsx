@@ -14,7 +14,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavBadge } from '../../navigation/NavBadge';
-import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
+import { MobileAccordion, mobileMenuOptions, desktopMenuItems } from '../../navigation/mobileMenu';
 import { NavScrollRow } from '../../navigation/NavScrollRow';
 import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { useHeaderDrag } from '../../navigation/HeaderDragZones';
@@ -104,7 +104,7 @@ export function LedupNavbar() {
           <NavScrollRow mode={o.menuOverflow} more={{ label: ts('nav.more', 'More'), render: from => <NavMoreList items={items.slice(from)} accent="#4b423b" accentInk="#ffffff" /> }} ariaLabel={ts('nav.main', 'Main')} className="ld-glass-pill" navClassName="items-center [justify-content:safe_center] [&>*]:shrink-0" wrapClassName="flex-wrap justify-center"
             arrow={{ bg: '#ffffff', fg: '#4b423b', border: '#e2dedb', radius: 9999, fade: 'rgba(246,246,246,.96)' }}>
             {hd.menuHandle}
-            {items.map(it => {
+            {desktopMenuItems(items, () => false).map(it => {
               const hasKids = it.children.length > 0;
               if (!hasKids) {
                 return <NavAnchor key={it.id} link={it.link} navStyle={it.style} className="ld-navlink" dragProps={hd.navItemProps(it.id, !header?.menuId)} onMouseEnter={() => setMegaId(null)}>{cased('menu', it.label)}<NavBadge badge={it.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></NavAnchor>;

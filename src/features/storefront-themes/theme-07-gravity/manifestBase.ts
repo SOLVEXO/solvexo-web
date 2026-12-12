@@ -114,7 +114,7 @@ export const baseManifest: ThemeManifest = {
   themeSettingsFields: [
     ...TEXT_CASE_FIELDS,
     ...PAGE_BG_FIELDS,
-    ...mobileMenuFields(true, false),
+    ...mobileMenuFields(true, false, 'panel'),
     ...SPECS_FIELDS,
     ...CARD_BORDER_FIELDS,
     { key: 'cardTag', label: 'Info line above the name', group: 'Product cards', control: { kind: 'select', options: [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }] }, helpText: 'Show a small line (vendor or category) above the product name.' },

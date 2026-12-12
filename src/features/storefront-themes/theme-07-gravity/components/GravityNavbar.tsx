@@ -110,7 +110,7 @@ export function GravityNavbar() {
                       {hasKids && <ChevronDown className="gx-chev" aria-hidden />}
                     </NavAnchor>
                     {hasKids && !mega && (mobileMenuOptions.desktopAccordion
-                      ? <ul className="gx-dd" style={{ maxHeight: '70vh', overflowY: 'auto', minWidth: 280 }}><MobileAccordion items={it.children} parent={it} onNavigate={() => undefined} look={accordionLook} /></ul>
+                      ? <ul className="gx-dd" style={{ maxHeight: '70vh', overflowY: 'auto', minWidth: 280 }}><MobileAccordion items={it.children} parent={it} onNavigate={() => undefined} look={accordionLook} desktop /></ul>
                       : <DropList items={it.children} />)}
                     {hasKids && mega && <GravityMegaMenu item={it} />}
                   </div>

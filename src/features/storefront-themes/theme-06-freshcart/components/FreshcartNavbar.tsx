@@ -11,7 +11,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
-import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
+import { MobileAccordion, desktopMenuItems, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { useHeaderScroll } from '../../navigation/useHeaderScroll';
@@ -105,7 +105,7 @@ export function FreshcartNavbar() {
 
           <nav className="fc-nav hidden lg:flex items-center gap-8" aria-label={ts('nav.main', 'Main')}>
             {hd.menuHandle}
-            {items.map(it => (
+            {desktopMenuItems(items, () => false).map(it => (
               <NavAnchor key={it.id} link={it.link} navStyle={it.style} dragProps={hd.navItemProps(it.id, !header?.menuId)}
                 onMouseEnter={it.children.length > 0 ? () => setMega(it.id) : undefined}
                 onFocus={it.children.length > 0 ? () => setMega(it.id) : undefined}

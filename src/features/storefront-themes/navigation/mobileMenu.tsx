@@ -1,12 +1,12 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, Minus, Plus } from 'lucide-react';
 import type { ResolvedStorefrontNavItem } from '@/features/storefront/StorefrontContext';
 import { ts } from '@/utils/tStatic';
 import type { ThemeSettingsFieldDef } from '../themeManifest';
 import { NavAnchor } from './NavAnchor';
 
 /** Menu options shared by every theme (seller settings `custom.menuStyleDesktop`, `custom.mobileMenu*`). Set by each theme's settings reader. */
-export const mobileMenuOptions = { onlyOneOpen: true, viewAll: true, desktopAccordion: false, desktopFlyout: false, desktopFlyoutClick: false, desktopParentsOnly: false, phoneFlat: false };
+export const mobileMenuOptions = { onlyOneOpen: true, viewAll: true, desktopAccordion: false, desktopFlyout: false, desktopFlyoutClick: false, desktopColumns: false, desktopDrill: false, desktopCustom: false, desktopParentsOnly: false, desktopArrow: 'chevron' as 'chevron' | 'plus' | 'none', desktopWidth: 'auto', desktopRadius: 'default', desktopShadow: 'default', desktopSubSize: 'default', desktopSubIndent: 'default', phoneFlat: false };
 
 /** `phoneDefault` = how the theme's phone menu looked before this option existed, so saved stores do not change. */
 export function readMobileMenu(ts: Record<string, unknown> | undefined | null, phoneDefault: 'accordion' | 'flat' = 'accordion'): void {
@@ -16,19 +16,51 @@ export function readMobileMenu(ts: Record<string, unknown> | undefined | null, p
   mobileMenuOptions.desktopAccordion = desk === 'accordion';
   mobileMenuOptions.desktopFlyout = desk === 'flyout' || desk === 'flyout-click';
   mobileMenuOptions.desktopFlyoutClick = desk === 'flyout-click';
+  mobileMenuOptions.desktopColumns = desk === 'columns';
+  mobileMenuOptions.desktopDrill = desk === 'drill';
+  mobileMenuOptions.desktopCustom = mobileMenuOptions.desktopAccordion || mobileMenuOptions.desktopFlyout || mobileMenuOptions.desktopColumns || mobileMenuOptions.desktopDrill;
   mobileMenuOptions.desktopParentsOnly = desk === 'parents';
+  const pick = (v: unknown) => (typeof v === 'string' && v ? v : 'default');
+  mobileMenuOptions.desktopArrow = ts?.menuArrowDesktop === 'plus' || ts?.menuArrowDesktop === 'none' ? ts.menuArrowDesktop : 'chevron';
+  mobileMenuOptions.desktopWidth = pick(ts?.menuPanelWidth);
+  mobileMenuOptions.desktopRadius = pick(ts?.menuPanelRadius);
+  mobileMenuOptions.desktopShadow = pick(ts?.menuPanelShadow);
+  mobileMenuOptions.desktopSubSize = pick(ts?.menuSubSize);
+  mobileMenuOptions.desktopSubIndent = pick(ts?.menuSubIndent);
   const phone = ts?.mobileMenuStyle;
   mobileMenuOptions.phoneFlat = (phone === 'flat' || phone === 'accordion' ? phone : phoneDefault) === 'flat';
 }
 
-const DESKTOP_FIELD: ThemeSettingsFieldDef = { key: 'custom.menuStyleDesktop', label: 'Dropdown style (large screens)', group: 'Mega menu', control: { kind: 'select', options: [{ value: 'normal', label: 'Normal dropdown (all sub-items shown)' }, { value: 'accordion', label: 'Accordion list (tap the arrow to open)' }, { value: 'flyout', label: 'Side flyout (opens on hover)' }, { value: 'flyout-click', label: 'Side flyout (opens on click)' }, { value: 'parents', label: 'Main names only (no sub-items)' }] }, helpText: 'How a menu item with sub-items opens on computers. Accordion: each arrow opens just its own sub-items. Side flyout: sub-items open in a panel beside the item. Main names only hides sub-items. Mega menu items keep their own layout.' };
+const opt = (value: string, label: string) => ({ value, label });
+const DESK_HELP = 'How a menu item with sub-items opens on computers. Mega menu items keep their own layout.';
+const NORMAL = opt('normal', 'Normal dropdown (all sub-items shown)');
+const ACCORDION = opt('accordion', 'Accordion list (tap the arrow to open)');
+const PARENTS = opt('parents', 'Main names only (no sub-items)');
+const deskSelect = (options: { value: string; label: string }[], helpText: string): ThemeSettingsFieldDef => ({ key: 'custom.menuStyleDesktop', label: 'Dropdown style (large screens)', group: 'Mega menu', control: { kind: 'select', options }, helpText });
+const sel = (key: string, label: string, options: { value: string; label: string }[], helpText?: string): ThemeSettingsFieldDef => ({ key: `custom.${key}`, label, group: 'Mega menu', control: { kind: 'select', options }, helpText });
 
-/** Same field without the side-flyout / main-names-only choices, for themes whose desktop menu is a full-width panel. */
-const DESKTOP_FIELD_BASIC: ThemeSettingsFieldDef = { ...DESKTOP_FIELD, control: { kind: 'select', options: [{ value: 'normal', label: 'Normal dropdown' }, { value: 'accordion', label: 'Accordion list (tap the arrow to open)' }] }, helpText: 'How a menu item with sub-items opens on computers. Accordion shows only the main names; each arrow opens just its own sub-items (any depth). Mega menu items keep their own layout.' };
+/** `full`: every style (normal, accordion, side flyout, columns, two-column, main names) plus the look controls.
+ *  `panel`: themes whose desktop menu is a full-width panel (normal, accordion, main names). `minimal`: normal or main names only. */
+export type DesktopMenuMode = 'full' | 'panel' | 'minimal';
+const ARROW_FIELD = sel('menuArrowDesktop', 'Dropdown arrow', [opt('chevron', 'Arrow  >'), opt('plus', 'Plus / minus  +  \u2212'), opt('none', 'No arrow (flyout opens on hover only)')], 'The mark beside an item that has sub-items, in the accordion and side flyout styles.');
+const desktopFields = (mode: DesktopMenuMode): ThemeSettingsFieldDef[] => {
+  if (mode === 'minimal') return [deskSelect([NORMAL, PARENTS], DESK_HELP + ' Main names only hides the sub-items.')];
+  if (mode === 'panel') return [deskSelect([NORMAL, ACCORDION, PARENTS], DESK_HELP + ' Accordion: each arrow opens just its own sub-items. Main names only hides the sub-items.'), ARROW_FIELD];
+  return [
+    deskSelect([NORMAL, ACCORDION, opt('flyout', 'Side flyout (opens on hover)'), opt('flyout-click', 'Side flyout (opens on click)'), opt('columns', 'Columns (sub-items grouped under headings)'), opt('drill', 'Two-column (main items left, sub-items right)'), PARENTS],
+      DESK_HELP + ' Accordion: each arrow opens its own sub-items. Side flyout: sub-items open in a panel beside the item. Columns and two-column show everything in one wide panel.'),
+    ARROW_FIELD,
+    sel('menuPanelWidth', 'Dropdown width', [opt('default', 'Automatic'), opt('narrow', 'Narrow'), opt('wide', 'Wide'), opt('extra-wide', 'Extra wide')]),
+    sel('menuPanelRadius', 'Dropdown corners', [opt('default', 'Theme default'), opt('square', 'Square'), opt('soft', 'Slightly rounded'), opt('round', 'Rounded'), opt('pill', 'Very rounded')]),
+    sel('menuPanelShadow', 'Dropdown shadow', [opt('default', 'Theme default'), opt('none', 'None'), opt('soft', 'Soft'), opt('strong', 'Strong')]),
+    sel('menuSubSize', 'Sub-item text size', [opt('default', 'Theme default'), opt('small', 'Small'), opt('medium', 'Medium'), opt('large', 'Large')]),
+    sel('menuSubIndent', 'Sub-item indent', [opt('default', 'Theme default'), opt('none', 'No indent'), opt('small', 'Small'), opt('large', 'Large')]),
+  ];
+};
 
-/** `desktop`: add the large-screen dropdown choice (only for themes whose desktop menu has a plain dropdown). `desktopExtras`: also offer the side flyout and main-names-only styles. */
-export const mobileMenuFields = (desktop: boolean, phone = true, desktopExtras = true): ThemeSettingsFieldDef[] => [
-  ...(desktop ? [desktopExtras ? DESKTOP_FIELD : DESKTOP_FIELD_BASIC] : []),
+/** `desktop`: add the large-screen dropdown choice (only for themes whose desktop menu has a plain dropdown). `mode`: which styles that theme can offer. */
+export const mobileMenuFields = (desktop: boolean, phone = true, mode: DesktopMenuMode = 'full'): ThemeSettingsFieldDef[] => [
+  ...(desktop ? desktopFields(mode) : []),
   ...(phone ? [{ key: 'custom.mobileMenuStyle', label: 'Phone menu style', group: 'Mega menu', control: { kind: 'select', options: [{ value: 'accordion', label: 'Accordion (tap the arrow to open)' }, { value: 'flat', label: 'Flat list (everything visible)' }] }, helpText: 'Accordion keeps the phone menu short: each arrow opens only its own sub-items. Flat shows every item at once.' } as ThemeSettingsFieldDef] : []),
   { key: 'custom.mobileMenuOpen', label: 'Accordion: open sections', group: 'Mega menu', control: { kind: 'select', options: [{ value: 'one', label: 'One at a time' }, { value: 'many', label: 'Several at once' }] }, helpText: 'Used when the menu is an accordion (phone, or large screens if you chose it). "One at a time" closes the others when one opens.' },
   { key: 'custom.mobileMenuViewAll', label: 'Accordion: "View all" link', group: 'Mega menu', control: { kind: 'select', options: [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }] }, helpText: 'Adds a "View all" link at the top of each opened section (only for items that have their own link).' },
@@ -51,7 +83,7 @@ interface Look {
 
 /** Headless nested accordion (any depth): each entry with children gets a chevron toggle; the theme supplies only the
  *  look. Honours "one at a time" and the "View all" link. `flat` shows every level at once, with no toggles. */
-export function MobileAccordion({ items, onNavigate, look, parent, depth = 0, flat = false }: { items: ResolvedStorefrontNavItem[]; onNavigate: () => void; look: Look; parent?: ResolvedStorefrontNavItem; depth?: number; flat?: boolean }) {
+export function MobileAccordion({ items, onNavigate, look, parent, depth = 0, flat = false, desktop = false }: { items: ResolvedStorefrontNavItem[]; onNavigate: () => void; look: Look; parent?: ResolvedStorefrontNavItem; depth?: number; flat?: boolean; desktop?: boolean }) {
   const [ids, setIds] = useState<string[]>([]);
   const toggle = (id: string) => setIds(cur => cur.includes(id) ? cur.filter(x => x !== id) : mobileMenuOptions.onlyOneOpen ? [id] : [...cur, id]);
   const viewAll = !flat && !!parent && mobileMenuOptions.viewAll && hasLink(parent) && !hasOwnViewAll(items);
@@ -66,7 +98,8 @@ export function MobileAccordion({ items, onNavigate, look, parent, depth = 0, fl
         const kids = it.children.length > 0;
         const open = flat || ids.includes(it.id);
         const text = look.label(it, depth);
-        const lp = look.link(depth);
+        const lp0 = look.link(depth);
+        const lp = desktop && depth > 0 ? { ...lp0, style: { ...lp0.style, ...deskSubStyle() } } : lp0;
         const row = look.row?.(depth);
         return (
           <li key={it.id} style={{ listStyle: 'none' }}>
@@ -76,13 +109,13 @@ export function MobileAccordion({ items, onNavigate, look, parent, depth = 0, fl
                 : <NavAnchor link={it.link} navStyle={it.style} onClick={onNavigate} {...lp} className={`${lp.className ?? ''} flex-1`}>{text}</NavAnchor>}
               {kids && !flat && (
                 <button type="button" onClick={() => toggle(it.id)} aria-expanded={open} aria-label={`${open ? 'Collapse' : 'Expand'} ${it.label}`} className={look.toggle.className} style={look.toggle.style}>
-                  <ChevronDown size={18} aria-hidden style={{ transition: 'transform .2s', transform: open ? 'rotate(180deg)' : undefined }} />
+                  {desktop && mobileMenuOptions.desktopArrow === 'plus' ? (open ? <Minus size={16} aria-hidden /> : <Plus size={16} aria-hidden />) : <ChevronDown size={18} aria-hidden style={{ transition: 'transform .2s', transform: open ? 'rotate(180deg)' : undefined }} />}
                 </button>
               )}
             </div>
             {kids && open && (
               <ul className="m-0 list-none p-0" style={look.panel?.(depth)}>
-                <MobileAccordion items={it.children} onNavigate={onNavigate} look={look} parent={it} depth={depth + 1} flat={flat} />
+                <MobileAccordion items={it.children} onNavigate={onNavigate} look={look} parent={it} depth={depth + 1} flat={flat} desktop={desktop} />
               </ul>
             )}
           </li>
@@ -103,7 +136,8 @@ export function DesktopFlyout({ items, look, card, onNavigate, depth = 0 }: { it
       {items.map(it => {
         const kids = it.children.length > 0;
         const open = openId === it.id;
-        const lp = look.link(depth);
+        const lp0 = look.link(depth);
+        const lp = depth > 0 ? { ...lp0, style: { ...lp0.style, ...deskSubStyle() } } : lp0;
         return (
           <li key={it.id} className="relative" style={{ listStyle: 'none' }}
             onMouseEnter={!click && kids ? () => setOpenId(it.id) : undefined}
@@ -111,11 +145,14 @@ export function DesktopFlyout({ items, look, card, onNavigate, depth = 0 }: { it
             onKeyDown={kids ? e => { if (e.key === 'Escape') setOpenId(null); } : undefined}>
             <div className="flex items-center rounded-xl hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]">
               <NavAnchor link={it.link} navStyle={it.style} onClick={onNavigate} {...lp} className={`${lp.className ?? ''} flex-1`}>{look.label(it, depth)}</NavAnchor>
-              {kids && (
+              {kids && mobileMenuOptions.desktopArrow !== 'none' && (
                 <button type="button" onClick={() => setOpenId(open ? null : it.id)} aria-expanded={open} aria-label={`${open ? 'Close' : 'Open'} ${it.label}`}
                   className="shrink-0 cursor-pointer border-0 bg-transparent px-2 py-1 text-inherit">
-                  <ChevronRight size={14} aria-hidden />
+                  {mobileMenuOptions.desktopArrow === 'plus' ? (open ? <Minus size={14} aria-hidden /> : <Plus size={14} aria-hidden />) : <ChevronRight size={14} aria-hidden />}
                 </button>
+              )}
+              {kids && click && mobileMenuOptions.desktopArrow === 'none' && (
+                <button type="button" onClick={() => setOpenId(open ? null : it.id)} aria-expanded={open} aria-label={`${open ? 'Close' : 'Open'} ${it.label}`} className="shrink-0 cursor-pointer border-0 bg-transparent px-2 py-1 text-inherit"><ChevronRight size={14} aria-hidden /></button>
               )}
             </div>
             {kids && open && (
@@ -133,3 +170,103 @@ export function DesktopFlyout({ items, look, card, onNavigate, depth = 0 }: { it
 /** "Main names only" (large screens): drop sub-items from the desktop bar, but keep mega-menu entries as they are. The phone menu keeps using the full list. */
 export const desktopMenuItems = (items: ResolvedStorefrontNavItem[], isMega: (i: ResolvedStorefrontNavItem) => boolean): ResolvedStorefrontNavItem[] =>
   mobileMenuOptions.desktopParentsOnly ? items.map(i => (isMega(i) ? i : { ...i, children: [] })) : items;
+
+const PANEL_WIDTH: Record<string, number> = { narrow: 200, wide: 320, 'extra-wide': 400 };
+const PANEL_RADIUS: Record<string, number> = { square: 0, soft: 8, round: 16, pill: 24 };
+const PANEL_SHADOW: Record<string, string> = { none: 'none', soft: '0 6px 18px -8px rgba(0,0,0,.22)', strong: '0 18px 44px -10px rgba(0,0,0,.4)' };
+const SUB_SIZE: Record<string, number> = { small: 12, medium: 14, large: 16 };
+const SUB_INDENT: Record<string, number> = { none: 0, small: 16, large: 32 };
+
+/** Extra style for the large-screen dropdown panel from the seller's look settings (width, corners, shadow) and the style's own needs. Spread it last into the panel's style. */
+export function deskPanel(): CSSProperties {
+  const o = mobileMenuOptions;
+  const st: CSSProperties = {};
+  if (o.desktopAccordion) Object.assign(st, { maxHeight: '70vh', overflowY: 'auto', minWidth: 260 });
+  if (o.desktopColumns) st.minWidth = 'min(640px, 90vw)';
+  if (o.desktopDrill) st.minWidth = 'min(560px, 90vw)';
+  const w = PANEL_WIDTH[o.desktopWidth];
+  if (w && !o.desktopColumns && !o.desktopDrill) st.minWidth = w;
+  const r = PANEL_RADIUS[o.desktopRadius];
+  if (r !== undefined) st.borderRadius = r;
+  const sh = PANEL_SHADOW[o.desktopShadow];
+  if (sh) st.boxShadow = sh;
+  return st;
+}
+
+/** Text size and indent for sub-items (items under the first level), from the seller's settings. Empty when left on the theme default. */
+export function deskSubStyle(): CSSProperties {
+  const o = mobileMenuOptions;
+  const st: CSSProperties = {};
+  const fs = SUB_SIZE[o.desktopSubSize];
+  if (fs) st.fontSize = fs;
+  const ind = SUB_INDENT[o.desktopSubIndent];
+  if (ind !== undefined) st.paddingInlineStart = ind + 16;
+  return st;
+}
+
+/** "Columns" style: each sub-item becomes a column heading with its own sub-items listed below it, in one wide panel. */
+function DesktopColumns({ items, look, onNavigate }: { items: ResolvedStorefrontNavItem[]; look: Look; onNavigate?: () => void }) {
+  return (
+    <li style={{ listStyle: 'none' }}>
+      <div className="grid gap-x-6 gap-y-4 p-1" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+        {items.map(c => {
+          const head = look.link(0);
+          const sub = look.link(1);
+          return (
+            <div key={c.id} className="min-w-0">
+              <NavAnchor link={c.link} navStyle={c.style} onClick={onNavigate} {...head} style={{ ...head.style, fontWeight: 700 }}>{look.label(c, 0)}</NavAnchor>
+              <ul className="m-0 list-none p-0">
+                {c.children.map(g => (
+                  <li key={g.id}><NavAnchor link={g.link} navStyle={g.style} onClick={onNavigate} {...sub} style={{ ...sub.style, ...deskSubStyle() }}>{look.label(g, 1)}</NavAnchor></li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </li>
+  );
+}
+
+/** "Two-column" style: the main sub-items on the left; hovering one shows its own sub-items on the right. */
+function DesktopDrill({ items, look, onNavigate }: { items: ResolvedStorefrontNavItem[]; look: Look; onNavigate?: () => void }) {
+  const [id, setId] = useState<string | null>(items[0]?.id ?? null);
+  const cur = items.find(i => i.id === id) ?? items[0];
+  const sub = look.link(1);
+  return (
+    <li style={{ listStyle: 'none' }}>
+      <div className="flex gap-4">
+        <ul className="m-0 list-none p-0" style={{ minWidth: 200 }}>
+          {items.map(c => (
+            <li key={c.id} onMouseEnter={() => setId(c.id)} onFocus={() => setId(c.id)}>
+              <div className={`flex items-center ${c.id === cur?.id ? 'bg-[color-mix(in_srgb,currentColor_8%,transparent)]' : ''}`} style={{ borderRadius: 10 }}>
+                <NavAnchor link={c.link} navStyle={c.style} onClick={onNavigate} {...look.link(0)} className={`${look.link(0).className ?? ''} flex-1`}>{look.label(c, 0)}</NavAnchor>
+                {c.children.length > 0 && <ChevronRight size={14} aria-hidden className="me-2 shrink-0" />}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <ul className="m-0 min-w-0 flex-1 list-none border-s p-0 ps-4" style={{ borderColor: 'color-mix(in srgb, currentColor 14%, transparent)' }}>
+          {cur && cur.children.map(g => (
+            <li key={g.id}><NavAnchor link={g.link} navStyle={g.style} onClick={onNavigate} {...sub} style={{ ...sub.style, ...deskSubStyle() }}>{look.label(g, 1)}</NavAnchor></li>
+          ))}
+          {cur && cur.children.length === 0 && (cur.link.to || cur.link.href) && (
+            <li><NavAnchor link={cur.link} navStyle={cur.style} onClick={onNavigate} {...sub}><span style={{ fontWeight: 600 }}>{ts('nav.viewAll', 'View all')}</span></NavAnchor></li>
+          )}
+        </ul>
+      </div>
+    </li>
+  );
+}
+
+/** The seller-chosen large-screen sub-menu (accordion, side flyout, columns or two-column) for a menu item's children.
+ *  Themes render this when `mobileMenuOptions.desktopCustom` is set and otherwise keep their own normal dropdown. */
+export function DesktopSubMenu({ items, parent, look, card, onNavigate }: { items: ResolvedStorefrontNavItem[]; parent?: ResolvedStorefrontNavItem; look: Look; card: CSSProperties; onNavigate?: () => void }) {
+  const o = mobileMenuOptions;
+  const go = onNavigate ?? (() => undefined);
+  if (o.desktopAccordion) return <MobileAccordion items={items} parent={parent} onNavigate={go} look={look} desktop />;
+  if (o.desktopFlyout) return <DesktopFlyout items={items} look={look} card={{ ...card, ...deskPanel() }} onNavigate={onNavigate} />;
+  if (o.desktopColumns) return <DesktopColumns items={items} look={look} onNavigate={onNavigate} />;
+  if (o.desktopDrill) return <DesktopDrill items={items} look={look} onNavigate={onNavigate} />;
+  return null;
+}
