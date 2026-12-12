@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="96" viewBox="0 0 420 96" role="img" aria-label="Pearl Dental Care">
+  <circle cx="48" cy="48" r="38" fill="#0E7C86"/>
+  <path d="M34 30c5-6 11-6 14-3 3-3 9-3 14 3 5 6 3 16-1 24-3 6-4 16-8 16-3 0-3-9-5-9s-2 9-5 9c-4 0-5-10-8-16-4-8-6-18-1-24z" fill="#F6FBFC"/>
+  <text x="104" y="52" font-family="Sora, Helvetica, Arial, sans-serif" font-size="36" font-weight="600" fill="#10233A">Pearl</text>
+  <text x="104" y="78" font-family="Plus Jakarta Sans, Helvetica, Arial, sans-serif" font-size="15" letter-spacing="4" fill="#0E7C86">DENTAL CARE</text>
+</svg>
