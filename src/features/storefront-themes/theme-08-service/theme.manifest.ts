@@ -30,6 +30,10 @@ const STYLES: ThemeStylePreset[] = [
     settings: { ...DEFAULTS, bgColor: '#FBF7F2', textColor: '#2B2320', primaryColor: '#9C6B4F', accentColor: '#9C6B4F', borderColor: '#E8DDD3', saleColor: '#B4453A', starColor: '#C9A24D', headingColor: '#2B2320',
       font: 'DM Sans', headingFont: 'Cormorant Garamond', headingWeight: 'medium', headingTracking: 'tight', headingScale: 'large', buttonStyle: 'solid', buttonRadius: 'full', inputRadius: 'medium', sectionRadius: 'large',
       cardStyle: 'flat', cardHover: 'lift', themeSettings: { svcShape: 'rounded', svcCardStyle: 'flat', svcDarkColor: '#2B2320', svcHighlight: '#E9D5C3', svcFooterTone: 'dark', svcTopBar: 'hide', svcBookPosition: 'right' } } },
+  { id: 'dental', name: 'Dental clinic (dentist, orthodontist)', description: 'Fresh white and pale-blue pages, a teal accent, a clean geometric headline and pill buttons. The look of the Pearl Dental Care demo store.',
+    settings: { ...DEFAULTS, bgColor: '#F6FBFC', textColor: '#10233A', primaryColor: '#0E7C86', accentColor: '#0E7C86', borderColor: '#D7E7EB', saleColor: '#C2410C', starColor: '#F2B135', headingColor: '#10233A',
+      font: 'Plus Jakarta Sans', headingFont: 'Sora', headingWeight: 'semibold', headingTracking: 'tight', headingScale: 'large', buttonStyle: 'solid', buttonRadius: 'full', inputRadius: 'large', sectionRadius: 'large',
+      cardStyle: 'flat', cardHover: 'lift', themeSettings: { svcShape: 'pill', svcCardStyle: 'shadow', svcDarkColor: '#10233A', svcHighlight: '#BDEFF0', svcFooterTone: 'dark', svcTopBar: 'show', svcBookPosition: 'right' } } },
   { id: 'mono', name: 'Mono', description: 'Black and white, square corners, no frames. Quiet and fast.',
     settings: { ...DEFAULTS, bgColor: '#FFFFFF', textColor: '#111111', primaryColor: '#111111', headingWeight: 'medium', cardStyle: 'flat', themeSettings: { svcShape: 'square', svcCardStyle: 'flat', svcDarkColor: '#111111' } } },
 ];
