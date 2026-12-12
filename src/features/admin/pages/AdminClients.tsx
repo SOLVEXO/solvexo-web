@@ -37,8 +37,9 @@ const TABS: Tab[] = [
   { id: 'moderation', label: 'Moderation', icon: <Shield size={14} /> },
 ];
 
-function initialsOf(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
+/** An account can have no name yet (signed up by e-mail code only): the initials then come from the e-mail, else a dash. */
+function initialsOf(name: string | null | undefined, email?: string | null) {
+  return String(name || email || '').split(/[\s@]+/).filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
 }
 
 // ── Clients Manage — one page for everything about the businesses/sellers
@@ -91,11 +92,11 @@ export function AdminClients() {
       render: (u) => (
         <div className="flex items-center gap-[10px]">
           <div className="w-7 h-7 rounded-full bg-brand-pale-orange text-brand-deep-orange text-[9px] font-bold flex items-center justify-center shrink-0">
-            {initialsOf(u.name)}
+            {initialsOf(u.name, u.email)}
           </div>
           <div className="min-w-0">
             <p className="text-[12px] font-semibold text-charcoal flex items-center gap-1.5">
-              {u.name}
+              {u.name || u.email || 'No name yet'}
               {u.status !== 'active' && <StatusBadge status={u.status} size="sm" />}
             </p>
             <p className="text-[11px] text-slate truncate max-w-[220px]">{u.email}</p>
