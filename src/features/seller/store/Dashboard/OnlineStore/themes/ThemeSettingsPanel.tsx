@@ -1,6 +1,9 @@
 import '@/features/storefront-themes/editorThemes';
 
-import { Loader2, RotateCcw, Undo2, Redo2, History, Search, ChevronDown } from 'lucide-react';
+import { Loader2, RotateCcw, Undo2, Redo2, History, Search, ChevronDown, SlidersHorizontal, Share2 } from 'lucide-react';
+import { Fragment } from 'react';
+import { ChromeGroupCard } from './ChromeGroupCard';
+
 import { FloatingContactSettings } from '../../Manage/FloatingContactSettings';
 import { useEffect } from 'react';
 import { useStoreFonts } from '@/utils/customFonts';
@@ -57,6 +60,9 @@ function ColorField({ heading, value, onChange }: { heading: string; value: stri
     </Field>
   );
 }
+
+/** Small uppercase label above a run of rows — same as "Header" / "Home — Body" in the Sections list. */
+const ROW_HEADING = 'text-[10.5px] leading-none font-bold uppercase tracking-wide text-slate px-1 mt-1 -mb-0.5';
 
 function SaveButton({ onClick, saving, label: text }: { onClick: () => void; saving: boolean; label: string }) {
   return (
@@ -492,7 +498,8 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
   // Groups are closed cards (Colors starts open); a search shows every matching group open.
 
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set(['Colors']));
-  const toggleGroup = (group: string) => setOpenGroups(prev => { const next = new Set(prev); if (next.has(group)) next.delete(group); else next.add(group); return next; });
+  // One row open at a time, like the Sections list — opening a row shows just that part.
+  const toggleGroup = (group: string) => setOpenGroups(prev => (prev.has(group) ? new Set<string>() : new Set([group])));
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let scrollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -674,7 +681,7 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="sticky top-[65px] z-10 flex items-center gap-2 flex-wrap justify-between bg-white border border-bone rounded-2xl px-3 py-2.5 shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+      <div className="sticky top-[65px] lg:top-0 z-10 flex items-center gap-2 flex-wrap justify-between bg-white border border-bone rounded-2xl px-3 py-2.5 shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
         <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1">Theme Settings</p>
         <div className="flex items-center gap-2 flex-wrap">
           <button onClick={editor.undo} disabled={!editor.canUndo} title="Undo" className="p-2 rounded-lg border border-bone bg-white text-charcoal disabled:opacity-40 cursor-pointer"><Undo2 size={15} /></button>
@@ -711,18 +718,19 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search theme settings" placeholder="Search settings, e.g. font, button, color" className={`${inp} pl-9`} />
       </div>
 
+      {!query.trim() && <p className={ROW_HEADING}>Style</p>}
       {!query.trim() && <BrandKitCard storeId={storeId} installedThemeId={installedThemeId} current={c} showAccent={manifest.themeSettingsFields.some(f => f.key === 'accentColor')} onApply={set} />}
-
-      {!query.trim() && <SettingsTransfer manifest={manifest} current={c} onImport={(patch, count) => { set(patch); flash(true, `Imported ${count} settings. Save or Publish to keep them.`); }} onError={msg => flash(false, msg)} />}
-
       {!query.trim() && <ThemeStyles manifest={manifest} current={c} onApply={(patch, label) => { set(patch); flash(true, label === 'Defaults' ? 'Reset to default settings. Save or Publish to keep it.' : `${label} style applied. Save or Publish to keep it.`); }} />}
 
       {GROUP_ORDER.map(group => {
         const q = query.trim().toLowerCase();
         const fields = manifest.themeSettingsFields.filter(f => f.group === group && (!f.showIf || f.showIf(c.themeSettings ?? {})) && (!q || `${f.label} ${f.helpText ?? ''} ${group}`.toLowerCase().includes(q)));
         if (fields.length === 0) return null;
+        const heading = !q && group === GROUP_ORDER.find(g => manifest.themeSettingsFields.some(f => f.group === g)) ? <p className={ROW_HEADING}>Settings</p> : null;
         return (
-          <Collapsible key={group} title={group} hint={`${fields.length} ${fields.length === 1 ? 'setting' : 'settings'}`} open={!!q || openGroups.has(group)} onToggle={() => toggleGroup(group)}>
+          <Fragment key={group}>
+          {heading}
+          <ChromeGroupCard title={group} subtitle={`${fields.length} ${fields.length === 1 ? 'setting' : 'settings'}`} icon={<SlidersHorizontal size={15} />} open={!!q || openGroups.has(group)} onToggle={() => toggleGroup(group)}>
             <div className={GROUP_GRID[Math.min(fields.length, 2)]}>
               {fields.map(field => {
                 const role = group === 'Colors' ? COLOR_KEY_ROLE[field.key] : undefined;
@@ -743,15 +751,19 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
                 );
               })}
             </div>
-          </Collapsible>
+          </ChromeGroupCard>
+          </Fragment>
         );
       })}
 
       {(!query.trim() || 'social media links whatsapp floating contact bar call icons'.includes(query.trim().toLowerCase())) && (
-        <Collapsible title="Social media links" hint="WhatsApp and social icons — pin them to a spot or place them anywhere" open={!!query.trim() || floatingOpen} onToggle={() => setFloatingOpen(o => !o)}>
+        <ChromeGroupCard title="Social media links" subtitle="WhatsApp and social icons" icon={<Share2 size={15} />} open={!!query.trim() || openGroups.has('__social')} onToggle={() => toggleGroup('__social')}>
           <FloatingContactSettings canManage compact />
-        </Collapsible>
+        </ChromeGroupCard>
       )}
+
+      {!query.trim() && <p className={ROW_HEADING}>Tools</p>}
+      {!query.trim() && <SettingsTransfer manifest={manifest} current={c} onImport={(patch, count) => { set(patch); flash(true, `Imported ${count} settings. Save or Publish to keep them.`); }} onError={msg => flash(false, msg)} />}
 
       {!query.trim() && (
       <SavedPalettes
