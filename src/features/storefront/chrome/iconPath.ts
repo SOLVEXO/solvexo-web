@@ -3,7 +3,7 @@
  * without loading any icon library. Only path-data characters are accepted: there is no way to smuggle markup in, and
  * we build the <svg>/<path> ourselves. The API applies the same rule.
  */
-export const ICON_PATH_MAX = 8000;
+export const ICON_PATH_MAX = 20000;
 const PATH_CHARS = /^[MmLlHhVvCcSsQqTtAaZz0-9eE\s,.+-]+$/;
 
 export function isSafeIconPath(d: unknown): d is string {
