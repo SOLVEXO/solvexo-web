@@ -5,6 +5,7 @@
 // the same file and replaces the plain block on mount (it is hidden at once for visitors with JavaScript).
 import { MANUALS } from '../features/buyer/data/manuals';
 import { SELLER_FAQ, faqPageJsonLd, type SellerFaq } from '../features/buyer/data/sellerFaq';
+import { COMPARE_PAGES, getSeoPage } from '../features/buyer/data/seoPages';
 import { ALL_PLATFORM_PRODUCTS } from '../features/buyer/data/platformProducts';
 import { SOLUTIONS } from '../features/buyer/data/solutions';
 import { BLOG_AUTHOR, SORTED_BLOG_POSTS, getBlogPost, type BlogBlock } from '../features/buyer/data/blogPosts';
@@ -38,6 +39,7 @@ const NAV: { label: string; path: string }[] = [
   { label: 'About', path: '/about' },
   { label: 'FAQ', path: '/faq' },
   { label: 'Online store in Pakistan', path: '/online-store-pakistan' },
+  { label: 'Compare', path: '/compare' },
   { label: 'Book a demo', path: '/book-demo' },
   { label: 'Contact', path: '/contact-us' },
 ];
@@ -54,6 +56,8 @@ function crumbName(page: PublicPageSeo): string {
 function headingFor(page: PublicPageSeo): string {
   const post = blogSlug(page.path) ? getBlogPost(blogSlug(page.path)!) : undefined;
   if (post) return post.title; // the full title; the page title may be a shorter one for search results
+  const seo = getSeoPage(page.path);
+  if (seo) return seo.heading;
   return page.path === '/' ? 'Solvexo' : page.title.replace(/\s*\|\s*Solvexo( Blog)?$/, '');
 }
 
@@ -117,6 +121,27 @@ function contentFor(page: PublicPageSeo): string {
       `<h2>Questions</h2>${faqHtml(SELLER_FAQ)}`,
       `<p><a href="/pricing">See all plans and prices</a></p>`,
     ].join('');
+  }
+  const seo = getSeoPage(page.path);
+  if (seo) {
+    const table = seo.table ? [
+      `<h2>Solvexo and ${esc(seo.table.other)} side by side</h2>`,
+      `<table><thead><tr><th></th><th>Solvexo</th><th>${esc(seo.table.other)}</th></tr></thead><tbody>`,
+      ...seo.table.rows.map(r => `<tr><th>${esc(r.label)}</th><td>${esc(r.solvexo)}</td><td>${esc(r.other)}</td></tr>`),
+      '</tbody></table>',
+      `<p>${esc(seo.table.other)} details from ${esc(seo.table.source)}, checked ${seo.table.checked}. Check both sites before you decide.</p>`,
+    ] : [];
+    return [
+      `<p>${esc(seo.intro)}</p>`,
+      ...table,
+      ...seo.body.map(blockHtml),
+      `<h2>Questions</h2>${faqHtml(seo.faq)}`,
+      `<p><a href="/pricing">See all plans and prices</a></p>`,
+      seo.related.length ? `<h2>Also see</h2>${links(seo.related.map(path => ({ label: getSeoPage(path)?.shortName ?? path, path })))}` : '',
+    ].join('');
+  }
+  if (page.path === '/compare') {
+    return `<p>Side-by-side comparisons for sellers in Pakistan: prices, cash on delivery, POS, importers and who each platform suits.</p><h2>Comparisons</h2>${links(COMPARE_PAGES.map(p => ({ label: p.shortName, path: p.path })))}`;
   }
   if (page.path === '/blog') {
     return `<h2>Latest guides</h2>${links(SORTED_BLOG_POSTS.map(p => ({ label: p.title, path: `/blog/${p.slug}` })))}`;
@@ -187,6 +212,20 @@ export function structuredDataFor(page: PublicPageSeo): Record<string, unknown>[
     ];
   }
   if (page.path === '/faq' || page.path === '/online-store-pakistan') return [faqPageJsonLd(SELLER_FAQ)];
+  const seo = getSeoPage(page.path);
+  if (seo) {
+    const trail = seo.kind === 'compare'
+      ? [{ name: 'Compare', item: canonicalUrl('/compare') }, { name: seo.shortName, item: canonicalUrl(seo.path) }]
+      : [{ name: seo.shortName, item: canonicalUrl(seo.path) }];
+    return [
+      faqPageJsonLd(seo.faq),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [{ name: 'Solvexo', item: canonicalUrl('/') }, ...trail].map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })),
+      },
+    ];
+  }
   const m = /^\/(products|solutions)\/[^/]+$/.exec(page.path);
   if (!m) return [];
   const section = m[1] === 'products' ? 'Products' : 'Solutions';

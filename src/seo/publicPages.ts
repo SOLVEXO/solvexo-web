@@ -5,6 +5,7 @@
 import { ALL_PLATFORM_PRODUCTS } from '../features/buyer/data/platformProducts';
 import { SOLUTIONS } from '../features/buyer/data/solutions';
 import { SORTED_BLOG_POSTS } from '../features/buyer/data/blogPosts';
+import { SEO_PAGES } from '../features/buyer/data/seoPages';
 
 /** The one address search engines should index (solvexo.store redirects here; country paths canonicalise to it). */
 export const SITE_ORIGIN = 'https://www.solvexo.store';
@@ -152,7 +153,23 @@ const BLOG_PAGES: PublicPageSeo[] = [
   })),
 ];
 
-export const SITEMAP_PAGES: PublicPageSeo[] = [...STATIC_PAGES, ...PRODUCT_PAGES, ...SOLUTION_PAGES, ...BLOG_PAGES];
+/** Search landing pages ("shopify alternative pakistan") and the comparison pages, from one data file. */
+const SEO_LANDING_PAGES: PublicPageSeo[] = [
+  { path: '/compare', index: true, priority: 0.7, changefreq: 'monthly',
+    title: 'Compare Solvexo with Shopify, Webx, WooCommerce & Daraz',
+    description: 'Side-by-side comparisons for sellers in Pakistan: Solvexo against Shopify, Webx, WooCommerce, Daraz and Dialboxx on prices, cash on delivery, POS and more.' },
+  ...SEO_PAGES.map(p => ({
+    path: p.path,
+    index: true,
+    priority: p.kind === 'landing' ? 0.8 : 0.7,
+    changefreq: 'monthly' as const,
+    lastmod: p.updated,
+    title: p.title,
+    description: p.description,
+  })),
+];
+
+export const SITEMAP_PAGES: PublicPageSeo[] = [...STATIC_PAGES, ...PRODUCT_PAGES, ...SOLUTION_PAGES, ...SEO_LANDING_PAGES, ...BLOG_PAGES];
 
 const BY_PATH = new Map(SITEMAP_PAGES.map(p => [p.path, p]));
 

@@ -49,6 +49,19 @@ const FOOTER_COLUMNS: { heading: string; links: FooterLink[] }[] = [
       { label: 'Creators & Digital Sellers', path: '/solutions/creators' },
       { label: 'Small Business',           path: '/solutions/small-business' },
       { label: 'Online store in Pakistan', path: '/online-store-pakistan' },
+      { label: 'POS software in Pakistan', path: '/pos-software-pakistan' },
+    ],
+  },
+  {
+    heading: 'Compare',
+    links: [
+      { label: 'Shopify alternative',      path: '/shopify-alternative-pakistan' },
+      { label: 'Webx alternative',         path: '/webx-alternative' },
+      { label: 'Solvexo vs Shopify',       path: '/compare/solvexo-vs-shopify' },
+      { label: 'Solvexo vs WooCommerce',   path: '/compare/solvexo-vs-woocommerce' },
+      { label: 'Solvexo vs Daraz',         path: '/compare/solvexo-vs-daraz' },
+      { label: 'Ecommerce platforms in Pakistan', path: '/best-ecommerce-platform-pakistan' },
+      { label: 'Ecommerce website cost',   path: '/ecommerce-website-cost-pakistan' },
     ],
   },
   {
@@ -268,7 +281,7 @@ export function Footer({ showNewsletter = true }: { showNewsletter?: boolean }) 
 
       {/* ── Link columns ─────────────────────────────────────────────────────── */}
       <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr_1fr] gap-8 lg:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr_1fr_1fr] gap-8 lg:gap-6">
 
           <div className="sm:col-span-2 lg:col-span-1 pb-2 sm:pb-0">
             <SolvexoLogo size={34} variant="light" textWordmark />
