@@ -103,6 +103,21 @@ describe('blog pages', () => {
     expect(pk).toContain('<link rel="canonical" href="https://www.solvexo.store/online-store-pakistan"');
   });
 
+  it('pre-builds the landing and comparison pages with their table, an FAQPage schema and a breadcrumb', () => {
+    const html = buildPrerenderedHtml(template, seoForPath('/compare/solvexo-vs-shopify')!);
+    expect(html).toContain('<h1 style="font-size:30px;margin:0">Solvexo vs Shopify</h1>');
+    expect(html).toContain('<table>');
+    expect(html).toContain('<h3>Can I use Shopify Payments in Pakistan?</h3>');
+    expect(ld(html).find(d => d['@type'] === 'FAQPage').mainEntity[0].name).toBe('Can I use Shopify Payments in Pakistan?');
+    const crumbs = ld(html).find(d => d['@type'] === 'BreadcrumbList').itemListElement;
+    expect(crumbs.map((c: { name: string }) => c.name)).toEqual(['Solvexo', 'Compare', 'Solvexo vs Shopify']);
+    const landing = buildPrerenderedHtml(template, seoForPath('/pos-software-pakistan')!);
+    expect(landing).toContain('<h1 style="font-size:30px;margin:0">POS software for shops in Pakistan</h1>');
+    expect(landing).toContain('<link rel="canonical" href="https://www.solvexo.store/pos-software-pakistan"');
+    const index = buildPrerenderedHtml(template, seoForPath('/compare')!);
+    expect(index).toContain('<a href="/compare/solvexo-vs-daraz">');
+  });
+
   it('builds a noindex not-found page with no canonical', () => {
     const html = buildNotFoundHtml(template);
     expect(html).toContain('<title>Page not found | Solvexo</title>');

@@ -7,16 +7,19 @@ import { SITEMAP_PAGES, normalizePath } from './publicPages';
  * router and fails when a new top-level route is missing here, so a real page is never served as "not found".
  */
 export const APP_ROOTS = new Set([
-  'about', 'access-denied', 'admin', 'admin-invite', 'admin-reset-password', 'blog', 'book-demo', 'contact',
-  'contact-us', 'cookie-policy', 'demo', 'developers', 'email-preferences', 'faq', 'forgot-password', 'help',
+  'about', 'access-denied', 'admin', 'admin-invite', 'admin-reset-password', 'best-ecommerce-platform-pakistan', 'blog',
+  'book-demo', 'compare', 'contact',
+  'contact-us', 'cookie-policy', 'demo', 'developers', 'ecommerce-website-cost-pakistan', 'email-preferences', 'faq',
+  'forgot-password', 'help',
   'invoice', 'login', 'maintenance', 'manuals', 'new-password', 'oauth', 'onboard', 'online-store-pakistan',
-  'partners', 'pay-invoice', 'pricing', 'privacy-policy', 'products', 'register', 'security', 'seller', 'sellers',
-  'signup', 'solutions', 'staff-forgot-password', 'staff-invite', 'staff-login', 'staff-reset-password', 'start',
-  'store', 'terms-of-service', 'theme-preview', 'themes', 'verify-otp',
+  'partners', 'pay-invoice', 'pos-for-retail-shops-pakistan', 'pos-software-pakistan', 'pricing', 'privacy-policy',
+  'products', 'register', 'security', 'seller', 'sellers', 'shopify-alternative-pakistan', 'signup', 'solutions',
+  'staff-forgot-password', 'staff-invite', 'staff-login', 'staff-reset-password', 'start', 'store', 'terms-of-service',
+  'theme-preview', 'themes', 'verify-otp', 'webx-alternative',
 ]);
 
 /** Sections whose pages are all pre-built: an address under them with no pre-built page does not exist. */
-const PREBUILT_SECTIONS = new Set(['blog', 'products', 'solutions']);
+const PREBUILT_SECTIONS = new Set(['blog', 'compare', 'products', 'solutions']);
 
 /**
  * True when `pathname` (country prefix already removed) is no page of the public site. Addresses with a file

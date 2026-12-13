@@ -88,6 +88,8 @@ const BlogPostPage   = lazy(() => import('@/features/buyer/pages/blog/BlogPostPa
 const ManualsPage    = lazy(() => import('@/features/buyer/pages/ManualsPage').then(m => ({ default: m.ManualsPage })));
 const DevelopersPage = lazy(() => import('@/features/buyer/pages/DevelopersPage').then(m => ({ default: m.DevelopersPage })));
 const StartPage      = lazy(() => import('@/features/buyer/pages/StartPage').then(m => ({ default: m.StartPage })));
+const SeoLandingPage = lazy(() => import('@/features/buyer/pages/SeoLandingPage').then(m => ({ default: m.SeoLandingPage })));
+const CompareIndexPage = lazy(() => import('@/features/buyer/pages/SeoLandingPage').then(m => ({ default: m.CompareIndexPage })));
 const PartnersPage   = lazy(() => import('@/features/buyer/pages/PartnersPage').then(m => ({ default: m.PartnersPage })));
 
 // ── Public / Buyer ────────────────────────────────────────────────────────────
@@ -389,6 +391,15 @@ const mainRouter = createBrowserRouter([
               { path: 'developers',      element: <DevelopersPage /> },
               { path: 'start',           element: <StartPage /> },
               { path: 'online-store-pakistan', element: <StartPage variant="pakistan" /> },
+              // Search landing and comparison pages (src/features/buyer/data/seoPages). Each slug is in APP_ROOTS.
+              { path: 'shopify-alternative-pakistan', element: <SeoLandingPage /> },
+              { path: 'best-ecommerce-platform-pakistan', element: <SeoLandingPage /> },
+              { path: 'pos-software-pakistan', element: <SeoLandingPage /> },
+              { path: 'pos-for-retail-shops-pakistan', element: <SeoLandingPage /> },
+              { path: 'ecommerce-website-cost-pakistan', element: <SeoLandingPage /> },
+              { path: 'webx-alternative', element: <SeoLandingPage /> },
+              { path: 'compare',         element: <CompareIndexPage /> },
+              { path: 'compare/:slug',   element: <SeoLandingPage /> },
               { path: 'partners',        element: <PartnersPage /> },
               // Unknown public address: a real not-found page (noindex) instead of redirecting to the home page,
               // which search engines report as a "soft 404".

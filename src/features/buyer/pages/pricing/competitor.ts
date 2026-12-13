@@ -3,22 +3,11 @@ import { yearlyTotal } from '@/utils/planPricing';
 import type { LocalCurrency } from './localPrice';
 
 /**
- * Webx's published prices (webx.pk/pricing), shown next to our matching plans on the Pakistan pricing page.
- * Webx sells in PKR only, so the comparison shows only where our prices are shown in PKR.
- *
- * Update these numbers, and `WEBX_CHECKED`, whenever Webx changes its prices: the page shows the date, and a
- * comparison is only fair while it is current. Each of our plans is matched to the Webx plan with the same
- * limits (products, staff accounts); a plan with no match (Enterprise) is not compared.
+ * Webx's published prices live in src/features/buyer/data/webxPrices.ts (shared with the comparison pages); they are
+ * re-exported here so the pricing page keeps importing them from one place.
  */
-export const WEBX_CHECKED = '2026-12-11';
-
-interface WebxPlan { name: string; monthlyPKR: number; yearlyPerMonthPKR: number }
-
-export const WEBX_PLANS: Record<string, WebxPlan> = {
-  basic: { name: 'Lite', monthlyPKR: 1450, yearlyPerMonthPKR: 1088 },
-  grow: { name: 'Business', monthlyPKR: 7950, yearlyPerMonthPKR: 5965 },
-  advanced: { name: 'Advanced', monthlyPKR: 24950, yearlyPerMonthPKR: 18715 },
-};
+import { WEBX_CHECKED, WEBX_PLANS } from '@/features/buyer/data/webxPrices';
+export { WEBX_CHECKED, WEBX_PLANS };
 
 export interface WebxComparison {
   webxName: string;
