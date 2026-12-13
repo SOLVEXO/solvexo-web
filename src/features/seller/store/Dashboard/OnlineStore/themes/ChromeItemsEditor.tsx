@@ -152,6 +152,7 @@ function NumField({ label, value, empty, min, max, onChange, hint }: {
 /** The popup's own menu: up to 30 links, shown in a grid of 1-6 columns. */
 function LinksEditor({ popup, onChange }: { popup: ChromePopup; onChange: (p: Partial<ChromePopup>) => void }) {
   const links = popup.links ?? [];
+  const [libRow, setLibRow] = useState<number | null>(null);
   const setLinks = (next: PopupLink[]) => onChange({ links: next });
   const upd = (i: number, p: Partial<PopupLink>) => setLinks(links.map((l, j) => (j === i ? { ...l, ...p } : l)));
   const move = (i: number, d: -1 | 1) => { const n = [...links]; const j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; setLinks(n); };
@@ -170,17 +171,19 @@ function LinksEditor({ popup, onChange }: { popup: ChromePopup; onChange: (p: Pa
           </div>
           <input className={INPUT} aria-label={`Link ${i + 1} address`} placeholder="https://, /pages/about, tel:, mailto:" value={l.url} maxLength={600} onChange={e => upd(i, { url: e.target.value })} />
           <div className="flex items-center gap-2">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded bg-bone text-charcoal"><ChromeIcon icon={l.icon || 'link'} size={14} /></span>
-            <Select aria-label={`Link ${i + 1} icon`} value={l.icon} onChange={e => upd(i, { icon: e.target.value })}>
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded bg-bone text-charcoal"><ChromeIcon icon={l.icon || 'link'} iconPath={l.iconPath} size={14} /></span>
+            <Select aria-label={`Link ${i + 1} icon`} value={l.icon} onChange={e => upd(i, { icon: e.target.value, iconPath: '' })}>
               <option value="">No icon</option>
               {CHROME_ICON_KEYS.map(k => <option key={k} value={k}>{k}</option>)}
             </Select>
+            <button type="button" onClick={() => setLibRow(libRow === i ? null : i)} className="shrink-0 rounded border border-bone bg-white px-2 py-1 text-[11px] text-charcoal cursor-pointer">{libRow === i ? 'Close' : 'More icons'}</button>
             <label className="flex shrink-0 items-center gap-1 text-[12px] text-charcoal"><input type="checkbox" checked={l.bold === true} onChange={e => upd(i, { bold: e.target.checked })} /> Bold</label>
           </div>
+          {libRow === i && <BrandIconSearch selectedSlug={l.iconPath ? l.icon : undefined} onPick={p => { upd(i, { icon: p.icon, iconPath: p.iconPath }); setLibRow(null); }} />}
         </div>
       ))}
       {links.length < MAX_POPUP_LINKS && (
-        <button type="button" onClick={() => setLinks([...links, { label: '', url: '', icon: '', bold: false }])}
+        <button type="button" onClick={() => setLinks([...links, { label: '', url: '', icon: '', iconPath: '', bold: false }])}
           className="self-start rounded-lg border border-bone bg-white px-3 py-1.5 text-[12px] text-charcoal cursor-pointer">+ Add a link ({links.length}/{MAX_POPUP_LINKS})</button>
       )}
       <p className="text-[10.5px] text-slate">Turn on "Links / menu" in the list below to show it.</p>

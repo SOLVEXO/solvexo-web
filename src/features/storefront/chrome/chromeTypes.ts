@@ -14,7 +14,7 @@ export interface ChromeQr {
   frameBg?: string;
 }
 
-export interface PopupLink { label: string; url: string; icon: string; bold: boolean }
+export interface PopupLink { label: string; url: string; icon: string; iconPath?: string; bold: boolean }
 
 export interface ChromePopup {
   title: string;

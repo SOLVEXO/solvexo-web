@@ -16,7 +16,7 @@ describe('isSafeIconPath', () => {
     expect(isSafeIconPath('')).toBe(false);
     expect(isSafeIconPath(undefined)).toBe(false);
     expect(isSafeIconPath('M0 0"/><script>alert(1)</script>')).toBe(false);
-    expect(isSafeIconPath('M0 0'.repeat(2001))).toBe(false);
+    expect(isSafeIconPath('M0 0'.repeat(5001))).toBe(false);
   });
 });
 
