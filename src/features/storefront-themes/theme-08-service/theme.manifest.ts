@@ -38,6 +38,10 @@ const STYLES: ThemeStylePreset[] = [
     settings: { ...DEFAULTS, bgColor: '#0F1115', textColor: '#F3F4F6', primaryColor: '#F97316', accentColor: '#F97316', borderColor: '#262A33', saleColor: '#F87171', starColor: '#FBBF24', headingColor: '#FFFFFF',
       font: 'Inter', headingFont: 'Bebas Neue', headingWeight: 'regular', headingCase: 'uppercase', headingTracking: 'wide', headingScale: 'large', buttonStyle: 'solid', buttonRadius: 'small', buttonCase: 'uppercase', inputRadius: 'small', sectionRadius: 'medium',
       cardStyle: 'outlined', cardHover: 'lift', themeSettings: { svcShape: 'square', svcCardStyle: 'outlined', svcDarkColor: '#05070A', svcHighlight: '#F97316', svcFooterTone: 'dark', svcTopBar: 'show', svcBookPosition: 'right' } } },
+  { id: 'salon', name: 'Salon (hair, beauty, spa)', description: 'Blush-white pages, a rose accent with a gold star, an elegant serif headline and soft rounded shapes. The look of the Mehr Salon & Spa demo store.',
+    settings: { ...DEFAULTS, bgColor: '#FFF9F7', textColor: '#2A1F1D', primaryColor: '#B5566B', accentColor: '#C89B6D', borderColor: '#F0E1DC', saleColor: '#B4453A', starColor: '#C89B6D', headingColor: '#2A1F1D',
+      font: 'DM Sans', headingFont: 'Playfair Display', headingWeight: 'medium', headingTracking: 'tight', headingScale: 'large', buttonStyle: 'solid', buttonRadius: 'full', inputRadius: 'medium', sectionRadius: 'large',
+      cardStyle: 'flat', cardHover: 'lift', themeSettings: { svcShape: 'rounded', svcCardStyle: 'shadow', svcDarkColor: '#2A1F1D', svcHighlight: '#F6D6DC', svcFooterTone: 'dark', svcTopBar: 'show', svcBookPosition: 'right' } } },
   { id: 'mono', name: 'Mono', description: 'Black and white, square corners, no frames. Quiet and fast.',
     settings: { ...DEFAULTS, bgColor: '#FFFFFF', textColor: '#111111', primaryColor: '#111111', headingWeight: 'medium', cardStyle: 'flat', themeSettings: { svcShape: 'square', svcCardStyle: 'flat', svcDarkColor: '#111111' } } },
 ];
