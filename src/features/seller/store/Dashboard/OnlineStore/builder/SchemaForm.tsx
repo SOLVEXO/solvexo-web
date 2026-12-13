@@ -617,7 +617,7 @@ export function SchemaForm({ schema, settings, onChange, storeId, pageOptions, o
             return field.kind === 'checkbox' ? (
               <div key={field.key} className={dimmed ? 'opacity-50 pointer-events-none' : undefined}>{renderField(field, settings, set, storeId, pageOptions ?? [], ownerResource)}</div>
             ) : (
-              <Field key={field.key} label={field.label} required={field.required} hint={dimmed ? 'Unused — a custom field is connected below.' : field.hint}>
+              <Field key={field.key} label={field.label} required={field.required} hint={dimmed ? 'Unused — a custom field is connected below.' : undefined}>
                 <div className={dimmed ? 'opacity-50 pointer-events-none' : undefined}>
                   {renderField(field, settings, set, storeId, pageOptions ?? [], ownerResource)}
                 </div>

@@ -1,6 +1,6 @@
 import '@/features/storefront-themes/editorThemes';
 
-import { Loader2, RotateCcw, Undo2, Redo2, History, Search, ChevronDown, SlidersHorizontal, Share2, ArrowLeft, HelpCircle, Droplet, Sparkles, Bookmark, ArrowLeftRight } from 'lucide-react';
+import { Loader2, RotateCcw, Undo2, Redo2, History, Search, ChevronDown, SlidersHorizontal, Share2, ArrowLeft, Droplet, Sparkles, Bookmark, ArrowLeftRight } from 'lucide-react';
 import { Fragment, createContext, useContext } from 'react';
 import { ChromeGroupCard } from './ChromeGroupCard';
 
@@ -155,10 +155,10 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
     );
   }
   if (field.control.kind === 'color' && field.control.optional) {
-    return <div className="flex flex-col gap-1.5"><OptionalColorField label={field.label} value={readThemeSetting(colors, field) as string | null | undefined} fallback={field.control.optional.fallback} onChange={v => onChange(themeSettingPatch(colors, field, v))} />{field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}</div>;
+    return <div className="flex flex-col gap-1.5"><OptionalColorField label={field.label} value={readThemeSetting(colors, field) as string | null | undefined} fallback={field.control.optional.fallback} onChange={v => onChange(themeSettingPatch(colors, field, v))} /></div>;
   }
   if (field.control.kind === 'color') {
-    return <div className="flex flex-col gap-1.5"><ColorField heading={field.label} value={value} onChange={v => onChange(themeSettingPatch(colors, field, v))} />{field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}</div>;
+    return <div className="flex flex-col gap-1.5"><ColorField heading={field.label} value={value} onChange={v => onChange(themeSettingPatch(colors, field, v))} /></div>;
   }
   if (field.control.kind === 'text') {
     const c = field.control;
@@ -169,7 +169,7 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
             ? <textarea className={inp} rows={4} maxLength={c.maxLength} placeholder={c.placeholder} value={value} onChange={e => onChange(themeSettingPatch(colors, field, e.target.value.trim() === '' ? null : e.target.value))} />
             : <input className={inp} type="text" maxLength={c.maxLength} placeholder={c.placeholder} value={value} onChange={e => onChange(themeSettingPatch(colors, field, e.target.value.trim() === '' ? null : e.target.value))} />}
         </Field>
-        {field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}
+        
       </div>
     );
   }
@@ -185,7 +185,7 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
               onChange(themeSettingPatch(colors, field, String(n)));
             }} />
         </Field>
-        {field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}
+        
       </div>
     );
   }
@@ -196,7 +196,7 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
         <Field heading={field.label}>
           <FontPicker value={value} inputClass={inp} defaultLabel={c.defaultLabel} onChange={v => onChange(themeSettingPatch(colors, field, c.defaultLabel && v === '' ? null : v))} />
         </Field>
-        {field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}
+        
       </div>
     );
   }
@@ -207,7 +207,7 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
           {field.control.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
       </Field>
-      {field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}
+      
     </div>
   );
 }
@@ -282,7 +282,7 @@ function SavedPalettes({ storeId, installedThemeId, schemes, current, onSchemesC
   };
 
   return (
-    <Collapsible title="Saved Palettes" hint={schemes.length > 0 ? `${schemes.length} saved` : 'Save the colors above under a name, and switch between them any time.'} open={open} onToggle={() => setOpen(o => !o)}>
+    <Collapsible title="Saved Palettes" hint={schemes.length > 0 ? `${schemes.length} saved` : undefined} open={open} onToggle={() => setOpen(o => !o)}>
       {schemes.length > 0 && (
         <div className="flex flex-col gap-2">
           {schemes.map(s => (
@@ -365,7 +365,6 @@ function ThemeStyles({ manifest, current, onApply }: {
   return (
     <Collapsible
       title="Theme styles"
-      hint="Pick a complete look in one click, then fine-tune any setting below. Nothing goes live until you Publish."
       open={open}
       onToggle={() => setOpen(o => !o)}
       action={manifest.defaultSettings ? (
@@ -393,7 +392,6 @@ function ThemeStyles({ manifest, current, onApply }: {
                 <span className="text-[13px] font-bold text-charcoal">{st.name}</span>
                 {active && <span className="text-[10.5px] font-semibold text-slate">Current</span>}
               </span>
-              <span className="px-0.5 text-[11.5px] text-slate leading-snug">{st.description}</span>
             </button>
           );
         })}
@@ -708,14 +706,6 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
     </div>
   );
   const rows: SettingsRow[] = [];
-  if (!q) rows.push({ key: '__tips', section: 'Start', title: 'Quick start', subtitle: 'How to set up your theme', icon: <HelpCircle size={15} />, body: (
-    <ol className="text-[12px] text-slate pl-4 list-decimal flex flex-col gap-1.5">
-      <li>Pick a <b>Theme style</b>, or set your own colours and fonts.</li>
-      <li>Use <b>Home page</b> in the left menu to add, reorder and edit sections.</li>
-      <li>Open <b>Header</b> and <b>Footer</b> to add your logo, menu and links.</li>
-      <li>Your changes save automatically as a draft. Press <b>Publish</b> when you are happy.</li>
-    </ol>
-  ) });
   if (!q) rows.push({ key: '__brand', section: 'Style', title: 'Brand colours', subtitle: 'Your own colours, kept across themes', icon: <Droplet size={15} />, body: <BrandKitCard storeId={storeId} installedThemeId={installedThemeId} current={c} showAccent={manifest.themeSettingsFields.some(f => f.key === 'accentColor')} onApply={set} bare /> });
   if (!q && (manifest.styles?.length ?? 0) > 0) rows.push({ key: '__styles', section: 'Style', title: 'Theme styles', subtitle: 'Pick a complete look in one click', icon: <Sparkles size={15} />, body: <ThemeStyles manifest={manifest} current={c} onApply={(patch, label) => { set(patch); flash(true, label === 'Defaults' ? 'Reset to default settings. Save or Publish to keep it.' : `${label} style applied. Save or Publish to keep it.`); }} /> });
   for (const group of GROUP_ORDER) {
