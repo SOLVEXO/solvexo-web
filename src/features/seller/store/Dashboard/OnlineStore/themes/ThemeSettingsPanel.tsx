@@ -496,7 +496,6 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
   const [versionsLoading, setVersionsLoading] = useState(false);
   const [versions, setVersions] = useState<{ _id: string; publishedAt: string }[]>([]);
   const [restoringVersionId, setRestoringVersionId] = useState<string | null>(null);
-  const [floatingOpen, setFloatingOpen] = useState(false);
 
   // Click a part of the live preview → scroll to and flash the color field that controls it.
   const [flashKey, setFlashKey] = useState<string | null>(null);
