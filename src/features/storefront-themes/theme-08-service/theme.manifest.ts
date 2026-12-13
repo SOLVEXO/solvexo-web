@@ -34,6 +34,10 @@ const STYLES: ThemeStylePreset[] = [
     settings: { ...DEFAULTS, bgColor: '#F6FBFC', textColor: '#10233A', primaryColor: '#0E7C86', accentColor: '#0E7C86', borderColor: '#D7E7EB', saleColor: '#C2410C', starColor: '#F2B135', headingColor: '#10233A',
       font: 'Plus Jakarta Sans', headingFont: 'Sora', headingWeight: 'semibold', headingTracking: 'tight', headingScale: 'large', buttonStyle: 'solid', buttonRadius: 'full', inputRadius: 'large', sectionRadius: 'large',
       cardStyle: 'flat', cardHover: 'lift', themeSettings: { svcShape: 'pill', svcCardStyle: 'shadow', svcDarkColor: '#10233A', svcHighlight: '#BDEFF0', svcFooterTone: 'dark', svcTopBar: 'show', svcBookPosition: 'right' } } },
+  { id: 'gym', name: 'Gym (fitness club, boxing, crossfit)', description: 'Near-black pages, a hot orange accent, bold condensed uppercase headlines and square corners. The look of the Forge Fitness Club demo store.',
+    settings: { ...DEFAULTS, bgColor: '#0F1115', textColor: '#F3F4F6', primaryColor: '#F97316', accentColor: '#F97316', borderColor: '#262A33', saleColor: '#F87171', starColor: '#FBBF24', headingColor: '#FFFFFF',
+      font: 'Inter', headingFont: 'Bebas Neue', headingWeight: 'regular', headingCase: 'uppercase', headingTracking: 'wide', headingScale: 'large', buttonStyle: 'solid', buttonRadius: 'small', buttonCase: 'uppercase', inputRadius: 'small', sectionRadius: 'medium',
+      cardStyle: 'outlined', cardHover: 'lift', themeSettings: { svcShape: 'square', svcCardStyle: 'outlined', svcDarkColor: '#05070A', svcHighlight: '#F97316', svcFooterTone: 'dark', svcTopBar: 'show', svcBookPosition: 'right' } } },
   { id: 'mono', name: 'Mono', description: 'Black and white, square corners, no frames. Quiet and fast.',
     settings: { ...DEFAULTS, bgColor: '#FFFFFF', textColor: '#111111', primaryColor: '#111111', headingWeight: 'medium', cardStyle: 'flat', themeSettings: { svcShape: 'square', svcCardStyle: 'flat', svcDarkColor: '#111111' } } },
 ];
