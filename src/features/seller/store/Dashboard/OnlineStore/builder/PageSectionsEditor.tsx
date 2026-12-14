@@ -752,8 +752,10 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
               <div className="sticky bottom-0 -mx-1 mt-2 flex gap-2 border-t border-bone bg-[#FAF9F5] px-1 pb-1 pt-3">
                 <button type="button" disabled={lockedCore} onClick={() => setConfirmRemoveDrill(true)} title={lockedCore ? 'This section cannot be removed' : undefined}
                   className="flex-1 px-3 py-2.5 text-[13px] font-semibold rounded-[9px] border border-error/20 bg-error/5 text-error cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Remove Section</button>
-                <button type="button" onClick={() => setSaveTarget(drillIndex)}
-                  className="flex-1 px-3 py-2.5 text-[13px] font-semibold rounded-[9px] border border-bone bg-white text-charcoal cursor-pointer hover:bg-cream">Save Preset</button>
+                {!NOT_LIBRARY_SAVEABLE.includes(drilled.type) && (
+                  <button type="button" onClick={() => setSaveTarget(drillIndex)}
+                    className="flex-1 px-3 py-2.5 text-[13px] font-semibold rounded-[9px] border border-bone bg-white text-charcoal cursor-pointer hover:bg-cream">Save Preset</button>
+                )}
               </div>
             );
           })()}
