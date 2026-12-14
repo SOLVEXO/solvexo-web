@@ -19,7 +19,7 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
   return (
     <SectionShell colors={colors}>
       <FashionProductBrowser renderCard={(p, currency) => <FashionProductCard product={p} currency={currency} />}
-        defaultSort={s.defaultSort} columns={s.columns ? columnCount(s.columns, 4) : undefined} showFilters={s.showFilters !== false} />
+        colors={colors} defaultSort={s.defaultSort} columns={s.columns ? columnCount(s.columns, 4) : undefined} showFilters={s.showFilters !== false} />
     </SectionShell>
   );
 }
@@ -33,7 +33,7 @@ function CollectionGrid({ settings: s, colors }: { settings: Record<string, any>
   return (
     <SectionShell colors={colors}>
       <FashionProductBrowser renderCard={(p, currency) => <FashionProductCard product={p} currency={currency} />}
-        collectionId={collectionId} onProducts={scope?.onProducts} syncUrl={!!scope} defaultSort={s.defaultSort} columns={s.columns ? columnCount(s.columns, 4) : undefined} showFilters={s.showFilters !== false} />
+        colors={colors} collectionId={collectionId} onProducts={scope?.onProducts} syncUrl={!!scope} defaultSort={s.defaultSort} columns={s.columns ? columnCount(s.columns, 4) : undefined} showFilters={s.showFilters !== false} />
     </SectionShell>
   );
 }

@@ -95,13 +95,13 @@ export function GravityProductCard({ product, currency, className = '', panel = 
         {hover && <img className="gxc-img gxc-img2" src={hover} alt="" loading="lazy" />}
       </Link>
 
-      <div className="gxc-badges">
+      <div className="gxc-badges" data-sx-surface>
         {!inStock ? <span className="gxc-badge is-dark">{ts('pg.sold_out', 'Sold out')}</span>
           : sale.onSale && sale.percentOff > 0 ? <span className="gxc-badge is-light">{sale.percentOff}% {ts('gv.off', 'OFF')}</span> : null}
         {product.cardBadgeText && <span className="gxc-badge is-dark" style={product.cardBadgeColor ? { background: product.cardBadgeColor } : undefined}>{product.cardBadgeText}</span>}
       </div>
 
-      <div className="gxc-actions">
+      <div className="gxc-actions" data-sx-surface>
         {hasOptions
           ? <button type="button" className="gxc-act" aria-label={ts('gv.quickAdd', 'Quick Add')} onClick={e => { e.preventDefault(); e.stopPropagation(); setQuick(true); }}><Eye size={18} aria-hidden /></button>
           : <button type="button" className="gxc-act" onClick={quickAdd} disabled={!inStock || !product.variantId} aria-label={ts('ld.addToCart', 'Add to cart')}><ShoppingBag size={18} aria-hidden /></button>}

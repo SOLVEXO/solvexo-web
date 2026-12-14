@@ -134,7 +134,7 @@ function ProductCatalog({ settings: s, colors, sort }: { settings: Record<string
     <SectionShell colors={colors}>
       <div id="shop">
         <FashionProductBrowser renderCard={(p, currency) => <FashionProductCard product={p} currency={currency} />}
-          heading={s.heading} eyebrow={showEyebrow(s) && typeof s.eyebrow === 'string' && s.eyebrow.trim() ? s.eyebrow : undefined} categoryId={s.categoryId || undefined} collectionId={s.collectionId || undefined}
+          colors={colors} heading={s.heading} eyebrow={showEyebrow(s) && typeof s.eyebrow === 'string' && s.eyebrow.trim() ? s.eyebrow : undefined} categoryId={s.categoryId || undefined} collectionId={s.collectionId || undefined}
           defaultSort={(sort ?? s.defaultSort) as never} columns={s.columns ? columnCount(s.columns, 4) : undefined} showFilters={s.showFilters !== false} />
       </div>
     </SectionShell>

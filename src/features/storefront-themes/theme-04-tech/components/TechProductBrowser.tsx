@@ -180,12 +180,12 @@ export function TechProductBrowser({ heading, categoryId, collectionId, search, 
   );
 
   return (
-    <div ref={topRef} style={{ scrollMarginTop: 80, fontFamily: t.fonts.body, color: t.colors.ink }}>
+    <div ref={topRef} style={{ scrollMarginTop: 80, fontFamily: t.fonts.body, color: 'var(--sx-tc, ' + t.colors.ink + ')' }}>
       {heading}
       <div className={`grid gap-6 ${drawerOnly ? '' : 'lg:grid-cols-[220px_1fr]'}`}>
         {showFilters && !drawerOnly && (
           <aside className="hidden lg:block" aria-label={ts('browse.filters', 'Filters')}>
-            <div className="p-4" style={{ background: t.colors.bgAlt }}>
+            <div data-sx-surface className="p-4" style={{ background: t.colors.bgAlt, color: t.colors.ink }}>
               <p className="m-0 mb-2 text-center text-sm font-semibold">{ts('browse.filters', 'Filters')}</p>
               <TechButton variant="outline" small block disabled={!active} onClick={() => change(clearFilters)}>{ts('browse.clearFilter', 'Clear filter')}</TechButton>
               {filters}

@@ -180,12 +180,12 @@ export function SvcProductBrowser({ heading, categoryId, collectionId, search, s
   );
 
   return (
-    <div ref={topRef} style={{ scrollMarginTop: 80, fontFamily: t.fonts.body, color: t.colors.ink }}>
+    <div ref={topRef} style={{ scrollMarginTop: 80, fontFamily: t.fonts.body, color: 'var(--sx-tc, ' + t.colors.ink + ')' }}>
       {heading}
       <div className={`grid gap-6 ${drawerOnly ? '' : 'lg:grid-cols-[220px_1fr]'}`}>
         {showFilters && !drawerOnly && (
           <aside className="hidden lg:block" aria-label={ts('browse.filters', 'Filters')}>
-            <div className="p-5" style={{ background: t.colors.bgAlt, borderRadius: 'var(--sv-r-lg)' }}>
+            <div data-sx-surface className="p-5" style={{ background: t.colors.bgAlt, color: t.colors.ink, borderRadius: 'var(--sv-r-lg)' }}>
               <p className="sv-panel-title mb-3" style={{ fontFamily: t.fonts.display }}><span aria-hidden className="sv-panel-dot" />{ts('browse.filters', 'Filters')}</p>
               <SvcButton variant="outline" small block disabled={!active} onClick={() => change(clearFilters)}>{ts('browse.clearFilter', 'Clear filter')}</SvcButton>
               {filters}

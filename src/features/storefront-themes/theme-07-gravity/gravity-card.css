@@ -41,7 +41,7 @@
   background: color-mix(in srgb, #252525 58%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 /* plain text under the photo (collection pages) */
-.gv-root .gxc-below { background: transparent; color: #252525; overflow: visible; }
+.gv-root .gxc-below { background: transparent; color: var(--sx-tc, #252525); overflow: visible; }
 .gv-root .gxc-below .gxc-media { background: #f5f5f5; }
 .gv-root .gxc-below .gxc-info { padding: 14px 0 0; }
 .gv-root .gxc-below .gxc-dots i { border-color: rgba(0,0,0,.25); }
