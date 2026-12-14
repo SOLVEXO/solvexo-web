@@ -68,7 +68,7 @@ function ProductRow({ settings: s, colors }: { settings: Record<string, any>; co
     </GravitySectionShell>
   );
 }
-registerGravitySection('featured_products', (section, _b, colors) => <WithSideBanner settings={section.settings} colors={colors} render={st => <CardOverridesProvider settings={st}><ProductRow settings={st} colors={colors} /></CardOverridesProvider>} />);
+registerGravitySection('featured_products', (section, _b, colors) => <WithSideBanner settings={section.settings} colors={colors} look={{ radius: t.imageRadiusPx, buttonRadius: t.buttonRadiusPx, font: t.fonts.display, weight: 500, upper: true }} render={st => <CardOverridesProvider settings={st}><ProductRow settings={st} colors={colors} /></CardOverridesProvider>} />);
 
 // ── Theme-defined sections (`theme_section` + `settings.sectionKey`) ────────────────────────────────────
 type Custom = (section: Section, blocks: Block[], colors: BaseColors) => ReactNode;
