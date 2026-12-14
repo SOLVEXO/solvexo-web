@@ -148,7 +148,7 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
   const first = products === null;
 
   const pill = 'flex h-11 cursor-pointer items-center gap-2 rounded-full bg-transparent px-5 text-sm font-medium transition-colors hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]';
-  const pillStyle = (on: boolean) => ({ border: `1px solid ${on ? `color-mix(in srgb, ${ink} 100%, transparent)` : `color-mix(in srgb, var(--sx-tc, ${c.border}) 100%, transparent)`}`, color: ink, fontFamily: t.fonts.body }) as const;
+  const pillStyle = (on: boolean) => ({ border: `1px solid ${on ? `color-mix(in srgb, ${ink} 100%, transparent)` : `color-mix(in srgb, ${t.filterColor ?? `var(--sx-tc, ${c.border})`} 100%, transparent)`}`, color: ink, fontFamily: t.fonts.body }) as const;
   const popover = 'fx-pop absolute top-[calc(100%+8px)] z-20 max-h-[360px] overflow-y-auto p-1.5';
   // A popover is its own surface (theme background), so its text keeps the theme ink whatever the section colour is.
   const popoverStyle = { background: t.colors.bg, color: t.colors.ink, border: `1px solid ${t.colors.border}`, borderRadius: 20 } as const;
