@@ -40,6 +40,7 @@ function Item({ block, colors, displayFont }: { block: Block; colors: Colors; di
     case 'button': {
       if (!s.buttonLabel) return null;
       const look = s.buttonStyle === 'outline' ? { border: `1.5px solid ${colors.ink}`, color: colors.ink, background: 'transparent' }
+        : s.buttonStyle === 'light' ? { background: '#FFFFFF', color: '#111111', border: '1.5px solid transparent' }
         : s.buttonStyle === 'link' ? { color: colors.ink, textDecoration: 'underline', padding: 0 }
         : { background: colors.ink, color: colors.bg, border: '1.5px solid transparent' };
       const btn = <span style={{ display: 'inline-block', padding: '12px 26px', borderRadius: 999, fontWeight: 600, ...look }}>{s.buttonLabel}</span>;
@@ -51,8 +52,12 @@ function Item({ block, colors, displayFont }: { block: Block; colors: Colors; di
   }
 }
 
-export function LayoutGridSection({ section, blocks, colors, displayFont }: { section: Section; blocks: Block[]; colors: Colors; displayFont?: string }) {
+export function LayoutGridSection({ section, blocks, colors: themeColors, displayFont }: { section: Section; blocks: Block[]; colors: Colors; displayFont?: string }) {
   const st = section.settings as Record<string, any>;
+  // Text over a picture: with a background picture on the section the words turn white (Automatic), or the seller picks.
+  const hasPicture = typeof st.backgroundImageUrl === 'string' && /^https:\/\//i.test(st.backgroundImageUrl);
+  const light = st.textTone === 'light' || (st.textTone !== 'dark' && hasPicture);
+  const colors: Colors = light ? { ...themeColors, ink: '#FFFFFF', bg: '#111111', inkMuted: 'rgba(255,255,255,.85)' } : themeColors;
   const n = Math.max(1, Math.min(6, Math.round(Number(st.columns) || 2)));
   const widths = TEMPLATES[st.template as string] ?? [];
   const tpl = Array.from({ length: n }, (_, i) => `${widths.length === n ? widths[i] : 1}fr`).join(' ');
@@ -63,7 +68,7 @@ export function LayoutGridSection({ section, blocks, colors, displayFont }: { se
   const [over, setOver] = useState<number | null>(null);
   const maxW = typeof st.maxWidth === 'number' ? st.maxWidth : undefined;
   return (
-    <div style={{ padding: '24px 16px' }}>
+    <div style={{ padding: '24px 16px', boxSizing: 'border-box', maxWidth: '100%', overflowWrap: 'break-word' }}>
       <style>{CSS}</style>
       <div className={`lg-grid${st.stackOnMobile === false ? '' : ' lg-stack'}`}
         style={{ ['--lg-cols' as string]: tpl, ['--lg-gap' as string]: `${gap}px`, alignItems: st.verticalAlign || 'center', maxWidth: maxW, margin: '0 auto', width: '100%' }}>
