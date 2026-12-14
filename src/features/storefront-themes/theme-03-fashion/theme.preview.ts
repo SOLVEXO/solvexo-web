@@ -1,4 +1,5 @@
-import { registerThemePreviewComponents } from '../themePreviewComponents';
+import { registerThemePreviewComponents, type PreviewAnnouncementBar } from '../themePreviewComponents';
+import { FashionAnnouncementBar } from './components/FashionAnnouncementBar';
 import { FashionSectionRenderer, getRegisteredFashionSectionTypes } from './sections';
 import { FashionNavbar } from './components/FashionNavbar';
 import { FashionFooter } from './components/FashionFooter';
@@ -12,6 +13,7 @@ registerThemePreviewComponents({
   SectionRenderer: FashionSectionRenderer,
   Navbar: FashionNavbar,
   Footer: FashionFooter,
+  AnnouncementBar: FashionAnnouncementBar as unknown as PreviewAnnouncementBar,
   theme: fashionTheme,
   rootClass: 'fx-root',
   applyMerchantThemeOverrides,

@@ -1,4 +1,5 @@
-import { registerThemePreviewComponents } from '../themePreviewComponents';
+import { registerThemePreviewComponents, type PreviewAnnouncementBar } from '../themePreviewComponents';
+import { SvcAnnouncementBar } from './components/SvcAnnouncementBar';
 import { SvcSectionRenderer, getRegisteredSvcSectionTypes } from './sections';
 import { SvcNavbar } from './components/SvcNavbar';
 import { SvcFooter } from './components/SvcFooter';
@@ -12,6 +13,7 @@ registerThemePreviewComponents({
   SectionRenderer: SvcSectionRenderer,
   Navbar: SvcNavbar,
   Footer: SvcFooter,
+  AnnouncementBar: SvcAnnouncementBar as unknown as PreviewAnnouncementBar,
   theme: svcTheme,
   rootClass: 'sv-root',
   applyMerchantThemeOverrides,

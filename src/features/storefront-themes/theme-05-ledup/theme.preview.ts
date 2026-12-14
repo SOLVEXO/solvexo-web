@@ -1,4 +1,5 @@
-import { registerThemePreviewComponents } from '../themePreviewComponents';
+import { registerThemePreviewComponents, type PreviewAnnouncementBar } from '../themePreviewComponents';
+import { LedupAnnouncementBar } from './components/LedupAnnouncementBar';
 import { LedupSectionRenderer, getRegisteredLedupSectionTypes } from './sections';
 import { LedupNavbar } from './components/LedupNavbar';
 import { LedupFooter } from './components/LedupFooter';
@@ -14,6 +15,7 @@ registerThemePreviewComponents({
   SectionRenderer: LedupSectionRenderer,
   Navbar: LedupNavbar,
   Footer: LedupFooter,
+  AnnouncementBar: LedupAnnouncementBar as unknown as PreviewAnnouncementBar,
   theme: ledupTheme,
   rootClass: 'ld-root lb-root',
   applyMerchantThemeOverrides,

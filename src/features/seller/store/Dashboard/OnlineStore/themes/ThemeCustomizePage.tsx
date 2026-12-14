@@ -136,6 +136,12 @@ const CHROME_IDS = ['announcement', 'header', 'footer'] as const;
 /** Everything the editor is looking at lives in the URL query (reload, Back and shared links land in the same place). */
 type UrlKey = 'page' | 'template' | 'item' | 'product' | 'collection' | 'blog' | 'article' | 'panel' | 'section' | 'block' | 'device';
 
+/** First URL segment of a customer page on the storefront -> the editor scope that edits it. */
+const CUSTOMER_PATHS: Record<string, string> = {
+  login: 'login', register: 'register', 'forgot-password': 'forgotPassword', 'reset-password': 'resetPassword', 'verify-otp': 'verifyOtp',
+  account: 'account', orders: 'orders', addresses: 'addresses', wishlist: 'wishlist', checkout: 'checkout',
+};
+
 export function ThemeCustomizePage() {
   const [sp, setSp] = useSearchParams();
   const urlParam = (k: UrlKey) => sp.get(k) || null;
@@ -954,6 +960,45 @@ export function ThemeCustomizePage() {
   const changeScope = (nextScope: string) => guardUnsaved(() => { setTemplateKey(defaultTemplateOf(nextScope) ?? 'default'); setScope(nextScope); });
   const changeTemplateKey = (key: string) => guardUnsaved(() => setTemplateKey(key));
 
+  /** A link clicked in the preview opens the page it points to, like on the live store:
+   *  /about -> that page, /product/x -> Product (with that product), /collections/x, /blog/x, /cart, /login ... */
+  const handlePreviewNavigate = (rawPath: string) => {
+    const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const seg = rawPath.split(/[?#]/)[0].split('/').filter(Boolean);
+    // a store served under a language folder ("/ur/about") links with that folder first
+    if (seg[0] && /^[a-z]{2}(-[a-z]{2,4})?$/i.test(seg[0]) && seg.length > 1 && !scopeDefsById[seg[0]] && !CUSTOMER_PATHS[seg[0]]) seg.shift();
+    const first = seg[0]?.toLowerCase();
+    const rest = seg.slice(1).map(s => s.toLowerCase());
+    const open = (id: string, after?: () => void) => {
+      if (!scopeDefsById[id]) return false;
+      if (id === scope) { after?.(); return true; }
+      guardUnsaved(() => { setTemplateKey(defaultTemplateOf(id) ?? 'default'); setScope(id); after?.(); });
+      return true;
+    };
+    let ok = false;
+    if (!first) ok = open('home');
+    else if (first === 'product' || first === 'products') {
+      const hit = rest[0] ? products.find(p => slugOf(p.label) === rest[0]) : undefined;
+      ok = open('product', hit ? () => setSelectedProductId(hit.id) : undefined);
+    } else if (first === 'collections' || first === 'collection') {
+      const hit = rest[0] ? collectionsList.find(c => slugOf(c.label) === rest[0]) : undefined;
+      ok = open('collection', hit ? () => setSelectedCollectionId(hit.id) : undefined);
+    } else if (first === 'category') ok = open('category');
+    else if (first === 'cart') ok = open('cart');
+    else if (first === 'search') ok = open('search');
+    else if (first === 'blog' || first === 'blogs') {
+      const slug = rest[rest.length - 1];
+      const post = slug ? posts.find(p => p.slug?.toLowerCase() === slug) : undefined;
+      ok = post ? open('blogArticle', () => setSelectedArticleId(post._id)) : open('blogIndex');
+    } else if (CUSTOMER_PATHS[first]) {
+      ok = open(first === 'orders' && rest.length ? 'orderDetail' : CUSTOMER_PATHS[first]);
+    } else if (seg.length === 1) {
+      const page = customPages.find(p => p.slug?.toLowerCase() === first);
+      if (page) ok = open('pages', () => setSelectedPageId(page._id));
+    }
+    if (!ok) toast.info('This page is not editable in the theme editor.');
+  };
+
   const openVersions = () => {
     setVersionsOpen(true);
     setVersionsLoading(true);
@@ -1486,6 +1531,8 @@ export function ThemeCustomizePage() {
                   announcementOverride={hf.announcementForm ?? undefined}
                   selectedChrome={selectedChrome}
                   onSelectChrome={selectChrome}
+                  onNavigate={handlePreviewNavigate}
+                  previewPath={scope === 'home' || scope === 'theme' ? '/' : `/${scope}`}
                   hoverSectionId={hoverSectionId}
                 />
               </DeviceStage>

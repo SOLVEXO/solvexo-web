@@ -1,6 +1,7 @@
 import '@/features/storefront-themes/editorThemes';
 import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { UNSAFE_LocationContext as LocationContext } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { InlineEditProvider } from '@/features/storefront-themes/inlineEdit';
@@ -114,14 +115,28 @@ const CHROME_LABEL: Record<PreviewChromePart, string> = { announcement: 'Announc
 
 /** Clickable wrapper for header/footer/announcement in the editor preview
  *  (capture phase, so links inside never navigate). */
-function ChromeTarget({ part, selected, onSelect, children }: { part: PreviewChromePart; selected: boolean; onSelect: (part: PreviewChromePart) => void; children: ReactNode }) {
+/** The store-internal path of the link under a click ("/about", "/product/x"), or null when the click was not on a link
+ *  or the link leaves the store (http(s)://, mailto:, tel:, #anchor). */
+function internalLinkPath(target: EventTarget | null): string | null {
+  const anchor = (target as Element | null)?.closest?.('a[href]');
+  const href = anchor?.getAttribute('href')?.trim();
+  if (!href || !href.startsWith('/') || href.startsWith('//')) return null;
+  return href;
+}
+
+function ChromeTarget({ part, selected, onSelect, onNavigate, children }: { part: PreviewChromePart; selected: boolean; onSelect: (part: PreviewChromePart) => void; onNavigate?: (path: string) => void; children: ReactNode }) {
   return (
     <div
       data-editor-chrome={part}
       aria-label={`Edit ${CHROME_LABEL[part]}`}
       className={selected ? 'editor-chrome-target editor-chrome-selected' : 'editor-chrome-target'}
       style={{ pointerEvents: 'auto', position: 'relative' }}
-      onClickCapture={e => { e.preventDefault(); e.stopPropagation(); onSelect(part); }}
+      onClickCapture={e => {
+        e.preventDefault(); e.stopPropagation();
+        // a menu / footer link opens that page in the editor, exactly like clicking it on the live store
+        const path = onNavigate ? internalLinkPath(e.target) : null;
+        if (path && onNavigate) onNavigate(path); else onSelect(part);
+      }}
     >
       {children}
     </div>
@@ -214,8 +229,12 @@ export type AnnouncementBarPreviewValue = Omit<StoreAnnouncementBarValue, 'isAct
  *  in that section's markup can fire, and reports the section id instead. */
 export function ThemeLivePreview({
   sections, showChrome, draftTheme, announcementOverride, interactive, selectedSectionId, onSelectSection, themeIdOverride, previewContext, dynamicSourceValues,
-  selectedBlockId, onSelectBlock, previewCollectionId, selectedChrome, onSelectChrome, hoverSectionId, onEditText, colorPick, floatingContact, fill,
+  selectedBlockId, onSelectBlock, previewCollectionId, selectedChrome, onSelectChrome, hoverSectionId, onEditText, colorPick, floatingContact, fill, onNavigate, previewPath,
 }: {
+  /** Address of the page being edited ("/" for Home, "/cart"...): what the header sees as the current page. Default "/". */
+  previewPath?: string;
+  /** Editor only: a link clicked in the header/footer (or Ctrl/Cmd+click on any link) opens that page in the editor. */
+  onNavigate?: (path: string) => void;
   /** Fill the height of the parent (the Customize editor) instead of a fixed viewport-based height. */
   fill?: boolean;
   /** Theme Settings → Colors mode: hovering a color field outlines its part
@@ -424,7 +443,7 @@ export function ThemeLivePreview({
   // same fallback convention as every other generic resolver in this system
   // (`getThemeManifest`, `getThemeDevFiles`, `ThemedRoute`).
   const preview = getThemePreviewComponents(themeIdOverride ?? draftTheme?.themeDefinitionId, DEFAULT_THEME_ID);
-  const { SectionRenderer, Navbar, Footer, theme: t, applyMerchantThemeOverrides, rootClass } = preview;
+  const { SectionRenderer, Navbar, Footer, theme: t, applyMerchantThemeOverrides, rootClass, AnnouncementBar: ThemeAnnouncementBar } = preview;
 
   // Storefront chrome reads the live-shaped `theme.header`/`theme.footer`
   // fields from context. Project the draft over those fields so Navbar and
@@ -475,7 +494,18 @@ export function ThemeLivePreview({
   const announcementBar = announcementOverride !== undefined ? announcementOverride : store.announcementBar;
 
   const firstMessage = announcementBar && !(announcementBar as { messageHidden?: boolean }).messageHidden ? announcementBar.message : null;
-  const previewAnnouncement = announcementBar && (firstMessage || announcementBar.moreMessages?.some(m => m.message && !m.hidden)) ? (
+  // the theme's own bar when it has one (same component the live layout uses), so the preview looks exactly like the store
+  const previewAnnouncement = announcementBar && (firstMessage || announcementBar.moreMessages?.some(m => m.message && !m.hidden)) ? (ThemeAnnouncementBar ? (
+    <ThemeAnnouncementBar
+      {...announcementBar}
+      key={JSON.stringify(announcementBar)}
+      storeId={`preview-${store.storeId}`}
+      message={firstMessage}
+      couponCode={firstMessage ? announcementBar.couponCode : null}
+      device="all"
+      dismissFor="session"
+    />
+  ) : (
     <StoreAnnouncementBar
       {...announcementBar}
       key={JSON.stringify(announcementBar)}
@@ -486,12 +516,12 @@ export function ThemeLivePreview({
       dismissFor="session"
       themeColors={{ bg: t.colors.bgAlt, text: t.colors.ink, border: t.colors.border }}
     />
-  ) : null;
+  )) : null;
 
   const chromeSelectable = !!(interactive && onSelectChrome);
   const chrome = (part: PreviewChromePart, node: ReactNode) => (
     !node ? null : chromeSelectable
-      ? <ChromeTarget part={part} selected={selectedChrome === part} onSelect={onSelectChrome!}>{node}</ChromeTarget>
+      ? <ChromeTarget part={part} selected={selectedChrome === part} onSelect={onSelectChrome!} onNavigate={onNavigate}>{node}</ChromeTarget>
       : node
   );
 
@@ -510,7 +540,14 @@ export function ThemeLivePreview({
         {showChrome && announcementBar?.placement === 'above' && chrome('announcement', previewAnnouncement)}
         {showChrome && chrome('header', withEdit('header', <><Navbar />{selectedChrome === 'header' && <HeaderEditBar />}</>))}
         {showChrome && announcementBar?.placement !== 'above' && chrome('announcement', previewAnnouncement)}
-        <div style={{ pointerEvents: interactive || colorPick ? 'auto' : 'none' }}>
+        <div
+          style={{ pointerEvents: interactive || colorPick ? 'auto' : 'none' }}
+          onClickCapture={onNavigate && interactive ? (e => {
+            if (!(e.ctrlKey || e.metaKey)) return; // a plain click still selects the section
+            const path = internalLinkPath(e.target);
+            if (path) { e.preventDefault(); e.stopPropagation(); onNavigate(path); }
+          }) : undefined}
+        >
           <SectionRenderer
             sections={sections}
             selectable={interactive}
@@ -537,7 +574,14 @@ export function ThemeLivePreview({
   // is shown, so the lighter section-only scopes (Product/Collection/
   // Search/Cart/Blog) skip mounting a real CartProvider (and its real
   // fetch) entirely, same as before this extraction.
-  const frame = <ThemePreviewFrame fill={fill}>{body}</ThemePreviewFrame>;
+  // Headers read the page address (transparent over the hero on the home page, active link...). In the editor that address is
+  // the dashboard URL, so give the preview the address of the page being edited instead.
+  const previewLocation = { pathname: previewPath ?? '/', search: '', hash: '', state: null, key: 'preview' };
+  const frame = (
+    <ThemePreviewFrame fill={fill}>
+      <LocationContext.Provider value={{ location: previewLocation, navigationType: 'POP' as never }}>{body}</LocationContext.Provider>
+    </ThemePreviewFrame>
+  );
   const wantsSample = previewContext?.formPreview?.pageKey === 'cart' || previewContext?.formPreview?.pageKey === 'checkout';
   return showChrome || wantsSample ? <CartProvider storeId={store.storeId} sample={wantsSample ? SAMPLE_CART : undefined}>{frame}</CartProvider> : frame;
 }

@@ -1,4 +1,5 @@
-import { registerThemePreviewComponents } from '../themePreviewComponents';
+import { registerThemePreviewComponents, type PreviewAnnouncementBar } from '../themePreviewComponents';
+import { TechAnnouncementBar } from './components/TechAnnouncementBar';
 import { TechSectionRenderer, getRegisteredTechSectionTypes } from './sections';
 import { TechNavbar } from './components/TechNavbar';
 import { TechFooter } from './components/TechFooter';
@@ -12,6 +13,7 @@ registerThemePreviewComponents({
   SectionRenderer: TechSectionRenderer,
   Navbar: TechNavbar,
   Footer: TechFooter,
+  AnnouncementBar: TechAnnouncementBar as unknown as PreviewAnnouncementBar,
   theme: techTheme,
   rootClass: 'tx-root',
   applyMerchantThemeOverrides,
