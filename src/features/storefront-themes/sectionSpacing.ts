@@ -69,6 +69,7 @@ export const SECTION_SPACING_CSS =
   '.sx-anim-zoom[data-sx-pre]{transform:scale(.94)}' +
   '@media (prefers-reduced-motion:reduce){.sx-anim{transition:none}.sx-anim[data-sx-pre]{opacity:1;transform:none}.sx-vid-el{display:none}}' +
   '@media (max-width:749px){' +
+  '.sx-ebs.sx-ebs :is(.sx-eyebrow,[data-sx-eyebrow]){font-size:var(--sx-ebsm,var(--sx-ebs))!important}' +
   '.sx-hsm.sx-hsm :is(h1,h2,h3):not(article *,[data-sx-surface] *){font-size:var(--sx-hsm)!important}' +
   '.sx-tsm.sx-tsm :is(p,li,blockquote,dd):not(article *,[data-sx-surface] *,[data-sx-btn] *){font-size:var(--sx-tsm)!important}' +
   '.sx-pad-tm>:first-child,.sx-pad-tm>style:first-child+*,.sx-pad-tm>[data-editor-block-id]:first-child>:first-child,.sx-pad-tm>style:first-child+[data-editor-block-id]>:first-child{padding-top:var(--sx-ptm)!important}' +
@@ -130,7 +131,6 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
   const textColor = hex(settings?.textColor);
   const headingColor = hex(settings?.headingColor);
   const eyebrowColor = hex(settings?.catalogLabelColor);
-<<<<<<< Updated upstream
   const elNum = (v: unknown, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? Math.round(v) : undefined);
   const elHs = elNum(settings?.elHeadingSize, 10, 160);
   const elHsm = elNum(settings?.elHeadingSizeMobile, 10, 160);
@@ -143,13 +143,11 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
   const elBw = elNum(settings?.elBtnWidth, 60, 700);
   const elBfull = settings?.elBtnFull === true;
   const elBr = elNum(settings?.elBtnRadius, 0, 100);
-=======
   const ebSize = typeof settings?.eyebrowSize === 'number' && settings.eyebrowSize >= 4 ? Math.min(400, settings.eyebrowSize) : undefined;
   const ebSizeM = typeof settings?.eyebrowSizeMobile === 'number' && settings.eyebrowSizeMobile >= 4 ? Math.min(400, settings.eyebrowSizeMobile) : undefined;
   const ebWeight = typeof settings?.eyebrowWeight === 'number' && settings.eyebrowWeight >= 100 ? Math.min(900, Math.round(settings.eyebrowWeight)) : undefined;
   const ebSpacing = typeof settings?.eyebrowSpacing === 'number' && Number.isFinite(settings.eyebrowSpacing) ? Math.max(-10, Math.min(100, settings.eyebrowSpacing)) : undefined;
   const ebCase = ['uppercase', 'lowercase', 'capitalize', 'none'].includes(String(settings?.eyebrowCase)) ? String(settings?.eyebrowCase) : undefined;
->>>>>>> Stashed changes
   const filterColor = hex(settings?.catalogFilterColor);
   const countColor = hex(settings?.catalogCountColor);
   const cardTextColor = hex(settings?.catalogNameColor);
@@ -177,6 +175,10 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
       textColor ? 'sx-tc' : '',
       headingColor ? 'sx-hc' : '',
       eyebrowColor ? 'sx-eb' : '',
+      ebSize !== undefined || ebSizeM !== undefined ? 'sx-ebs' : '',
+      ebWeight !== undefined ? 'sx-ebw' : '',
+      ebSpacing !== undefined ? 'sx-ebl' : '',
+      ebCase ? 'sx-ebc' : '',
       elHs !== undefined ? 'sx-hs' : '',
       elHsm !== undefined ? 'sx-hsm' : '',
       elTs !== undefined ? 'sx-ts' : '',
@@ -208,6 +210,11 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
       ...(textColor ? { '--sx-tc': textColor, color: textColor } : {}),
       ...(headingColor ? { '--sx-hc': headingColor } : {}),
       ...(eyebrowColor ? { '--sx-eb': eyebrowColor } : {}),
+      ...(ebSize !== undefined ? { '--sx-ebs': `${ebSize}px` } : {}),
+      ...(ebSizeM !== undefined ? { '--sx-ebsm': `${ebSizeM}px` } : {}),
+      ...(ebWeight !== undefined ? { '--sx-ebw': String(ebWeight) } : {}),
+      ...(ebSpacing !== undefined ? { '--sx-ebl': `${ebSpacing}px` } : {}),
+      ...(ebCase ? { '--sx-ebc': ebCase } : {}),
       ...(elHs !== undefined ? { '--sx-hs': `${elHs}px` } : {}),
       ...(elHsm !== undefined ? { '--sx-hsm': `${elHsm}px` } : {}),
       ...(elTs !== undefined ? { '--sx-ts': `${elTs}px` } : {}),
