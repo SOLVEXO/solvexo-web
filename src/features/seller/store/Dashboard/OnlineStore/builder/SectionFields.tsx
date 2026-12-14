@@ -103,6 +103,17 @@ const V2_FIELDS: FieldSchema[] = [
   { key: 'showCountries', kind: 'text', label: 'Show only in these countries', maxLength: 200, placeholder: 'PK, AE, GB', hint: 'Two-letter country codes, separated by commas. Empty = every country.' },
   { key: 'hideCountries', kind: 'text', label: 'Hide in these countries', maxLength: 200, placeholder: 'US, CA' },
   { key: 'showLanguages', kind: 'text', label: 'Show only in these languages', maxLength: 100, placeholder: 'en, ur', hint: 'Language codes, separated by commas. Empty = every language.' },
+  { key: 'elHeadingSize', kind: 'number', label: 'Heading size (px)', min: 10, max: 160, step: 2, half: true, hint: 'Empty = the theme size.' },
+  { key: 'elHeadingSizeMobile', kind: 'number', label: 'Heading size on phone (px)', min: 10, max: 160, step: 2, half: true },
+  { key: 'elTextSize', kind: 'number', label: 'Text size (px)', min: 8, max: 60, step: 1, half: true, hint: 'Paragraphs and lists in this section.' },
+  { key: 'elTextSizeMobile', kind: 'number', label: 'Text size on phone (px)', min: 8, max: 60, step: 1, half: true },
+  { key: 'elBtnBg', kind: 'color', label: 'Button colour', half: true },
+  { key: 'elBtnColor', kind: 'color', label: 'Button text colour', half: true },
+  { key: 'elBtnFontSize', kind: 'number', label: 'Button text size (px)', min: 8, max: 48, step: 1, half: true },
+  { key: 'elBtnHeight', kind: 'number', label: 'Button height (px)', min: 24, max: 120, step: 2, half: true },
+  { key: 'elBtnWidth', kind: 'number', label: 'Button width (px)', min: 60, max: 700, step: 10, half: true, showIf: s => s.elBtnFull !== true, hint: 'Empty = fits the text.' },
+  { key: 'elBtnRadius', kind: 'number', label: 'Button corner roundness (px)', min: 0, max: 100, step: 2, half: true, hint: '0 = square, 100 = pill.' },
+  { key: 'elBtnFull', kind: 'checkbox', label: 'Button takes the full width', defaultOff: true },
 ];
 const ALL_DESIGN_FIELDS: FieldSchema[] = [...COMMON_SECTION_SCHEMA, ...V2_FIELDS];
 const pick = (keys: string[]): FieldSchema[] => keys.map(k => {
@@ -117,6 +128,7 @@ const DESIGN_GROUPS: { id: string; title: string; fields: FieldSchema[] }[] = [
   { id: 'background', title: 'Background', fields: pick(['sectionBgColor', 'gradientFrom', 'gradientTo', 'gradientAngle', 'backgroundImageUrl', 'backgroundVideoUrl', 'backgroundOverlay']) },
   { id: 'border', title: 'Border & shadow', fields: pick(['borderWidth', 'borderColor', 'borderRadius', 'shadow']) },
   { id: 'text', title: 'Text', fields: pick(['textAlign', 'textAlignMobile', 'textColor', 'headingColor', 'headingWeight', 'headingCase']) },
+  { id: 'elements', title: 'Sizes & buttons', fields: pick(['elHeadingSize', 'elHeadingSizeMobile', 'elTextSize', 'elTextSizeMobile', 'elBtnBg', 'elBtnColor', 'elBtnFontSize', 'elBtnHeight', 'elBtnWidth', 'elBtnFull', 'elBtnRadius']) },
   { id: 'motion', title: 'Motion', fields: pick(['animation', 'animationSpeed', 'animationDelay', 'sticky', 'stickyOffset']) },
   { id: 'rules', title: 'Show when', fields: pick(['visibility', 'showTo', 'showFrom', 'showUntil', 'showCountries', 'hideCountries', 'showLanguages']) },
   { id: 'advanced', title: 'Advanced', fields: pick(['anchorId', 'customCss']) },
