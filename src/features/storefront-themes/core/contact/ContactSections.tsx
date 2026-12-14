@@ -7,6 +7,8 @@ import { useInlineEditActive } from '../../inlineEdit';
 import { readFooterOptions, visibleFooterBlocks } from '../../navigation/headerOptions';
 import { hasSocialTarget, socialHref } from '../../navigation/socialLinks';
 import { SocialIcon } from '../../navigation/FooterParts';
+import { SocialGlyph } from '@/features/storefront/chrome/SocialGlyph';
+import { socialLabel } from '@/features/storefront/chrome/iconPath';
 import {
   INSTAGRAM_GRADIENT, brandColor, cardBoxStyle, eyebrowStyle, formLookCss, hasFormLook, headingStyle, hexOf, iconLook, infoItemHref, numOf,
   readableOn, resolveSocialLook, splitLayout, type ContactCardColors, type Settings,
@@ -51,9 +53,9 @@ function SocialButtons({ socials, settings, fg }: { socials: Block[]; settings: 
             }
             : { color: tone ?? fg, width: look.size, height: look.size, borderRadius: radius, background: `color-mix(in srgb, ${tone ?? fg} ${tone ? 16 : 10}%, transparent)` };
         return (
-          <a key={b._id ?? i} href={socialHref(b.settings as Settings) ?? undefined} target="_blank" rel="noopener noreferrer" aria-label={platform}
+          <a key={b._id ?? i} href={socialHref(b.settings as Settings) ?? undefined} target="_blank" rel="noopener noreferrer" aria-label={socialLabel(b.settings as Settings)}
             className="grid place-items-center transition-opacity hover:opacity-70" style={box}>
-            <SocialIcon platform={platform} size={glyph} />
+            <SocialGlyph settings={b.settings as Settings} size={glyph}><SocialIcon platform={platform} size={glyph} /></SocialGlyph>
           </a>
         );
       })}
@@ -64,7 +66,10 @@ function SocialButtons({ socials, settings, fg }: { socials: Block[]; settings: 
 /** The card: heading, a line of text, the lines (address, phone, email, hours...) and the social icons. */
 export function ContactInfoCard({ settings, blocks, colors, displayFont }: { settings: Settings; blocks: Block[]; colors: ContactCardColors; displayFont?: string }) {
   const editing = useInlineEditActive();
-  const { socials } = useFooterSocials();
+  const { socials: footerSocials } = useFooterSocials();
+  // The card's own social links win. Only a card that has none keeps showing the footer's (so older stores look the same).
+  const ownSocialBlocks = blocks.filter(b => b.type === 'social_link');
+  const socials = ownSocialBlocks.length > 0 ? ownSocialBlocks.filter(b => hasSocialTarget(b)) : footerSocials;
   const box = cardBoxStyle(settings, colors);
   const ink = (box.color as string) || colors.ink;
   const muted = `color-mix(in srgb, ${ink} 72%, transparent)`;
@@ -123,7 +128,9 @@ export function ContactInfoCard({ settings, blocks, colors, displayFont }: { set
       {showSocial && socials.length > 0 && <SocialButtons socials={socials} settings={settings} fg={ink} />}
       {editing && showSocial && socials.length === 0 && (
         <p className="m-0 rounded text-[13px]" style={{ color: muted, border: `1px dashed ${muted}`, padding: 8 }}>
-          Social icons appear here once you add social links in Header &amp; Footer.
+          {ownSocialBlocks.length > 0
+            ? 'Add a link to each social icon: icons without a link are not shown.'
+            : 'Add social links to this card (Add block → Social link). Until then it shows the social links from your footer.'}
         </p>
       )}
       {editing && !heading && !text && items.length === 0 && (

@@ -677,7 +677,7 @@ export const SECTION_META: SectionMeta[] = [
       // The seller edits this list (add, remove, reorder, required...); it starts as the classic Name / Email / Phone / Message form.
       fields: legacyContactFields({}),
     },
-    allowedBlockTypes: ['info_item'], blockLabel: 'Info line',
+    allowedBlockTypes: ['info_item', 'social_link'], blockLabel: 'Info line',
     defaultBlockSettings: INFO_ITEM_DEFAULTS,
     settingsSchema: withHeading([
       { key: 'intro', kind: 'textarea', label: 'Text above the form', rows: 2, maxLength: 300 },
@@ -705,7 +705,7 @@ export const SECTION_META: SectionMeta[] = [
     type: 'contact_info', label: 'Contact info card', description: 'A card with your address, phone, email, opening hours and social icons. Colours, corners, spacing and icon style are all yours.',
     Icon: Phone, color: '#0D9488',
     defaultSettings: { heading: '', cardHeading: 'Get in touch', cardText: 'We are here to help. Reach us any time.', showIcons: true, showSocial: true },
-    allowedBlockTypes: ['info_item'], blockLabel: 'Info line',
+    allowedBlockTypes: ['info_item', 'social_link'], blockLabel: 'Info line',
     defaultBlockSettings: INFO_ITEM_DEFAULTS,
     settingsSchema: withHeading([...contactCardContentFields(), ...contactCardLookFields(), ...contactTextLookFields(), ...contactIconFields()]),
   },

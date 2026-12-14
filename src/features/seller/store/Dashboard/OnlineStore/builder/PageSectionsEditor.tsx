@@ -44,6 +44,8 @@ const ADDABLE_BLOCK_LABELS: Record<string, string> = {
   product_trust_badges: 'Trust badges',
   product_questions: 'Questions & answers',
   product_frequently_bought: 'Frequently bought together',
+  info_item: 'Info line (address, phone, email...)',
+  social_link: 'Social link',
 };
 const ADD_ONCE_BLOCKS = new Set(['product_buy_now', 'product_pickup', 'product_trust_badges', 'product_questions', 'product_frequently_bought']);
 const ADDABLE_BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
@@ -55,6 +57,8 @@ const ADDABLE_BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
   product_trust_badges: { layout: 'row', style: 'plain', items: DEFAULT_TRUST_ITEMS.map(i => ({ ...i })) },
   product_questions: { heading: '', showForm: true },
   product_frequently_bought: { heading: '', maxItems: 2, buttonLabel: '' },
+  info_item: { kind: 'address', label: '', value: 'Your address here' },
+  social_link: { platform: 'facebook', url: '' },
 };
 
 function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onChange, onRemove, onDuplicate, pageOptions, storeId, locked, installedApps, ownerResource, canMove, isMoveSource, onMoveStart, onMoveEnd, onDropBefore, onDragOverRow, dropTarget }: {
@@ -100,7 +104,7 @@ function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onCh
   // "show block name" requirement for a freshly-added, not-yet-configured
   // app block.
   const appBlockDef = installedApps ? findInstalledAppBlock(installedApps, block.type)?.block : undefined;
-  const label = block.settings.label || (block.type === 'layout_item' ? layoutItemLabel(block.settings) : undefined) || (block.type === 'product_text' ? (block.settings.text ? String(block.settings.text).slice(0, 40) : 'Text') : undefined) || block.settings.title || block.settings.heading || block.settings.question || block.settings.text || block.settings.authorName || appBlockDef?.label || (block.type === 'theme_block' ? findCustomBlockDef(block.settings.blockKey)?.label : undefined) || (sectionType === 'product_main' ? ADDABLE_BLOCK_LABELS[block.type] : undefined) || SECTION_META_BY_TYPE[sectionType as keyof typeof SECTION_META_BY_TYPE]?.blockLabel || block.type;
+  const label = (block.type === 'social_link' ? (block.settings.platform === 'custom' ? (block.settings.label || 'Social link') : `Social: ${String(block.settings.platform || 'link')}`) : undefined) || block.settings.label || (block.type === 'layout_item' ? layoutItemLabel(block.settings) : undefined) || (block.type === 'product_text' ? (block.settings.text ? String(block.settings.text).slice(0, 40) : 'Text') : undefined) || block.settings.title || block.settings.heading || block.settings.question || block.settings.text || block.settings.authorName || appBlockDef?.label || (block.type === 'theme_block' ? findCustomBlockDef(block.settings.blockKey)?.label : undefined) || (sectionType === 'product_main' ? ADDABLE_BLOCK_LABELS[block.type] : undefined) || SECTION_META_BY_TYPE[sectionType as keyof typeof SECTION_META_BY_TYPE]?.blockLabel || block.type;
   const hidden = block.enabled === false;
 
   useEffect(() => {
@@ -396,7 +400,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
             >
               <button type="button" onClick={() => setBlocksOpen(o => !o)} aria-expanded={blocksOpen}
                 className="w-full flex items-center gap-2 bg-transparent border-none cursor-pointer p-0 py-1.5 text-left text-[14px] font-semibold text-charcoal normal-case">
-                {meta.blockLabel}s <span className="text-[11.5px] font-medium text-slate">({section.blocks.length})</span>
+                {meta.allowedBlockTypes.includes('social_link') ? 'Info lines & social links' : `${meta.blockLabel}s`} <span className="text-[11.5px] font-medium text-slate">({section.blocks.length})</span>
                 <span className="ml-auto text-slate">{blocksOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</span>
               </button>
               <div className={blocksOpen ? 'contents' : 'hidden'}>
@@ -478,8 +482,8 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
                   triggerClassName="self-start px-1 py-0.5 bg-transparent border-none cursor-pointer"
                   items={[
                     ...meta.allowedBlockTypes.map(bt => ({
-                      label: bt.replace(/_/g, ' '),
-                      onClick: () => onChange({ ...section, blocks: [...section.blocks, { type: bt, settings: {} }] }),
+                      label: ADDABLE_BLOCK_LABELS[bt] ?? bt.replace(/_/g, ' '),
+                      onClick: () => onChange({ ...section, blocks: [...section.blocks, { type: bt, settings: { ...(ADDABLE_BLOCK_DEFAULTS[bt] ?? {}) } }] }),
                     })),
                     // Phase 8 — App Blocks, shown as their own labeled
                     // group (a disabled header item, same pattern
