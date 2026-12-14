@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { TEXT_STYLE_CSS, textStyle } from './textStyle';
 
 /** Shared section-wrapper behaviour for every theme (Shopify's per-section
  *  "Section settings" that every section gets):
@@ -34,6 +35,16 @@ export const SECTION_SPACING_CSS =
   // Product-grid colours (settings catalogLabelColor / catalogNameColor); filter + count colours are read as var(--sx-filter) / var(--sx-count) by each theme's browser.
   '.sx-eb.sx-eb :is(.sx-eyebrow,[data-sx-eyebrow]){color:var(--sx-eb)!important}' +
   '.sx-cnt.sx-cnt [data-sx-count]{color:var(--sx-count)!important}' +
+  // "Elements" group (elHeadingSize, elTextSize, elBtn*): the section's own headings, paragraphs and buttons. Cards and own-surface panels keep their look.
+  '.sx-hs.sx-hs :is(h1,h2,h3):not(article *,[data-sx-surface] *){font-size:var(--sx-hs)!important;line-height:1.15!important}' +
+  '.sx-ts.sx-ts :is(p,li,blockquote,dd):not(article *,[data-sx-surface] *,[data-sx-btn] *){font-size:var(--sx-ts)!important}' +
+  '.sx-bb.sx-bb :is([data-sx-btn],[data-sx-btn-wrap]>*){background:var(--sx-bb)!important;border-color:var(--sx-bb)!important}' +
+  '.sx-bc.sx-bc :is([data-sx-btn],[data-sx-btn-wrap]>*),.sx-bc.sx-bc :is([data-sx-btn],[data-sx-btn-wrap]>*) *{color:var(--sx-bc)!important}' +
+  '.sx-bf.sx-bf :is([data-sx-btn],[data-sx-btn-wrap]>*){font-size:var(--sx-bf)!important}' +
+  '.sx-bh.sx-bh :is([data-sx-btn],[data-sx-btn-wrap]>*){height:var(--sx-bh)!important;min-height:var(--sx-bh)!important;box-sizing:border-box}' +
+  '.sx-bw.sx-bw :is([data-sx-btn],[data-sx-btn-wrap]>*){width:var(--sx-bw)!important;max-width:100%;justify-content:center;box-sizing:border-box}' +
+  '.sx-bfull.sx-bfull :is([data-sx-btn],[data-sx-btn-wrap]>*){display:flex!important;width:100%!important;justify-content:center;box-sizing:border-box}' +
+  '.sx-br.sx-br :is([data-sx-btn],[data-sx-btn-wrap]>*){border-radius:var(--sx-br)!important}' +
   '.sx-cink.sx-cink :is(article :is(h2,h3,h4),[data-sx-pname]){color:var(--sx-cink)!important}' +
   '.sx-hw :is(h1,h2,h3,h4,h5,h6){font-weight:var(--sx-hw)!important}' +
   '.sx-hcase :is(h1,h2,h3,h4,h5,h6){text-transform:var(--sx-hcase)!important}' +
@@ -50,11 +61,14 @@ export const SECTION_SPACING_CSS =
   '.sx-anim-zoom[data-sx-pre]{transform:scale(.94)}' +
   '@media (prefers-reduced-motion:reduce){.sx-anim{transition:none}.sx-anim[data-sx-pre]{opacity:1;transform:none}.sx-vid-el{display:none}}' +
   '@media (max-width:749px){' +
+  '.sx-hsm.sx-hsm :is(h1,h2,h3):not(article *,[data-sx-surface] *){font-size:var(--sx-hsm)!important}' +
+  '.sx-tsm.sx-tsm :is(p,li,blockquote,dd):not(article *,[data-sx-surface] *,[data-sx-btn] *){font-size:var(--sx-tsm)!important}' +
   '.sx-pad-tm>:first-child,.sx-pad-tm>style:first-child+*,.sx-pad-tm>[data-editor-block-id]:first-child>:first-child,.sx-pad-tm>style:first-child+[data-editor-block-id]>:first-child{padding-top:var(--sx-ptm)!important}' +
   '.sx-pad-bm>:last-child,.sx-pad-bm>[data-editor-block-id]:last-child>:last-child{padding-bottom:var(--sx-pbm)!important}' +
   '.sx-mt-m{margin-top:var(--sx-mtm)!important}.sx-mb-m{margin-bottom:var(--sx-mbm)!important}' +
   '.sx-tam-l,.sx-tam-l *{text-align:left!important}.sx-tam-c,.sx-tam-c *{text-align:center!important}.sx-tam-r,.sx-tam-r *{text-align:right!important}' +
-  '}';
+  '}' +
+  TEXT_STYLE_CSS;
 
 const ALIGN_CODE: Record<string, string> = { left: 'l', center: 'c', right: 'r' };
 const HEADING_WEIGHT: Record<string, string> = { normal: '400', medium: '500', semibold: '600', bold: '700', black: '900' };
@@ -108,11 +122,24 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
   const textColor = hex(settings?.textColor);
   const headingColor = hex(settings?.headingColor);
   const eyebrowColor = hex(settings?.catalogLabelColor);
+  const elNum = (v: unknown, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? Math.round(v) : undefined);
+  const elHs = elNum(settings?.elHeadingSize, 10, 160);
+  const elHsm = elNum(settings?.elHeadingSizeMobile, 10, 160);
+  const elTs = elNum(settings?.elTextSize, 8, 60);
+  const elTsm = elNum(settings?.elTextSizeMobile, 8, 60);
+  const elBb = hex(settings?.elBtnBg);
+  const elBc = hex(settings?.elBtnColor);
+  const elBf = elNum(settings?.elBtnFontSize, 8, 48);
+  const elBh = elNum(settings?.elBtnHeight, 24, 120);
+  const elBw = elNum(settings?.elBtnWidth, 60, 700);
+  const elBfull = settings?.elBtnFull === true;
+  const elBr = elNum(settings?.elBtnRadius, 0, 100);
   const filterColor = hex(settings?.catalogFilterColor);
   const countColor = hex(settings?.catalogCountColor);
   const cardTextColor = hex(settings?.catalogNameColor);
   const headingWeight = HEADING_WEIGHT[String(settings?.headingWeight)];
   const headingCase = ['uppercase', 'lowercase', 'capitalize', 'sentence', 'none'].includes(String(settings?.headingCase)) ? String(settings?.headingCase) : undefined;
+  const txt = textStyle(settings?.textStyle, 's');
   const sticky = settings?.sticky === true;
   const stickyOffset = num0(settings?.stickyOffset, 300) ?? 0;
   const anim = ANIMATIONS.find(a => a === settings?.animation);
@@ -133,12 +160,23 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
       textColor ? 'sx-tc' : '',
       headingColor ? 'sx-hc' : '',
       eyebrowColor ? 'sx-eb' : '',
+      elHs !== undefined ? 'sx-hs' : '',
+      elHsm !== undefined ? 'sx-hsm' : '',
+      elTs !== undefined ? 'sx-ts' : '',
+      elTsm !== undefined ? 'sx-tsm' : '',
+      elBb ? 'sx-bb' : '',
+      elBc ? 'sx-bc' : '',
+      elBf !== undefined ? 'sx-bf' : '',
+      elBh !== undefined ? 'sx-bh' : '',
+      elBfull ? 'sx-bfull' : elBw !== undefined ? 'sx-bw' : '',
+      elBr !== undefined ? 'sx-br' : '',
       countColor ? 'sx-cnt' : '',
       cardTextColor ? 'sx-cink' : '',
       headingWeight ? 'sx-hw' : '',
       headingCase ? 'sx-hcase' : '',
       headingCase === 'sentence' ? 'sx-hcase-s' : '',
       videoUrl ? 'sx-vid' : '',
+      ...txt.classes,
       anim ? `sx-anim sx-anim-${anim}` : '',
       visibilityClasses(visibility),
     ].filter(Boolean).join(' '),
@@ -153,11 +191,22 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
       ...(textColor ? { '--sx-tc': textColor, color: textColor } : {}),
       ...(headingColor ? { '--sx-hc': headingColor } : {}),
       ...(eyebrowColor ? { '--sx-eb': eyebrowColor } : {}),
+      ...(elHs !== undefined ? { '--sx-hs': `${elHs}px` } : {}),
+      ...(elHsm !== undefined ? { '--sx-hsm': `${elHsm}px` } : {}),
+      ...(elTs !== undefined ? { '--sx-ts': `${elTs}px` } : {}),
+      ...(elTsm !== undefined ? { '--sx-tsm': `${elTsm}px` } : {}),
+      ...(elBb ? { '--sx-bb': elBb } : {}),
+      ...(elBc ? { '--sx-bc': elBc } : {}),
+      ...(elBf !== undefined ? { '--sx-bf': `${elBf}px` } : {}),
+      ...(elBh !== undefined ? { '--sx-bh': `${elBh}px` } : {}),
+      ...(elBw !== undefined ? { '--sx-bw': `${elBw}px` } : {}),
+      ...(elBr !== undefined ? { '--sx-br': `${elBr}px` } : {}),
       ...(cardTextColor ? { '--sx-cink': cardTextColor } : {}),
       ...(filterColor ? { '--sx-filter': filterColor } : {}),
       ...(countColor ? { '--sx-count': countColor } : {}),
       ...(headingWeight ? { '--sx-hw': headingWeight } : {}),
       ...(headingCase ? { '--sx-hcase': headingCase === 'sentence' ? 'lowercase' : headingCase } : {}),
+      ...txt.vars,
       ...(sticky ? { position: 'sticky' as const, top: stickyOffset, zIndex: 20 } : {}),
       ...(anim && animDelay ? { '--sx-ad': `${animDelay}ms` } : {}),
       ...(anim && animSpeed ? { '--sx-ad-dur': animSpeed } : {}),

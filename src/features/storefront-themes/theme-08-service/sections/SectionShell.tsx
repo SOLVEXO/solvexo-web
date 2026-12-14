@@ -51,6 +51,6 @@ export function LinkButton({ text, link, variant = 'primary', style }: { text?: 
   const inner = <><span style={{ position: 'relative', zIndex: 1 }}>{text}</span><span className="sv-cta-icon" style={cta.chip}><ArrowUpRight size={16} className="sv-flip-rtl" /></span></>;
   const base: CSSProperties = { ...cta.button, ...style };
   return target.to
-    ? <Link to={target.to} {...newTabProps(target)} className="sv-cta" style={base}>{inner}</Link>
-    : <a href={target.href ?? '#'} className="sv-cta" style={base} {...(target.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{inner}</a>;
+    ? <Link data-sx-btn to={target.to} {...newTabProps(target)} className="sv-cta" style={base}>{inner}</Link>
+    : <a data-sx-btn href={target.href ?? '#'} className="sv-cta" style={base} {...(target.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{inner}</a>;
 }

@@ -49,8 +49,8 @@ export function CtaButton({ text, link, theme, variant = 'outline' }: { text?: s
   const target = resolveLink(link);
   const B = theme.Button;
   return target.to
-    ? <Link to={target.to} {...newTabProps(target)} className="no-underline"><B variant={variant}>{text}</B></Link>
-    : <a href={target.href} {...newTabProps(target)} className="no-underline"><B variant={variant}>{text}</B></a>;
+    ? <Link data-sx-btn-wrap to={target.to} {...newTabProps(target)} className="no-underline"><B variant={variant}>{text}</B></Link>
+    : <a data-sx-btn-wrap href={target.href} {...newTabProps(target)} className="no-underline"><B variant={variant}>{text}</B></a>;
 }
 
 export function Heading({ text, theme, colors, align }: { text?: string; theme: SharedThemeTokens; colors: SharedColors; align?: CSSProperties['textAlign'] }) {

@@ -14,7 +14,7 @@ describe('SectionFields: Design & visibility groups', () => {
   it('is collapsed by default and opens into small groups', () => {
     mount({});
     for (const g of ['Spacing & width', 'Background', 'Border & shadow', 'Text', 'Motion', 'Show when', 'Advanced']) {
-      expect(screen.getByRole('button', { name: new RegExp(g.replace('&', '&')) })).toBeTruthy();
+      expect(screen.getByRole('button', { name: new RegExp('^' + g + '$') })).toBeTruthy();
     }
     // groups start closed when nothing in them is set
     expect(screen.queryByText('Entrance animation')).toBeNull();

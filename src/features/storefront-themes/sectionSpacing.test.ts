@@ -106,3 +106,26 @@ describe('product-grid colours', () => {
     expect(Object.keys(r.style).filter(k => k.startsWith('--sx-'))).toEqual([]);
   });
 });
+
+describe('Elements group (heading / text / button look)', () => {
+  it('maps sizes and button settings to classes and variables', () => {
+    const r = sectionSpacing({ elHeadingSize: 64, elHeadingSizeMobile: 30, elTextSize: 20, elTextSizeMobile: 15, elBtnBg: '#112233', elBtnColor: '#ffffff', elBtnFontSize: 18, elBtnHeight: 56, elBtnWidth: 260, elBtnRadius: 6 });
+    expect(r.className.split(' ')).toEqual(expect.arrayContaining(['sx-hs', 'sx-hsm', 'sx-ts', 'sx-tsm', 'sx-bb', 'sx-bc', 'sx-bf', 'sx-bh', 'sx-bw', 'sx-br']));
+    expect(r.className).not.toContain('sx-bfull');
+    expect(r.style).toMatchObject({ '--sx-hs': '64px', '--sx-hsm': '30px', '--sx-ts': '20px', '--sx-tsm': '15px', '--sx-bb': '#112233', '--sx-bc': '#ffffff', '--sx-bf': '18px', '--sx-bh': '56px', '--sx-bw': '260px', '--sx-br': '6px' });
+  });
+  it('full width wins over a fixed width', () => {
+    const r = sectionSpacing({ elBtnFull: true, elBtnWidth: 260 });
+    expect(r.className.split(' ')).toContain('sx-bfull');
+    expect(r.className.split(' ')).not.toContain('sx-bw');
+  });
+  it('ignores out-of-range or wrong-type values', () => {
+    const r = sectionSpacing({ elHeadingSize: 5, elTextSize: '20', elBtnHeight: 500, elBtnBg: 'red' });
+    expect(r.className).toBe('');
+  });
+  it('the CSS never recolours or resizes text inside product cards or buttons', () => {
+    expect(SECTION_SPACING_CSS).toContain('.sx-hs.sx-hs :is(h1,h2,h3):not(article *,[data-sx-surface] *)');
+    expect(SECTION_SPACING_CSS).toContain('[data-sx-btn] *)');
+    expect(SECTION_SPACING_CSS).toContain('[data-sx-btn-wrap]>*');
+  });
+});
