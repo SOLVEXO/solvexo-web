@@ -1352,8 +1352,8 @@ export function ThemeCustomizePage() {
         </nav>
         <div className="flex-1 min-w-0 lg:h-full">
       {scope === 'theme' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4 lg:h-full lg:grid-rows-[minmax(0,1fr)] items-start">
-          <div className={`min-w-0 ${mobilePane === 'preview' ? 'hidden lg:block' : ''}`}>
+        <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-4 px-4 lg:pl-2 lg:pr-4 py-4 lg:h-full lg:grid-rows-[minmax(0,1fr)]">
+          <div className={`min-w-0 lg:h-full lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${mobilePane === 'preview' ? 'hidden lg:block' : ''}`}>
           <ThemeSettingsPanel initialQuery={themeFieldQuery} storeId={storeId} installedThemeId={installedThemeId} onDraftChange={setThemeScopePreview} onDirtyChange={setThemeSettingsDirty} />
           </div>
           <div className={`min-w-0 border border-bone bg-white overflow-hidden shadow-[0_2px_14px_rgba(0,0,0,0.08)] lg:h-full! ${mobilePane === 'edit' ? 'hidden lg:block' : ''}`} style={{ height: 'calc(100vh - 77px)' }}>

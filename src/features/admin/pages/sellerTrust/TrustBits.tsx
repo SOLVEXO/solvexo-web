@@ -17,8 +17,8 @@ export function VerificationPill({ status, dueAt, showDeadline = true }: { statu
 }
 
 export function RiskPill({ level }: { level: RiskLevel | null | undefined }) {
-  if (!level) return <span className="text-[12px] text-slate">—</span>;
-  const r = RISK[level];
+  const r = level ? RISK[level] : undefined;
+  if (!r) return <span className="text-[12px] text-slate">—</span>;
   return <Badge color={r.color} size="sm" dot>{r.label}</Badge>;
 }
 

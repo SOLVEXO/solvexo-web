@@ -50,7 +50,7 @@ export function LedupMegaMenu({ items, activeId, onClose }: { items: ResolvedSto
 
           <div className={`flex flex-col ps-10 ${current.imageUrl && !current.promos?.length ? 'w-3/5' : 'flex-1'}`}>
           {mobileMenuOptions.desktopAccordion ? (
-            <ul key={current.id} className="m-0 flex list-none flex-col p-0"><MobileAccordion items={current.children} parent={current} onNavigate={onClose} look={accordionLook} /></ul>
+            <ul key={current.id} className="m-0 flex list-none flex-col p-0"><MobileAccordion items={current.children} parent={current} onNavigate={onClose} look={accordionLook} desktop /></ul>
           ) : <div className="grid grid-cols-2 content-start gap-x-10 gap-y-8 xl:grid-cols-3" style={current.megaColumns ? { gridTemplateColumns: `repeat(${current.megaColumns}, minmax(0, 1fr))` } : undefined}>
             {columns.map(col => (
               <div key={col.id} className="flex flex-col gap-2">

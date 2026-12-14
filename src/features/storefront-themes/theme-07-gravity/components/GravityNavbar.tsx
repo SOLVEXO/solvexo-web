@@ -14,7 +14,7 @@ import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } 
 import { HeaderIconStyles } from '../../navigation/headerIcons';
 import { GravitySearchPanel } from './GravitySearchPanel';
 import { GravityMegaMenu } from './GravityMegaMenu';
-import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
+import { MobileAccordion, desktopMenuItems, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { GravityMobileMenu } from './GravityMobileMenu';
 import { GravityAnnouncement } from './GravityAnnouncement';
 import { useGravityNav } from './useGravityNav';
@@ -100,7 +100,7 @@ export function GravityNavbar() {
 
             <nav className="gx-nav" aria-label={ts('nav.main', 'Main')}>
               {hd.menuHandle}
-              {items.map(it => {
+              {desktopMenuItems(items, isMega).map(it => {
                 const mega = isMega(it) && !(mobileMenuOptions.desktopAccordion && it.menuStyle !== 'mega');
                 const hasKids = it.children.length > 0;
                 return (
@@ -110,7 +110,7 @@ export function GravityNavbar() {
                       {hasKids && <ChevronDown className="gx-chev" aria-hidden />}
                     </NavAnchor>
                     {hasKids && !mega && (mobileMenuOptions.desktopAccordion
-                      ? <ul className="gx-dd" style={{ maxHeight: '70vh', overflowY: 'auto', minWidth: 280 }}><MobileAccordion items={it.children} parent={it} onNavigate={() => undefined} look={accordionLook} /></ul>
+                      ? <ul className="gx-dd" style={{ maxHeight: '70vh', overflowY: 'auto', minWidth: 280 }}><MobileAccordion items={it.children} parent={it} onNavigate={() => undefined} look={accordionLook} desktop /></ul>
                       : <DropList items={it.children} />)}
                     {hasKids && mega && <GravityMegaMenu item={it} />}
                   </div>
