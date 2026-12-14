@@ -32,6 +32,8 @@ import { StatsCounterSection } from './shared/StatsCounterSection';
 import { ts } from '@/utils/tStatic';
 import { VideoUnsupported } from '../../VideoEmbed';
 import { VideoBody, resolveVideo } from '../../VideoSection';
+import { MapBody } from '../../MapSection';
+import { mapEmbedSrc } from '../../mapEmbed';
 
 registerTechSection('multicolumn', (section, blocks, colors) => <MulticolumnSection section={section} blocks={blocks} colors={colors} />);
 registerTechSection('image_mosaic', (section, blocks, colors) => <ImageMosaicSection section={section} blocks={blocks} colors={colors} />);
@@ -73,6 +75,21 @@ registerTechSection('video', (section, _b, colors) => {
   return (
     <SectionShell colors={colors} heading={s.heading}>
       <VideoBody settings={s} radius={t.productCardRadiusPx} background={colors.bgAlt} captionColor={colors.inkMuted} />
+    </SectionShell>
+  );
+});
+
+// ── Map (Tech: precise outlined card, square-ish corners from the shape setting) ─
+registerTechSection('map', (section, _b, colors) => {
+  const s = section.settings;
+  if (!mapEmbedSrc(s)) return null;
+  return (
+    <SectionShell colors={colors} heading={s.heading} eyebrow={eyebrowText(s)}>
+      <MapBody settings={s} look={{
+        radius: t.productCardRadiusPx, cardRadius: t.productCardRadiusPx, cardBg: colors.bg, cardInk: colors.ink, cardMuted: colors.inkMuted, cardBorder: colors.border, cardShadow: 'none',
+        accent: colors.accent, accentInk: colors.accentInk, buttonRadius: t.buttonRadiusPx, button: 'solid',
+        fontDisplay: t.fonts.display, fontBody: t.fonts.body, background: colors.bgAlt, ink: colors.ink, muted: colors.inkMuted, frameBorder: colors.border,
+      }} />
     </SectionShell>
   );
 });

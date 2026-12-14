@@ -32,6 +32,8 @@ import { StatsCounterSection } from './shared/StatsCounterSection';
 import { ts } from '@/utils/tStatic';
 import { VideoUnsupported } from '../../VideoEmbed';
 import { VideoBody, resolveVideo } from '../../VideoSection';
+import { MapBody } from '../../MapSection';
+import { mapEmbedSrc } from '../../mapEmbed';
 
 registerFreshcartSection('multicolumn', (section, blocks, colors) => <FreshcartMulticolumnSection section={section} blocks={blocks} colors={colors} />);
 registerFreshcartSection('image_mosaic', (section, blocks, colors) => <ImageMosaicSection section={section} blocks={blocks} colors={colors} />);
@@ -73,6 +75,22 @@ registerFreshcartSection('video', (section, _b, colors) => {
   return (
     <SectionShell colors={colors} heading={s.heading}>
       <VideoBody settings={s} radius={t.productCardRadiusPx} background={colors.bgAlt} captionColor={colors.inkMuted} />
+    </SectionShell>
+  );
+});
+
+// ── Map (Freshcart: friendly 12px corners, white card with a light shadow, green button) ─
+registerFreshcartSection('map', (section, _b, colors) => {
+  const s = section.settings;
+  if (!mapEmbedSrc(s)) return null;
+  return (
+    <SectionShell colors={colors} heading={s.heading} eyebrow={eyebrowText(s)}>
+      <MapBody settings={s} look={{
+        radius: 12, cardRadius: 12, cardBg: '#FFFFFF', cardInk: colors.ink, cardMuted: colors.inkMuted, cardBorder: colors.border,
+        cardShadow: '0 4px 14px rgba(15,23,42,.10)',
+        accent: colors.accent, accentInk: colors.accentInk, buttonRadius: t.buttonRadiusPx, button: 'solid',
+        fontDisplay: t.fonts.display, fontBody: t.fonts.body, background: colors.bgAlt, ink: colors.ink, muted: colors.inkMuted, frameBorder: colors.border,
+      }} />
     </SectionShell>
   );
 });

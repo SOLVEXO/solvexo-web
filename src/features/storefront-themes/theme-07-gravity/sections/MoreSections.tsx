@@ -32,6 +32,8 @@ import { StatsCounterSection } from './shared/StatsCounterSection';
 import { ts } from '@/utils/tStatic';
 import { VideoUnsupported } from '../../VideoEmbed';
 import { VideoBody, resolveVideo } from '../../VideoSection';
+import { MapBody } from '../../MapSection';
+import { mapEmbedSrc } from '../../mapEmbed';
 
 registerGravitySection('multicolumn', (section, blocks, colors) => <MulticolumnSection section={section} blocks={blocks} colors={colors} />);
 registerGravitySection('image_mosaic', (section, blocks, colors) => <ImageMosaicSection section={section} blocks={blocks} colors={colors} />);
@@ -73,6 +75,22 @@ registerGravitySection('video', (section, _b, colors) => {
   return (
     <SectionShell colors={colors} heading={s.heading}>
       <VideoBody settings={s} radius={t.productCardRadiusPx} background={colors.bgAlt} captionColor={colors.inkMuted} />
+    </SectionShell>
+  );
+});
+
+// ── Map (Gravity: sharp corners, dark glass card with white text, outlined button) ─
+registerGravitySection('map', (section, _b, colors) => {
+  const s = section.settings;
+  if (!mapEmbedSrc(s)) return null;
+  return (
+    <SectionShell colors={colors} heading={s.heading} eyebrow={eyebrowText(s)}>
+      <MapBody settings={s} look={{
+        radius: 0, cardRadius: 0, cardBg: 'rgba(37,37,37,.92)', cardInk: '#FFFFFF', cardMuted: 'rgba(255,255,255,.76)', cardBorder: 'rgba(255,255,255,.18)',
+        cardShadow: 'none', cardBlur: 'blur(10px)',
+        accent: colors.accent, accentInk: colors.accentInk, buttonRadius: 0, button: 'outline',
+        fontDisplay: t.fonts.display, fontBody: t.fonts.body, background: colors.bgAlt, ink: colors.ink, muted: colors.inkMuted, frameBorder: colors.border,
+      }} />
     </SectionShell>
   );
 });

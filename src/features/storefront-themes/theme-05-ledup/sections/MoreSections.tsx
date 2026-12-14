@@ -32,6 +32,8 @@ import { StatsCounterSection } from './shared/StatsCounterSection';
 import { ts } from '@/utils/tStatic';
 import { VideoUnsupported } from '../../VideoEmbed';
 import { VideoBody, resolveVideo } from '../../VideoSection';
+import { MapBody } from '../../MapSection';
+import { mapEmbedSrc } from '../../mapEmbed';
 
 registerLedupSection('multicolumn', (section, blocks, colors) => <MulticolumnSection section={section} blocks={blocks} colors={colors} />);
 registerLedupSection('image_mosaic', (section, blocks, colors) => <ImageMosaicSection section={section} blocks={blocks} colors={colors} />);
@@ -73,6 +75,22 @@ registerLedupSection('video', (section, _b, colors) => {
   return (
     <SectionShell colors={colors} heading={s.heading}>
       <VideoBody settings={s} radius={t.productCardRadiusPx} background={colors.bgAlt} captionColor={colors.inkMuted} />
+    </SectionShell>
+  );
+});
+
+// ── Map (Ledup: very round map, white floating card with a soft shadow, no outline) ─
+registerLedupSection('map', (section, _b, colors) => {
+  const s = section.settings;
+  if (!mapEmbedSrc(s)) return null;
+  return (
+    <SectionShell colors={colors} heading={s.heading} eyebrow={eyebrowText(s)}>
+      <MapBody settings={s} look={{
+        radius: 50, cardRadius: 32, cardBg: '#FFFFFF', cardInk: colors.ink, cardMuted: colors.inkMuted, cardBorder: 'transparent',
+        cardShadow: '0 12px 28px rgba(0,0,0,.10), 0 2px 8px rgba(0,0,0,.05)',
+        accent: colors.accent, accentInk: colors.accentInk, buttonRadius: t.buttonRadiusPx, button: 'solid',
+        fontDisplay: t.fonts.display, fontBody: t.fonts.body, background: colors.bgAlt, ink: colors.ink, muted: colors.inkMuted, frameBorder: colors.border,
+      }} />
     </SectionShell>
   );
 });
