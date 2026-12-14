@@ -138,9 +138,9 @@ const DESIGN_GROUPS: { id: string; title: string; fields: FieldSchema[] }[] = [
   { id: 'spacing', title: 'Spacing & width', fields: pick(['spacingTop', 'spacingBottom', 'paddingTop', 'paddingBottom', 'spacingTopMobile', 'spacingBottomMobile', 'paddingTopMobile', 'paddingBottomMobile', 'fullWidth']) },
   { id: 'background', title: 'Background', fields: pick(['sectionBgColor', 'gradientFrom', 'gradientTo', 'gradientAngle', 'backgroundImageUrl', 'backgroundVideoUrl', 'backgroundOverlay']) },
   { id: 'border', title: 'Border & shadow', fields: pick(['borderWidth', 'borderColor', 'borderRadius', 'shadow']) },
+  { id: 'text', title: 'Text', fields: pick(['textAlign', 'textAlignMobile', 'textColor', 'headingColor', 'headingWeight', 'headingCase', 'catalogLabelColor', 'eyebrowSize', 'eyebrowSizeMobile', 'eyebrowWeight', 'eyebrowSpacing', 'eyebrowCase']) },
   { id: 'elements', title: 'Sizes & buttons', fields: pick(['elHeadingSize', 'elHeadingSizeMobile', 'elTextSize', 'elTextSizeMobile', 'elBtnBg', 'elBtnColor', 'elBtnFontSize', 'elBtnHeight', 'elBtnWidth', 'elBtnFull', 'elBtnRadius']) },
   { id: 'motion', title: 'Motion', fields: pick(['animation', 'animationSpeed', 'animationDuration', 'animationDelay', 'sticky', 'stickyOffset']) },
-  { id: 'text', title: 'Text', fields: pick(['textAlign', 'textAlignMobile', 'textColor', 'headingColor', 'headingWeight', 'headingCase', 'catalogLabelColor', 'eyebrowSize', 'eyebrowSizeMobile', 'eyebrowWeight', 'eyebrowSpacing', 'eyebrowCase']) },
   { id: 'rules', title: 'Show when', fields: pick(['visibility', 'showTo', 'showFrom', 'showUntil', 'showCountries', 'hideCountries', 'showLanguages']) },
   { id: 'advanced', title: 'Advanced', fields: pick(['anchorId', 'customCss']) },
 ];

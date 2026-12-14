@@ -153,7 +153,7 @@ function IconLook({ header, sets, set }: { header: StorefrontHeader; sets: Heade
           {([['iconTipSearch', 'Search', 'Search'], ['iconTipAccount', 'Account', 'Sign in'], ['iconTipWishlist', 'Wishlist', 'Wishlist'], ['iconTipCart', 'Cart', 'Cart']] as const).map(([key, label, hint]) => (
             <label key={key} className="flex flex-col gap-1">
               <span className="text-[11.5px] text-charcoal">{label} tooltip text</span>
-              <input className={SELECT} maxLength={30} placeholder={hint} value={header[key] ?? ''} onChange={e => set({ [key]: e.target.value || null } as Partial<StorefrontHeader>)} />
+              <input className={SELECT} maxLength={500} placeholder={hint} value={header[key] ?? ''} onChange={e => set({ [key]: e.target.value || null } as Partial<StorefrontHeader>)} />
             </label>
           ))}
           <span className="text-[10.5px] text-slate">Leave a text blank to keep the standard word (it follows the shopper's language).</span>
@@ -293,7 +293,7 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
       {can('button') && <Group title="Button">
         <p className="text-[10.5px] text-slate -mt-1">An eye-catching button next to the icons, e.g. “Shop sale”. Shown on desktop.</p>
         <div className="grid grid-cols-2 gap-3">
-          <TextField label="Button text" value={header.ctaLabel} maxLength={30} placeholder="Shop sale" onChange={v => set({ ctaLabel: v })} />
+          <TextField label="Button text" value={header.ctaLabel} maxLength={500} placeholder="Shop sale" onChange={v => set({ ctaLabel: v })} />
           <TextField label="Button link" value={header.ctaLink} maxLength={500} placeholder="/collections/sale" onChange={v => set({ ctaLink: v })} />
         </div>
         <p className="text-[10.5px] text-slate">Leave the text empty to hide it. Links start with https:// or /.</p>
@@ -303,10 +303,10 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
         <SwitchRow label="Show a thin strip above the header" checked={header.topBarEnabled === true} onChange={v => set({ topBarEnabled: v })} />
         {header.topBarEnabled && (
           <>
-            <TextField label="Text" value={header.topBarText} maxLength={120} placeholder="Free shipping on orders over Rs. 3,000" onChange={v => set({ topBarText: v })} />
+            <TextField label="Text" value={header.topBarText} maxLength={500} placeholder="Free shipping on orders over Rs. 3,000" onChange={v => set({ topBarText: v })} />
             <div className="grid grid-cols-2 gap-3">
-              <TextField label="Phone" value={header.topBarPhone} maxLength={40} placeholder="+92 300 1234567" onChange={v => set({ topBarPhone: v })} />
-              <TextField label="Email" value={header.topBarEmail} maxLength={120} placeholder="hello@yourstore.com" onChange={v => set({ topBarEmail: v })} />
+              <TextField label="Phone" value={header.topBarPhone} maxLength={500} placeholder="+92 300 1234567" onChange={v => set({ topBarPhone: v })} />
+              <TextField label="Email" value={header.topBarEmail} maxLength={500} placeholder="hello@yourstore.com" onChange={v => set({ topBarEmail: v })} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <ColorField label="Strip background" value={header.topBarBg} fallback="#161412" onChange={v => set({ topBarBg: v })} />
@@ -450,10 +450,10 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
 
       <Group title="Automatic menu items">
         <SwitchRow label="“Shop” dropdown" hint="Lists your categories and collections." checked={header.showShopMenu !== false} onChange={v => set({ showShopMenu: v })} />
-        {header.showShopMenu !== false && <TextField label="Shop label" value={header.shopMenuLabel} maxLength={24} placeholder="Shop" onChange={v => set({ shopMenuLabel: v })} />}
+        {header.showShopMenu !== false && <TextField label="Shop label" value={header.shopMenuLabel} maxLength={500} placeholder="Shop" onChange={v => set({ shopMenuLabel: v })} />}
         <SwitchRow label="Pages marked “show in navigation”" checked={header.includePagesInNav !== false} onChange={v => set({ includePagesInNav: v })} />
         <SwitchRow label="Blog link when the menu is empty" checked={header.showDefaultBlogLink !== false} onChange={v => set({ showDefaultBlogLink: v })} />
-        {header.showDefaultBlogLink !== false && <TextField label="Blog link label" value={header.blogLinkLabel} maxLength={24} placeholder="Theme default" onChange={v => set({ blogLinkLabel: v })} />}
+        {header.showDefaultBlogLink !== false && <TextField label="Blog link label" value={header.blogLinkLabel} maxLength={500} placeholder="Theme default" onChange={v => set({ blogLinkLabel: v })} />}
       </Group>
     </>
   );
@@ -706,10 +706,10 @@ export function FooterSettingsPanel({ footer, onChange, storeId, pageOptions, su
         {footer.showDefaultColumns !== false && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <TextField label="Shop column title" value={footer.shopColumnHeading} maxLength={40} placeholder="Shop" onChange={v => set({ shopColumnHeading: v })} />
-              <TextField label="Account column title" value={footer.accountColumnHeading} maxLength={40} placeholder="Account" onChange={v => set({ accountColumnHeading: v })} />
+              <TextField label="Shop column title" value={footer.shopColumnHeading} maxLength={500} placeholder="Shop" onChange={v => set({ shopColumnHeading: v })} />
+              <TextField label="Account column title" value={footer.accountColumnHeading} maxLength={500} placeholder="Account" onChange={v => set({ accountColumnHeading: v })} />
             </div>
-            <TextField label="Blog link label" value={footer.blogLinkLabel} maxLength={24} placeholder="Theme default" onChange={v => set({ blogLinkLabel: v })} />
+            <TextField label="Blog link label" value={footer.blogLinkLabel} maxLength={500} placeholder="Theme default" onChange={v => set({ blogLinkLabel: v })} />
           </>
         )}
       </Group>

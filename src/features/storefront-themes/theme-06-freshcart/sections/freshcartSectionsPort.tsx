@@ -68,7 +68,7 @@ function ProductRow({ settings: s, colors }: { settings: Record<string, any>; co
     </FreshcartSectionShell>
   );
 }
-registerFreshcartSection('featured_products', (section, _b, colors) => <WithSideBanner settings={section.settings} colors={colors} render={st => <CardOverridesProvider settings={st}><ProductRow settings={st} colors={colors} /></CardOverridesProvider>} />);
+registerFreshcartSection('featured_products', (section, _b, colors) => <WithSideBanner settings={section.settings} colors={colors} look={{ radius: t.imageRadiusPx, buttonRadius: t.buttonRadiusPx, font: t.fonts.display }} render={st => <CardOverridesProvider settings={st}><ProductRow settings={st} colors={colors} /></CardOverridesProvider>} />);
 
 // ── Theme-defined sections (`theme_section` + `settings.sectionKey`) ────────────────────────────────────
 type Custom = (section: Section, blocks: Block[], colors: BaseColors) => ReactNode;

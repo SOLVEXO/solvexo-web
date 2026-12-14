@@ -3,10 +3,12 @@ import { ChevronDown, Search, SlidersHorizontal } from 'lucide-react';
 import { columnCount, responsiveGridColumnsClass } from '@/features/storefront/browse/gridLayout';
 import { ts } from '@/utils/tStatic';
 import { ArrangedFilters, FilterSlot } from '@/features/storefront/browse/ArrangedFilters';
-import { visibleSorts } from '@/features/storefront/browse/filterConfig';
+import { filterLabel, visibleSorts } from '@/features/storefront/browse/filterConfig';
 import { useBrowseConfig } from '@/features/storefront/browse/useBrowseConfig';
 import { clampPageSize, useProductBrowse } from '@/features/storefront/browse/useProductBrowse';
 import { PRODUCT_TYPE_LABEL, SORT_OPTIONS, clearFilters, hasActiveFilters, toggleIn, toggleOption, type BrowseSort, type BrowseState } from '@/features/storefront/browse/browseState';
+import { Link } from 'react-router-dom';
+import { useBrowseCategories } from '@/features/storefront/browse/useBrowseCategories';
 import { moneyText } from '../../core/money';
 import { LedupSkeleton, LedupError } from '../ui/ledupUi';
 import { ledupTheme } from '../theme.config';
@@ -54,17 +56,33 @@ export function LedupProductBrowser({ categoryId, collectionId, search, syncUrl 
   const canMore = products !== null && state.page < totalPages;
   const symbol = moneyText(0, currency).replace(/[\d.,\s]/g, '');
 
+  const categoryRows = useBrowseCategories(categoryId);
   const filters = facets && (
     <LedupFilterShell canClear={hasActiveFilters(state)} onClear={() => change(clearFilters)}>
     <ArrangedFilters>
+      {categoryRows.length > 0 && (
+        <FilterSlot id="categories"><LedupFilterGroup title={filterLabel(browseCfg.filters, 'categories', ts('browse.categories', 'Categories'))}>
+          {categoryRows.map(r => (
+            <Link key={r.id} to={r.href} aria-current={r.active ? 'page' : undefined} className="flex items-center gap-2 py-1 text-[13px] no-underline" style={{ paddingInlineStart: r.depth * 14, color: 'inherit', fontWeight: r.active ? 700 : 400 }}>
+              <span className="min-w-0 flex-1 truncate">{r.label}</span>
+              {r.count != null && <span className="text-xs opacity-60">{r.count}</span>}
+            </Link>
+          ))}
+        </LedupFilterGroup></FilterSlot>
+      )}
+      {((facets.vendors?.length ?? 0) > 0 || state.vendors.length > 0) && (
+        <FilterSlot id="vendor" count={state.vendors.length}><LedupFilterGroup title={filterLabel(browseCfg.filters, 'vendor', ts('browse.brands', 'Brands'))}>
+          {(facets.vendors ?? []).map(o => <LedupFilterCheck key={o.value} label={o.value} count={o.count} checked={state.vendors.includes(o.value)} onToggle={() => change(s => ({ ...s, vendors: toggleIn(s.vendors, o.value) }))} />)}
+        </LedupFilterGroup></FilterSlot>
+      )}
       {(facets.availability.in_stock + facets.availability.out_of_stock > 0) && (
-        <FilterSlot id="availability" count={state.availability ? 1 : 0}><LedupFilterGroup title={ts('browse.availability', 'Availability')}>
+        <FilterSlot id="availability" count={state.availability ? 1 : 0}><LedupFilterGroup title={filterLabel(browseCfg.filters, 'availability', ts('browse.availability', 'Availability'))}>
           <LedupFilterCheck label={ts('browse.inStock', 'In stock')} count={facets.availability.in_stock} checked={state.availability === 'in_stock'} onToggle={() => change(s => ({ ...s, availability: s.availability === 'in_stock' ? undefined : 'in_stock' }))} />
           <LedupFilterCheck label={ts('browse.outOfStock', 'Out of stock')} count={facets.availability.out_of_stock} checked={state.availability === 'out_of_stock'} onToggle={() => change(s => ({ ...s, availability: s.availability === 'out_of_stock' ? undefined : 'out_of_stock' }))} />
         </LedupFilterGroup></FilterSlot>
       )}
       {(priceRange.min != null || state.minPrice != null || state.maxPrice != null) && (
-        <FilterSlot id="price" count={state.minPrice != null || state.maxPrice != null ? 1 : 0}><LedupFilterGroup title={ts('browse.price', 'Price')}>
+        <FilterSlot id="price" count={state.minPrice != null || state.maxPrice != null ? 1 : 0}><LedupFilterGroup title={filterLabel(browseCfg.filters, 'price', ts('browse.price', 'Price'))}>
           <PriceFilter key={`${state.minPrice ?? ''}-${state.maxPrice ?? ''}`} symbol={symbol} lowest={priceRange.min} highest={priceRange.max} minPrice={state.minPrice} maxPrice={state.maxPrice} onApply={(lo, hi) => change(s => ({ ...s, minPrice: lo, maxPrice: hi }))} />
         </LedupFilterGroup></FilterSlot>
       )}
@@ -79,7 +97,7 @@ export function LedupProductBrowser({ categoryId, collectionId, search, syncUrl 
         </LedupFilterGroup></FilterSlot>
       ))}
       {(facets.tags.length > 0 || state.tags.length > 0) && (
-        <FilterSlot id="tag" count={state.tags.length}><LedupFilterGroup title={ts('browse.tags', 'Tags')} defaultOpen={false}>
+        <FilterSlot id="tag" count={state.tags.length}><LedupFilterGroup title={filterLabel(browseCfg.filters, 'tag', ts('browse.tags', 'Tags'))} defaultOpen={false}>
           {facets.tags.map(o => <LedupFilterCheck key={o.value} label={o.value} count={o.count} checked={state.tags.includes(o.value)} onToggle={() => change(s => ({ ...s, tags: toggleIn(s.tags, o.value) }))} />)}
         </LedupFilterGroup></FilterSlot>
       )}

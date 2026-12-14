@@ -9,9 +9,11 @@ import {
   PRODUCT_TYPE_LABEL, SORT_OPTIONS, clearFilters, hasActiveFilters, toggleIn, toggleOption, type BrowseState,
 } from '@/features/storefront/browse/browseState';
 import { ArrangedFilters, FilterSlot } from '@/features/storefront/browse/ArrangedFilters';
-import { visibleSorts } from '@/features/storefront/browse/filterConfig';
+import { filterLabel, visibleSorts } from '@/features/storefront/browse/filterConfig';
 import { useBrowseConfig } from '@/features/storefront/browse/useBrowseConfig';
 import { clampPageSize, useProductBrowse } from '@/features/storefront/browse/useProductBrowse';
+import { Link } from 'react-router-dom';
+import { useBrowseCategories } from '@/features/storefront/browse/useBrowseCategories';
 import { useDialogFocus } from '../../core/hooks/useDialogFocus';
 import { moneyText } from '../../core/money';
 import { techTheme as t } from '../theme.config';
@@ -110,6 +112,7 @@ export function TechProductBrowser({ heading, categoryId, collectionId, search, 
   const mode = t.pagination.mode;
   const browseCfg = useBrowseConfig();
   const { state, update, products, total, totalPages, facets, priceRange, loading, error, retry } = useProductBrowse({ categoryId, collectionId, search, syncUrl, defaultSort, pageSize, accumulate: mode !== 'pages' });
+  const categoryRows = useBrowseCategories(categoryId);
   const [view, setView] = useState<View>('grid');
   const [drawer, setDrawer] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
@@ -145,14 +148,30 @@ export function TechProductBrowser({ heading, categoryId, collectionId, search, 
   state.productTypes.forEach(v => chips.push({ key: `t:${v}`, label: PRODUCT_TYPE_LABEL[v] ?? v, remove: () => change(s => ({ ...s, productTypes: s.productTypes.filter(x => x !== v) })) }));
   Object.entries(state.options).forEach(([name, vals]) => vals.forEach(v => chips.push({ key: `o:${name}:${v}`, label: `${name}: ${v}`, remove: () => change(s => ({ ...s, options: toggleOption(s.options, name, v) })) })));
   state.tags.forEach(v => chips.push({ key: `g:${v}`, label: v, remove: () => change(s => ({ ...s, tags: s.tags.filter(x => x !== v) })) }));
+  state.vendors.forEach(v => chips.push({ key: `v:${v}`, label: v, remove: () => change(s => ({ ...s, vendors: s.vendors.filter(x => x !== v) })) }));
 
   const filters = facets && showFilters ? (
     <ArrangedFilters>
-      <FilterSlot id="availability" count={state.availability ? 1 : 0}><FilterGroup title={ts('browse.availability', 'Availability')}>
+      {categoryRows.length > 0 && (
+        <FilterSlot id="categories"><FilterGroup title={filterLabel(browseCfg.filters, 'categories', ts('browse.categories', 'Categories'))}>
+          {categoryRows.map(r => (
+            <Link key={r.id} to={r.href} aria-current={r.active ? 'page' : undefined} className="flex items-center gap-2 py-1 text-[13px] no-underline" style={{ paddingInlineStart: r.depth * 14, color: t.colors.ink, fontWeight: r.active ? 700 : 400 }}>
+              <span className="min-w-0 flex-1 truncate">{r.label}</span>
+              {r.count != null && <span className="text-xs" style={{ color: t.colors.inkMuted }}>{r.count}</span>}
+            </Link>
+          ))}
+        </FilterGroup></FilterSlot>
+      )}
+      {((facets.vendors?.length ?? 0) > 0 || state.vendors.length > 0) && (
+        <FilterSlot id="vendor" count={state.vendors.length}><FilterGroup title={filterLabel(browseCfg.filters, 'vendor', ts('browse.brands', 'Brands'))}>
+          {(facets.vendors ?? []).map(o => <Check key={o.value} label={o.value} count={o.count} checked={state.vendors.includes(o.value)} onToggle={() => change(s => ({ ...s, vendors: toggleIn(s.vendors, o.value) }))} />)}
+        </FilterGroup></FilterSlot>
+      )}
+      <FilterSlot id="availability" count={state.availability ? 1 : 0}><FilterGroup title={filterLabel(browseCfg.filters, 'availability', ts('browse.availability', 'Availability'))}>
         <Check label={ts('browse.inStock', 'In stock')} count={facets.availability.in_stock} checked={state.availability === 'in_stock'} onToggle={() => change(s => ({ ...s, availability: s.availability === 'in_stock' ? undefined : 'in_stock' }))} />
         <Check label={ts('browse.outOfStock', 'Out of stock')} count={facets.availability.out_of_stock} checked={state.availability === 'out_of_stock'} onToggle={() => change(s => ({ ...s, availability: s.availability === 'out_of_stock' ? undefined : 'out_of_stock' }))} />
       </FilterGroup></FilterSlot>
-      <FilterSlot id="price" count={state.minPrice != null || state.maxPrice != null ? 1 : 0}><FilterGroup title={ts('browse.price', 'Price')}>
+      <FilterSlot id="price" count={state.minPrice != null || state.maxPrice != null ? 1 : 0}><FilterGroup title={filterLabel(browseCfg.filters, 'price', ts('browse.price', 'Price'))}>
         <PriceFilter key={`${state.minPrice ?? ''}-${state.maxPrice ?? ''}`} symbol={symbol} lowest={priceRange.min} highest={priceRange.max} minPrice={state.minPrice} maxPrice={state.maxPrice} onApply={(lo, hi) => change(s => ({ ...s, minPrice: lo, maxPrice: hi }))} />
       </FilterGroup></FilterSlot>
       {(facets.productTypes.length > 1 || state.productTypes.length > 0) && (
@@ -166,7 +185,7 @@ export function TechProductBrowser({ heading, categoryId, collectionId, search, 
         </FilterGroup></FilterSlot>
       ))}
       {(facets.tags.length > 0 || state.tags.length > 0) && (
-        <FilterSlot id="tag" count={state.tags.length}><FilterGroup title={ts('browse.tags', 'Tags')}>
+        <FilterSlot id="tag" count={state.tags.length}><FilterGroup title={filterLabel(browseCfg.filters, 'tag', ts('browse.tags', 'Tags'))}>
           {facets.tags.map(o => <Check key={o.value} label={o.value} count={o.count} checked={state.tags.includes(o.value)} onToggle={() => change(s => ({ ...s, tags: toggleIn(s.tags, o.value) }))} />)}
         </FilterGroup></FilterSlot>
       )}

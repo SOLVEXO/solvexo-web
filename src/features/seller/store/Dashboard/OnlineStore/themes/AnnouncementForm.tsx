@@ -103,14 +103,14 @@ export function AnnouncementForm({ value, onChange }: { value: Value; onChange: 
         </button>
         <label className="flex flex-col gap-1.5">
           <span className={LABEL}>Text</span>
-          <textarea value={b.message} maxLength={200} rows={2} placeholder="Free shipping on orders over Rs. 3,000"
+          <textarea value={b.message} maxLength={500} rows={2} placeholder="Free shipping on orders over Rs. 3,000"
             onChange={e => patchBlock(selected, { message: e.target.value })}
             className={`${INPUT} resize-none focus:outline-none focus:ring-1`} style={{ fontFamily: 'inherit' }} />
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1.5">
             <span className={LABEL}>Link label</span>
-            <input value={b.ctaLabel ?? ''} maxLength={40} placeholder="Shop now" onChange={e => patchBlock(selected, { ctaLabel: e.target.value || null })} className={INPUT} />
+            <input value={b.ctaLabel ?? ''} maxLength={500} placeholder="Shop now" onChange={e => patchBlock(selected, { ctaLabel: e.target.value || null })} className={INPUT} />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className={LABEL}>Link</span>
@@ -120,7 +120,7 @@ export function AnnouncementForm({ value, onChange }: { value: Value; onChange: 
         <p className="text-[10.5px] text-slate -mt-2">Links start with https://, http:// or / (a page on your store).</p>
         <label className="flex flex-col gap-1.5">
           <span className={LABEL}>Discount code (optional)</span>
-          <input value={b.couponCode ?? ''} maxLength={40} placeholder="WELCOME10" onChange={e => patchBlock(selected, { couponCode: e.target.value.toUpperCase().replace(/\s/g, '') || null })} className={INPUT} />
+          <input value={b.couponCode ?? ''} maxLength={500} placeholder="WELCOME10" onChange={e => patchBlock(selected, { couponCode: e.target.value.toUpperCase().replace(/\s/g, '') || null })} className={INPUT} />
           <span className="text-[10.5px] text-slate">Shoppers see the code with a Copy button. Create the code itself under Discounts.</span>
         </label>
         <div className="grid grid-cols-3 gap-3">
