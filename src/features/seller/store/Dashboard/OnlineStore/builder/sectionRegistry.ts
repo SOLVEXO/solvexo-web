@@ -4,7 +4,7 @@ import type { FieldSchema } from './SchemaForm';
 import { FEATURE_ICON_OPTIONS } from '@/features/storefront-themes/featureIcons';
 import { COLLECTION_ICON_OPTIONS } from '@/features/storefront-themes/collectionIcons';
 import { legacyContactFields } from '@/features/storefront-themes/core/forms/contactFormFields';
-import { INFO_ITEM_DEFAULTS, INFO_ITEM_FIELDS, contactCardContentFields, contactCardLookFields, contactFormLookFields, contactLayoutFields, when } from './contactCardFields';
+import { INFO_ITEM_DEFAULTS, INFO_ITEM_FIELDS, contactCardContentFields, contactCardLookFields, contactFormLookFields, contactIconFields, contactLayoutFields, contactTextLookFields, when } from './contactCardFields';
 
 export interface SectionMeta {
   type:               SectionType;
@@ -682,6 +682,8 @@ export const SECTION_META: SectionMeta[] = [
       ...contactLayoutFields(),
       ...when(contactCardContentFields(), s => s.showInfo === true),
       ...when(contactCardLookFields(), s => s.showInfo === true),
+      ...when(contactTextLookFields(), s => s.showInfo === true),
+      ...when(contactIconFields(), s => s.showInfo === true),
       ...contactFormLookFields(),
     ]),
   },
@@ -691,7 +693,7 @@ export const SECTION_META: SectionMeta[] = [
     defaultSettings: { heading: '', cardHeading: 'Get in touch', cardText: 'We are here to help. Reach us any time.', showIcons: true, showSocial: true },
     allowedBlockTypes: ['info_item'], blockLabel: 'Info line',
     defaultBlockSettings: INFO_ITEM_DEFAULTS,
-    settingsSchema: withHeading([...contactCardContentFields(), ...contactCardLookFields()]),
+    settingsSchema: withHeading([...contactCardContentFields(), ...contactCardLookFields(), ...contactTextLookFields(), ...contactIconFields()]),
   },
   {
     type: 'related_products', label: 'Product Recommendations', description: 'Products shown with the one being viewed — related (same category), complementary (you pick them per product), or a fixed list. Place it on your Product template.',

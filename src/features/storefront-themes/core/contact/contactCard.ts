@@ -32,12 +32,12 @@ const SHADOWS: Record<string, string> = {
 /** The card's box: background, text colour, border, corners, padding, shadow. */
 export function cardBoxStyle(s: Settings, c: ContactCardColors): CSSProperties {
   const borderColor = hexOf(s.cardBorderColor);
-  const borderWidth = numOf(s.cardBorderWidth, 0, 8) ?? (borderColor ? 1 : 0);
+  const borderWidth = numOf(s.cardBorderWidth, 0, 40) ?? (borderColor ? 1 : 0);
   return {
     background: hexOf(s.cardBg) ?? c.bgAlt,
     color: hexOf(s.cardTextColor) ?? c.ink,
-    borderRadius: numOf(s.cardRadius, 0, 60) ?? 16,
-    padding: numOf(s.cardPadding, 0, 80) ?? 28,
+    borderRadius: numOf(s.cardRadius, 0, 300) ?? 16,
+    padding: numOf(s.cardPadding, 0, 300) ?? 28,
     border: borderWidth > 0 ? `${borderWidth}px solid ${borderColor ?? c.border}` : 'none',
     boxShadow: typeof s.cardShadow === 'string' ? SHADOWS[s.cardShadow] : undefined,
   };
@@ -76,7 +76,7 @@ export function resolveSocialLook(s: Settings, footer: FooterSocialDefaults = {}
     color: color === 'custom' && !customColor ? null : color,
     customColor,
     filled: typeof s.socialFilled === 'boolean' ? s.socialFilled : !!footer.socialFilled,
-    size: numOf(s.socialSize, 24, 72) ?? numOf(footer.socialSize, 24, 72) ?? 40,
+    size: numOf(s.socialSize, 12, 200) ?? numOf(footer.socialSize, 12, 200) ?? 40,
   };
 }
 
@@ -135,9 +135,9 @@ export function formLookCss(scope: string, s: Settings): string {
   const box: string[] = [];
   const formBg = hexOf(s.formBg);
   const formBorder = hexOf(s.formBorderColor);
-  const formBorderWidth = numOf(s.formBorderWidth, 0, 8);
-  const formRadius = numOf(s.formRadius, 0, 60);
-  const formPadding = numOf(s.formPadding, 0, 80);
+  const formBorderWidth = numOf(s.formBorderWidth, 0, 40);
+  const formRadius = numOf(s.formRadius, 0, 300);
+  const formPadding = numOf(s.formPadding, 0, 300);
   if (formBg) box.push(`background:${formBg} !important`);
   if (formBorder || formBorderWidth !== undefined) {
     const w = formBorderWidth ?? 1;
@@ -153,7 +153,7 @@ export function formLookCss(scope: string, s: Settings): string {
   const field: string[] = [];
   const fieldBg = hexOf(s.fieldBg);
   const fieldBorder = hexOf(s.fieldBorderColor);
-  const fieldRadius = numOf(s.fieldRadius, 0, 40);
+  const fieldRadius = numOf(s.fieldRadius, 0, 300);
   if (fieldBg) field.push(`background:${fieldBg} !important`);
   if (fieldBorder) field.push(`border:1px solid ${fieldBorder} !important`);
   if (fieldRadius !== undefined) field.push(`border-radius:${fieldRadius}px !important`);
@@ -161,7 +161,7 @@ export function formLookCss(scope: string, s: Settings): string {
 
   const label: string[] = [];
   const labelColor = hexOf(s.labelColor);
-  const labelSize = numOf(s.labelSize, 11, 20);
+  const labelSize = numOf(s.labelSize, 8, 48);
   if (labelColor) label.push(`color:${labelColor} !important`);
   if (labelSize !== undefined) label.push(`font-size:${labelSize}px !important`);
   if (label.length) rules.push(`${prefix(scope)} label,${prefix(scope)} legend{${label.join(';')}}`);
@@ -169,7 +169,7 @@ export function formLookCss(scope: string, s: Settings): string {
   const btn: string[] = [];
   const buttonBg = hexOf(s.buttonBg);
   const buttonColor = hexOf(s.buttonColor);
-  const buttonRadius = numOf(s.buttonRadius, 0, 40);
+  const buttonRadius = numOf(s.buttonRadius, 0, 300);
   if (buttonBg) btn.push(`background:${buttonBg} !important`);
   if (buttonColor) btn.push(`color:${buttonColor} !important`);
   if (buttonRadius !== undefined) btn.push(`border-radius:${buttonRadius}px !important`);
@@ -179,10 +179,51 @@ export function formLookCss(scope: string, s: Settings): string {
 }
 
 /** Layout of the form + info card row: which side the card is on and how wide it is. */
-export function splitLayout(s: Settings): { infoLeft: boolean; infoPercent: number; gap: number } {
+export function splitLayout(s: Settings): { infoLeft: boolean; infoPercent: number; gap: number; align: 'stretch' | 'start' | 'center' | 'end' } {
   return {
     infoLeft: s.infoPosition !== 'right',
-    infoPercent: numOf(s.infoWidth, 25, 60) ?? 40,
-    gap: numOf(s.layoutGap, 0, 80) ?? 24,
+    infoPercent: numOf(s.infoWidth, 10, 90) ?? 40,
+    gap: numOf(s.layoutGap, 0, 400) ?? 24,
+    align: s.layoutAlign === 'start' || s.layoutAlign === 'center' || s.layoutAlign === 'end' ? s.layoutAlign : 'stretch',
+  };
+}
+
+/** The small label above a heading: every part of it is the seller's choice (size, weight, capitals, spacing, colour). */
+export function eyebrowStyle(s: Settings, fallbackColor: string): CSSProperties {
+  return {
+    color: hexOf(s.eyebrowColor) ?? fallbackColor,
+    fontSize: numOf(s.eyebrowSize, 8, 80) ?? 13,
+    fontWeight: numOf(s.eyebrowWeight, 100, 900) ?? 600,
+    textTransform: s.eyebrowUpper === false ? 'none' : 'uppercase',
+    letterSpacing: `${numOf(s.eyebrowTracking, 0, 30) ?? 0.4}px`,
+    unicodeBidi: 'plaintext',
+  };
+}
+
+/** A heading of the card or of the form: size, weight and colour come from the seller, the font from the theme. */
+export function headingStyle(s: Settings, fallbackColor: string, size: number | undefined, displayFont?: string): CSSProperties {
+  const weight = numOf(s.cardHeadingWeight, 100, 900);
+  return {
+    fontSize: size ?? 30, lineHeight: 1.15, color: hexOf(s.cardHeadingColor) ?? fallbackColor, unicodeBidi: 'plaintext',
+    ...(weight !== undefined ? { fontWeight: weight } : {}),
+    ...(displayFont ? { fontFamily: displayFont } : {}),
+  };
+}
+
+export type IconStyle = 'plain' | 'square' | 'circle';
+
+/** How the icon before a line is drawn: bare, or inside a filled square / circle (like a "location" tile). */
+export function iconLook(s: Settings, plainColor: string): { style: IconStyle; glyph: number; box: number; boxStyle: CSSProperties; color: string } {
+  const style: IconStyle = s.iconStyle === 'square' || s.iconStyle === 'circle' ? s.iconStyle : 'plain';
+  const glyph = numOf(s.iconSize, 8, 120) ?? 19;
+  const bg = hexOf(s.iconBg);
+  const boxed = style !== 'plain';
+  const box = numOf(s.iconBoxSize, 16, 240) ?? Math.max(44, Math.round(glyph * 2.3));
+  return {
+    style, glyph, box,
+    color: boxed ? (hexOf(s.iconColor) ?? readableOn(bg ?? plainColor)) : plainColor,
+    boxStyle: boxed
+      ? { width: box, height: box, background: bg ?? plainColor, borderRadius: style === 'circle' ? 9999 : (numOf(s.iconBoxRadius, 0, 120) ?? 8) }
+      : {},
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandColor, cardBoxStyle, formLookCss, hasFormLook, infoItemHref, resolveSocialLook, splitLayout } from './contactCard';
+import { brandColor, cardBoxStyle, eyebrowStyle, formLookCss, hasFormLook, headingStyle, iconLook, infoItemHref, resolveSocialLook, splitLayout } from './contactCard';
 
 const colors = { ink: '#111111', inkMuted: '#666666', bg: '#ffffff', bgAlt: '#f4f4f4', border: '#dddddd' };
 
@@ -18,7 +18,7 @@ describe('cardBoxStyle', () => {
     const s = cardBoxStyle({ cardBg: '#0b3c78', cardTextColor: '#ffffff', cardRadius: 999, cardPadding: -5, cardBorderColor: '#ff0000', cardShadow: 'strong' }, colors);
     expect(s.background).toBe('#0b3c78');
     expect(s.color).toBe('#ffffff');
-    expect(s.borderRadius).toBe(60);
+    expect(s.borderRadius).toBe(300);
     expect(s.padding).toBe(0);
     expect(s.border).toBe('1px solid #ff0000');
     expect(s.boxShadow).toContain('rgba');
@@ -86,12 +86,41 @@ describe('infoItemHref', () => {
 
 describe('splitLayout + brandColor', () => {
   it('has sensible defaults and clamps the width', () => {
-    expect(splitLayout({})).toEqual({ infoLeft: true, infoPercent: 40, gap: 24 });
-    expect(splitLayout({ infoPosition: 'right', infoWidth: 99, layoutGap: 10 })).toEqual({ infoLeft: false, infoPercent: 60, gap: 10 });
+    expect(splitLayout({})).toEqual({ infoLeft: true, infoPercent: 40, gap: 24, align: 'stretch' });
+    expect(splitLayout({ infoPosition: 'right', infoWidth: 99, layoutGap: 10, layoutAlign: 'center' })).toEqual({ infoLeft: false, infoPercent: 90, gap: 10, align: 'center' });
   });
 
   it('keeps black brands readable', () => {
     expect(brandColor('facebook', '#fff')).toBe('#1877F2');
     expect(brandColor('x', '#fff')).toBe('#fff');
+  });
+});
+
+describe('eyebrow, heading and icon look', () => {
+  it('eyebrow: capitals by default, every part can be changed', () => {
+    const d = eyebrowStyle({}, '#123456');
+    expect(d.textTransform).toBe('uppercase');
+    expect(d.fontSize).toBe(13);
+    expect(d.color).toBe('#123456');
+    const c = eyebrowStyle({ eyebrowUpper: false, eyebrowSize: 18, eyebrowWeight: 800, eyebrowTracking: 3, eyebrowColor: '#ff6600' }, '#123456');
+    expect(c).toMatchObject({ textTransform: 'none', fontSize: 18, fontWeight: 800, letterSpacing: '3px', color: '#ff6600' });
+  });
+
+  it('heading: seller size / weight / colour, theme font', () => {
+    expect(headingStyle({}, '#111', undefined, 'Serif')).toMatchObject({ fontSize: 30, color: '#111', fontFamily: 'Serif' });
+    const h = headingStyle({ cardHeadingColor: '#1a1a3a', cardHeadingWeight: 800 }, '#111', 120);
+    expect(h).toMatchObject({ fontSize: 120, color: '#1a1a3a', fontWeight: 800 });
+  });
+
+  it('icon: plain by default, filled square or circle on request, readable glyph on the box colour', () => {
+    const plain = iconLook({}, '#222');
+    expect(plain.style).toBe('plain');
+    expect(plain.color).toBe('#222');
+    const sq = iconLook({ iconStyle: 'square', iconBg: '#468478', iconBoxSize: 60, iconBoxRadius: 6, iconSize: 22 }, '#222');
+    expect(sq.boxStyle).toMatchObject({ width: 60, height: 60, background: '#468478', borderRadius: 6 });
+    expect(sq.glyph).toBe(22);
+    expect(sq.color).toBe('#fff');
+    expect(iconLook({ iconStyle: 'circle', iconBg: '#ffffff' }, '#222').color).toBe('#111');
+    expect(iconLook({ iconStyle: 'circle' }, '#222').boxStyle.borderRadius).toBe(9999);
   });
 });
