@@ -66,6 +66,7 @@ const V2_FIELDS: FieldSchema[] = [
   { key: 'textAlign', kind: 'select', label: 'Text alignment', options: ALIGN_OPTIONS, half: true },
   { key: 'textAlignMobile', kind: 'select', label: 'Text alignment on phone', options: ALIGN_OPTIONS, half: true },
   { key: 'textColor', kind: 'color', label: 'Text colour', half: true, hint: 'Paragraph and list text. Buttons keep their own colours.' },
+<<<<<<< Updated upstream
   { key: 'headingColor', kind: 'color', label: 'Heading colour', half: true },
   { key: 'elHeadingSize', kind: 'number', label: 'Heading size (px)', min: 10, max: 160, step: 2, hint: 'Empty = the theme size.' },
   { key: 'elHeadingSizeMobile', kind: 'number', label: 'Heading size on phone (px)', min: 10, max: 160, step: 2, },
@@ -78,6 +79,18 @@ const V2_FIELDS: FieldSchema[] = [
   { key: 'elBtnWidth', kind: 'number', label: 'Button width (px)', min: 60, max: 700, step: 10, half: true, showIf: s => s.elBtnFull !== true, hint: 'Empty = fits the text.' },
   { key: 'elBtnRadius', kind: 'number', label: 'Button corner roundness (px)', min: 0, max: 100, step: 2, half: true, hint: '0 = square, 100 = pill.' },
   { key: 'elBtnFull', kind: 'checkbox', label: 'Button takes the full width', defaultOff: true },
+=======
+  { key: 'headingColor', kind: 'color', label: 'Heading colour', half: true, hint: 'Empty = follows the Text colour.' },
+  { key: 'catalogLabelColor', kind: 'color', label: 'Small label colour', half: true, hint: 'The small line above the heading.' },
+  { key: 'eyebrowSize', kind: 'number', label: 'Small label size (px)', min: 4, max: 400, step: 1, half: true },
+  { key: 'eyebrowSizeMobile', kind: 'number', label: 'Small label size on phone (px)', min: 4, max: 400, step: 1, half: true },
+  { key: 'eyebrowWeight', kind: 'number', label: 'Small label weight', min: 100, max: 900, step: 100, half: true },
+  { key: 'eyebrowSpacing', kind: 'number', label: 'Small label letter spacing (px)', min: -10, max: 100, step: 0.5, half: true },
+  {
+    key: 'eyebrowCase', kind: 'select', label: 'Small label letters',
+    options: [{ value: 'default', label: 'Theme default' }, { value: 'uppercase', label: 'UPPERCASE' }, { value: 'lowercase', label: 'lowercase' }, { value: 'capitalize', label: 'Capitalize Each Word' }, { value: 'none', label: 'As typed' }],
+  },
+>>>>>>> Stashed changes
   {
     key: 'headingWeight', kind: 'select', label: 'Heading weight', half: true,
     options: [{ value: 'default', label: 'Theme default' }, { value: 'normal', label: 'Regular' }, { value: 'medium', label: 'Medium' }, { value: 'semibold', label: 'Semibold' }, { value: 'bold', label: 'Bold' }, { value: 'black', label: 'Black' }],
@@ -129,9 +142,14 @@ const DESIGN_GROUPS: { id: string; title: string; fields: FieldSchema[] }[] = [
   { id: 'spacing', title: 'Spacing & width', fields: pick(['spacingTop', 'spacingBottom', 'paddingTop', 'paddingBottom', 'spacingTopMobile', 'spacingBottomMobile', 'paddingTopMobile', 'paddingBottomMobile', 'fullWidth']) },
   { id: 'background', title: 'Background', fields: pick(['sectionBgColor', 'gradientFrom', 'gradientTo', 'gradientAngle', 'backgroundImageUrl', 'backgroundVideoUrl', 'backgroundOverlay']) },
   { id: 'border', title: 'Border & shadow', fields: pick(['borderWidth', 'borderColor', 'borderRadius', 'shadow']) },
+<<<<<<< Updated upstream
   { id: 'text', title: 'Text', fields: pick(['textAlign', 'textAlignMobile', 'textColor', 'headingColor', 'headingWeight', 'headingCase']) },
   { id: 'elements', title: 'Sizes & buttons', fields: pick(['elHeadingSize', 'elHeadingSizeMobile', 'elTextSize', 'elTextSizeMobile', 'elBtnBg', 'elBtnColor', 'elBtnFontSize', 'elBtnHeight', 'elBtnWidth', 'elBtnFull', 'elBtnRadius']) },
   { id: 'motion', title: 'Motion', fields: pick(['animation', 'animationSpeed', 'animationDuration', 'animationDelay', 'sticky', 'stickyOffset']) },
+=======
+  { id: 'text', title: 'Text', fields: pick(['textAlign', 'textAlignMobile', 'textColor', 'headingColor', 'headingWeight', 'headingCase', 'catalogLabelColor', 'eyebrowSize', 'eyebrowSizeMobile', 'eyebrowWeight', 'eyebrowSpacing', 'eyebrowCase']) },
+  { id: 'motion', title: 'Motion', fields: pick(['animation', 'animationSpeed', 'animationDelay', 'sticky', 'stickyOffset']) },
+>>>>>>> Stashed changes
   { id: 'rules', title: 'Show when', fields: pick(['visibility', 'showTo', 'showFrom', 'showUntil', 'showCountries', 'hideCountries', 'showLanguages']) },
   { id: 'advanced', title: 'Advanced', fields: pick(['anchorId', 'customCss']) },
 ];

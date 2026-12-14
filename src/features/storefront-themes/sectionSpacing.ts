@@ -31,7 +31,15 @@ export const SECTION_SPACING_CSS =
   // Text / heading colour belong to the section's own content. A product card (or anything marked data-sx-surface: filter panels, dropdowns) is its own surface (white card on a coloured
   // section), so its name/price keep the card's colours: otherwise a white heading makes every product name white on white.
   '.sx-tc :is(p,li,blockquote,td,th,dd,dt,small,figcaption,label):not(article *,[data-sx-surface] *),.sx-tc span:not(button *,a *,article *,[data-sx-surface] *){color:var(--sx-tc)!important}' +
+  // Text colour also reaches the headings and category/collection tile texts unless a Heading colour is set (defined before .sx-hc so that one wins)
+  '.sx-tc :is(h1,h2,h3,h4,h5,h6):not(article *,[data-sx-surface] *),.sx-tc [data-sx-tt]{color:var(--sx-tc)!important}' +
   '.sx-hc :is(h1,h2,h3,h4,h5,h6):not(article *,[data-sx-surface] *){color:var(--sx-hc)!important}' +
+  // Small label above the heading: size, weight, spacing, letters (any theme: .sx-eyebrow / [data-sx-eyebrow])
+  '.sx-ebs.sx-ebs :is(.sx-eyebrow,[data-sx-eyebrow]){font-size:var(--sx-ebs)!important}' +
+  '.sx-ebw.sx-ebw :is(.sx-eyebrow,[data-sx-eyebrow]){font-weight:var(--sx-ebw)!important}' +
+  '.sx-ebl.sx-ebl :is(.sx-eyebrow,[data-sx-eyebrow]){letter-spacing:var(--sx-ebl)!important}' +
+  '.sx-ebc.sx-ebc :is(.sx-eyebrow,[data-sx-eyebrow]){text-transform:var(--sx-ebc)!important}' +
+  '.sx-eb.sx-eb :is(.sx-eyebrow,[data-sx-eyebrow]){overflow:visible!important;text-overflow:clip!important;white-space:normal!important;max-width:none!important}' +
   // Product-grid colours (settings catalogLabelColor / catalogNameColor); filter + count colours are read as var(--sx-filter) / var(--sx-count) by each theme's browser.
   '.sx-eb.sx-eb :is(.sx-eyebrow,[data-sx-eyebrow]){color:var(--sx-eb)!important}' +
   '.sx-cnt.sx-cnt [data-sx-count]{color:var(--sx-count)!important}' +
@@ -122,6 +130,7 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
   const textColor = hex(settings?.textColor);
   const headingColor = hex(settings?.headingColor);
   const eyebrowColor = hex(settings?.catalogLabelColor);
+<<<<<<< Updated upstream
   const elNum = (v: unknown, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? Math.round(v) : undefined);
   const elHs = elNum(settings?.elHeadingSize, 10, 160);
   const elHsm = elNum(settings?.elHeadingSizeMobile, 10, 160);
@@ -134,6 +143,13 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
   const elBw = elNum(settings?.elBtnWidth, 60, 700);
   const elBfull = settings?.elBtnFull === true;
   const elBr = elNum(settings?.elBtnRadius, 0, 100);
+=======
+  const ebSize = typeof settings?.eyebrowSize === 'number' && settings.eyebrowSize >= 4 ? Math.min(400, settings.eyebrowSize) : undefined;
+  const ebSizeM = typeof settings?.eyebrowSizeMobile === 'number' && settings.eyebrowSizeMobile >= 4 ? Math.min(400, settings.eyebrowSizeMobile) : undefined;
+  const ebWeight = typeof settings?.eyebrowWeight === 'number' && settings.eyebrowWeight >= 100 ? Math.min(900, Math.round(settings.eyebrowWeight)) : undefined;
+  const ebSpacing = typeof settings?.eyebrowSpacing === 'number' && Number.isFinite(settings.eyebrowSpacing) ? Math.max(-10, Math.min(100, settings.eyebrowSpacing)) : undefined;
+  const ebCase = ['uppercase', 'lowercase', 'capitalize', 'none'].includes(String(settings?.eyebrowCase)) ? String(settings?.eyebrowCase) : undefined;
+>>>>>>> Stashed changes
   const filterColor = hex(settings?.catalogFilterColor);
   const countColor = hex(settings?.catalogCountColor);
   const cardTextColor = hex(settings?.catalogNameColor);

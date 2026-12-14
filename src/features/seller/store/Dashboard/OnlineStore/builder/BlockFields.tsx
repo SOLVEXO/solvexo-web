@@ -215,7 +215,7 @@ export function BlockFields({ type, settings, onChange, pageOptions, storeId, in
       const setItems = (next: typeof items) => onChange({ ...settings, items: next });
       return (
         <div className="flex flex-col gap-3">
-          <Field label="Heading (optional)"><input className={inp} value={settings.heading ?? ''} maxLength={60} onChange={e => onChange({ ...settings, heading: e.target.value })} /></Field>
+          <Field label="Heading (optional)"><input className={inp} value={settings.heading ?? ''} maxLength={500} onChange={e => onChange({ ...settings, heading: e.target.value })} /></Field>
           <div className="flex gap-2">
             <Field label="Layout"><Select value={settings.layout ?? 'row'} onChange={e => onChange({ ...settings, layout: e.target.value })}>
               <option value="row">In a row</option><option value="column">One under another</option><option value="grid">Grid</option>

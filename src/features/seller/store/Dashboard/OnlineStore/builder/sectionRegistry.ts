@@ -289,7 +289,7 @@ export const SECTION_META: SectionMeta[] = [
   {
     type: 'map', label: 'Map', description: 'A Google map of your shop or office, with an optional card for address, phone, hours and directions.',
     Icon: MapPin, color: '#16A34A',
-    defaultSettings: { heading: '', address: '', zoom: 15, mapType: 'roadmap', width: 'standard', height: 420, heightMobile: 320, cardPosition: 'overlay-left', cardTitle: '', showDirections: true },
+    defaultSettings: { heading: '', address: '', zoom: 15, mapType: 'roadmap', width: 'standard', height: 420, heightMobile: 320, cardPosition: 'overlay-right', cardTitle: '', showDirections: true },
     allowedBlockTypes: [], blockLabel: '',
     defaultBlockSettings: {},
     settingsSchema: withHeading([

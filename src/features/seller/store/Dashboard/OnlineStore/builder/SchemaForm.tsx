@@ -435,13 +435,13 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
 
   switch (field.kind) {
     case 'text':
-      return <input className={inp} maxLength={field.maxLength} placeholder={field.placeholder} value={value ?? ''} onChange={e => set({ [field.key]: e.target.value })} />;
+      return <input className={inp} maxLength={field.maxLength ? Math.max(field.maxLength, 1000) : undefined} placeholder={field.placeholder} value={value ?? ''} onChange={e => set({ [field.key]: e.target.value })} />;
 
     case 'url':
       return <input className={inp} type="url" placeholder={field.placeholder ?? 'https://…'} value={value ?? ''} onChange={e => set({ [field.key]: e.target.value })} />;
 
     case 'textarea':
-      return <textarea className={ta} rows={field.rows} maxLength={field.maxLength} placeholder={field.placeholder} value={value ?? ''} onChange={e => set({ [field.key]: e.target.value })} />;
+      return <textarea className={ta} rows={field.rows} maxLength={field.maxLength ? Math.max(field.maxLength, 5000) : undefined} placeholder={field.placeholder} value={value ?? ''} onChange={e => set({ [field.key]: e.target.value })} />;
 
     // Shopify-style rich text: paragraphs, headings, bold/italic, lists, links. Stored as HTML; the storefront sanitises it when it draws it.
     case 'richtext':
