@@ -566,6 +566,8 @@ export interface StoreAnnouncementBar {
   moreMessages?:  { message: string; ctaLabel?: string | null; ctaLink?: string | null; hidden?: boolean; couponCode?: string | null; icon?: string | null; bg?: string | null; fg?: string | null }[];
   animation?:     'slide' | 'fade' | 'marquee';
   marqueeSpeed?:  'slow' | 'normal' | 'fast';
+  marqueeSeconds?: number | null;
+  fontSizePx?: number | null;
   bgColor2?:      string | null;
   fontSize?:      'sm' | 'md' | 'lg';
   uppercase?:     boolean;

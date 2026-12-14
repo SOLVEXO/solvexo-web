@@ -1,5 +1,6 @@
 import { registerThemeManifest, type ThemeManifest, type ThemeStylePreset } from '../themeManifest';
 import { TEXT_CASE_FIELDS } from '../textCaseFields';
+import { GLOBAL_TYPOGRAPHY_FIELDS } from '../globalTypography';
 import { CARD_BORDER_FIELDS, PAGE_BG_FIELDS } from '../pageBackground';
 import { mobileMenuFields } from '../navigation/mobileMenu';
 import { SPECS_FIELDS } from '../specsLook';
@@ -128,6 +129,7 @@ export const fashionThemeManifest: ThemeManifest = {
 
   themeSettingsFields: [
     ...TEXT_CASE_FIELDS,
+    ...GLOBAL_TYPOGRAPHY_FIELDS,
     { key: 'bgColor', label: 'Background', group: 'Colors', control: { kind: 'color' }, helpText: 'Page background colour.' },
     { key: 'textColor', label: 'Text', group: 'Colors', control: { kind: 'color' }, helpText: 'Main text and headings.' },
     { key: 'primaryColor', label: 'Buttons & accent', group: 'Colors', control: { kind: 'color' }, helpText: 'Buttons, links and accents.' },

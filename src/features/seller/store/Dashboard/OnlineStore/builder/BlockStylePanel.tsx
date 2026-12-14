@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TextStylePanel, Slide } from './TextStylePanel';
 
 /** No-code Style panel for ANY block: stored in `settings.style` (read by `storefront-themes/blockStyle.ts`). */
 type Style = Record<string, unknown>;
@@ -53,6 +54,9 @@ export function BlockStylePanel({ settings, onChange, variant = 'block' }: { set
   const set = (key: string, v: unknown) => {
     const next = { ...style };
     if (v === undefined || v === '') delete next[key]; else next[key] = v;
+    // the new size keys replace the older direct-children ones
+    if (key === 'textSize') delete next.fontSize;
+    if (key === 'textSizeMobile') delete next.fontSizeMobile;
     const rest = { ...settings };
     if (Object.keys(next).length) rest.style = next; else delete rest.style;
     onChange(rest);
@@ -67,12 +71,9 @@ export function BlockStylePanel({ settings, onChange, variant = 'block' }: { set
       {open && (
         <div className="mt-2 flex flex-col gap-3">
           <p className="text-[10.5px] font-semibold text-slate">Text</p>
+          <TextStylePanel style={style} setKey={set} scope="block" />
           <div className="grid grid-cols-2 gap-2">
-            <Num label="Font size (px)" value={style.fontSize} min={8} max={120} onChange={v => set('fontSize', v)} />
-            <Num label="Font size, phone (px)" value={style.fontSizeMobile} min={8} max={120} onChange={v => set('fontSizeMobile', v)} />
-            <Pick label="Weight" value={style.fontWeight} onChange={v => set('fontWeight', v)} options={[['normal', 'Normal'], ['medium', 'Medium'], ['semibold', 'Semibold'], ['bold', 'Bold'], ['black', 'Black']]} />
-            <Pick label="Text align" value={style.textAlign} onChange={v => set('textAlign', v)} options={[['left', 'Left'], ['center', 'Center'], ['right', 'Right']]} />
-            <Color label="Text colour" value={style.textColor} onChange={v => set('textColor', v)} />
+            <Pick label="Text align" value={style.textAlign} onChange={v => set('textAlign', v)} options={[['left', 'Left'], ['center', 'Center'], ['right', 'Right'], ['justify', 'Justify']]} />
           </div>
           <p className="text-[10.5px] font-semibold text-slate">Space (px)</p>
           <div className="grid grid-cols-2 gap-2">
@@ -104,9 +105,15 @@ export function BlockStylePanel({ settings, onChange, variant = 'block' }: { set
             <Pick label="When it appears" value={style.animation} onChange={v => set('animation', v)} options={[['fade', 'Fade in'], ['slide-up', 'Slide up'], ['slide-down', 'Slide down'], ['slide-left', 'Slide from left'], ['slide-right', 'Slide from right'], ['zoom', 'Zoom in'], ['zoom-out', 'Zoom out'], ['blur', 'Blur in'], ['rotate', 'Rotate in'], ['flip', 'Flip in'], ['bounce', 'Bounce up'], ['wipe', 'Wipe (left to right)']]} />
             <Pick label="Speed" value={style.animationSpeed} onChange={v => set('animationSpeed', v)} options={[['fast', 'Fast'], ['normal', 'Normal'], ['slow', 'Slow'], ['very-slow', 'Very slow']]} />
             <Pick label="Easing" value={style.animationEase} onChange={v => set('animationEase', v)} options={[['smooth', 'Smooth'], ['ease-out', 'Soft stop'], ['bouncy', 'Bouncy'], ['linear', 'Even']]} />
-            <Num label="Delay (ms)" value={style.animationDelay} max={3000} onChange={v => set('animationDelay', v)} />
-            <Pick label="Keeps moving" value={style.loop} onChange={v => set('loop', v)} options={[['float', 'Float'], ['pulse', 'Pulse'], ['spin', 'Slow spin'], ['shake', 'Shake']]} />
           </div>}
+          {!nav && (
+            <div className="flex flex-col gap-3">
+              <Slide label="Animation time (replaces Speed)" value={style.animationDuration} onChange={v => set('animationDuration', v)} min={100} max={4000} hardMin={20} hardMax={60000} step={50} unit="ms" fallback={600} hint="Your own duration in milliseconds. Empty = the Speed choice above." />
+              <Slide label="Delay before it starts" value={style.animationDelay} onChange={v => set('animationDelay', v)} min={0} max={3000} hardMin={0} hardMax={60000} step={50} unit="ms" fallback={0} />
+              <Pick label="Keeps moving" value={style.loop} onChange={v => set('loop', v)} options={[['float', 'Float'], ['pulse', 'Pulse'], ['spin', 'Slow spin'], ['shake', 'Shake']]} />
+              {!!style.loop && <Slide label="Loop time (one round)" value={style.loopSeconds} onChange={v => set('loopSeconds', v)} min={0.2} max={30} hardMin={0.1} hardMax={600} step={0.1} unit="s" fallback={3} />}
+            </div>
+          )}
           {count > 0 && <button type="button" className="self-start text-[11px] underline text-slate" onClick={() => { const r = { ...settings }; delete r.style; onChange(r); }}>Reset style</button>}
         </div>
       )}

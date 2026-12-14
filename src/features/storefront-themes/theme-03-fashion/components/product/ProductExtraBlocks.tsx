@@ -92,7 +92,7 @@ const TEXT_SIZE: Record<string, string> = { small: '13px', medium: '15px', large
 export function ProductTextBlock({ settings }: { settings: Settings }) {
   const text = str(settings.text).trim();
   if (!text) return null;
-  return <p className="fx-bidi m-0 whitespace-pre-line leading-[1.7]" style={{ fontFamily: t.fonts.body, color: t.colors.inkMuted, fontSize: TEXT_SIZE[str(settings.size)] ?? TEXT_SIZE.medium }}>{text}</p>;
+  return <p className="fx-bidi m-0 whitespace-pre-line leading-[1.7]" style={{ fontFamily: t.fonts.body, color: t.colors.inkMuted, fontSize: typeof settings.sizePx === 'number' && settings.sizePx >= 1 && settings.sizePx <= 1000 ? settings.sizePx : (TEXT_SIZE[str(settings.size)] ?? TEXT_SIZE.medium) }}>{text}</p>;
 }
 
 /** "Buy it now": adds this variant and goes straight to checkout. */

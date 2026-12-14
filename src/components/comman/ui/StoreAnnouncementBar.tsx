@@ -26,6 +26,9 @@ interface StoreAnnouncementBarProps {
   align?: 'left' | 'center';
   animation?: 'slide' | 'fade' | 'marquee';
   marqueeSpeed?: 'slow' | 'normal' | 'fast';
+  /** The seller's own seconds for one scroll (replaces marqueeSpeed) and own text size in px (replaces fontSize). */
+  marqueeSeconds?: number | null;
+  fontSizePx?: number | null;
   fontSize?: 'sm' | 'md' | 'lg';
   uppercase?: boolean;
   bold?: boolean;
@@ -113,7 +116,7 @@ function CouponButton({ code }: { code: string }) {
  *  system — they arrive as real per-store Notifications instead, not a banner. */
 export function StoreAnnouncementBar({
   storeId, message, type, ctaLabel, ctaLink, couponCode, moreMessages, rotateSeconds = 5, closable = true, bgColor, bgColor2, textColor,
-  align = 'left', animation = 'slide', marqueeSpeed = 'normal', fontSize = 'sm', uppercase = false, bold = false, showIcon = true,
+  align = 'left', animation = 'slide', marqueeSpeed = 'normal', marqueeSeconds, fontSizePx, fontSize = 'sm', uppercase = false, bold = false, showIcon = true,
   device = 'all', dismissFor = 'forever', countdownEndAt, linkStyle = 'underline', barHeight = 'md', themeColors, className,
 }: StoreAnnouncementBarProps) {
   const messages: AnnouncementMessage[] = [
@@ -133,7 +136,7 @@ export function StoreAnnouncementBar({
   useEffect(() => {
     if (marquee || count < 2 || paused) return;
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setInterval(() => setIndex(i => (i + 1) % count), Math.min(15, Math.max(3, rotateSeconds)) * 1000);
+    const timer = setInterval(() => setIndex(i => (i + 1) % count), Math.min(600, Math.max(1, rotateSeconds)) * 1000);
     return () => clearInterval(timer);
   }, [count, paused, rotateSeconds, marquee]);
 
@@ -149,7 +152,7 @@ export function StoreAnnouncementBar({
   const palette: CSSProperties | null = base && bgColor2 ? { ...base, background: `linear-gradient(90deg, ${base.background ?? bgColor2}, ${bgColor2})` } : base;
   const textClass = palette ? '' : text;
   const typeStyle: CSSProperties = {
-    fontSize: FONT_SIZE[fontSize], fontWeight: bold ? 700 : 500,
+    fontSize: typeof fontSizePx === 'number' && fontSizePx >= 1 && fontSizePx <= 400 ? fontSizePx : FONT_SIZE[fontSize], fontWeight: bold ? 700 : 500,
     textTransform: uppercase ? 'uppercase' : undefined, letterSpacing: uppercase ? '0.06em' : undefined,
   };
   const containerClass = `${DEVICE_CLASS[device]} items-center gap-3 px-4 border-b relative overflow-hidden ${palette ? '' : `${bg} ${border}`} ${className ?? ''}`;
@@ -189,7 +192,7 @@ export function StoreAnnouncementBar({
       {showIcon && !marquee && <Icon size={15} className={`${textClass} shrink-0`} />}
       {marquee ? (
         <div className="flex-1 min-w-0 overflow-hidden" style={typeStyle} aria-live="off">
-          <div className="sx-ann-anim flex w-max" style={{ animation: `sx-ann-marquee ${MARQUEE_SECONDS[marqueeSpeed] * Math.max(1, count / 2)}s linear infinite`, animationPlayState: paused ? 'paused' : 'running' }}>
+          <div className="sx-ann-anim flex w-max" style={{ animation: `sx-ann-marquee ${typeof marqueeSeconds === 'number' && marqueeSeconds >= 1 ? marqueeSeconds : MARQUEE_SECONDS[marqueeSpeed] * Math.max(1, count / 2)}s linear infinite`, animationPlayState: paused ? 'paused' : 'running' }}>
             {[0, 1].map(copy => (
               <div key={copy} className="flex shrink-0" aria-hidden={copy === 1 || undefined}>
                 {messages.map((m, i) => renderMessage(m, `${copy}-${i}`))}

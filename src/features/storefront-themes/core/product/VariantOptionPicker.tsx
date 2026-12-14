@@ -24,7 +24,7 @@ export interface PickerTokens {
 const SWATCH_PX = { sm: 28, md: 36, lg: 44 } as const;
 const TILE_PX = { sm: 48, md: 60, lg: 76 } as const;
 
-export function VariantOptionPicker({ name, current, values, style: requested, tokens: t, onPick, soldOutLabel, shape = 'circle', size = 'md', gap = 8 }: {
+export function VariantOptionPicker({ name, current, values, style: requested, tokens: t, onPick, soldOutLabel, shape = 'circle', size = 'md', px: ownPx, gap = 8 }: {
   name: string;
   current: string | undefined;
   values: OptionValueInfo[];
@@ -35,6 +35,8 @@ export function VariantOptionPicker({ name, current, values, style: requested, t
   soldOutLabel: string;
   shape?: 'circle' | 'square';
   size?: 'sm' | 'md' | 'lg';
+  /** The seller's own swatch size in px (replaces `size`). */
+  px?: number;
   gap?: number;
 }) {
   const style = resolveOptionStyle(requested, name, values);
@@ -63,7 +65,7 @@ export function VariantOptionPicker({ name, current, values, style: requested, t
           const on = current === v.value;
           const label = `${name}: ${v.value}${v.available ? '' : ` (${soldOutLabel})`}`;
           if (style === 'swatches' && v.color) {
-            const px = SWATCH_PX[size];
+            const px = ownPx ?? SWATCH_PX[size];
             return (
               <button key={v.value} type="button" aria-pressed={on} aria-label={label} title={v.value} onClick={() => onPick(v.value)} data-swatch
                 className="relative cursor-pointer overflow-hidden p-0"

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Slide } from '../builder/TextStylePanel';
 import { ChevronLeft, ChevronRight, Eye, EyeOff, GripVertical, Megaphone, Plus, Trash2, Copy } from 'lucide-react';
 import { Toggle, Select as DropdownSelect, DateTimeField } from '@/components/comman/ui';
 import type { StoreAnnouncementBar as StoreAnnouncementBarValue, StoreAnnouncementType } from '@/api/services/store';
@@ -190,15 +191,18 @@ export function AnnouncementForm({ value, onChange }: { value: Value; onChange: 
         <SelectField label="How messages change" value={value.animation ?? 'slide'} onChange={animation => set({ animation })}
           options={[['slide', 'Slide in, one at a time'], ['fade', 'Fade, one at a time'], ['marquee', 'Scrolling strip (all at once)']]} />
         {marquee
-          ? <SelectField label="Scroll speed" value={value.marqueeSpeed ?? 'normal'} onChange={marqueeSpeed => set({ marqueeSpeed })}
-              options={[['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]} />
-          : <SelectField label="Change every" value={String(value.rotateSeconds ?? 5)} onChange={v => set({ rotateSeconds: Number(v) })}
-              options={['3', '4', '5', '6', '8', '10', '15'].map(n => [n, `${n} seconds`] as [string, string])} />}
+          ? <>
+              <SelectField label="Scroll speed" value={value.marqueeSpeed ?? 'normal'} onChange={marqueeSpeed => set({ marqueeSpeed })}
+                options={[['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]} />
+              <Slide label="Or your own speed (seconds for one scroll)" value={value.marqueeSeconds ?? undefined} onChange={v => set({ marqueeSeconds: v ?? null })} min={2} max={120} hardMin={1} hardMax={3600} fallback={26} hint="Smaller = faster. Replaces Slow / Normal / Fast." />
+            </>
+          : <Slide label="Change every (seconds)" value={value.rotateSeconds ?? 5} onChange={v => set({ rotateSeconds: v ?? 5 })} min={1} max={60} hardMin={1} hardMax={600} fallback={5} />}
       </Group>
 
       <Group title="Text">
         <div className="grid grid-cols-2 gap-3">
           <SelectField label="Text size" value={value.fontSize ?? 'sm'} onChange={fontSize => set({ fontSize })} options={[['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']]} />
+          <Slide label="Or your own size (px)" value={value.fontSizePx ?? undefined} onChange={v => set({ fontSizePx: v ?? null })} min={8} max={60} hardMin={1} hardMax={400} fallback={14} />
           <SelectField label="Bar height" value={value.barHeight ?? 'md'} onChange={barHeight => set({ barHeight })} options={[['sm', 'Slim'], ['md', 'Normal'], ['lg', 'Tall']]} />
         </div>
         <SelectField label="Alignment" value={value.align ?? 'left'} onChange={align => set({ align })} options={[['left', 'Left'], ['center', 'Centered']]} />

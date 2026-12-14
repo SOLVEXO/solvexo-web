@@ -60,7 +60,7 @@ export interface ThemeSettingsFieldDef {
     | { kind: 'select'; options: { value: string; label: string }[] }
     | { kind: 'text'; maxLength?: number; placeholder?: string; /** Show a multi-line box. */ multiline?: boolean }
     /** A whole number the seller types (clamped to min..max). Stored as text, like the other custom settings. */
-    | { kind: 'number'; min: number; max: number; placeholder?: string }
+    | { kind: 'number'; min: number; max: number; placeholder?: string; /** Show a slider above the number box. */ slider?: boolean }
     /** Google Fonts picker (searchable, each font shown in its own face). `defaultLabel` adds a "theme default" row that stores nothing. */
     | { kind: 'font'; defaultLabel?: string };
   /** Optional: show the field only while this is true for the current theme settings (e.g. pattern size only for the "Pattern" style). */

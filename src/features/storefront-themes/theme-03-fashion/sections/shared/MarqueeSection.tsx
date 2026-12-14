@@ -15,11 +15,12 @@ export function MarqueeSection({ section, blocks, colors }: SharedSectionProps) 
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   if (blocks.length === 0) return null;
   const s = section.settings;
-  const speed = SECONDS[s.speed as keyof typeof SECONDS] ?? SECONDS.medium;
+  const own = Number(s.speedSeconds);
+  const speed = Number.isFinite(own) && own >= 1 && own <= 3600 ? own : (SECONDS[s.speed as keyof typeof SECONDS] ?? SECONDS.medium);
   const reverse = s.direction === 'right';
   const pause = s.pauseOnHover !== false;
   const px = Number(s.fontSizePx);
-  const fontSize = Number.isFinite(px) && px >= 8 && px <= 300 ? `${px}px` : (FONT_SIZE[s.fontSize as keyof typeof FONT_SIZE] ?? FONT_SIZE.medium);
+  const fontSize = Number.isFinite(px) && px >= 1 && px <= 2000 ? `${px}px` : (FONT_SIZE[s.fontSize as keyof typeof FONT_SIZE] ?? FONT_SIZE.medium);
   const look = marqueeLook(s, Number.isFinite(px) ? px : null);
   const items = blocks.map((b, i) => {
     const text = <span className="whitespace-nowrap font-light italic tracking-tight" style={{ fontSize, fontFamily: t.fonts.display, color: colors.ink, unicodeBidi: 'plaintext' }}>{b.settings.text}</span>;

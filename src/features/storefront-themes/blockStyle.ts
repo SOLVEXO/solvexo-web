@@ -1,4 +1,5 @@
 import { cloneElement, type CSSProperties, type ReactElement } from 'react';
+import { TEXT_STYLE_CSS, textStyle } from './textStyle';
 
 /** Block-level Style (no-code): every block can carry `settings.style`. All values optional; unset = the theme's own look.
  *  Keep the keys in step with the API validator (`validateBlockStyle`) and the editor panel (`BlockStylePanel`). */
@@ -21,14 +22,16 @@ export const BLOCK_STYLE_CSS =
   '.bs-a-wipe[data-sx-pre]{opacity:1!important;clip-path:inset(0 86% 0 0)}.bs-a-wipe{clip-path:inset(0 0 0 0)}' +
   '@keyframes bs-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@keyframes bs-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}' +
   '@keyframes bs-spin{to{transform:rotate(360deg)}}@keyframes bs-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}' +
-  '.bs-loop-float{animation:bs-float 3s ease-in-out infinite}.bs-loop-pulse{animation:bs-pulse 2s ease-in-out infinite}.bs-loop-spin{animation:bs-spin 12s linear infinite}.bs-loop-shake{animation:bs-shake .6s ease-in-out infinite}' +
+  '.bs-loop-float{animation:bs-float var(--bs-loop,3s) ease-in-out infinite}.bs-loop-pulse{animation:bs-pulse var(--bs-loop,2s) ease-in-out infinite}.bs-loop-spin{animation:bs-spin var(--bs-loop,12s) linear infinite}.bs-loop-shake{animation:bs-shake var(--bs-loop,.6s) ease-in-out infinite}' +
   '@media (prefers-reduced-motion:reduce){.bs-loop-float,.bs-loop-pulse,.bs-loop-spin,.bs-loop-shake{animation:none}}' +
   '@media (max-width:749px){.bs-fsm,.bs-fsm>*{font-size:var(--bs-fsm)!important}.bs-hide-m{display:none!important}}' +
-  '@media (min-width:750px){.bs-hide-d{display:none!important}}';
+  '@media (min-width:750px){.bs-hide-d{display:none!important}}' +
+  '.bs-ta-j,.bs-ta-j *{text-align:justify!important}' +
+  TEXT_STYLE_CSS;
 
 const SHADOWS: Record<string, string> = { soft: '0 2px 10px rgba(0,0,0,.08)', medium: '0 8px 24px rgba(0,0,0,.14)', strong: '0 16px 44px rgba(0,0,0,.25)' };
 const WEIGHTS: Record<string, string> = { normal: '400', medium: '500', semibold: '600', bold: '700', black: '900' };
-const ALIGN: Record<string, string> = { left: 'l', center: 'c', right: 'r' };
+const ALIGN: Record<string, string> = { left: 'l', center: 'c', right: 'r', justify: 'j' };
 const HOVERS = ['lift', 'zoom', 'fade', 'shadow', 'tilt', 'glow'];
 // 'fade', 'slide-up', 'slide-left', 'slide-right', 'zoom' are the section ones (sx-anim-*, defined in sectionSpacing.ts)
 const SECTION_ANIMS = ['fade', 'slide-up', 'slide-left', 'slide-right', 'zoom'];
@@ -61,19 +64,25 @@ export function blockStyle(raw: unknown): { className: string; style: CSSPropert
   if (al === 'center') { style.marginLeft = 'auto'; style.marginRight = 'auto'; }
   else if (al === 'right') style.marginLeft = 'auto';
   const tc = hex(s.textColor); if (tc) { classes.push('bs-tc'); style['--bs-tc'] = tc; }
-  const fs = n(s.fontSize, 8, 120); if (fs) { classes.push('bs-fs'); style['--bs-fs'] = `${fs}px`; }
-  const fsm = n(s.fontSizeMobile, 8, 120); if (fsm) { classes.push('bs-fsm'); style['--bs-fsm'] = `${fsm}px`; }
-  const fw = WEIGHTS[String(s.fontWeight)]; if (fw) { classes.push('bs-fw'); style['--bs-fw'] = fw; }
+  // `fontSize` / `fontSizeMobile` (older, direct children only) are kept for saved stores; the editor now writes `textSize` (every text inside)
+  const fs = n(s.fontSize, 1, 2000); if (fs && s.textSize === undefined) { classes.push('bs-fs'); style['--bs-fs'] = `${fs}px`; }
+  const fsm = n(s.fontSizeMobile, 1, 2000); if (fsm && s.textSizeMobile === undefined) { classes.push('bs-fsm'); style['--bs-fsm'] = `${fsm}px`; }
+  const fw = typeof s.fontWeight === 'string' ? WEIGHTS[s.fontWeight] : undefined; if (fw) { classes.push('bs-fw'); style['--bs-fw'] = fw; }
+  const ts = textStyle(s, 'b'); classes.push(...ts.classes); Object.assign(style, ts.vars);
   const ta = ALIGN[String(s.textAlign)]; if (ta) classes.push(`bs-ta-${ta}`);
   if (HOVERS.includes(String(s.hover))) classes.push(`bs-hov-${s.hover}`);
   const an = String(s.animation);
   if (SECTION_ANIMS.includes(an) || OWN_ANIMS.includes(an)) {
     classes.push('sx-anim', 'bs-a', SECTION_ANIMS.includes(an) ? `sx-anim-${an}` : `bs-a-${an}`);
-    const dl = n(s.animationDelay, 0, 3000); if (dl) style['--sx-ad'] = `${dl}ms`;
+    const dl = n(s.animationDelay, 0, 60000); if (dl) style['--sx-ad'] = `${dl}ms`;
     const sp = SPEEDS[String(s.animationSpeed)]; if (sp) style['--sx-ad-dur'] = sp;
+    const own = n(s.animationDuration, 20, 60000); if (own) style['--sx-ad-dur'] = `${own}ms`;
     const ez = EASES[String(s.animationEase)]; if (ez) style['--sx-ease'] = ez;
   }
-  if (LOOPS.includes(String(s.loop))) classes.push(`bs-loop-${s.loop}`);
+  if (LOOPS.includes(String(s.loop))) {
+    classes.push(`bs-loop-${s.loop}`);
+    const ls = n(s.loopSeconds, 0.1, 600); if (ls) style['--bs-loop'] = `${ls}s`;
+  }
   if (s.visibility === 'desktop') classes.push('bs-hide-m');
   else if (s.visibility === 'mobile') classes.push('bs-hide-d');
 

@@ -1,4 +1,5 @@
 import '@/features/storefront-themes/editorThemes';
+import { globalTypographyCss } from '@/features/storefront-themes/globalTypography';
 import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { UNSAFE_LocationContext as LocationContext } from 'react-router-dom';
@@ -537,6 +538,7 @@ export function ThemeLivePreview({
         onClickCapture={colorPick ? (e => { e.preventDefault(); e.stopPropagation(); pickColorRole(roleFromElement(e.target as Element)); }) : undefined}
       >
         {(chromeSelectable || colorPick) && <style>{CHROME_CSS}</style>}
+        <style>{globalTypographyCss((draftTheme?.theme as { themeSettings?: Record<string, unknown> } | undefined)?.themeSettings)}</style>
         {showChrome && announcementBar?.placement === 'above' && chrome('announcement', previewAnnouncement)}
         {showChrome && chrome('header', withEdit('header', <><Navbar />{selectedChrome === 'header' && <HeaderEditBar />}</>))}
         {showChrome && announcementBar?.placement !== 'above' && chrome('announcement', previewAnnouncement)}

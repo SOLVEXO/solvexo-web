@@ -79,6 +79,8 @@ export interface FieldSchema {
   options?: FieldOption[]; // 'select'
   listSource?: 'tags' | 'vendors'; // 'valueList'
   min?: number; max?: number; step?: number; // 'number'
+  /** 'number' only — range of the slider shown above the number box (the box itself accepts the full min..max). Without it, a field whose min..max span is 400 or less gets a slider over its whole range. */
+  slide?: [number, number];
   maxLength?: number; // 'text' | 'textarea'
   rows?: number; // 'textarea'
   /** Renders this field as half-width, paired with the next `half: true` field into one row — mirrors the old hand-written `grid grid-cols-2` layouts (e.g. testimonial's Author name/Author role). */
@@ -445,23 +447,38 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
     case 'richtext':
       return <ProductRichEditor value={value ?? ''} onChange={html => set({ [field.key]: html })} label={field.label} placeholder={field.placeholder} minHeight={field.rows ? field.rows * 24 : 140} />;
 
-    case 'number':
+    case 'number': {
+      const span = field.min !== undefined && field.max !== undefined ? field.max - field.min : Infinity;
+      const range: [number, number] | null = field.slide ?? (span <= 400 && field.min !== undefined && field.max !== undefined ? [field.min, field.max] : null);
+      const numeric = typeof value === 'number' && Number.isFinite(value);
+      const step = field.step ?? 1;
       return (
-        <input
-          type="number" className={inp} min={field.min} max={field.max} step={field.step ?? 1}
-          value={value ?? ''}
-          onChange={e => {
-            if (e.target.value === '') return set({ [field.key]: undefined });
-            let n = Number(e.target.value);
-            if (field.max !== undefined) n = Math.min(field.max, n);
-            set({ [field.key]: n });
-          }}
-          onBlur={e => {
-            const n = Number(e.target.value);
-            if (e.target.value !== '' && field.min !== undefined && n < field.min) set({ [field.key]: field.min });
-          }}
-        />
+        <div className="flex flex-col gap-1.5">
+          {range && (
+            <div className="flex items-center gap-2">
+              <input type="range" aria-label={field.label} className="flex-1 accent-brand-orange" min={range[0]} max={range[1]} step={step}
+                value={numeric ? Math.max(range[0], Math.min(range[1], value as number)) : range[0]}
+                onChange={e => set({ [field.key]: Number(e.target.value) })} />
+              {numeric && <button type="button" className="text-[11px] underline text-slate" onClick={() => set({ [field.key]: undefined })}>Reset</button>}
+            </div>
+          )}
+          <input
+            type="number" className={inp} min={field.min} max={field.max} step={step} placeholder={field.placeholder}
+            value={value ?? ''}
+            onChange={e => {
+              if (e.target.value === '') return set({ [field.key]: undefined });
+              let n = Number(e.target.value);
+              if (field.max !== undefined) n = Math.min(field.max, n);
+              set({ [field.key]: n });
+            }}
+            onBlur={e => {
+              const n = Number(e.target.value);
+              if (e.target.value !== '' && field.min !== undefined && n < field.min) set({ [field.key]: field.min });
+            }}
+          />
+        </div>
       );
+    }
 
     case 'socialIcon':
       return <SocialIconField settings={settings} set={set} storeId={storeId} prefix={field.iconPrefix} noLabelFill={field.noLabelFill} />;

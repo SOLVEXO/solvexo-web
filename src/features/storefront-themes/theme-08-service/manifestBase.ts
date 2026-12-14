@@ -1,6 +1,7 @@
 // The shared settings field list, template scopes and defaults of the Svc theme (copied from the Maison manifest, now independent).
 // `theme.manifest.ts` filters and extends it; nothing here is registered by itself.
 import { TEXT_CASE_FIELDS } from '../textCaseFields';
+import { GLOBAL_TYPOGRAPHY_FIELDS } from '../globalTypography';
 import type { ThemeManifest, ThemeStylePreset } from '../themeManifest';
 import { SVC_ICON_SETS } from './headerIconSets';
 import { CARD_BORDER_FIELDS, PAGE_BG_FIELDS } from '../pageBackground';
@@ -86,6 +87,7 @@ export const baseManifest: ThemeManifest = {
 
   themeSettingsFields: [
     ...TEXT_CASE_FIELDS,
+    ...GLOBAL_TYPOGRAPHY_FIELDS,
     { key: 'bgColor', label: 'Background', group: 'Colors', control: { kind: 'color' }, helpText: 'Page background colour.' },
     { key: 'textColor', label: 'Text', group: 'Colors', control: { kind: 'color' }, helpText: 'Main text and headings.' },
     { key: 'primaryColor', label: 'Buttons & accent', group: 'Colors', control: { kind: 'color' }, helpText: 'Buttons, links and accents.' },

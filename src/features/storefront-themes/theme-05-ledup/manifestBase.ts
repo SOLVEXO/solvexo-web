@@ -1,6 +1,7 @@
 import type { ThemeManifest, ThemeStylePreset } from '../themeManifest';
 import { LEDUP_ICON_SETS } from './headerIconSets';
 import { TEXT_CASE_FIELDS } from '../textCaseFields';
+import { GLOBAL_TYPOGRAPHY_FIELDS } from '../globalTypography';
 import { CARD_BORDER_FIELDS, PAGE_BG_FIELDS } from '../pageBackground';
 import { mobileMenuFields } from '../navigation/mobileMenu';
 import { SPECS_FIELDS } from '../specsLook';
@@ -308,6 +309,7 @@ export const baseManifest: ThemeManifest = {
 
   themeSettingsFields: [
     ...TEXT_CASE_FIELDS,
+    ...GLOBAL_TYPOGRAPHY_FIELDS,
     ...PAGE_BG_FIELDS,
     ...mobileMenuFields(true, true, 'panel'),
     ...SPECS_FIELDS,
@@ -346,7 +348,7 @@ export const baseManifest: ThemeManifest = {
     { key: 'custom.preloaderTone', label: 'Loader logo colour', group: 'Effects', control: { kind: 'select', options: [{ value: 'light', label: 'Turn the logo white' }, { value: 'original', label: 'Keep original colours' }] }, helpText: 'White suits dark logos on the dark background.' },
     { key: 'custom.preloaderStyle', label: 'Loader animation', group: 'Effects', control: { kind: 'select', options: [{ value: 'fade', label: 'Logo fade only' }, { value: 'pulse', label: 'Pulsing logo' }, { value: 'bar', label: 'Logo + progress line' }] }, helpText: 'How the logo appears while loading.' },
     { key: 'custom.reveal', label: 'Scroll animation', group: 'Effects', control: { kind: 'select', options: [{ value: 'on', label: 'Sections fade up as you scroll' }, { value: 'off', label: 'No scroll animation' }] }, helpText: 'Sections ease in when they enter the screen. Visitors who prefer reduced motion never see it.' },
-    { key: 'custom.preloaderSeconds', label: 'Loader duration', group: 'Effects', control: { kind: 'select', options: [{ value: '1', label: '1 second' }, { value: '1.5', label: '1.5 seconds' }, { value: '2', label: '2 seconds' }, { value: '3', label: '3 seconds' }, { value: '4', label: '4 seconds' }] }, helpText: 'How long the intro stays before it fades away.' },
+    { key: 'custom.preloaderSeconds', label: 'Loader duration', group: 'Effects', control: { kind: 'number', min: 1, max: 60, slider: true, placeholder: '2' }, helpText: 'Seconds the intro stays before it fades away. Any number from 1 to 60.' },
     { key: 'headingTracking', label: 'Heading letter spacing', group: 'Typography', control: { kind: 'select', options: [{ value: 'auto', label: 'Theme default' }, { value: 'tight', label: 'Tight' }, { value: 'normal', label: 'Normal' }, { value: 'wide', label: 'Wide' }] }, helpText: 'Space between the letters of headlines.' },
     { key: 'headingScale', label: 'Heading size', group: 'Typography', control: { kind: 'select', options: [{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium (default)' }, { value: 'large', label: 'Large' }, { value: 'xlarge', label: 'Extra large' }] }, helpText: 'Scales every headline on the page.' },
     { key: 'headingLineHeight', label: 'Heading line spacing', group: 'Typography', control: { kind: 'select', options: [{ value: 'auto', label: 'Theme default' }, { value: 'tight', label: 'Tight' }, { value: 'normal', label: 'Normal' }, { value: 'loose', label: 'Loose' }] }, helpText: 'Space between the lines of a multi-line headline.' },

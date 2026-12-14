@@ -28,8 +28,8 @@ export interface HeroCarouselColors {
   controlFg: string;
 }
 
-const MIN_SECONDS = 3;
-const MAX_SECONDS = 10;
+const MIN_SECONDS = 1;
+const MAX_SECONDS = 600;
 const SWIPE_PX = 50;
 
 function clampSeconds(v: unknown): number {

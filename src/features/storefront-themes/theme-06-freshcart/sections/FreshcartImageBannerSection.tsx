@@ -9,7 +9,7 @@ import type { SharedSectionProps } from './shared/types';
 const HEIGHT = { small: 320, medium: 480, large: 640 } as const;
 const TEXT_WIDTH = { narrow: 480, normal: 720, wide: 1100 } as const;
 
-const pxHeight = (v: unknown) => (typeof v === 'number' && v >= 150 && v <= 1400 ? v : null);
+const pxHeight = (v: unknown) => (typeof v === 'number' && v >= 20 && v <= 5000 ? v : null);
 
 export function FreshcartImageBannerSection({ section, colors }: SharedSectionProps) {
   const s = section.settings;

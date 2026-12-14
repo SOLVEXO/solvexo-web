@@ -178,6 +178,14 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
     return (
       <div className="flex flex-col gap-1.5">
         <Field heading={field.label}>
+          {c.slider && (
+            <div className="mb-1.5 flex items-center gap-2">
+              <input type="range" aria-label={field.label} className="flex-1 accent-brand-orange" min={c.min} max={c.max} step={1}
+                value={value === '' || Number.isNaN(Number(value)) ? c.min : Math.min(c.max, Math.max(c.min, Number(value)))}
+                onChange={e => onChange(themeSettingPatch(colors, field, e.target.value))} />
+              {value !== '' && <button type="button" className="text-[11px] underline text-slate" onClick={() => onChange(themeSettingPatch(colors, field, null))}>Reset</button>}
+            </div>
+          )}
           <input className={inp} type="number" inputMode="numeric" min={c.min} max={c.max} step={1} placeholder={c.placeholder} value={value}
             onChange={e => {
               if (e.target.value.trim() === '') return onChange(themeSettingPatch(colors, field, null));
@@ -434,7 +442,7 @@ function SettingsTransfer({ manifest, current, onImport, onError }: {
           : f.control.kind === 'font'
             ? (v === null && !!f.control.defaultLabel) || (typeof v === 'string' && findCatalogFont(v) !== undefined)
             : f.control.kind === 'number'
-            ? v === null || (typeof v === 'string' && /^\d{1,4}$/.test(v))
+            ? v === null || (typeof v === 'string' && /^-?\d{1,4}$/.test(v))
             : f.control.kind === 'image'
             ? v === null || (typeof v === 'string' && /^https:\/\//i.test(v) && v.length <= 500)
             : f.control.kind === 'text'

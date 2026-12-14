@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useLayoutEffect, useState, useMemo, type ComponentType } from 'react';
+import { globalTypographyCss } from '../storefront-themes/globalTypography';
 import { Outlet } from 'react-router-dom';
 import { useStoreFonts } from '@/utils/customFonts';
 import { useLocation } from 'react-router-dom';
@@ -473,6 +474,7 @@ export function StorefrontLayout() {
             ? <PublishedLiquidStorefront key={`${store.storeId}:${theme.sourcePackageVersion}`} storeId={store.storeId} />
             // A theme loaded on demand (Tech, Ledup) has a lazy Layout: show that theme's own skeleton while its chunk arrives.
             : <Suspense fallback={<SsrSnapshot fallback={BootSkeleton ? <BootSkeleton theme={theme} /> : <div style={{ minHeight: '100vh' }} aria-busy="true" />} />}><Layout><Outlet /></Layout></Suspense>}
+          <style>{globalTypographyCss((theme?.theme as { themeSettings?: Record<string, unknown> } | undefined)?.themeSettings)}</style>
           <HeaderExtras shadow={theme?.header?.headerShadow} line={theme?.header?.dividerColor} pad={theme?.header?.headerPadPx} padMobile={theme?.header?.headerPadPxMobile} bgMobile={theme?.header?.headerBgMobile} />
           {impl.AuthGateModal && <ThemedAuthGateHost Gate={impl.AuthGateModal} />}
           {store.floatingContact?.enabled && (

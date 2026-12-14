@@ -67,7 +67,7 @@ export function MapBody({ settings: s, look }: { settings: S; look: MapLook }) {
   const maxWidth = MAP_WIDTH_PX[widthKey];
   const height = mapInt(s.height, 420, 150, 1000);
   const heightMobile = mapInt(s.heightMobile, Math.min(height, 320), 150, 800);
-  const corner = s.corners && MAP_RADIUS[String(s.corners)] !== undefined ? MAP_RADIUS[String(s.corners)] : look.radius;
+  const corner = typeof s.cornersPx === 'number' && s.cornersPx >= 0 && s.cornersPx <= 500 ? s.cornersPx : s.corners && MAP_RADIUS[String(s.corners)] !== undefined ? MAP_RADIUS[String(s.corners)] : look.radius;
   const position = mapCardPosition(s);
   const showCard = position !== 'none' && mapHasCardContent(s);
   const layout = showCard ? position : 'none';

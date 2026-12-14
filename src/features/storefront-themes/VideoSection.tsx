@@ -37,7 +37,8 @@ export function VideoBody({ settings: s, radius, background, captionColor }: { s
   let maxWidth = widthKey in WIDTH_PX ? WIDTH_PX[widthKey] : 960;
   const ratioKey = RATIO[String(s.aspectRatio)] ? String(s.aspectRatio) : '16:9';
   if (ratioKey === '9:16' && (maxWidth === null || maxWidth > 420)) maxWidth = 420; // a portrait video must not fill a desktop screen
-  const corner = widthKey === 'full' && s.corners === undefined ? 0 : (RADIUS[String(s.corners)] ?? radius);
+  const ownCorner = typeof s.cornersPx === 'number' && Number.isFinite(s.cornersPx) && s.cornersPx >= 0 && s.cornersPx <= 500 ? s.cornersPx : null;
+  const corner = ownCorner ?? (widthKey === 'full' && s.corners === undefined ? 0 : (RADIUS[String(s.corners)] ?? radius));
   const autoplay = s.autoplay === true;
   const loop = s.loop === true;
   const controls = s.showControls !== false;

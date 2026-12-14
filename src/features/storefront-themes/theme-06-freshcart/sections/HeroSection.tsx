@@ -19,7 +19,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
   const [hover, setHover] = useState(false);
   const n = slides.length;
   const auto = settings.autoplay !== false && n > 1 && !hover;
-  const seconds = Math.min(10, Math.max(3, Number(settings.autoplaySeconds) || 5));
+  const seconds = Math.min(600, Math.max(1, Number(settings.autoplaySeconds) || 5));
   const touch = useRef<number | null>(null);
   const rtl = isDocumentRtl();
   const cur = n ? i % n : 0;

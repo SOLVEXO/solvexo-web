@@ -29,6 +29,9 @@ interface Props {
   align?: 'left' | 'center';
   animation?: 'slide' | 'fade' | 'marquee';
   marqueeSpeed?: 'slow' | 'normal' | 'fast';
+  /** The seller's own seconds for one scroll (replaces marqueeSpeed) and own text size in px (replaces fontSize). */
+  marqueeSeconds?: number | null;
+  fontSizePx?: number | null;
   fontSize?: 'sm' | 'md' | 'lg';
   uppercase?: boolean;
   bold?: boolean;
@@ -108,7 +111,7 @@ function CouponButton({ code }: { code: string }) {
 /** Maison announcement bar: per-store, dismissible, rotating or marquee, optional coupon + countdown. */
 export function FreshcartAnnouncementBar({
   storeId, message, type, ctaLabel, ctaLink, couponCode, moreMessages, rotateSeconds = 5, closable = true, bgColor, bgColor2, textColor,
-  align = 'left', animation = 'slide', marqueeSpeed = 'normal', fontSize = 'sm', uppercase = false, bold = false, showIcon = true,
+  align = 'left', animation = 'slide', marqueeSpeed = 'normal', marqueeSeconds, fontSizePx, fontSize = 'sm', uppercase = false, bold = false, showIcon = true,
   device = 'all', dismissFor = 'forever', countdownEndAt, linkStyle = 'underline', barHeight = 'md', showOn = 'all', borderColor, messageIcon, messageBg, messageFg,
 }: Props) {
   const { pathname } = useLocation();
@@ -129,7 +132,7 @@ export function FreshcartAnnouncementBar({
   useEffect(() => {
     if (marquee || count < 2 || paused) return;
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setInterval(() => setIndex(i => (i + 1) % count), Math.min(15, Math.max(3, rotateSeconds)) * 1000);
+    const timer = setInterval(() => setIndex(i => (i + 1) % count), Math.min(600, Math.max(1, rotateSeconds)) * 1000);
     return () => clearInterval(timer);
   }, [count, paused, rotateSeconds, marquee]);
 
@@ -141,7 +144,7 @@ export function FreshcartAnnouncementBar({
   const from = current.bg || bgColor || t.colors.ink;
   const palette: CSSProperties = { background: bgColor2 && !current.bg ? `linear-gradient(90deg, ${from}, ${bgColor2})` : from, color: fg };
   const typeStyle: CSSProperties = {
-    fontSize: FONT_SIZE[fontSize], fontWeight: bold ? 700 : 500, fontFamily: t.fonts.body,
+    fontSize: typeof fontSizePx === 'number' && fontSizePx >= 1 && fontSizePx <= 400 ? fontSizePx : FONT_SIZE[fontSize], fontWeight: bold ? 700 : 500, fontFamily: t.fonts.body,
     textTransform: uppercase && !textCaseOf('announcement') ? 'uppercase' : undefined, letterSpacing: uppercase || textCaseOf('announcement') === 'uppercase' ? '0.06em' : undefined,
   };
   const step = 'grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 transition-colors hover:bg-white/15';
@@ -171,7 +174,7 @@ export function FreshcartAnnouncementBar({
       {showIcon && !marquee && <Icon size={15} className="shrink-0" />}
       {marquee ? (
         <div className="min-w-0 flex-1 overflow-hidden" style={typeStyle} aria-live="off">
-          <div className="fx-ann-anim flex w-max" style={{ animation: `${isDocumentRtl() ? 'fx-ann-marquee-rtl' : 'fx-ann-marquee'} ${MARQUEE_SECONDS[marqueeSpeed] * Math.max(1, count / 2)}s linear infinite`, animationPlayState: paused ? 'paused' : 'running' }}>
+          <div className="fx-ann-anim flex w-max" style={{ animation: `${isDocumentRtl() ? 'fx-ann-marquee-rtl' : 'fx-ann-marquee'} ${typeof marqueeSeconds === 'number' && marqueeSeconds >= 1 ? marqueeSeconds : MARQUEE_SECONDS[marqueeSpeed] * Math.max(1, count / 2)}s linear infinite`, animationPlayState: paused ? 'paused' : 'running' }}>
             {[0, 1].map(copy => (
               <div key={copy} className="flex shrink-0" aria-hidden={copy === 1 || undefined}>
                 {messages.map((m, i) => renderMessage(m, `${copy}-${i}`))}

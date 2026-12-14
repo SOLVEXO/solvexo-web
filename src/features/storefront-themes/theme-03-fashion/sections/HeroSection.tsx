@@ -79,7 +79,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
   const [hover, setHover] = useState(false);
   const n = slides.length;
   const auto = settings.autoplay !== false && n > 1 && !paused && !hover;
-  const seconds = Math.min(10, Math.max(3, Number(settings.autoplaySeconds) || 5));
+  const seconds = Math.min(600, Math.max(1, Number(settings.autoplaySeconds) || 5));
   const fade = settings.transition === 'fade';
   const cur = n ? i % n : 0;
   // Fade: the slide that is leaving stays fully visible UNDER the incoming one until it has finished fading in — two half-transparent slides at once showed as a ghosted double image.
@@ -104,7 +104,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
   // Small / Medium / Large, or the seller's own height in px ("Custom"); the phone height falls back to the desktop one.
   const heightOf = (p: HeightPreset | undefined, custom: unknown) => {
     if (p === 'adapt') return undefined;
-    if (p === 'custom') return typeof custom === 'number' && Number.isFinite(custom) ? `${Math.min(1400, Math.max(150, Math.round(custom)))}px` : HEIGHT.medium;
+    if (p === 'custom') return typeof custom === 'number' && Number.isFinite(custom) ? `${Math.min(5000, Math.max(20, Math.round(custom)))}px` : HEIGHT.medium;
     return HEIGHT[p ?? 'medium'];
   };
   const hd = heightOf(desk, settings.customHeight);

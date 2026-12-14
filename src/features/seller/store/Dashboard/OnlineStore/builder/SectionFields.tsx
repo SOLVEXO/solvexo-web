@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TextStylePanel } from './TextStylePanel';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { SectionType } from '@/api/services/storefrontTypes';
 import type { MetafieldOwnerResource } from '@/api/services/metafields';
@@ -66,6 +67,17 @@ const V2_FIELDS: FieldSchema[] = [
   { key: 'textAlignMobile', kind: 'select', label: 'Text alignment on phone', options: ALIGN_OPTIONS, half: true },
   { key: 'textColor', kind: 'color', label: 'Text colour', half: true, hint: 'Paragraph and list text. Buttons keep their own colours.' },
   { key: 'headingColor', kind: 'color', label: 'Heading colour', half: true },
+  { key: 'elHeadingSize', kind: 'number', label: 'Heading size (px)', min: 10, max: 160, step: 2, hint: 'Empty = the theme size.' },
+  { key: 'elHeadingSizeMobile', kind: 'number', label: 'Heading size on phone (px)', min: 10, max: 160, step: 2, },
+  { key: 'elTextSize', kind: 'number', label: 'Text size (px)', min: 8, max: 60, step: 1, hint: 'Paragraphs and lists in this section.' },
+  { key: 'elTextSizeMobile', kind: 'number', label: 'Text size on phone (px)', min: 8, max: 60, step: 1, },
+  { key: 'elBtnBg', kind: 'color', label: 'Button colour', half: true },
+  { key: 'elBtnColor', kind: 'color', label: 'Button text colour', half: true },
+  { key: 'elBtnFontSize', kind: 'number', label: 'Button text size (px)', min: 8, max: 48, step: 1, half: true },
+  { key: 'elBtnHeight', kind: 'number', label: 'Button height (px)', min: 24, max: 120, step: 2, half: true },
+  { key: 'elBtnWidth', kind: 'number', label: 'Button width (px)', min: 60, max: 700, step: 10, half: true, showIf: s => s.elBtnFull !== true, hint: 'Empty = fits the text.' },
+  { key: 'elBtnRadius', kind: 'number', label: 'Button corner roundness (px)', min: 0, max: 100, step: 2, half: true, hint: '0 = square, 100 = pill.' },
+  { key: 'elBtnFull', kind: 'checkbox', label: 'Button takes the full width', defaultOff: true },
   {
     key: 'headingWeight', kind: 'select', label: 'Heading weight', half: true,
     options: [{ value: 'default', label: 'Theme default' }, { value: 'normal', label: 'Regular' }, { value: 'medium', label: 'Medium' }, { value: 'semibold', label: 'Semibold' }, { value: 'bold', label: 'Bold' }, { value: 'black', label: 'Black' }],
@@ -91,7 +103,8 @@ const V2_FIELDS: FieldSchema[] = [
     options: [{ value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }, { value: 'slow', label: 'Slow' }],
     showIf: s => !!s.animation && s.animation !== 'none',
   },
-  { key: 'animationDelay', kind: 'number', label: 'Delay (ms)', min: 0, max: 2000, step: 100, half: true, showIf: s => !!s.animation && s.animation !== 'none' },
+  { key: 'animationDuration', kind: 'number', label: 'Or your own animation time (ms)', min: 20, max: 60000, step: 50, slide: [100, 4000], placeholder: 'Uses the speed above', hint: 'Replaces Normal / Fast / Slow with any time you like.', showIf: s => !!s.animation && s.animation !== 'none' },
+  { key: 'animationDelay', kind: 'number', label: 'Delay (ms)', min: 0, max: 60000, step: 50, slide: [0, 3000], half: true, showIf: s => !!s.animation && s.animation !== 'none' },
   { key: 'sticky', kind: 'checkbox', label: 'Stick to the top while scrolling', defaultOff: true, hint: 'The section stays visible at the top of the screen while the page scrolls past it.' },
   { key: 'stickyOffset', kind: 'number', label: 'Distance from the top (px)', min: 0, max: 300, step: 4, showIf: s => s.sticky === true, hint: 'Use your header height if the section hides behind a sticky header.' },
   {
@@ -103,17 +116,6 @@ const V2_FIELDS: FieldSchema[] = [
   { key: 'showCountries', kind: 'text', label: 'Show only in these countries', maxLength: 200, placeholder: 'PK, AE, GB', hint: 'Two-letter country codes, separated by commas. Empty = every country.' },
   { key: 'hideCountries', kind: 'text', label: 'Hide in these countries', maxLength: 200, placeholder: 'US, CA' },
   { key: 'showLanguages', kind: 'text', label: 'Show only in these languages', maxLength: 100, placeholder: 'en, ur', hint: 'Language codes, separated by commas. Empty = every language.' },
-  { key: 'elHeadingSize', kind: 'number', label: 'Heading size (px)', min: 10, max: 160, step: 2, hint: 'Empty = the theme size.' },
-  { key: 'elHeadingSizeMobile', kind: 'number', label: 'Heading size on phone (px)', min: 10, max: 160, step: 2, },
-  { key: 'elTextSize', kind: 'number', label: 'Text size (px)', min: 8, max: 60, step: 1, hint: 'Paragraphs and lists in this section.' },
-  { key: 'elTextSizeMobile', kind: 'number', label: 'Text size on phone (px)', min: 8, max: 60, step: 1, },
-  { key: 'elBtnBg', kind: 'color', label: 'Button colour', half: true },
-  { key: 'elBtnColor', kind: 'color', label: 'Button text colour', half: true },
-  { key: 'elBtnFontSize', kind: 'number', label: 'Button text size (px)', min: 8, max: 48, step: 1, half: true },
-  { key: 'elBtnHeight', kind: 'number', label: 'Button height (px)', min: 24, max: 120, step: 2, half: true },
-  { key: 'elBtnWidth', kind: 'number', label: 'Button width (px)', min: 60, max: 700, step: 10, half: true, showIf: s => s.elBtnFull !== true, hint: 'Empty = fits the text.' },
-  { key: 'elBtnRadius', kind: 'number', label: 'Button corner roundness (px)', min: 0, max: 100, step: 2, half: true, hint: '0 = square, 100 = pill.' },
-  { key: 'elBtnFull', kind: 'checkbox', label: 'Button takes the full width', defaultOff: true },
 ];
 const ALL_DESIGN_FIELDS: FieldSchema[] = [...COMMON_SECTION_SCHEMA, ...V2_FIELDS];
 const pick = (keys: string[]): FieldSchema[] => keys.map(k => {
@@ -129,7 +131,7 @@ const DESIGN_GROUPS: { id: string; title: string; fields: FieldSchema[] }[] = [
   { id: 'border', title: 'Border & shadow', fields: pick(['borderWidth', 'borderColor', 'borderRadius', 'shadow']) },
   { id: 'text', title: 'Text', fields: pick(['textAlign', 'textAlignMobile', 'textColor', 'headingColor', 'headingWeight', 'headingCase']) },
   { id: 'elements', title: 'Sizes & buttons', fields: pick(['elHeadingSize', 'elHeadingSizeMobile', 'elTextSize', 'elTextSizeMobile', 'elBtnBg', 'elBtnColor', 'elBtnFontSize', 'elBtnHeight', 'elBtnWidth', 'elBtnFull', 'elBtnRadius']) },
-  { id: 'motion', title: 'Motion', fields: pick(['animation', 'animationSpeed', 'animationDelay', 'sticky', 'stickyOffset']) },
+  { id: 'motion', title: 'Motion', fields: pick(['animation', 'animationSpeed', 'animationDuration', 'animationDelay', 'sticky', 'stickyOffset']) },
   { id: 'rules', title: 'Show when', fields: pick(['visibility', 'showTo', 'showFrom', 'showUntil', 'showCountries', 'hideCountries', 'showLanguages']) },
   { id: 'advanced', title: 'Advanced', fields: pick(['anchorId', 'customCss']) },
 ];
@@ -170,6 +172,35 @@ function DesignGroup({ defaultOpen, title, fields, settings, onChange, storeId, 
   );
 }
 
+/** Section-wide text style (sliders): every heading, paragraph and link of the section (cards keep their own look). Stored in `settings.textStyle`. */
+function SectionTextStyle({ settings, onChange }: { settings: Record<string, any>; onChange: (next: Record<string, any>) => void }) {
+  const ts: Record<string, any> = settings.textStyle && typeof settings.textStyle === 'object' ? settings.textStyle : {};
+  const [open, setOpen] = useState(() => Object.keys(ts).length > 0);
+  const setKey = (key: string, v: unknown) => {
+    const next = { ...ts };
+    if (v === undefined || v === '') delete next[key]; else next[key] = v;
+    const rest = { ...settings };
+    if (Object.keys(next).length) rest.textStyle = next; else delete rest.textStyle;
+    onChange(rest);
+  };
+  return (
+    <div className="border-b border-bone">
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
+        className="w-full flex items-center gap-2 bg-transparent border-none cursor-pointer p-0 py-3 text-left text-[14px] font-semibold text-charcoal">
+        Text style (size, bold, italic, font…)
+        {!open && Object.keys(ts).length > 0 && <span className="size-1.5 rounded-full bg-brand-orange" aria-label="In use" />}
+        <span className="ml-auto text-slate">{open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</span>
+      </button>
+      {open && (
+        <div className="pb-3 pt-1">
+          <TextStylePanel style={ts} setKey={setKey} scope="section" />
+          {Object.keys(ts).length > 0 && <button type="button" className="mt-2 text-[11px] underline text-slate" onClick={() => { const r = { ...settings }; delete r.textStyle; onChange(r); }}>Reset text style</button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** A section's own settings form (separate from its blocks) — thin wrapper
  *  around `SchemaForm`, driven by `SECTION_META_BY_TYPE[type].settingsSchema`,
  *  plus the shared "Design & visibility" groups every section gets. */
@@ -197,6 +228,7 @@ export function SectionFields({ type, settings, onChange, storeId, pageOptions, 
       )}
       {!isLocked && (
         <div>
+          <SectionTextStyle settings={settings} onChange={onChange} />
           {DESIGN_GROUPS.map(g => (
             <DesignGroup key={g.id} title={g.title} fields={g.fields} settings={settings} onChange={onChange} storeId={storeId} pageOptions={pageOptions} ownerResource={ownerResource} />
           ))}

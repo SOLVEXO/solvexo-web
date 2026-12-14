@@ -84,7 +84,7 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'heightPreset', kind: 'select', label: 'Slide height', hint: '"Adapt to image" shows each image whole — nothing is cropped.', options: [
         { value: 'adapt', label: 'Adapt to image' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'custom', label: 'Custom (my own height)' },
       ] },
-      { key: 'customHeight', kind: 'number', label: 'Custom height (px)', min: 150, max: 1400, placeholder: 'e.g. 600', showIf: s => s.heightPreset === 'custom', hint: 'Any height from 150 to 1400 px.' },
+      { key: 'customHeight', kind: 'number', label: 'Custom height (px)', min: 20, max: 5000, slide: [150, 1400], placeholder: 'e.g. 600', showIf: s => s.heightPreset === 'custom', hint: 'Any height from 150 to 1400 px.' },
       { key: 'imageFit', kind: 'select', label: 'Image fit', showIf: s => s.heightPreset !== 'adapt', hint: '"Show the whole image" never crops the picture; the space around it is filled with a soft blur of the same picture.', options: [
         { value: 'fill', label: 'Fill the slide (edges may be cropped)' }, { value: 'whole', label: 'Show the whole image' },
       ] },
@@ -99,7 +99,7 @@ export const SECTION_META: SectionMeta[] = [
         { value: 'same', label: 'Same as desktop' }, { value: 'adapt', label: 'Adapt to image' },
         { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'custom', label: 'Custom (my own height)' },
       ] },
-      { key: 'mobileCustomHeight', kind: 'number', label: 'Custom height on mobile (px)', min: 150, max: 1400, placeholder: 'e.g. 400', showIf: s => s.mobileHeightPreset === 'custom' },
+      { key: 'mobileCustomHeight', kind: 'number', label: 'Custom height on mobile (px)', min: 20, max: 5000, slide: [150, 1000], placeholder: 'e.g. 400', showIf: s => s.mobileHeightPreset === 'custom' },
       { key: 'mobileTextLayout', kind: 'select', label: 'Text on mobile', hint: 'Overlay themes only . "Below image" moves the text out from over the picture.', options: [
         { value: 'overlay', label: 'Over the image' }, { value: 'below', label: 'Below the image' },
       ] },
@@ -107,7 +107,7 @@ export const SECTION_META: SectionMeta[] = [
         { value: 'slide', label: 'Slide' }, { value: 'fade', label: 'Fade' },
       ] },
       { key: 'autoplay', kind: 'checkbox', label: 'Auto-rotate slides' },
-      { key: 'autoplaySeconds', kind: 'number', label: 'Change slides every (seconds)', min: 3, max: 10, step: 1, showIf: s => s.autoplay !== false },
+      { key: 'autoplaySeconds', kind: 'number', label: 'Change slides every (seconds)', min: 1, max: 600, step: 1, slide: [1, 30], showIf: s => s.autoplay !== false },
       { key: 'showArrows', kind: 'checkbox', label: 'Show navigation arrows', defaultOff: true },
       { key: 'showPauseButton', kind: 'checkbox', label: 'Show pause / play button', defaultOff: true, showIf: s => s.autoplay !== false },
       { key: 'arrowStyle', kind: 'select', label: 'Arrow style', showIf: s => s.showArrows === true, options: [
@@ -233,7 +233,7 @@ export const SECTION_META: SectionMeta[] = [
         { value: 'top', label: 'Top' }, { value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }, { value: 'bottom', label: 'Bottom' }, { value: 'none', label: 'No photo' },
       ] },
       { key: 'autoplay', kind: 'checkbox', label: 'Auto-rotate slides', showIf: s => s.layout === 'carousel' },
-      { key: 'autoplaySeconds', kind: 'number', label: 'Change slides every (seconds)', min: 3, max: 10, step: 1, half: true, showIf: s => s.layout === 'carousel' && s.autoplay !== false },
+      { key: 'autoplaySeconds', kind: 'number', label: 'Change slides every (seconds)', min: 1, max: 600, step: 1, slide: [1, 30], half: true, showIf: s => s.layout === 'carousel' && s.autoplay !== false },
       { key: 'showArrows', kind: 'checkbox', label: 'Show navigation arrows', half: true, showIf: s => s.layout === 'carousel' },
       { key: 'pagination', kind: 'select', label: 'Pagination', showIf: s => s.layout === 'carousel', options: [
         { value: 'dots', label: 'Dots' }, { value: 'none', label: 'None' },
@@ -276,6 +276,7 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'corners', kind: 'select', label: 'Corners', options: [
         { value: '', label: 'Theme default' }, { value: 'none', label: 'Square' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' },
       ] },
+      { key: 'cornersPx', kind: 'number', label: 'Or your own corner roundness (px)', min: 0, max: 500, slide: [0, 80], placeholder: 'Uses the choice above' },
       { key: 'fit', kind: 'select', label: 'Video fit (uploaded file)', hint: 'Fill crops the edges to cover the box. Contain shows the whole video.', options: [
         { value: 'cover', label: 'Fill the box' }, { value: 'contain', label: 'Show whole video' },
       ] },
@@ -304,6 +305,7 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'corners', kind: 'select', label: 'Corners', options: [
         { value: '', label: 'Theme default' }, { value: 'none', label: 'Square' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' },
       ] },
+      { key: 'cornersPx', kind: 'number', label: 'Or your own corner roundness (px)', min: 0, max: 500, slide: [0, 80], placeholder: 'Uses the choice above' },
       { key: 'border', kind: 'checkbox', label: 'Thin outline around the map', defaultOff: true },
       { key: 'grayscale', kind: 'checkbox', label: 'Black and white map', defaultOff: true },
       { key: 'cardPosition', kind: 'select', label: 'Info card', hint: 'A card with your details next to or over the map. Fill the fields below to show it.', options: [
@@ -578,8 +580,9 @@ export const SECTION_META: SectionMeta[] = [
     defaultBlockSettings: { text: '' },
     settingsSchema: [
       { key: 'speed', kind: 'select', label: 'Speed', options: [{ value: 'slow', label: 'Slow' }, { value: 'medium', label: 'Medium' }, { value: 'fast', label: 'Fast' }] },
+      { key: 'speedSeconds', kind: 'number', label: 'Or set your own speed: seconds for one full loop', min: 1, max: 3600, step: 1, slide: [2, 120], placeholder: 'Uses the speed above', hint: 'Smaller = faster. When filled it replaces the Slow / Medium / Fast choice.' },
       { key: 'direction', kind: 'select', label: 'Direction', options: [{ value: 'left', label: 'Right to left' }, { value: 'right', label: 'Left to right' }] },
-      { key: 'fontSizePx', kind: 'number', label: 'Text size (px)', min: 8, max: 300, step: 1, hint: 'Your own size in pixels. Leave empty for the theme default.' },
+      { key: 'fontSizePx', kind: 'number', label: 'Text size (px)', min: 1, max: 2000, step: 1, slide: [10, 200], hint: 'Your own size in pixels. Leave empty for the theme default.' },
       { key: 'pauseOnHover', kind: 'checkbox', label: 'Pause on hover' },
       { key: 'separator', kind: 'select', label: 'Between messages', options: [{ value: 'dot', label: 'Small dot (default)' }, { value: 'icon', label: 'My own icon or image' }, { value: 'none', label: 'Nothing' }] },
       { key: 'sepIcon', kind: 'socialIcon', label: 'Separator icon or image', iconPrefix: 'sep', noLabelFill: true, showIf: s => s.separator === 'icon' },
@@ -860,11 +863,11 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'heightPreset', kind: 'select', label: 'Banner height', options: [
         { value: 'adapt', label: 'Adapt to image' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'custom', label: 'Custom (my own height)' },
       ] },
-      { key: 'customHeight', kind: 'number', label: 'Custom height (px)', min: 150, max: 1400, placeholder: 'e.g. 420', showIf: s => s.heightPreset === 'custom', hint: 'Any height from 150 to 1400 px.' },
+      { key: 'customHeight', kind: 'number', label: 'Custom height (px)', min: 20, max: 5000, slide: [150, 1400], placeholder: 'e.g. 420', showIf: s => s.heightPreset === 'custom', hint: 'Any height from 150 to 1400 px.' },
       { key: 'mobileHeightPreset', kind: 'select', label: 'Banner height on mobile', showIf: s => s.heightPreset !== 'adapt', options: [
         { value: 'same', label: 'Same as desktop' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'custom', label: 'Custom (my own height)' },
       ] },
-      { key: 'mobileCustomHeight', kind: 'number', label: 'Custom height on mobile (px)', min: 150, max: 1400, placeholder: 'e.g. 300', showIf: s => s.mobileHeightPreset === 'custom' },
+      { key: 'mobileCustomHeight', kind: 'number', label: 'Custom height on mobile (px)', min: 20, max: 5000, slide: [150, 1000], placeholder: 'e.g. 300', showIf: s => s.mobileHeightPreset === 'custom' },
       { key: 'contentAlign', kind: 'select', label: 'Text alignment', half: true, showIf: s => s.imageOnly !== true, options: [
         { value: 'left', label: 'Left' }, { value: 'center', label: 'Center' }, { value: 'right', label: 'Right' },
       ] },
@@ -996,6 +999,7 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
       { value: 'swatches', label: 'Colour swatches' }, { value: 'images', label: 'Picture tiles' },
     ], hint: 'Swatches suit colour options (Red, Navy Blue, #ff0000...); picture tiles need every value to have a variant photo. Other options, such as Size, keep buttons.' },
     { key: 'swatchShape', kind: 'select', label: 'Swatch shape', half: true, showIf: s => s.pickerStyle === 'swatches' || s.pickerStyle === 'images', options: [{ value: 'circle', label: 'Round' }, { value: 'square', label: 'Rounded square' }] },
+    { key: 'swatchPx', kind: 'number', label: 'Or your own swatch size (px)', half: true, min: 8, max: 300, slide: [16, 80], placeholder: 'Uses the size choice', showIf: s => s.pickerStyle === 'swatches' || s.pickerStyle === 'images' },
     { key: 'swatchSize', kind: 'select', label: 'Swatch size', half: true, showIf: s => s.pickerStyle === 'swatches' || s.pickerStyle === 'images', options: [{ value: 'sm', label: 'Small' }, { value: 'md', label: 'Medium' }, { value: 'lg', label: 'Large' }] },
   ],
   product_buy_now: [
@@ -1022,6 +1026,7 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'size', kind: 'select', label: 'Text size', options: [
       { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' },
     ] },
+    { key: 'sizePx', kind: 'number', label: 'Or your own text size (px)', min: 1, max: 1000, slide: [10, 80], placeholder: 'Uses the size above' },
   ],
   product_size_chart: [
     { key: 'label', kind: 'text', label: 'Link text', maxLength: 40, placeholder: 'Size chart' },
