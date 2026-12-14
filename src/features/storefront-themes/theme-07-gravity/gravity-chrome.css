@@ -70,7 +70,8 @@
 .gv-root .gx-dd li { position: relative; }
 .gv-root .gx-dd a, .gv-root .gx-dd .gx-dd-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 0; color: inherit; text-decoration: none; font-size: 14px; text-transform: none; white-space: nowrap; }
 .gv-root .gx-dd a:hover { opacity: .75; }
-.gv-root .gx-dd .gx-dd { top: -20px; left: 100%; transform: translateX(10px); }
+.gv-root .gx-dd .gx-dd { top: -20px; left: calc(100% + 24px); transform: translateX(10px); }
+.gv-root .gx-dd .gx-dd::before { content: ""; position: absolute; top: 0; bottom: 0; left: -24px; width: 24px; }
 .gv-root .gx-dd li:hover > .gx-dd, .gv-root .gx-dd li:focus-within > .gx-dd { opacity: 1; transform: none; pointer-events: auto; }
 
 /* mega menu: hangs under the header bar, same width as the bar */

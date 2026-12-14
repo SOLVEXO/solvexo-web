@@ -135,7 +135,8 @@ function alignFlyout(el: HTMLUListElement | null, depth: number) {
   const parent = li?.parentElement;
   if (!li || !parent) return;
   const liTop = li.getBoundingClientRect().top;
-  let top = depth === 0 ? parent.getBoundingClientRect().top - liTop : -9;
+  void depth; void parent;
+  let top = -9; // starts level with the hovered row
   const h = el.offsetHeight;
   const viewBottom = window.innerHeight - 8;
   const absBottom = liTop + top + h;
@@ -173,7 +174,8 @@ export function DesktopFlyout({ items, look, card, onNavigate, depth = 0 }: { it
               )}
             </div>
             {kids && open && (
-              <ul ref={el => alignFlyout(el, depth)} className="absolute top-0 z-50 m-0 list-none p-2" style={{ ...card, left: 'calc(100% - 4px)', top: -9, minWidth: 220 }}>
+              <ul ref={el => alignFlyout(el, depth)} className="absolute top-0 z-50 m-0 list-none p-2" style={{ ...card, left: 'calc(100% + 12px)', top: -9, minWidth: 220 }}>
+                <span aria-hidden className="absolute inset-y-0" style={{ left: -12, width: 12 }} />
                 <DesktopFlyout items={it.children} look={look} card={card} onNavigate={onNavigate} depth={depth + 1} />
               </ul>
             )}
