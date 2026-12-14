@@ -1,9 +1,10 @@
-﻿import { Bookmark, ListChecks, Users, Hash, Image, Type, Star, LayoutGrid, LayoutList, Columns, Quote, HelpCircle, Video, Grid3x3, ShieldCheck, Mail, Timer, Boxes, ShoppingBag, Search, ShoppingCart, Receipt, Newspaper, FileText, Columns3, Images, ArrowLeftRight, Code, MapPin, Mail as MailIcon, CalendarClock, Minus, Rows3, LayoutDashboard, Package, PanelTop, History, type LucideIcon } from 'lucide-react';
+﻿import { Bookmark, ListChecks, Users, Hash, Image, Type, Star, LayoutGrid, LayoutList, Columns, Quote, HelpCircle, Video, Grid3x3, ShieldCheck, Mail, Timer, Boxes, ShoppingBag, Search, ShoppingCart, Receipt, Newspaper, FileText, Columns3, Images, ArrowLeftRight, Code, MapPin, Mail as MailIcon, Phone, CalendarClock, Minus, Rows3, LayoutDashboard, Package, PanelTop, History, type LucideIcon } from 'lucide-react';
 import type { SectionType } from '@/api/services/storefrontTypes';
 import type { FieldSchema } from './SchemaForm';
 import { FEATURE_ICON_OPTIONS } from '@/features/storefront-themes/featureIcons';
 import { COLLECTION_ICON_OPTIONS } from '@/features/storefront-themes/collectionIcons';
 import { legacyContactFields } from '@/features/storefront-themes/core/forms/contactFormFields';
+import { INFO_ITEM_DEFAULTS, INFO_ITEM_FIELDS, contactCardContentFields, contactCardLookFields, contactFormLookFields, contactIconFields, contactLayoutFields, contactTextLookFields, when } from './contactCardFields';
 
 export interface SectionMeta {
   type:               SectionType;
@@ -179,6 +180,12 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'showViewAll', kind: 'checkbox', label: 'Show "View all" button', hint: 'The link at the top right of the section.' },
       { key: 'viewAllLabel', kind: 'text', label: '"View all" text', maxLength: 30, placeholder: 'View all', half: true, showIf: s => s.showViewAll !== false },
       { key: 'viewAllLink', kind: 'link', label: '"View all" link', hint: 'Blank = this section\'s own collection, or all products.', showIf: s => s.showViewAll !== false },
+      { key: 'sideBannerOn', kind: 'checkbox', label: 'Show a picture tile beside the products', defaultOff: true, hint: 'A tile with a picture, a heading and a button next to the product grid. The grid gets one column less so the products keep their size.' },
+      { key: 'sideBannerImage', kind: 'image', label: 'Tile picture', showIf: s => s.sideBannerOn === true },
+      { key: 'sideBannerHeading', kind: 'text', label: 'Tile heading', maxLength: 80, showIf: s => s.sideBannerOn === true },
+      { key: 'sideBannerButton', kind: 'text', label: 'Tile button text', maxLength: 40, half: true, showIf: s => s.sideBannerOn === true },
+      { key: 'sideBannerPosition', kind: 'select', label: 'Tile position', half: true, showIf: s => s.sideBannerOn === true, options: [{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }] },
+      { key: 'sideBannerLink', kind: 'link', label: 'Tile button link', showIf: s => s.sideBannerOn === true && !!s.sideBannerButton },
     ]),
   },
   {
@@ -454,6 +461,19 @@ export const SECTION_META: SectionMeta[] = [
     ]),
   },
   {
+    type: 'product_tabs', label: 'Product Tabs', description: 'A row of tabs (like "New products" with Fruits / Snacks / Bakery pills). Each tab shows its own products: a collection, a category, best sellers, on sale or hand-picked.',
+    Icon: LayoutGrid, color: '#16A34A',
+    defaultSettings: { heading: 'New products', columns: 4, limit: 8, tabStyle: 'pills', tabAlign: 'left' },
+    allowedBlockTypes: ['collection_column'], blockLabel: 'Tab',
+    defaultBlockSettings: { source: 'newArrivals', heading: 'New tab', limit: 8 },
+    settingsSchema: withHeading([
+      { key: 'columns', kind: 'number', label: 'Products per row', min: 1, max: 8, half: true, hint: 'Phones show fewer.' },
+      { key: 'limit', kind: 'number', label: 'Products in each tab', min: 1, max: 24, half: true, hint: 'A tab can set its own number.' },
+      { key: 'tabStyle', kind: 'select', label: 'Tab look', half: true, options: [{ value: 'pills', label: 'Pills' }, { value: 'underline', label: 'Underline' }] },
+      { key: 'tabAlign', kind: 'select', label: 'Tab position', half: true, options: [{ value: 'left', label: 'Left' }, { value: 'center', label: 'Centre' }, { value: 'right', label: 'Right' }] },
+    ]),
+  },
+  {
     type: 'collection_columns', label: 'Collection Columns', description: 'Side-by-side columns, each listing a collection\'s (or any source\'s) products as compact rows — photo, name, price. You control every size and colour.',
     Icon: Columns3, color: '#B45309',
     defaultSettings: { heading: '', columns: 4, gap: 32, showHeadingLine: true, showImage: true, imagePosition: 'left', imageSize: 100, imageGap: 16, titleLines: 3, showOldPrice: true },
@@ -521,6 +541,14 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'direction', kind: 'select', label: 'Direction', options: [{ value: 'left', label: 'Right to left' }, { value: 'right', label: 'Left to right' }] },
       { key: 'fontSizePx', kind: 'number', label: 'Text size (px)', min: 8, max: 300, step: 1, hint: 'Your own size in pixels. Leave empty for the theme default.' },
       { key: 'pauseOnHover', kind: 'checkbox', label: 'Pause on hover' },
+      { key: 'separator', kind: 'select', label: 'Between messages', options: [{ value: 'dot', label: 'Small dot (default)' }, { value: 'icon', label: 'My own icon or image' }, { value: 'none', label: 'Nothing' }] },
+      { key: 'sepIcon', kind: 'socialIcon', label: 'Separator icon or image', iconPrefix: 'sep', noLabelFill: true, showIf: s => s.separator === 'icon' },
+      { key: 'separatorSize', kind: 'number', label: 'Separator size (px)', min: 6, max: 300, step: 1, showIf: s => s.separator !== 'none', hint: 'Leave empty for the theme default.' },
+      { key: 'separatorColor', kind: 'color', label: 'Separator colour', showIf: s => s.separator !== 'none' },
+      { key: 'itemGap', kind: 'number', label: 'Space around each message (px)', min: 0, max: 400, step: 2 },
+      { key: 'itemIconPosition', kind: 'select', label: 'Item icons sit', options: [{ value: 'before', label: 'Before the text' }, { value: 'after', label: 'After the text' }] },
+      { key: 'itemIconSize', kind: 'number', label: 'Item icon size (px)', min: 8, max: 300, step: 1, hint: 'Applies to icons and images you add to messages.' },
+      { key: 'itemIconColor', kind: 'color', label: 'Item icon colour', hint: 'Brand icons only; uploaded images keep their own colours.' },
     ],
   },
   {
@@ -546,6 +574,7 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'cardStyle', kind: 'select', label: 'Card around each tile', options: [{ value: 'none', label: 'No card' }, { value: 'bordered', label: 'Thin border' }, { value: 'filled', label: 'Filled background' }] },
       { key: 'buttonStyle', kind: 'select', label: 'Tile button look', options: [{ value: 'solid', label: 'Solid' }, { value: 'outline', label: 'Outline' }, { value: 'link', label: 'Text link' }] },
       { key: 'imageRatio', kind: 'select', label: 'Image ratio', options: [{ value: 'default', label: 'Default' }, { value: 'adapt', label: 'Adapt to image' }, { value: 'portrait', label: 'Portrait' }, { value: 'square', label: 'Square' }, { value: 'landscape', label: 'Landscape' }] },
+      { key: 'imageShape', kind: 'select', label: 'Image shape', options: [{ value: 'theme', label: 'Theme default' }, { value: 'rounded', label: 'Rounded corners' }, { value: 'circle', label: 'Circle (round photo, name below)' }], hint: 'Circle makes every photo round and centres the name under it.' },
       { key: 'showDescription', kind: 'checkbox', label: 'Show each collection\'s description', defaultOff: true },
       { key: 'tileStyle', kind: 'select', label: 'Tile style', options: [{ value: 'card', label: 'Image with arrow button' }, { value: 'simple', label: 'Image with name below' }] },
       { key: 'textAlign', kind: 'select', label: 'Name alignment', options: [{ value: 'left', label: 'Left' }, { value: 'center', label: 'Center' }] },
@@ -648,8 +677,8 @@ export const SECTION_META: SectionMeta[] = [
       // The seller edits this list (add, remove, reorder, required...); it starts as the classic Name / Email / Phone / Message form.
       fields: legacyContactFields({}),
     },
-    allowedBlockTypes: [], blockLabel: '',
-    defaultBlockSettings: {},
+    allowedBlockTypes: ['info_item', 'social_link'], blockLabel: 'Info line',
+    defaultBlockSettings: INFO_ITEM_DEFAULTS,
     settingsSchema: withHeading([
       { key: 'intro', kind: 'textarea', label: 'Text above the form', rows: 2, maxLength: 300 },
       { key: 'buttonLabel', kind: 'text', label: 'Button label', maxLength: 30 },
@@ -664,7 +693,21 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'autoReplyEnabled', kind: 'checkbox', label: 'Send the visitor an automatic reply', defaultOff: true },
       { key: 'autoReplySubject', kind: 'text', label: 'Reply subject', maxLength: 120, placeholder: 'We got your message', showIf: s => s.autoReplyEnabled === true },
       { key: 'autoReplyBody', kind: 'textarea', label: 'Reply text', rows: 5, maxLength: 2000, placeholder: 'Hi {{name}},\n\nThanks for contacting {{store}}. We received your message and will get back to you soon.', hint: 'Plain text. You can use {{name}}, {{store}} and {{form}}. Needs an Email field. Each address gets at most one automatic reply a day.', showIf: s => s.autoReplyEnabled === true },
+      ...contactLayoutFields(),
+      ...when(contactCardContentFields(), s => s.showInfo === true),
+      ...when(contactCardLookFields(), s => s.showInfo === true),
+      ...when(contactTextLookFields(), s => s.showInfo === true),
+      ...when(contactIconFields(), s => s.showInfo === true),
+      ...contactFormLookFields(),
     ]),
+  },
+  {
+    type: 'contact_info', label: 'Contact info card', description: 'A card with your address, phone, email, opening hours and social icons. Colours, corners, spacing and icon style are all yours.',
+    Icon: Phone, color: '#0D9488',
+    defaultSettings: { heading: '', cardHeading: 'Get in touch', cardText: 'We are here to help. Reach us any time.', showIcons: true, showSocial: true },
+    allowedBlockTypes: ['info_item', 'social_link'], blockLabel: 'Info line',
+    defaultBlockSettings: INFO_ITEM_DEFAULTS,
+    settingsSchema: withHeading([...contactCardContentFields(), ...contactCardLookFields(), ...contactTextLookFields(), ...contactIconFields()]),
   },
   {
     type: 'related_products', label: 'Product Recommendations', description: 'Products shown with the one being viewed — related (same category), complementary (you pick them per product), or a fixed list. Place it on your Product template.',
@@ -713,6 +756,7 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'gap', kind: 'number', label: 'Space between columns (px)', min: 0, max: 120 },
       { key: 'verticalAlign', kind: 'select', label: 'Vertical alignment', options: [{ value: 'start', label: 'Top' }, { value: 'center', label: 'Middle' }, { value: 'end', label: 'Bottom' }, { value: 'stretch', label: 'Stretch' }] },
       { key: 'stackOnMobile', kind: 'checkbox', label: 'Stack columns on phones' },
+      { key: 'textTone', kind: 'select', label: 'Text over a picture', hint: 'Automatic turns the text white when this section has a background picture (Design tab). Pick Light or Dark to decide yourself.', options: [{ value: 'auto', label: 'Automatic' }, { value: 'light', label: 'Light (white text)' }, { value: 'dark', label: 'Dark text' }] },
       { key: 'maxWidth', kind: 'number', label: 'Max width (px, blank = full)', min: 320, max: 2400 },
     ],
   },
@@ -766,10 +810,13 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'imageLinkOn', kind: 'checkbox', label: 'Make the whole image a link', defaultOff: true },
       { key: 'imageLink', kind: 'link', label: 'Image link', showIf: s => s.imageLinkOn === true },
       { key: 'imageOnly', kind: 'checkbox', label: 'Show the image only (no text, button or dark layer)', defaultOff: true, hint: 'Use this when your picture already has its own words and button. Nothing is drawn on top of it and the dark layer is removed. Tip: turn on "Make the whole image a link" so shoppers can click it.' },
+      { key: 'eyebrow', kind: 'text', label: 'Small label above the heading (optional)', maxLength: 60, showIf: s => s.imageOnly !== true },
       { key: 'heading', kind: 'text', label: 'Heading', showIf: s => s.imageOnly !== true },
       { key: 'subheading', kind: 'text', label: 'Text', showIf: s => s.imageOnly !== true },
       { key: 'ctaText', kind: 'text', label: 'Button text', showIf: s => s.imageOnly !== true },
       { key: 'ctaLink', kind: 'link', label: 'Button link', showIf: s => s.imageOnly !== true && !!s.ctaText },
+      { key: 'ctaText2', kind: 'text', label: 'Second button text (optional)', maxLength: 40, showIf: s => s.imageOnly !== true && !!s.ctaText },
+      { key: 'ctaLink2', kind: 'link', label: 'Second button link', showIf: s => s.imageOnly !== true && !!s.ctaText && !!s.ctaText2 },
       { key: 'heightPreset', kind: 'select', label: 'Banner height', options: [
         { value: 'adapt', label: 'Adapt to image' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'custom', label: 'Custom (my own height)' },
       ] },
@@ -1158,7 +1205,7 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'imageUrl', kind: 'image', label: 'Photo (image)' },
     { key: 'alt', kind: 'text', label: 'Alt text', maxLength: 150 },
     { key: 'buttonLabel', kind: 'text', label: 'Button label', maxLength: 40 },
-    { key: 'buttonStyle', kind: 'select', label: 'Button style', options: [{ value: 'solid', label: 'Solid' }, { value: 'outline', label: 'Outline' }, { value: 'link', label: 'Text link' }] },
+    { key: 'buttonStyle', kind: 'select', label: 'Button style', options: [{ value: 'solid', label: 'Solid' }, { value: 'outline', label: 'Outline' }, { value: 'light', label: 'White button (for dark pictures)' }, { value: 'link', label: 'Text link' }] },
     { key: 'link', kind: 'link', label: 'Link (button / image)' },
     { key: 'height', kind: 'number', label: 'Height (px, empty space)', min: 0, max: 600 },
     { key: 'videoUrl', kind: 'url', label: 'Video link (video)', placeholder: 'https://youtube.com/watch?v=…', hint: 'YouTube, Vimeo or a direct .mp4 link.', showIf: s => s.kind === 'video' && !s.videoFileUrl },
@@ -1168,6 +1215,7 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'autoplay', kind: 'checkbox', label: 'Play automatically, muted (video)', defaultOff: true, showIf: s => s.kind === 'video' },
     { key: 'loop', kind: 'checkbox', label: 'Repeat the video (video)', defaultOff: true, showIf: s => s.kind === 'video' },
   ],
+  info_item: INFO_ITEM_FIELDS,
   location_item: [
     { key: 'name', kind: 'text', label: 'Name', required: true, maxLength: 80, placeholder: 'Main branch' },
     { key: 'address', kind: 'textarea', label: 'Address', rows: 3, maxLength: 240 },
@@ -1183,7 +1231,8 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'link', kind: 'link', label: 'Link (optional)' },
   ],
   marquee_item: [
-    { key: 'text', kind: 'text', label: 'Message', required: true, maxLength: 120 },
+    { key: 'text', kind: 'text', label: 'Message', maxLength: 120, hint: 'Can stay empty if you add an icon or image below (a logo strip).' },
+    { key: 'icon', kind: 'socialIcon', label: 'Icon or image (optional)', noLabelFill: true },
     { key: 'link', kind: 'link', label: 'Link (optional)' },
   ],
   image_text_pair: [

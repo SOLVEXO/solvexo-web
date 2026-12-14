@@ -21,6 +21,7 @@ import { CollectionListSection } from './shared/CollectionListSection';
 import { GalleryGridSection } from './shared/GalleryGridSection';
 import { StoreLocationsSection } from './shared/StoreLocationsSection';
 import { ContactFormSection } from './shared/ContactFormSection';
+import { ContactFormLayout, ContactInfoSection } from '../../core/contact/ContactSections';
 import { RelatedProductsSection } from './shared/RelatedProductsSection';
 import { FeatureListSection } from './shared/FeatureListSection';
 import { PromoCardsSection } from './shared/PromoCardsSection';
@@ -44,7 +45,11 @@ registerLedupSection('collection_list', (section, blocks, colors) => <Collection
 registerLedupSection('gallery_grid', (section, blocks, colors) => <GalleryGridSection section={section} blocks={blocks} colors={colors} />);
 registerLedupSection('layout_grid', (section, blocks, colors) => <LayoutGridSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerLedupSection('store_locations', (section, blocks, colors) => <StoreLocationsSection section={section} blocks={blocks} colors={colors} />);
-registerLedupSection('contact_form', (section, blocks, colors) => <ContactFormSection section={section} blocks={blocks} colors={colors} />);
+registerLedupSection('contact_form', (section, blocks, colors) => (
+  <ContactFormLayout section={section} blocks={blocks} colors={colors} Shell={SectionShell} displayFont={t.fonts.display}
+    renderForm={bare => <ContactFormSection section={bare ? { ...section, settings: { ...section.settings, __bare: true } } : section} blocks={blocks} colors={colors} />} />
+));
+registerLedupSection('contact_info', (section, blocks, colors) => <ContactInfoSection section={section} blocks={blocks} colors={colors} Shell={SectionShell} displayFont={t.fonts.display} />);
 registerLedupSection('booking', (section, blocks, colors) => <LedupBookingSection section={section} blocks={blocks} colors={colors} />);
 registerLedupSection('related_products', (section, blocks, colors) => <CardOverridesProvider settings={section.settings}><RelatedProductsSection section={section} blocks={blocks} colors={colors} /></CardOverridesProvider>);
 registerLedupSection('feature_list', (section, blocks, colors) => <FeatureListSection section={section} blocks={blocks} colors={colors} />);

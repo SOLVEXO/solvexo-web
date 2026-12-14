@@ -21,6 +21,7 @@ import { CollectionListSection } from './shared/CollectionListSection';
 import { GalleryGridSection } from './shared/GalleryGridSection';
 import { StoreLocationsSection } from './shared/StoreLocationsSection';
 import { ContactFormSection } from './shared/ContactFormSection';
+import { ContactFormLayout, ContactInfoSection } from '../../core/contact/ContactSections';
 import { RelatedProductsSection } from './shared/RelatedProductsSection';
 import { FeatureListSection } from './shared/FeatureListSection';
 import { PromoCardsSection } from './shared/PromoCardsSection';
@@ -44,7 +45,11 @@ registerTechSection('collection_list', (section, blocks, colors) => <CollectionL
 registerTechSection('gallery_grid', (section, blocks, colors) => <GalleryGridSection section={section} blocks={blocks} colors={colors} />);
 registerTechSection('layout_grid', (section, blocks, colors) => <LayoutGridSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerTechSection('store_locations', (section, blocks, colors) => <StoreLocationsSection section={section} blocks={blocks} colors={colors} />);
-registerTechSection('contact_form', (section, blocks, colors) => <ContactFormSection section={section} blocks={blocks} colors={colors} />);
+registerTechSection('contact_form', (section, blocks, colors) => (
+  <ContactFormLayout section={section} blocks={blocks} colors={colors} Shell={SectionShell} displayFont={t.fonts.display}
+    renderForm={bare => <ContactFormSection section={bare ? { ...section, settings: { ...section.settings, __bare: true } } : section} blocks={blocks} colors={colors} />} />
+));
+registerTechSection('contact_info', (section, blocks, colors) => <ContactInfoSection section={section} blocks={blocks} colors={colors} Shell={SectionShell} displayFont={t.fonts.display} />);
 registerTechSection('booking', (section, blocks, colors) => <TechBookingSection section={section} blocks={blocks} colors={colors} />);
 registerTechSection('related_products', (section, blocks, colors) => <CardOverridesProvider settings={section.settings}><RelatedProductsSection section={section} blocks={blocks} colors={colors} /></CardOverridesProvider>);
 registerTechSection('feature_list', (section, blocks, colors) => <FeatureListSection section={section} blocks={blocks} colors={colors} />);

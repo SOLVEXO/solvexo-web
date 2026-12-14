@@ -1,3 +1,5 @@
+import { WithSideBanner } from '../../WithSideBanner';
+import { ProductTabsSection } from '../../ProductTabsSection';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CardOverridesProvider } from '../../core/product/cardOverrides';
 import { useRef } from 'react';
@@ -133,13 +135,14 @@ function ProductCatalog({ settings: s, colors, sort }: { settings: Record<string
     <SectionShell colors={colors}>
       <div id="shop">
         <FashionProductBrowser renderCard={(p, currency) => <FashionProductCard product={p} currency={currency} />}
-          heading={s.heading} eyebrow={showEyebrow(s) && typeof s.eyebrow === 'string' && s.eyebrow.trim() ? s.eyebrow : undefined} categoryId={s.categoryId || undefined} collectionId={s.collectionId || undefined}
+          colors={colors} heading={s.heading} eyebrow={showEyebrow(s) && typeof s.eyebrow === 'string' && s.eyebrow.trim() ? s.eyebrow : undefined} categoryId={s.categoryId || undefined} collectionId={s.collectionId || undefined}
           defaultSort={(sort ?? s.defaultSort) as never} columns={s.columns ? columnCount(s.columns, 4) : undefined} showFilters={s.showFilters !== false} />
       </div>
     </SectionShell>
   );
 }
 
-registerFashionSection('featured_products', (section, _b, colors) => <CardOverridesProvider settings={section.settings}><FeaturedProducts settings={section.settings} colors={colors} /></CardOverridesProvider>);
+registerFashionSection('featured_products', (section, _b, colors) => <WithSideBanner settings={section.settings} colors={colors} render={st => <CardOverridesProvider settings={st}><FeaturedProducts settings={st} colors={colors} /></CardOverridesProvider>} />);
+registerFashionSection('product_tabs', (section, blocks, colors) => <CardOverridesProvider settings={section.settings}><ProductTabsSection section={section} blocks={blocks} colors={colors} Shell={SectionShell} renderCard={(p, currency) => <FashionProductCard key={p._id} product={p} currency={currency} />} /></CardOverridesProvider>);
 registerFashionSection('featured_category_grid', (section, _b, colors) => <CategoryGrid settings={section.settings} colors={colors} />);
 registerFashionSection('product_catalog', (section, _b, colors) => <ProductCatalog settings={section.settings} colors={colors} />);

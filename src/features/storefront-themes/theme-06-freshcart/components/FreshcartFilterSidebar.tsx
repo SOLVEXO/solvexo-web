@@ -31,7 +31,7 @@ export function FreshcartFilterCheck({ label, count, checked, onToggle }: { labe
 
 export function FreshcartFilterShell({ children, onClear, canClear }: { children: ReactNode; onClear: () => void; canClear: boolean }) {
   return (
-    <aside className="w-full shrink-0 rounded-3xl bg-[#f4f4f4] p-6 lg:w-80" aria-label={ts('browse.filters', 'Filters')}>
+    <aside data-sx-surface className="w-full shrink-0 rounded-3xl bg-[#f4f4f4] p-6 text-[#1c1917] lg:w-80" aria-label={ts('browse.filters', 'Filters')}>
       <div className="flex min-h-5 justify-end">
         {canClear && <button type="button" onClick={onClear} className="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-normal text-[#15803D]">{ts('browse.clearAll', 'Clear all')}</button>}
       </div>

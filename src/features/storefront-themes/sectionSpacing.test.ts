@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sectionSpacing, sectionAnchorId, sectionScopedCss } from './sectionSpacing';
+import { sectionSpacing, sectionAnchorId, sectionScopedCss, SECTION_SPACING_CSS } from './sectionSpacing';
 import { copyText, showEyebrow } from './sectionCopy';
 
 describe('sectionSpacing', () => {
@@ -67,5 +67,29 @@ describe('sectionSpacing show-on', () => {
     ['tablet', 'sx-hide-m sx-hide-w'], ['large', 'sx-hide-m sx-hide-t'], ['mobile-tablet', 'sx-hide-w'],
   ])('%s -> %s', (visibility, classes) => {
     expect(sectionSpacing({ visibility }).className).toBe(classes);
+  });
+});
+
+describe('section text/heading colour vs product cards', () => {
+  it('colour rules skip anything inside a product card (article)', () => {
+    expect(SECTION_SPACING_CSS).toContain('.sx-hc :is(h1,h2,h3,h4,h5,h6):not(article *,[data-sx-surface] *){color:var(--sx-hc)!important}');
+    expect(SECTION_SPACING_CSS).toContain('label):not(article *,[data-sx-surface] *),.sx-tc span');
+    expect(SECTION_SPACING_CSS).toContain('span:not(button *,a *,article *');
+  });
+  it('a section heading is matched but a card title is not', () => {
+    document.body.innerHTML = '<div class="sx-hc"><h2 id="a">Section</h2><article><h3 id="b">Card</h3></article></div>';
+    const sel = '.sx-hc :is(h1,h2,h3,h4,h5,h6):not(article *)';
+    expect(document.querySelector(sel)?.id).toBe('a');
+    expect(document.querySelectorAll(sel)).toHaveLength(1);
+  });
+});
+
+describe('own-surface marker', () => {
+  it('data-sx-surface content keeps its own colours', () => {
+    document.body.innerHTML = '<div class="sx-tc"><label id="a">x</label><div data-sx-surface><label id="b">y</label><span id="c">z</span></div></div>';
+    const sel = '.sx-tc :is(p,li,blockquote,td,th,dd,dt,small,figcaption,label):not(article *,[data-sx-surface] *)';
+    expect(document.querySelector(sel)?.id).toBe('a');
+    expect(document.querySelectorAll(sel)).toHaveLength(1);
+    expect(SECTION_SPACING_CSS).toContain('[data-sx-surface] *');
   });
 });

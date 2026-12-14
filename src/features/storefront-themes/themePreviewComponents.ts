@@ -2,6 +2,8 @@ import type { ComponentType } from 'react';
 import type { Section, SectionType, CoreSectionPreviewContext } from '@/api/services/storefrontTypes';
 import type { StorefrontColors } from '@/api/services/storeTheme';
 
+export type PreviewAnnouncementBar = ComponentType<Record<string, unknown>>;
+
 export type PreviewBlockSelection = (sectionId: string, blockId: string) => void;
 
 /**
@@ -49,6 +51,8 @@ export interface ThemePreviewComponents {
      *  interface just hadn't caught up. */
     dynamicSourceValues?: Record<string, string>;
   }>;
+  /** The theme's own announcement bar (same props as the live layout passes). Without it the preview falls back to the generic bar, which looks different from the live store. */
+  AnnouncementBar?: PreviewAnnouncementBar;
   Navbar: ComponentType;
   Footer: ComponentType;
   /** The class the theme's real layout puts on its root element (`fx-root`, `tx-root`...). The editor preview wraps the page in it so the theme's own CSS (typography, section look) applies there too. */

@@ -114,6 +114,11 @@ const SAMPLE_BLOCKS: Record<string, { type: string; settings: Record<string, unk
   collection_columns: [
     { type: 'collection_column', settings: { heading: 'Featured', source: 'newArrivals', limit: 3 } },
   ],
+  product_tabs: [
+    { type: 'collection_column', settings: { heading: 'New arrivals', source: 'newArrivals', limit: 8 } },
+    { type: 'collection_column', settings: { heading: 'Best sellers', source: 'bestsellers', limit: 8 } },
+    { type: 'collection_column', settings: { heading: 'On sale', source: 'onSale', limit: 8 } },
+  ],
   logo_list: [
     { type: 'logo_item', settings: { imageUrl: '', alt: 'Brand logo' } },
     { type: 'logo_item', settings: { imageUrl: '', alt: 'Brand logo' } },
@@ -133,6 +138,11 @@ const SAMPLE_BLOCKS: Record<string, { type: string; settings: Record<string, unk
   team_grid: [
     { type: 'team_member', settings: { imageUrl: '', name: 'Jane Doe', role: 'Founder', bio: 'Made it all happen.' } },
     { type: 'team_member', settings: { imageUrl: '', name: 'Ali Khan', role: 'Designer', bio: 'Every stitch tells a story.' } },
+  ],
+  contact_info: [
+    { type: 'info_item', settings: { kind: 'address', label: '', value: '101, Business Plaza, Internet City' } },
+    { type: 'info_item', settings: { kind: 'phone', label: '', value: '+92 300 1234 567' } },
+    { type: 'info_item', settings: { kind: 'email', label: '', value: 'info@yourstore.com' } },
   ],
   store_locations: [
     { type: 'location_item', settings: { name: 'Main Shop', address: '123 Market Street', phone: '+92 300 0000000', email: 'hello@shop.com', hours: 'Mon–Sat, 10am–8pm', mapUrl: '' } },

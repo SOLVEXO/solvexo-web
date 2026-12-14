@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
-import { RichContent } from './richText';
+import { RichContent, renderRichText } from './richText';
 import { cleanPastedHtml } from '@/features/seller/store/Dashboard/StoreSection/products/ProductContentFields';
 
 describe('RichContent', () => {
@@ -28,6 +28,27 @@ describe('RichContent', () => {
 
   it('draws nothing for empty text', () => {
     expect(render(<RichContent text="  " />).container.innerHTML).toBe('');
+  });
+});
+
+describe('renderRichText', () => {
+  it('draws editor HTML as markup instead of printing the tags', () => {
+    const { container } = render(<div>{renderRichText('<b>Gear Up.<br></b><br>At <strong>ALPHA</strong>, we<h3>Our Mission</h3><p>Quality gear.</p>')}</div>);
+    expect(container.textContent).not.toMatch(/<|&lt;/);
+    expect(container.querySelector('h3')?.textContent).toBe('Our Mission');
+    expect(container.querySelector('strong')?.textContent).toBe('ALPHA');
+  });
+
+  it('strips scripts and event handlers from HTML', () => {
+    const { container } = render(<div>{renderRichText('<p onclick="x()">Hi</p><script>alert(1)</script>')}</div>);
+    expect(container.querySelector('script')).toBeNull();
+    expect(container.innerHTML).not.toMatch(/onclick/i);
+  });
+
+  it('keeps the markdown-lite path for plain text', () => {
+    const { container } = render(<div>{renderRichText('Hello **bold** and *it*')}</div>);
+    expect(container.querySelector('strong')?.textContent).toBe('bold');
+    expect(container.querySelector('em')?.textContent).toBe('it');
   });
 });
 

@@ -136,6 +136,12 @@ const CHROME_IDS = ['announcement', 'header', 'footer'] as const;
 /** Everything the editor is looking at lives in the URL query (reload, Back and shared links land in the same place). */
 type UrlKey = 'page' | 'template' | 'item' | 'product' | 'collection' | 'blog' | 'article' | 'panel' | 'section' | 'block' | 'device';
 
+/** First URL segment of a customer page on the storefront -> the editor scope that edits it. */
+const CUSTOMER_PATHS: Record<string, string> = {
+  login: 'login', register: 'register', 'forgot-password': 'forgotPassword', 'reset-password': 'resetPassword', 'verify-otp': 'verifyOtp',
+  account: 'account', orders: 'orders', addresses: 'addresses', wishlist: 'wishlist', checkout: 'checkout',
+};
+
 export function ThemeCustomizePage() {
   const [sp, setSp] = useSearchParams();
   const urlParam = (k: UrlKey) => sp.get(k) || null;
@@ -209,6 +215,7 @@ export function ThemeCustomizePage() {
   const [templateKey, setTemplateKey] = useState('default');
   const [activeTemplate, setActiveTemplate] = useState<CollectionTemplateData | null>(null);
   const [loading, setLoading] = useState(true);
+  const everLoaded = useRef(false);
   const [resourceLoadError, setResourceLoadError] = useState('');
   const [creatingTemplate, setCreatingTemplate] = useState(false);
   const [draftTheme, setDraftTheme] = useState<StoreThemeData | null>(null);
@@ -711,7 +718,8 @@ export function ThemeCustomizePage() {
   // After switching the alternate template, the editor still holds the OLD
   // template's sections until the new one is fetched — saving in that window
   // would write them into the newly selected template. Block it.
-  const templateSwitchPending = !isStorePage && !!config && !!activeTemplate && activeTemplate.templateKey !== templateKey;
+  // While another page is still loading the editor keeps showing the previous one (no full-screen skeleton), so saving is blocked too.
+  const templateSwitchPending = (!isStorePage && !!config && !!activeTemplate && activeTemplate.templateKey !== templateKey) || (loading && scope !== 'theme');
 
   // An unknown `?page=` in the URL falls back to Home.
   // eslint-disable-next-line react-hooks/set-state-in-effect -- URL input is validated against the manifest
@@ -954,6 +962,45 @@ export function ThemeCustomizePage() {
   const changeScope = (nextScope: string) => guardUnsaved(() => { setTemplateKey(defaultTemplateOf(nextScope) ?? 'default'); setScope(nextScope); });
   const changeTemplateKey = (key: string) => guardUnsaved(() => setTemplateKey(key));
 
+  /** A link clicked in the preview opens the page it points to, like on the live store:
+   *  /about -> that page, /product/x -> Product (with that product), /collections/x, /blog/x, /cart, /login ... */
+  const handlePreviewNavigate = (rawPath: string) => {
+    const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const seg = rawPath.split(/[?#]/)[0].split('/').filter(Boolean);
+    // a store served under a language folder ("/ur/about") links with that folder first
+    if (seg[0] && /^[a-z]{2}(-[a-z]{2,4})?$/i.test(seg[0]) && seg.length > 1 && !scopeDefsById[seg[0]] && !CUSTOMER_PATHS[seg[0]]) seg.shift();
+    const first = seg[0]?.toLowerCase();
+    const rest = seg.slice(1).map(s => s.toLowerCase());
+    const open = (id: string, after?: () => void) => {
+      if (!scopeDefsById[id]) return false;
+      if (id === scope) { after?.(); return true; }
+      guardUnsaved(() => { setTemplateKey(defaultTemplateOf(id) ?? 'default'); setScope(id); after?.(); });
+      return true;
+    };
+    let ok = false;
+    if (!first) ok = open('home');
+    else if (first === 'product' || first === 'products') {
+      const hit = rest[0] ? products.find(p => slugOf(p.label) === rest[0]) : undefined;
+      ok = open('product', hit ? () => setSelectedProductId(hit.id) : undefined);
+    } else if (first === 'collections' || first === 'collection') {
+      const hit = rest[0] ? collectionsList.find(c => slugOf(c.label) === rest[0]) : undefined;
+      ok = open('collection', hit ? () => setSelectedCollectionId(hit.id) : undefined);
+    } else if (first === 'category') ok = open('category');
+    else if (first === 'cart') ok = open('cart');
+    else if (first === 'search') ok = open('search');
+    else if (first === 'blog' || first === 'blogs') {
+      const slug = rest[rest.length - 1];
+      const post = slug ? posts.find(p => p.slug?.toLowerCase() === slug) : undefined;
+      ok = post ? open('blogArticle', () => setSelectedArticleId(post._id)) : open('blogIndex');
+    } else if (CUSTOMER_PATHS[first]) {
+      ok = open(first === 'orders' && rest.length ? 'orderDetail' : CUSTOMER_PATHS[first]);
+    } else if (seg.length === 1) {
+      const page = customPages.find(p => p.slug?.toLowerCase() === first);
+      if (page) ok = open('pages', () => setSelectedPageId(page._id));
+    }
+    if (!ok) toast.info('This page is not editable in the theme editor.');
+  };
+
   const openVersions = () => {
     setVersionsOpen(true);
     setVersionsLoading(true);
@@ -1062,7 +1109,9 @@ export function ThemeCustomizePage() {
     urls.forEach(u => { if (!PRELOADED_IMAGES.has(u) && PRELOADED_IMAGES.size < 400) { PRELOADED_IMAGES.add(u); const img = new Image(); img.decoding = 'async'; img.src = u; } });
   }, [editor.workingCopy]);
 
-  if (storeLoading || themeInstance.status === 'loading' || loading) {
+  // Full-screen skeleton only for the very first load; later page switches keep the editor on screen.
+  if (!storeLoading && themeInstance.status !== 'loading' && !loading) everLoaded.current = true;
+  if (storeLoading || themeInstance.status === 'loading' || (loading && !everLoaded.current)) {
     return (
       <div className="p-7 flex flex-col gap-4">
         <SkeletonBox width={240} height={22} rounded="6px" />
@@ -1170,7 +1219,12 @@ export function ThemeCustomizePage() {
           : undefined;
 
   return (
-    <div className="bg-[#FAF9F5] min-h-full lg:fixed lg:inset-0 lg:z-30 lg:flex lg:flex-col">
+    <div className="bg-[#FAF9F5] min-h-full relative lg:fixed lg:inset-0 lg:z-30 lg:flex lg:flex-col">
+      {loading && scope !== 'theme' && (
+        <div aria-hidden className="absolute top-0 left-0 right-0 h-[2px] z-50 overflow-hidden bg-transparent">
+          <div className="h-full w-1/3 bg-[#D97757] animate-pulse" />
+        </div>
+      )}
       <EditorTopBar
         exitInRail
         exitTo={`/store/${storeId}/online-store/themes`}
@@ -1486,6 +1540,8 @@ export function ThemeCustomizePage() {
                   announcementOverride={hf.announcementForm ?? undefined}
                   selectedChrome={selectedChrome}
                   onSelectChrome={selectChrome}
+                  onNavigate={handlePreviewNavigate}
+                  previewPath={scope === 'home' || scope === 'theme' ? '/' : `/${scope}`}
                   hoverSectionId={hoverSectionId}
                 />
               </DeviceStage>

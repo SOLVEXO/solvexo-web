@@ -27,8 +27,10 @@ export const SECTION_SPACING_CSS =
   '@media (min-width:1024px){.sx-hide-w{display:none!important}}' +
   // ── Design v2: per-phone values, text alignment/style, sticky, video background, scroll animation ──
   '.sx-ta-l,.sx-ta-l *{text-align:left!important}.sx-ta-c,.sx-ta-c *{text-align:center!important}.sx-ta-r,.sx-ta-r *{text-align:right!important}' +
-  '.sx-tc :is(p,li,blockquote,td,th,dd,dt,small,figcaption,label),.sx-tc span:not(button *,a *){color:var(--sx-tc)!important}' +
-  '.sx-hc :is(h1,h2,h3,h4,h5,h6){color:var(--sx-hc)!important}' +
+  // Text / heading colour belong to the section's own content. A product card (or anything marked data-sx-surface: filter panels, dropdowns) is its own surface (white card on a coloured
+  // section), so its name/price keep the card's colours: otherwise a white heading makes every product name white on white.
+  '.sx-tc :is(p,li,blockquote,td,th,dd,dt,small,figcaption,label):not(article *,[data-sx-surface] *),.sx-tc span:not(button *,a *,article *,[data-sx-surface] *){color:var(--sx-tc)!important}' +
+  '.sx-hc :is(h1,h2,h3,h4,h5,h6):not(article *,[data-sx-surface] *){color:var(--sx-hc)!important}' +
   '.sx-hw :is(h1,h2,h3,h4,h5,h6){font-weight:var(--sx-hw)!important}' +
   '.sx-hcase :is(h1,h2,h3,h4,h5,h6){text-transform:var(--sx-hcase)!important}' +
   // Sentence case: all small, then the first letter big again

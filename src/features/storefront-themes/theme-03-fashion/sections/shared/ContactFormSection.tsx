@@ -263,6 +263,8 @@ export function ContactFormSection({ section, colors }: SharedSectionProps) {
     </>
   );
 
+  // Side by side with the info card the layout draws the heading and intro itself, so the form is just the form.
+  if ((s as Record<string, unknown>).__bare === true) return <div style={{ fontFamily: t.fonts.body }}>{formBlock}</div>;
   if (popup) {
     const label = s.popupButtonLabel || s.formName || tt('sections.sendMessage', 'Send message');
     return (

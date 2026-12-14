@@ -74,6 +74,9 @@ const STATIC_DEFAULTS = {
   /** Phone menu; seller settings `custom.mobileMenu*`. */
   mobileMenu: { onlyOneOpen: true, viewAll: true },
   /** Pop-up messages ("Added to bag"); seller settings `custom.toast*`. `color` null = the accent. */
+  /** Optional text colours of product cards and of the filter bar; seller settings `custom.cardTextColor` / `custom.filterColor`. null = automatic. */
+  cardText: null as string | null,
+  filterColor: null as string | null,
   toast: {
     style: 'dark' as 'dark' | 'light',
     color: null as string | null,
@@ -233,6 +236,9 @@ export function applyMerchantThemeOverrides(c: FashionMerchantColors | null | un
   }
   const ts = c?.themeSettings;
   setTextCases(ts);
+  const hexOrNull = (v: unknown) => (typeof v === 'string' && HEX6.test(v) ? v : null);
+  fashionTheme.cardText = hexOrNull(ts?.cardTextColor);
+  fashionTheme.filterColor = hexOrNull(ts?.filterColor);
   const toastColor = ts?.toastColor;
   fashionTheme.toast.style = ts?.toastStyle === 'light' ? 'light' : 'dark';
   fashionTheme.toast.color = typeof toastColor === 'string' && HEX6.test(toastColor) ? toastColor : null;

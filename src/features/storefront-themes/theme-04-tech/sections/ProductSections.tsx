@@ -1,3 +1,5 @@
+import { WithSideBanner } from '../../WithSideBanner';
+import { ProductTabsSection } from '../../ProductTabsSection';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CardOverridesProvider } from '../../core/product/cardOverrides';
 import { useRef } from 'react';
@@ -125,5 +127,6 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
   );
 }
 
-registerTechSection('featured_products', (section, _b, colors) => <CardOverridesProvider settings={section.settings}><FeaturedProducts settings={section.settings} colors={colors} /></CardOverridesProvider>);
+registerTechSection('featured_products', (section, _b, colors) => <WithSideBanner settings={section.settings} colors={colors} render={st => <CardOverridesProvider settings={st}><FeaturedProducts settings={st} colors={colors} /></CardOverridesProvider>} />);
+registerTechSection('product_tabs', (section, blocks, colors) => <CardOverridesProvider settings={section.settings}><ProductTabsSection section={section} blocks={blocks} colors={colors} Shell={SectionShell} renderCard={(p, currency) => <TechProductCard key={p._id} product={p} currency={currency} />} /></CardOverridesProvider>);
 registerTechSection('featured_category_grid', (section, _b, colors) => <CategoryGrid settings={section.settings} colors={colors} />);

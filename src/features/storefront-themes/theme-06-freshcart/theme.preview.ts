@@ -1,4 +1,5 @@
-import { registerThemePreviewComponents } from '../themePreviewComponents';
+import { registerThemePreviewComponents, type PreviewAnnouncementBar } from '../themePreviewComponents';
+import { FreshcartAnnouncementBar } from './components/FreshcartAnnouncementBar';
 import { FreshcartSectionRenderer, getRegisteredFreshcartSectionTypes } from './sections';
 import { FreshcartNavbar } from './components/FreshcartNavbar';
 import { FreshcartFooter } from './components/FreshcartFooter';
@@ -14,6 +15,7 @@ registerThemePreviewComponents({
   SectionRenderer: FreshcartSectionRenderer,
   Navbar: FreshcartNavbar,
   Footer: FreshcartFooter,
+  AnnouncementBar: FreshcartAnnouncementBar as unknown as PreviewAnnouncementBar,
   theme: freshcartTheme,
   rootClass: 'fc-root lb-root',
   applyMerchantThemeOverrides,

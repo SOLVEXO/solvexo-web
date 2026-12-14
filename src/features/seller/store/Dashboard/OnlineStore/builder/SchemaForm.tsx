@@ -91,6 +91,10 @@ export interface FieldSchema {
   numeric?: boolean;
   /** Other settings keys to null out when this field changes — e.g. picking a category clears a previously-picked collection on the same "filter to" slot, matching the old hand-written mutual-exclusivity behavior. */
   clears?: string[];
+  /** 'socialIcon' only — key prefix for the stored keys (e.g. 'sep' saves sepIcon / sepIconPath / sepIconUrl). */
+  iconPrefix?: string;
+  /** 'socialIcon' only — do not fill an empty `label` with the picked icon's name. */
+  noLabelFill?: boolean;
   /** Conditional visibility — reads the section/block's OTHER settings, e.g. `s => s.source === 'category'`. Replaces what used to be an inline `{settings.x === 'y' && …}` JSX guard. */
   showIf?: (settings: Record<string, any>) => boolean;
   /** 'metafieldKeyPicker' only — Phase 9, Dynamic Sources: the sibling
@@ -339,24 +343,26 @@ const parseShareLines = (text: unknown): Array<{ label: string; link: string }> 
   });
 
 /** A social link's own icon: search the whole brand-icon library, or upload any image. Saves `icon` (name), `iconPath` (SVG path) or `iconUrl` (image). */
-export function SocialIconField({ settings, set, storeId }: { settings: Record<string, any>; set: (patch: Record<string, any>) => void; storeId: string }) {
-  const iconUrl = typeof settings.iconUrl === 'string' ? settings.iconUrl : '';
-  const iconPath = typeof settings.iconPath === 'string' ? settings.iconPath : '';
+export function SocialIconField({ settings, set, storeId, prefix, noLabelFill }: { settings: Record<string, any>; set: (patch: Record<string, any>) => void; storeId: string; prefix?: string; noLabelFill?: boolean }) {
+  // `prefix` (e.g. 'sep') lets one settings object hold a second picked icon: sepIcon / sepIconPath / sepIconUrl.
+  const k = (name: 'icon' | 'iconPath' | 'iconUrl') => (prefix ? prefix + name[0].toUpperCase() + name.slice(1) : name);
+  const iconUrl = typeof settings[k('iconUrl')] === 'string' ? settings[k('iconUrl')] : '';
+  const iconPath = typeof settings[k('iconPath')] === 'string' ? settings[k('iconPath')] : '';
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center gap-2 text-[12px] text-slate">
         <span className="grid h-8 w-8 place-items-center rounded border border-bone bg-bone text-charcoal">
           {(iconUrl || iconPath) ? <ChromeIcon icon="link" iconUrl={iconUrl} iconPath={iconPath} size={18} /> : <ChromeIcon icon="link" size={18} />}
         </span>
-        {iconUrl ? 'Your uploaded image' : iconPath ? `${settings.label || settings.icon || 'Brand'} icon` : 'No icon picked yet. Search below, or upload your own.'}
+        {iconUrl ? 'Your uploaded image' : iconPath ? `${(!noLabelFill && settings.label) || settings[k('icon')] || 'Brand'} icon` : 'No icon picked yet. Search below, or upload your own.'}
       </div>
       <BrandIconSearch
-        selectedSlug={iconUrl ? undefined : String(settings.icon ?? '')}
-        onPick={p => set({ icon: p.icon, iconPath: p.iconPath, iconUrl: '', ...(settings.label ? {} : { label: p.title }) })}
+        selectedSlug={iconUrl ? undefined : String(settings[k('icon')] ?? '')}
+        onPick={p => set({ [k('icon')]: p.icon, [k('iconPath')]: p.iconPath, [k('iconUrl')]: '', ...(settings.label || noLabelFill ? {} : { label: p.title }) })}
       />
       <div>
         <div className="mb-1 text-[11.5px] text-slate">Or upload your own icon</div>
-        <ImageUpload value={iconUrl ? [iconUrl] : []} onChange={urls => set({ iconUrl: urls[0] ?? '', ...(urls[0] ? { iconPath: '', icon: '' } : {}) })} maxFiles={1} storeId={storeId} />
+        <ImageUpload value={iconUrl ? [iconUrl] : []} onChange={urls => set({ [k('iconUrl')]: urls[0] ?? '', ...(urls[0] ? { [k('iconPath')]: '', [k('icon')]: '' } : {}) })} maxFiles={1} storeId={storeId} />
       </div>
     </div>
   );
@@ -458,7 +464,7 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
       );
 
     case 'socialIcon':
-      return <SocialIconField settings={settings} set={set} storeId={storeId} />;
+      return <SocialIconField settings={settings} set={set} storeId={storeId} prefix={field.iconPrefix} noLabelFill={field.noLabelFill} />;
 
     case 'select':
       return (
