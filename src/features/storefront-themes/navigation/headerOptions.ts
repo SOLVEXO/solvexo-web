@@ -177,6 +177,13 @@ export function readHeaderOptions(header: Partial<StorefrontHeader> | null | und
         bg: hex(h.topBarBg), color: hex(h.topBarTextColor),
         items: readTopBarItems(h.topBarItems), size: h.topBarSize === 'sm' || h.topBarSize === 'lg' ? h.topBarSize : 'md',
         fontSize: typeof h.topBarFontSize === 'number' ? h.topBarFontSize : null, padY: typeof h.topBarPadY === 'number' ? h.topBarPadY : null,
+        mobile: {
+          layout: h.topBarMobileLayout === 'left' || h.topBarMobileLayout === 'split' ? h.topBarMobileLayout : 'center',
+          text: h.topBarMobileText === 'wrap' || h.topBarMobileText === 'truncate' ? h.topBarMobileText : 'shrink',
+          fontSize: typeof h.topBarMobileFontSize === 'number' ? h.topBarMobileFontSize : null,
+          padY: typeof h.topBarMobilePadY === 'number' ? h.topBarMobilePadY : null,
+          showPhone: h.topBarMobileShowPhone !== false, showEmail: h.topBarMobileShowEmail !== false, hide: h.topBarMobileHide === true,
+        },
       }
       : null,
   };
