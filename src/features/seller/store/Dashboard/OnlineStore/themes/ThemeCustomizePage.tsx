@@ -215,6 +215,7 @@ export function ThemeCustomizePage() {
   const [templateKey, setTemplateKey] = useState('default');
   const [activeTemplate, setActiveTemplate] = useState<CollectionTemplateData | null>(null);
   const [loading, setLoading] = useState(true);
+  const everLoaded = useRef(false);
   const [resourceLoadError, setResourceLoadError] = useState('');
   const [creatingTemplate, setCreatingTemplate] = useState(false);
   const [draftTheme, setDraftTheme] = useState<StoreThemeData | null>(null);
@@ -717,7 +718,8 @@ export function ThemeCustomizePage() {
   // After switching the alternate template, the editor still holds the OLD
   // template's sections until the new one is fetched — saving in that window
   // would write them into the newly selected template. Block it.
-  const templateSwitchPending = !isStorePage && !!config && !!activeTemplate && activeTemplate.templateKey !== templateKey;
+  // While another page is still loading the editor keeps showing the previous one (no full-screen skeleton), so saving is blocked too.
+  const templateSwitchPending = (!isStorePage && !!config && !!activeTemplate && activeTemplate.templateKey !== templateKey) || (loading && scope !== 'theme');
 
   // An unknown `?page=` in the URL falls back to Home.
   // eslint-disable-next-line react-hooks/set-state-in-effect -- URL input is validated against the manifest
@@ -1107,7 +1109,9 @@ export function ThemeCustomizePage() {
     urls.forEach(u => { if (!PRELOADED_IMAGES.has(u) && PRELOADED_IMAGES.size < 400) { PRELOADED_IMAGES.add(u); const img = new Image(); img.decoding = 'async'; img.src = u; } });
   }, [editor.workingCopy]);
 
-  if (storeLoading || themeInstance.status === 'loading' || loading) {
+  // Full-screen skeleton only for the very first load; later page switches keep the editor on screen.
+  if (!storeLoading && themeInstance.status !== 'loading' && !loading) everLoaded.current = true;
+  if (storeLoading || themeInstance.status === 'loading' || (loading && !everLoaded.current)) {
     return (
       <div className="p-7 flex flex-col gap-4">
         <SkeletonBox width={240} height={22} rounded="6px" />
@@ -1215,7 +1219,12 @@ export function ThemeCustomizePage() {
           : undefined;
 
   return (
-    <div className="bg-[#FAF9F5] min-h-full lg:fixed lg:inset-0 lg:z-30 lg:flex lg:flex-col">
+    <div className="bg-[#FAF9F5] min-h-full relative lg:fixed lg:inset-0 lg:z-30 lg:flex lg:flex-col">
+      {loading && scope !== 'theme' && (
+        <div aria-hidden className="absolute top-0 left-0 right-0 h-[2px] z-50 overflow-hidden bg-transparent">
+          <div className="h-full w-1/3 bg-[#D97757] animate-pulse" />
+        </div>
+      )}
       <EditorTopBar
         exitInRail
         exitTo={`/store/${storeId}/online-store/themes`}
