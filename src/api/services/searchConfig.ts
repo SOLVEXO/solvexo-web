@@ -1,8 +1,9 @@
 import client from '@/api/client';
 
-export type BrowseFilterKey = 'availability' | 'price' | 'vendor' | 'tags' | 'options';
+export type BrowseFilterKey = 'availability' | 'price' | 'categories' | 'vendor' | 'tags' | 'options';
 export interface BrowseConfig {
-  filters: { key: string; enabled: boolean }[];
+  /** `label` = the seller's own name for the filter (empty/missing = the theme's default). */
+  filters: { key: string; enabled: boolean; label?: string }[];
   sorts: { key: string; enabled: boolean }[];
   showCounts: boolean;
 }

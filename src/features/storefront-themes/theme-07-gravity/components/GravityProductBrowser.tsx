@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
-import { visibleSorts } from '@/features/storefront/browse/filterConfig';
+import { filterLabel, visibleSorts } from '@/features/storefront/browse/filterConfig';
+import { ArrangedFilters, FilterSlot } from '@/features/storefront/browse/ArrangedFilters';
 import { useBrowseConfig } from '@/features/storefront/browse/useBrowseConfig';
 import { clampPageSize, useProductBrowse } from '@/features/storefront/browse/useProductBrowse';
 import { PRODUCT_TYPE_LABEL, SORT_OPTIONS, clearFilters, hasActiveFilters, toggleIn, toggleOption, type BrowseSort, type BrowseState } from '@/features/storefront/browse/browseState';
+import { Link } from 'react-router-dom';
+import { useBrowseCategories } from '@/features/storefront/browse/useBrowseCategories';
 import { moneyText } from '../../core/money';
 import { GravityError } from '../ui/gravityUi';
 import { GravityDrawer } from '../ui/GravityDrawer';
@@ -22,8 +25,8 @@ function pageList(current: number, total: number): (number | '…')[] {
   return out;
 }
 
-type Draft = Pick<BrowseState, 'availability' | 'minPrice' | 'maxPrice' | 'productTypes' | 'options' | 'tags'>;
-const pick = (s: BrowseState): Draft => ({ availability: s.availability, minPrice: s.minPrice, maxPrice: s.maxPrice, productTypes: s.productTypes, options: s.options, tags: s.tags });
+type Draft = Pick<BrowseState, 'availability' | 'minPrice' | 'maxPrice' | 'productTypes' | 'options' | 'tags' | 'vendors'>;
+const pick = (s: BrowseState): Draft => ({ availability: s.availability, minPrice: s.minPrice, maxPrice: s.maxPrice, productTypes: s.productTypes, options: s.options, tags: s.tags, vendors: s.vendors });
 
 function Group({ title, children, open = true }: { title: string; children: ReactNode; open?: boolean }) {
   return (
@@ -74,7 +77,8 @@ export function GravityProductBrowser({ categoryId, collectionId, search, syncUr
   const symbol = moneyText(0, currency).replace(/[\d.,\s]/g, '');
   const cols = Math.min(6, Math.max(1, Number(columns) || 3));
   const goto = (n: number) => { update(s => ({ ...s, page: n })); document.getElementById('gxbr-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  const activeCount = (state.availability ? 1 : 0) + (state.minPrice != null || state.maxPrice != null ? 1 : 0) + state.productTypes.length + Object.values(state.options).reduce((n, v) => n + v.length, 0) + state.tags.length;
+  const activeCount = (state.availability ? 1 : 0) + (state.minPrice != null || state.maxPrice != null ? 1 : 0) + state.productTypes.length + Object.values(state.options).reduce((n, v) => n + v.length, 0) + state.tags.length + state.vendors.length;
+  const categoryRows = useBrowseCategories(categoryId);
 
   return (
     <div id="gxbr-top" className="gxbr">
@@ -131,37 +135,52 @@ export function GravityProductBrowser({ categoryId, collectionId, search, syncUr
           </div>
         )}
       >
-        <div className="gv-root gxbr-filters">
+        <div className="gv-root gxbr-filters"><ArrangedFilters>
+          {categoryRows.length > 0 && (
+            <FilterSlot id="categories" count={0}><Group title={filterLabel(browseCfg.filters, 'categories', ts('browse.categories', 'Categories'))}>
+              {categoryRows.map(r => (
+                <Link key={r.id} to={r.href} onClick={() => setOpen(false)} aria-current={r.active ? 'page' : undefined} className="gxbr-check" style={{ paddingInlineStart: r.depth * 14, fontWeight: r.active ? 700 : 400, textDecoration: 'none', color: 'inherit' }}>
+                  <span className="gxbr-lab">{r.label}</span>
+                  {r.count != null && <span className="gxbr-count">({r.count})</span>}
+                </Link>
+              ))}
+            </Group></FilterSlot>
+          )}
+          {facets && ((facets.vendors?.length ?? 0) > 0 || draft.vendors.length > 0) && (
+            <FilterSlot id="vendor" count={draft.vendors.length}><Group title={filterLabel(browseCfg.filters, 'vendor', ts('browse.brands', 'Brands'))}>
+              {(facets.vendors ?? []).map(o => <Check key={o.value} label={o.value} count={o.count} checked={draft.vendors.includes(o.value)} onToggle={() => setDraft(d => ({ ...d, vendors: toggleIn(d.vendors, o.value) }))} />)}
+            </Group></FilterSlot>
+          )}
           {facets && (facets.availability.in_stock + facets.availability.out_of_stock > 0) && (
-            <Group title={ts('browse.availability', 'Availability')}>
+            <FilterSlot id="availability" count={draft.availability ? 1 : 0}><Group title={filterLabel(browseCfg.filters, 'availability', ts('browse.availability', 'Availability'))}>
               <Check label={ts('browse.inStock', 'In stock')} count={facets.availability.in_stock} checked={draft.availability === 'in_stock'} onToggle={() => setDraft(d => ({ ...d, availability: d.availability === 'in_stock' ? undefined : 'in_stock' }))} />
               <Check label={ts('browse.outOfStock', 'Out of stock')} count={facets.availability.out_of_stock} checked={draft.availability === 'out_of_stock'} onToggle={() => setDraft(d => ({ ...d, availability: d.availability === 'out_of_stock' ? undefined : 'out_of_stock' }))} />
-            </Group>
+            </Group></FilterSlot>
           )}
           {(priceRange.min != null || state.minPrice != null || state.maxPrice != null) && (
-            <Group title={ts('browse.price', 'Price')}>
+            <FilterSlot id="price" count={draft.minPrice != null || draft.maxPrice != null ? 1 : 0}><Group title={filterLabel(browseCfg.filters, 'price', ts('browse.price', 'Price'))}>
               <div className="gxbr-price">
                 <label><span>{symbol}</span><input inputMode="decimal" value={lo} onChange={e => setLo(e.target.value)} placeholder={priceRange.min != null ? String(Math.floor(priceRange.min)) : ts('browse.from', 'From')} aria-label={ts('browse.minPrice', 'Minimum price')} /></label>
                 <label><span>{symbol}</span><input inputMode="decimal" value={hi} onChange={e => setHi(e.target.value)} placeholder={priceRange.max != null ? String(Math.ceil(priceRange.max)) : ts('browse.to', 'To')} aria-label={ts('browse.maxPrice', 'Maximum price')} /></label>
               </div>
-            </Group>
+            </Group></FilterSlot>
           )}
           {facets && (facets.productTypes.length > 1 || draft.productTypes.length > 0) && (
-            <Group title={ts('browse.productType', 'Product type')}>
+            <FilterSlot id="type" count={draft.productTypes.length}><Group title={ts('browse.productType', 'Product type')}>
               {facets.productTypes.map(o => <Check key={o.value} label={PRODUCT_TYPE_LABEL[o.value] ?? o.value} count={o.count} checked={draft.productTypes.includes(o.value)} onToggle={() => setDraft(d => ({ ...d, productTypes: toggleIn(d.productTypes, o.value) }))} />)}
-            </Group>
+            </Group></FilterSlot>
           )}
           {facets?.options.map(opt => (
-            <Group key={opt.name} title={opt.name}>
+            <FilterSlot key={opt.name} id={`opt:${opt.name}`} count={draft.options[opt.name]?.length ?? 0}><Group title={opt.name}>
               {opt.values.map(o => <Check key={o.value} label={o.value} count={o.count} checked={!!draft.options[opt.name]?.includes(o.value)} onToggle={() => setDraft(d => ({ ...d, options: toggleOption(d.options, opt.name, o.value) }))} />)}
-            </Group>
+            </Group></FilterSlot>
           ))}
           {facets && (facets.tags.length > 0 || draft.tags.length > 0) && (
-            <Group title={ts('browse.tags', 'Tags')} open={false}>
+            <FilterSlot id="tag" count={draft.tags.length}><Group title={filterLabel(browseCfg.filters, 'tag', ts('browse.tags', 'Tags'))} open={false}>
               {facets.tags.map(o => <Check key={o.value} label={o.value} count={o.count} checked={draft.tags.includes(o.value)} onToggle={() => setDraft(d => ({ ...d, tags: toggleIn(d.tags, o.value) }))} />)}
-            </Group>
+            </Group></FilterSlot>
           )}
-        </div>
+        </ArrangedFilters></div>
       </GravityDrawer>
     </div>
   );

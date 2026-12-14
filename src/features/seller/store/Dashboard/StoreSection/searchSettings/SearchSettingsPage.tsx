@@ -12,11 +12,11 @@ import type { TableColumn } from '@/components/comman/ui/Table';
 import { ErrorLine } from '../wholesale/ErrorLine';
 import { shortDate, useApi } from '../wholesale/wholesaleUtils';
 
-interface Config { synonyms: { terms: string[] }[]; pinned: { query: string; productIds: string[] }[]; filters: { key: string; enabled: boolean }[]; sorts: { key: string; enabled: boolean }[]; showCounts: boolean }
+interface Config { synonyms: { terms: string[] }[]; pinned: { query: string; productIds: string[] }[]; filters: { key: string; enabled: boolean; label?: string }[]; sorts: { key: string; enabled: boolean }[]; showCounts: boolean }
 interface Miss { _id: string; query: string; count: number; lastAt: string }
 interface Prod { _id: string; name: string }
 const SORT_LABEL: Record<string, string> = { newest: 'Featured', best_selling: 'Best selling', trending: 'Trending', best_rated: 'Best rated', price_asc: 'Price, low to high', price_desc: 'Price, high to low', title_asc: 'Alphabetically, A-Z', title_desc: 'Alphabetically, Z-A', oldest: 'Date, old to new' };
-const FILTER_LABEL: Record<string, string> = { availability: 'Availability', price: 'Price', vendor: 'Brand', tags: 'Tags', options: 'Options (size, colour…)' };
+const FILTER_LABEL: Record<string, string> = { availability: 'Availability', price: 'Price', categories: 'Categories & subcategories', vendor: 'Brand', tags: 'Tags', options: 'Options (size, colour…)' };
 
 /** How shoppers find things: words that mean the same, products to show first, which filters appear, and searches that found nothing. */
 export default function SearchSettingsPage() {
@@ -90,11 +90,16 @@ function Editor({ storeId, tab }: { storeId: string; tab: string }) {
       <div className="flex flex-col gap-4">
         <Card padding="md">
           <h3 className="m-0 text-[14px] font-semibold">Filters</h3>
-          <p className="mt-1 text-[13px] text-slate">Choose which filters shoppers see on collection and search pages, and in what order.</p>
+          <p className="mt-1 text-[13px] text-slate">Choose which filters shoppers see on collection and search pages, and in what order. You can also give a filter your own name (for example "Vendor" instead of "Brand"); leave it empty to keep the default.</p>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {list.map((f, i) => (
               <li key={f.key} className="flex items-center gap-3 text-[13px]">
                 <label className="flex flex-1 items-center gap-2"><input type="checkbox" checked={f.enabled} onChange={(e) => setFilters(list.map((x) => (x.key === f.key ? { ...x, enabled: e.target.checked } : x)))} />{FILTER_LABEL[f.key] ?? f.key}</label>
+                {f.key !== 'options' && (
+                  <input aria-label={`Name shoppers see for ${FILTER_LABEL[f.key] ?? f.key}`} maxLength={30} placeholder="Name on store (optional)" value={f.label ?? ''}
+                    onChange={(e) => setFilters(list.map((x) => (x.key === f.key ? { ...x, label: e.target.value } : x)))}
+                    className="w-44 rounded-lg border border-bone px-2 py-1 text-[13px]" />
+                )}
                 <Button size="xs" variant="outline" aria-label={`Move ${FILTER_LABEL[f.key] ?? f.key} up`} disabled={i === 0} onClick={() => move(list, i, -1, setFilters)}>Up</Button>
                 <Button size="xs" variant="outline" aria-label={`Move ${FILTER_LABEL[f.key] ?? f.key} down`} disabled={i === list.length - 1} onClick={() => move(list, i, 1, setFilters)}>Down</Button>
               </li>

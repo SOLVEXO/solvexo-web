@@ -6,7 +6,16 @@ export function configKeyOf(groupId: string): string | null {
   if (groupId === 'tag' || groupId === 'tags') return 'tags';
   if (groupId.startsWith('opt:') || groupId === 'options') return 'options';
   if (groupId === 'vendor') return 'vendor';
+  if (groupId === 'categories') return 'categories';
   return null;
+}
+
+/** The seller's own name for a filter group (Search & discovery -> Filters), else the theme's default. Option groups (Size, Colour) keep their option names. */
+export function filterLabel(filters: BrowseConfig['filters'] | undefined, groupId: string, fallback: string): string {
+  if (groupId.startsWith('opt:')) return fallback;
+  const k = configKeyOf(groupId);
+  const own = k ? filters?.find(f => f.key === k)?.label?.trim() : '';
+  return own || fallback;
 }
 
 /** Drops the filters the seller switched off and puts the rest in the seller's order. A filter the shopper has already

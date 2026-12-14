@@ -9,8 +9,10 @@ import {
   PRODUCT_TYPE_LABEL, SORT_OPTIONS, clearFilters, hasActiveFilters, toggleIn, toggleOption,
   type BrowseState,
 } from '@/features/storefront/browse/browseState';
+import { Link } from 'react-router-dom';
+import { useBrowseCategories } from '@/features/storefront/browse/useBrowseCategories';
 import { useProductBrowse } from '@/features/storefront/browse/useProductBrowse';
-import { arrangeFilterGroups, visibleSorts } from '@/features/storefront/browse/filterConfig';
+import { arrangeFilterGroups, filterLabel, visibleSorts } from '@/features/storefront/browse/filterConfig';
 import { useBrowseConfig } from '@/features/storefront/browse/useBrowseConfig';
 import { responsiveGridColumnsClass } from '@/features/storefront/browse/gridLayout';
 import { fashionTheme as t, type FashionColors } from '../../theme.config';
@@ -47,6 +49,7 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
   const { currency } = useCurrencyPreference();
   const browseCfg = useBrowseConfig();
   const { state, update, products, total, totalPages, facets, priceRange, loading, error, retry } = useProductBrowse({ categoryId, collectionId, search, syncUrl, defaultSort, pageSize: t.pagination.productsPerPage, accumulate: t.pagination.mode !== 'pages' });
+  const categoryRows = useBrowseCategories(categoryId);
   const [open, setOpen] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
@@ -90,9 +93,26 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
   const allGroups: FacetGroup[] = [];
   const row = (key: string, label: string, count: number, checked: boolean, onToggle: () => void) => <CheckRow key={key} label={label} count={count} checked={checked} onToggle={onToggle} />;
 
-  if (facets) {
+  if (categoryRows.length > 0) {
     allGroups.push({
-      id: 'availability', label: tr('browse.availability', 'Availability'), count: state.availability ? 1 : 0,
+      id: 'categories', label: filterLabel(browseCfg.filters, 'categories', tr('browse.categories', 'Categories')), count: 0,
+      body: categoryRows.map(r => (
+        <Link key={r.id} to={r.href} aria-current={r.active ? 'page' : undefined} className="flex items-center gap-2 py-1 text-[13px] no-underline" style={{ paddingInlineStart: r.depth * 14, color: 'inherit', fontWeight: r.active ? 700 : 400 }}>
+          <span className="min-w-0 flex-1 truncate">{r.label}</span>
+          {r.count != null && <span className="text-xs opacity-60">{r.count}</span>}
+        </Link>
+      )),
+    });
+  }
+  if (facets) {
+    if ((facets.vendors?.length ?? 0) > 0 || state.vendors.length) {
+      allGroups.push({
+        id: 'vendor', label: filterLabel(browseCfg.filters, 'vendor', tr('browse.brands', 'Brands')), count: state.vendors.length,
+        body: (facets.vendors ?? []).map(o => row(o.value, o.value, o.count, state.vendors.includes(o.value), () => change(s => ({ ...s, vendors: toggleIn(s.vendors, o.value) })))),
+      });
+    }
+    allGroups.push({
+      id: 'availability', label: filterLabel(browseCfg.filters, 'availability', tr('browse.availability', 'Availability')), count: state.availability ? 1 : 0,
       body: (
         <>
           {row('in', tr('browse.inStock', 'In stock'), facets.availability.in_stock, state.availability === 'in_stock', () => change(s => ({ ...s, availability: s.availability === 'in_stock' ? undefined : 'in_stock' })))}
@@ -101,7 +121,7 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
       ),
     });
     allGroups.push({
-      id: 'price', label: tr('browse.price', 'Price'), count: state.minPrice != null || state.maxPrice != null ? 1 : 0,
+      id: 'price', label: filterLabel(browseCfg.filters, 'price', tr('browse.price', 'Price')), count: state.minPrice != null || state.maxPrice != null ? 1 : 0,
       body: (
         <PriceFields key={`${state.minPrice ?? ''}-${state.maxPrice ?? ''}`} symbol={symbol} currency={currency} highest={priceMax} lowest={priceMin}
           minPrice={state.minPrice} maxPrice={state.maxPrice} onApply={(lo, hi) => change(s => ({ ...s, minPrice: lo, maxPrice: hi }))} />
@@ -121,7 +141,7 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
     }
     if (facets.tags.length || state.tags.length) {
       allGroups.push({
-        id: 'tag', label: tr('browse.tags', 'Tags'), count: state.tags.length,
+        id: 'tag', label: filterLabel(browseCfg.filters, 'tag', tr('browse.tags', 'Tags')), count: state.tags.length,
         body: facets.tags.map(o => row(o.value, o.value, o.count, state.tags.includes(o.value), () => change(s => ({ ...s, tags: toggleIn(s.tags, o.value) })))),
       });
     }
@@ -143,6 +163,7 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
   state.productTypes.forEach(v => chips.push({ key: `t:${v}`, label: PRODUCT_TYPE_LABEL[v] ?? v, remove: () => change(s => ({ ...s, productTypes: s.productTypes.filter(x => x !== v) })) }));
   Object.entries(state.options).forEach(([name, vals]) => vals.forEach(v => chips.push({ key: `o:${name}:${v}`, label: `${name}: ${v}`, remove: () => change(s => ({ ...s, options: toggleOption(s.options, name, v) })) })));
   state.tags.forEach(v => chips.push({ key: `g:${v}`, label: v, remove: () => change(s => ({ ...s, tags: s.tags.filter(x => x !== v) })) }));
+  state.vendors.forEach(v => chips.push({ key: `v:${v}`, label: v, remove: () => change(s => ({ ...s, vendors: s.vendors.filter(x => x !== v) })) }));
 
   const sortLabel = SORT_OPTIONS.find(o => o.value === state.sort)?.label;
   const first = products === null;
