@@ -1,3 +1,4 @@
+import { marqueeLook } from './marqueeLook';
 import { useMemo, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { newTabProps } from '@/features/storefront-themes/linkTarget';
 import { columnCount } from '@/features/storefront/browse/gridLayout';
@@ -135,11 +136,12 @@ export function MarqueeSection({ section, blocks, colors, theme }: Props) {
   const speed = MARQUEE_SECONDS[section.settings.speed as keyof typeof MARQUEE_SECONDS] ?? MARQUEE_SECONDS.medium;
   const reverse = section.settings.direction === 'right';
   const pause = section.settings.pauseOnHover !== false;
+  const look = marqueeLook(section.settings, null);
   const items = blocks.map((b, i) => {
     const text = <span style={{ fontFamily: theme.fonts.body, fontSize: '13px', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, color: colors.ink, whiteSpace: 'nowrap' }}>{b.settings.text}</span>;
     const target = b.settings.link ? resolveLink(b.settings.link) : null;
     const inner = !target ? text : target.to ? <Link to={target.to} {...newTabProps(target)} className="no-underline">{text}</Link> : <a href={target.href} {...newTabProps(target)} className="no-underline">{text}</a>;
-    return <PreviewBlock key={b._id ?? i} blockId={String(b._id ?? i)}><span className="inline-flex items-center" style={{ gap: '40px', paddingRight: '40px' }}>{inner}<span aria-hidden style={{ color: colors.accent }}>✦</span></span></PreviewBlock>;
+    return <PreviewBlock key={b._id ?? i} blockId={String(b._id ?? i)}><span className="inline-flex items-center" style={{ gap: look.gap, paddingInlineEnd: look.gap }}>{look.before(b.settings)}{b.settings.text ? inner : null}{look.after(b.settings)}{section.settings.separator === 'icon' || section.settings.separator === 'none' ? look.separator('', colors.accent) : <span aria-hidden style={{ color: colors.accent }}>✦</span>}</span></PreviewBlock>;
   });
   const id = `mq-${String(section._id ?? 'x')}`;
   return (

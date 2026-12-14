@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { PreviewBlock } from '../../../previewInspector';
 import { baseTheme as t } from '../../theme.base';
+import { marqueeLook } from '../../../marqueeLook';
 import type { SharedSectionProps } from './types';
 
 const SECONDS = { slow: 40, medium: 25, fast: 12 } as const;
@@ -19,6 +20,7 @@ export function MarqueeSection({ section, blocks, colors }: SharedSectionProps) 
   const pause = s.pauseOnHover !== false;
   const px = Number(s.fontSizePx);
   const fontSize = Number.isFinite(px) && px >= 8 && px <= 300 ? `${px}px` : (FONT_SIZE[s.fontSize as keyof typeof FONT_SIZE] ?? FONT_SIZE.medium);
+  const look = marqueeLook(s, Number.isFinite(px) ? px : null);
   const items = blocks.map((b, i) => {
     const text = <span className="whitespace-nowrap font-light tracking-tight" style={{ fontSize, fontFamily: t.fonts.display, color: colors.accentInk, unicodeBidi: 'plaintext' }}>{b.settings.text}</span>;
     const target = b.settings.link ? resolveLink(b.settings.link) : null;
@@ -26,7 +28,7 @@ export function MarqueeSection({ section, blocks, colors }: SharedSectionProps) 
       : <a href={target.href} className="no-underline" {...(target.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{text}</a>;
     return (
       <PreviewBlock key={b._id ?? i} blockId={String(b._id ?? i)}>
-        <span className="inline-flex items-center gap-10 pr-10">{inner}<span aria-hidden className="lb-serif text-2xl" style={{ color: colors.inkMuted }}>*</span></span>
+        <span className="inline-flex items-center" style={{ gap: look.gap, paddingInlineEnd: look.gap }}>{look.before(b.settings)}{b.settings.text ? inner : null}{look.after(b.settings)}{look.separator('lb-serif', colors.inkMuted)}</span>
       </PreviewBlock>
     );
   });

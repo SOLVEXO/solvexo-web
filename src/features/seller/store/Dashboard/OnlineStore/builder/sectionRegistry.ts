@@ -541,6 +541,14 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'direction', kind: 'select', label: 'Direction', options: [{ value: 'left', label: 'Right to left' }, { value: 'right', label: 'Left to right' }] },
       { key: 'fontSizePx', kind: 'number', label: 'Text size (px)', min: 8, max: 300, step: 1, hint: 'Your own size in pixels. Leave empty for the theme default.' },
       { key: 'pauseOnHover', kind: 'checkbox', label: 'Pause on hover' },
+      { key: 'separator', kind: 'select', label: 'Between messages', options: [{ value: 'dot', label: 'Small dot (default)' }, { value: 'icon', label: 'My own icon or image' }, { value: 'none', label: 'Nothing' }] },
+      { key: 'sepIcon', kind: 'socialIcon', label: 'Separator icon or image', iconPrefix: 'sep', noLabelFill: true, showIf: s => s.separator === 'icon' },
+      { key: 'separatorSize', kind: 'number', label: 'Separator size (px)', min: 6, max: 300, step: 1, showIf: s => s.separator !== 'none', hint: 'Leave empty for the theme default.' },
+      { key: 'separatorColor', kind: 'color', label: 'Separator colour', showIf: s => s.separator !== 'none' },
+      { key: 'itemGap', kind: 'number', label: 'Space around each message (px)', min: 0, max: 400, step: 2 },
+      { key: 'itemIconPosition', kind: 'select', label: 'Item icons sit', options: [{ value: 'before', label: 'Before the text' }, { value: 'after', label: 'After the text' }] },
+      { key: 'itemIconSize', kind: 'number', label: 'Item icon size (px)', min: 8, max: 300, step: 1, hint: 'Applies to icons and images you add to messages.' },
+      { key: 'itemIconColor', kind: 'color', label: 'Item icon colour', hint: 'Brand icons only; uploaded images keep their own colours.' },
     ],
   },
   {
@@ -1223,7 +1231,8 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'link', kind: 'link', label: 'Link (optional)' },
   ],
   marquee_item: [
-    { key: 'text', kind: 'text', label: 'Message', required: true, maxLength: 120 },
+    { key: 'text', kind: 'text', label: 'Message', maxLength: 120, hint: 'Can stay empty if you add an icon or image below (a logo strip).' },
+    { key: 'icon', kind: 'socialIcon', label: 'Icon or image (optional)', noLabelFill: true },
     { key: 'link', kind: 'link', label: 'Link (optional)' },
   ],
   image_text_pair: [
