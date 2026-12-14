@@ -38,13 +38,13 @@ export const SECTION_SPACING_CSS =
   // "Elements" group (elHeadingSize, elTextSize, elBtn*): the section's own headings, paragraphs and buttons. Cards and own-surface panels keep their look.
   '.sx-hs.sx-hs :is(h1,h2,h3):not(article *,[data-sx-surface] *){font-size:var(--sx-hs)!important;line-height:1.15!important}' +
   '.sx-ts.sx-ts :is(p,li,blockquote,dd):not(article *,[data-sx-surface] *,[data-sx-btn] *){font-size:var(--sx-ts)!important}' +
-  '.sx-bb.sx-bb :is([data-sx-btn],[data-sx-btn-wrap]>*){background:var(--sx-bb)!important;border-color:var(--sx-bb)!important}' +
-  '.sx-bc.sx-bc :is([data-sx-btn],[data-sx-btn-wrap]>*),.sx-bc.sx-bc :is([data-sx-btn],[data-sx-btn-wrap]>*) *{color:var(--sx-bc)!important}' +
-  '.sx-bf.sx-bf :is([data-sx-btn],[data-sx-btn-wrap]>*){font-size:var(--sx-bf)!important}' +
-  '.sx-bh.sx-bh :is([data-sx-btn],[data-sx-btn-wrap]>*){height:var(--sx-bh)!important;min-height:var(--sx-bh)!important;box-sizing:border-box}' +
-  '.sx-bw.sx-bw :is([data-sx-btn],[data-sx-btn-wrap]>*){width:var(--sx-bw)!important;max-width:100%;justify-content:center;box-sizing:border-box}' +
-  '.sx-bfull.sx-bfull :is([data-sx-btn],[data-sx-btn-wrap]>*){display:flex!important;width:100%!important;justify-content:center;box-sizing:border-box}' +
-  '.sx-br.sx-br :is([data-sx-btn],[data-sx-btn-wrap]>*){border-radius:var(--sx-br)!important}' +
+  '.sx-bb.sx-bb :is([data-sx-btn],[data-sx-btn-wrap]>*,.lds-pill,.fcs-pill,.gvs-pill){background:var(--sx-bb)!important;border-color:var(--sx-bb)!important}' +
+  '.sx-bc.sx-bc :is([data-sx-btn],[data-sx-btn-wrap]>*,.lds-pill,.fcs-pill,.gvs-pill),.sx-bc.sx-bc :is([data-sx-btn],[data-sx-btn-wrap]>*,.lds-pill,.fcs-pill,.gvs-pill) *{color:var(--sx-bc)!important}' +
+  '.sx-bf.sx-bf :is([data-sx-btn],[data-sx-btn-wrap]>*,.lds-pill,.fcs-pill,.gvs-pill){font-size:var(--sx-bf)!important}' +
+  '.sx-bh.sx-bh :is([data-sx-btn],[data-sx-btn-wrap]>*,.lds-pill,.fcs-pill,.gvs-pill){height:var(--sx-bh)!important;min-height:var(--sx-bh)!important;box-sizing:border-box}' +
+  '.sx-bw.sx-bw :is([data-sx-btn],[data-sx-btn-wrap]>*,.lds-pill,.fcs-pill,.gvs-pill){width:var(--sx-bw)!important;max-width:100%;justify-content:center;box-sizing:border-box}' +
+  '.sx-bfull.sx-bfull :is([data-sx-btn],[data-sx-btn-wrap]>*,.lds-pill,.fcs-pill,.gvs-pill){display:flex!important;width:100%!important;justify-content:center;box-sizing:border-box}' +
+  '.sx-br.sx-br :is([data-sx-btn],[data-sx-btn-wrap]>*,.lds-pill,.fcs-pill,.gvs-pill){border-radius:var(--sx-br)!important}' +
   '.sx-cink.sx-cink :is(article :is(h2,h3,h4),[data-sx-pname]){color:var(--sx-cink)!important}' +
   '.sx-hw :is(h1,h2,h3,h4,h5,h6){font-weight:var(--sx-hw)!important}' +
   '.sx-hcase :is(h1,h2,h3,h4,h5,h6){text-transform:var(--sx-hcase)!important}' +
@@ -143,7 +143,8 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
   const sticky = settings?.sticky === true;
   const stickyOffset = num0(settings?.stickyOffset, 300) ?? 0;
   const anim = ANIMATIONS.find(a => a === settings?.animation);
-  const animDelay = num0(settings?.animationDelay, 2000);
+  const animDelay = num0(settings?.animationDelay, 60000);
+  const animOwn = num0(settings?.animationDuration, 60000);
   const animSpeed = ANIM_SPEED[String(settings?.animationSpeed)];
   return {
     className: [
@@ -210,6 +211,7 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
       ...(sticky ? { position: 'sticky' as const, top: stickyOffset, zIndex: 20 } : {}),
       ...(anim && animDelay ? { '--sx-ad': `${animDelay}ms` } : {}),
       ...(anim && animSpeed ? { '--sx-ad-dur': animSpeed } : {}),
+      ...(anim && animOwn && animOwn >= 20 ? { '--sx-ad-dur': `${animOwn}ms` } : {}),
       ...(gradient && !bgImage ? { backgroundImage: gradient } : {}),
       ...(borderW ? { borderWidth: borderW, borderStyle: 'solid', borderColor: borderColor ?? 'currentColor' } : {}),
       ...(radius ? { borderRadius: radius, overflow: 'hidden' } : {}),
