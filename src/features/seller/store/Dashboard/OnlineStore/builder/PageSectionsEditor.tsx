@@ -29,7 +29,10 @@ import { DEFAULT_TRUST_ITEMS } from '@/features/storefront-themes/core/product/t
 function cloneWithoutId<T extends { _id?: string }>(item: T): T {
   const { _id, ...rest } = item;
   void _id;
-  return { ...rest } as T;
+  // Deep copy: settings and blocks must not be shared with the original, and nested blocks get fresh ids too.
+  const copy = JSON.parse(JSON.stringify(rest)) as { blocks?: { _id?: string }[] };
+  if (Array.isArray(copy.blocks)) copy.blocks = copy.blocks.map(b => { const { _id: blockId, ...others } = b; void blockId; return others; });
+  return copy as unknown as T;
 }
 
 const ADDABLE_BLOCK_LABELS: Record<string, string> = {

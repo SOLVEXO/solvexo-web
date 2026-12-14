@@ -6,6 +6,9 @@ import type { SavedSectionEntry } from '@/api/services/savedSections';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { PageSectionsEditor } from './PageSectionsEditor';
 
+// The brand icon list loads the `simple-icons` package; these tests never open it.
+vi.mock('./brandIcons', () => ({ loadBrandIcons: () => Promise.resolve([]) }));
+
 const listSeller = vi.fn();
 const createSaved = vi.fn();
 const updateSaved = vi.fn();
@@ -97,6 +100,44 @@ describe('PageSectionsEditor: lock, copy / paste, saved sections', () => {
     expect(last).toHaveLength(2);
     expect(last[1].settings.heading).toBe('Copy me');
     expect(last[1]._id).toBeUndefined();
+  });
+
+  it('duplicating a normal section gives an independent copy', async () => {
+    const spy = vi.fn();
+    render(<Harness initial={[rich('a', 'Best Selling')]} spy={spy} />);
+    await clickItem(/Duplicate section/);
+    const last = spy.mock.calls.at(-1)![0] as Section[];
+    expect(last).toHaveLength(2);
+    expect(last[1]).toMatchObject({ type: 'rich_text', settings: { heading: 'Best Selling' } });
+    expect(last[1]._id).toBeUndefined();
+    expect(last[1].settings).not.toBe(last[0].settings); // not the same object: editing one cannot touch the other
+  });
+
+  it('a duplicated section does not share its blocks (or block ids) with the original', async () => {
+    const spy = vi.fn();
+    const withBlocks: Section = { _id: 'a', type: 'rich_text', settings: { heading: 'H' }, blocks: [{ _id: 'b1', type: 'text', settings: { text: 'one' } }] as never };
+    render(<Harness initial={[withBlocks]} spy={spy} />);
+    await clickItem(/Duplicate section/);
+    const last = spy.mock.calls.at(-1)![0] as Section[];
+    expect(last[1].blocks).not.toBe(last[0].blocks);
+    expect(last[1].blocks[0]).not.toBe(last[0].blocks[0]);
+    expect(last[1].blocks[0]._id).toBeUndefined();
+    expect(last[1].blocks[0].settings).toEqual({ text: 'one' });
+    expect(last[0].blocks[0]._id).toBe('b1'); // the original is untouched
+  });
+
+  it('duplicating a library section makes a real copy, not a second reference to the same entry', async () => {
+    const spy = vi.fn();
+    render(<Harness initial={[{ _id: 'p1', type: 'saved_section', settings: { savedSectionId: 'e1' }, blocks: [] }]} spy={spy} />);
+    await screen.findByText('Free shipping bar'); // the library has loaded
+    await clickItem(/Duplicate section/);
+    const last = spy.mock.calls.at(-1)![0] as Section[];
+    expect(last).toHaveLength(2);
+    expect(last[0]).toMatchObject({ type: 'saved_section', settings: { savedSectionId: 'e1' } }); // the original stays linked
+    expect(last[1].type).toBe('rich_text'); // the copy is its own section
+    expect(last[1].settings).toMatchObject({ heading: 'Free shipping over $50' });
+    expect(last[1]._id).toBeUndefined();
+    expect(JSON.stringify(last[1])).not.toContain('savedSectionId');
   });
 
   it('"Save to library" stores a copy and swaps the page\'s section for a reference to it', async () => {
