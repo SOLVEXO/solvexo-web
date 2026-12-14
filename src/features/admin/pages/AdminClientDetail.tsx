@@ -35,8 +35,9 @@ const BASE_TABS: Tab[] = [
   { id: 'moderation', label: 'Moderation',   icon: <Shield size={14} /> },
 ];
 
-function initialsOf(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
+/** An account can have no name yet (signed up by e-mail code only): the initials then come from the e-mail, else a dash. */
+function initialsOf(name: string | null | undefined, email?: string | null) {
+  return String(name || email || '').split(/[\s@]+/).filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase() || '—';
 }
 
 // ── The Clients workspace's single detail page — one client (a Seller
@@ -97,7 +98,7 @@ export function AdminClientDetail() {
   return (
     <>
       <AdminPageHeader
-        title={seller.name}
+        title={seller.name || seller.email || 'No name yet'}
         subtitle={seller.email}
         icon={
           <button
@@ -107,7 +108,7 @@ export function AdminClientDetail() {
             aria-label="Back to Clients"
             className="w-full h-full flex items-center justify-center bg-transparent border-0 cursor-pointer text-brand-deep-orange"
           >
-            {seller.storeCount === 0 ? <ArrowLeft size={16} /> : <span className="text-[13px] font-bold">{initialsOf(seller.name)}</span>}
+            {seller.storeCount === 0 ? <ArrowLeft size={16} /> : <span className="text-[13px] font-bold">{initialsOf(seller.name, seller.email)}</span>}
           </button>
         }
         actions={
@@ -162,8 +163,8 @@ export function AdminClientDetail() {
         >
           <p className="text-[13px] text-charcoal leading-[1.6]">
             {isSuspended
-              ? <>Restore "<strong>{seller.name}</strong>"'s account? Every store that was suspended along with it will be restored too.</>
-              : <>Suspend "<strong>{seller.name}</strong>"'s account? This suspends <strong>all {seller.stores.length} of their store(s)</strong> along with it, not just one.</>}
+              ? <>Restore "<strong>{seller.name || seller.email}</strong>"'s account? Every store that was suspended along with it will be restored too.</>
+              : <>Suspend "<strong>{seller.name || seller.email}</strong>"'s account? This suspends <strong>all {seller.stores.length} of their store(s)</strong> along with it, not just one.</>}
           </p>
         </Modal>
       )}

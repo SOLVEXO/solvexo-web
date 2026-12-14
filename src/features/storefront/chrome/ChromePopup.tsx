@@ -152,7 +152,7 @@ export function ChromePopup({ popup, theme, onClose, getAnchor }: {
           {links.map((l, i) => {
             const inner = (
               <>
-                {l.icon && <span style={{ flex: '0 0 auto', display: 'inline-flex', opacity: 0.8 }}><ChromeIcon icon={l.icon} size={16} /></span>}
+                {(l.icon || l.iconPath) && <span style={{ flex: '0 0 auto', display: 'inline-flex', opacity: 0.8 }}><ChromeIcon icon={l.icon} iconPath={l.iconPath} size={16} /></span>}
                 <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{l.label}</span>
               </>
             );

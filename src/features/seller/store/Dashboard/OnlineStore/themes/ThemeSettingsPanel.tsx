@@ -1,6 +1,9 @@
 import '@/features/storefront-themes/editorThemes';
 
-import { Loader2, RotateCcw, Undo2, Redo2, History, Search, ChevronDown } from 'lucide-react';
+import { Loader2, RotateCcw, Undo2, Redo2, History, Search, ChevronDown, SlidersHorizontal, Share2, ArrowLeft, Droplet, Sparkles, Bookmark, ArrowLeftRight } from 'lucide-react';
+import { Fragment, createContext, useContext } from 'react';
+import { ChromeGroupCard } from './ChromeGroupCard';
+
 import { FloatingContactSettings } from '../../Manage/FloatingContactSettings';
 import { useEffect } from 'react';
 import { useStoreFonts } from '@/utils/customFonts';
@@ -58,6 +61,13 @@ function ColorField({ heading, value, onChange }: { heading: string; value: stri
   );
 }
 
+/** Small uppercase label above a run of rows — same as "Header" / "Home — Body" in the Sections list. */
+const ROW_SECTIONS = ['Start', 'Style', 'Settings', 'Tools'] as const;
+type SettingsRow = { key: string; section: (typeof ROW_SECTIONS)[number]; title: string; subtitle?: string; icon: React.ReactNode; body: React.ReactNode };
+/** True while a part is opened full-panel: the self-contained cards inside drop their own card + header. */
+const DrillCtx = createContext(false);
+const ROW_HEADING = 'text-[10.5px] leading-none font-bold uppercase tracking-wide text-slate px-1 mt-1 -mb-0.5';
+
 function SaveButton({ onClick, saving, label: text }: { onClick: () => void; saving: boolean; label: string }) {
   return (
     <button onClick={onClick} disabled={saving}
@@ -73,6 +83,8 @@ function SaveButton({ onClick, saving, label: text }: { onClick: () => void; sav
 function Collapsible({ title, hint, open, onToggle, action, children }: {
   title: string; hint?: string; open: boolean; onToggle: () => void; action?: React.ReactNode; children: React.ReactNode;
 }) {
+  const drilled = useContext(DrillCtx);
+  if (drilled) return <div className="flex flex-col gap-3">{action}{children}</div>;
   return (
     <div className="bg-white border border-bone rounded-2xl">
       <div className="flex items-center gap-2 pr-4">
@@ -143,10 +155,10 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
     );
   }
   if (field.control.kind === 'color' && field.control.optional) {
-    return <div className="flex flex-col gap-1.5"><OptionalColorField label={field.label} value={readThemeSetting(colors, field) as string | null | undefined} fallback={field.control.optional.fallback} onChange={v => onChange(themeSettingPatch(colors, field, v))} />{field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}</div>;
+    return <div className="flex flex-col gap-1.5"><OptionalColorField label={field.label} value={readThemeSetting(colors, field) as string | null | undefined} fallback={field.control.optional.fallback} onChange={v => onChange(themeSettingPatch(colors, field, v))} /></div>;
   }
   if (field.control.kind === 'color') {
-    return <div className="flex flex-col gap-1.5"><ColorField heading={field.label} value={value} onChange={v => onChange(themeSettingPatch(colors, field, v))} />{field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}</div>;
+    return <div className="flex flex-col gap-1.5"><ColorField heading={field.label} value={value} onChange={v => onChange(themeSettingPatch(colors, field, v))} /></div>;
   }
   if (field.control.kind === 'text') {
     const c = field.control;
@@ -157,7 +169,7 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
             ? <textarea className={inp} rows={4} maxLength={c.maxLength} placeholder={c.placeholder} value={value} onChange={e => onChange(themeSettingPatch(colors, field, e.target.value.trim() === '' ? null : e.target.value))} />
             : <input className={inp} type="text" maxLength={c.maxLength} placeholder={c.placeholder} value={value} onChange={e => onChange(themeSettingPatch(colors, field, e.target.value.trim() === '' ? null : e.target.value))} />}
         </Field>
-        {field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}
+        
       </div>
     );
   }
@@ -173,7 +185,7 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
               onChange(themeSettingPatch(colors, field, String(n)));
             }} />
         </Field>
-        {field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}
+        
       </div>
     );
   }
@@ -184,7 +196,7 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
         <Field heading={field.label}>
           <FontPicker value={value} inputClass={inp} defaultLabel={c.defaultLabel} onChange={v => onChange(themeSettingPatch(colors, field, c.defaultLabel && v === '' ? null : v))} />
         </Field>
-        {field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}
+        
       </div>
     );
   }
@@ -195,7 +207,7 @@ function ThemeSettingsField({ field, colors, onChange, storeId }: {
           {field.control.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
       </Field>
-      {field.helpText && <p className="text-[11.5px] text-slate">{field.helpText}</p>}
+      
     </div>
   );
 }
@@ -270,7 +282,7 @@ function SavedPalettes({ storeId, installedThemeId, schemes, current, onSchemesC
   };
 
   return (
-    <Collapsible title="Saved Palettes" hint={schemes.length > 0 ? `${schemes.length} saved` : 'Save the colors above under a name, and switch between them any time.'} open={open} onToggle={() => setOpen(o => !o)}>
+    <Collapsible title="Saved Palettes" hint={schemes.length > 0 ? `${schemes.length} saved` : undefined} open={open} onToggle={() => setOpen(o => !o)}>
       {schemes.length > 0 && (
         <div className="flex flex-col gap-2">
           {schemes.map(s => (
@@ -353,7 +365,6 @@ function ThemeStyles({ manifest, current, onApply }: {
   return (
     <Collapsible
       title="Theme styles"
-      hint="Pick a complete look in one click, then fine-tune any setting below. Nothing goes live until you Publish."
       open={open}
       onToggle={() => setOpen(o => !o)}
       action={manifest.defaultSettings ? (
@@ -381,7 +392,6 @@ function ThemeStyles({ manifest, current, onApply }: {
                 <span className="text-[13px] font-bold text-charcoal">{st.name}</span>
                 {active && <span className="text-[10.5px] font-semibold text-slate">Current</span>}
               </span>
-              <span className="px-0.5 text-[11.5px] text-slate leading-snug">{st.description}</span>
             </button>
           );
         })}
@@ -480,19 +490,18 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
   const [discarding, setDiscarding] = useState(false);
   const [query, setQuery] = useState(initialQuery ?? '');
   useEffect(() => { if (initialQuery) setQuery(initialQuery); }, [initialQuery]);
-  const [tipsHidden, setTipsHidden] = useState(() => { try { return localStorage.getItem('sx-theme-tips') === '1'; } catch { return false; } });
   const [versionsOpen, setVersionsOpen] = useState(false);
   const [versionsLoading, setVersionsLoading] = useState(false);
   const [versions, setVersions] = useState<{ _id: string; publishedAt: string }[]>([]);
   const [restoringVersionId, setRestoringVersionId] = useState<string | null>(null);
-  const [floatingOpen, setFloatingOpen] = useState(false);
 
   // Click a part of the live preview → scroll to and flash the color field that controls it.
   const [flashKey, setFlashKey] = useState<string | null>(null);
   // Groups are closed cards (Colors starts open); a search shows every matching group open.
 
-  const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set(['Colors']));
-  const toggleGroup = (group: string) => setOpenGroups(prev => { const next = new Set(prev); if (next.has(group)) next.delete(group); else next.add(group); return next; });
+  const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set<string>());
+  // One row open at a time, like the Sections list — opening a row shows just that part.
+  const toggleGroup = (group: string) => setOpenGroups(prev => (prev.has(group) ? new Set<string>() : new Set([group])));
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let scrollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -505,7 +514,7 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
         return;
       }
       // The colour fields live in the Colors card: open it first (it may be closed), then scroll once it is on screen.
-      setOpenGroups(prev => (prev.has('Colors') ? prev : new Set(prev).add('Colors')));
+      setOpenGroups(new Set(['Colors']));
       clearTimeout(scrollTimer);
       scrollTimer = setTimeout(() => {
         const el = document.getElementById(`color-field-${key}`);
@@ -672,59 +681,11 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
   // guarantee and risk `manifest` resolving to `undefined`.
   const manifest = getThemeManifest(doc?.themeDefinitionId, DEFAULT_THEME_ID);
 
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="sticky top-[65px] z-10 flex items-center gap-2 flex-wrap justify-between bg-white border border-bone rounded-2xl px-3 py-2.5 shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
-        <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1">Theme Settings</p>
-        <div className="flex items-center gap-2 flex-wrap">
-          <button onClick={editor.undo} disabled={!editor.canUndo} title="Undo" className="p-2 rounded-lg border border-bone bg-white text-charcoal disabled:opacity-40 cursor-pointer"><Undo2 size={15} /></button>
-          <button onClick={editor.redo} disabled={!editor.canRedo} title="Redo" className="p-2 rounded-lg border border-bone bg-white text-charcoal disabled:opacity-40 cursor-pointer"><Redo2 size={15} /></button>
-          <button onClick={openVersions} title="Version History" className="p-2 rounded-lg border border-bone bg-white text-charcoal cursor-pointer"><History size={15} /></button>
-          {editor.hasUnpublishedChanges && (
-            <button onClick={handleDiscard} disabled={busy} className="flex items-center gap-1.5 px-3.5 py-[9px] rounded-[10px] text-[12.5px] font-semibold border border-bone bg-white text-charcoal cursor-pointer disabled:opacity-60">
-              <RotateCcw size={13} /> Discard Draft
-            </button>
-          )}
-          <SaveButton onClick={handleSave} saving={editor.phase === 'saving'} label="Save Draft" />
-          <SaveButton onClick={handlePublish} saving={editor.phase === 'publishing'} label="Publish" />
-        </div>
-      </div>
-
-      {!tipsHidden && (
-        <div className="flex items-start justify-between gap-3 bg-white border border-bone rounded-2xl p-4">
-          <div>
-            <p className="text-[13px] font-bold text-charcoal">Quick start</p>
-            <ol className="text-[12px] text-slate mt-1 pl-4 list-decimal flex flex-col gap-0.5">
-              <li>Pick a <b>Theme style</b> below, or set your own colours and fonts.</li>
-              <li>Use <b>Home page</b> in the left menu to add, reorder and edit sections.</li>
-              <li>Open <b>Header</b> and <b>Footer</b> to add your logo, menu and links.</li>
-              <li>Your changes save automatically as a draft. Press <b>Publish</b> when you are happy.</li>
-            </ol>
-          </div>
-          <button type="button" onClick={() => { setTipsHidden(true); try { localStorage.setItem('sx-theme-tips', '1'); } catch { /* storage blocked: hidden for this visit only */ } }}
-            className="shrink-0 text-[12px] font-semibold text-slate bg-transparent border-none cursor-pointer">Got it</button>
-        </div>
-      )}
-
-      <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate" aria-hidden />
-        <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search theme settings" placeholder="Search settings, e.g. font, button, color" className={`${inp} pl-9`} />
-      </div>
-
-      {!query.trim() && <BrandKitCard storeId={storeId} installedThemeId={installedThemeId} current={c} showAccent={manifest.themeSettingsFields.some(f => f.key === 'accentColor')} onApply={set} />}
-
-      {!query.trim() && <SettingsTransfer manifest={manifest} current={c} onImport={(patch, count) => { set(patch); flash(true, `Imported ${count} settings. Save or Publish to keep them.`); }} onError={msg => flash(false, msg)} />}
-
-      {!query.trim() && <ThemeStyles manifest={manifest} current={c} onApply={(patch, label) => { set(patch); flash(true, label === 'Defaults' ? 'Reset to default settings. Save or Publish to keep it.' : `${label} style applied. Save or Publish to keep it.`); }} />}
-
-      {GROUP_ORDER.map(group => {
-        const q = query.trim().toLowerCase();
-        const fields = manifest.themeSettingsFields.filter(f => f.group === group && (!f.showIf || f.showIf(c.themeSettings ?? {})) && (!q || `${f.label} ${f.helpText ?? ''} ${group}`.toLowerCase().includes(q)));
-        if (fields.length === 0) return null;
-        return (
-          <Collapsible key={group} title={group} hint={`${fields.length} ${fields.length === 1 ? 'setting' : 'settings'}`} open={!!q || openGroups.has(group)} onToggle={() => toggleGroup(group)}>
-            <div className={GROUP_GRID[Math.min(fields.length, 2)]}>
-              {fields.map(field => {
+  const q = query.trim().toLowerCase();
+  const activeRow = [...openGroups][0] ?? null;
+  const groupBody = (fields: ThemeSettingsFieldDef[], group: string) => (
+    <div className={GROUP_GRID[Math.min(fields.length, 2)]}>
+      {fields.map(field => {
                 const role = group === 'Colors' ? COLOR_KEY_ROLE[field.key] : undefined;
                 if (!role) return <ThemeSettingsField key={field.key} field={field} colors={c} onChange={set} storeId={storeId} />;
                 return (
@@ -741,20 +702,20 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
                     <ThemeSettingsField field={field} colors={c} onChange={set} storeId={storeId} />
                   </div>
                 );
-              })}
-            </div>
-          </Collapsible>
-        );
       })}
-
-      {(!query.trim() || 'social media links whatsapp floating contact bar call icons'.includes(query.trim().toLowerCase())) && (
-        <Collapsible title="Social media links" hint="WhatsApp and social icons — pin them to a spot or place them anywhere" open={!!query.trim() || floatingOpen} onToggle={() => setFloatingOpen(o => !o)}>
-          <FloatingContactSettings canManage compact />
-        </Collapsible>
-      )}
-
-      {!query.trim() && (
-      <SavedPalettes
+    </div>
+  );
+  const rows: SettingsRow[] = [];
+  if (!q) rows.push({ key: '__brand', section: 'Style', title: 'Brand colours', subtitle: 'Your own colours, kept across themes', icon: <Droplet size={15} />, body: <BrandKitCard storeId={storeId} installedThemeId={installedThemeId} current={c} showAccent={manifest.themeSettingsFields.some(f => f.key === 'accentColor')} onApply={set} bare /> });
+  if (!q && (manifest.styles?.length ?? 0) > 0) rows.push({ key: '__styles', section: 'Style', title: 'Theme styles', subtitle: 'Pick a complete look in one click', icon: <Sparkles size={15} />, body: <ThemeStyles manifest={manifest} current={c} onApply={(patch, label) => { set(patch); flash(true, label === 'Defaults' ? 'Reset to default settings. Save or Publish to keep it.' : `${label} style applied. Save or Publish to keep it.`); }} /> });
+  for (const group of GROUP_ORDER) {
+    const fields = manifest.themeSettingsFields.filter(f => f.group === group && (!f.showIf || f.showIf(c.themeSettings ?? {})) && (!q || `${f.label} ${f.helpText ?? ''} ${group}`.toLowerCase().includes(q)));
+    if (fields.length === 0) continue;
+    rows.push({ key: group, section: 'Settings', title: group, subtitle: `${fields.length} ${fields.length === 1 ? 'setting' : 'settings'}`, icon: <SlidersHorizontal size={15} />, body: groupBody(fields, group) });
+  }
+  if (!q || 'social media links whatsapp floating contact bar call icons'.includes(q)) rows.push({ key: '__social', section: 'Settings', title: 'Social media links', subtitle: 'WhatsApp and social icons', icon: <Share2 size={15} />, body: <FloatingContactSettings canManage compact /> });
+  if (!q) rows.push({ key: '__palettes', section: 'Tools', title: 'Saved palettes', subtitle: 'Save and switch between colour sets', icon: <Bookmark size={15} />, body: (
+        <SavedPalettes
         storeId={storeId}
         installedThemeId={installedThemeId}
         schemes={doc?.draft.theme.colorSchemes ?? []}
@@ -777,6 +738,67 @@ export function ThemeSettingsPanel({ storeId, installedThemeId, onDraftChange, o
           });
         }}
       />
+      ) });
+  if (!q) rows.push({ key: '__transfer', section: 'Tools', title: 'Import / export', subtitle: 'Move settings between stores', icon: <ArrowLeftRight size={15} />, body: <SettingsTransfer manifest={manifest} current={c} onImport={(patch, count) => { set(patch); flash(true, `Imported ${count} settings. Save or Publish to keep them.`); }} onError={msg => flash(false, msg)} /> });
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="sticky top-[65px] lg:top-0 z-10 flex items-center gap-2 flex-wrap justify-between bg-white border border-bone rounded-2xl px-3 py-2.5 shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+        <p className="text-[12px] font-bold uppercase tracking-wide text-slate px-1">Theme Settings</p>
+        <div className="flex items-center gap-2 flex-wrap">
+          <button onClick={editor.undo} disabled={!editor.canUndo} title="Undo" className="p-2 rounded-lg border border-bone bg-white text-charcoal disabled:opacity-40 cursor-pointer"><Undo2 size={15} /></button>
+          <button onClick={editor.redo} disabled={!editor.canRedo} title="Redo" className="p-2 rounded-lg border border-bone bg-white text-charcoal disabled:opacity-40 cursor-pointer"><Redo2 size={15} /></button>
+          <button onClick={openVersions} title="Version History" className="p-2 rounded-lg border border-bone bg-white text-charcoal cursor-pointer"><History size={15} /></button>
+          {editor.hasUnpublishedChanges && (
+            <button onClick={handleDiscard} disabled={busy} className="flex items-center gap-1.5 px-3.5 py-[9px] rounded-[10px] text-[12.5px] font-semibold border border-bone bg-white text-charcoal cursor-pointer disabled:opacity-60">
+              <RotateCcw size={13} /> Discard Draft
+            </button>
+          )}
+          <SaveButton onClick={handleSave} saving={editor.phase === 'saving'} label="Save Draft" />
+          <SaveButton onClick={handlePublish} saving={editor.phase === 'publishing'} label="Publish" />
+        </div>
+      </div>
+
+      <div className="relative">
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate" aria-hidden />
+        <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search theme settings" placeholder="Search settings, e.g. font, button, color" className={`${inp} pl-9`} />
+      </div>
+
+      {q ? (
+        // Searching: every matching part, open, so the match is visible at once.
+        <>
+          {rows.map(row => (
+            <ChromeGroupCard key={row.key} title={row.title} subtitle={row.subtitle} icon={row.icon} open onToggle={() => undefined}>
+              <DrillCtx.Provider value>{row.body}</DrillCtx.Provider>
+            </ChromeGroupCard>
+          ))}
+          {rows.length === 0 && <p className="text-[12px] text-slate px-1">No settings match your search.</p>}
+        </>
+      ) : activeRow ? (
+        // One part opened: it takes the whole panel (like Header / Footer in the Sections list).
+        <div className="flex flex-col gap-2">
+          <button type="button" onClick={() => setOpenGroups(new Set<string>())}
+            className="flex items-center gap-1.5 self-start px-2 py-1.5 -ml-1 text-[12.5px] font-semibold text-slate hover:text-charcoal bg-transparent border-none cursor-pointer rounded-md hover:bg-cream">
+            <ArrowLeft size={14} /> All settings
+          </button>
+          <p className="text-[13px] font-bold text-charcoal px-1">{rows.find(r => r.key === activeRow)?.title}</p>
+          <div className="sx-drilled px-1 pb-3">
+            <DrillCtx.Provider value>{rows.find(r => r.key === activeRow)?.body}</DrillCtx.Provider>
+          </div>
+        </div>
+      ) : (
+        ROW_SECTIONS.map(section => {
+          const list = rows.filter(r => r.section === section);
+          if (list.length === 0) return null;
+          return (
+            <Fragment key={section}>
+              <p className={ROW_HEADING}>{section}</p>
+              {list.map(row => (
+                <ChromeGroupCard key={row.key} title={row.title} subtitle={row.subtitle} icon={row.icon} open={false} onToggle={() => toggleGroup(row.key)}>{null}</ChromeGroupCard>
+              ))}
+            </Fragment>
+          );
+        })
       )}
 
       <VersionHistoryModal

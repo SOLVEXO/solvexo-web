@@ -56,7 +56,9 @@ function Swatch({ label, value, onChange, hint, optional, onClear }: { label: st
 
 /** Store-level Brand Kit: the seller's own colours, applied over whatever theme is active, and (when locked)
  *  kept when they install, activate or apply a different theme. Saved on the Store, not inside a theme. */
-export function BrandKitCard({ storeId, installedThemeId, current, showAccent, onApply }: {
+export function BrandKitCard({ storeId, installedThemeId, current, showAccent, onApply, bare }: {
+  /** Render only the form (no card or header) — used when the part is opened full-panel. */
+  bare?: boolean;
   storeId: string;
   installedThemeId: string | undefined;
   current: StorefrontColors;
@@ -159,8 +161,8 @@ export function BrandKitCard({ storeId, installedThemeId, current, showAccent, o
   if (!loaded) return <div className="h-[180px] bg-cream animate-pulse rounded-2xl" />;
 
   return (
-    <div className="bg-white border border-bone rounded-2xl">
-      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
+    <div className={bare ? '' : 'bg-white border border-bone rounded-2xl'}>
+      {!bare && <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="w-full flex items-center justify-between gap-3 p-4 bg-transparent border-none cursor-pointer text-left">
         <span>
           <span className="block text-[13px] font-bold text-charcoal">Brand colours</span>
@@ -170,8 +172,8 @@ export function BrandKitCard({ storeId, installedThemeId, current, showAccent, o
           {savedKit && <span className="flex -space-x-1">{[savedKit.primaryColor, savedKit.accentColor].map(h => <span key={h} className="w-4 h-4 rounded-full border border-white" style={{ background: h }} />)}</span>}
           <ChevronDown size={16} className="text-slate transition-transform" style={{ transform: open ? 'rotate(180deg)' : undefined }} />
         </span>
-      </button>
-      {open && (
+      </button>}
+      {(open || bare) && (
     <div className="flex flex-col gap-4 px-4 pb-4">
       <p className="text-[12px] text-slate">Nothing changes in your store until you press <b>Apply to my store</b>. It affects only this store, never other stores.</p>
 

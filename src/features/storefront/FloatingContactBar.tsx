@@ -70,7 +70,7 @@ export function FloatingContactBar({ config, brandColor, font, radius }: {
       out.push({
         key: it.id, label: it.label || it.icon, href: it.url,
         bg: it.bg || config.customBg || (themed ? brandColor : '#111111'), fg: it.fg || config.customFg || '#fff',
-        icon: <ChromeIcon icon={it.icon || 'link'} iconUrl={it.iconUrl} size={24} />,
+        icon: <ChromeIcon icon={it.icon || 'link'} iconUrl={it.iconUrl} iconPath={it.iconPath} size={24} />,
         external: /^https?:/i.test(it.url) || it.newTab, device: it.device,
       });
     }

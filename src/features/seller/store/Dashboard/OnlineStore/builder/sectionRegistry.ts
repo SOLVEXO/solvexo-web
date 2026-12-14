@@ -944,8 +944,11 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
   ],
   social_link: [
     { key: 'platform', kind: 'select', label: 'Platform', half: true, options:
-      ['facebook', 'instagram', 'x', 'tiktok', 'youtube', 'linkedin', 'whatsapp'].map(p => ({ value: p, label: p })) },
-    { key: 'url', kind: 'text', label: 'Link or WhatsApp number', half: true, placeholder: 'https://… or @username or +92 300 1234567', hint: 'Paste your page link, or just your @username. For WhatsApp type your number. A social icon with no link is not shown on your store.' },
+      [...['facebook', 'instagram', 'x', 'tiktok', 'youtube', 'linkedin', 'whatsapp'].map(p => ({ value: p, label: p, socialIcon: p })),
+        { value: 'custom', label: 'Other (any icon, any link)' }] },
+    { key: 'url', kind: 'text', label: 'Link or WhatsApp number', half: true, placeholder: 'https://… or @username or +92 300 1234567', hint: 'Paste your page link, or just your @username. For WhatsApp type your number. For "Other" paste the full https:// link. A social icon with no link is not shown on your store.' },
+    { key: 'icon', kind: 'socialIcon', label: 'Icon', showIf: s => s.platform === 'custom' },
+    { key: 'label', kind: 'text', label: 'Name (shown on hover and to screen readers)', maxLength: 40, placeholder: 'e.g. Snapchat, My blog', showIf: s => s.platform === 'custom' },
   ],
   copyright_text: [
     { key: 'text', kind: 'text', label: 'Copyright text', hint: "Leave blank to show a default © line with your store name." },
