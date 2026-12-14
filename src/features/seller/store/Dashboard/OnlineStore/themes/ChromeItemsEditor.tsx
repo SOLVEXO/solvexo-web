@@ -117,7 +117,7 @@ function QrDesigner({ qr, storeId, onChange }: { qr: ChromeQr; storeId: string; 
         </Row>
       </div>
       <Row label="Caption under the QR" hint="Optional, e.g. Scan to chat with us">
-        <input className={INPUT} value={qr.caption} maxLength={60} onChange={e => set({ caption: e.target.value })} />
+        <input className={INPUT} value={qr.caption} maxLength={500} onChange={e => set({ caption: e.target.value })} />
       </Row>
       <Switch label="Card around the QR (rounded, with a soft shadow)" checked={qr.frame} onChange={v => set({ frame: v })} />
       {qr.frame && <ColorField label="Card colour" value={qr.frameBg || null} fallback="#ffffff" onChange={v => set({ frameBg: v ?? '' })} />}
@@ -159,12 +159,12 @@ function LinksEditor({ popup, onChange }: { popup: ChromePopup; onChange: (p: Pa
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-bone p-3">
       <span className="text-[12.5px] font-semibold text-charcoal">Menu / links inside the popup</span>
-      <Row label="Group title (optional)"><input className={INPUT} value={popup.linksTitle ?? ''} maxLength={80} onChange={e => onChange({ linksTitle: e.target.value })} /></Row>
+      <Row label="Group title (optional)"><input className={INPUT} value={popup.linksTitle ?? ''} maxLength={500} onChange={e => onChange({ linksTitle: e.target.value })} /></Row>
       <NumField label="Columns (1 to 6)" value={popup.linksColumns ?? 2} empty={-999} min={1} max={6} onChange={v => onChange({ linksColumns: v })} />
       {links.map((l, i) => (
         <div key={i} className="flex flex-col gap-1.5 rounded border border-bone bg-white p-2">
           <div className="flex items-center gap-1">
-            <input className={INPUT} aria-label={`Link ${i + 1} label`} placeholder="Label" value={l.label} maxLength={60} onChange={e => upd(i, { label: e.target.value })} />
+            <input className={INPUT} aria-label={`Link ${i + 1} label`} placeholder="Label" value={l.label} maxLength={500} onChange={e => upd(i, { label: e.target.value })} />
             <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)} className="p-1 disabled:opacity-30 bg-transparent border-0 cursor-pointer"><ArrowUp size={13} /></button>
             <button type="button" aria-label="Move down" disabled={i === links.length - 1} onClick={() => move(i, 1)} className="p-1 disabled:opacity-30 bg-transparent border-0 cursor-pointer"><ArrowDown size={13} /></button>
             <button type="button" aria-label={`Delete link ${i + 1}`} onClick={() => setLinks(links.filter((_, j) => j !== i))} className="p-1 bg-transparent border-0 cursor-pointer"><Trash2 size={13} /></button>
@@ -224,7 +224,7 @@ function PopupEditor({ popup, storeId, onChange }: { popup: ChromePopup; storeId
   return (
     <div className="flex flex-col gap-3 rounded-lg bg-[#faf9f6] p-3">
       <span className="text-[12.5px] font-semibold text-charcoal">Popup content</span>
-      <Row label="Heading"><input className={INPUT} value={popup.title} maxLength={120} onChange={e => set({ title: e.target.value })} /></Row>
+      <Row label="Heading"><input className={INPUT} value={popup.title} maxLength={500} onChange={e => set({ title: e.target.value })} /></Row>
       <Row label="Text" hint="Line breaks are kept. Write steps, offers, anything.">
         <textarea className={INPUT} rows={5} maxLength={2000} value={popup.body} onChange={e => set({ body: e.target.value })} />
       </Row>
@@ -236,11 +236,11 @@ function PopupEditor({ popup, storeId, onChange }: { popup: ChromePopup; storeId
         ? <QrDesigner qr={popup.qr} storeId={storeId} onChange={q => set({ qr: q })} />
         : <button type="button" onClick={() => set({ qr: { ...DEFAULT_QR } })} className="self-start rounded-lg border border-bone bg-white px-3 py-1.5 text-[12px] text-charcoal cursor-pointer">+ Add a QR code</button>}
       <div className="grid grid-cols-2 gap-3">
-        <Row label="Button text"><input className={INPUT} value={popup.buttonLabel} maxLength={40} onChange={e => set({ buttonLabel: e.target.value })} /></Row>
+        <Row label="Button text"><input className={INPUT} value={popup.buttonLabel} maxLength={500} onChange={e => set({ buttonLabel: e.target.value })} /></Row>
         <Row label="Button link"><input className={INPUT} value={popup.buttonUrl} maxLength={600} placeholder="https://" onChange={e => set({ buttonUrl: e.target.value })} /></Row>
       </div>
       <Switch label="Show share icons" checked={popup.showShare} onChange={v => set({ showShare: v })} />
-      <Row label="Small print (optional)"><input className={INPUT} value={popup.footnote} maxLength={300} onChange={e => set({ footnote: e.target.value })} /></Row>
+      <Row label="Small print (optional)"><input className={INPUT} value={popup.footnote} maxLength={500} onChange={e => set({ footnote: e.target.value })} /></Row>
       <LinksEditor popup={popup} onChange={set} />
       <PartsOrder popup={popup} onChange={set} />
       <span className="text-[12.5px] font-semibold text-charcoal">Popup look</span>
@@ -360,7 +360,7 @@ export function ChromeItemsEditor({ items, onChange, showZone, itemName = 'item'
                     </Row>
                   )}
                 </div>
-                <Row label="Text"><input className={INPUT} value={it.label} maxLength={80} onChange={e => update(it.id, { label: e.target.value })} /></Row>
+                <Row label="Text"><input className={INPUT} value={it.label} maxLength={500} onChange={e => update(it.id, { label: e.target.value })} /></Row>
                 <IconPicker icon={it.icon} iconUrl={it.iconUrl} iconPath={it.iconPath} storeId={sid} onChange={p => update(it.id, p)} />
                 {it.kind === 'link' && (
                   <>

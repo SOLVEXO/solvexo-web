@@ -112,9 +112,9 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
           <Field label="Picture">
             <ImageUpload value={p.imageUrl ? [p.imageUrl] : []} onChange={urls => setPromo(i, { imageUrl: urls[0] ?? '' })} maxFiles={1} storeId={storeId} />
           </Field>
-          <Field label="Title"><input className={inp} value={p.title ?? ''} maxLength={60} onChange={e => setPromo(i, { title: e.target.value.replace(/[<>]/g, '') })} /></Field>
-          <Field label="Short text"><input className={inp} value={p.text ?? ''} maxLength={140} onChange={e => setPromo(i, { text: e.target.value.replace(/[<>]/g, '') })} /></Field>
-          <Field label="Button text (optional)"><input className={inp} value={p.buttonLabel ?? ''} maxLength={30} placeholder="Shop now" onChange={e => setPromo(i, { buttonLabel: e.target.value.replace(/[<>]/g, '') })} /></Field>
+          <Field label="Title"><input className={inp} value={p.title ?? ''} maxLength={300} onChange={e => setPromo(i, { title: e.target.value.replace(/[<>]/g, '') })} /></Field>
+          <Field label="Short text"><input className={inp} value={p.text ?? ''} maxLength={500} onChange={e => setPromo(i, { text: e.target.value.replace(/[<>]/g, '') })} /></Field>
+          <Field label="Button text (optional)"><input className={inp} value={p.buttonLabel ?? ''} maxLength={200} placeholder="Shop now" onChange={e => setPromo(i, { buttonLabel: e.target.value.replace(/[<>]/g, '') })} /></Field>
           <label className="flex items-center gap-2 text-[12.5px] text-charcoal">
             <input type="checkbox" checked={!!p.link} onChange={e => setPromo(i, { link: e.target.checked ? { linkType: 'home' } : null })} /> The card is a link
           </label>

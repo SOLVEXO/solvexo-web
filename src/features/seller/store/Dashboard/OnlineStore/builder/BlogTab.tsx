@@ -236,11 +236,11 @@ export function BlogTab({ storeId }: { storeId: string }) {
         {selected ? (
           <>
             <div className="bg-white border border-bone rounded-xl p-4 flex flex-col gap-3">
-              <Field label="Title"><input key={`${selected._id}-title`} className={inp} maxLength={120} defaultValue={selected.title} onBlur={e => handleSaveMeta({ title: e.target.value })} /></Field>
-              <Field label="Excerpt"><textarea key={`${selected._id}-excerpt`} className={ta} maxLength={240} defaultValue={selected.excerpt} onBlur={e => handleSaveMeta({ excerpt: e.target.value })} /></Field>
+              <Field label="Title"><input key={`${selected._id}-title`} className={inp} maxLength={500} defaultValue={selected.title} onBlur={e => handleSaveMeta({ title: e.target.value })} /></Field>
+              <Field label="Excerpt"><textarea key={`${selected._id}-excerpt`} className={ta} maxLength={2000} defaultValue={selected.excerpt} onBlur={e => handleSaveMeta({ excerpt: e.target.value })} /></Field>
               <Field label="Cover image"><ImageUpload value={selected.coverImage ? [selected.coverImage] : []} onChange={urls => handleSaveMeta({ coverImage: urls[0] ?? '' })} maxFiles={1} storeId={storeId} /></Field>
               <Field label="Author" hint="Shown as the byline on the published article.">
-                <input key={selected._id} className={inp} maxLength={120} defaultValue={selected.authorName} onBlur={e => handleSaveMeta({ authorName: e.target.value })} placeholder="Your name" />
+                <input key={selected._id} className={inp} maxLength={500} defaultValue={selected.authorName} onBlur={e => handleSaveMeta({ authorName: e.target.value })} placeholder="Your name" />
               </Field>
               <Field label="Tags" hint="Separate with commas. Shown under the post title.">
                 <input key={`${selected._id}-tags`} className={inp} defaultValue={(selected.tags ?? []).join(', ')} placeholder="news, how-to"

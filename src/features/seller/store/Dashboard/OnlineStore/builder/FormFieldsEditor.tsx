@@ -162,12 +162,12 @@ function FieldCard({ field, index, total, open, sources, onToggle, onChange, onM
 
           {PLACEHOLDER.has(type) && (
             <Labeled id={`${uid}-ph`} label="Placeholder">
-              <input id={`${uid}-ph`} className={inp} value={field.placeholder ?? ''} maxLength={80} onChange={e => onChange({ placeholder: e.target.value })} />
+              <input id={`${uid}-ph`} className={inp} value={field.placeholder ?? ''} maxLength={500} onChange={e => onChange({ placeholder: e.target.value })} />
             </Labeled>
           )}
           {collects && (
             <Labeled id={`${uid}-help`} label="Help text" hint="A small note under the field.">
-              <input id={`${uid}-help`} className={inp} value={field.helpText ?? ''} maxLength={150} onChange={e => onChange({ helpText: e.target.value })} />
+              <input id={`${uid}-help`} className={inp} value={field.helpText ?? ''} maxLength={1000} onChange={e => onChange({ helpText: e.target.value })} />
             </Labeled>
           )}
 
