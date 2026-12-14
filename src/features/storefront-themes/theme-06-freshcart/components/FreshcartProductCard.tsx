@@ -75,7 +75,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
         {categoryLabel && (
           <h2 className="mt-3 truncate text-base font-medium" style={{ color: t.colors.accent }}>{cased('product', categoryLabel)}</h2>
         )}
-        <p className="font-semibold" style={{ color: t.colors.ink }}>{cased('product', p.name.split(' ').slice(0, 2).join(' '))}</p>
+        <p data-sx-pname className="font-semibold" style={{ color: t.colors.ink }}>{cased('product', p.name.split(' ').slice(0, 2).join(' '))}</p>
         <div className="mb-1 mt-3 flex items-center justify-between">
           <h5>
             {hasPrice ? (

@@ -149,7 +149,7 @@ export function TechProductCard({ product, currency, layout = 'grid' }: { produc
         <div className="flex min-w-0 flex-col gap-2">
           {showStock && <TechStock inStock={inStock} />}
           {b.cardTag && infoText && <p className="m-0 text-xs uppercase" style={{ color: t.colors.inkMuted, letterSpacing: '.06em' }}>{b.cardInfoLine === 'vendor' ? <VendorLink name={product.vendor ?? ''} plain /> : infoText}</p>}
-          <Link to={to} className="text-sm font-medium no-underline hover:underline" style={{ color: t.colors.ink }}>{cased('product', p.name)}</Link>
+          <Link data-sx-pname to={to} className="text-sm font-medium no-underline hover:underline" style={{ color: t.colors.ink }}>{cased('product', p.name)}</Link>
           {t.showCardRating && <TechStars value={product.averageRating ?? 0} />}
           {swatchRow}
           {priceBlock}
@@ -172,7 +172,7 @@ export function TechProductCard({ product, currency, layout = 'grid' }: { produc
       </div>
       {t.showCardRating && <TechStars value={product.averageRating ?? 0} />}
       {b.cardTag && infoText && <p className="m-0 text-[11px] uppercase" style={{ color: t.colors.inkMuted, letterSpacing: '.06em' }}>{b.cardInfoLine === 'vendor' ? <VendorLink name={product.vendor ?? ''} plain /> : infoText}</p>}
-      <Link to={to} className="line-clamp-3 text-[13px] font-medium leading-snug no-underline hover:underline" style={{ color: t.colors.ink }}>{cased('product', p.name)}</Link>
+      <Link data-sx-pname to={to} className="line-clamp-3 text-[13px] font-medium leading-snug no-underline hover:underline" style={{ color: t.colors.ink }}>{cased('product', p.name)}</Link>
       <div className="mt-auto flex flex-col gap-3 pt-1">
         {swatchRow}
         {priceBlock}

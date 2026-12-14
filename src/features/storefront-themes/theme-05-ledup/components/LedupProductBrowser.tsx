@@ -93,12 +93,12 @@ export function LedupProductBrowser({ categoryId, collectionId, search, syncUrl 
     <div>
       {heading}
       <div className="mb-8 flex items-center justify-end gap-6 pb-2">
-        <p className="m-0 text-[13px] font-normal" style={{ color: 'var(--sx-tc, #000)' }} aria-live="polite">
+        <p data-sx-count className="m-0 text-[13px] font-normal" style={{ color: 'var(--sx-count, var(--sx-tc, #000))' }} aria-live="polite">
           {ts('browse.showingCount', 'Showing {{shown}} of {{total}} products', { shown, total })}
         </p>
         <div className="flex items-center gap-3">
           <div className="relative">
-            <button type="button" aria-haspopup="listbox" aria-expanded={sortOpen} onClick={() => setSortOpen(v => !v)} className="flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-base" style={{ color: 'var(--sx-tc, #1c1917)' }}>
+            <button type="button" aria-haspopup="listbox" aria-expanded={sortOpen} onClick={() => setSortOpen(v => !v)} className="flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-base" style={{ color: 'var(--sx-filter, var(--sx-tc, #1c1917))' }}>
               {ts('browse.sortLabel', 'Sort')}
               <ChevronDown size={18} className={`transition-transform duration-300 ${sortOpen ? 'rotate-180' : ''}`} aria-hidden />
             </button>

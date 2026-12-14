@@ -61,6 +61,10 @@ const SORT_COLUMNS_FIELDS: FieldSchema[] = [
     { value: 'price_desc', label: 'Price: High–Low' }, { value: 'best_rated', label: 'Best Rated' }, { value: 'best_selling', label: 'Best Selling' },
   ] },
   { key: 'columns', kind: 'number', label: 'Columns', min: 1, max: 8, hint: 'Any number from 1 to 8. Phones always show fewer.' },
+  // Optional colours for this grid only; blank = follow the section's Text colour / the theme.
+  { key: 'catalogFilterColor', kind: 'color', label: 'Filter & sort buttons colour', half: true },
+  { key: 'catalogCountColor', kind: 'color', label: 'Product count colour', half: true },
+  { key: 'catalogNameColor', kind: 'color', label: 'Product name colour (on cards)', half: true },
 ];
 
 // Shopify's "Image ratio": the section's own built-in crop, the whole image uncropped, or a fixed ratio.
@@ -200,6 +204,7 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'showFilters', kind: 'checkbox', label: 'Show tag filters' },
       // Blank shows nothing (the catalog never had a label, so existing stores look the same).
       { key: 'eyebrow', kind: 'text', label: 'Small label above the heading', maxLength: 60, placeholder: 'e.g. SUMMER COLLECTION', hint: 'Optional. Leave blank to show no label.' },
+      { key: 'catalogLabelColor', kind: 'color', label: 'Small label colour', half: true, showIf: s => !!s.eyebrow },
     ])),
   },
   {

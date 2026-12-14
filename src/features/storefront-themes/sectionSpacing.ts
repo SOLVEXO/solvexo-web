@@ -31,6 +31,10 @@ export const SECTION_SPACING_CSS =
   // section), so its name/price keep the card's colours: otherwise a white heading makes every product name white on white.
   '.sx-tc :is(p,li,blockquote,td,th,dd,dt,small,figcaption,label):not(article *,[data-sx-surface] *),.sx-tc span:not(button *,a *,article *,[data-sx-surface] *){color:var(--sx-tc)!important}' +
   '.sx-hc :is(h1,h2,h3,h4,h5,h6):not(article *,[data-sx-surface] *){color:var(--sx-hc)!important}' +
+  // Product-grid colours (settings catalogLabelColor / catalogNameColor); filter + count colours are read as var(--sx-filter) / var(--sx-count) by each theme's browser.
+  '.sx-eb.sx-eb :is(.sx-eyebrow,[data-sx-eyebrow]){color:var(--sx-eb)!important}' +
+  '.sx-cnt.sx-cnt [data-sx-count]{color:var(--sx-count)!important}' +
+  '.sx-cink.sx-cink :is(article :is(h2,h3,h4),[data-sx-pname]){color:var(--sx-cink)!important}' +
   '.sx-hw :is(h1,h2,h3,h4,h5,h6){font-weight:var(--sx-hw)!important}' +
   '.sx-hcase :is(h1,h2,h3,h4,h5,h6){text-transform:var(--sx-hcase)!important}' +
   // Sentence case: all small, then the first letter big again
@@ -103,6 +107,10 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
   const alignM = ALIGN_CODE[String(settings?.textAlignMobile)];
   const textColor = hex(settings?.textColor);
   const headingColor = hex(settings?.headingColor);
+  const eyebrowColor = hex(settings?.catalogLabelColor);
+  const filterColor = hex(settings?.catalogFilterColor);
+  const countColor = hex(settings?.catalogCountColor);
+  const cardTextColor = hex(settings?.catalogNameColor);
   const headingWeight = HEADING_WEIGHT[String(settings?.headingWeight)];
   const headingCase = ['uppercase', 'lowercase', 'capitalize', 'sentence', 'none'].includes(String(settings?.headingCase)) ? String(settings?.headingCase) : undefined;
   const sticky = settings?.sticky === true;
@@ -124,6 +132,9 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
       alignM ? `sx-tam-${alignM}` : '',
       textColor ? 'sx-tc' : '',
       headingColor ? 'sx-hc' : '',
+      eyebrowColor ? 'sx-eb' : '',
+      countColor ? 'sx-cnt' : '',
+      cardTextColor ? 'sx-cink' : '',
       headingWeight ? 'sx-hw' : '',
       headingCase ? 'sx-hcase' : '',
       headingCase === 'sentence' ? 'sx-hcase-s' : '',
@@ -141,6 +152,10 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
       ...(bottomM !== undefined ? { '--sx-mbm': `${bottomM}px` } : {}),
       ...(textColor ? { '--sx-tc': textColor, color: textColor } : {}),
       ...(headingColor ? { '--sx-hc': headingColor } : {}),
+      ...(eyebrowColor ? { '--sx-eb': eyebrowColor } : {}),
+      ...(cardTextColor ? { '--sx-cink': cardTextColor } : {}),
+      ...(filterColor ? { '--sx-filter': filterColor } : {}),
+      ...(countColor ? { '--sx-count': countColor } : {}),
       ...(headingWeight ? { '--sx-hw': headingWeight } : {}),
       ...(headingCase ? { '--sx-hcase': headingCase === 'sentence' ? 'lowercase' : headingCase } : {}),
       ...(sticky ? { position: 'sticky' as const, top: stickyOffset, zIndex: 20 } : {}),

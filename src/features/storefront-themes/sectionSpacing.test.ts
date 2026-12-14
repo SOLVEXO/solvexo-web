@@ -93,3 +93,16 @@ describe('own-surface marker', () => {
     expect(SECTION_SPACING_CSS).toContain('[data-sx-surface] *');
   });
 });
+
+describe('product-grid colours', () => {
+  it('maps eyebrow / filter / count / card text colours to classes and variables', () => {
+    const r = sectionSpacing({ catalogLabelColor: '#111111', catalogFilterColor: '#222222', catalogCountColor: '#333333', catalogNameColor: '#444444' });
+    expect(r.className.split(' ')).toEqual(expect.arrayContaining(['sx-eb', 'sx-cnt', 'sx-cink']));
+    expect(r.style).toMatchObject({ '--sx-eb': '#111111', '--sx-filter': '#222222', '--sx-count': '#333333', '--sx-cink': '#444444' });
+  });
+  it('ignores values that are not a 6-digit hex colour', () => {
+    const r = sectionSpacing({ catalogLabelColor: 'red', catalogFilterColor: 'url(x)', catalogCountColor: '', catalogNameColor: '#12' });
+    expect(r.className).toBe('');
+    expect(Object.keys(r.style).filter(k => k.startsWith('--sx-'))).toEqual([]);
+  });
+});

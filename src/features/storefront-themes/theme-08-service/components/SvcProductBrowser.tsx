@@ -201,7 +201,7 @@ export function SvcProductBrowser({ heading, categoryId, collectionId, search, s
                 <SlidersHorizontal size={14} aria-hidden />{chips.length > 0 ? ts('browse.filterCount', 'Filter ({{count}})', { count: chips.length }) : ts('browse.filter', 'Filter')}
               </button>
             )}
-            {products !== null && <span className="text-xs" style={{ color: t.colors.inkMuted }} aria-live="polite">{ts('browse.itemsRange', 'Items {{from}}-{{to}} of {{total}}', { from, to, total })}</span>}
+            {products !== null && <span data-sx-count className="text-xs" style={{ color: `var(--sx-count, ${t.colors.inkMuted})` }} aria-live="polite">{ts('browse.itemsRange', 'Items {{from}}-{{to}} of {{total}}', { from, to, total })}</span>}
             <div className="ms-auto flex items-center gap-2">
               <label className="flex items-center gap-2 text-xs" style={{ color: t.colors.inkMuted }}>
                 {ts('browse.sortBy', 'Sort by:')}

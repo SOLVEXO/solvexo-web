@@ -54,3 +54,6 @@
   .gv-root .gxc-card { overflow: visible; }
   .gv-root .gxc-media { overflow: hidden; }
 }
+
+/* Seller product-name colour (section setting catalogNameColor) */
+.sx-cink .gv-root .gxc-name, .gv-root .sx-cink .gxc-name { color: var(--sx-cink) !important; }

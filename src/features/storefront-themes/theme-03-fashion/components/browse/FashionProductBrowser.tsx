@@ -43,7 +43,7 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
   const { t: tr } = useTranslation('storefront');
   // Toolbar colours: the section's scheme, and the seller's "Text colour" (--sx-tc) on top when they set one.
   const c = colors ?? t.colors;
-  const ink = t.filterColor ?? `var(--sx-tc, ${c.ink})`;
+  const ink = t.filterColor ?? `var(--sx-filter, var(--sx-tc, ${c.ink}))`;
   const { currency } = useCurrencyPreference();
   const browseCfg = useBrowseConfig();
   const { state, update, products, total, totalPages, facets, priceRange, loading, error, retry } = useProductBrowse({ categoryId, collectionId, search, syncUrl, defaultSort, pageSize: t.pagination.productsPerPage, accumulate: t.pagination.mode !== 'pages' });
@@ -148,14 +148,14 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
   const first = products === null;
 
   const pill = 'flex h-11 cursor-pointer items-center gap-2 rounded-full bg-transparent px-5 text-sm font-medium transition-colors hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]';
-  const pillStyle = (on: boolean) => ({ border: `1px solid ${on ? `color-mix(in srgb, ${ink} 100%, transparent)` : `color-mix(in srgb, ${t.filterColor ?? `var(--sx-tc, ${c.border})`} 100%, transparent)`}`, color: ink, fontFamily: t.fonts.body }) as const;
+  const pillStyle = (on: boolean) => ({ border: `1px solid ${on ? `color-mix(in srgb, ${ink} 100%, transparent)` : `color-mix(in srgb, ${t.filterColor ?? `var(--sx-filter, var(--sx-tc, ${c.border}))`} 100%, transparent)`}`, color: ink, fontFamily: t.fonts.body }) as const;
   const popover = 'fx-pop absolute top-[calc(100%+8px)] z-20 max-h-[360px] overflow-y-auto p-1.5';
   // A popover is its own surface (theme background), so its text keeps the theme ink whatever the section colour is.
   const popoverStyle = { background: t.colors.bg, color: t.colors.ink, border: `1px solid ${t.colors.border}`, borderRadius: 20 } as const;
 
   return (
     <div ref={topRef} style={{ scrollMarginTop: 80, fontFamily: t.fonts.body, color: ink }}>
-      {eyebrow && <p className="m-0 mb-2 text-sm font-medium" style={{ color: colors ? c.inkMuted : t.colors.inkMuted, fontFamily: t.fonts.body }}>{eyebrow}</p>}
+      {eyebrow && <p data-sx-eyebrow className="m-0 mb-2 text-sm font-medium" style={{ color: colors ? c.inkMuted : t.colors.inkMuted, fontFamily: t.fonts.body }}>{eyebrow}</p>}
       {heading && <h1 className="m-0 mb-7 text-[clamp(26px,3.4vw,40px)] font-medium leading-tight tracking-tight" style={{ fontFamily: t.fonts.display }}>{heading}</h1>}
 
       <div ref={barRef} className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -181,7 +181,7 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
         )}
 
         <div className="ml-auto flex items-center gap-4">
-          {!first && <span className="text-sm" style={{ color: c.inkMuted }} aria-live="polite">{ts('pg.products_count', '{{count}} products', { count: total })}</span>}
+          {!first && <span data-sx-count className="text-sm" style={{ color: `var(--sx-count, ${c.inkMuted})` }} aria-live="polite">{ts('pg.products_count', '{{count}} products', { count: total })}</span>}
           <div className="relative hidden md:block">
             <button type="button" aria-expanded={open === 'sort'} aria-haspopup="listbox" aria-label={tr('browse.sortByAria', 'Sort by')} onClick={() => setOpen(o => (o === 'sort' ? null : 'sort'))} className={pill} style={pillStyle(open === 'sort')}>
               <span style={{ opacity: 0.65 }}>{tr('browse.sortBy', 'Sort by:')}</span> {sortLabel} <ChevronDown size={14} aria-hidden="true" />
