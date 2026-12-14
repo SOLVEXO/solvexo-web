@@ -85,4 +85,4 @@ export const INFO_ITEM_FIELDS: FieldSchema[] = [
   { key: 'value', kind: 'textarea', label: 'Text', required: true, rows: 3, maxLength: 300, hint: 'A phone number dials, an email writes, a website (https://…) opens when tapped.' },
 ];
 
-export const INFO_ITEM_DEFAULTS: Record<string, unknown> = { kind: 'address', label: '', value: '' };
+export const INFO_ITEM_DEFAULTS: Record<string, unknown> = { kind: 'address', label: '', value: 'Your address here' };
