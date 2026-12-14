@@ -128,6 +128,23 @@ export function MobileAccordion({ items, onNavigate, look, parent, depth = 0, fl
 
 /** Large-screen "side flyout" menu (any depth): an entry with sub-items shows a `>` arrow and opens them in a panel
  *  beside it, on hover or on click (seller setting `custom.menuStyleDesktop`). The theme supplies the look and the card style. */
+/** Pins a first-level flyout to the top of its parent dropdown (not to the hovered row) and keeps it inside the screen. */
+function alignFlyout(el: HTMLUListElement | null, depth: number) {
+  if (!el || typeof window === 'undefined') return;
+  const li = el.parentElement;
+  const parent = li?.parentElement;
+  if (!li || !parent) return;
+  const liTop = li.getBoundingClientRect().top;
+  let top = depth === 0 ? parent.getBoundingClientRect().top - liTop : -9;
+  const h = el.offsetHeight;
+  const viewBottom = window.innerHeight - 8;
+  const absBottom = liTop + top + h;
+  if (absBottom > viewBottom) top -= absBottom - viewBottom;
+  const minTop = 8 - liTop;
+  if (liTop + top < 8) top = minTop;
+  el.style.top = `${Math.round(top)}px`;
+}
+
 export function DesktopFlyout({ items, look, card, onNavigate, depth = 0 }: { items: ResolvedStorefrontNavItem[]; look: Look; card: CSSProperties; onNavigate?: () => void; depth?: number }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const click = mobileMenuOptions.desktopFlyoutClick;
@@ -156,7 +173,7 @@ export function DesktopFlyout({ items, look, card, onNavigate, depth = 0 }: { it
               )}
             </div>
             {kids && open && (
-              <ul className="absolute top-0 z-50 m-0 list-none p-2" style={{ ...card, left: 'calc(100% - 4px)', top: -9, minWidth: 220 }}>
+              <ul ref={el => alignFlyout(el, depth)} className="absolute top-0 z-50 m-0 list-none p-2" style={{ ...card, left: 'calc(100% - 4px)', top: -9, minWidth: 220 }}>
                 <DesktopFlyout items={it.children} look={look} card={card} onNavigate={onNavigate} depth={depth + 1} />
               </ul>
             )}
