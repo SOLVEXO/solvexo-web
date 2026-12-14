@@ -180,6 +180,12 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'showViewAll', kind: 'checkbox', label: 'Show "View all" button', hint: 'The link at the top right of the section.' },
       { key: 'viewAllLabel', kind: 'text', label: '"View all" text', maxLength: 30, placeholder: 'View all', half: true, showIf: s => s.showViewAll !== false },
       { key: 'viewAllLink', kind: 'link', label: '"View all" link', hint: 'Blank = this section\'s own collection, or all products.', showIf: s => s.showViewAll !== false },
+      { key: 'sideBannerOn', kind: 'checkbox', label: 'Show a picture tile beside the products', defaultOff: true, hint: 'A tile with a picture, a heading and a button next to the product grid. The grid gets one column less so the products keep their size.' },
+      { key: 'sideBannerImage', kind: 'image', label: 'Tile picture', showIf: s => s.sideBannerOn === true },
+      { key: 'sideBannerHeading', kind: 'text', label: 'Tile heading', maxLength: 80, showIf: s => s.sideBannerOn === true },
+      { key: 'sideBannerButton', kind: 'text', label: 'Tile button text', maxLength: 40, half: true, showIf: s => s.sideBannerOn === true },
+      { key: 'sideBannerPosition', kind: 'select', label: 'Tile position', half: true, showIf: s => s.sideBannerOn === true, options: [{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }] },
+      { key: 'sideBannerLink', kind: 'link', label: 'Tile button link', showIf: s => s.sideBannerOn === true && !!s.sideBannerButton },
     ]),
   },
   {

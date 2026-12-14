@@ -1,3 +1,4 @@
+import { WithSideBanner } from '../../WithSideBanner';
 import { ProductTabsSection } from '../../ProductTabsSection';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CardOverridesProvider } from '../../core/product/cardOverrides';
@@ -141,7 +142,7 @@ function ProductCatalog({ settings: s, colors, sort }: { settings: Record<string
   );
 }
 
-registerFashionSection('featured_products', (section, _b, colors) => <CardOverridesProvider settings={section.settings}><FeaturedProducts settings={section.settings} colors={colors} /></CardOverridesProvider>);
+registerFashionSection('featured_products', (section, _b, colors) => <WithSideBanner settings={section.settings} colors={colors} render={st => <CardOverridesProvider settings={st}><FeaturedProducts settings={st} colors={colors} /></CardOverridesProvider>} />);
 registerFashionSection('product_tabs', (section, blocks, colors) => <CardOverridesProvider settings={section.settings}><ProductTabsSection section={section} blocks={blocks} colors={colors} Shell={SectionShell} renderCard={(p, currency) => <FashionProductCard key={p._id} product={p} currency={currency} />} /></CardOverridesProvider>);
 registerFashionSection('featured_category_grid', (section, _b, colors) => <CategoryGrid settings={section.settings} colors={colors} />);
 registerFashionSection('product_catalog', (section, _b, colors) => <ProductCatalog settings={section.settings} colors={colors} />);
