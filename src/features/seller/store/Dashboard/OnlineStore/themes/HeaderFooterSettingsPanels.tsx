@@ -323,6 +323,32 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
               <SizeField label="Space above/below (px)" value={header.topBarPadY} min={0} max={80} onChange={v => set({ topBarPadY: v })} hint="Empty = from the choice above" />
             </div>
             <div className="border-t border-bone pt-3">
+              <p className="mb-2 text-[12.5px] font-semibold text-charcoal">On phones</p>
+              <SwitchRow label="Hide the strip on phones" checked={header.topBarMobileHide === true} onChange={v => set({ topBarMobileHide: v })} />
+              {header.topBarMobileHide !== true && (
+                <div className="mt-2 flex flex-col gap-3">
+                  <label className="flex flex-col gap-1">
+                    <span className="text-[11.5px] text-charcoal">Layout</span>
+                    <Select value={header.topBarMobileLayout ?? 'center'} onChange={e => set({ topBarMobileLayout: e.target.value as 'center' | 'left' | 'split' })}>
+                      <option value="center">Stacked, centred</option><option value="left">Stacked, left</option><option value="split">One row: text left, phone right</option>
+                    </Select>
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <span className="text-[11.5px] text-charcoal">Long text</span>
+                    <Select value={header.topBarMobileText ?? 'shrink'} onChange={e => set({ topBarMobileText: e.target.value as 'shrink' | 'wrap' | 'truncate' })}>
+                      <option value="shrink">Shrink to fit</option><option value="wrap">Normal size, wrap to more lines</option><option value="truncate">One line, cut with ...</option>
+                    </Select>
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <SizeField label="Text size (px)" value={header.topBarMobileFontSize} min={8} max={24} onChange={v => set({ topBarMobileFontSize: v })} hint="Empty = automatic" />
+                    <SizeField label="Space above/below (px)" value={header.topBarMobilePadY} min={0} max={40} onChange={v => set({ topBarMobilePadY: v })} hint="Empty = automatic" />
+                  </div>
+                  <SwitchRow label="Show phone number" checked={header.topBarMobileShowPhone !== false} onChange={v => set({ topBarMobileShowPhone: v })} />
+                  <SwitchRow label="Show email" checked={header.topBarMobileShowEmail !== false} onChange={v => set({ topBarMobileShowEmail: v })} />
+                </div>
+              )}
+            </div>
+            <div className="border-t border-bone pt-3">
               <p className="mb-1 text-[12.5px] font-semibold text-charcoal">Your own items</p>
               <p className="mb-2 text-[10.5px] text-slate">Add texts, social icons, links or popups (like a WhatsApp subscribe popup with your own QR). Place them left, middle or right. The theme styles them to match.</p>
               <ChromeItemsEditor items={header.topBarItems ?? []} onChange={next => set({ topBarItems: next })} showZone />

@@ -272,6 +272,14 @@ export interface StorefrontHeader {
   /** px; empty = by topBarSize. */
   topBarFontSize?:      number | null;
   topBarPadY?:          number | null;
+  /** Phones only. */
+  topBarMobileLayout?:  'center' | 'left' | 'split';
+  topBarMobileText?:    'shrink' | 'wrap' | 'truncate';
+  topBarMobileFontSize?: number | null;
+  topBarMobilePadY?:    number | null;
+  topBarMobileShowPhone?: boolean;
+  topBarMobileShowEmail?: boolean;
+  topBarMobileHide?:    boolean;
   /** Menu that does not fit: one scrolling line with arrows (default) or wrapping rows. */
   menuOverflow?:        'scroll' | 'wrap' | 'more';
   preset?:             string | null;
