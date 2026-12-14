@@ -65,6 +65,12 @@ export function RichContent({ text, className = '', style, headingColor, heading
 
 export function renderRichText(text: string | undefined | null): ReactNode {
   if (!text) return null;
+  // The seller's rich editor stores HTML (<b>, <br>, <h3>, <p>, lists...). Showing it through the markdown-lite
+  // path below printed the tags as visible text, so any HTML value is sanitised and drawn as markup instead.
+  // A block-level span keeps it valid inside the <p>/<li> wrappers several sections put around this call.
+  if (HAS_HTML.test(text)) {
+    return <span className="rc-rich" style={{ display: 'block' }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(text) }} />;
+  }
   return text.split(TOKEN_RE).map((part, i) => {
     if (!part) return null;
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
