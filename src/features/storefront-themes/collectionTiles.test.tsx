@@ -72,6 +72,23 @@ describe('Collection List tiles', () => {
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
   });
 
+  it('Image shape "circle" makes a round square photo, centres the name and drops the arrow chip', async () => {
+    const opts = tileOptions({ imageShape: 'circle', imageRatio: 'landscape', textAlign: 'left' });
+    expect(opts.shape).toBe('circle');
+    expect(opts.ratio).toBe('square'); // a circle needs a square box, whatever ratio was picked
+    expect(opts.center).toBe(true);
+    render(<Probe s={section({ imageShape: 'circle' })} blocks={[block({ collectionId: 'c1' }, 1)]} />);
+    await waitFor(() => expect(screen.getByText('Pre-Primary')).toBeTruthy());
+    const box = screen.getByRole('img').parentElement as HTMLElement;
+    expect(box.style.borderRadius).toBe('50%');
+  });
+
+  it('keeps the theme corners when no shape is chosen', () => {
+    expect(tileOptions({}).shape).toBe('theme');
+    expect(tileOptions({ imageShape: 'rounded' }).shape).toBe('rounded');
+    expect(tileOptions({ imageShape: 'nonsense' }).shape).toBe('theme');
+  });
+
   it('shows the collection description only when asked, but always shows a typed one', async () => {
     render(<Probe s={section({ showDescription: true })} blocks={[block({ collectionId: 'c1' }, 1)]} />);
     await waitFor(() => expect(screen.getByText('Phonics and tracing')).toBeTruthy());

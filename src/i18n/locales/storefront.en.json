@@ -1578,7 +1578,10 @@
     "name": "Name",
     "send": "Send",
     "out_of_stock": "Out of stock",
-    "retry": "Retry"
+    "retry": "Retry",
+    "product_tabs": "Product tabs",
+    "tab": "Tab",
+    "no_products_here_yet": "No products here yet."
   },
   "product": {
     "addToCart": "Add to Cart",

@@ -80,21 +80,25 @@ export interface TileOptions {
   center: boolean;
   cardStyle: 'none' | 'bordered' | 'filled';
   buttonStyle: 'solid' | 'outline' | 'link';
+  /** 'theme' = the theme's own corner radius; 'circle' = round photo (always square, name centred under it). */
+  shape: 'theme' | 'rounded' | 'circle';
 }
 
 export function tileOptions(s: Record<string, unknown>): TileOptions {
+  const circle = s.imageShape === 'circle';
   return {
-    ratio: s.imageRatio,
+    shape: circle ? 'circle' : s.imageShape === 'rounded' ? 'rounded' : 'theme',
+    ratio: circle ? 'square' : s.imageRatio,
     showDescription: s.showDescription === true,
     simple: s.tileStyle === 'simple',
-    center: s.textAlign === 'center',
+    center: circle || s.textAlign === 'center',
     cardStyle: s.cardStyle === 'bordered' || s.cardStyle === 'filled' ? s.cardStyle : 'none',
     buttonStyle: s.buttonStyle === 'outline' || s.buttonStyle === 'link' ? s.buttonStyle : 'solid',
   };
 }
 
 /** One Collection List tile, shared by every theme: the theme only passes its colours, fonts, radii and arrow chip. */
-export function CollectionTileCard({ tile, colors, fonts, imageRadius, buttonRadius, opts, arrow, fallbackClass, onSelect, selected }: {
+export function CollectionTileCard({ tile, colors, fonts, imageRadius: themeImageRadius, buttonRadius, opts, arrow: themeArrow, fallbackClass, onSelect, selected }: {
   /** Set = the tile is a button that picks the collection (the products show under the grid) instead of a link to its page. */
   onSelect?: () => void;
   selected?: boolean;
@@ -110,6 +114,10 @@ export function CollectionTileCard({ tile, colors, fonts, imageRadius, buttonRad
 }) {
   const { resolveLink } = useStorefront();
   const [errored, setErrored] = useState(false);
+  const circle = opts.shape === 'circle';
+  // Seller's "Image shape": circle = fully round, rounded = soft corners, theme = whatever the theme uses.
+  const imageRadius: string | number = circle ? '50%' : opts.shape === 'rounded' ? 24 : themeImageRadius;
+  const arrow = circle ? undefined : themeArrow; // an arrow chip on a round photo would sit outside the circle
   const fit = imageFit(opts.ratio, '4 / 5');
   const hasImage = !!tile.image && !errored;
   const Icon = collectionIcon(tile.icon);
@@ -117,18 +125,18 @@ export function CollectionTileCard({ tile, colors, fonts, imageRadius, buttonRad
   const cardStyle: CSSProperties = {
     color: colors.ink, textAlign: opts.center ? 'center' : undefined, height: '100%', minWidth: 0, overflowWrap: 'anywhere',
     display: 'flex', flexDirection: 'column', alignItems: opts.center ? 'center' : 'stretch',
-    ...(boxed ? { padding: 16, overflow: 'hidden', borderRadius: imageRadius, background: opts.cardStyle === 'filled' ? colors.bgAlt : 'transparent', border: `1px solid ${colors.border}` } : {}),
+    ...(boxed ? { padding: 16, overflow: 'hidden', borderRadius: circle ? themeImageRadius : imageRadius, background: opts.cardStyle === 'filled' ? colors.bgAlt : 'transparent', border: `1px solid ${colors.border}` } : {}),
   };
 
   const visual = hasImage ? (
-    <div className="relative overflow-hidden" style={{ ...fit.box, width: '100%', background: colors.bgAlt, borderRadius: imageRadius }}>
+    <div className="relative overflow-hidden" style={{ ...fit.box, width: '100%', background: colors.bgAlt, borderRadius: imageRadius, ...(circle ? { maxWidth: 220, marginInline: 'auto' } : {}) }}>
       <img src={tile.image} alt={tile.name} loading="lazy" onError={() => setErrored(true)} className="transition-transform duration-700 group-hover:scale-105" style={fit.img} />
       {!opts.simple && tile.to && arrow}
     </div>
   ) : Icon ? (
     <div aria-hidden style={{ width: 56, height: 56, display: 'grid', placeItems: 'center', borderRadius: imageRadius, background: colors.bgAlt, color: colors.accent, marginInline: opts.center ? 'auto' : undefined }}><Icon size={28} /></div>
   ) : tile.blockId ? null : (
-    <div className="relative overflow-hidden" style={{ ...fit.box, width: '100%', background: colors.bgAlt, borderRadius: imageRadius, display: 'grid', placeItems: 'center' }}>
+    <div className="relative overflow-hidden" style={{ ...fit.box, width: '100%', background: colors.bgAlt, borderRadius: imageRadius, display: 'grid', placeItems: 'center', ...(circle ? { maxWidth: 220, marginInline: 'auto' } : {}) }}>
       <span className={`${fallbackClass ?? ''} p-4 text-center text-2xl`} style={{ color: colors.inkMuted }}>{tile.name}</span>
       {!opts.simple && tile.to && arrow}
     </div>

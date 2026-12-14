@@ -1,3 +1,4 @@
+import { ProductTabsSection } from '../../ProductTabsSection';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CardOverridesProvider } from '../../core/product/cardOverrides';
 import { useRef } from 'react';
@@ -126,4 +127,5 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
 }
 
 registerSvcSection('featured_products', (section, _b, colors) => <CardOverridesProvider settings={section.settings}><FeaturedProducts settings={section.settings} colors={colors} /></CardOverridesProvider>);
+registerSvcSection('product_tabs', (section, blocks, colors) => <CardOverridesProvider settings={section.settings}><ProductTabsSection section={section} blocks={blocks} colors={colors} Shell={SectionShell} renderCard={(p, currency) => <SvcProductCard key={p._id} product={p} currency={currency} />} /></CardOverridesProvider>);
 registerSvcSection('featured_category_grid', (section, _b, colors) => <CategoryGrid settings={section.settings} colors={colors} />);

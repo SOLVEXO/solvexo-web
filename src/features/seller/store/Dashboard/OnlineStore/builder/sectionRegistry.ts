@@ -1,9 +1,10 @@
-﻿import { Bookmark, ListChecks, Users, Hash, Image, Type, Star, LayoutGrid, LayoutList, Columns, Quote, HelpCircle, Video, Grid3x3, ShieldCheck, Mail, Timer, Boxes, ShoppingBag, Search, ShoppingCart, Receipt, Newspaper, FileText, Columns3, Images, ArrowLeftRight, Code, MapPin, Mail as MailIcon, CalendarClock, Minus, Rows3, LayoutDashboard, Package, PanelTop, History, type LucideIcon } from 'lucide-react';
+﻿import { Bookmark, ListChecks, Users, Hash, Image, Type, Star, LayoutGrid, LayoutList, Columns, Quote, HelpCircle, Video, Grid3x3, ShieldCheck, Mail, Timer, Boxes, ShoppingBag, Search, ShoppingCart, Receipt, Newspaper, FileText, Columns3, Images, ArrowLeftRight, Code, MapPin, Mail as MailIcon, Phone, CalendarClock, Minus, Rows3, LayoutDashboard, Package, PanelTop, History, type LucideIcon } from 'lucide-react';
 import type { SectionType } from '@/api/services/storefrontTypes';
 import type { FieldSchema } from './SchemaForm';
 import { FEATURE_ICON_OPTIONS } from '@/features/storefront-themes/featureIcons';
 import { COLLECTION_ICON_OPTIONS } from '@/features/storefront-themes/collectionIcons';
 import { legacyContactFields } from '@/features/storefront-themes/core/forms/contactFormFields';
+import { INFO_ITEM_DEFAULTS, INFO_ITEM_FIELDS, contactCardContentFields, contactCardLookFields, contactFormLookFields, contactLayoutFields, when } from './contactCardFields';
 
 export interface SectionMeta {
   type:               SectionType;
@@ -454,6 +455,19 @@ export const SECTION_META: SectionMeta[] = [
     ]),
   },
   {
+    type: 'product_tabs', label: 'Product Tabs', description: 'A row of tabs (like "New products" with Fruits / Snacks / Bakery pills). Each tab shows its own products: a collection, a category, best sellers, on sale or hand-picked.',
+    Icon: LayoutGrid, color: '#16A34A',
+    defaultSettings: { heading: 'New products', columns: 4, limit: 8, tabStyle: 'pills', tabAlign: 'left' },
+    allowedBlockTypes: ['collection_column'], blockLabel: 'Tab',
+    defaultBlockSettings: { source: 'newArrivals', heading: 'New tab', limit: 8 },
+    settingsSchema: withHeading([
+      { key: 'columns', kind: 'number', label: 'Products per row', min: 1, max: 8, half: true, hint: 'Phones show fewer.' },
+      { key: 'limit', kind: 'number', label: 'Products in each tab', min: 1, max: 24, half: true, hint: 'A tab can set its own number.' },
+      { key: 'tabStyle', kind: 'select', label: 'Tab look', half: true, options: [{ value: 'pills', label: 'Pills' }, { value: 'underline', label: 'Underline' }] },
+      { key: 'tabAlign', kind: 'select', label: 'Tab position', half: true, options: [{ value: 'left', label: 'Left' }, { value: 'center', label: 'Centre' }, { value: 'right', label: 'Right' }] },
+    ]),
+  },
+  {
     type: 'collection_columns', label: 'Collection Columns', description: 'Side-by-side columns, each listing a collection\'s (or any source\'s) products as compact rows — photo, name, price. You control every size and colour.',
     Icon: Columns3, color: '#B45309',
     defaultSettings: { heading: '', columns: 4, gap: 32, showHeadingLine: true, showImage: true, imagePosition: 'left', imageSize: 100, imageGap: 16, titleLines: 3, showOldPrice: true },
@@ -546,6 +560,7 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'cardStyle', kind: 'select', label: 'Card around each tile', options: [{ value: 'none', label: 'No card' }, { value: 'bordered', label: 'Thin border' }, { value: 'filled', label: 'Filled background' }] },
       { key: 'buttonStyle', kind: 'select', label: 'Tile button look', options: [{ value: 'solid', label: 'Solid' }, { value: 'outline', label: 'Outline' }, { value: 'link', label: 'Text link' }] },
       { key: 'imageRatio', kind: 'select', label: 'Image ratio', options: [{ value: 'default', label: 'Default' }, { value: 'adapt', label: 'Adapt to image' }, { value: 'portrait', label: 'Portrait' }, { value: 'square', label: 'Square' }, { value: 'landscape', label: 'Landscape' }] },
+      { key: 'imageShape', kind: 'select', label: 'Image shape', options: [{ value: 'theme', label: 'Theme default' }, { value: 'rounded', label: 'Rounded corners' }, { value: 'circle', label: 'Circle (round photo, name below)' }], hint: 'Circle makes every photo round and centres the name under it.' },
       { key: 'showDescription', kind: 'checkbox', label: 'Show each collection\'s description', defaultOff: true },
       { key: 'tileStyle', kind: 'select', label: 'Tile style', options: [{ value: 'card', label: 'Image with arrow button' }, { value: 'simple', label: 'Image with name below' }] },
       { key: 'textAlign', kind: 'select', label: 'Name alignment', options: [{ value: 'left', label: 'Left' }, { value: 'center', label: 'Center' }] },
@@ -648,8 +663,8 @@ export const SECTION_META: SectionMeta[] = [
       // The seller edits this list (add, remove, reorder, required...); it starts as the classic Name / Email / Phone / Message form.
       fields: legacyContactFields({}),
     },
-    allowedBlockTypes: [], blockLabel: '',
-    defaultBlockSettings: {},
+    allowedBlockTypes: ['info_item'], blockLabel: 'Info line',
+    defaultBlockSettings: INFO_ITEM_DEFAULTS,
     settingsSchema: withHeading([
       { key: 'intro', kind: 'textarea', label: 'Text above the form', rows: 2, maxLength: 300 },
       { key: 'buttonLabel', kind: 'text', label: 'Button label', maxLength: 30 },
@@ -664,7 +679,19 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'autoReplyEnabled', kind: 'checkbox', label: 'Send the visitor an automatic reply', defaultOff: true },
       { key: 'autoReplySubject', kind: 'text', label: 'Reply subject', maxLength: 120, placeholder: 'We got your message', showIf: s => s.autoReplyEnabled === true },
       { key: 'autoReplyBody', kind: 'textarea', label: 'Reply text', rows: 5, maxLength: 2000, placeholder: 'Hi {{name}},\n\nThanks for contacting {{store}}. We received your message and will get back to you soon.', hint: 'Plain text. You can use {{name}}, {{store}} and {{form}}. Needs an Email field. Each address gets at most one automatic reply a day.', showIf: s => s.autoReplyEnabled === true },
+      ...contactLayoutFields(),
+      ...when(contactCardContentFields(), s => s.showInfo === true),
+      ...when(contactCardLookFields(), s => s.showInfo === true),
+      ...contactFormLookFields(),
     ]),
+  },
+  {
+    type: 'contact_info', label: 'Contact info card', description: 'A card with your address, phone, email, opening hours and social icons. Colours, corners, spacing and icon style are all yours.',
+    Icon: Phone, color: '#0D9488',
+    defaultSettings: { heading: '', cardHeading: 'Get in touch', cardText: 'We are here to help. Reach us any time.', showIcons: true, showSocial: true },
+    allowedBlockTypes: ['info_item'], blockLabel: 'Info line',
+    defaultBlockSettings: INFO_ITEM_DEFAULTS,
+    settingsSchema: withHeading([...contactCardContentFields(), ...contactCardLookFields()]),
   },
   {
     type: 'related_products', label: 'Product Recommendations', description: 'Products shown with the one being viewed — related (same category), complementary (you pick them per product), or a fixed list. Place it on your Product template.',
@@ -1165,6 +1192,7 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'autoplay', kind: 'checkbox', label: 'Play automatically, muted (video)', defaultOff: true, showIf: s => s.kind === 'video' },
     { key: 'loop', kind: 'checkbox', label: 'Repeat the video (video)', defaultOff: true, showIf: s => s.kind === 'video' },
   ],
+  info_item: INFO_ITEM_FIELDS,
   location_item: [
     { key: 'name', kind: 'text', label: 'Name', required: true, maxLength: 80, placeholder: 'Main branch' },
     { key: 'address', kind: 'textarea', label: 'Address', rows: 3, maxLength: 240 },

@@ -146,6 +146,16 @@ export const SECTION_PRESETS: SectionPreset[] = [
         ...[1, 2, 3, 4].map(() => ({ type: 'mosaic_image', settings: { imageUrl: '', colSpan: 1, rowSpan: 1 } })),
       ],
     }) },
+  { id: 'product-tabs-new', type: 'product_tabs', category: 'products', name: 'Product tabs (pills)', description: 'A heading with pill tabs under it: New arrivals, Best sellers, On sale. Change each tab to any collection or category.', mock: 'products',
+    build: () => ({
+      settings: { heading: 'New products', columns: 4, limit: 8, tabStyle: 'pills', tabAlign: 'left' },
+      blocks: [['New arrivals', 'newArrivals'], ['Best sellers', 'bestsellers'], ['On sale', 'onSale']].map(([heading, source]) => ({ type: 'collection_column', settings: { source, heading, limit: 8 } })),
+    }) },
+  { id: 'product-tabs-underline', type: 'product_tabs', category: 'products', name: 'Product tabs (underline)', description: 'Tabs with a thin underline, centred above the products', mock: 'products-3',
+    build: () => ({
+      settings: { heading: 'Shop our range', columns: 3, limit: 6, tabStyle: 'underline', tabAlign: 'center' },
+      blocks: [['New arrivals', 'newArrivals'], ['Best sellers', 'bestsellers'], ['Trending', 'trending']].map(([heading, source]) => ({ type: 'collection_column', settings: { source, heading, limit: 6 } })),
+    }) },
   { id: 'collection-columns-4', type: 'collection_columns', category: 'collections', name: 'Collection columns (4 ranges)', description: 'Four columns, each a range heading with a short list of products: photo, name and price', mock: 'columns',
     build: () => ({
       settings: { columns: 4, gap: 32, showHeadingLine: true, showImage: true, imagePosition: 'left', imageSize: 100, titleLines: 3, showOldPrice: true },
@@ -256,6 +266,28 @@ export const SECTION_PRESETS: SectionPreset[] = [
       { id: 'phone', type: 'phone', label: 'Phone', width: 'half' },
       { id: 'message', type: 'textarea', label: 'Message', required: true },
     ] }) },
+  { id: 'form-contact-split', type: 'contact_form', category: 'forms', name: 'Contact page (info card + form)', description: 'Your address, phone, email and social icons beside a full contact form', mock: 'form',
+    build: () => ({
+      settings: {
+        heading: '', intro: '', formName: 'Contact form', buttonLabel: 'Send', successMessage: 'Thanks! We will get back to you soon.',
+        showInfo: true, infoPosition: 'left', infoWidth: 42, layoutGap: 24, cardHeading: 'Get in Touch !',
+        cardText: 'We are here to help. Whether you have a question about our products, need support or want to work with us, our team is ready to assist you.',
+        showIcons: true, showSocial: true, buttonFull: true,
+        fields: [
+          { id: 'name', type: 'name', label: 'Full Name', placeholder: 'Full Name', required: true },
+          { id: 'email', type: 'email', label: 'Email Address', placeholder: 'Enter your email', required: true },
+          { id: 'phone', type: 'phone', label: 'Phone Number', placeholder: 'Enter your phone number' },
+          { id: 'category', type: 'dropdown', label: 'Category', options: ['General question', 'Order help', 'Wholesale', 'Other'] },
+          { id: 'subject', type: 'text', label: 'Subject', placeholder: 'Subject' },
+          { id: 'message', type: 'textarea', label: 'Comments', placeholder: 'Comments', required: true },
+        ],
+      },
+      blocks: [
+        { type: 'info_item', settings: { kind: 'address', label: '', value: '101, Business Plaza, Internet City' } },
+        { type: 'info_item', settings: { kind: 'phone', label: '', value: '+92 300 1234 567' } },
+        { type: 'info_item', settings: { kind: 'email', label: '', value: 'info@yourstore.com' } },
+      ],
+    }) },
   { id: 'form-wholesale', type: 'contact_form', category: 'forms', name: 'Wholesale request', description: 'Business details and what you want to buy', mock: 'form',
     build: only({ intro: '', formName: 'Wholesale request', buttonLabel: 'Send request', successMessage: 'Thanks! Our team will contact you about wholesale pricing.', fields: [
       { id: 'name', type: 'name', label: 'Contact name', required: true, width: 'half' },
