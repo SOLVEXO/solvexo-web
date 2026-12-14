@@ -718,7 +718,11 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
                     onPersist(next);
                   }}
                   onDuplicate={() => {
-                    const copy = cloneWithoutId(section);
+                    // A duplicate of a library section is its own copy (like Shopify): editing one must not change the other.
+                    const entry = section.type === 'saved_section' ? library.items.find(e => e._id === section.settings?.savedSectionId) : undefined;
+                    const copy = entry
+                      ? { ...(cleanSectionCopy({ type: entry.type, settings: entry.settings, blocks: entry.blocks, colorSchemeId: entry.colorSchemeId, enabled: true }) as unknown as Section), enabled: section.enabled }
+                      : cloneWithoutId(section);
                     const next = [...sections];
                     next.splice(i + 1, 0, copy);
                     onChange(next);
