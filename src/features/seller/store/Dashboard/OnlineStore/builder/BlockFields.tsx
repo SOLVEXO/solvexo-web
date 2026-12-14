@@ -231,8 +231,8 @@ export function BlockFields({ type, settings, onChange, pageOptions, storeId, in
                 <Field label="Icon"><Select aria-label="Badge icon" value={it.icon ?? 'check'} onChange={e => setItems(items.map((x, j) => j === i ? { ...x, icon: e.target.value } : x))}>
                   {TRUST_ICON_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </Select></Field>
-                <Field label="Title"><input className={inp} aria-label="Badge title" value={it.title ?? ''} maxLength={40} onChange={e => setItems(items.map((x, j) => j === i ? { ...x, title: e.target.value } : x))} /></Field>
-                <Field label="Small text (optional)"><input className={inp} aria-label="Badge text" value={it.text ?? ''} maxLength={120} onChange={e => setItems(items.map((x, j) => j === i ? { ...x, text: e.target.value } : x))} /></Field>
+                <Field label="Title"><input className={inp} aria-label="Badge title" value={it.title ?? ''} maxLength={500} onChange={e => setItems(items.map((x, j) => j === i ? { ...x, title: e.target.value } : x))} /></Field>
+                <Field label="Small text (optional)"><input className={inp} aria-label="Badge text" value={it.text ?? ''} maxLength={1000} onChange={e => setItems(items.map((x, j) => j === i ? { ...x, text: e.target.value } : x))} /></Field>
               </div>
             ))}
             {items.length < 6 && (

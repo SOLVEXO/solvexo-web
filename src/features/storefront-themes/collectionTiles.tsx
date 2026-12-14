@@ -143,7 +143,7 @@ export function CollectionTileCard({ tile, colors, fonts, imageRadius: themeImag
   );
 
   const heading = tile.name && (
-    <h3 className="m-0 mt-4 text-lg font-semibold tracking-tight" style={{ fontFamily: fonts.display, color: colors.ink }}>{tile.name}</h3>
+    <h3 data-sx-tt className="m-0 mt-4 text-lg font-semibold tracking-tight" style={{ fontFamily: fonts.display, color: colors.ink }}>{tile.name}</h3>
   );
   const top = (
     <>

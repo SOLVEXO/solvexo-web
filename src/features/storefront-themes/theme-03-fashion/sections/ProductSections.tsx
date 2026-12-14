@@ -97,8 +97,8 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
                     <div className="relative overflow-hidden" style={{ aspectRatio: ratio, background: colors.bgAlt, borderRadius: 16 }}>
                       {c.image && <img src={c.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
                     </div>
-                    <p className="m-0 mt-3 text-base font-medium">{name}</p>
-                    {c.productCount != null && s.showCount !== false && <p className="m-0 mt-0.5 text-sm" style={{ color: colors.inkMuted }}>{ts('pg.products_items', '{{count}} items', { count: c.productCount })}</p>}
+                    <p data-sx-tt className="m-0 mt-3 text-base font-medium">{name}</p>
+                    {c.productCount != null && s.showCount !== false && <p data-sx-tt className="m-0 mt-0.5 text-sm" style={{ color: colors.inkMuted }}>{ts('pg.products_items', '{{count}} items', { count: c.productCount })}</p>}
                   </Link>
                 </li>
               );
@@ -110,8 +110,8 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
                     {c.image && <img src={c.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />}
                   </div>
                   <div className="min-w-0 flex-1 p-5">
-                    <p className="m-0 truncate text-base font-medium">{name}</p>
-                    {c.productCount != null && s.showCount !== false && <p className="m-0 mt-0.5 text-sm" style={{ color: colors.inkMuted }}>{ts('pg.products_items', '{{count}} items', { count: c.productCount })}</p>}
+                    <p data-sx-tt className="m-0 truncate text-base font-medium">{name}</p>
+                    {c.productCount != null && s.showCount !== false && <p data-sx-tt className="m-0 mt-0.5 text-sm" style={{ color: colors.inkMuted }}>{ts('pg.products_items', '{{count}} items', { count: c.productCount })}</p>}
                   </div>
                 </Link>
               </li>
