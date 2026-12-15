@@ -87,7 +87,8 @@ export function sideBannerOf(settings: Settings) {
  * so the banner takes the picture's own shape; `fill` crops it to the banner's box. All pictures share one grid cell, so the
  * banner is as tall as the tallest one and nothing jumps when they change.
  */
-function BannerSlides({ images, full, overlay, overlayColor }: { images: string[]; full: boolean; overlay: number; overlayColor: string }) {
+function BannerSlides({ images, mode, overlay, overlayColor }: { images: string[]; mode: 'natural' | 'contain' | 'cover'; overlay: number; overlayColor: string }) {
+  const full = mode === 'natural';
   const [idx, setIdx] = useState(0);
   const many = images.length > 1;
   useEffect(() => {
@@ -97,16 +98,16 @@ function BannerSlides({ images, full, overlay, overlayColor }: { images: string[
     const id = window.setInterval(() => setIdx(i => (i + 1) % images.length), 5000);
     return () => window.clearInterval(id);
   }, [many, images.length]);
-  const layer: CSSProperties = full ? { display: 'grid' } : { position: 'absolute', inset: 0, display: 'grid' };
+  const layer: CSSProperties = full ? { display: 'grid', borderRadius: 'inherit', overflow: 'hidden' } : { position: 'absolute', inset: 0, display: 'grid', borderRadius: 'inherit', overflow: 'hidden' };
   return (
     <>
       <div style={layer}>
         {images.map((src, i) => (
           <img key={src + i} src={src} alt="" loading={i === 0 ? 'eager' : 'lazy'}
-            style={{ gridArea: '1 / 1', width: '100%', height: full ? 'auto' : '100%', display: 'block', objectFit: full ? undefined : 'cover', opacity: i === idx ? 1 : 0, transition: 'opacity .6s ease' }} />
+            style={{ gridArea: '1 / 1', width: '100%', height: full ? 'auto' : '100%', display: 'block', objectFit: full ? undefined : mode, opacity: i === idx ? 1 : 0, transition: 'opacity .6s ease' }} />
         ))}
       </div>
-      {overlay > 0 && <div aria-hidden style={{ position: 'absolute', inset: 0, background: overlayColor, opacity: overlay / 100 }} />}
+      {overlay > 0 && <div aria-hidden style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', background: overlayColor, opacity: overlay / 100 }} />}
       {many && (
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 10, zIndex: 3, display: 'flex', justifyContent: 'center', gap: 6 }}>
           {images.map((_, i) => (
@@ -142,7 +143,8 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
   const overlay = whole(settings.sideBannerOverlay, 0, 90) ?? look?.overlay ?? 28;
   const headingSize = whole(settings.sideBannerHeadingSize, 12, 96);
   const textSize = whole(settings.sideBannerTextSize, 10, 40);
-  const heightPx = settings.sideBannerHeight === 'custom' ? whole(settings.sideBannerHeightPx, 120, 1400) : null;
+  const heightMode = oneOf(settings.sideBannerHeight, ['match', 'picture', 'custom'] as const, 'match');
+  const heightPx = heightMode === 'custom' ? whole(settings.sideBannerHeightPx, 120, 1400) : null;
   const align = oneOf(settings.sideBannerAlign, ['left', 'center', 'right'] as const, look?.align ?? 'center');
   const valign = oneOf(settings.sideBannerValign, ['top', 'center', 'bottom'] as const, look?.valign ?? 'bottom');
   const btnStyle = oneOf(settings.sideBannerButtonStyle, ['solid', 'outline', 'link'] as const, 'solid');
@@ -170,9 +172,13 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
       : <a href={t.href ?? '#'} {...newTabProps(t)} style={{ textDecoration: 'none', position: 'relative', zIndex: 2 }}>{el}</a>;
   };
 
-  const full = fit === 'full' && tile.images.length > 0 && !heightPx;
+  // 'picture' = the banner is as tall as the picture itself (the whole picture, nothing cropped). 'match' / custom = a box of the
+  // products' height (or the seller's own height): the picture then either fits whole inside it or fills it.
+  const full = heightMode === 'picture' && tile.images.length > 0;
+  const slideMode = full ? 'natural' : fit === 'full' ? 'contain' : 'cover';
+  const stickyText = settings.sideBannerStickyText === true && !stacked;
   const bannerClass = [
-    'relative overflow-hidden',
+    'relative',
     full ? '' : 'flex flex-col',
     full ? '' : stacked ? 'min-h-[220px] md:min-h-[260px]' : 'min-h-[320px] md:min-h-[460px]',
     heightPx ? 'md:!h-[var(--sb-h)] md:!min-h-0' : '',
@@ -188,6 +194,7 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
     ...(look?.border ? { border: look.border } : {}),
     ...(look?.shadow ? { boxShadow: look.shadow } : {}),
     ...(look?.minHeight && !stacked && !heightPx && !full ? { minHeight: look.minHeight } : {}),
+    overflow: 'clip',
     alignSelf: heightPx || full ? 'start' : 'stretch',
     ...(heightPx ? { '--sb-h': `${heightPx}px` } : {}),
   } as CSSProperties;
@@ -200,10 +207,16 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
     padding: look?.pad ?? 24,
     alignItems: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center',
     textAlign: align,
-    justifyContent: valign === 'top' ? 'flex-start' : valign === 'center' ? 'center' : 'flex-end',
+    justifyContent: 'flex-start',
     pointerEvents: 'none',
   } as CSSProperties;
   const clickable = { pointerEvents: 'auto' } as CSSProperties;
+  const groupStyle = {
+    display: 'flex', flexDirection: 'column', gap: 16, maxWidth: '100%',
+    alignItems: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center',
+    marginTop: valign === 'top' ? 0 : 'auto', marginBottom: valign === 'bottom' ? 0 : 'auto',
+    ...(stickyText ? { position: 'sticky', top: 96 } : {}),
+  } as CSSProperties;
 
   const wrapperClass = stacked
     ? 'mx-auto grid items-start md:grid-cols-1'
@@ -219,11 +232,12 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
       <style>{`@media (min-width:768px){.sx-sb-side{grid-template-columns:var(--sb-cols)}}`}</style>
       <div className={`${wrapperClass} ${stacked ? '' : 'sx-sb-side'}`} style={wrapperStyle}>
         <div className={bannerClass} style={bannerStyle}>
-          {onImage && <BannerSlides images={tile.images} full={full} overlay={overlay} overlayColor={hex(settings.sideBannerOverlayColor) || '#000000'} />}
+          {onImage && <BannerSlides images={tile.images} mode={slideMode} overlay={overlay} overlayColor={hex(settings.sideBannerOverlayColor) || '#000000'} />}
           {wholeLink && target && (target.to
             ? <Link to={target.to} {...newTabProps(target)} aria-label={tile.heading || tile.button} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />
             : <a href={target.href ?? '#'} {...newTabProps(target)} aria-label={tile.heading || tile.button} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />)}
           <div style={contentStyle}>
+          <div style={groupStyle}>
           {tile.eyebrow && (look?.eyebrow === 'pill'
             ? <p style={{ position: 'relative', margin: 0, display: 'inline-block', padding: '5px 12px', borderRadius: 999, background: look.eyebrowBg || fg, color: look.eyebrowFg || bg, fontSize: 12, fontWeight: 700, unicodeBidi: 'plaintext' }}>{tile.eyebrow}</p>
             : <p style={{ position: 'relative', margin: 0, display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: look?.eyebrowFg || fg, opacity: look?.eyebrowFg ? 1 : .85, unicodeBidi: 'plaintext' }}>
@@ -243,6 +257,7 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
               {tile.button2 && button(tile.button2, target2)}
             </div>
           )}
+          </div>
           </div>
         </div>
         <div className={`min-w-0 order-2 ${bannerFirstOnDesktop ? 'md:order-2' : 'md:order-1'}`}>{inner}</div>

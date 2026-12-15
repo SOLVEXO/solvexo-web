@@ -58,12 +58,24 @@ describe('Featured Products side banner', () => {
     expect(box.style.color).toBe('rgb(255, 0, 0)');
   });
 
-  it('shows the whole picture by default, and several pictures get dots', () => {
-    const { container } = wrap(<WithSideBanner settings={{ columns: 4, sideBannerOn: true, sideBannerHeading: 'P', sideBannerImage: 'https://cdn.test/a.jpg', sideBannerImages: ['https://cdn.test/b.jpg', 'http://bad.test/c.jpg'] }} colors={colors} render={probe} />);
+  it('follows the picture when asked, and several pictures get dots', () => {
+    const { container } = wrap(<WithSideBanner settings={{ columns: 4, sideBannerOn: true, sideBannerHeading: 'P', sideBannerHeight: 'picture', sideBannerImage: 'https://cdn.test/a.jpg', sideBannerImages: ['https://cdn.test/b.jpg', 'http://bad.test/c.jpg'] }} colors={colors} render={probe} />);
     const imgs = container.querySelectorAll('img');
     expect(imgs.length).toBe(2);
     expect((imgs[0] as HTMLElement).style.height).toBe('auto');
     expect(container.querySelectorAll('button[aria-label^="Picture"]').length).toBe(2);
+  });
+
+  it('by default the banner is as tall as the products and the whole picture fits inside', () => {
+    const { container } = wrap(<WithSideBanner settings={{ columns: 4, sideBannerOn: true, sideBannerHeading: 'P', sideBannerImage: 'https://cdn.test/a.jpg' }} colors={colors} render={probe} />);
+    const img = container.querySelector('img') as HTMLElement;
+    expect(img.style.objectFit).toBe('contain');
+    expect(img.style.height).toBe('100%');
+  });
+
+  it('can keep the text in view while the products scroll', () => {
+    const { getByText } = wrap(<WithSideBanner settings={{ columns: 4, sideBannerOn: true, sideBannerHeading: 'Sticky', sideBannerStickyText: true }} colors={colors} render={probe} />);
+    expect((getByText('Sticky').parentElement as HTMLElement).style.position).toBe('sticky');
   });
 
   it('can crop the picture to fill the banner when the seller asks', () => {
