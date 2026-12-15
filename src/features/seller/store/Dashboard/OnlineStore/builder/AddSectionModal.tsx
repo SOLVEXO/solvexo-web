@@ -37,6 +37,12 @@ function Mock({ kind }: { kind: PresetMock }) {
         const n = kind === 'products' ? 4 : 3;
         return <span className="flex flex-col gap-1.5 w-full">{bar(40)}<span className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>{Array.from({ length: n }, (_, i) => <span key={i} className="flex flex-col gap-1">{box(kind === 'products' ? 30 : 38)}{bar('70%', 3, INK, 0.6)}{bar('40%', 3, INK, 0.35)}</span>)}</span></span>;
       }
+      case 'products-banner': case 'products-banner-right': {
+        const side = box(70, <span className="flex flex-col gap-1.5 w-full pl-2">{bar(34, 4, '#fff')}<span className="block rounded-full" style={{ width: 20, height: 6, background: '#fff' }} /></span>, '#5f7584');
+        const grid = <span className="grid grid-cols-3 gap-1.5 w-full">{Array.from({ length: 6 }, (_, i) => <span key={i} className="flex flex-col gap-1">{box(26)}{bar('70%', 3, INK, 0.6)}</span>)}</span>;
+        return <span className="flex gap-1.5 w-full items-start">{kind === 'products-banner' ? <><span className="w-[28%]">{side}</span>{grid}</> : <>{grid}<span className="w-[28%]">{side}</span></>}</span>;
+      }
+      case 'products-banner-top': return <span className="flex flex-col gap-1.5 w-full">{box(26, <span className="flex items-center gap-2">{bar(50, 4, '#fff')}<span className="block rounded-full" style={{ width: 18, height: 6, background: '#fff' }} /></span>, '#5f7584')}<span className="grid grid-cols-4 gap-1.5">{[0, 1, 2, 3].map(i => <span key={i} className="flex flex-col gap-1">{box(28)}{bar('70%', 3, INK, 0.6)}</span>)}</span></span>;
       case 'spotlight': return <span className="grid grid-cols-2 gap-2 w-full items-center">{box(56)}<span className="flex flex-col gap-1.5">{bar('80%', 5)}{bar('40%', 4, INK, 0.6)}<span className="block rounded-full" style={{ width: 34, height: 9, background: INK }} /></span></span>;
       case 'tiles': return <span className="flex flex-col gap-1.5 w-full">{bar(44)}<span className="grid grid-cols-3 gap-1.5">{[0, 1, 2].map(i => <span key={i} className="relative">{box(40)}<span className="absolute left-1 bottom-1">{bar(18, 3, '#fff')}</span></span>)}</span></span>;
       case 'badges': return <span className="grid grid-cols-4 gap-1.5 w-full">{[0, 1, 2, 3].map(i => <span key={i} className="flex flex-col items-center gap-1"><span className="block rounded-full" style={{ width: 13, height: 13, border: `1.5px solid ${INK}` }} />{bar('80%', 3, INK, 0.55)}</span>)}</span>;

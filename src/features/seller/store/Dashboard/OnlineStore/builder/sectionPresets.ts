@@ -3,6 +3,7 @@ import type { SectionType } from '@/api/services/storefrontTypes';
 export type PresetCategory = 'banners' | 'products' | 'collections' | 'trust' | 'story' | 'reviews' | 'marketing' | 'forms';
 export type PresetMock =
   | 'banner' | 'banner-left' | 'strip' | 'slides' | 'countdown' | 'products' | 'products-3' | 'spotlight' | 'tiles'
+  | 'products-banner' | 'products-banner-right' | 'products-banner-top'
   | 'badges' | 'columns' | 'steps' | 'rows' | 'text' | 'quotes' | 'gallery' | 'newsletter' | 'marquee' | 'faq' | 'blog' | 'video' | 'form';
 
 export interface SectionPreset {
@@ -95,6 +96,12 @@ export const SECTION_PRESETS: SectionPreset[] = [
     build: only({ heading: 'New arrivals', source: 'newArrivals', limit: 8, columns: 4 }) },
   { id: 'products-best', type: 'featured_products', category: 'products', name: 'Best sellers', description: 'Your top sellers, 3 large cards per row', mock: 'products-3',
     build: only({ heading: 'Best sellers', source: 'bestsellers', limit: 6, columns: 3 }) },
+  { id: 'products-banner-left', type: 'featured_products', category: 'products', name: 'Products with banner (banner on the left)', description: 'A tall picture banner beside a grid of products. Move it, resize it and change every word afterwards.', mock: 'products-banner',
+    build: only({ heading: 'Shop the collection', source: 'bestsellers', limit: 6, columns: 4, sideBannerOn: true, sideBannerPosition: 'left', sideBannerSpan: 1, sideBannerHeight: 'match', sideBannerHeading: 'Play with passion', sideBannerText: 'Gear picked for every game.', sideBannerButton: 'Shop collection', sideBannerLink: shopLink, sideBannerMobile: 'above' }) },
+  { id: 'products-banner-right', type: 'featured_products', category: 'products', name: 'Products with banner (banner on the right)', description: 'Products first, a picture banner on the right side', mock: 'products-banner-right',
+    build: only({ heading: 'Shop the collection', source: 'bestsellers', limit: 6, columns: 4, sideBannerOn: true, sideBannerPosition: 'right', sideBannerSpan: 1, sideBannerHeight: 'match', sideBannerHeading: 'New season', sideBannerText: 'Fresh picks just landed.', sideBannerButton: 'Shop now', sideBannerLink: shopLink, sideBannerMobile: 'above' }) },
+  { id: 'products-banner-top', type: 'featured_products', category: 'products', name: 'Products with banner (banner above)', description: 'A wide picture banner above a row of products', mock: 'products-banner-top',
+    build: only({ heading: 'Shop the collection', source: 'newArrivals', limit: 4, columns: 4, sideBannerOn: true, sideBannerPosition: 'top', sideBannerHeading: 'Weekend offer', sideBannerText: 'Up to 30% off selected items.', sideBannerButton: 'Shop the offer', sideBannerLink: shopLink, sideBannerMobile: 'above' }) },
   { id: 'related-also-like', type: 'related_products', category: 'products', name: 'You may also like', description: 'Other products from the same category (product page only)', mock: 'products',
     build: only({ heading: 'You may also like', source: 'related', limit: 4, columns: 4 }) },
   { id: 'related-complete-look', type: 'related_products', category: 'products', name: 'Complete the look', description: 'Products you pick to go with each product (product page only)', mock: 'products-3',
