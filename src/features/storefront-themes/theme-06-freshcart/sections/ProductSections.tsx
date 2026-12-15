@@ -1,4 +1,5 @@
 import { WithSideBanner } from '../../WithSideBanner';
+import { sideBannerLookFor } from '../../sideBannerLooks';
 import { freshcartTheme as sbTheme } from '../theme.config';
 import { ProductTabsSection } from '../../ProductTabsSection';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -109,6 +110,6 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
   );
 }
 
-registerFreshcartSection('featured_products', (section, _b, colors) => <WithSideBanner settings={section.settings} colors={colors} look={{ radius: sbTheme.imageRadiusPx, buttonRadius: sbTheme.buttonRadiusPx, font: sbTheme.fonts.display }} render={st => <CardOverridesProvider settings={st}><FeaturedProducts settings={st} colors={colors} /></CardOverridesProvider>} />);
+registerFreshcartSection('featured_products', (section, _b, colors) => <WithSideBanner settings={section.settings} colors={colors} look={sideBannerLookFor('freshcart', sbTheme)} render={st => <CardOverridesProvider settings={st}><FeaturedProducts settings={st} colors={colors} /></CardOverridesProvider>} />);
 registerFreshcartSection('product_tabs', (section, blocks, colors) => <CardOverridesProvider settings={section.settings}><ProductTabsSection section={section} blocks={blocks} colors={colors} Shell={SectionShell} renderCard={(p, currency) => <FreshcartProductCard key={p._id} product={p} currency={currency} />} /></CardOverridesProvider>);
 registerFreshcartSection('featured_category_grid', (section, _b, colors) => <CategoryGrid settings={section.settings} colors={colors} />);

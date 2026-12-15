@@ -1,4 +1,5 @@
 import { WithSideBanner } from '../../WithSideBanner';
+import { sideBannerLookFor } from '../../sideBannerLooks';
 import { ledupTheme as sbTheme } from '../theme.config';
 import { ProductTabsSection } from '../../ProductTabsSection';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -128,6 +129,6 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
   );
 }
 
-registerLedupSection('featured_products', (section, _b, colors) => <WithSideBanner settings={section.settings} colors={colors} look={{ radius: sbTheme.imageRadiusPx, buttonRadius: sbTheme.buttonRadiusPx, font: sbTheme.fonts.display, weight: 500 }} render={st => <CardOverridesProvider settings={st}><FeaturedProducts settings={st} colors={colors} /></CardOverridesProvider>} />);
+registerLedupSection('featured_products', (section, _b, colors) => <WithSideBanner settings={section.settings} colors={colors} look={sideBannerLookFor('ledup', sbTheme)} render={st => <CardOverridesProvider settings={st}><FeaturedProducts settings={st} colors={colors} /></CardOverridesProvider>} />);
 registerLedupSection('product_tabs', (section, blocks, colors) => <CardOverridesProvider settings={section.settings}><ProductTabsSection section={section} blocks={blocks} colors={colors} Shell={SectionShell} renderCard={(p, currency) => <LedupProductCard key={p._id} product={p} currency={currency} />} /></CardOverridesProvider>);
 registerLedupSection('featured_category_grid', (section, _b, colors) => <CategoryGrid settings={section.settings} colors={colors} />);

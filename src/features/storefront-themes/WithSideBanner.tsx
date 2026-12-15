@@ -25,6 +25,32 @@ export type SideBannerLook = {
   weight?: number;
   /** Upper-case heading and buttons. */
   upper?: boolean;
+  /** The theme's own signature for the banner. Every one is only a DEFAULT: whatever the seller sets in the section wins. */
+  /** Background and text colour when there is no picture (for example a dark navy or black panel). */
+  bg?: string;
+  fg?: string;
+  /** Inner space around the text, px. */
+  pad?: number;
+  /** CSS border and shadow of the banner. */
+  border?: string;
+  shadow?: string;
+  /** Default button colours (filled look). */
+  buttonBg?: string;
+  buttonText?: string;
+  /** Small label: plain text, a filled pill, or text with a short line in front. */
+  eyebrow?: 'plain' | 'pill' | 'line';
+  eyebrowBg?: string;
+  eyebrowFg?: string;
+  /** CSS font-size of the heading when the seller sets no size, and its letter spacing. */
+  headingSize?: string;
+  tracking?: string;
+  /** Where the text sits when the seller has not chosen. */
+  align?: 'left' | 'center' | 'right';
+  valign?: 'top' | 'center' | 'bottom';
+  /** Dark layer over a picture, 0-90. */
+  overlay?: number;
+  /** Minimum height on desktop, px. */
+  minHeight?: number;
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- seller-authored section settings
 type Settings = Record<string, any>;
@@ -68,16 +94,16 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
   const inner = render({ ...settings, columns: productCols });
 
   const onImage = !!tile.image;
-  const fg = hex(settings.sideBannerTextColor) || (onImage ? '#FFFFFF' : colors.ink);
-  const bg = hex(settings.sideBannerBg) || colors.bgAlt || '#EEEEEE';
+  const fg = hex(settings.sideBannerTextColor) || (onImage ? '#FFFFFF' : look?.fg || colors.ink);
+  const bg = hex(settings.sideBannerBg) || look?.bg || colors.bgAlt || '#EEEEEE';
   const radius = whole(settings.sideBannerRadius, 0, 80);
   const gap = whole(settings.sideBannerGap, 0, 120) ?? 24;
-  const overlay = whole(settings.sideBannerOverlay, 0, 90) ?? 28;
+  const overlay = whole(settings.sideBannerOverlay, 0, 90) ?? look?.overlay ?? 28;
   const headingSize = whole(settings.sideBannerHeadingSize, 12, 96);
   const textSize = whole(settings.sideBannerTextSize, 10, 40);
   const heightPx = settings.sideBannerHeight === 'custom' ? whole(settings.sideBannerHeightPx, 120, 1400) : null;
-  const align = oneOf(settings.sideBannerAlign, ['left', 'center', 'right'] as const, 'center');
-  const valign = oneOf(settings.sideBannerValign, ['top', 'center', 'bottom'] as const, 'bottom');
+  const align = oneOf(settings.sideBannerAlign, ['left', 'center', 'right'] as const, look?.align ?? 'center');
+  const valign = oneOf(settings.sideBannerValign, ['top', 'center', 'bottom'] as const, look?.valign ?? 'bottom');
   const btnStyle = oneOf(settings.sideBannerButtonStyle, ['solid', 'outline', 'link'] as const, 'solid');
   const btnBg = hex(settings.sideBannerButtonBg);
   const btnText = hex(settings.sideBannerButtonText);
@@ -92,7 +118,8 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
     const base: CSSProperties = { display: 'inline-block', fontWeight: 600, borderRadius: radiusPx, textTransform: look?.upper ? 'uppercase' : undefined, letterSpacing: look?.upper ? '.04em' : undefined, lineHeight: 1.2 };
     if (btnStyle === 'link') return { ...base, padding: '4px 0', borderRadius: 0, color: btnText || fg, textDecoration: 'underline', textUnderlineOffset: 4 };
     if (btnStyle === 'outline') return { ...base, padding: '10px 24px', border: `2px solid ${btnBg || fg}`, color: btnText || fg, background: 'transparent' };
-    return { ...base, padding: '12px 26px', background: btnBg || (onImage ? '#FFFFFF' : fg === '#FFFFFF' ? '#FFFFFF' : colors.ink), color: btnText || (onImage || fg === '#FFFFFF' ? '#111111' : '#FFFFFF') };
+    const themed = !!look?.buttonBg;
+    return { ...base, padding: '12px 26px', background: btnBg || (themed ? look?.buttonBg : onImage ? '#FFFFFF' : fg === '#FFFFFF' ? '#FFFFFF' : colors.ink), color: btnText || (themed ? look?.buttonText || '#FFFFFF' : onImage || fg === '#FFFFFF' ? '#111111' : '#FFFFFF') };
   };
   const button = (label: string, t: ReturnType<typeof resolveLink> | null) => {
     const el = <span style={buttonStyle()}>{label}</span>;
@@ -103,7 +130,8 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
   };
 
   const bannerClass = [
-    'relative flex flex-col gap-4 overflow-hidden p-6',
+    'relative flex flex-col gap-4 overflow-hidden',
+    look?.pad ? '' : 'p-6',
     stacked ? 'min-h-[220px] md:min-h-[260px]' : 'min-h-[320px] md:min-h-[460px]',
     heightPx ? 'md:!h-[var(--sb-h)] md:!min-h-0' : '',
     mobile === 'below' ? 'order-3' : 'order-1',
@@ -115,6 +143,10 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
     borderRadius: radius !== null ? radius : px(look?.radius, '16px'),
     background: bg,
     color: fg,
+    ...(look?.pad ? { padding: look.pad } : {}),
+    ...(look?.border ? { border: look.border } : {}),
+    ...(look?.shadow ? { boxShadow: look.shadow } : {}),
+    ...(look?.minHeight && !stacked && !heightPx ? { minHeight: look.minHeight } : {}),
     alignSelf: heightPx ? 'start' : 'stretch',
     alignItems: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center',
     textAlign: align,
@@ -141,10 +173,14 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
           {wholeLink && target && (target.to
             ? <Link to={target.to} {...newTabProps(target)} aria-label={tile.heading || tile.button} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />
             : <a href={target.href ?? '#'} {...newTabProps(target)} aria-label={tile.heading || tile.button} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />)}
-          {tile.eyebrow && <p style={{ position: 'relative', margin: 0, fontSize: 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', opacity: .85, unicodeBidi: 'plaintext' }}>{tile.eyebrow}</p>}
+          {tile.eyebrow && (look?.eyebrow === 'pill'
+            ? <p style={{ position: 'relative', margin: 0, display: 'inline-block', padding: '5px 12px', borderRadius: 999, background: look.eyebrowBg || fg, color: look.eyebrowFg || bg, fontSize: 12, fontWeight: 700, unicodeBidi: 'plaintext' }}>{tile.eyebrow}</p>
+            : <p style={{ position: 'relative', margin: 0, display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: look?.eyebrowFg, opacity: look?.eyebrowFg ? 1 : .85, unicodeBidi: 'plaintext' }}>
+              {look?.eyebrow === 'line' && <span aria-hidden style={{ width: 22, height: 2, background: look.eyebrowFg || fg, flex: 'none' }} />}{tile.eyebrow}
+            </p>)}
           {tile.heading && (
             <h3 style={{
-              position: 'relative', margin: 0, fontSize: headingSize ? `${headingSize}px` : 'clamp(22px,2.4vw,32px)', lineHeight: 1.15,
+              position: 'relative', margin: 0, fontSize: headingSize ? `${headingSize}px` : look?.headingSize || 'clamp(22px,2.4vw,32px)', lineHeight: 1.15, letterSpacing: look?.tracking,
               fontWeight: look?.weight ?? 700, fontFamily: look?.font, textTransform: look?.upper ? 'uppercase' : undefined,
               unicodeBidi: 'plaintext', overflowWrap: 'break-word', maxWidth: '100%',
             }}>{tile.heading}</h3>
