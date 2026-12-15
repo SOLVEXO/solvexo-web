@@ -54,14 +54,16 @@ export function BrowsePagination({ page, totalPages, onPage }: { page: number; t
     else if (nums[nums.length - 1] !== '…') nums.push('…');
   }
   const cell = 'grid h-11 min-w-11 cursor-pointer place-items-center rounded-full px-3 text-sm font-medium transition-colors';
-  const idle = { border: `1px solid ${t.colors.border}`, color: t.colors.ink, background: 'transparent', fontFamily: t.fonts.body } as const;
+  // Follows the surrounding section's text colour (not the theme's page colours), so it stays readable on any section background.
+  const idle = { border: '1px solid color-mix(in srgb, currentColor 35%, transparent)', color: 'inherit', background: 'transparent', fontFamily: t.fonts.body } as const;
+  const current = { ...idle, border: '2px solid currentColor', background: 'color-mix(in srgb, currentColor 18%, transparent)', fontWeight: 700 } as const;
   return (
     <nav aria-label={tr('browse.pagination', 'Pagination')} className="mt-14 flex flex-wrap items-center justify-center gap-2">
       <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label={tr('browse.prevPage', 'Previous page')} className={`${cell} disabled:cursor-not-allowed disabled:opacity-40`} style={idle}>{tr('orders.previous', 'Previous')}</button>
       {nums.map((n, i) => n === '…'
-        ? <span key={`e${i}`} className="grid h-11 min-w-8 place-items-center text-sm" style={{ color: t.colors.inkMuted }}>…</span>
+        ? <span key={`e${i}`} className="grid h-11 min-w-8 place-items-center text-sm" style={{ opacity: 0.7 }}>…</span>
         : <button key={n} type="button" onClick={() => onPage(n)} aria-label={ts('pg.page_n', 'Page {{n}}', { n })} aria-current={n === page ? 'page' : undefined} className={cell}
-            style={n === page ? { ...idle, background: t.colors.accent, color: t.colors.accentInk, borderColor: t.colors.accent } : idle}>{n}</button>)}
+            style={n === page ? current : idle}>{n}</button>)}
       <button type="button" disabled={page >= totalPages} onClick={() => onPage(page + 1)} aria-label={tr('browse.nextPage', 'Next page')} className={`${cell} disabled:cursor-not-allowed disabled:opacity-40`} style={idle}>{tr('orders.next', 'Next')}</button>
     </nav>
   );
