@@ -3,6 +3,7 @@ import { newTabProps } from '@/features/storefront-themes/linkTarget';
 import { Link } from 'react-router-dom';
 import type { Block, Section } from '@/api/services/storefrontTypes';
 import { usePublicCollectionsOrNull } from './core/hooks/usePublicLists';
+import { useStoreCategoryTree } from '@/hooks/store/useStoreCategoryTree';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { handleOf } from '@/utils/activeStoreText';
 import { imageFit } from './imageFit';
@@ -22,6 +23,9 @@ export interface CollectionTileData {
   collectionId?: string;
   /** Where the image / title go (the collection page). */
   to?: string;
+  /** Outside address (web link, email, phone, document) when the seller linked the tile to one. */
+  href?: string;
+  newTab?: boolean;
   ctaText: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- seller-authored link JSON
   ctaLink?: any;
@@ -30,10 +34,12 @@ export interface CollectionTileData {
 /** Loads the store's collections and merges them with the section's hand-made tiles.
  *  No tiles added = the automatic list (first `limit` collections). Tiles added = exactly those tiles, in order. */
 export function useCollectionTiles(section: Section, blocks: Block[]): CollectionTileData[] | null {
-  const { store } = useStorefront();
+  const { store, resolveLink } = useStorefront();
   const items = usePublicCollectionsOrNull(store.storeId);
+  const { tree } = useStoreCategoryTree(store.storeId);
   const limit = Math.min(24, Math.max(1, Number(section.settings.limit) || 6));
   const showDesc = section.settings.showDescription === true;
+  const flatCats = useMemo(() => tree.flatMap(n => [n, ...(n.children ?? [])]), [tree]);
   return useMemo(() => {
     if (!items) return null;
     const manual = blocks.filter(b => b.type === 'collection_item' && b.enabled !== false);
@@ -46,20 +52,25 @@ export function useCollectionTiles(section: Section, blocks: Block[]): Collectio
     manual.forEach((b, i) => {
       const s = b.settings ?? {};
       const c = s.collectionId ? items.find(x => x._id === s.collectionId) : undefined;
-      const name = String(s.title ?? '').trim() || c?.name || '';
-      const image = String(s.imageUrl ?? '').trim() || c?.image || '';
+      // A tile can stand for a category instead of a collection.
+      const cat = !c && s.categoryId ? flatCats.find(x => x._id === s.categoryId) : undefined;
+      const name = String(s.title ?? '').trim() || c?.name || cat?.name || '';
+      const image = String(s.imageUrl ?? '').trim() || c?.image || cat?.image || '';
       const icon = String(s.icon ?? '').trim();
       if (!name && !image && !icon) return; // an empty tile (nothing picked, nothing typed) is skipped
+      // Where the tile goes: the seller's own link first, then the picked collection, then the picked category.
+      const own = s.tileLink && typeof s.tileLink === 'object' && s.tileLink.linkType ? resolveLink(s.tileLink) : null;
+      const to = own?.to ?? (own?.href ? undefined : c ? `/collections/${handleOf(c)}` : cat ? `/category/${cat.slug || cat._id}` : undefined);
       out.push({
         key: String(b._id ?? i), blockId: String(b._id ?? i), collectionId: c?._id, name,
-        description: String(s.description ?? '').trim() || (showDesc ? c?.description ?? '' : ''),
-        image, icon, to: c ? `/collections/${handleOf(c)}` : undefined,
+        description: String(s.description ?? '').trim() || (showDesc ? c?.description ?? cat?.description ?? '' : ''),
+        image, icon, to, href: own?.href, newTab: own?.newTab,
         ctaText: String(s.ctaText ?? '').trim(), ctaLink: s.ctaLink,
       });
     });
     // tiles the seller added but has not filled in yet must not hide every collection: show the automatic list until one is filled
     return out.length === 0 ? automatic() : out;
-  }, [items, blocks, limit, showDesc]);
+  }, [items, blocks, limit, showDesc, flatCats, resolveLink]);
 }
 
 export interface TileColors { ink: string; inkMuted: string; bg: string; bgAlt: string; border: string; accent: string; accentInk?: string }
@@ -131,14 +142,14 @@ export function CollectionTileCard({ tile, colors, fonts, imageRadius: themeImag
   const visual = hasImage ? (
     <div className="relative overflow-hidden" style={{ ...fit.box, width: '100%', background: colors.bgAlt, borderRadius: imageRadius, ...(circle ? { maxWidth: 220, marginInline: 'auto' } : {}) }}>
       <img src={tile.image} alt={tile.name} loading="lazy" onError={() => setErrored(true)} className="transition-transform duration-700 group-hover:scale-105" style={fit.img} />
-      {!opts.simple && tile.to && arrow}
+      {!opts.simple && (tile.to || tile.href) && arrow}
     </div>
   ) : Icon ? (
     <div aria-hidden style={{ width: 56, height: 56, display: 'grid', placeItems: 'center', borderRadius: imageRadius, background: colors.bgAlt, color: colors.accent, marginInline: opts.center ? 'auto' : undefined }}><Icon size={28} /></div>
   ) : tile.blockId ? null : (
     <div className="relative overflow-hidden" style={{ ...fit.box, width: '100%', background: colors.bgAlt, borderRadius: imageRadius, display: 'grid', placeItems: 'center', ...(circle ? { maxWidth: 220, marginInline: 'auto' } : {}) }}>
       <span className={`${fallbackClass ?? ''} p-4 text-center text-2xl`} style={{ color: colors.inkMuted }}>{tile.name}</span>
-      {!opts.simple && tile.to && arrow}
+      {!opts.simple && (tile.to || tile.href) && arrow}
     </div>
   );
 
@@ -187,7 +198,9 @@ export function CollectionTileCard({ tile, colors, fonts, imageRadius: themeImag
     )
     : tile.to
       ? <Link to={tile.to} className="group block no-underline" style={{ color: colors.ink, width: '100%' }}>{top}</Link>
-      : <div className="group block" style={{ width: '100%' }}>{top}</div>;
+      : tile.href
+        ? <a href={tile.href} className="group block no-underline" style={{ color: colors.ink, width: '100%' }} {...(tile.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{top}</a>
+        : <div className="group block" style={{ width: '100%' }}>{top}</div>;
 
   const pickedStyle: CSSProperties = picking && selected
     ? { outline: `2px solid ${colors.accent}`, outlineOffset: 2, ...(boxed ? {} : { borderRadius: imageRadius }) }
