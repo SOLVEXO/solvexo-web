@@ -39,6 +39,7 @@ import { PageSectionsEditor } from '../builder/PageSectionsEditor';
 import { VersionHistoryModal } from '../builder/VersionHistoryModal';
 import { useEditorState } from '../builder/editor/useEditorState';
 import { useAutosave } from '../builder/editor/useAutosave';
+import { ensureIds } from '../builder/clientIds';
 import { useUndoRedoShortcuts } from '../builder/editor/useUndoRedoShortcuts';
 import { ThemeLivePreview, prefetchPreviewData } from './ThemeLivePreview';
 import { DeviceStage } from './DeviceStage';
@@ -1531,7 +1532,7 @@ export function ThemeCustomizePage() {
               onDrillChange={setSectionDrilled}
               onHoverSection={setHoverSectionId}
               sections={editor.workingCopy ?? []}
-              onChange={editor.edit}
+              onChange={next => editor.edit(ensureIds(next))}
               onPersist={handlePersist}
               pageOptions={pageOptions}
               storeId={storeId}

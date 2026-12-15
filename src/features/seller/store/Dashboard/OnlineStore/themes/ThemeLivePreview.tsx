@@ -1,6 +1,6 @@
 import '@/features/storefront-themes/editorThemes';
 import { globalTypographyCss } from '@/features/storefront-themes/globalTypography';
-import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useDeferredValue, memo, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { UNSAFE_LocationContext as LocationContext } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
@@ -228,7 +228,7 @@ export type AnnouncementBarPreviewValue = Omit<StoreAnnouncementBarValue, 'isAct
  *  section renderer shares this contract) is what makes clicking inside a
  *  section safe even then — it intercepts before any real link/button/form
  *  in that section's markup can fire, and reports the section id instead. */
-export function ThemeLivePreview({
+function ThemeLivePreviewImpl({
   sections, showChrome, draftTheme, announcementOverride, interactive, selectedSectionId, onSelectSection, themeIdOverride, previewContext, dynamicSourceValues,
   selectedBlockId, onSelectBlock, previewCollectionId, selectedChrome, onSelectChrome, hoverSectionId, onEditText, colorPick, floatingContact, fill, onNavigate, previewPath, renderBody,
 }: {
@@ -588,4 +588,56 @@ export function ThemeLivePreview({
   );
   const wantsSample = previewContext?.formPreview?.pageKey === 'cart' || previewContext?.formPreview?.pageKey === 'checkout';
   return showChrome || wantsSample ? <CartProvider storeId={store.storeId} sample={wantsSample ? SAMPLE_CART : undefined}>{frame}</CartProvider> : frame;
+}
+
+type PreviewProps = Parameters<typeof ThemeLivePreviewImpl>[0];
+
+function shallowEqualObjects(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a as object);
+  const kb = Object.keys(b as object);
+  return ka.length === kb.length && ka.every(k => Object.is((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+}
+
+/** Props that are rebuilt on every render of the editor page but only matter when their contents change. */
+function samePreviewProps(prev: PreviewProps, next: PreviewProps): boolean {
+  const keys = new Set([...Object.keys(prev), ...Object.keys(next)]) as Set<keyof PreviewProps>;
+  for (const key of keys) {
+    if (key === 'draftTheme') {
+      const a = prev.draftTheme, b = next.draftTheme;
+      if (!(Object.is(a, b) || (a && b && themesMatch(a, b)))) return false;
+    } else if (!shallowEqualObjects(prev[key], next[key])) return false;
+  }
+  return true;
+}
+
+/** Two copies of the theme data that differ only by being rebuilt (a spread each render) are the same theme. */
+function themesMatch(a: StoreThemeData, b: StoreThemeData): boolean {
+  const { draft: da, ...ra } = a as StoreThemeData & { draft?: Record<string, unknown> };
+  const { draft: db, ...rb } = b as StoreThemeData & { draft?: Record<string, unknown> };
+  return shallowEqualObjects(ra, rb) && shallowEqualObjects(da, db);
+}
+
+const MemoPreview = memo(ThemeLivePreviewImpl, samePreviewProps);
+
+/** The preview is the heaviest thing on the editor page. It must never slow down typing:
+ *  - the callbacks the editor passes change on every render; they are replaced by stable ones that always call the newest version,
+ *    so the memo below can skip a render whose real inputs did not change;
+ *  - sections and theme go through `useDeferredValue`: a keystroke updates the form first, the preview follows in the same moment
+ *    but can be interrupted by the next keystroke instead of blocking it. */
+export function ThemeLivePreview(props: PreviewProps) {
+  const latest = useRef(props);
+  useLayoutEffect(() => { latest.current = props; });
+  const hasSelectSection = !!props.onSelectSection, hasSelectBlock = !!props.onSelectBlock, hasEditText = !!props.onEditText, hasSelectChrome = !!props.onSelectChrome, hasNavigate = !!props.onNavigate;
+  const stable = useMemo(() => ({
+    onSelectSection: hasSelectSection ? (id: string) => latest.current.onSelectSection?.(id) : undefined,
+    onSelectBlock: hasSelectBlock ? (sectionId: string, blockId: string) => latest.current.onSelectBlock?.(sectionId, blockId) : undefined,
+    onEditText: hasEditText ? (sectionId: string, blockId: string | null, key: string, value: string) => latest.current.onEditText?.(sectionId, blockId, key, value) : undefined,
+    onSelectChrome: hasSelectChrome ? (part: PreviewChromePart) => latest.current.onSelectChrome?.(part) : undefined,
+    onNavigate: hasNavigate ? (path: string) => latest.current.onNavigate?.(path) : undefined,
+  }), [hasSelectSection, hasSelectBlock, hasEditText, hasSelectChrome, hasNavigate]);
+  const sections = useDeferredValue(props.sections);
+  const draftTheme = useDeferredValue(props.draftTheme);
+  return <MemoPreview {...props} {...stable} sections={sections} draftTheme={draftTheme} />;
 }

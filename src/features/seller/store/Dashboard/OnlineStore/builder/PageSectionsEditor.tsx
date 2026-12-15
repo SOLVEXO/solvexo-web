@@ -827,7 +827,8 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
             const next = [...sections];
             next.splice(Math.min(insertAt, sections.length), 0, { type: 'saved_section', settings: { savedSectionId: entry._id }, blocks: [] } as Section);
             onChange(next);
-            onSelectSection?.(String(Math.min(insertAt, sections.length))); // show the new section in the preview
+            const added = next[Math.min(insertAt, sections.length)];
+            onSelectSection?.(String(added?._id ?? Math.min(insertAt, sections.length))); // show the new section in the preview
           }}
           onPick={picked => {
             const next = [...sections];
@@ -841,7 +842,7 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
               if (inserted.every(s => cur.includes(s))) onChange(cur.filter(s => !inserted.includes(s)));
               else toast.info('You already changed it. Remove it from the section menu instead.');
             });
-            onSelectSection?.(String(Math.min(insertAt, sections.length))); // show the new section in the preview
+            onSelectSection?.(String(inserted[0]?._id ?? Math.min(insertAt, sections.length))); // show the new section in the preview
           }}
         />
       )}
