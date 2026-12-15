@@ -243,32 +243,11 @@ function TestimonialCarousel({ items, settings, tokens }: {
         )}
       </div>
 
-      {showArrows && count > 1 && (
-        <>
-          <button
-            type="button"
-            aria-label="Previous testimonial"
-            onClick={() => go(current - 1)}
-            className="absolute top-1/2 -translate-y-1/2 rounded-full p-2"
-            style={{ left: -8, background: tokens.bg, color: tokens.ink, border: `1px solid ${tokens.inkMuted}` }}
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <button
-            type="button"
-            aria-label="Next testimonial"
-            onClick={() => go(current + 1)}
-            className="absolute top-1/2 -translate-y-1/2 rounded-full p-2"
-            style={{ right: -8, background: tokens.bg, color: tokens.ink, border: `1px solid ${tokens.inkMuted}` }}
-          >
-            <ChevronRight size={20} />
-          </button>
-        </>
-      )}
 
-      {showDots && count > 1 && (
-        <div className="mt-6 flex justify-center gap-2">
-          {items.map((b, i) => (
+      {(showDots || showArrows) && count > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-3">
+          {showArrows && <TestimonialArrow dir={-1} onClick={() => go(current - 1)} tokens={tokens} />}
+          {showDots && items.map((b, i) => (
             <button
               key={b._id ?? i}
               type="button"
@@ -281,9 +260,20 @@ function TestimonialCarousel({ items, settings, tokens }: {
               }}
             />
           ))}
+          {showArrows && <TestimonialArrow dir={1} onClick={() => go(current + 1)} tokens={tokens} />}
         </div>
       )}
     </div>
+  );
+}
+
+function TestimonialArrow({ dir, onClick, tokens }: { dir: 1 | -1; onClick: () => void; tokens: TestimonialTokens }) {
+  return (
+    <button type="button" aria-label={dir < 0 ? 'Previous testimonial' : 'Next testimonial'} onClick={onClick}
+      className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full p-0"
+      style={{ background: tokens.bg, color: tokens.ink, border: `1px solid ${tokens.inkMuted}` }}>
+      {dir < 0 ? <ChevronLeft size={18} className="rtl:rotate-180" /> : <ChevronRight size={18} className="rtl:rotate-180" />}
+    </button>
   );
 }
 

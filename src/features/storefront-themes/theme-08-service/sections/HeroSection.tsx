@@ -151,21 +151,16 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
         )}
       </div>
 
-      {n > 1 && settings.showArrows === true && (
-        <>
-          <button type="button" aria-label={ts('sections.prevSlide', 'Previous slide')} onClick={() => go(-1)} className={`absolute start-8 top-1/2 ${nav.arrowShow} size-11 -translate-y-1/2 cursor-pointer items-center justify-center border-0 ${nav.arrowShape}`}><ChevronLeft size={20} className="sv-flip-rtl" /></button>
-          <button type="button" aria-label={ts('sections.nextSlide', 'Next slide')} onClick={() => go(1)} className={`absolute end-8 top-1/2 ${nav.arrowShow} size-11 -translate-y-1/2 cursor-pointer items-center justify-center border-0 ${nav.arrowShape}`}><ChevronRight size={20} className="sv-flip-rtl" /></button>
-        </>
-      )}
-
-      {n > 1 && pagination !== 'none' && (
+      {n > 1 && (pagination !== 'none' || settings.showArrows === true) && (
         <div className={`absolute inset-x-0 bottom-5 flex items-center gap-3 ${nav.paginationPos}`}>
-          {pagination === 'counter'
+          {settings.showArrows === true && <button type="button" aria-label={ts('sections.prevSlide', 'Previous slide')} onClick={() => go(-1)} className={`${nav.arrowShow} size-9 shrink-0 cursor-pointer items-center justify-center border-0 ${nav.arrowShape}`}><ChevronLeft size={18} className="sv-flip-rtl" /></button>}
+          {pagination === 'none' ? null : pagination === 'counter'
             ? <span className="rounded-full bg-black/45 px-3 py-1 text-xs font-medium tracking-widest text-white">{cur + 1} / {n}</span>
             : slides.map((_, k) => (
               <button key={k} type="button" aria-label={ts('sections.goToSlide', 'Go to slide {{n}}', { n: k + 1 })} aria-current={k === cur} onClick={() => setI(k)} className="h-[3px] cursor-pointer border-0 p-0 transition-all"
                 style={{ width: k === cur ? 36 : 20, background: k === cur ? '#fff' : 'rgba(255,255,255,.5)' }} />
             ))}
+          {settings.showArrows === true && <button type="button" aria-label={ts('sections.nextSlide', 'Next slide')} onClick={() => go(1)} className={`${nav.arrowShow} size-9 shrink-0 cursor-pointer items-center justify-center border-0 ${nav.arrowShape}`}><ChevronRight size={18} className="sv-flip-rtl" /></button>}
           {settings.autoplay !== false && settings.showPauseButton === true && (
             <button type="button" aria-label={paused ? ts('sections.playSlideshow', 'Play slideshow') : ts('sections.pauseSlideshow', 'Pause slideshow')} onClick={() => setPaused(p => !p)} className="ml-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-0 bg-white/90 text-black">
               {paused ? <Play size={12} /> : <Pause size={12} />}

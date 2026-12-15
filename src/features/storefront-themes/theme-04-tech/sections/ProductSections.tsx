@@ -2,7 +2,7 @@ import { WithSideBanner } from '../../WithSideBanner';
 import { sideBannerLookFor } from '../../sideBannerLooks';
 import { techTheme as sbTheme } from '../theme.config';
 import { ProductTabsSection } from '../../ProductTabsSection';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { CarouselArrows } from '../../CarouselArrows';
 import { CardOverridesProvider } from '../../core/product/cardOverrides';
 import { useRef } from 'react';
 import { columnCount, sectionGridColumnsClass } from '@/features/storefront/browse/gridLayout';
@@ -80,12 +80,13 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
     : tree.slice(0, n);
 
   if (!loading && !error && shown.length === 0) return null;
+  const arrows = s.showArrows !== false && shown.length > 2 ? <CarouselArrows onPrev={() => scrollRow(-1)} onNext={() => scrollRow(1)} colors={colors} /> : null;
   return (
-    <SectionShell colors={colors} heading={s.heading} eyebrow={eyebrowText(s)}>
+    <SectionShell colors={colors} heading={s.heading} eyebrow={eyebrowText(s)} action={arrows}>
       {error ? (
         <p className="m-0 text-sm" role="alert" style={{ color: colors.inkMuted }}>{ts('pg.we_couldn_t_load_categories', 'We couldn\'t load categories.')} <button type="button" onClick={refetch} className="cursor-pointer border-0 bg-transparent p-0 underline" style={{ color: colors.ink }}>{ts('checkout.tryAgain', 'Try again')}</button></p>
       ) : loading ? <Skeleton n={n} columns={n} /> : (
-        <div className="relative"><ul ref={rowRef} className="tx-hide-scroll m-0 flex list-none gap-5 overflow-x-auto scroll-smooth p-0 pb-1">
+        <div className="relative">{arrows && !s.heading && !eyebrowText(s) && <div className="mb-3 flex justify-end">{arrows}</div>}<ul ref={rowRef} className="tx-hide-scroll m-0 flex list-none gap-5 overflow-x-auto scroll-smooth p-0 pb-1">
           {shown.map(c => {
             const name = localize.collection(c).name ?? c.name;
             if (s.tileStyle === 'simple') {
@@ -117,12 +118,6 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
             );
           })}
         </ul>
-        {s.showArrows !== false && shown.length > 2 && (
-          <>
-            <button type="button" aria-label="Previous" onClick={() => scrollRow(-1)} className="absolute left-0 top-1/3 grid size-10 -translate-x-1/2 cursor-pointer place-items-center rounded-full border-0 shadow" style={{ background: colors.bg, color: colors.ink }}><ChevronLeft size={18} aria-hidden /></button>
-            <button type="button" aria-label="Next" onClick={() => scrollRow(1)} className="absolute right-0 top-1/3 grid size-10 translate-x-1/2 cursor-pointer place-items-center rounded-full border-0 shadow" style={{ background: colors.bg, color: colors.ink }}><ChevronRight size={18} aria-hidden /></button>
-          </>
-        )}
         </div>
       )}
     </SectionShell>

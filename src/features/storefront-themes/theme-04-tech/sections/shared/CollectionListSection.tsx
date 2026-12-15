@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { columnCount } from '@/features/storefront/browse/gridLayout';
-import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { CarouselArrows } from '../../../CarouselArrows';
 import { CollectionTileCard, tileOptions, useCollectionTiles, type CollectionTileData } from '../../../collectionTiles';
 import { CollectionSetPanel, useCollectionPick } from '../../../CollectionSetPanel';
 import { TechProductCard } from '../../components/TechProductCard';
@@ -27,18 +28,14 @@ export function CollectionListSection({ section, blocks, colors }: SharedSection
   );
   if (section.settings.layout === 'carousel') {
     const scroll = (dir: 1 | -1) => rowRef.current?.scrollBy({ left: dir * Math.max(240, (rowRef.current?.clientWidth ?? 600) * 0.8), behavior: 'smooth' });
+    const arrows = tiles.length > cols ? <CarouselArrows onPrev={() => scroll(-1)} onNext={() => scroll(1)} colors={colors} /> : null;
     return (
-      <SectionShell colors={colors} heading={section.settings.heading} eyebrow={eyebrow}>
+      <SectionShell colors={colors} heading={section.settings.heading} eyebrow={eyebrow} action={arrows}>
         <div className="relative">
+          {arrows && !section.settings.heading && !eyebrow && <div className="mb-3 flex justify-end">{arrows}</div>}
           <div ref={rowRef} className="flex gap-5 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ scrollSnapType: 'x mandatory' }}>
             {tiles.map(c => <div key={c.key} className="shrink-0" style={{ width: `min(75%, ${Math.floor(840 / cols)}px)`, scrollSnapAlign: 'start' }}>{tile(c)}</div>)}
           </div>
-          {tiles.length > cols && (
-            <>
-              <button type="button" aria-label="Previous" onClick={() => scroll(-1)} className="absolute left-0 top-1/3 grid size-10 -translate-x-1/2 cursor-pointer place-items-center rounded-full border-0 shadow" style={{ background: colors.bg, color: colors.ink }}><ChevronLeft size={18} aria-hidden /></button>
-              <button type="button" aria-label="Next" onClick={() => scroll(1)} className="absolute right-0 top-1/3 grid size-10 translate-x-1/2 cursor-pointer place-items-center rounded-full border-0 shadow" style={{ background: colors.bg, color: colors.ink }}><ChevronRight size={18} aria-hidden /></button>
-            </>
-          )}
         </div>
         {panel}
       </SectionShell>

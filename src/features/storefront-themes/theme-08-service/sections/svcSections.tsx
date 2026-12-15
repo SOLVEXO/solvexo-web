@@ -7,7 +7,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { CardOverridesProvider } from '../../core/product/cardOverrides';
 import { newTabProps } from '@/features/storefront-themes/linkTarget';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { CarouselArrows } from '../../CarouselArrows';
 import { featureIcon } from '../../featureIcons';
 import { ts } from '@/utils/tStatic';
 import type { Block, Section } from '@/api/services/storefrontTypes';
@@ -29,13 +29,14 @@ import { renderStoreSection } from '../../storeSections/renderStoreSection';
 const text = (v: unknown) => (typeof v === 'string' ? v : '');
 
 /** Standard Svc section frame: centred box, heading on the left, an optional "See all" link on the right. */
-export function SvcSectionShell({ colors, heading, link, children, padY = true }: { colors: BaseColors; heading?: string; link?: { to?: string; href?: string; newTab?: boolean; label: string }; children: ReactNode; padY?: boolean }) {
+export function SvcSectionShell({ colors, heading, link, action, children, padY = true }: { colors: BaseColors; heading?: string; action?: ReactNode; link?: { to?: string; href?: string; newTab?: boolean; label: string }; children: ReactNode; padY?: boolean }) {
   return (
     <section style={{ padding: padY ? `clamp(40px, 6vw, 88px) ${t.layout.containerPadX}` : `0 ${t.layout.containerPadX}`, color: colors.ink, fontFamily: t.fonts.body }}>
       <div className="mx-auto" style={{ maxWidth: t.layout.maxWidth }}>
-        {(heading || link) && (
+        {(heading || link || action) && (
           <header className="sv-sec-head">
             {heading ? <h2 className="sv-sec-title" style={{ fontFamily: t.fonts.display }}><EditableText value={heading} settingKey="heading" /></h2> : <span />}
+            {action && <div className="ms-auto self-center">{action}</div>}
             {link && (link.href && !link.to
               ? <a href={link.href} {...newTabProps(link)} className="text-xs font-medium no-underline hover:underline" style={{ color: colors.accent }}>{link.label}</a>
               : <Link to={link.to ?? '/'} {...newTabProps(link)} className="text-xs font-medium no-underline hover:underline" style={{ color: colors.accent }}>{link.label}</Link>)}
@@ -60,20 +61,18 @@ function ProductRow({ settings: s, colors }: { settings: Record<string, any>; co
   const viewAll = useViewAll(s, ts('pg.see_all', 'See all'), featuredViewAllPath(s));
   if (items && items.length === 0) return null;
   const nudge = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * (scroller.current.clientWidth * 0.8) * (document.dir === 'rtl' ? -1 : 1), behavior: 'smooth' });
-  const arrow = 'absolute top-1/2 z-10 hidden size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 md:grid';
+  const arrows = items && items.length > 2 ? <div className="hidden md:block"><CarouselArrows onPrev={() => nudge(-1)} onNext={() => nudge(1)} colors={colors} /></div> : null;
   return (
-    <SvcSectionShell colors={colors} heading={s.heading} link={viewAll ?? undefined}>
+    <SvcSectionShell colors={colors} heading={s.heading} link={viewAll ?? undefined} action={arrows}>
       {error ? (
         <p role="alert" className="m-0 text-sm" style={{ color: colors.inkMuted }}>{ts('pg.we_couldn_t_load_these_products', "We couldn't load these products.")} <button type="button" onClick={retry} className="cursor-pointer border-0 bg-transparent p-0 underline" style={{ color: colors.ink }}>{ts('checkout.tryAgain', 'Try again')}</button></p>
       ) : (
         <div className="relative">
-          <button type="button" aria-label={ts('pg.previous', 'Previous')} onClick={() => nudge(-1)} className={`${arrow} start-0 -translate-x-1/2`} style={{ background: colors.bgAlt, color: colors.ink }}><ChevronLeft size={18} className="sv-flip-rtl" /></button>
           <div ref={scroller} className="sv-hide-scroll flex snap-x gap-3 overflow-x-auto" aria-busy={items === null}>
             {items === null
               ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-[340px] w-[200px] shrink-0 animate-pulse" style={{ background: colors.bgAlt, borderRadius: 'var(--sv-r-lg)' }} />)
               : items.map(p => <div key={p._id} className="w-[200px] shrink-0 snap-start sm:w-[220px]"><SvcProductCard product={p} currency={currency} /></div>)}
           </div>
-          <button type="button" aria-label={ts('pg.next', 'Next')} onClick={() => nudge(1)} className={`${arrow} end-0 translate-x-1/2`} style={{ background: colors.bgAlt, color: colors.ink }}><ChevronRight size={18} className="sv-flip-rtl" /></button>
         </div>
       )}
     </SvcSectionShell>

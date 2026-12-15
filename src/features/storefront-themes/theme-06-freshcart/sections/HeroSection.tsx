@@ -76,17 +76,13 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
           );
         })}
       </div>
-      {n > 1 && settings.showArrows === true && (
-        <>
-          <button type="button" aria-label={ts('sections.prevSlide', 'Previous slide')} onClick={() => go(-1)} className="absolute start-3 top-1/2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-white/90 text-gray-800 shadow"><ChevronLeft size={18} className="lb-flip-rtl" /></button>
-          <button type="button" aria-label={ts('sections.nextSlide', 'Next slide')} onClick={() => go(1)} className="absolute end-3 top-1/2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-white/90 text-gray-800 shadow"><ChevronRight size={18} className="lb-flip-rtl" /></button>
-        </>
-      )}
-      {n > 1 && settings.pagination !== 'none' && (
-        <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
-          {slides.map((b, k) => (
+      {n > 1 && (settings.pagination !== 'none' || settings.showArrows === true) && (
+        <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2">
+          {settings.showArrows === true && <button type="button" aria-label={ts('sections.prevSlide', 'Previous slide')} onClick={() => go(-1)} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-white/90 text-gray-800 shadow"><ChevronLeft size={18} className="lb-flip-rtl" /></button>}
+          {settings.pagination !== 'none' && slides.map((b, k) => (
             <button key={b._id ?? k} type="button" aria-label={`${ts('sections.slide', 'Slide')} ${k + 1}`} onClick={() => setI(k)} className="h-2 w-2 cursor-pointer rounded-full border-0 p-0" style={{ background: k === cur ? '#16A34A' : 'rgba(255,255,255,0.7)' }} />
           ))}
+          {settings.showArrows === true && <button type="button" aria-label={ts('sections.nextSlide', 'Next slide')} onClick={() => go(1)} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-white/90 text-gray-800 shadow"><ChevronRight size={18} className="lb-flip-rtl" /></button>}
         </div>
       )}
     </section>
