@@ -131,6 +131,8 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   // Wholesale gate + price: hooks stay above the early return below.
   const wholesale = useWholesaleGate();
   const wholesalePrice = useWholesalePrice(variant?._id, qty, wholesale.approved);
+  // A hook: must run on every render, so it sits above the loading / not-found early returns below.
+  const pw = usePayWhatYouWant(detail?.product, variant, isDigital);
   const [giftWrap, setGiftWrap] = useState(false);
   const viewedId = detail?.product?._id;
   useEffect(() => { if (viewedId && !embedded) recordRecentlyViewed(store.storeId, viewedId); }, [viewedId, embedded, store.storeId]);
@@ -174,7 +176,6 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   const maxQty = variantMaxQty(variant, isDigital);
   const rules = resolveQtyRules(detail.product, Number.isFinite(maxQty) ? maxQty : 999);
   const safeQty = clampQty(qty, rules);
-  const pw = usePayWhatYouWant(detail.product, variant, isDigital);
   const busy = adding === variant._id;
   const short = product.shortDescription?.trim();
 

@@ -118,6 +118,8 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   // Wholesale: who is looking (approved company buyer / locked out of a wholesale-only store) and their server-computed price.
   const wholesale = useWholesaleGate();
   const wholesalePrice = useWholesalePrice(variant?._id, qty, wholesale.approved);
+  // A hook: must run on every render, so it sits above the loading / not-found early returns below.
+  const pw = usePayWhatYouWant(detail?.product, variant, isDigital);
 
   // A shared link carries ?variant=<id>: start on that option (once per product).
   const linkedFor = useRef('');
@@ -184,7 +186,6 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   const maxQty = variantMaxQty(variant, isDigital);
   const rules = resolveQtyRules(detail.product, Number.isFinite(maxQty) ? maxQty : 999);
   const safeQty = clampQty(qty, rules);
-  const pw = usePayWhatYouWant(detail.product, variant, isDigital);
   const sale = saleInfo({ currency, convert, canConvert, fixedPriceFor }, variant.price, variant.compareAtPrice, base, ref);
   const pre = productPreorderNote(detail.product, variant);
   const busy = adding === variant._id;

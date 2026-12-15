@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { ts } from '../../../../utils/tStatic';
 
 /** Headless "Name your price" state for digital products (the server re-checks the minimum). */
-export function usePayWhatYouWant(product: any, variant: { price: number }, isDigital: boolean) {
+// It is a hook (useState): call it BEFORE any early `return` of the page (loading / not found), with whatever is known so far.
+// The product and variant may still be null while the page loads, so it must accept that instead of forcing a late call.
+export function usePayWhatYouWant(product: any, variant: { price: number } | null | undefined, isDigital: boolean) {
   const [amount, setAmount] = useState('');
   const cfg = isDigital && product?.payWhatYouWant?.enabled ? product.payWhatYouWant : null;
   const min: number = cfg?.minPrice ?? 0;
-  const value = amount.trim() !== '' ? Number(amount) : Math.max(variant.price, min);
+  const price = variant?.price ?? 0;
+  const value = amount.trim() !== '' ? Number(amount) : Math.max(price, min);
   const invalid = !!cfg && (!Number.isFinite(value) || value < min);
-  return { enabled: !!cfg, min, value, invalid, amount, setAmount, suggested: Math.max(variant.price, min) };
+  return { enabled: !!cfg, min, value, invalid, amount, setAmount, suggested: Math.max(price, min) };
 }
 
 export type PayWhatYouWant = ReturnType<typeof usePayWhatYouWant>;
