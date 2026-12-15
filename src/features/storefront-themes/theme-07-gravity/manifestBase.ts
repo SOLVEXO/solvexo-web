@@ -8,6 +8,7 @@ import { SPECS_FIELDS } from '../specsLook';
 import type { StorefrontColors } from '@/api/services/storeTheme';
 import { GRAVITY_CUSTOM_SECTIONS } from './gravityManifestSections';
 import { GRAVITY_SETTINGS_FIELDS } from './gravitySettings';
+import { APP_DOWNLOAD_DEF } from '../storeSections/appDownloadDef';
 
 const RADIUS = [{ value: 'none', label: 'Square' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'full', label: 'Pill' }];
 const SHOW_HIDE = [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }];
@@ -110,7 +111,7 @@ export const baseManifest: ThemeManifest = {
   ],
   defaultSettings: DEFAULTS,
   styles: STYLES,
-  customSections: GRAVITY_CUSTOM_SECTIONS,
+  customSections: [...GRAVITY_CUSTOM_SECTIONS, APP_DOWNLOAD_DEF],
 
   themeSettingsFields: [
     ...TEXT_CASE_FIELDS,

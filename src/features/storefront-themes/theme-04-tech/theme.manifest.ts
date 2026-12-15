@@ -4,6 +4,7 @@ import { baseManifest } from './manifestBase';
 import { TECH_ICON_SETS } from './headerIconSets';
 import { FEATURE_ICON_OPTIONS } from '../featureIcons';
 import type { StorefrontColors } from '@/api/services/storeTheme';
+import { APP_DOWNLOAD_DEF } from '../storeSections/appDownloadDef';
 
 const SHOW_HIDE = [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }];
 
@@ -73,6 +74,7 @@ export const techThemeManifest: ThemeManifest = {
 
   // Sections only Tech has: stored as theme_section, rendered by sections/techSections.tsx. Nothing here is real data: the seller types or uploads every value.
   customSections: [
+    APP_DOWNLOAD_DEF,
     {
       key: 'tech.hero', label: 'Hero slider', color: '#0156FF',
       description: 'A dark split banner: text on one side, a product photo on the other, with arrows, dots and optional autoplay.',

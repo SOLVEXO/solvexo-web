@@ -7,6 +7,7 @@ import { mobileMenuFields } from '../navigation/mobileMenu';
 import { SPECS_FIELDS } from '../specsLook';
 import { FEATURE_ICON_OPTIONS } from '../featureIcons';
 import type { StorefrontColors } from '@/api/services/storeTheme';
+import { APP_DOWNLOAD_DEF } from '../storeSections/appDownloadDef';
 
 const RADIUS = [{ value: 'none', label: 'Square' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'full', label: 'Pill' }];
 const SHOW_HIDE = [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }];
@@ -122,6 +123,7 @@ export const baseManifest: ThemeManifest = {
   defaultSettings: DEFAULTS,
   styles: STYLES,
   customSections: [
+    APP_DOWNLOAD_DEF,
     {
       key: 'freshcart.category_tabs', label: 'Category tabs banner', color: '#1F2937',
       description: 'The green hero banner. The tabs are your store categories (or collections).',

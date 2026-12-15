@@ -24,6 +24,7 @@ import { svcTheme as t } from '../theme.config';
 import { SvcProductCard } from '../components/SvcProductCard';
 import { registerSvcSection, resolveSvcSection } from './svcSectionRegistry';
 import { convertForeignSection, isForeignThemeKey } from '../../storeSections/foreignSection';
+import { AppDownloadSection, APP_DOWNLOAD_KEY } from '../../storeSections/AppDownloadSection';
 import { renderStoreSection } from '../../storeSections/renderStoreSection';
 
 const text = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -88,6 +89,7 @@ export const svcCustom = custom;
 // a key without code here is a section the seller built in the Section builder (`my.*`): drawn from its layout
 registerSvcSection('theme_section', (section, blocks, colors, dynamic) => {
   const key = String(section.settings.sectionKey);
+  if (key === APP_DOWNLOAD_KEY) return <AppDownloadSection settings={section.settings} />;
   const own = custom.get(key)?.(section, blocks, colors);
   if (own !== undefined) return own;
   // another theme's section: shown through this theme's own matching section instead of being dropped

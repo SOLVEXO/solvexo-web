@@ -15,6 +15,7 @@ import { GravityBox } from '../ui/gravityUi';
 import { baseTheme as t } from '../theme.base';
 import { registerGravitySection, resolveGravitySection } from './gravitySectionRegistry';
 import { convertForeignSection, isForeignThemeKey } from '../../storeSections/foreignSection';
+import { AppDownloadSection, APP_DOWNLOAD_KEY } from '../../storeSections/AppDownloadSection';
 import { Bento, LinkOrDiv, Projects, Simulation, Stacked, Statement } from './gravitySignature';
 import { GravitySectionShell } from './gravitySectionsPort';
 import { renderStoreSection } from '../../storeSections/renderStoreSection';
@@ -208,6 +209,7 @@ registerGravitySection('hero_banner', categoryTabs);
 // Theme-defined sections (namespace `gravity.`): the same renderers, driven by the seller's own fields.
 registerGravitySection('theme_section', (sec, blocks, col, dynamic) => {
   const key = String(sec.settings?.sectionKey || '');
+  if (key === APP_DOWNLOAD_KEY) return <AppDownloadSection settings={sec.settings} />;
   if (key === 'gravity.category_tabs') return categoryTabs();
   if (key === 'gravity.projects') return <Projects settings={sec.settings} blocks={blocks} />;
   if (key === 'gravity.switcher') return <Switcher settings={sec.settings} blocks={blocks} />;

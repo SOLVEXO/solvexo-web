@@ -6,6 +6,7 @@ import { mobileMenuFields } from '../navigation/mobileMenu';
 import { SPECS_FIELDS } from '../specsLook';
 import { MAISON_ICON_SETS } from './headerIconSets';
 import type { StorefrontColors } from '@/api/services/storeTheme';
+import { APP_DOWNLOAD_DEF } from '../storeSections/appDownloadDef';
 
 const RADIUS = [{ value: 'none', label: 'Square' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'full', label: 'Pill' }];
 const SHOW_HIDE = [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }];
@@ -58,6 +59,7 @@ export const fashionThemeManifest: ThemeManifest = {
 
   // Sections only Maison has: stored as theme_section, rendered by sections/ThemeSections.tsx.
   customSections: [
+    APP_DOWNLOAD_DEF,
     {
       key: 'maison.lookbook', label: 'Lookbook', color: '#BE185D',
       description: 'Editorial photo grid of looks or outfits, each with a title, caption and optional link.',

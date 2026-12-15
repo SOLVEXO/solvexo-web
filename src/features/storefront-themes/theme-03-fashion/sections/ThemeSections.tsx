@@ -11,6 +11,7 @@ import { imageFit } from '../../imageFit';
 import { fashionTheme as t, type FashionColors } from '../theme.config';
 import { registerFashionSection, registry } from './sectionRegistry';
 import { convertForeignSection, isForeignThemeKey } from '../../storeSections/foreignSection';
+import { AppDownloadSection, APP_DOWNLOAD_KEY } from '../../storeSections/AppDownloadSection';
 import { SectionShell } from './SectionShell';
 import { renderStoreSection } from '../../storeSections/renderStoreSection';
 import { ts } from '@/utils/tStatic';
@@ -25,6 +26,7 @@ const custom = new Map<string, CustomRenderer>();
 // a key without code here is a section the seller built in the Section builder (`my.*`): drawn from its layout
 registerFashionSection('theme_section', (section, blocks, colors, dynamic) => {
   const key = String(section.settings.sectionKey);
+  if (key === APP_DOWNLOAD_KEY) return <AppDownloadSection settings={section.settings} />;
   const own = custom.get(key)?.(section, blocks, colors);
   if (own !== undefined) return own;
   // another theme's section: shown through this theme's own matching section instead of being dropped

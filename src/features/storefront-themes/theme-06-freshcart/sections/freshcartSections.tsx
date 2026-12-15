@@ -12,6 +12,7 @@ import { FreshcartBox } from '../ui/freshcartUi';
 import { baseTheme as t } from '../theme.base';
 import { registerFreshcartSection, resolveFreshcartSection } from './freshcartSectionRegistry';
 import { convertForeignSection, isForeignThemeKey } from '../../storeSections/foreignSection';
+import { AppDownloadSection, APP_DOWNLOAD_KEY } from '../../storeSections/AppDownloadSection';
 import { FreshcartSectionShell } from './freshcartSectionsPort';
 import { renderStoreSection } from '../../storeSections/renderStoreSection';
 import { renderFreshcartGrocerySection } from './freshcartGrocerySections';
@@ -108,6 +109,7 @@ registerFreshcartSection('hero_banner', categoryTabs);
 // Theme-defined sections (namespace `freshcart.`): the same renderers, driven by the seller's own fields.
 registerFreshcartSection('theme_section', (sec, blocks, col, dynamic) => {
   const key = String(sec.settings?.sectionKey || '');
+  if (key === APP_DOWNLOAD_KEY) return <AppDownloadSection settings={sec.settings} />;
   if (key === 'freshcart.category_tabs') return categoryTabs();
   if (key === 'freshcart.highlights') return <FeatureList settings={sec.settings} blocks={blocks} />;
   const grocery = renderFreshcartGrocerySection(key, sec, blocks);

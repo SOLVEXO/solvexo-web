@@ -15,6 +15,7 @@ import { LedupBox } from '../ui/ledupUi';
 import { baseTheme as t } from '../theme.base';
 import { registerLedupSection, resolveLedupSection } from './ledupSectionRegistry';
 import { convertForeignSection, isForeignThemeKey } from '../../storeSections/foreignSection';
+import { AppDownloadSection, APP_DOWNLOAD_KEY } from '../../storeSections/AppDownloadSection';
 import { Bento, LinkOrDiv, Projects, Simulation, Stacked, Statement } from './ledupSignature';
 import { LedupSectionShell } from './ledupSectionsPort';
 import { renderStoreSection } from '../../storeSections/renderStoreSection';
@@ -208,6 +209,7 @@ registerLedupSection('hero_banner', categoryTabs);
 // Theme-defined sections (namespace `ledup.`): the same renderers, driven by the seller's own fields.
 registerLedupSection('theme_section', (sec, blocks, col, dynamic) => {
   const key = String(sec.settings?.sectionKey || '');
+  if (key === APP_DOWNLOAD_KEY) return <AppDownloadSection settings={sec.settings} />;
   if (key === 'ledup.category_tabs') return categoryTabs();
   if (key === 'ledup.projects') return <Projects settings={sec.settings} blocks={blocks} />;
   if (key === 'ledup.switcher') return <Switcher settings={sec.settings} blocks={blocks} />;

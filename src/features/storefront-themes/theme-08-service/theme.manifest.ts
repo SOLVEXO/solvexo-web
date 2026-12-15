@@ -5,6 +5,7 @@ import { SVC_ICON_SETS } from './headerIconSets';
 import { FEATURE_ICON_OPTIONS } from '../featureIcons';
 import { SERVICE_ICON_OPTIONS } from './serviceIcons';
 import type { StorefrontColors } from '@/api/services/storeTheme';
+import { APP_DOWNLOAD_DEF } from '../storeSections/appDownloadDef';
 
 const SHOW_HIDE = [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }];
 
@@ -90,6 +91,7 @@ export const svcThemeManifest: ThemeManifest = {
 
   // Sections only Svc has: stored as theme_section, rendered by sections/svcSections.tsx. Nothing here is real data: the seller types or uploads every value.
   customSections: [
+    APP_DOWNLOAD_DEF,
     {
       key: 'svc.services', label: 'Services', color: '#2563EB',
       description: 'Cards that explain what you do: an icon or photo, a title, a short text, a price line and a link. For the live bookable list use "Book an appointment".',
