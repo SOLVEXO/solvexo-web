@@ -224,7 +224,7 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
   const wrapperStyle = {
     maxWidth: 1320,
     gap,
-    ...(stacked ? {} : { ['--sb-cols' as string]: `minmax(0,${span}fr) minmax(0,${gridTotal - span}fr)` }),
+    ...(stacked ? {} : { ['--sb-cols' as string]: bannerFirstOnDesktop ? `minmax(0,${span}fr) minmax(0,${gridTotal - span}fr)` : `minmax(0,${gridTotal - span}fr) minmax(0,${span}fr)` }),
   } as CSSProperties;
 
   return (

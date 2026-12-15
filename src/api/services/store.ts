@@ -1,3 +1,4 @@
+import { isPreviewSample, sampleImage } from './previewSample';
 import client from '../client';
 import { ENDPOINTS } from '../endpoints';
 import { apiUploadPrivateFile } from '../upload';
@@ -798,8 +799,19 @@ export function apiGetPublicStore(slug: string) {
 const EDITOR_PRODUCT_CACHE = new Map<string, { at: number; p: Promise<ApiResponse<PublicStoreProductsData>> }>();
 const inSellerDashboard = () => typeof window !== 'undefined' && /^\/store\/[^/]+\//.test(window.location.pathname);
 
+const SAMPLE_NAMES = ['Classic everyday piece', 'Signature collection item', 'Best-selling favourite', 'New season arrival', 'Limited edition', 'Gift-ready set', 'Weekend essential', 'Premium pick'];
+function sampleProducts(params?: PublicStoreProductsParams): ApiResponse<PublicStoreProductsData> {
+  const limit = Math.min(Math.max(params?.limit ?? 8, 1), 12);
+  const products: PublicStoreProduct[] = Array.from({ length: limit }, (_, i) => ({
+    _id: `sample-${i}`, slug: `sample-${i}`, name: SAMPLE_NAMES[i % SAMPLE_NAMES.length], images: [sampleImage(i)], type: 'physical', productType: 'physical',
+    defaultVariantPrice: 1500 + i * 350, compareAtPrice: i % 3 === 0 ? 2400 + i * 350 : null, variantId: `sample-v-${i}`, stock: 20, inStock: true, averageRating: 4.5,
+  }) as PublicStoreProduct);
+  return { success: true, data: { pagination: { page: 1, limit, total: limit, totalPages: 1 }, products } } as ApiResponse<PublicStoreProductsData>;
+}
+
 /** GET /api/store/public/:storeId/products */
 export function apiGetPublicStoreProducts(storeId: string, params?: PublicStoreProductsParams, signal?: AbortSignal) {
+  if (isPreviewSample()) return Promise.resolve(sampleProducts(params));
   if (!inSellerDashboard()) return fetchPublicStoreProducts(storeId, params, signal);
   const key = storeId + JSON.stringify(params ?? {});
   const hit = EDITOR_PRODUCT_CACHE.get(key);

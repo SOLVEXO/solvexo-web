@@ -1541,6 +1541,7 @@ export function ThemeCustomizePage() {
               onSelectBlock={selectPreviewBlock}
               supportedSectionTypes={effectiveSupportedSectionTypes}
               layoutThemeId={draftTheme?.themeDefinitionId ?? DEFAULT_THEME_ID}
+              previewTheme={effectiveDraftTheme}
               layoutScope={scope}
               colorSchemes={[...(manifest.builtInColorSchemes ?? []), ...(draftTheme?.draft?.theme?.colorSchemes ?? draftTheme?.theme.colorSchemes ?? []).filter(s => !(manifest.builtInColorSchemes ?? []).some(b => b.id === s.id))]}
               helperText={SCOPE_HELPER_TEXT[scope]}

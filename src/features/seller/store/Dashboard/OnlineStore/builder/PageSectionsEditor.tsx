@@ -1,3 +1,4 @@
+import type { StoreThemeData } from '@/api/services/storeTheme';
 import '@/features/storefront-themes/editorThemes';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Trash2, Plus, LayoutTemplate, GripVertical, Eye, EyeOff, Copy, Lock, Info, MoreHorizontal, ClipboardPaste, Bookmark } from 'lucide-react';
@@ -523,7 +524,9 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
   );
 }
 
-export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersist, pageOptions, storeId, selectedSectionId, selectedBlockId, onSelectSection, onSelectBlock, supportedSectionTypes, layoutThemeId, layoutScope, colorSchemes = [], helperText, installedApps, ownerResource, onHoverSection }: {
+export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersist, pageOptions, storeId, selectedSectionId, selectedBlockId, onSelectSection, onSelectBlock, supportedSectionTypes, layoutThemeId, layoutScope, colorSchemes = [], helperText, installedApps, ownerResource, onHoverSection, previewTheme }: {
+  /** Theme the Add-section picker draws its real previews in. */
+  previewTheme?: StoreThemeData | null;
   sections: Section[];
   /** Hovering a card outlines that section in the live preview (null on leave). */
   onHoverSection?: (sectionId: string | null) => void;
@@ -587,6 +590,8 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
   useEffect(() => { if (selectedSectionId != null && sections.some((s, i) => String(s._id ?? i) === selectedSectionId)) setDrillId(selectedSectionId); }, [selectedSectionId]); // eslint-disable-line react-hooks/exhaustive-deps
   const sectionsFull = sections.length >= MAX_SECTIONS_PER_PAGE;
   const toast = useToast();
+  const sectionsRef = useRef(sections);
+  useEffect(() => { sectionsRef.current = sections; }, [sections]);
   const library = useSavedSectionLibrary(storeId);
   // the seller's own (Section builder) sections: loaded here so their cards and forms resolve, and offered in "Add section"
   const storeSections = useStoreSectionDefs(storeId);
@@ -811,6 +816,7 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
           onClose={() => setShowAdd(false)}
           supportedTypes={supportedSectionTypes}
           layoutThemeId={layoutThemeId}
+          previewTheme={previewTheme}
           layoutScope={layoutScope}
           library={library}
           storeSections={storeSections}
@@ -825,8 +831,16 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
           }}
           onPick={picked => {
             const next = [...sections];
-            next.splice(Math.min(insertAt, sections.length), 0, ...picked.map(p => ({ type: p.type, settings: p.settings, blocks: p.blocks }) as Section));
+            const inserted = picked.map(p => ({ type: p.type, settings: p.settings, blocks: p.blocks }) as Section);
+            next.splice(Math.min(insertAt, sections.length), 0, ...inserted);
             onChange(next);
+            // Undo only removes exactly what was just added; if the seller already edited it, they are told to remove it by hand.
+            sectionsRef.current = next;
+            toast.info(inserted.length > 1 ? `${inserted.length} sections added. Click here to undo.` : 'Section added. Click here to undo.', () => {
+              const cur = sectionsRef.current;
+              if (inserted.every(s => cur.includes(s))) onChange(cur.filter(s => !inserted.includes(s)));
+              else toast.info('You already changed it. Remove it from the section menu instead.');
+            });
             onSelectSection?.(String(Math.min(insertAt, sections.length))); // show the new section in the preview
           }}
         />

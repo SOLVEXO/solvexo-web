@@ -230,8 +230,10 @@ export type AnnouncementBarPreviewValue = Omit<StoreAnnouncementBarValue, 'isAct
  *  in that section's markup can fire, and reports the section id instead. */
 export function ThemeLivePreview({
   sections, showChrome, draftTheme, announcementOverride, interactive, selectedSectionId, onSelectSection, themeIdOverride, previewContext, dynamicSourceValues,
-  selectedBlockId, onSelectBlock, previewCollectionId, selectedChrome, onSelectChrome, hoverSectionId, onEditText, colorPick, floatingContact, fill, onNavigate, previewPath,
+  selectedBlockId, onSelectBlock, previewCollectionId, selectedChrome, onSelectChrome, hoverSectionId, onEditText, colorPick, floatingContact, fill, onNavigate, previewPath, renderBody,
 }: {
+  /** Draws this instead of the sections: given the theme's own section drawer, it can place many small previews on one page (the Add-section picker). */
+  renderBody?: (SectionRenderer: ReturnType<typeof getThemePreviewComponents>['SectionRenderer']) => ReactNode;
   /** Address of the page being edited ("/" for Home, "/cart"...): what the header sees as the current page. Default "/". */
   previewPath?: string;
   /** Editor only: a link clicked in the header/footer (or Ctrl/Cmd+click on any link) opens that page in the editor. */
@@ -543,14 +545,14 @@ export function ThemeLivePreview({
         {showChrome && chrome('header', withEdit('header', <><Navbar />{selectedChrome === 'header' && <HeaderEditBar />}</>))}
         {showChrome && announcementBar?.placement !== 'above' && chrome('announcement', previewAnnouncement)}
         <div
-          style={{ pointerEvents: interactive || colorPick ? 'auto' : 'none' }}
+          style={{ pointerEvents: interactive || colorPick || renderBody ? 'auto' : 'none' }}
           onClickCapture={onNavigate && interactive ? (e => {
             if (!(e.ctrlKey || e.metaKey)) return; // a plain click still selects the section
             const path = internalLinkPath(e.target);
             if (path) { e.preventDefault(); e.stopPropagation(); onNavigate(path); }
           }) : undefined}
         >
-          <SectionRenderer
+          {renderBody ? renderBody(SectionRenderer) : <SectionRenderer
             sections={sections}
             selectable={interactive}
             selectedSectionId={selectedSectionId}
@@ -560,7 +562,7 @@ export function ThemeLivePreview({
             onEditText={interactive ? onEditText : undefined}
             previewContext={previewContext}
             dynamicSourceValues={dynamicSourceValues}
-          />
+          />}
         </div>
         {showChrome && chrome('footer', withEdit('footer', <><Footer />{selectedChrome === 'footer' && <FooterEditBar />}</>))}
         {floatingContact?.enabled && floatingContact.items?.length !== 0 && (

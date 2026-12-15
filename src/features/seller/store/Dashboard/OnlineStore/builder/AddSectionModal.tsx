@@ -1,5 +1,5 @@
 ﻿import '@/features/storefront-themes/editorThemes';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { Modal } from '@/components/comman/ui';
 import { SECTION_META, SECTION_META_BY_TYPE } from './sectionRegistry';
@@ -7,60 +7,29 @@ import { customSectionsOf } from '@/features/storefront-themes/themeManifest';
 import { DEFAULT_THEME_ID } from '@/features/storefront-themes/registry';
 import type { ThemeCustomSectionPreset } from '@/features/storefront-themes/themeManifest';
 import { metaForCustomDef, newCustomSection } from './themeSectionMeta';
-import { SECTION_PRESETS, PRESET_CATEGORIES, PAGE_LAYOUTS, type PresetCategory, type PresetMock } from './sectionPresets';
+import { SECTION_PRESETS, PRESET_CATEGORIES, PAGE_LAYOUTS, type PresetCategory } from './sectionPresets';
 import type { SectionType } from '@/api/services/storefrontTypes';
 import type { SavedSectionEntry } from '@/api/services/savedSections';
 import type { StoreSectionDef } from '@/api/services/storeSectionDefs';
 import { storeDefToThemeDef } from '@/features/storefront-themes/storeSections/storeDefToThemeDef';
 import { SavedSectionsPicker } from './SavedSectionParts';
 import type { SavedSectionLibrary } from './useSavedSectionLibrary';
+import type { StoreThemeData } from '@/api/services/storeTheme';
+import { SectionPreviewCard, PreviewHost } from './SectionPreviewCard';
+import { SECTION_CATALOGUE, CATALOGUE_GROUPS, NEEDS_SETUP, NO_LIVE_PREVIEW, suggestedTypesFor, type CatalogueGroup } from './sectionCatalogue';
+import type { PreviewSectionInput } from './SectionPreviewCard';
+import { useStoreWorkspaceOptional } from '@/components/layouts/StoreLayout';
+import { setPreviewSample } from '@/api/services/previewSample';
+
+const RECENT_KEY = 'sx:recent-sections';
+type Recent = { kind: 'preset' | 'type'; id: string; label: string };
+function readRecent(): Recent[] { try { const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((r: Recent) => r && typeof r.id === 'string').slice(0, 5) : []; } catch { return []; } }
+function writeRecent(r: Recent) { try { localStorage.setItem(RECENT_KEY, JSON.stringify([r, ...readRecent().filter(x => !(x.kind === r.kind && x.id === r.id))].slice(0, 5))); } catch { /* storage full or blocked: not important */ } }
+
 
 export interface PickedSection { type: SectionType; settings: Record<string, unknown>; blocks: { type: string; settings: Record<string, unknown> }[] }
 
 const ACCENT = '#D97757';
-const INK = '#3b3833';
-const SOFT = '#e7e2d8';
-
-const bar = (w: number | string, h = 4, color = INK, o = 1) => <span className="block rounded-full" style={{ width: w, height: h, background: color, opacity: o }} />;
-const box = (h: number, children?: ReactNode, bg = SOFT) => <span className="flex items-center justify-center rounded-sm w-full" style={{ height: h, background: bg }}>{children}</span>;
-
-/** Small drawing of what the section will look like. */
-function Mock({ kind }: { kind: PresetMock }) {
-  const content = (() => {
-    switch (kind) {
-      case 'banner': return box(62, <span className="flex flex-col items-center gap-1.5">{bar(54, 5, '#fff')}{bar(34, 3, '#fff', 0.8)}<span className="block rounded-full mt-0.5" style={{ width: 22, height: 7, background: '#fff' }} /></span>, '#8d7b66');
-      case 'banner-left': return box(62, <span className="flex flex-col gap-1.5 w-full pl-3">{bar(46, 5, '#fff')}{bar(30, 3, '#fff', 0.8)}<span className="block rounded-full" style={{ width: 20, height: 7, background: '#fff' }} /></span>, '#7a8a8f');
-      case 'strip': return box(26, <span className="flex items-center gap-2">{bar(60, 4, '#fff')}<span className="block rounded-full" style={{ width: 18, height: 7, background: '#fff' }} /></span>, '#a07c62');
-      case 'slides': return box(62, <span className="flex flex-col items-center gap-1.5">{bar(46, 5, '#fff')}<span className="flex gap-1 mt-1">{[1, 0.5, 0.5].map((o, i) => <span key={i} className="block rounded-full" style={{ width: 5, height: 5, background: '#fff', opacity: o }} />)}</span></span>, '#6f7d68');
-      case 'countdown': return box(62, <span className="flex flex-col items-center gap-1.5">{bar(48, 4, '#fff')}<span className="flex gap-1">{[0, 1, 2, 3].map(i => <span key={i} className="block rounded-sm" style={{ width: 12, height: 12, background: '#ffffff33', border: '1px solid #ffffff88' }} />)}</span></span>, '#b0413e');
-      case 'products': case 'products-3': {
-        const n = kind === 'products' ? 4 : 3;
-        return <span className="flex flex-col gap-1.5 w-full">{bar(40)}<span className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${n},1fr)` }}>{Array.from({ length: n }, (_, i) => <span key={i} className="flex flex-col gap-1">{box(kind === 'products' ? 30 : 38)}{bar('70%', 3, INK, 0.6)}{bar('40%', 3, INK, 0.35)}</span>)}</span></span>;
-      }
-      case 'products-banner': case 'products-banner-right': {
-        const side = box(70, <span className="flex flex-col gap-1.5 w-full pl-2">{bar(34, 4, '#fff')}<span className="block rounded-full" style={{ width: 20, height: 6, background: '#fff' }} /></span>, '#5f7584');
-        const grid = <span className="grid grid-cols-3 gap-1.5 w-full">{Array.from({ length: 6 }, (_, i) => <span key={i} className="flex flex-col gap-1">{box(26)}{bar('70%', 3, INK, 0.6)}</span>)}</span>;
-        return <span className="flex gap-1.5 w-full items-start">{kind === 'products-banner' ? <><span className="w-[28%]">{side}</span>{grid}</> : <>{grid}<span className="w-[28%]">{side}</span></>}</span>;
-      }
-      case 'products-banner-top': return <span className="flex flex-col gap-1.5 w-full">{box(26, <span className="flex items-center gap-2">{bar(50, 4, '#fff')}<span className="block rounded-full" style={{ width: 18, height: 6, background: '#fff' }} /></span>, '#5f7584')}<span className="grid grid-cols-4 gap-1.5">{[0, 1, 2, 3].map(i => <span key={i} className="flex flex-col gap-1">{box(28)}{bar('70%', 3, INK, 0.6)}</span>)}</span></span>;
-      case 'spotlight': return <span className="grid grid-cols-2 gap-2 w-full items-center">{box(56)}<span className="flex flex-col gap-1.5">{bar('80%', 5)}{bar('40%', 4, INK, 0.6)}<span className="block rounded-full" style={{ width: 34, height: 9, background: INK }} /></span></span>;
-      case 'tiles': return <span className="flex flex-col gap-1.5 w-full">{bar(44)}<span className="grid grid-cols-3 gap-1.5">{[0, 1, 2].map(i => <span key={i} className="relative">{box(40)}<span className="absolute left-1 bottom-1">{bar(18, 3, '#fff')}</span></span>)}</span></span>;
-      case 'badges': return <span className="grid grid-cols-4 gap-1.5 w-full">{[0, 1, 2, 3].map(i => <span key={i} className="flex flex-col items-center gap-1"><span className="block rounded-full" style={{ width: 13, height: 13, border: `1.5px solid ${INK}` }} />{bar('80%', 3, INK, 0.55)}</span>)}</span>;
-      case 'columns': case 'steps': return <span className="flex flex-col items-center gap-2 w-full">{bar(46)}<span className="grid grid-cols-3 gap-2 w-full">{[1, 2, 3].map(i => <span key={i} className="flex flex-col items-center gap-1">{kind === 'steps' ? <span className="flex items-center justify-center rounded-full text-[7px] font-bold" style={{ width: 13, height: 13, background: INK, color: '#fff' }}>{i}</span> : <span className="block rounded-sm" style={{ width: 13, height: 13, background: SOFT }} />}{bar('70%', 3, INK, 0.7)}{bar('90%', 2, INK, 0.35)}</span>)}</span></span>;
-      case 'rows': return <span className="flex flex-col gap-1.5 w-full">{[0, 1].map(i => <span key={i} className={`flex gap-2 items-center ${i ? 'flex-row-reverse' : ''}`}><span className="w-1/2">{box(24)}</span><span className="flex flex-col gap-1 w-1/2">{bar('80%', 3)}{bar('60%', 2, INK, 0.4)}</span></span>)}</span>;
-      case 'text': return <span className="flex flex-col items-center gap-1.5 w-full py-1">{bar(50, 5)}{bar('85%', 3, INK, 0.4)}{bar('75%', 3, INK, 0.4)}{bar('55%', 3, INK, 0.4)}</span>;
-      case 'quotes': return <span className="flex flex-col gap-1.5 w-full">{bar(44)}<span className="grid grid-cols-3 gap-1.5">{[0, 1, 2].map(i => <span key={i} className="flex flex-col gap-1 rounded-sm p-1" style={{ border: `1px solid ${SOFT}` }}><span className="text-[7px] leading-none" style={{ color: '#d4a017' }}>★★★★★</span>{bar('90%', 2, INK, 0.45)}{bar('50%', 2, INK, 0.7)}</span>)}</span></span>;
-      case 'gallery': return <span className="grid grid-cols-4 gap-1 w-full">{Array.from({ length: 8 }, (_, i) => <span key={i}>{box(18)}</span>)}</span>;
-      case 'newsletter': return box(56, <span className="flex flex-col items-center gap-1.5">{bar(50, 4)}<span className="flex gap-1"><span className="block rounded-sm bg-white" style={{ width: 46, height: 10, border: `1px solid ${INK}44` }} /><span className="block rounded-sm" style={{ width: 20, height: 10, background: INK }} /></span></span>, '#efe9df');
-      case 'marquee': return box(22, <span className="flex gap-3">{[0, 1, 2].map(i => <span key={i}>{bar(28, 3, '#fff')}</span>)}</span>, INK);
-      case 'faq': return <span className="flex flex-col gap-1.5 w-full">{bar(44)}{[0, 1, 2].map(i => <span key={i} className="flex items-center justify-between pb-1" style={{ borderBottom: `1px solid ${SOFT}` }}>{bar('60%', 3, INK, 0.65)}<span className="text-[8px]" style={{ color: INK }}>+</span></span>)}</span>;
-      case 'blog': return <span className="grid grid-cols-3 gap-1.5 w-full">{[0, 1, 2].map(i => <span key={i} className="flex flex-col gap-1">{box(26)}{bar('85%', 3)}{bar('50%', 2, INK, 0.4)}</span>)}</span>;
-      case 'form': return <span className="flex flex-col gap-1.5 w-full">{bar(40, 5)}<span className="grid grid-cols-2 gap-1.5">{[0, 1].map(i => <span key={i} className="block rounded-sm bg-white" style={{ height: 11, border: `1px solid ${SOFT}` }} />)}</span><span className="block rounded-sm bg-white" style={{ height: 22, border: `1px solid ${SOFT}` }} /><span className="block rounded-full" style={{ width: 34, height: 8, background: INK }} /></span>;
-      case 'video': return box(56, <span className="flex items-center justify-center rounded-full" style={{ width: 18, height: 18, background: '#fff' }}><span style={{ width: 0, height: 0, borderLeft: `6px solid ${INK}`, borderTop: '4px solid transparent', borderBottom: '4px solid transparent', marginLeft: 2 }} /></span>, '#4a4743');
-    }
-  })();
-  return <span className="flex items-center bg-white rounded-md border border-bone p-2" style={{ minHeight: 78 }}>{content}</span>;
-}
 
 /** A new section starts with a few example items (like Shopify's sample rows), so it is never an invisible empty section. */
 const SAMPLE_BLOCKS: Record<string, { type: string; settings: Record<string, unknown> }[]> = {
@@ -101,6 +70,8 @@ const SAMPLE_BLOCKS: Record<string, { type: string; settings: Record<string, unk
   ],
   hero: [
     { type: 'hero_slide', settings: { imageUrl: '', heading: 'Welcome to our store', subheading: 'The new collection just arrived.', ctaText: 'Shop now', ctaLink: { linkType: 'home' }, focalPoint: 'center' } },
+    { type: 'hero_slide', settings: { imageUrl: '', heading: 'Made with care', subheading: 'Quality you can feel in every detail.', ctaText: 'Explore', ctaLink: { linkType: 'home' }, focalPoint: 'center' } },
+    { type: 'hero_slide', settings: { imageUrl: '', heading: 'This season’s offers', subheading: 'Free delivery on orders over a set amount.', ctaText: 'See offers', ctaLink: { linkType: 'home' }, focalPoint: 'center' } },
   ],
   rich_text: [
     { type: 'heading', settings: { text: 'Welcome to our store', level: 'h2' } },
@@ -160,11 +131,29 @@ const SAMPLE_BLOCKS: Record<string, { type: string; settings: Record<string, unk
     { type: 'location_item', settings: { name: 'Main Shop', address: '123 Market Street', phone: '+92 300 0000000', email: 'hello@shop.com', hours: 'Mon–Sat, 10am–8pm', mapUrl: '' } },
   ],
 };
+/** Settings a new section of this type starts with besides its defaults (a countdown needs an end date or it shows nothing). */
+const typeStart = (type: string): Record<string, unknown> => (type === 'drop_countdown' ? { heading: 'Big sale ends soon', subheading: 'While stocks last', targetDate: new Date(Date.now() + 7 * 86_400_000).toISOString(), ctaText: 'Shop the sale', ctaLink: { linkType: 'home' }, endedText: 'The sale has ended' } : {});
 const sampleBlocks = (type: string) => (SAMPLE_BLOCKS[type] ?? []).map(b => ({ ...b, settings: { ...b.settings } }));
+/** A ready design that ships no items of its own (e.g. a slideshow) starts with example ones, so it is never an empty box. */
+const blocksOrSample = (type: string, blocks: { type: string; settings: Record<string, unknown> }[]) => (blocks.length ? blocks : sampleBlocks(type));
+
+/** Shown while a preview is being drawn (no wireframe drawings: the picture is always the real section). */
+function LoadingNote() { return <span className="block w-full text-center text-[11.5px] text-slate">Loading preview…</span>; }
+
+/** Real preview of a preset in the store's theme. */
+function PresetPreview({ preset }: { preset: (typeof SECTION_PRESETS)[number] }) {
+  const sections = useMemo(() => {
+    const built = preset.build();
+    return [{ type: preset.type, settings: { ...SECTION_META_BY_TYPE[preset.type].defaultSettings, ...built.settings }, blocks: blocksOrSample(preset.type, built.blocks) }];
+  }, [preset]);
+  return <SectionPreviewCard sections={sections} fallback={<LoadingNote />} />;
+}
 
 export function AddSectionModal({
-  onPick, onClose, supportedTypes, layoutThemeId, layoutScope, library, onPickSaved, storeSections, builderPath, onRefreshMine, returnTo,
+  onPick, onClose, supportedTypes, layoutThemeId, layoutScope, library, onPickSaved, storeSections, builderPath, onRefreshMine, returnTo, previewTheme,
 }: {
+  /** The store's theme (draft): when given, every card draws the real section in it instead of a wireframe. */
+  previewTheme?: StoreThemeData | null;
   /** Sections the seller designed in the Section builder; offered as their own tab. `builderPath` links to where they are made. */
   storeSections?: StoreSectionDef[] | null;
   builderPath?: string;
@@ -187,14 +176,25 @@ export function AddSectionModal({
 }) {
   const [tab, setTab] = useState<'designs' | 'layouts' | 'all' | 'saved' | 'mine'>('designs');
   const [category, setCategory] = useState<PresetCategory | 'all'>('all');
+  const [allGroup, setAllGroup] = useState<CatalogueGroup | 'all' | 'theme'>('all');
+  // previews show made-up products and collections for as long as this picker is open
+  useEffect(() => { setPreviewSample(true); return () => setPreviewSample(false); }, []);
+  const [recent] = useState<Recent[]>(readRecent);
+  const workspace = useStoreWorkspaceOptional();
+  const suggested = suggestedTypesFor((workspace?.store as { productTypes?: string[] } | undefined)?.productTypes);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const layouts = PAGE_LAYOUTS.filter(l => (!l.themeId || l.themeId === layoutThemeId) && (l.scope === 'product' ? layoutScope === 'product' : layoutScope !== 'product'));
   const typeOk = (type: SectionType) => !supportedTypes || supportedTypes.includes(type);
-  const presets = SECTION_PRESETS.filter(p => typeOk(p.type) && (category === 'all' || p.category === category)
+  const productOnly = (id: string) => id.startsWith('related-');
+  const presets = SECTION_PRESETS.filter(p => typeOk(p.type) && (layoutScope === 'product' || !productOnly(p.id)) && (category === 'all' || p.category === category)
     && (!q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)));
-  const pickable = SECTION_META.filter(meta => !meta.hidden && typeOk(meta.type)
-    && (!q || meta.label.toLowerCase().includes(q) || meta.description.toLowerCase().includes(q) || meta.type.replace(/_/g, ' ').includes(q)));
+  const groupOf = (type: SectionType): CatalogueGroup => SECTION_CATALOGUE[type]?.group ?? 'advanced';
+  const pickable = SECTION_META.filter(meta => !meta.hidden && typeOk(meta.type) && (layoutScope === 'product' || meta.type !== 'related_products')
+    && (allGroup === 'all' || (allGroup !== 'theme' && groupOf(meta.type) === allGroup))
+    && (!q || meta.label.toLowerCase().includes(q) || meta.description.toLowerCase().includes(q) || meta.type.replace(/_/g, ' ').includes(q)
+      || (SECTION_CATALOGUE[meta.type] && `${SECTION_CATALOGUE[meta.type]!.name} ${SECTION_CATALOGUE[meta.type]!.when} ${SECTION_CATALOGUE[meta.type]!.words ?? ''}`.toLowerCase().includes(q))))
+    .sort((a, b) => CATALOGUE_GROUPS.findIndex(g => g.id === groupOf(a.type)) - CATALOGUE_GROUPS.findIndex(g => g.id === groupOf(b.type)));
 
   const customDefs = customSectionsOf(layoutThemeId, DEFAULT_THEME_ID).filter(d => typeOk('theme_section')
     && (!q || d.label.toLowerCase().includes(q) || d.description.toLowerCase().includes(q)));
@@ -203,13 +203,29 @@ export function AddSectionModal({
     const preset = SECTION_PRESETS.find(p => p.id === id);
     if (!preset || !typeOk(preset.type)) return null;
     const built = preset.build();
-    return { type: preset.type, settings: { ...SECTION_META_BY_TYPE[preset.type].defaultSettings, ...built.settings }, blocks: built.blocks };
+    return { type: preset.type, settings: { ...SECTION_META_BY_TYPE[preset.type].defaultSettings, ...built.settings }, blocks: blocksOrSample(preset.type, built.blocks) };
   };
   const pickPreset = (id: string) => {
     const built = buildPreset(id);
-    if (built) onPick([built]);
+    if (built) { onPick([built]); const p = SECTION_PRESETS.find(x => x.id === id); if (p) writeRecent({ kind: 'preset', id, label: p.name }); }
     onClose();
   };
+  const pickType = (type: SectionType) => {
+    // A new section starts with a few example items (like Shopify's sample rows) so it is never an invisible empty section.
+    const meta = SECTION_META_BY_TYPE[type];
+    onPick([{ type, settings: { ...meta.defaultSettings, ...typeStart(type) }, blocks: sampleBlocks(type) } as never]);
+    writeRecent({ kind: 'type', id: type, label: SECTION_CATALOGUE[type]?.name ?? meta.label });
+    onClose();
+  };
+  const quickRow = (title: string, items: { key: string; label: string; run: () => void }[]) => items.length === 0 || q ? null : (
+    <div className="flex flex-wrap items-center gap-1.5 mb-3">
+      <span className="text-[11.5px] font-semibold text-slate mr-1">{title}</span>
+      {items.map(i => <button key={i.key} type="button" onClick={i.run} className="px-2.5 py-1 rounded-full text-[12px] font-medium cursor-pointer border border-bone bg-white text-charcoal hover:border-brand-orange/50">{i.label}</button>)}
+    </div>
+  );
+  const recentRow = quickRow('Recently used', recent.filter(r => r.kind === 'preset' ? SECTION_PRESETS.some(p => p.id === r.id && typeOk(p.type)) : !!SECTION_META_BY_TYPE[r.id as SectionType] && typeOk(r.id as SectionType))
+    .map(r => ({ key: `${r.kind}:${r.id}`, label: r.label, run: () => (r.kind === 'preset' ? pickPreset(r.id) : pickType(r.id as SectionType)) })));
+  const suggestedRow = quickRow('For your store', suggested.filter(t => typeOk(t) && !SECTION_META_BY_TYPE[t]?.hidden).map(t => ({ key: t, label: SECTION_CATALOGUE[t]?.name ?? SECTION_META_BY_TYPE[t].label, run: () => pickType(t) })));
   const pickLayout = (ids: string[]) => {
     onPick(ids.map(buildPreset).filter((s): s is PickedSection => !!s));
     onClose();
@@ -234,7 +250,7 @@ export function AddSectionModal({
   const builderLink = 'inline-flex items-center gap-1.5 text-brand-orange font-semibold hover:underline';
 
   return (
-    <Modal title="Add a section" width={1040} onClose={onClose}>
+    <Modal title="Add a section" width={1200} onClose={onClose}>
       <div role="tablist" className="flex gap-2 border-b border-bone -mt-1 mb-3">
         {tabBtn('designs', 'Ready designs')}
         {tabBtn('layouts', 'Whole page layouts')}
@@ -294,86 +310,118 @@ export function AddSectionModal({
               </button>
             ))}
           </div>
+          {category === 'all' && recentRow}
           {presets.length === 0 && <p role="status" className="text-[13px] text-slate py-6 text-center">No designs match.</p>}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <PreviewHost theme={previewTheme} themeId={layoutThemeId} height="min(640px, calc(100vh - 400px))">
+          <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', alignItems: 'start' }}>
             {presets.map(p => (
-              <button key={p.id} type="button" onClick={() => pickPreset(p.id)}
-                className="flex flex-col gap-2 p-2 rounded-xl border border-bone bg-[#faf8f4] text-left cursor-pointer transition-colors hover:border-brand-orange/50">
-                <Mock kind={p.mock} />
+              <div key={p.id} className="relative">
+              <button type="button" onClick={() => pickPreset(p.id)}
+                className="flex h-full w-full flex-col gap-2 p-2 rounded-xl border border-bone bg-[#faf8f4] text-left cursor-pointer transition-colors hover:border-brand-orange/50">
+                <PresetPreview preset={p} />
                 <span className="px-0.5">
                   <span className="block text-[13px] font-bold text-charcoal">{p.name}</span>
                   <span className="block text-[11.5px] text-slate leading-snug">{p.description}</span>
                 </span>
               </button>
+              </div>
             ))}
           </div>
+          </PreviewHost>
           <p className="text-[11px] text-slate mt-3">Designs come with sample text — change every word, image and colour after adding.</p>
         </>
       ) : tab === 'layouts' ? (
         <>
           <p className="text-[12px] text-slate mb-3">Adds a full set of sections for your kind of store, in a good order. Your current sections stay — remove or reorder anything afterwards.</p>
+          <PreviewHost theme={previewTheme} themeId={layoutThemeId} height="min(640px, calc(100vh - 400px))">
           <div className="flex flex-col gap-3">
             {layouts.map(l => {
               const kinds = l.presets.map(id => SECTION_PRESETS.find(p => p.id === id)).filter(p => p && typeOk(p.type));
               return (
-                <button key={l.id} type="button" onClick={() => pickLayout(l.presets)}
-                  className="flex flex-col gap-2 p-3 rounded-xl border border-bone bg-[#faf8f4] text-left cursor-pointer transition-colors hover:border-brand-orange/50">
+                <div key={l.id} className="relative">
+                <button type="button" onClick={() => pickLayout(l.presets)}
+                  className="flex w-full flex-col gap-2 p-3 rounded-xl border border-bone bg-[#faf8f4] text-left cursor-pointer transition-colors hover:border-brand-orange/50">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="text-[13.5px] font-bold text-charcoal">{l.name}</span>
                     <span className="text-[11px] text-slate shrink-0">{kinds.length} sections</span>
                   </span>
                   <span className="text-[11.5px] text-slate leading-snug">{l.description}</span>
-                  <span className="grid grid-cols-4 gap-1.5">{kinds.slice(0, 4).map((p, i) => <Mock key={i} kind={p!.mock} />)}</span>
+                  <span className="grid grid-cols-2 gap-2">{kinds.slice(0, 4).map((p, i) => <PresetPreview key={i} preset={p!} />)}</span>
                 </button>
+                </div>
               );
             })}
           </div>
+          </PreviewHost>
         </>
       ) : (
         <>
-          {pickable.length === 0 && customDefs.length === 0 && <p role="status" className="text-[13px] text-slate py-6 text-center">No sections match &ldquo;{query}&rdquo;.</p>}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {customDefs.flatMap(def => [
-              { def, preset: undefined as ThemeCustomSectionPreset | undefined },
-              ...(def.presets ?? []).map(preset => ({ def, preset })),
-            ]).map(({ def, preset }) => {
-              const meta = metaForCustomDef(def);
-              return (
-                <button
-                  key={preset ? `${def.key}:${preset.id}` : def.key}
-                  onClick={() => { onPick([newCustomSection(def, preset)]); onClose(); }}
-                  className="flex items-start gap-3 p-3.5 rounded-xl border border-bone bg-white text-left cursor-pointer transition-colors hover:border-brand-orange/50"
-                >
-                  <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${meta.color}18` }}>
-                    <meta.Icon size={18} style={{ color: meta.color }} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[13.5px] font-bold text-charcoal">{preset ? `${meta.label} · ${preset.name}` : meta.label}</p>
-                    <p className="text-[11.5px] text-slate leading-snug mt-[2px]">{preset ? preset.description : meta.description}</p>
-                  </div>
-                </button>
-              );
-            })}
-            {pickable.map(meta => (
-              <button
-                key={meta.type}
-                onClick={() => {
-                  // A new FAQ starts with sample questions (like Shopify's sample rows) so it is never an invisible empty section.
-                  const sample = sampleBlocks(meta.type);
-                  onPick([{ type: meta.type, settings: { ...meta.defaultSettings }, blocks: sample } as never]); onClose();
-                }}
-                className="flex items-start gap-3 p-3.5 rounded-xl border border-bone bg-white text-left cursor-pointer transition-colors hover:border-brand-orange/50"
-              >
-                <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${meta.color}18` }}>
-                  <meta.Icon size={18} style={{ color: meta.color }} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[13.5px] font-bold text-charcoal">{meta.label}</p>
-                  <p className="text-[11.5px] text-slate leading-snug mt-[2px]">{meta.description}</p>
-                </div>
+          <div className="flex gap-1.5 flex-wrap mb-3">
+            {[{ id: 'all' as const, label: 'All' }, ...(customDefs.length ? [{ id: 'theme' as const, label: 'Made for this theme' }] : []), ...CATALOGUE_GROUPS].map(c => (
+              <button key={c.id} type="button" aria-pressed={allGroup === c.id} onClick={() => setAllGroup(c.id)}
+                className="px-2.5 py-1 rounded-full text-[12px] font-medium cursor-pointer border"
+                style={allGroup === c.id ? { background: '#161412', color: '#fff', borderColor: '#161412' } : { background: '#fff', color: '#3b3833', borderColor: '#e9e5dc' }}>
+                {c.label}
               </button>
             ))}
           </div>
+          {allGroup === 'all' && <>{recentRow}{suggestedRow}</>}
+          {pickable.length === 0 && customDefs.length === 0 && <p role="status" className="text-[13px] text-slate py-6 text-center">No sections match &ldquo;{query}&rdquo;.</p>}
+          <PreviewHost theme={previewTheme} themeId={layoutThemeId} height="min(640px, calc(100vh - 400px))">
+          <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', alignItems: 'start' }}>
+            {(allGroup === 'all' || allGroup === 'theme') && customDefs.flatMap(def => [
+              // a section that ships ready-made designs is offered through them: the bare version would start as a blank box
+              ...((def.presets?.length ? [] : [{ def, preset: undefined as ThemeCustomSectionPreset | undefined }])),
+              ...(def.presets ?? []).map(preset => ({ def, preset })),
+            ]).map(({ def, preset }) => {
+              const meta = metaForCustomDef(def);
+              const title = preset ? `${meta.label} · ${preset.name}` : meta.label;
+              const built = newCustomSection(def, preset);
+              const input: PreviewSectionInput[] = [{ type: built.type, settings: built.settings, blocks: built.blocks as PreviewSectionInput['blocks'] }];
+              const add = () => { onPick([newCustomSection(def, preset)]); onClose(); };
+              return (
+                <div key={preset ? `${def.key}:${preset.id}` : def.key} className="relative">
+                  <button type="button" onClick={add}
+                    className="flex h-full w-full flex-col gap-2 p-2 rounded-xl border border-bone bg-[#faf8f4] text-left cursor-pointer transition-colors hover:border-brand-orange/50">
+                    {previewTheme
+                      ? <SectionPreviewCard sections={input} fallback={<LoadingNote />} />
+                      : <span className="flex items-center gap-2 rounded-md border border-bone bg-white px-3" style={{ minHeight: 78 }}><meta.Icon size={18} style={{ color: meta.color }} /><span className="text-[11px] text-slate">{title}</span></span>}
+                    <span className="px-0.5">
+                      <span className="block text-[13px] font-bold text-charcoal">{title}</span>
+                      <span className="block text-[11.5px] text-slate leading-snug">{preset ? preset.description : meta.description}</span>
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+            {pickable.map(meta => {
+              const cat = SECTION_CATALOGUE[meta.type];
+              const setup = NEEDS_SETUP[meta.type];
+              const mini = <LoadingNote />;
+              const noLive = NO_LIVE_PREVIEW[meta.type];
+              const input: PreviewSectionInput[] = [{ type: meta.type, settings: { ...meta.defaultSettings, ...typeStart(meta.type) }, blocks: sampleBlocks(meta.type) }];
+              return (
+                <div key={meta.type} className="relative">
+                <button
+                  type="button"
+                  onClick={() => pickType(meta.type)}
+                  className="flex w-full flex-col gap-2 p-2 rounded-xl border border-bone bg-[#faf8f4] text-left cursor-pointer transition-colors hover:border-brand-orange/50"
+                >
+                  {noLive ? <span className="flex items-center gap-2 rounded-md border border-bone bg-white px-3 text-[11.5px] text-slate leading-snug" style={{ minHeight: 78 }}><meta.Icon size={18} style={{ color: meta.color }} className="shrink-0" />{noLive}</span>
+                    : previewTheme
+                    ? <SectionPreviewCard sections={input} fallback={mini} />
+                    : <span className="flex items-center bg-white rounded-md border border-bone" style={{ minHeight: 78 }}>{mini}</span>}
+                  <span className="px-0.5">
+                    <span className="block text-[13px] font-bold text-charcoal">{cat?.name ?? meta.label}</span>
+                    <span className="block text-[11.5px] text-slate leading-snug">{cat?.when ?? meta.description}</span>
+                    {setup && <span className="block text-[11px] font-semibold mt-1" style={{ color: '#8a4f38' }}>{setup}</span>}
+                  </span>
+                </button>
+                </div>
+              );
+            })}
+          </div>
+          </PreviewHost>
         </>
       )}
       {builderHref && tab !== 'mine' && (

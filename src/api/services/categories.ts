@@ -1,6 +1,7 @@
 import client from '../client';
 import { ENDPOINTS } from '../endpoints';
 import { localizeCategory } from '../../utils/activeStoreText';
+import { isPreviewSample, sampleImage } from './previewSample';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -69,6 +70,11 @@ export function apiGetCategoryTree(id?: string) {
  *  created, each with its own nested children. Entirely separate from the
  *  legacy global tree above; never mixes with another store's categories. */
 export function apiGetStoreCategoryTree(storeId: string, includeHidden = false) {
+  if (isPreviewSample()) {
+    const names = ['Women', 'Men', 'Kids', 'Home', 'Gifts', 'Sale'];
+    const data = names.map((name, i) => ({ _id: `sample-cat${i}`, name, slug: `sample-${i}`, parentId: null, storeId, image: sampleImage(i + 4), description: null, sortOrder: i, status: 'active', isDelete: false, createdBy: null, createdByRole: null, createdAt: '', updatedAt: '', children: [], productCount: 12 + i }));
+    return Promise.resolve({ success: true, data } as unknown as CategoryTreeListResponse);
+  }
   // `includeHidden` (seller Categories page only) uses the authenticated
   // endpoint that also returns hidden categories, so they can be un-hidden.
   const url = includeHidden ? ENDPOINTS.CATEGORIES.SELLER_TREE(storeId) : `${ENDPOINTS.CATEGORIES.TREE}?storeId=${storeId}`;

@@ -1,3 +1,4 @@
+import { isPreviewSample, sampleImage } from './previewSample';
 import client from '../client';
 import { dedupedGet } from '../../utils/dedupedGet';
 import { ENDPOINTS } from '../endpoints';
@@ -131,6 +132,10 @@ export function apiDeleteCollection(storeId: string, collectionId: string) {
 // ── Public ───────────────────────────────────────────────────────────────────
 
 export function apiGetPublicCollections(storeId: string) {
+  if (isPreviewSample()) {
+    const names = ['Summer edit', 'New arrivals', 'Best sellers', 'Gift ideas', 'On sale', 'Essentials'];
+    return Promise.resolve({ success: true, data: names.map((name, i) => ({ _id: `sample-c${i}`, name, slug: `sample-${i}`, description: null, image: sampleImage(i + 2), type: 'manual', sortOrder: i })) } as unknown as ApiResponse<PublicCollectionSummary[]>);
+  }
   return dedupedGet(`collections:${storeId}`, () => client.get<never, ApiResponse<PublicCollectionSummary[]>>(ENDPOINTS.COLLECTIONS.PUBLIC_LIST(storeId)));
 }
 
