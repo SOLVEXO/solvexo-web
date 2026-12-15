@@ -826,8 +826,17 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'sideCount', kind: 'number', label: 'Banners on the right (1 to 3)', min: 1, max: 3, slide: [1, 3], hint: 'The first banners you add are shown. Slides go to the slider on the left.' },
       { key: 'sideLayout', kind: 'select', label: 'Banners are placed', options: [{ value: 'stack', label: 'One below the other' }, { value: 'row', label: 'Side by side' }] },
       { key: 'sideWidth', kind: 'number', label: 'Right side width (% of the row)', min: 15, max: 60, slide: [15, 60] },
-      { key: 'height', kind: 'number', label: 'Height (px)', min: 200, max: 900, slide: [200, 900] },
-      { key: 'mobileHeight', kind: 'number', label: 'Height on phones (px)', min: 160, max: 700, slide: [160, 700] },
+      { key: 'heightPreset', kind: 'select', label: 'Slider height', hint: '"Adapt to image" shows each picture whole; the side banners stretch to the same height.', options: [
+        { value: 'adapt', label: 'Adapt to image' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'custom', label: 'Custom (my own height)' },
+      ] },
+      { key: 'customHeight', kind: 'number', label: 'Custom height (px)', min: 150, max: 1400, slide: [150, 1400], placeholder: 'e.g. 500', showIf: s => s.heightPreset === 'custom' },
+      { key: 'mobileHeightPreset', kind: 'select', label: 'Slider height on phones', options: [
+        { value: 'same', label: 'Same as desktop' }, { value: 'adapt', label: 'Adapt to image' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }, { value: 'custom', label: 'Custom (my own height)' },
+      ] },
+      { key: 'mobileCustomHeight', kind: 'number', label: 'Custom height on phones (px)', min: 120, max: 1000, slide: [120, 1000], placeholder: 'e.g. 320', showIf: s => s.mobileHeightPreset === 'custom' },
+      { key: 'mobileTextLayout', kind: 'select', label: 'Slide text on phones', hint: '"Below the image" moves the words out from over the picture and shows them underneath.', options: [
+        { value: 'overlay', label: 'Over the image' }, { value: 'below', label: 'Below the image' },
+      ] },
       { key: 'gap', kind: 'number', label: 'Space between slider and banners (px)', min: 0, max: 80 },
       { key: 'radius', kind: 'number', label: 'Corner radius (px)', min: 0, max: 60 },
       { key: 'bannerWidth', kind: 'select', label: 'Banner width', hint: 'Full screen removes every gap, so the banner can sit under a see-through header.', options: [

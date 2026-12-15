@@ -22,6 +22,16 @@ const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const isRtl = () => typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
 
+/** "Adapt to image": the slide takes the height of its own picture (all slides share one grid cell, the tallest wins) and the side banners stretch to it. */
+const adaptRules = (sel: string) => `
+${sel}.hs-wrap{height:auto}
+${sel} .hs-main{display:grid;height:auto;min-height:200px}
+${sel} .hs-slide{position:relative;grid-area:1/1}
+${sel} .hs-slide>*,${sel} .hs-card{height:auto}
+${sel} .hs-img{position:static;height:auto;object-fit:contain}
+${sel} .hs-blur{display:none}
+${sel} .hs-side{height:auto}`;
+
 const CSS = `
 .hs-wrap{display:grid;grid-template-columns:minmax(0,1fr) var(--hs-side);gap:var(--hs-gap);height:var(--hs-h)}
 .hs-main{position:relative;overflow:hidden;min-width:0;height:100%}
@@ -42,11 +52,27 @@ const CSS = `
 .hs-pager{position:absolute;bottom:12px;display:flex;align-items:center;gap:8px;z-index:3;color:#fff;font-size:13px}
 @media (max-width:749px){
   .hs-stack.hs-wrap{grid-template-columns:1fr;height:auto}
-  .hs-stack .hs-main{height:var(--hs-mh)}
+  .hs-stack:not(.hs-madapt):not(.hs-below) .hs-main{height:var(--hs-mh)}
   .hs-stack .hs-side{flex-direction:row;height:calc(var(--hs-mh) * .6)}
   .hs-main:not(.hs-arrows-phone) .hs-arrow{display:none}
 }
 @media (prefers-reduced-motion:reduce){.hs-slide{transition:none!important}}
+${adaptRules('.hs-adapt')}
+@media (max-width:749px){${adaptRules('.hs-madapt')}
+  /* "Text below the image": the words leave the picture and sit under it, in the theme's own colours */
+  .hs-wrap.hs-below{height:auto}
+  .hs-wrap.hs-below .hs-main{display:grid;height:auto}
+  .hs-wrap.hs-below .hs-slide{position:relative;grid-area:1/1}
+  .hs-wrap.hs-below .hs-slide>*,.hs-wrap.hs-below .hs-card{height:auto}
+  .hs-wrap.hs-below .hs-card{display:flex;flex-direction:column}
+  .hs-wrap.hs-below .hs-img{position:static;height:var(--hs-mh)}
+  .hs-wrap.hs-below.hs-madapt .hs-img{height:auto}
+  .hs-wrap.hs-below .hs-dim{display:none}
+  .hs-wrap.hs-below .hs-copy{position:static;inset:auto;max-width:none;margin:0;padding:16px 4px 40px}
+  .hs-wrap.hs-below .hs-copy :is(h2,p,span):not(.hs-btn){color:var(--hs-ink)!important}
+  .hs-wrap.hs-below .hs-btn{background:var(--hs-ink)!important;color:var(--hs-bg)!important}
+  .hs-wrap.hs-below .hs-pager{bottom:12px}
+}
 `;
 
 function useTarget() {
@@ -141,6 +167,15 @@ export function HeroSplitSection({ section, blocks, colors, displayFont }: { sec
   const [i, setI] = useState(0);
   const [hover, setHover] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 749px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.('(max-width: 749px)');
+    if (!mq) return;
+    const on = () => setPhone(mq.matches);
+    on();
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
   const auto = st.autoplay !== false && n > 1 && !paused && !(hover && st.pauseOnHover !== false);
   const seconds = clamp(st.autoplaySeconds, 1, 600, 5);
   useEffect(() => {
@@ -157,11 +192,22 @@ export function HeroSplitSection({ section, blocks, colors, displayFont }: { sec
   const sideW = clamp(st.sideWidth, 15, 60, 28);
   // Banner width / gaps / max width: the same rules as the normal Hero (contained, full width, full screen).
   const hf = heroFrame(st, { top: 12, side: '16px', radius, maxWidth: null });
+const H: Record<string, number> = { small: 300, medium: 440, large: 580 };
+  const MH: Record<string, number> = { small: 220, medium: 300, large: 400 };
+  const hp = str(st.heightPreset);
+  const adapt = hp === 'adapt';
+  const deskH = hp === 'custom' ? clamp(st.customHeight, 150, 1400, 440) : H[hp] ?? clamp(st.height, 200, 900, 440);
+  const mp = str(st.mobileHeightPreset);
+  const mAdapt = mp === 'adapt' || (mp === 'same' && adapt);
+  const mobH = mp === 'custom' ? clamp(st.mobileCustomHeight, 120, 1000, 300) : MH[mp] ?? (mp === 'same' ? Math.min(deskH, 700) : clamp(st.mobileHeight, 160, 700, 300));
+  const below = st.mobileTextLayout === 'below';
   const vars = {
     ['--hs-side' as string]: hasSide ? `${sideW}%` : '0px',
     ['--hs-gap' as string]: hasSide ? `${gap}px` : '0px',
-    ['--hs-h' as string]: `${clamp(st.height, 200, 900, 440)}px`,
-    ['--hs-mh' as string]: `${clamp(st.mobileHeight, 160, 700, 300)}px`,
+    ['--hs-h' as string]: `${deskH}px`,
+    ['--hs-ink' as string]: colors.ink,
+    ['--hs-bg' as string]: colors.bg,
+    ['--hs-mh' as string]: `${mobH}px`,
     ['--hs-dir' as string]: st.sideLayout === 'row' ? 'row' : 'column',
   } as CSSProperties;
   const go = (d: number) => setI(v => (v + d + n) % n);
@@ -176,7 +222,7 @@ export function HeroSplitSection({ section, blocks, colors, displayFont }: { sec
   return (
     <div style={outer}>
       <style>{CSS}</style>
-      <div className={`hs-wrap${st.stackOnMobile === false ? '' : ' hs-stack'}`} style={{ ...vars, ...(hf.maxWidth ? { maxWidth: hf.maxWidth, marginInline: 'auto' } : null), width: '100%' }}>
+      <div className={`hs-wrap${st.stackOnMobile === false ? '' : ' hs-stack'}${adapt ? ' hs-adapt' : ''}${mAdapt ? ' hs-madapt' : ''}${below ? ' hs-below' : ''}`} style={{ ...vars, ...(hf.maxWidth ? { maxWidth: hf.maxWidth, marginInline: 'auto' } : null), width: '100%' }}>
         <div className={`hs-main${st.arrowsOnPhone === true ? ' hs-arrows-phone' : ''}`} style={{ borderRadius: radius, background: '#0000000d' }} role="region" aria-roledescription="carousel" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
           {slides.map((b, k) => {
             const s = b.settings as Record<string, any>;
@@ -188,14 +234,14 @@ export function HeroSplitSection({ section, blocks, colors, displayFont }: { sec
             const ctaTarget = target(s.ctaLink);
             const whole = st.imageFit === 'whole';
             const pos = str(s.focalPoint) || 'center';
-            const video = str(s.videoUrl);
+            const video = (phone && str(s.mobileVideoUrl)) || str(s.videoUrl);
             const inner = (
               <>
                 {str(s.imageUrl) && whole && <img className="hs-blur" src={s.imageUrl} alt="" aria-hidden loading="lazy" />}
                 {active && video
                   ? <video className="hs-img" src={video} poster={str(s.imageUrl) || undefined} autoPlay muted loop playsInline style={{ objectPosition: pos }} />
                   : str(s.imageUrl) && <img className="hs-img" src={s.imageUrl} alt={str(s.heading)} loading={k === 0 ? 'eager' : 'lazy'} style={{ objectFit: whole ? 'contain' : 'cover', objectPosition: pos }} />}
-                {dim > 0 && <div aria-hidden style={{ position: 'absolute', inset: 0, background: `rgba(0,0,0,${dim})` }} />}
+                {dim > 0 && <div className="hs-dim" aria-hidden style={{ position: 'absolute', inset: 0, background: `rgba(0,0,0,${dim})` }} />}
                 {!imageOnly && <Copy heading={str(s.heading)} text={str(s.subheading)} cta={str(s.ctaText)} ink={ink} btnBg={ink} btnInk={ink === '#111111' ? '#FFFFFF' : '#111111'} align={str(s.contentAlign) || 'left'} position={str(s.contentPosition)} width={str(s.contentWidth)} displayFont={displayFont} />}
               </>
             );
