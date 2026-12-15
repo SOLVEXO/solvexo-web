@@ -15,14 +15,20 @@ const INPUT = 'w-full px-3 py-2 text-[13px] border border-bone rounded-lg text-c
 function SizeField(props: {
   label: string; value: number | null | undefined; min: number; max: number; onChange: (v: number | null) => void; hint?: string;
 }) {
-  // Re-mounted whenever the saved value changes (undo, reset, clamp), so the box never shows stale text.
-  return <SizeFieldInner key={String(props.value ?? 'none')} {...props} />;
+  return <SizeFieldInner {...props} />;
 }
 
 function SizeFieldInner({ label, value, min, max, onChange, hint }: {
   label: string; value: number | null | undefined; min: number; max: number; onChange: (v: number | null) => void; hint?: string;
 }) {
   const [text, setText] = useState(value == null ? '' : String(value));
+  // The value changed from outside (undo, reset, clamp): show it. While typing, the value we just sent equals the text's number, so nothing jumps.
+  const [seen, setSeen] = useState(value);
+  if (seen !== value) {
+    setSeen(value);
+    const typed = text.trim() === '' ? null : Number(text);
+    if (typed !== value) setText(value == null ? '' : String(value));
+  }
   const commit = () => {
     if (text.trim() === '') { onChange(null); return; }
     const n = Number(text);
@@ -33,7 +39,15 @@ function SizeFieldInner({ label, value, min, max, onChange, hint }: {
     <label className="flex flex-col gap-1">
       <span className="text-[11.5px] text-charcoal">{label}</span>
       <input type="number" inputMode="numeric" min={min} max={max} value={text} placeholder="Theme default"
-        onChange={e => setText(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') commit(); }} className={INPUT} />
+        onChange={e => {
+          const raw = e.target.value;
+          setText(raw);
+          // apply at once while typing (the preview follows every keystroke); out-of-range numbers wait for blur to be clamped
+          if (raw.trim() === '') { onChange(null); return; }
+          const n = Number(raw);
+          if (Number.isFinite(n) && n >= min && n <= max) onChange(Math.round(n));
+        }}
+        onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') commit(); }} className={INPUT} />
       {hint && <span className="text-[10.5px] text-slate">{hint}</span>}
     </label>
   );

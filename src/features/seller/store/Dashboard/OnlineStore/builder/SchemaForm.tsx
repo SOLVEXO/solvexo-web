@@ -298,7 +298,10 @@ export function VideoUploadField({ value, onChange, storeId, allowLink = false }
       ) : (
         <>
           {allowLink && (
-            <input type="url" className={inp} placeholder="Paste a video link (.mp4 or .webm)" defaultValue={value ?? ''} onBlur={e => { const v = e.target.value.trim(); if (v !== (value ?? '')) onChange(v); }} aria-label="Video link" />
+            <input type="url" className={inp} placeholder="Paste a video link (.mp4 or .webm)" defaultValue={value ?? ''}
+              onPaste={e => { const v = e.clipboardData.getData('text').trim(); if (/^https?:\/\//i.test(v)) { e.preventDefault(); onChange(v); } }}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); const v = e.currentTarget.value.trim(); if (v !== (value ?? '')) onChange(v); } }}
+              onBlur={e => { const v = e.target.value.trim(); if (v !== (value ?? '')) onChange(v); }} aria-label="Video link" />
           )}
           <label className={`flex items-center justify-center py-6 rounded-lg border-2 border-dashed border-bone text-[13px] text-slate ${uploading ? 'cursor-wait opacity-60' : 'cursor-pointer hover:border-brand-orange'}`}>
             {uploading ? 'Uploading video…' : 'Click to upload a video'}

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useReducer } from 'react';
+import { useCallback, useDeferredValue, useMemo, useReducer } from 'react';
 import {
   editorReducer,
   initialEditorState,
@@ -34,13 +34,17 @@ export function useEditorState<T>() {
   const markPublishError = useCallback((message: string) => dispatch({ type: 'PUBLISH_ERROR', message }), []);
   const discardDraft = useCallback((workingCopy: T) => dispatch({ type: 'DISCARD_DRAFT', workingCopy }), []);
 
+  // The "unpublished changes" flag compares two whole pages as text: do it after the keystroke has been painted,
+  // not inside it (on a big page that comparison was part of every character typed).
+  const lazyState = useDeferredValue(state);
+  const unpublished = useMemo(() => computeHasUnpublishedChanges(lazyState), [lazyState]);
   const derived = useMemo(
     () => ({
       canUndo: state.history.length > 0,
       canRedo: state.future.length > 0,
-      hasUnpublishedChanges: computeHasUnpublishedChanges(state),
+      hasUnpublishedChanges: unpublished,
     }),
-    [state],
+    [state.history.length, state.future.length, unpublished],
   );
 
   return {
