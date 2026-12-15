@@ -1,14 +1,16 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { newTabProps } from '@/features/storefront-themes/linkTarget';
 import { useStorefront, type StorefrontLinkSettings } from '@/features/storefront/StorefrontContext';
 import type { Block, Section } from '@/api/services/storefrontTypes';
 import { PreviewBlock } from './previewInspector';
+import { heroFrame } from './heroFrame';
 
 /**
  * "Slider + side banners": a slider on the left (hero_slide blocks) and 1-3 banners on the right (promo_card blocks).
- * Shared by every theme: the seller sets sizes, banner count/placement and every slide/banner text, picture, colour and link.
+ * Shared by every theme. Same frame/slider options as the normal Hero (banner width, gaps, transition, arrows, pagination, pause,
+ * image fit, text position/width, image-only slides, background video), plus the right-side banner controls.
  */
 type Colors = { ink: string; bg: string };
 const clamp = (v: unknown, min: number, max: number, d: number) => {
@@ -17,51 +19,67 @@ const clamp = (v: unknown, min: number, max: number, d: number) => {
 };
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : '');
+const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const isRtl = () => typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
 
 const CSS = `
 .hs-wrap{display:grid;grid-template-columns:minmax(0,1fr) var(--hs-side);gap:var(--hs-gap);height:var(--hs-h)}
 .hs-main{position:relative;overflow:hidden;min-width:0;height:100%}
 .hs-side{display:flex;flex-direction:var(--hs-dir);gap:var(--hs-gap);min-width:0;height:100%}
 .hs-side>*{flex:1 1 0;min-width:0;min-height:0}
-.hs-slide{position:absolute;inset:0;transition:opacity .6s ease}
+.hs-slide{position:absolute;inset:0}
 .hs-slide>*,.hs-side>*,.hs-solo>*{height:100%}
 .hs-solo{position:relative;width:100%;height:100%}
 .hs-card{position:relative;overflow:hidden;display:block;width:100%;height:100%;color:inherit;text-decoration:none}
 .hs-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hs-copy{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:clamp(16px,3vw,44px)}
+.hs-blur{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(24px)}
+.hs-copy{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:clamp(16px,3vw,44px)}
 .hs-btn{display:inline-block;align-self:flex-start;padding:10px 22px;border-radius:999px;font-weight:600;font-size:14px}
+.hs-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:38px;height:38px;border:0;display:grid;place-items:center;cursor:pointer;color:#fff}
+.hs-arrow-circle{border-radius:999px;background:rgba(0,0,0,.35)}
+.hs-arrow-square{border-radius:6px;background:rgba(0,0,0,.35)}
+.hs-arrow-plain{background:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.hs-pager{position:absolute;bottom:12px;display:flex;align-items:center;gap:8px;z-index:3;color:#fff;font-size:13px}
 @media (max-width:749px){
   .hs-stack.hs-wrap{grid-template-columns:1fr;height:auto}
   .hs-stack .hs-main{height:var(--hs-mh)}
   .hs-stack .hs-side{flex-direction:row;height:calc(var(--hs-mh) * .6)}
+  .hs-main:not(.hs-arrows-phone) .hs-arrow{display:none}
 }
-@media (prefers-reduced-motion:reduce){.hs-slide{transition:none}}
+@media (prefers-reduced-motion:reduce){.hs-slide{transition:none!important}}
 `;
 
 function useTarget() {
   const { resolveLink } = useStorefront();
   return (link: unknown) => (link ? resolveLink(link as StorefrontLinkSettings) : null);
 }
+type Target = ReturnType<ReturnType<typeof useTarget>>;
 
-function Wrap({ target, className, style, children }: { target: ReturnType<ReturnType<typeof useTarget>> | null; className: string; style?: CSSProperties; children: ReactNode }) {
+function Wrap({ target, className, style, children }: { target: Target | null; className: string; style?: CSSProperties; children: ReactNode }) {
   if (target?.to) return <Link to={target.to} {...newTabProps(target)} className={className} style={style}>{children}</Link>;
   if (target?.href) return <a href={target.href} className={className} style={style} {...(target.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{children}</a>;
   return <div className={className} style={style}>{children}</div>;
 }
 
-function Copy({ eyebrow, heading, text, cta, ink, btnBg, btnInk, align, displayFont }: { eyebrow?: string; heading?: string; text?: string; cta?: string; ink: string; btnBg: string; btnInk: string; align: string; displayFont?: string }) {
+const WIDTH: Record<string, string> = { narrow: '45%', normal: '65%', wide: '90%' };
+const POS: Record<string, string> = { top: 'flex-start', middle: 'center', bottom: 'flex-end' };
+
+function Copy({ eyebrow, heading, text, cta, ink, btnBg, btnInk, align, position, width, displayFont }: { eyebrow?: string; heading?: string; text?: string; cta?: string; ink: string; btnBg: string; btnInk: string; align: string; position?: string; width?: string; displayFont?: string }) {
   if (!eyebrow && !heading && !text && !cta) return null;
+  const items = align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start';
+  // A narrower text block sits at the start, centre or end of the slide following the alignment.
+  const box: CSSProperties = width && WIDTH[width]
+    ? { maxWidth: WIDTH[width], ...(align === 'center' ? { marginInline: 'auto' } : align === 'right' ? { marginInlineStart: 'auto' } : null) }
+    : {};
   return (
-    <div className="hs-copy" style={{ color: ink, textAlign: align as 'left', alignItems: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start' }}>
+    <div className="hs-copy" style={{ color: ink, textAlign: align as 'left', alignItems: items, justifyContent: POS[position ?? ''] ?? 'center', ...box }}>
       {eyebrow && <span style={{ fontSize: 14, fontWeight: 500, unicodeBidi: 'plaintext', color: ink }}>{eyebrow}</span>}
       {heading && <h2 style={{ margin: 0, color: ink, fontSize: 'clamp(22px,3.2vw,46px)', lineHeight: 1.1, fontWeight: 700, whiteSpace: 'pre-line', unicodeBidi: 'plaintext', ...(displayFont ? { fontFamily: displayFont } : {}) }}>{heading}</h2>}
       {text && <p style={{ margin: 0, color: ink, fontSize: 15, lineHeight: 1.5, opacity: 0.9, whiteSpace: 'pre-line', unicodeBidi: 'plaintext' }}>{text}</p>}
-      {cta && <span className="hs-btn" style={{ background: btnBg, color: btnInk, alignSelf: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start' }}>{cta}</span>}
+      {cta && <span className="hs-btn" style={{ background: btnBg, color: btnInk, alignSelf: items }}>{cta}</span>}
     </div>
   );
 }
-
-type Target = ReturnType<ReturnType<typeof useTarget>>;
 
 function BannerCard({ block, colors, radius, target, displayFont }: { block: Block; colors: Colors; radius: number; target: (l: unknown) => Target; displayFont?: string }) {
   const s = block.settings as Record<string, any>;
@@ -87,7 +105,7 @@ function SideSlot({ items, colors, radius, target, displayFont, seconds, auto }:
   const [hover, setHover] = useState(false);
   const run = auto && n > 1 && !hover;
   useEffect(() => {
-    if (!run || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) return;
+    if (!run || reduced()) return;
     const id = window.setInterval(() => setI(v => (v + 1) % n), seconds * 1000);
     return () => window.clearInterval(id);
   }, [run, n, seconds]);
@@ -96,7 +114,7 @@ function SideSlot({ items, colors, radius, target, displayFont, seconds, auto }:
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       {items.map((b, k) => (
-        <div key={b._id ?? k} className="hs-slide" style={{ opacity: k === cur ? 1 : 0, pointerEvents: k === cur ? 'auto' : 'none' }} aria-hidden={k !== cur}>
+        <div key={b._id ?? k} className="hs-slide" style={{ opacity: k === cur ? 1 : 0, transition: 'opacity .6s ease', pointerEvents: k === cur ? 'auto' : 'none' }} aria-hidden={k !== cur}>
           <BannerCard block={b} colors={colors} radius={radius} target={target} displayFont={displayFont} />
         </div>
       ))}
@@ -122,10 +140,11 @@ export function HeroSplitSection({ section, blocks, colors, displayFont }: { sec
   const n = slides.length;
   const [i, setI] = useState(0);
   const [hover, setHover] = useState(false);
-  const auto = st.autoplay !== false && n > 1 && !hover;
+  const [paused, setPaused] = useState(false);
+  const auto = st.autoplay !== false && n > 1 && !paused && !(hover && st.pauseOnHover !== false);
   const seconds = clamp(st.autoplaySeconds, 1, 600, 5);
   useEffect(() => {
-    if (!auto || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) return;
+    if (!auto || reduced()) return;
     const id = window.setInterval(() => setI(v => (v + 1) % n), seconds * 1000);
     return () => window.clearInterval(id);
   }, [auto, n, seconds]);
@@ -136,6 +155,8 @@ export function HeroSplitSection({ section, blocks, colors, displayFont }: { sec
   const gap = clamp(st.gap, 0, 80, 16);
   const hasSide = banners.length > 0;
   const sideW = clamp(st.sideWidth, 15, 60, 28);
+  // Banner width / gaps / max width: the same rules as the normal Hero (contained, full width, full screen).
+  const hf = heroFrame(st, { top: 12, side: '16px', radius, maxWidth: null });
   const vars = {
     ['--hs-side' as string]: hasSide ? `${sideW}%` : '0px',
     ['--hs-gap' as string]: hasSide ? `${gap}px` : '0px',
@@ -143,46 +164,67 @@ export function HeroSplitSection({ section, blocks, colors, displayFont }: { sec
     ['--hs-mh' as string]: `${clamp(st.mobileHeight, 160, 700, 300)}px`,
     ['--hs-dir' as string]: st.sideLayout === 'row' ? 'row' : 'column',
   } as CSSProperties;
-  const maxW = typeof st.maxWidth === 'number' ? st.maxWidth : undefined;
   const go = (d: number) => setI(v => (v + d + n) % n);
-  const arrow: CSSProperties = { position: 'absolute', top: '50%', transform: 'translateY(-50%)', zIndex: 3, width: 38, height: 38, borderRadius: 999, border: 0, display: 'grid', placeItems: 'center', cursor: 'pointer', background: 'rgba(0,0,0,.35)', color: '#fff' };
+  const fade = st.transition === 'fade';
+  const dir = isRtl() ? -1 : 1;
+  const arrowCls = st.arrowStyle === 'square' ? 'hs-arrow-square' : st.arrowStyle === 'plain' ? 'hs-arrow-plain' : 'hs-arrow-circle';
+  const pagerPos: CSSProperties = st.paginationPosition === 'left' ? { insetInlineStart: 14 } : st.paginationPosition === 'right' ? { insetInlineEnd: 14 } : { insetInline: 0, justifyContent: 'center' };
+  const outer: CSSProperties = hf.mode === 'contained'
+    ? { boxSizing: 'border-box', ...hf.section }
+    : { boxSizing: 'border-box', width: '100vw', marginInlineStart: 'calc(50% - 50vw)', ...hf.section };
 
   return (
-    <div style={{ padding: '12px 16px', boxSizing: 'border-box' }}>
+    <div style={outer}>
       <style>{CSS}</style>
-      <div className={`hs-wrap${st.stackOnMobile === false ? '' : ' hs-stack'}`} style={{ ...vars, maxWidth: maxW, margin: '0 auto', width: '100%' }}>
-        <div className="hs-main" style={{ borderRadius: radius, background: '#0000000d' }} role="region" aria-roledescription="carousel" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <div className={`hs-wrap${st.stackOnMobile === false ? '' : ' hs-stack'}`} style={{ ...vars, ...(hf.maxWidth ? { maxWidth: hf.maxWidth, marginInline: 'auto' } : null), width: '100%' }}>
+        <div className={`hs-main${st.arrowsOnPhone === true ? ' hs-arrows-phone' : ''}`} style={{ borderRadius: radius, background: '#0000000d' }} role="region" aria-roledescription="carousel" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
           {slides.map((b, k) => {
             const s = b.settings as Record<string, any>;
             const active = k === cur;
+            const imageOnly = s.imageOnly === true;
             const ink = hex(s.textColor) || '#111111';
-            const dim = typeof s.overlayOpacity === 'number' ? s.overlayOpacity / 100 : 0;
+            const dim = !imageOnly && typeof s.overlayOpacity === 'number' ? s.overlayOpacity / 100 : 0;
             const slideTarget = s.slideLinkOn ? target(s.slideLink) : null;
             const ctaTarget = target(s.ctaLink);
+            const whole = st.imageFit === 'whole';
+            const pos = str(s.focalPoint) || 'center';
+            const video = str(s.videoUrl);
             const inner = (
               <>
-                {str(s.imageUrl) && <img className="hs-img" src={s.imageUrl} alt={str(s.heading)} loading={k === 0 ? 'eager' : 'lazy'} style={{ objectPosition: str(s.focalPoint) || 'center' }} />}
+                {str(s.imageUrl) && whole && <img className="hs-blur" src={s.imageUrl} alt="" aria-hidden loading="lazy" />}
+                {active && video
+                  ? <video className="hs-img" src={video} poster={str(s.imageUrl) || undefined} autoPlay muted loop playsInline style={{ objectPosition: pos }} />
+                  : str(s.imageUrl) && <img className="hs-img" src={s.imageUrl} alt={str(s.heading)} loading={k === 0 ? 'eager' : 'lazy'} style={{ objectFit: whole ? 'contain' : 'cover', objectPosition: pos }} />}
                 {dim > 0 && <div aria-hidden style={{ position: 'absolute', inset: 0, background: `rgba(0,0,0,${dim})` }} />}
-                <Copy heading={str(s.heading)} text={str(s.subheading)} cta={str(s.ctaText)} ink={ink} btnBg={ink} btnInk={ink === '#111111' ? '#FFFFFF' : '#111111'} align={str(s.contentAlign) || 'left'} displayFont={displayFont} />
+                {!imageOnly && <Copy heading={str(s.heading)} text={str(s.subheading)} cta={str(s.ctaText)} ink={ink} btnBg={ink} btnInk={ink === '#111111' ? '#FFFFFF' : '#111111'} align={str(s.contentAlign) || 'left'} position={str(s.contentPosition)} width={str(s.contentWidth)} displayFont={displayFont} />}
               </>
             );
+            const near = Math.abs(k - cur) <= 1 || (cur === 0 && k === n - 1) || (cur === n - 1 && k === 0);
+            const move: CSSProperties = fade
+              ? { opacity: active ? 1 : 0, transition: 'opacity .7s ease' }
+              : { transform: `translateX(${(k - cur) * 100 * dir}%)`, transition: 'transform .6s ease', visibility: near ? 'visible' : 'hidden' };
             return (
-              <div key={b._id ?? k} className="hs-slide" style={{ opacity: active ? 1 : 0, pointerEvents: active ? 'auto' : 'none' }} aria-hidden={!active}>
+              <div key={b._id ?? k} className="hs-slide" style={{ ...move, pointerEvents: active ? 'auto' : 'none' }} aria-hidden={!active}>
                 <PreviewBlock blockId={String(b._id ?? k)}>
-                  <Wrap target={slideTarget ?? ctaTarget} className="hs-card" style={{ borderRadius: radius }}>{inner}</Wrap>
+                  <Wrap target={slideTarget ?? (imageOnly ? null : ctaTarget)} className="hs-card" style={{ borderRadius: radius }}>{inner}</Wrap>
                 </PreviewBlock>
               </div>
             );
           })}
           {n > 1 && st.showArrows !== false && (
             <>
-              <button type="button" aria-label="Previous slide" onClick={() => go(-1)} style={{ ...arrow, insetInlineStart: 10 }}><ChevronLeft size={18} /></button>
-              <button type="button" aria-label="Next slide" onClick={() => go(1)} style={{ ...arrow, insetInlineEnd: 10 }}><ChevronRight size={18} /></button>
+              <button type="button" aria-label="Previous slide" onClick={() => go(-1)} className={`hs-arrow ${arrowCls}`} style={{ insetInlineStart: 10 }}><ChevronLeft size={18} /></button>
+              <button type="button" aria-label="Next slide" onClick={() => go(1)} className={`hs-arrow ${arrowCls}`} style={{ insetInlineEnd: 10 }}><ChevronRight size={18} /></button>
             </>
           )}
-          {n > 1 && st.pagination !== 'none' && (
-            <div style={{ position: 'absolute', insetInline: 0, bottom: 12, display: 'flex', justifyContent: 'center', gap: 8, zIndex: 3 }}>
-              {slides.map((b, k) => <button key={b._id ?? k} type="button" aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} style={{ width: 9, height: 9, padding: 0, border: 0, borderRadius: 999, cursor: 'pointer', background: k === cur ? '#fff' : 'rgba(255,255,255,.55)' }} />)}
+          {n > 1 && (st.pagination !== 'none' || st.showPauseButton === true) && (
+            <div className="hs-pager" style={pagerPos}>
+              {st.showPauseButton === true && st.autoplay !== false && (
+                <button type="button" aria-label={paused ? 'Play slides' : 'Pause slides'} onClick={() => setPaused(p => !p)} style={{ width: 24, height: 24, padding: 0, border: 0, borderRadius: 999, cursor: 'pointer', background: 'rgba(0,0,0,.4)', color: '#fff', display: 'grid', placeItems: 'center' }}>{paused ? <Play size={12} /> : <Pause size={12} />}</button>
+              )}
+              {st.pagination === 'counter'
+                ? <span style={{ padding: '2px 8px', borderRadius: 999, background: 'rgba(0,0,0,.4)' }}>{cur + 1} / {n}</span>
+                : st.pagination !== 'none' && slides.map((b, k) => <button key={b._id ?? k} type="button" aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} style={{ width: 9, height: 9, padding: 0, border: 0, borderRadius: 999, cursor: 'pointer', background: k === cur ? '#fff' : 'rgba(255,255,255,.55)' }} />)}
             </div>
           )}
         </div>
