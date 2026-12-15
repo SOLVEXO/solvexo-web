@@ -185,7 +185,9 @@ describe('PageSectionsEditor: lock, copy / paste, saved sections', () => {
     expect(await screen.findByText('Free shipping bar')).toBeTruthy();
     fireEvent.click(screen.getByText('Free shipping bar'));
     expect(await screen.findByText('Edit saved section')).toBeTruthy();
-    expect(screen.getByText(/Detach/)).toBeTruthy();
+    expect(screen.getByText('Make my own copy for this page')).toBeTruthy();
+    expect(screen.getByText('This is a shared section.')).toBeTruthy();
+    expect(screen.getByText('Shared')).toBeTruthy(); // the badge on the card header
   });
 
   it('editing the saved section saves the shared content (not just this page)', async () => {

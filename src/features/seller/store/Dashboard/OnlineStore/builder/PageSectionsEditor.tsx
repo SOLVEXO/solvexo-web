@@ -287,6 +287,11 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
         </div>
         <button type="button" onClick={() => { if (drill) { onSelectSection?.(sectionId); if (!drill.active) drill.onOpen(); return; } headerClicked.current = !isSelected; setOpen(o => !o); onSelectSection?.(sectionId); }} className="flex-1 min-w-0 flex flex-col items-start bg-transparent border-none cursor-pointer text-left p-0">
           <span className="text-[12px] font-medium text-charcoal break-words max-w-full text-left">{title}</span>
+          {isSaved && savedEntry && (
+            <span title="Shared section: a change here changes every page that uses it" className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-semibold text-amber-800">
+              <Bookmark size={9} aria-hidden /> Shared
+            </span>
+          )}
         </button>
         {drill ? (
           null
@@ -328,7 +333,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
                 { label: 'Copy section', icon: <Copy size={13} />, onClick: () => onCopy?.() },
                 ...(canPaste ? [{ label: 'Paste below', icon: <ClipboardPaste size={13} />, onClick: () => onPasteBelow?.() }] : []),
                 ...(isSaved
-                  ? (savedEntry ? [{ label: 'Detach (make a copy here)', icon: <Bookmark size={13} />, disabled: userLocked, onClick: () => onDetach?.(savedEntry) }] : [])
+                  ? (savedEntry ? [{ label: 'Make my own copy for this page', icon: <Bookmark size={13} />, disabled: userLocked, onClick: () => onDetach?.(savedEntry) }] : [])
                   : (NOT_LIBRARY_SAVEABLE.includes(section.type) ? [] : [{ label: 'Save to library…', icon: <Bookmark size={13} />, onClick: () => onSaveToLibrary?.() }])),
                 { label: userLocked ? 'Unlock section' : 'Lock section', icon: <Lock size={13} />, onClick: () => onChange({ ...section, locked: !userLocked }) },
                 { label: 'Duplicate section', icon: <Copy size={13} />, disabled: false, onClick: onDuplicate },
@@ -637,7 +642,7 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
   const detach = (index: number, entry: SavedSectionEntry) => {
     const copy = cleanSectionCopy({ type: entry.type, settings: entry.settings, blocks: entry.blocks, colorSchemeId: entry.colorSchemeId, enabled: true });
     onChange(sections.map((s, j) => (j === index ? { ...(copy as unknown as Section), _id: s._id, enabled: s.enabled, locked: s.locked } : s)));
-    toast.success('Detached: this page now has its own copy');
+    toast.success('Done: this page now has its own copy. Changing it will not change your other pages.');
   };
   const saveToLibrary = async (index: number, name: string, replaceHere: boolean) => {
     const section = sections[index];
@@ -733,6 +738,7 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
                     const next = [...sections];
                     next.splice(i + 1, 0, copy);
                     onChange(next);
+                    if (entry) toast.success('Separate copy made. Changing it will not change the shared section.');
                   }}
                   onPersistBlockRemove={nextSection => onPersist(sections.map((s, j) => j === i ? nextSection : s))}
                   pageOptions={pageOptions}

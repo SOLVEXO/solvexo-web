@@ -108,14 +108,26 @@ export function SavedSectionBody({ entry, library, onDetach, renderEditor, locke
   const used = entry.usedOn ?? 0;
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[12.5px] text-slate leading-relaxed">
-        <Bookmark size={12} className="inline -mt-0.5 mr-1" aria-hidden />
-        This is a shared section{used > 0 ? `, used on ${used} page${used === 1 ? '' : 's'}` : ''}. Editing it here changes it everywhere it is used.
-      </p>
+      <div role="note" className="flex flex-col gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-3 text-[12.5px] leading-relaxed text-charcoal">
+        <p className="m-0 flex items-start gap-2">
+          <Bookmark size={14} className="mt-0.5 shrink-0 text-amber-700" aria-hidden />
+          <span>
+            <strong>This is a shared section.</strong>{' '}
+            {used > 1 ? `It is used on ${used} pages, so a change here changes all ${used} of them.` : 'Any change you make here changes every page that uses it.'}
+          </span>
+        </p>
+        {!editing && (
+          <>
+            <p className="m-0 text-slate">Want to change only this page? Make your own copy first.</p>
+            <div>
+              <Button size="sm" variant="secondary" onClick={() => setConfirmDetach(true)} disabled={locked}>Make my own copy for this page</Button>
+            </div>
+          </>
+        )}
+      </div>
       {!editing ? (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="secondary" onClick={start} disabled={locked}>Edit saved section</Button>
-          <Button size="sm" variant="ghost" onClick={() => setConfirmDetach(true)} disabled={locked}>Detach (make a copy on this page)</Button>
+          <Button size="sm" variant="ghost" onClick={start} disabled={locked}>Edit saved section</Button>
         </div>
       ) : (
         <div className="flex flex-col gap-3 rounded-xl border border-brand-orange/30 bg-cream/40 p-3">
@@ -134,9 +146,9 @@ export function SavedSectionBody({ entry, library, onDetach, renderEditor, locke
       )}
       {confirmDetach && (
         <ConfirmDialog
-          title="Detach saved section"
-          message="This page gets its own copy of the section. Changing it later will no longer change the saved one, and the saved one will no longer change this page."
-          confirmLabel="Detach"
+          title="Make my own copy"
+          message="This page gets its own copy of this section. After that, changing it here will not change your other pages, and changes made to the shared section will not change this page."
+          confirmLabel="Make my own copy"
           confirmVariant="primary"
           onCancel={() => setConfirmDetach(false)}
           onConfirm={() => { setConfirmDetach(false); onDetach(entry); }}
