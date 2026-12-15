@@ -1,5 +1,5 @@
 // Search landing pages ("shopify alternative pakistan", "pos software pakistan") and platform comparison pages
-// (Solvexo vs Shopify, Webx, WooCommerce, Daraz, Dialboxx) on www.solvexo.store. One list feeds the React page
+// (Solvexo vs Shopify, Webx, WooCommerce, Daraz, Dialboxx, EloShop) on www.solvexo.store. One list feeds the React page
 // (SeoLandingPage.tsx), the head tags and sitemap (src/seo/publicPages), and the pre-built HTML with its FAQPage and
 // breadcrumb structured data (src/seo/prerender). English only: these are searches from Pakistan.
 //
@@ -52,6 +52,8 @@ export interface SeoPage {
 }
 
 const UPDATED = '2026-12-13';
+/** The day EloShop's pages on eloerp.net were read for its comparison. */
+const ELOSHOP_CHECKED = '2026-12-15';
 
 /** Webx's plan prices from competitor.ts, so the two pages never disagree. */
 const webx = (key: keyof typeof WEBX_PLANS) => `Rs ${WEBX_PLANS[key].monthlyPKR.toLocaleString('en-US')}`;
@@ -85,7 +87,7 @@ export const SEO_PAGES: SeoPage[] = [
     description: 'Looking for a Shopify alternative in Pakistan? Solvexo gives you an online store with cash on delivery, PKR pricing, local payments and a POS. 7 days free.',
     heading: 'The Shopify alternative built for Pakistan',
     intro: 'An online store with cash on delivery, delivery charges by city, rupee pricing and a POS for your shop, without dollar fees or foreign payment gateways.',
-    related: ['/compare/solvexo-vs-shopify', '/best-ecommerce-platform-pakistan', '/ecommerce-website-cost-pakistan'],
+    related: ['/compare/solvexo-vs-shopify', '/compare/solvexo-vs-eloshop', '/best-ecommerce-platform-pakistan', '/ecommerce-website-cost-pakistan'],
     updated: UPDATED,
     body: [
       { type: 'h2', text: 'Why Pakistani sellers look for a Shopify alternative' },
@@ -538,6 +540,61 @@ export const SEO_PAGES: SeoPage[] = [
     ],
     faq: [
       { q: 'Which is cheaper, Solvexo or Dialboxx?', a: 'Solvexo\'s plans and today\'s rupee prices are on the pricing page. Dialboxx publishes its own prices on dialboxx.com. Compare the plan with the product and staff limits you need, and count any per-order fees.' },
+      MOVE,
+      POS_FAQ,
+      TRIAL,
+    ],
+  },
+  {
+    path: '/compare/solvexo-vs-eloshop',
+    kind: 'compare',
+    shortName: 'Solvexo vs EloShop',
+    title: 'Solvexo vs EloShop: Online Store Platforms in Pakistan',
+    description: 'Solvexo vs EloShop for sellers in Pakistan: published prices, free trial, POS, cash on delivery, importers and when an ERP-based store is worth it.',
+    heading: 'Solvexo vs EloShop',
+    intro: 'A store builder with POS against an online store built into an ERP, compared on what each one publishes.',
+    related: ['/shopify-alternative-pakistan', '/compare/solvexo-vs-shopify', '/pricing'],
+    updated: ELOSHOP_CHECKED,
+    table: {
+      other: 'EloShop',
+      checked: ELOSHOP_CHECKED,
+      source: 'eloerp.net (EloShop and pricing pages)',
+      rows: [
+        { label: 'What it is', solvexo: 'Online store and POS in one platform', other: 'The online store built into EloERP, a cloud ERP and POS' },
+        { label: 'Prices', solvexo: 'Published in rupees on the pricing page', other: 'On request (get a quote)' },
+        { label: 'Billing', solvexo: 'Monthly or yearly', other: 'Yearly, or monthly on request; the AI is a per-store add-on' },
+        { label: 'Free trial', solvexo: '7 days, no card', other: '14 days, no card' },
+        { label: 'Cash on delivery', solvexo: 'Built in, 0% commission', other: 'Built in, with order confirmation on WhatsApp' },
+        { label: 'POS', solvexo: 'Included in every plan, same stock as the store', other: 'Point of Sale in every EloERP plan' },
+        { label: 'Import', solvexo: 'Built-in Shopify and WooCommerce importers, plus CSV', other: 'Import from Shopify, WooCommerce and Daraz, plus CSV' },
+        { label: 'Delivery charges by city', solvexo: 'Shipping zones with their own rates', other: 'Courier rules, with couriers such as TCS, Leopards and M&P connected' },
+        { label: 'FBR digital invoicing', solvexo: 'Not included', other: 'Built into every plan' },
+        { label: 'Merchant API and webhooks', solvexo: 'Included (REST API, signed webhooks)', other: 'See eloerp.net' },
+      ],
+    },
+    body: [
+      { type: 'h2', text: 'How to read this comparison' },
+      { type: 'p', text: `The EloShop column is what eloerp.net said on ${ELOSHOP_CHECKED}. EloShop does not publish its prices, so this page compares what each platform includes, not what it costs. Ask EloERP for a quote for your business before you decide.` },
+      { type: 'h2', text: 'Two different kinds of product' },
+      { type: 'p', text: 'EloShop is part of EloERP: the store runs on the ERP\'s stock, price lists and accounts, next to modules for purchasing, accounting, payroll and FBR invoicing. Solvexo is an online store and POS made for shops that want to sell online and at the counter without running an ERP. Which one fits depends less on the feature list than on how much of your business you want in one system.' },
+      { type: 'h2', text: 'What every Solvexo plan includes' },
+      { type: 'ul', items: [
+        'Online store with ready-made themes and a live desktop and mobile preview.',
+        'Solvexo POS sharing one stock list with the website.',
+        'Cash on delivery, bank transfer and card payments, with 0% commission on COD and bank transfer.',
+        'Delivery charges by city or zone, discounts, loyalty points and customer accounts.',
+        'Importers for Shopify and WooCommerce, CSV import, a merchant API and webhooks.',
+        'Hosting, your own web address, custom domains and support in English and Urdu.',
+      ] },
+      { type: 'h2', text: 'Who should pick EloShop' },
+      { type: 'p', text: 'Businesses that already run EloERP, or want a full ERP with accounting, payroll and purchasing anyway. Sellers who need FBR digital invoicing on every sale, want courier booking and COD confirmation on WhatsApp built in, or sell on Daraz and want it synced from one catalogue.' },
+      { type: 'h2', text: 'Who should pick Solvexo' },
+      { type: 'p', text: 'Shops and brands that want a store and a POS on one stock list without buying an ERP, want to see the price before they talk to sales, and prefer to pay month by month. Sellers moving from Shopify or WooCommerce can bring products, customers and orders over with the built-in importers. Start the 7-day trial and compare for yourself.' },
+      PRICING_LINK,
+    ],
+    faq: [
+      { q: 'Which is cheaper, Solvexo or EloShop?', a: 'Solvexo\'s plans and today\'s rupee prices are on the pricing page. EloShop\'s prices are on request: EloERP is billed yearly, or monthly on request, and its AI features are a separate per-store add-on. Ask EloERP for a quote and compare it with the Solvexo plan that has the limits you need.' },
+      { q: 'Do I need an ERP to sell online?', a: 'Not for most shops. Solvexo keeps stock, orders, customers and sales reports for both your website and your counter. An ERP earns its place when you also need full accounts, payroll, purchasing across branches or FBR invoicing in the same system.' },
       MOVE,
       POS_FAQ,
       TRIAL,
