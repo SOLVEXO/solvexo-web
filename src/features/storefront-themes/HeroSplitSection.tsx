@@ -24,6 +24,8 @@ const CSS = `
 .hs-side{display:flex;flex-direction:var(--hs-dir);gap:var(--hs-gap);min-width:0;height:100%}
 .hs-side>*{flex:1 1 0;min-width:0;min-height:0}
 .hs-slide{position:absolute;inset:0;transition:opacity .6s ease}
+.hs-slide>*,.hs-side>*,.hs-solo>*{height:100%}
+.hs-solo{position:relative;width:100%;height:100%}
 .hs-card{position:relative;overflow:hidden;display:block;width:100%;height:100%;color:inherit;text-decoration:none}
 .hs-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hs-copy{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:clamp(16px,3vw,44px)}
@@ -51,9 +53,9 @@ function Copy({ eyebrow, heading, text, cta, ink, btnBg, btnInk, align, displayF
   if (!eyebrow && !heading && !text && !cta) return null;
   return (
     <div className="hs-copy" style={{ color: ink, textAlign: align as 'left', alignItems: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start' }}>
-      {eyebrow && <span style={{ fontSize: 14, fontWeight: 500, unicodeBidi: 'plaintext' }}>{eyebrow}</span>}
-      {heading && <h2 style={{ margin: 0, fontSize: 'clamp(22px,3.2vw,46px)', lineHeight: 1.1, fontWeight: 700, whiteSpace: 'pre-line', unicodeBidi: 'plaintext', ...(displayFont ? { fontFamily: displayFont } : {}) }}>{heading}</h2>}
-      {text && <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, opacity: 0.9, whiteSpace: 'pre-line', unicodeBidi: 'plaintext' }}>{text}</p>}
+      {eyebrow && <span style={{ fontSize: 14, fontWeight: 500, unicodeBidi: 'plaintext', color: ink }}>{eyebrow}</span>}
+      {heading && <h2 style={{ margin: 0, color: ink, fontSize: 'clamp(22px,3.2vw,46px)', lineHeight: 1.1, fontWeight: 700, whiteSpace: 'pre-line', unicodeBidi: 'plaintext', ...(displayFont ? { fontFamily: displayFont } : {}) }}>{heading}</h2>}
+      {text && <p style={{ margin: 0, color: ink, fontSize: 15, lineHeight: 1.5, opacity: 0.9, whiteSpace: 'pre-line', unicodeBidi: 'plaintext' }}>{text}</p>}
       {cta && <span className="hs-btn" style={{ background: btnBg, color: btnInk, alignSelf: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start' }}>{cta}</span>}
     </div>
   );
@@ -89,7 +91,7 @@ function SideSlot({ items, colors, radius, target, displayFont, seconds, auto }:
     const id = window.setInterval(() => setI(v => (v + 1) % n), seconds * 1000);
     return () => window.clearInterval(id);
   }, [run, n, seconds]);
-  if (n === 1) return <BannerCard block={items[0]} colors={colors} radius={radius} target={target} displayFont={displayFont} />;
+  if (n === 1) return <div className="hs-solo"><BannerCard block={items[0]} colors={colors} radius={radius} target={target} displayFont={displayFont} /></div>;
   const cur = i % n;
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
