@@ -39,6 +39,7 @@ const FOOTER_BLOCK_OPTIONS: { type: string; label: string; hint: string; default
   { type: 'footer_text', label: 'Text', hint: 'A heading and a paragraph', defaults: { heading: '', text: '' } },
   { type: 'footer_newsletter', label: 'Email sign-up', hint: 'Newsletter form', defaults: { heading: '', text: '' } },
   { type: 'footer_contact', label: 'Contact details', hint: 'Email, phone, address, hours', defaults: { heading: 'Contact', email: '', phone: '', address: '', hours: '' } },
+  { type: 'footer_app', label: 'App download', hint: 'App Store / Google Play buttons + QR', defaults: { heading: 'Get our app', iosUrl: '', androidUrl: '', showQr: 'yes', qrLabel: 'Scan to download', badgeTone: 'black' } },
   { type: 'footer_image', label: 'Image', hint: 'A picture or badge', defaults: { imageUrl: '', heading: '', alt: '' } },
   { type: 'social_link', label: 'Social link', hint: 'One social media icon', defaults: { platform: 'instagram', url: '' } },
   { type: 'footer_payment_icons', label: 'Payment icons', hint: 'Shown in the bottom bar', defaults: { icons: [] } },

@@ -7,7 +7,7 @@ export { APP_DOWNLOAD_KEY } from './appDownloadDef';
  * Real App Store / Google Play badges, optional QR code, phone photo, three layouts and four tones.
  * Only https links are used; a store without a link simply shows no badge.
  */
-const safeUrl = (v: unknown): string => {
+export const safeUrl = (v: unknown): string => {
   const s = typeof v === 'string' ? v.trim() : '';
   return /^https:\/\/[^\s]+$/i.test(s) ? s : '';
 };
@@ -129,5 +129,23 @@ export function AppDownloadSection({ settings }: { settings: Record<string, any>
         {image && <img src={image} alt="" loading="lazy" style={{ flex: '0 1 340px', width: 'min(100%,340px)', maxHeight: 420, objectFit: 'contain' }} />}
       </div>
     </section>
+  );
+}
+
+/** Footer column version: badges stacked, QR under them. Settings: iosUrl, androidUrl, showQr, qrUrl, qrLabel, badgeTone. */
+export function FooterAppBlock({ settings, center }: { settings: Record<string, any>; center?: boolean }) {
+  const s = settings ?? {};
+  const ios = safeUrl(s.iosUrl);
+  const android = safeUrl(s.androidUrl);
+  const qrTarget = safeUrl(s.qrUrl) || ios || android;
+  const showQr = s.showQr !== 'no' && !!qrTarget;
+  const white = s.badgeTone === 'white';
+  if (!ios && !android && !showQr) return null;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: center ? 'center' : 'flex-start' }}>
+      {ios && <Badge href={ios} kind="ios" white={white} />}
+      {android && <Badge href={android} kind="android" white={white} />}
+      {showQr && <Qr url={qrTarget} label={typeof s.qrLabel === 'string' ? s.qrLabel : ''} fg="inherit" />}
+    </div>
   );
 }

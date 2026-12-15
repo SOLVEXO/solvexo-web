@@ -18,6 +18,7 @@ import { useNavRuleContext } from '../../../navigation/useNavRuleContext';
 import { sectionAllowed } from '../../../sectionRules';
 import { socialHref, hasSocialTarget } from '../../../navigation/socialLinks';
 import { readFooterOptions, visibleFooterBlocks, footerColumnFlex, FOOTER_COLUMN_TYPES } from '../../../navigation/headerOptions';
+import { FooterAppBlock } from '../../../storeSections/AppDownloadSection';
 import { SocialIcon, FooterContact, socialBrandColor } from './FooterParts';
 import { SocialGlyph } from '@/features/storefront/chrome/SocialGlyph';
 import { socialLabel } from '@/features/storefront/chrome/iconPath';
@@ -236,6 +237,8 @@ export function FooterColumns({ tokens: k }: { tokens: FooterColumnTokens }) {
         return fold(id, b._id && s.heading && !opts.mobileAccordion ? <EditableText value={s.heading} settingKey="heading" blockId={b._id} /> : s.heading, <p style={{ ...body, whiteSpace: 'pre-line' }}>{s.text}</p>);
       case 'footer_contact':
         return fold(id, s.heading || 'Contact', <FooterContact settings={s} tokens={parts} />);
+      case 'footer_app':
+        return (<>{s.heading && <p style={heading}>{s.heading}</p>}<FooterAppBlock settings={s} center={center} /></>);
       case 'footer_image': {
         if (!s.imageUrl) return null;
         const px = typeof s.imageWidth === 'number' ? s.imageWidth : typeof s.width === 'number' ? s.width : 160; // legacy blocks stored the pixel width in `width`

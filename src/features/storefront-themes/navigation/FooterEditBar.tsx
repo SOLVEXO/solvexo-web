@@ -10,7 +10,7 @@ const chip = (on: boolean) => ({
 type FooterBlock = { _id?: string; type: string; enabled?: boolean; settings?: Record<string, unknown> & { heading?: string; links?: { label?: string }[] } };
 
 const TYPE_LABEL: Record<string, string> = {
-  footer_brand: 'Brand', footer_column: 'Links', footer_text: 'Text', footer_contact: 'Contact', footer_image: 'Image', footer_newsletter: 'Newsletter', social_link: 'Social',
+  footer_brand: 'Brand', footer_column: 'Links', footer_text: 'Text', footer_contact: 'Contact', footer_image: 'Image', footer_app: 'App download', footer_newsletter: 'Newsletter', social_link: 'Social',
 };
 
 /**

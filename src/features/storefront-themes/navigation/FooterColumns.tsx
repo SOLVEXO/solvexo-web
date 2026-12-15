@@ -15,6 +15,7 @@ import { SocialIcon, FooterContact } from './FooterParts';
 import { SocialGlyph } from '@/features/storefront/chrome/SocialGlyph';
 import { socialLabel } from '@/features/storefront/chrome/iconPath';
 import { readFooterOptions, visibleFooterBlocks, footerColumnFlex, FOOTER_COLUMN_TYPES } from './headerOptions';
+import { FooterAppBlock } from '../storeSections/AppDownloadSection';
 
 export interface FooterColumnTokens {
   fontBody: string;
@@ -185,6 +186,8 @@ export function FooterColumns({ tokens: k }: { tokens: FooterColumnTokens }) {
         return fold(id, s.heading, <p style={{ ...body, whiteSpace: 'pre-line' }}>{s.text}</p>);
       case 'footer_contact':
         return fold(id, s.heading || 'Contact', <FooterContact settings={s} tokens={parts} />);
+      case 'footer_app':
+        return (<>{s.heading && <p style={heading}>{s.heading}</p>}<FooterAppBlock settings={s} center={center} /></>);
       case 'footer_image': {
         if (!s.imageUrl) return null;
         const px = typeof s.imageWidth === 'number' ? s.imageWidth : typeof s.width === 'number' ? s.width : 160; // legacy blocks stored the pixel width in `width`

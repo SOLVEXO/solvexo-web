@@ -326,7 +326,7 @@ export function readFooterOptions(footer: Partial<StorefrontFooter> | null | und
 }
 
 /** Footer block types that each render as their own column, in the retailer's order. */
-export const FOOTER_COLUMN_TYPES = ['footer_brand', 'footer_column', 'footer_text', 'footer_contact', 'footer_newsletter', 'footer_image'];
+export const FOOTER_COLUMN_TYPES = ['footer_brand', 'footer_column', 'footer_text', 'footer_contact', 'footer_newsletter', 'footer_image', 'footer_app'];
 
 /**
  * The footer's blocks in display order. A footer saved before brand/newsletter became blocks is converted on
