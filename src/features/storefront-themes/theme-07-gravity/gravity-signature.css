@@ -295,3 +295,5 @@ a:hover > .gvs-circ--dark, .gvs-circ--dark:hover { background: var(--gvs-ink); c
 .lb-btn[data-variant="outline"]:hover:not([disabled]) { background-color: rgba(95,73,58,.64) !important; border-color: rgba(95,73,58,.64) !important; color: #fff !important; }
 .gv-footer-wrapper a { transition: color .18s ease; }
 .gv-footer-wrapper a:hover { color: #fff; }
+
+@media (max-width: 640px) { .gvs-arrow { width: 42px; height: 42px; font-size: 16px; } .gvs-arrow--l { left: -4px; } .gvs-arrow--r { right: -4px; } .gvs-dist { height: 120px; } }

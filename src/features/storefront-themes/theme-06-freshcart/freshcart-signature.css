@@ -295,3 +295,5 @@ a:hover > .fcs-circ--dark, .fcs-circ--dark:hover { background: var(--fcs-ink); c
 .lb-btn[data-variant="outline"]:hover:not([disabled]) { background-color: rgba(95,73,58,.64) !important; border-color: rgba(95,73,58,.64) !important; color: #fff !important; }
 .fc-footer-wrapper a { transition: color .18s ease; }
 .fc-footer-wrapper a:hover { color: #fff; }
+
+@media (max-width: 640px) { .fcs-arrow { width: 42px; height: 42px; font-size: 16px; } .fcs-arrow--l { left: -4px; } .fcs-arrow--r { right: -4px; } .fcs-dist { height: 120px; } }
