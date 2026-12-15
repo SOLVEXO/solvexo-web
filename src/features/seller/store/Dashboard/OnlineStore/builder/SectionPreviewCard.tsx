@@ -18,7 +18,7 @@ const PICTURE_SECTIONS = new Set(['collection_list', 'gallery_grid', 'image_mosa
 /** Settings a preview needs so the section is not blank (nothing here is saved to the store). */
 function withPreviewDefaults(type: string, settings: Record<string, unknown>): Record<string, unknown> {
   if (type === 'featured_product' && !(Array.isArray(settings.productIds) && settings.productIds.length)) return { ...settings, productIds: ['sample-0'] };
-  if (type === 'featured_products' && settings.sideBannerOn && !settings.sideBannerImage) return { ...settings, sideBannerImage: '' };
+  if (type === 'featured_products' && settings.sideBannerOn && !settings.sideBannerImage) return { ...settings, sideBannerImage: SAMPLE_PHOTO };
   return settings;
 }
 

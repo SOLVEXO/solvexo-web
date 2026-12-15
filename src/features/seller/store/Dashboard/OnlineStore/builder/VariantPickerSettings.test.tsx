@@ -34,8 +34,8 @@ describe('Main Product > Variant picker block settings', () => {
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ pickerStyle: 'swatches' }));
   });
 
-  it('explains which options a swatch style suits', () => {
+  it('does not print the long help text under the style (removed from the section forms on purpose)', () => {
     mount({});
-    expect(screen.getByText(/Swatches suit colour options/)).toBeTruthy();
+    expect(screen.queryByText(/Swatches suit colour options/)).toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+import { isPreviewSample } from '@/api/services/previewSample';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { newTabProps } from './linkTarget';
@@ -66,7 +67,8 @@ const oneOf = <T extends string>(v: unknown, all: readonly T[], fallback: T): T 
 
 export function sideBannerOf(settings: Settings) {
   if (settings.sideBannerOn !== true) return null;
-  const https = (v: unknown): v is string => typeof v === 'string' && /^https:\/\//i.test(v);
+  // Only https pictures are ever shown to buyers. The Add-section picker's own made-up sample picture (a data: image) is the one exception, and only while that picker is open.
+  const https = (v: unknown): v is string => typeof v === 'string' && (/^https:\/\//i.test(v) || (isPreviewSample() && /^data:image\/svg\+xml/i.test(v)));
   const images = [settings.sideBannerImage, ...(Array.isArray(settings.sideBannerImages) ? settings.sideBannerImages : [])].filter(https).slice(0, 6);
   const image = images[0] ?? '';
   const heading = clean(settings.sideBannerHeading, 80);
