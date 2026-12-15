@@ -184,7 +184,7 @@ export const SECTION_META: SectionMeta[] = [
       ...eyebrowFields(),
       { key: 'showViewAll', kind: 'checkbox', label: 'Show "View all" button', hint: 'The link at the top right of the section.' },
       { key: 'viewAllLabel', kind: 'text', label: '"View all" text', maxLength: 30, placeholder: 'View all', half: true, showIf: s => s.showViewAll !== false },
-      { key: 'viewAllLink', kind: 'link', label: '"View all" link', hint: 'Blank = this section\'s own collection, or all products.', showIf: s => s.showViewAll !== false },
+      { key: 'viewAllLink', kind: 'link', label: '"View all" link', hint: 'Blank = the collection when you picked exactly one, otherwise the shop-wide search page. If you picked several collections or categories, choose where "View all" should go here.', showIf: s => s.showViewAll !== false },
       { key: 'sideBannerOn', kind: 'checkbox', label: 'Show a banner with the products', defaultOff: true, hint: 'A picture banner with a heading, text and buttons. Put it on the left, right, above or below the products. When it sits at the side it takes some of the grid columns so the products keep their size.' },
       { key: 'sideBannerImage', kind: 'image', label: 'Banner picture', showIf: s => s.sideBannerOn === true },
       { key: 'sideBannerImages', kind: 'images', max: 5, label: 'More banner pictures (optional)', hint: 'Add more pictures and they take turns, with small dots to switch. Up to 5 more.', showIf: s => s.sideBannerOn === true && !!s.sideBannerImage },
