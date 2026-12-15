@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { newTabProps } from './linkTarget';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
@@ -66,7 +66,9 @@ const oneOf = <T extends string>(v: unknown, all: readonly T[], fallback: T): T 
 
 export function sideBannerOf(settings: Settings) {
   if (settings.sideBannerOn !== true) return null;
-  const image = typeof settings.sideBannerImage === 'string' && /^https:\/\//i.test(settings.sideBannerImage) ? settings.sideBannerImage : '';
+  const https = (v: unknown): v is string => typeof v === 'string' && /^https:\/\//i.test(v);
+  const images = [settings.sideBannerImage, ...(Array.isArray(settings.sideBannerImages) ? settings.sideBannerImages : [])].filter(https).slice(0, 6);
+  const image = images[0] ?? '';
   const heading = clean(settings.sideBannerHeading, 80);
   const button = clean(settings.sideBannerButton, 40);
   const eyebrow = clean(settings.sideBannerEyebrow, 60);
@@ -74,10 +76,47 @@ export function sideBannerOf(settings: Settings) {
   if (!image && !heading && !button && !eyebrow && !text) return null;
   const position = oneOf(settings.sideBannerPosition, ['left', 'right', 'top', 'bottom'] as const, 'left');
   return {
-    image, heading, button, eyebrow, text, link: settings.sideBannerLink,
+    image, images, heading, button, eyebrow, text, link: settings.sideBannerLink,
     button2: clean(settings.sideBannerButton2, 40), link2: settings.sideBannerLink2,
     position, right: position === 'right',
   };
+}
+
+/**
+ * The banner's picture(s). One picture sits still; several take turns (slideshow with dots). `full` shows every picture whole,
+ * so the banner takes the picture's own shape; `fill` crops it to the banner's box. All pictures share one grid cell, so the
+ * banner is as tall as the tallest one and nothing jumps when they change.
+ */
+function BannerSlides({ images, full, overlay, overlayColor }: { images: string[]; full: boolean; overlay: number; overlayColor: string }) {
+  const [idx, setIdx] = useState(0);
+  const many = images.length > 1;
+  useEffect(() => {
+    if (!many) return undefined;
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return undefined;
+    const id = window.setInterval(() => setIdx(i => (i + 1) % images.length), 5000);
+    return () => window.clearInterval(id);
+  }, [many, images.length]);
+  const layer: CSSProperties = full ? { display: 'grid' } : { position: 'absolute', inset: 0, display: 'grid' };
+  return (
+    <>
+      <div style={layer}>
+        {images.map((src, i) => (
+          <img key={src + i} src={src} alt="" loading={i === 0 ? 'eager' : 'lazy'}
+            style={{ gridArea: '1 / 1', width: '100%', height: full ? 'auto' : '100%', display: 'block', objectFit: full ? undefined : 'cover', opacity: i === idx ? 1 : 0, transition: 'opacity .6s ease' }} />
+        ))}
+      </div>
+      {overlay > 0 && <div aria-hidden style={{ position: 'absolute', inset: 0, background: overlayColor, opacity: overlay / 100 }} />}
+      {many && (
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 10, zIndex: 3, display: 'flex', justifyContent: 'center', gap: 6 }}>
+          {images.map((_, i) => (
+            <button key={i} type="button" aria-label={`Picture ${i + 1}`} aria-current={i === idx} onClick={() => setIdx(i)}
+              style={{ width: 8, height: 8, borderRadius: 999, border: 0, padding: 0, cursor: 'pointer', background: '#fff', opacity: i === idx ? 1 : .5 }} />
+          ))}
+        </div>
+      )}
+    </>
+  );
 }
 
 export function WithSideBanner({ settings, colors, render, look }: { settings: Settings; colors: Colors; render: (settings: Settings) => ReactNode; look?: SideBannerLook }) {
@@ -88,10 +127,12 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
 
   const stacked = tile.position === 'top' || tile.position === 'bottom';
   const total = Math.max(1, Math.min(8, Math.round(Number(settings.columns) || 4)));
-  const span = stacked ? 0 : whole(settings.sideBannerSpan, 1, 4) ?? 1;
-  const gridTotal = stacked ? total : Math.max(total, span + 1);
-  const productCols = stacked ? total : Math.max(1, gridTotal - span);
+  // "Columns" is the number of PRODUCT columns; the banner's width is counted separately, on top of them.
+  const span = stacked ? 0 : whole(settings.sideBannerSpan, 1, 6) ?? 1;
+  const productCols = total;
+  const gridTotal = stacked ? total : total + span;
   const inner = render({ ...settings, columns: productCols });
+  const fit = oneOf(settings.sideBannerFit, ['full', 'fill'] as const, 'full');
 
   const onImage = !!tile.image;
   const fg = hex(settings.sideBannerTextColor) || (onImage ? '#FFFFFF' : look?.fg || colors.ink);
@@ -129,10 +170,11 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
       : <a href={t.href ?? '#'} {...newTabProps(t)} style={{ textDecoration: 'none', position: 'relative', zIndex: 2 }}>{el}</a>;
   };
 
+  const full = fit === 'full' && tile.images.length > 0 && !heightPx;
   const bannerClass = [
-    'relative flex flex-col gap-4 overflow-hidden',
-    look?.pad ? '' : 'p-6',
-    stacked ? 'min-h-[220px] md:min-h-[260px]' : 'min-h-[320px] md:min-h-[460px]',
+    'relative overflow-hidden',
+    full ? '' : 'flex flex-col',
+    full ? '' : stacked ? 'min-h-[220px] md:min-h-[260px]' : 'min-h-[320px] md:min-h-[460px]',
     heightPx ? 'md:!h-[var(--sb-h)] md:!min-h-0' : '',
     mobile === 'below' ? 'order-3' : 'order-1',
     bannerFirstOnDesktop ? 'md:order-1' : 'md:order-2',
@@ -143,16 +185,25 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
     borderRadius: radius !== null ? radius : px(look?.radius, '16px'),
     background: bg,
     color: fg,
-    ...(look?.pad ? { padding: look.pad } : {}),
     ...(look?.border ? { border: look.border } : {}),
     ...(look?.shadow ? { boxShadow: look.shadow } : {}),
-    ...(look?.minHeight && !stacked && !heightPx ? { minHeight: look.minHeight } : {}),
-    alignSelf: heightPx ? 'start' : 'stretch',
+    ...(look?.minHeight && !stacked && !heightPx && !full ? { minHeight: look.minHeight } : {}),
+    alignSelf: heightPx || full ? 'start' : 'stretch',
+    ...(heightPx ? { '--sb-h': `${heightPx}px` } : {}),
+  } as CSSProperties;
+  // The words sit over the picture (full: on top of the whole picture, fill: in the banner's box).
+  const contentStyle = {
+    position: full ? 'absolute' : 'relative',
+    ...(full ? { inset: 0 } : { flex: 1 }),
+    zIndex: 2,
+    display: 'flex', flexDirection: 'column', gap: 16,
+    padding: look?.pad ?? 24,
     alignItems: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center',
     textAlign: align,
     justifyContent: valign === 'top' ? 'flex-start' : valign === 'center' ? 'center' : 'flex-end',
-    ...(heightPx ? { '--sb-h': `${heightPx}px` } : {}),
+    pointerEvents: 'none',
   } as CSSProperties;
+  const clickable = { pointerEvents: 'auto' } as CSSProperties;
 
   const wrapperClass = stacked
     ? 'mx-auto grid items-start md:grid-cols-1'
@@ -168,30 +219,31 @@ export function WithSideBanner({ settings, colors, render, look }: { settings: S
       <style>{`@media (min-width:768px){.sx-sb-side{grid-template-columns:var(--sb-cols)}}`}</style>
       <div className={`${wrapperClass} ${stacked ? '' : 'sx-sb-side'}`} style={wrapperStyle}>
         <div className={bannerClass} style={bannerStyle}>
-          {tile.image && <img src={tile.image} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
-          {onImage && overlay > 0 && <div aria-hidden style={{ position: 'absolute', inset: 0, background: hex(settings.sideBannerOverlayColor) || '#000000', opacity: overlay / 100 }} />}
+          {onImage && <BannerSlides images={tile.images} full={full} overlay={overlay} overlayColor={hex(settings.sideBannerOverlayColor) || '#000000'} />}
           {wholeLink && target && (target.to
             ? <Link to={target.to} {...newTabProps(target)} aria-label={tile.heading || tile.button} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />
             : <a href={target.href ?? '#'} {...newTabProps(target)} aria-label={tile.heading || tile.button} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />)}
+          <div style={contentStyle}>
           {tile.eyebrow && (look?.eyebrow === 'pill'
             ? <p style={{ position: 'relative', margin: 0, display: 'inline-block', padding: '5px 12px', borderRadius: 999, background: look.eyebrowBg || fg, color: look.eyebrowFg || bg, fontSize: 12, fontWeight: 700, unicodeBidi: 'plaintext' }}>{tile.eyebrow}</p>
-            : <p style={{ position: 'relative', margin: 0, display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: look?.eyebrowFg, opacity: look?.eyebrowFg ? 1 : .85, unicodeBidi: 'plaintext' }}>
+            : <p style={{ position: 'relative', margin: 0, display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: look?.eyebrowFg || fg, opacity: look?.eyebrowFg ? 1 : .85, unicodeBidi: 'plaintext' }}>
               {look?.eyebrow === 'line' && <span aria-hidden style={{ width: 22, height: 2, background: look.eyebrowFg || fg, flex: 'none' }} />}{tile.eyebrow}
             </p>)}
           {tile.heading && (
             <h3 style={{
-              position: 'relative', margin: 0, fontSize: headingSize ? `${headingSize}px` : look?.headingSize || 'clamp(22px,2.4vw,32px)', lineHeight: 1.15, letterSpacing: look?.tracking,
+              position: 'relative', margin: 0, color: fg, fontSize: headingSize ? `${headingSize}px` : look?.headingSize || 'clamp(22px,2.4vw,32px)', lineHeight: 1.15, letterSpacing: look?.tracking,
               fontWeight: look?.weight ?? 700, fontFamily: look?.font, textTransform: look?.upper ? 'uppercase' : undefined,
               unicodeBidi: 'plaintext', overflowWrap: 'break-word', maxWidth: '100%',
             }}>{tile.heading}</h3>
           )}
-          {tile.text && <p style={{ position: 'relative', margin: 0, fontSize: textSize ? `${textSize}px` : 15, lineHeight: 1.5, opacity: .92, unicodeBidi: 'plaintext', overflowWrap: 'break-word', maxWidth: '100%' }}>{tile.text}</p>}
+          {tile.text && <p style={{ position: 'relative', margin: 0, color: fg, fontSize: textSize ? `${textSize}px` : 15, lineHeight: 1.5, opacity: .92, unicodeBidi: 'plaintext', overflowWrap: 'break-word', maxWidth: '100%' }}>{tile.text}</p>}
           {(tile.button || tile.button2) && (
-            <div style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center' }}>
+            <div style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center', ...clickable }}>
               {tile.button && button(tile.button, target)}
               {tile.button2 && button(tile.button2, target2)}
             </div>
           )}
+          </div>
         </div>
         <div className={`min-w-0 order-2 ${bannerFirstOnDesktop ? 'md:order-2' : 'md:order-1'}`}>{inner}</div>
       </div>

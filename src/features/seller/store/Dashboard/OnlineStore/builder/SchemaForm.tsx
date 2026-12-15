@@ -48,7 +48,7 @@ const MediaLibraryPickerModal = lazy(() => import('./MediaLibraryPickerModal').t
 export type FieldKind =
   | 'socialIcon'
   | 'text' | 'textarea' | 'richtext' | 'number' | 'select' | 'checkbox'
-  | 'image' | 'video' | 'url' | 'link' | 'datetime' | 'color' | 'focalPoint'
+  | 'image' | 'images' | 'video' | 'url' | 'link' | 'datetime' | 'color' | 'focalPoint'
   | 'categoryPicker' | 'collectionPicker' | 'categoryMultiPicker' | 'productMultiPicker' | 'serviceMultiPicker'
   | 'metaobjectTypePicker' | 'metafieldKeyPicker'
   | 'itemList' | 'shareNetworks' | 'formFields'
@@ -537,6 +537,9 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
 
     case 'image':
       return <ImageUpload value={value ? [value] : []} onChange={urls => set({ [field.key]: urls[0] ?? '' })} maxFiles={1} storeId={storeId} />;
+
+    case 'images':
+      return <ImageUpload value={Array.isArray(value) ? value : []} onChange={urls => set({ [field.key]: urls.slice(0, field.max ?? 6) })} maxFiles={field.max ?? 6} storeId={storeId} />;
 
     case 'video':
       return <VideoUploadField value={value} onChange={url => set({ [field.key]: url })} storeId={storeId} allowLink={field.allowLink} />;

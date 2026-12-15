@@ -20,9 +20,9 @@ describe('Featured Products side banner', () => {
     expect(queryByText('Hello')).toBeNull();
   });
 
-  it('adds the tile and takes one column away from the grid', () => {
+  it('adds the tile next to the product columns, without taking any away', () => {
     const { getByTestId, getByText } = wrap(<WithSideBanner settings={{ columns: 4, sideBannerOn: true, sideBannerHeading: 'Play with Passion', sideBannerButton: 'Shop Collection', sideBannerLink: { linkType: 'home' }, sideBannerImage: 'https://cdn.test/a.jpg' }} colors={colors} render={probe} />);
-    expect(getByTestId('grid').getAttribute('data-cols')).toBe('3');
+    expect(getByTestId('grid').getAttribute('data-cols')).toBe('4');
     expect(getByText('Play with Passion')).toBeTruthy();
     expect(getByText('Shop Collection').closest('a')?.getAttribute('href')).toBe('/collections/sale');
   });
@@ -32,9 +32,9 @@ describe('Featured Products side banner', () => {
     expect(getByTestId('grid').getAttribute('data-cols')).toBe('1');
   });
 
-  it('takes as many columns as the seller sets for the banner', () => {
+  it('the banner width is its own setting, the product columns stay as set', () => {
     const { getByTestId } = wrap(<WithSideBanner settings={{ columns: 5, sideBannerOn: true, sideBannerHeading: 'X', sideBannerSpan: 2 }} colors={colors} render={probe} />);
-    expect(getByTestId('grid').getAttribute('data-cols')).toBe('3');
+    expect(getByTestId('grid').getAttribute('data-cols')).toBe('5');
   });
 
   it('keeps every column for the products when the banner sits above or below', () => {
@@ -52,10 +52,23 @@ describe('Featured Products side banner', () => {
 
   it('hides the banner on phones only when asked, and ignores bad colours', () => {
     const { getByText } = wrap(<WithSideBanner settings={{ columns: 4, sideBannerOn: true, sideBannerHeading: 'Hid', sideBannerMobile: 'hide', sideBannerBg: 'red; x', sideBannerTextColor: '#ff0000' }} colors={colors} render={probe} />);
-    const box = getByText('Hid').parentElement as HTMLElement;
+    const box = getByText('Hid').closest('.max-md\\:hidden') as HTMLElement;
     expect(box.className).toContain('max-md:hidden');
     expect(box.style.background).not.toContain('red');
     expect(box.style.color).toBe('rgb(255, 0, 0)');
+  });
+
+  it('shows the whole picture by default, and several pictures get dots', () => {
+    const { container } = wrap(<WithSideBanner settings={{ columns: 4, sideBannerOn: true, sideBannerHeading: 'P', sideBannerImage: 'https://cdn.test/a.jpg', sideBannerImages: ['https://cdn.test/b.jpg', 'http://bad.test/c.jpg'] }} colors={colors} render={probe} />);
+    const imgs = container.querySelectorAll('img');
+    expect(imgs.length).toBe(2);
+    expect((imgs[0] as HTMLElement).style.height).toBe('auto');
+    expect(container.querySelectorAll('button[aria-label^="Picture"]').length).toBe(2);
+  });
+
+  it('can crop the picture to fill the banner when the seller asks', () => {
+    const { container } = wrap(<WithSideBanner settings={{ columns: 4, sideBannerOn: true, sideBannerHeading: 'P', sideBannerImage: 'https://cdn.test/a.jpg', sideBannerFit: 'fill' }} colors={colors} render={probe} />);
+    expect((container.querySelector('img') as HTMLElement).style.objectFit).toBe('cover');
   });
 
   it('can sit on the right, and ignores a non-https picture', () => {
