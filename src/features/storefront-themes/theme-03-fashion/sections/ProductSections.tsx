@@ -7,7 +7,7 @@ import { useRef } from 'react';
 import { columnCount, sectionGridColumnsClass } from '@/features/storefront/browse/gridLayout';
 /* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
 import { ts } from '@/utils/tStatic';
-import { Link } from 'react-router-dom';
+import { buildCategoryTiles, TileLink } from '../../core/categoryTiles';
 import { FashionProductBrowser } from '../components/browse/FashionProductBrowser';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicStoreProducts, type PublicStoreProductsParams } from '@/api/services/store';
@@ -69,17 +69,14 @@ function flatten(nodes: CategoryNode[]): CategoryNode[] {
 }
 
 function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; colors: FashionColors }) {
-  const { store } = useStorefront();
+  const { store, resolveLink } = useStorefront();
   const { tree, loading, error, refetch } = useStoreCategoryTree(store.storeId);
   const localize = useLocalize();
   const rowRef = useRef<HTMLUListElement>(null);
   const scrollRow = (dir: 1 | -1) => rowRef.current?.scrollBy({ left: dir * Math.max(240, (rowRef.current?.clientWidth ?? 600) * 0.8), behavior: 'smooth' });
   const all = flatten(tree);
-  const chosen: string[] = Array.isArray(s.categoryIds) ? (s.categoryIds as string[]) : [];
   const n = columnCount(s.columns, 4);
-  const shown = chosen.length
-    ? chosen.map(id => all.find(c => c._id === id)).filter((c): c is CategoryNode => !!c)
-    : tree.slice(0, n);
+  const shown = buildCategoryTiles(s, all, tree.slice(0, n), resolveLink);
 
   if (!loading && !error && shown.length === 0) return null;
   const arrows = s.showArrows !== false && shown.length > 2 ? <CarouselArrows onPrev={() => scrollRow(-1)} onNext={() => scrollRow(1)} colors={colors} /> : null;
@@ -90,24 +87,24 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
       ) : loading ? <Skeleton n={n} columns={n} /> : (
         <div className="relative">{arrows && !s.heading && !eyebrowText(s) && <div className="mb-3 flex justify-end">{arrows}</div>}<ul ref={rowRef} className="fx-hide-scroll m-0 flex list-none gap-5 overflow-x-auto scroll-smooth p-0 pb-1">
           {shown.map(c => {
-            const name = localize.collection(c).name ?? c.name;
+            const name = c.titleOverride || (localize.collection(c).name ?? c.name);
             if (s.tileStyle === 'simple') {
               const ratio = ({ portrait: '3 / 4', square: '1 / 1', landscape: '4 / 3' } as Record<string, string>)[String(s.imageRatio)] ?? '4 / 5';
               return (
                 <li key={c._id} className="w-[260px] max-w-[70vw] shrink-0">
-                  <Link to={`/category/${c.slug || c._id}`} className="group block no-underline" style={{ color: colors.ink, textAlign: s.textAlign === 'left' ? 'left' : 'center' }}>
+                  <TileLink tile={c} className="group block no-underline" style={{ color: colors.ink, textAlign: s.textAlign === 'left' ? 'left' : 'center' }}>
                     <div className="relative overflow-hidden" style={{ aspectRatio: ratio, background: colors.bgAlt, borderRadius: 16 }}>
                       {c.image && <img src={c.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
                     </div>
                     <p data-sx-tt className="m-0 mt-3 text-base font-medium">{name}</p>
                     {c.productCount != null && s.showCount !== false && <p data-sx-tt className="m-0 mt-0.5 text-sm" style={{ color: colors.inkMuted }}>{ts('pg.products_items', '{{count}} items', { count: c.productCount })}</p>}
-                  </Link>
+                  </TileLink>
                 </li>
               );
             }
             return (
               <li key={c._id} className="w-[270px] max-w-[80vw] shrink-0">
-                <Link to={`/category/${c.slug || c._id}`} className="group flex items-center overflow-hidden no-underline transition-colors hover:border-current" style={{ border: `1px solid ${colors.border}`, borderRadius: 16, background: colors.bg, color: colors.ink }}>
+                <TileLink tile={c} className="group flex items-center overflow-hidden no-underline transition-colors hover:border-current" style={{ border: `1px solid ${colors.border}`, borderRadius: 16, background: colors.bg, color: colors.ink }}>
                   <div className="relative size-24 shrink-0 overflow-hidden" style={{ background: colors.bgAlt, borderRight: `1px solid ${colors.border}` }}>
                     {c.image && <img src={c.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />}
                   </div>
@@ -115,7 +112,7 @@ function CategoryGrid({ settings: s, colors }: { settings: Record<string, any>; 
                     <p data-sx-tt className="m-0 truncate text-base font-medium">{name}</p>
                     {c.productCount != null && s.showCount !== false && <p data-sx-tt className="m-0 mt-0.5 text-sm" style={{ color: colors.inkMuted }}>{ts('pg.products_items', '{{count}} items', { count: c.productCount })}</p>}
                   </div>
-                </Link>
+                </TileLink>
               </li>
             );
           })}

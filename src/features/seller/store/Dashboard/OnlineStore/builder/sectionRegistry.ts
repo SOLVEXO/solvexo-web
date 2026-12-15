@@ -383,6 +383,7 @@ export const SECTION_META: SectionMeta[] = [
     defaultBlockSettings: {},
     settingsSchema: withHeading([
       { key: 'categoryIds', kind: 'categoryMultiPicker', label: 'Categories', hint: 'Tiles are shown in the order chosen.', max: 12 },
+      { key: 'tiles', kind: 'categoryTiles', label: 'Card details', hint: 'Change a card\'s title or photo, or choose where it opens.' },
       { key: 'columns', kind: 'number', label: 'Columns', min: 1, max: 8, hint: 'Any number from 1 to 8. Phones always show fewer.' },
       { key: 'tileStyle', kind: 'select', label: 'Tile style', options: [{ value: 'card', label: 'Small card (image beside name)' }, { value: 'simple', label: 'Large image with name below' }] },
       { key: 'imageRatio', kind: 'select', label: 'Image shape (large tiles)', options: [{ value: 'default', label: 'Default' }, { value: 'portrait', label: 'Portrait' }, { value: 'square', label: 'Square' }, { value: 'landscape', label: 'Landscape' }], showIf: s => s.tileStyle === 'simple' },

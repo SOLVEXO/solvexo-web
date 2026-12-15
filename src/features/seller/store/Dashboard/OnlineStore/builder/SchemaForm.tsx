@@ -5,6 +5,7 @@ import { apiUploadMediaAsset } from '@/api/services/mediaLibrary';
 import { EntityPickerModal, type EntityPickerMode } from './EntityPickerModal';
 import { LinkTargetFields, type LinkTarget } from './LinkTargetFields';
 import { RulesPreviewField, ValueListField } from './RulesFields';
+import { CategoryTilesField } from './CategoryTilesField';
 import { apiGetCategoryById } from '@/api/services/categories';
 import { apiGetCollection } from '@/api/services/collections';
 import { apiGetMyProductById } from '@/api/services/product';
@@ -49,7 +50,7 @@ export type FieldKind =
   | 'socialIcon'
   | 'text' | 'textarea' | 'richtext' | 'number' | 'select' | 'checkbox'
   | 'image' | 'images' | 'video' | 'url' | 'link' | 'datetime' | 'color' | 'focalPoint'
-  | 'categoryPicker' | 'collectionPicker' | 'categoryMultiPicker' | 'collectionMultiPicker' | 'productMultiPicker' | 'serviceMultiPicker'
+  | 'categoryPicker' | 'collectionPicker' | 'categoryMultiPicker' | 'collectionMultiPicker' | 'categoryTiles' | 'productMultiPicker' | 'serviceMultiPicker'
   | 'metaobjectTypePicker' | 'metafieldKeyPicker'
   | 'itemList' | 'shareNetworks' | 'formFields'
   /** A short list of tags / vendors as chips (`listSource`), and a live "N products match" line for a section's product rules. */
@@ -577,6 +578,10 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
         label={isCat ? 'Choose categories' : 'Choose collections'}
         onPick={ids => set({ [field.key]: ids.slice(0, 12), ...(field.legacyKey ? { [field.legacyKey]: undefined } : {}) })} />;
     }
+
+    case 'categoryTiles':
+      return <CategoryTilesField categoryIds={Array.isArray(settings.categoryIds) ? settings.categoryIds : []} tiles={Array.isArray(value) ? value : []}
+        onChange={next => set({ [field.key]: next })} storeId={storeId} pageOptions={pageOptions} />;
 
     case 'serviceMultiPicker':
       return <ServicePickerField value={value} storeId={storeId} onChange={ids => set({ [field.key]: ids })} />;
