@@ -45,10 +45,14 @@ const ADDABLE_BLOCK_LABELS: Record<string, string> = {
   product_questions: 'Questions & answers',
   product_frequently_bought: 'Frequently bought together',
   info_item: 'Info line (address, phone, email...)',
+  hero_slide: 'Slide (left slider)',
+  promo_card: 'Banner (right side)',
   social_link: 'Social link',
 };
 const ADD_ONCE_BLOCKS = new Set(['product_buy_now', 'product_pickup', 'product_trust_badges', 'product_questions', 'product_frequently_bought']);
 const ADDABLE_BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
+  hero_slide: { imageUrl: '', heading: '', subheading: '', ctaText: '', ctaLink: { linkType: 'home' }, focalPoint: 'center' },
+  promo_card: { slot: 'auto', imageUrl: '', heading: '', ctaText: '', ctaLink: { linkType: 'home' } },
   product_buy_now: { label: 'Buy it now' },
   product_collapsible_tab: { title: 'Materials & care', content: '' },
   product_size_chart: { label: 'Size chart' },

@@ -137,6 +137,12 @@ const SAMPLE_BLOCKS: Record<string, { type: string; settings: Record<string, unk
     { type: 'collage_item', settings: { imageUrl: '', heading: 'Featured look', link: { linkType: 'home' } } },
     { type: 'collage_item', settings: { imageUrl: '', heading: '', link: { linkType: 'home' } } },
   ],
+  hero_split: [
+    { type: 'hero_slide', settings: { imageUrl: '', heading: 'Fresh deals every day', subheading: 'Add your own picture and text.', ctaText: 'Shop now', ctaLink: { linkType: 'home' }, focalPoint: 'center' } },
+    { type: 'hero_slide', settings: { imageUrl: '', heading: 'New arrivals', subheading: 'Second slide.', ctaText: 'Shop now', ctaLink: { linkType: 'home' }, focalPoint: 'center' } },
+    { type: 'promo_card', settings: { slot: 'auto', imageUrl: '', heading: 'Side banner 1', ctaText: 'Shop now', ctaLink: { linkType: 'home' } } },
+    { type: 'promo_card', settings: { slot: 'auto', imageUrl: '', heading: 'Side banner 2', ctaText: 'Shop now', ctaLink: { linkType: 'home' } } },
+  ],
   layout_grid: [
     { type: 'layout_item', settings: { kind: 'heading', column: 1, text: 'Welcome', headingTag: 'h2' } },
     { type: 'layout_item', settings: { kind: 'text', column: 1, text: 'Your store, your way.' } },
