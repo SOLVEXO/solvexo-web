@@ -19,18 +19,25 @@ const clamp = (v: unknown, min: number, max: number, d: number) => {
 };
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : '');
+/** Dark words on a light button, light words on a dark one. */
+const onColour = (bg: string) => {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(bg);
+  if (!m) return '#FFFFFF';
+  const [r, g, b] = [m[1], m[2], m[3]].map(h => parseInt(h, 16));
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#111111' : '#FFFFFF';
+};
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const isRtl = () => typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
 
 /** "Adapt to image": the slide takes the height of its own picture (all slides share one grid cell, the tallest wins) and the side banners stretch to it. */
 const adaptRules = (sel: string) => `
 ${sel}.hs-wrap{height:auto}
-${sel} .hs-main{display:grid;height:auto;min-height:200px}
-${sel} .hs-slide{position:relative;grid-area:1/1}
-${sel} .hs-slide>*,${sel} .hs-card{height:auto}
-${sel} .hs-img{position:static;height:auto;object-fit:contain}
-${sel} .hs-blur{display:none}
-${sel} .hs-side{height:auto}`;
+${sel} .hs-main{height:auto;min-height:200px}
+${sel} .hs-main .hs-slide{position:absolute}
+${sel} .hs-main .hs-slide.hs-active{position:relative}
+${sel} .hs-main .hs-slide>*,${sel} .hs-main .hs-card{height:auto}
+${sel} .hs-main .hs-img{position:static;display:block;height:auto;object-fit:contain}
+${sel} .hs-main .hs-blur{display:none}`;
 
 const CSS = `
 .hs-wrap{display:grid;grid-template-columns:minmax(0,1fr) var(--hs-side);gap:var(--hs-gap);height:var(--hs-h)}
@@ -57,21 +64,26 @@ const CSS = `
   .hs-main:not(.hs-arrows-phone) .hs-arrow{display:none}
 }
 @media (prefers-reduced-motion:reduce){.hs-slide{transition:none!important}}
-${adaptRules('.hs-adapt')}
+@media (min-width:750px){${adaptRules('.hs-adapt')}
+  .hs-adapt .hs-side{height:auto}
+}
 @media (max-width:749px){${adaptRules('.hs-madapt')}
   /* "Text below the image": the words leave the picture and sit under it, in the theme's own colours */
   .hs-wrap.hs-below{height:auto}
-  .hs-wrap.hs-below .hs-main{display:grid;height:auto}
-  .hs-wrap.hs-below .hs-slide{position:relative;grid-area:1/1}
-  .hs-wrap.hs-below .hs-slide>*,.hs-wrap.hs-below .hs-card{height:auto}
-  .hs-wrap.hs-below .hs-card{display:flex;flex-direction:column}
-  .hs-wrap.hs-below .hs-img{position:static;height:var(--hs-mh)}
-  .hs-wrap.hs-below.hs-madapt .hs-img{height:auto}
-  .hs-wrap.hs-below .hs-dim{display:none}
-  .hs-wrap.hs-below .hs-copy{position:static;inset:auto;max-width:none;margin:0;padding:16px 4px 40px}
-  .hs-wrap.hs-below .hs-copy :is(h2,p,span):not(.hs-btn){color:var(--hs-ink)!important}
-  .hs-wrap.hs-below .hs-btn{background:var(--hs-ink)!important;color:var(--hs-bg)!important}
+  .hs-wrap.hs-below .hs-main{height:auto;min-height:120px}
+  .hs-wrap.hs-below .hs-main .hs-slide{position:absolute}
+  .hs-wrap.hs-below .hs-main .hs-slide.hs-active{position:relative}
+  .hs-wrap.hs-below .hs-main .hs-slide>*,.hs-wrap.hs-below .hs-main .hs-card{height:auto}
+  .hs-wrap.hs-below .hs-main .hs-card{display:flex;flex-direction:column}
+  .hs-wrap.hs-below .hs-main .hs-img{position:static;display:block;height:var(--hs-mh)}
+  .hs-wrap.hs-below.hs-madapt .hs-main .hs-img{height:auto}
+  .hs-wrap.hs-below .hs-main .hs-dim{display:none}
+  .hs-wrap.hs-below .hs-main .hs-copy{position:static;inset:auto;max-width:none;margin:0;padding:16px 4px 40px}
+  .hs-wrap.hs-below .hs-main .hs-copy :is(h2,p,span):not(.hs-btn){color:var(--hs-ink)!important}
+  .hs-wrap.hs-below .hs-main .hs-btn{background:var(--hs-ink)!important;color:var(--hs-bg)!important}
   .hs-wrap.hs-below .hs-pager{bottom:12px}
+  .hs-wrap.hs-below .hs-main .hs-pager button.hs-dot{background:var(--hs-ink)!important;opacity:.3}
+  .hs-wrap.hs-below .hs-main .hs-pager button.hs-dot.hs-dot-on{opacity:1}
 }
 `;
 
@@ -118,7 +130,7 @@ function BannerCard({ block, colors, radius, target, displayFont }: { block: Blo
       <Wrap target={whole ?? ctaTarget} className="hs-card" style={{ borderRadius: radius, background: hex(s.bgColor) || '#0000000d' }}>
         {str(s.imageUrl) && <img className="hs-img" src={s.imageUrl} alt={str(s.heading)} loading="lazy" style={{ objectFit: s.imageFit === 'contain' ? 'contain' : 'cover', objectPosition: str(s.focalPoint) || 'center' }} />}
         {dim > 0 && <div aria-hidden style={{ position: 'absolute', inset: 0, background: `rgba(0,0,0,${dim})` }} />}
-        <Copy eyebrow={str(s.eyebrow)} heading={str(s.heading)} text={str(s.body)} cta={str(s.ctaText)} ink={ink} btnBg={hex(s.buttonBg) || ink} btnInk={hex(s.buttonText) || colors.bg} align="left" displayFont={displayFont} />
+        <Copy eyebrow={str(s.eyebrow)} heading={str(s.heading)} text={str(s.body)} cta={str(s.ctaText)} ink={ink} btnBg={hex(s.buttonBg) || ink} btnInk={hex(s.buttonText) || onColour(hex(s.buttonBg) || ink)} align="left" displayFont={displayFont} />
       </Wrap>
     </PreviewBlock>
   );
@@ -242,7 +254,7 @@ const H: Record<string, number> = { small: 300, medium: 440, large: 580 };
                   ? <video className="hs-img" src={video} poster={str(s.imageUrl) || undefined} autoPlay muted loop playsInline style={{ objectPosition: pos }} />
                   : str(s.imageUrl) && <img className="hs-img" src={s.imageUrl} alt={str(s.heading)} loading={k === 0 ? 'eager' : 'lazy'} style={{ objectFit: whole ? 'contain' : 'cover', objectPosition: pos }} />}
                 {dim > 0 && <div className="hs-dim" aria-hidden style={{ position: 'absolute', inset: 0, background: `rgba(0,0,0,${dim})` }} />}
-                {!imageOnly && <Copy heading={str(s.heading)} text={str(s.subheading)} cta={str(s.ctaText)} ink={ink} btnBg={ink} btnInk={ink === '#111111' ? '#FFFFFF' : '#111111'} align={str(s.contentAlign) || 'left'} position={str(s.contentPosition)} width={str(s.contentWidth)} displayFont={displayFont} />}
+                {!imageOnly && <Copy heading={str(s.heading)} text={str(s.subheading)} cta={str(s.ctaText)} ink={ink} btnBg={ink} btnInk={onColour(ink)} align={str(s.contentAlign) || 'left'} position={str(s.contentPosition)} width={str(s.contentWidth)} displayFont={displayFont} />}
               </>
             );
             const near = Math.abs(k - cur) <= 1 || (cur === 0 && k === n - 1) || (cur === n - 1 && k === 0);
@@ -250,7 +262,7 @@ const H: Record<string, number> = { small: 300, medium: 440, large: 580 };
               ? { opacity: active ? 1 : 0, transition: 'opacity .7s ease' }
               : { transform: `translateX(${(k - cur) * 100 * dir}%)`, transition: 'transform .6s ease', visibility: near ? 'visible' : 'hidden' };
             return (
-              <div key={b._id ?? k} className="hs-slide" style={{ ...move, pointerEvents: active ? 'auto' : 'none' }} aria-hidden={!active}>
+              <div key={b._id ?? k} className={`hs-slide${active ? ' hs-active' : ''}`} style={{ ...move, pointerEvents: active ? 'auto' : 'none' }} aria-hidden={!active}>
                 <PreviewBlock blockId={String(b._id ?? k)}>
                   <Wrap target={slideTarget ?? (imageOnly ? null : ctaTarget)} className="hs-card" style={{ borderRadius: radius }}>{inner}</Wrap>
                 </PreviewBlock>
@@ -270,7 +282,7 @@ const H: Record<string, number> = { small: 300, medium: 440, large: 580 };
               )}
               {st.pagination === 'counter'
                 ? <span style={{ padding: '2px 8px', borderRadius: 999, background: 'rgba(0,0,0,.4)' }}>{cur + 1} / {n}</span>
-                : st.pagination !== 'none' && slides.map((b, k) => <button key={b._id ?? k} type="button" aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} style={{ width: 9, height: 9, padding: 0, border: 0, borderRadius: 999, cursor: 'pointer', background: k === cur ? '#fff' : 'rgba(255,255,255,.55)' }} />)}
+                : st.pagination !== 'none' && slides.map((b, k) => <button key={b._id ?? k} type="button" aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className={`hs-dot${k === cur ? ' hs-dot-on' : ''}`} style={{ width: 9, height: 9, padding: 0, border: 0, borderRadius: 999, cursor: 'pointer', background: k === cur ? '#fff' : 'rgba(255,255,255,.55)' }} />)}
             </div>
           )}
         </div>
