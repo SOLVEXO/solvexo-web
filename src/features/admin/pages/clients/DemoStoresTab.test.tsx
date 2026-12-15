@@ -51,7 +51,7 @@ describe('DemoStoresTab', () => {
     expect(screen.getAllByText(/A seller account was created for owner@example.com/).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Open the storefront')[0].closest('a')?.getAttribute('href')).toBe('https://noor-skin-aesthetics.solvexo.store');
     expect(toast.success).toHaveBeenCalled();
-    expect(list).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
   });
 
   it('shows the server error when building fails', async () => {
