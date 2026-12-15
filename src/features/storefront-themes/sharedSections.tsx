@@ -13,6 +13,7 @@ import { useRecommendedProducts } from './useRecommendedProducts';
 import { RichContent } from '@/utils/richText';
 import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import { PreviewBlock } from './previewInspector';
+import { BrandListBody } from './brandList';
 import { imageFit, focalOf } from './imageFit';
 import { copyText } from './sectionCopy';
 import { CollectionTileCard, tileOptions, useCollectionTiles } from './collectionTiles';
@@ -97,31 +98,21 @@ export function MulticolumnSection({ section, blocks, colors, theme }: Props) {
   );
 }
 
-// ── Logo list ───────────────────────────────────────────────────────────────
-function Logo({ block, height, grayscale }: { block: Block; height: number; grayscale: boolean }) {
-  const resolveLink = useCta();
-  const s = block.settings;
-  if (!s.imageUrl) return null;
-  const img = <img src={s.imageUrl} alt={s.alt ?? ''} loading="lazy" style={{ height, width: 'auto', maxWidth: '180px', objectFit: 'contain', filter: grayscale ? 'grayscale(1)' : undefined, opacity: grayscale ? 0.7 : 1 }} />;
-  if (!s.link) return img;
-  const target = resolveLink(s.link);
-  return target.to ? <Link to={target.to} {...newTabProps(target)}>{img}</Link> : <a href={target.href} {...newTabProps(target)}>{img}</a>;
-}
-
+// ── Brand list ──────────────────────────────────────────────────────────────
 export function LogoListSection({ section, blocks, colors, theme }: Props) {
-  if (blocks.length === 0) return null;
-  const height = Number(section.settings.logoHeight) || 48;
+  const resolveLink = useCta();
+  if (!blocks.some(b => b.settings?.imageUrl)) return null;
+  const wrap = (b: Block, img: ReactNode): ReactNode => {
+    if (!b.settings.link) return img;
+    const target = resolveLink(b.settings.link);
+    return target.to ? <Link to={target.to} {...newTabProps(target)}>{img}</Link> : <a href={target.href} {...newTabProps(target)}>{img}</a>;
+  };
   return (
     <div style={{ padding: `${theme.layout.sectionPadY} ${theme.layout.containerPadX}` }}>
       <div className="mx-auto" style={{ maxWidth: theme.layout.maxWidth }}>
         <Heading text={section.settings.heading} theme={theme} colors={colors} align="center" />
-        <div className="flex flex-wrap items-center justify-center" style={{ gap: '28px 48px' }}>
-          {blocks.map((b, i) => (
-            <PreviewBlock key={b._id ?? i} blockId={String(b._id ?? i)}>
-              <Logo block={b} height={height} grayscale={section.settings.grayscale !== false} />
-            </PreviewBlock>
-          ))}
-        </div>
+        <BrandListBody settings={section.settings} blocks={blocks} wrap={wrap}
+          base={{ layout: 'row', radius: '12px', line: colors.border, frameStyle: { gap: '28px 48px' } }} />
       </div>
     </div>
   );

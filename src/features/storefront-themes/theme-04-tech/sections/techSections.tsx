@@ -2,6 +2,7 @@
 import { WithSideBanner } from '../../WithSideBanner';
 import { sideBannerLookFor } from '../../sideBannerLooks';
 import { applyBlockStyle } from '../../blockStyle';
+import { BrandListBody } from '../../brandList';
 import { useRef, useState, type ReactNode } from 'react';
 import { CardOverridesProvider } from '../../core/product/cardOverrides';
 import { newTabProps } from '@/features/storefront-themes/linkTarget';
@@ -169,11 +170,9 @@ custom.set('tech.brand_strip', (section, blocks, colors) => {
   if (brands.length === 0) return null;
   return (
     <TechSectionShell colors={colors} heading={text(section.settings.heading)}>
-      <ul className="m-0 flex list-none flex-wrap items-center justify-between gap-x-8 gap-y-4 p-0">
-        {brands.map((b, i) => applyBlockStyle((
-          <li key={b._id ?? i}><BlockLink block={b} className="block no-underline"><img src={text(b.settings.imageUrl)} alt={text(b.settings.title)} loading="lazy" className="h-10 max-w-[140px] object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0" /></BlockLink></li>
-        ), b.settings.style))}
-      </ul>
+      <BrandListBody settings={section.settings} blocks={brands} wrap={(b, img) => <BlockLink block={b} className="block no-underline">{img}</BlockLink>}
+        styleCell={(b, n) => applyBlockStyle(n, b.settings.style)}
+        base={{ layout: 'row', radius: '12px', line: colors.border, height: 40, maxWidth: 140, frameStyle: { justifyContent: 'space-between', gap: '16px 32px' } }} />
     </TechSectionShell>
   );
 });

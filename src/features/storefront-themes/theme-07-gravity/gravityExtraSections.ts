@@ -47,6 +47,7 @@ export const GRAVITY_EXTRA_SECTIONS: CustomSection[] = [
     fields: [
       { key: 'heading', kind: 'text', label: 'Heading', maxLength: 90 },
       { key: 'columns', kind: 'number', label: 'Columns', min: 2, max: 6 },
+      { key: 'grayscale', kind: 'checkbox', label: 'Show logos in grayscale (colour on hover)', defaultOff: true },
       ...SPACING,
     ],
     defaults: { heading: 'As seen in', columns: 4, spacingTop: 60, spacingBottom: 60 },

@@ -1,4 +1,5 @@
 import { registerThemeManifest, type ThemeManifest, type ThemeSettingsFieldDef, type ThemeStylePreset } from '../themeManifest';
+import { brandListFields } from '../brandListFields';
 import { baseManifest } from './manifestBase';
 import { SVC_ICON_SETS } from './headerIconSets';
 import { FEATURE_ICON_OPTIONS } from '../featureIcons';
@@ -373,8 +374,8 @@ export const svcThemeManifest: ThemeManifest = {
     },
     {
       key: 'svc.brand_strip', label: 'Trusted-by logos', color: '#334155',
-      description: 'A row of brand logos you upload (they turn colour on hover).',
-      fields: [SECTION_HEADING],
+      description: 'A row of brand logos you upload.',
+      fields: [SECTION_HEADING, ...brandListFields({ withLogoHeight: true })],
       block: { key: 'brand', label: 'Brand', fields: [
         { key: 'imageUrl', kind: 'image', label: 'Logo', required: true },
         { key: 'title', kind: 'text', label: 'Brand name', maxLength: 60 },

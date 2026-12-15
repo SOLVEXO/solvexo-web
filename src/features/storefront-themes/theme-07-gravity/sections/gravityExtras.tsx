@@ -71,7 +71,7 @@ export function GravityPress({ settings: s, blocks }: { settings: Record<string,
     <section className="gxh-sec" style={pad(s)}>
       <div className="gxh-wrap">
         {text(s.heading) && <GxHead heading={text(s.heading)} align={String(s.headingAlign || 'center')} />}
-        <ul className="gxe-press" style={{ ['--gxe-cols' as string]: num(s.columns, 4, 2, 6) }}>
+        <ul className={`gxe-press ${s.grayscale === true ? 'is-gray' : ''}`} style={{ ['--gxe-cols' as string]: num(s.columns, 4, 2, 6) }}>
           {items.map((b, i) => {
             const x = (b.settings ?? {}) as Record<string, any>;
             const id = idOf(b, i);

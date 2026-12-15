@@ -1,4 +1,5 @@
 ﻿import { Bookmark, ListChecks, Users, Hash, Image, Type, Star, LayoutGrid, LayoutList, Columns, Quote, HelpCircle, Video, Grid3x3, ShieldCheck, Mail, Timer, Boxes, ShoppingBag, Search, ShoppingCart, Receipt, Newspaper, FileText, Columns3, Images, ArrowLeftRight, Code, MapPin, Mail as MailIcon, Phone, CalendarClock, Minus, Rows3, LayoutDashboard, Package, PanelTop, History, type LucideIcon } from 'lucide-react';
+import { brandListFields } from '@/features/storefront-themes/brandListFields';
 import type { SectionType } from '@/api/services/storefrontTypes';
 import type { FieldSchema } from './SchemaForm';
 import { FEATURE_ICON_OPTIONS } from '@/features/storefront-themes/featureIcons';
@@ -592,15 +593,12 @@ export const SECTION_META: SectionMeta[] = [
     ]),
   },
   {
-    type: 'logo_list', label: 'Logo List', description: 'A row of brand, press or partner logos.',
+    type: 'logo_list', label: 'Brand List', description: 'A row of brand, press or partner logos.',
     Icon: Images, color: '#6B7280',
-    defaultSettings: { heading: '', logoHeight: 48, grayscale: true },
-    allowedBlockTypes: ['logo_item'], blockLabel: 'Logo',
+    defaultSettings: { heading: '', logoHeight: 48, grayscale: false },
+    allowedBlockTypes: ['logo_item'], blockLabel: 'Brand',
     defaultBlockSettings: { imageUrl: '', alt: '' },
-    settingsSchema: withHeading([
-      { key: 'logoHeight', kind: 'number', label: 'Logo height (px)', min: 24, max: 120, step: 4 },
-      { key: 'grayscale', kind: 'checkbox', label: 'Show logos in grayscale' },
-    ]),
+    settingsSchema: withHeading(brandListFields({ withLogoHeight: true })),
   },
   {
     type: 'marquee', label: 'Marquee', description: 'A continuously scrolling strip of short messages — offers, shipping info, announcements.',

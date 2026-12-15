@@ -15,8 +15,9 @@
 
 .gv-root .gxe-press { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--gxe-cols, 4), 1fr); gap: 28px; }
 .gv-root .gxe-press-item { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; color: inherit; text-decoration: none; }
-.gv-root .gxe-press-item img { max-height: 44px; max-width: 160px; object-fit: contain; filter: grayscale(1); opacity: .75; transition: opacity .3s, filter .3s; }
-.gv-root .gxe-press-item:hover img { opacity: 1; filter: none; }
+.gv-root .gxe-press-item img { max-height: 44px; max-width: 160px; object-fit: contain; transition: opacity .3s, filter .3s; }
+.gv-root .gxe-press.is-gray .gxe-press-item img { filter: grayscale(1); opacity: .75; }
+.gv-root .gxe-press.is-gray .gxe-press-item:hover img { opacity: 1; filter: none; }
 .gv-root .gxe-press-item b { font-size: 22px; font-weight: 600; }
 .gv-root .gxe-press-item p { margin: 0; font-size: 14px; line-height: 22px; }
 
