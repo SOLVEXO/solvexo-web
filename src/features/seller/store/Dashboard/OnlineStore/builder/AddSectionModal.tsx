@@ -251,20 +251,22 @@ export function AddSectionModal({
 
   return (
     <Modal title="Add a section" width={1200} onClose={onClose}>
-      <div role="tablist" className="flex gap-2 border-b border-bone -mt-1 mb-3">
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-2 border-b border-bone -mt-1 mb-3">
+      <div role="tablist" className="flex flex-wrap gap-2">
         {tabBtn('designs', 'Ready designs')}
         {tabBtn('layouts', 'Whole page layouts')}
         {tabBtn('all', 'All section types')}
         {storeSections && tabBtn('mine', 'My sections')}
         {library && onPickSaved && tabBtn('saved', 'Saved sections')}
       </div>
-      <div className="relative mb-3">
+      <div className="relative mb-1.5 ml-auto w-full sm:w-[260px]">
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate" aria-hidden />
         <input
           type="search" value={query} onChange={e => setQuery(e.target.value)}
           aria-label="Search sections" placeholder={tab === 'designs' ? 'Search designs' : tab === 'saved' ? 'Search saved sections' : tab === 'mine' ? 'Search my sections' : 'Search sections'}
-          className="w-full pl-9 pr-3 py-2 rounded-lg border border-bone text-[13px] bg-white"
+          className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-bone text-[13px] bg-white"
         />
+      </div>
       </div>
 
       {tab === 'mine' && storeSections && builderHref && (
@@ -312,7 +314,7 @@ export function AddSectionModal({
           </div>
           {category === 'all' && recentRow}
           {presets.length === 0 && <p role="status" className="text-[13px] text-slate py-6 text-center">No designs match.</p>}
-          <PreviewHost theme={previewTheme} themeId={layoutThemeId} height="min(640px, calc(100vh - 400px))">
+          <PreviewHost theme={previewTheme} themeId={layoutThemeId} height="max(340px, min(760px, calc(100vh - 330px)))">
           <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', alignItems: 'start' }}>
             {presets.map(p => (
               <div key={p.id} className="relative">
@@ -333,7 +335,7 @@ export function AddSectionModal({
       ) : tab === 'layouts' ? (
         <>
           <p className="text-[12px] text-slate mb-3">Adds a full set of sections for your kind of store, in a good order. Your current sections stay — remove or reorder anything afterwards.</p>
-          <PreviewHost theme={previewTheme} themeId={layoutThemeId} height="min(640px, calc(100vh - 400px))">
+          <PreviewHost theme={previewTheme} themeId={layoutThemeId} height="max(340px, min(760px, calc(100vh - 330px)))">
           <div className="flex flex-col gap-3">
             {layouts.map(l => {
               const kinds = l.presets.map(id => SECTION_PRESETS.find(p => p.id === id)).filter(p => p && typeOk(p.type));
@@ -367,7 +369,7 @@ export function AddSectionModal({
           </div>
           {allGroup === 'all' && <>{recentRow}{suggestedRow}</>}
           {pickable.length === 0 && customDefs.length === 0 && <p role="status" className="text-[13px] text-slate py-6 text-center">No sections match &ldquo;{query}&rdquo;.</p>}
-          <PreviewHost theme={previewTheme} themeId={layoutThemeId} height="min(640px, calc(100vh - 400px))">
+          <PreviewHost theme={previewTheme} themeId={layoutThemeId} height="max(340px, min(760px, calc(100vh - 330px)))">
           <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', alignItems: 'start' }}>
             {(allGroup === 'all' || allGroup === 'theme') && customDefs.flatMap(def => [
               // a section that ships ready-made designs is offered through them: the bare version would start as a blank box
