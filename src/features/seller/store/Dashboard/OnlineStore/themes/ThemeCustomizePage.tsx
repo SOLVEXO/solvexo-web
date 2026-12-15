@@ -158,7 +158,9 @@ export function ThemeCustomizePage() {
   /** Error toast that jumps to the section the server complained about. */
   const flashEditorError = (err: unknown, fallback: string) => {
     const info = describeEditorError(err instanceof Error ? err.message : fallback, editor.workingCopy ?? []);
-    flash(false, info.text, info.sectionId ? () => (info.blockId ? selectPreviewBlock(info.sectionId!, info.blockId) : selectPreviewSection(info.sectionId!)) : undefined);
+    // No section named in the message: still take the seller to the section they are editing.
+    const target = info.sectionId ?? selectedSectionId ?? undefined;
+    flash(false, info.text, target ? () => (info.sectionId && info.blockId ? selectPreviewBlock(target, info.blockId) : selectPreviewSection(target)) : undefined);
   };
   const [draftConflict, setDraftConflict] = useState(false);
   /** Someone else changed the draft: tell the user in a toast; clicking it opens the reload choice. */
@@ -784,6 +786,38 @@ export function ThemeCustomizePage() {
   }, [sp]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
+  /* Saves go one at a time, each with the NEWEST `updatedAt` the server gave us.
+   * Before, two saves close together (typing in the preview, autosave, a drag)
+   * both sent the same stale `updatedAt`; the second one hit a false
+   * "draft changed in another tab" 409 and pausing saving. */
+  const saveChain = useRef<Promise<unknown>>(Promise.resolve());
+  const runSerial = <T,>(task: () => Promise<T>): Promise<T> => {
+    const next = saveChain.current.then(task, task);
+    saveChain.current = next.catch(() => undefined);
+    return next;
+  };
+  const pageStamp = useRef<{ id: string; at?: string } | null>(null);
+  const tplStamp = useRef<{ key: string; at?: string } | null>(null);
+  const tplKeyNow = config ? `${config.resourceType}|${templateKey}|${installedThemeId ?? ''}` : '';
+  useEffect(() => {
+    if (currentStorePage) pageStamp.current = { id: currentStorePage._id, at: currentStorePage.updatedAt };
+  }, [currentStorePage?._id, currentStorePage?.updatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (activeTemplate) tplStamp.current = { key: tplKeyNow, at: activeTemplate.updatedAt };
+  }, [activeTemplate?.updatedAt, tplKeyNow]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pageBase = (id: string, fallback?: string) => (pageStamp.current?.id === id ? pageStamp.current.at : fallback);
+  const tplBase = () => (tplStamp.current?.key === tplKeyNow ? tplStamp.current.at : activeTemplate?.updatedAt);
+  const savePageSections = (page: StorePageData, sections: Section[]) => runSerial(async () => {
+    const res = await apiUpdateStorePageSections(storeId, page._id, sections, installedThemeId, pageBase(page._id, page.updatedAt));
+    pageStamp.current = { id: res.data._id, at: res.data.updatedAt };
+    return res;
+  });
+  const saveTemplateSections = (sections: Section[]) => runSerial(async () => {
+    const res = await apiUpdateCollectionTemplateSections(storeId, sections, config!.resourceType, templateKey, installedThemeId, tplBase());
+    tplStamp.current = { key: tplKeyNow, at: res.data.updatedAt };
+    return res;
+  });
+
   /** Conflict recovery: re-fetch the page/template and replace the editor's working copy with the server draft. */
   const reloadDraftFromServer = async () => {
     setDraftConflict(false);
@@ -822,11 +856,11 @@ export function ThemeCustomizePage() {
     try {
       if (isStorePage) {
         if (!currentStorePage) return;
-        const res = await apiUpdateStorePageSections(storeId, currentStorePage._id, sentCopy, installedThemeId, currentStorePage.updatedAt);
+        const res = await savePageSections(currentStorePage, sentCopy);
         setPages(prev => prev.map(p => p._id === res.data._id ? res.data : p));
         editor.markSaved(res.data.draft.sections, sentCopy);
       } else {
-        const res = await apiUpdateCollectionTemplateSections(storeId, sentCopy, config!.resourceType, templateKey, installedThemeId, activeTemplate?.updatedAt);
+        const res = await saveTemplateSections(sentCopy);
         setActiveTemplate(res.data);
         editor.markSaved(res.data.draft.sections, sentCopy);
       }
@@ -863,11 +897,11 @@ export function ThemeCustomizePage() {
     try {
       if (isStorePage) {
         if (!currentStorePage) return;
-        const res = await apiUpdateStorePageSections(storeId, currentStorePage._id, next, installedThemeId, currentStorePage.updatedAt);
+        const res = await savePageSections(currentStorePage, next);
         setPages(prev => prev.map(p => p._id === res.data._id ? res.data : p));
         editor.markSaved(res.data.draft.sections, next);
       } else {
-        const res = await apiUpdateCollectionTemplateSections(storeId, next, config!.resourceType, templateKey, installedThemeId, activeTemplate?.updatedAt);
+        const res = await saveTemplateSections(next);
         setActiveTemplate(res.data);
         editor.markSaved(res.data.draft.sections, next);
       }
@@ -888,10 +922,10 @@ export function ThemeCustomizePage() {
       if (editor.dirty && editor.workingCopy) {
         if (isStorePage) {
           if (!currentStorePage) return;
-          const saved = await apiUpdateStorePageSections(storeId, currentStorePage._id, editor.workingCopy, installedThemeId, currentStorePage.updatedAt);
+          const saved = await savePageSections(currentStorePage, editor.workingCopy);
           setPages(prev => prev.map(p => p._id === saved.data._id ? saved.data : p));
         } else {
-          const saved = await apiUpdateCollectionTemplateSections(storeId, editor.workingCopy, config!.resourceType, templateKey, installedThemeId, activeTemplate?.updatedAt);
+          const saved = await saveTemplateSections(editor.workingCopy);
           setActiveTemplate(saved.data);
         }
       }
