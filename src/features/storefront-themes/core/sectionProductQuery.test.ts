@@ -31,6 +31,19 @@ describe('featuredProductsQuery: the fixed lists (unchanged behaviour)', () => {
   });
 });
 
+describe('featuredProductsQuery: several categories / collections', () => {
+  it('joins the picked ids with commas; the older single id still works', () => {
+    expect(q({ source: 'category', categoryIds: ['c1', 'c2'] })).toEqual({ limit: 8, categoryId: 'c1,c2', sort: 'newest' });
+    expect(q({ source: 'collection', collectionIds: ['k1', 'k2', 'k3'] }).collectionId).toBe('k1,k2,k3');
+    expect(q({ source: 'category', categoryId: 'c1' }).categoryId).toBe('c1');
+    expect(needsPick({ source: 'category', categoryIds: [] })).toBe(true);
+  });
+  it('"View all" opens a collection page only when exactly one is picked', () => {
+    expect(featuredViewAllPath({ source: 'collection', collectionIds: ['k1'] })).toBe('/collections/k1');
+    expect(featuredViewAllPath({ source: 'collection', collectionIds: ['k1', 'k2'] })).toBe('/search');
+  });
+});
+
 describe('featuredProductsQuery: rules', () => {
   it('no rule at all = every product, newest first', () => {
     expect(q({ source: 'rules' })).toEqual({ limit: 8, sort: 'newest' });

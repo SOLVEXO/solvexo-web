@@ -15,10 +15,18 @@ const strings = (v: unknown): string[] =>
 const money = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : undefined);
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
 
+/** The categories / collections the seller picked: the list (several) or the older single id. */
+const picked = (s: Settings, listKey: string, oneKey: string): string[] => {
+  const list = strings(s[listKey]);
+  return list.length ? list : (text(s[oneKey]) ? [text(s[oneKey])] : []);
+};
+const categoryIds = (s: Settings) => picked(s, 'categoryIds', 'categoryId');
+const collectionIds = (s: Settings) => picked(s, 'collectionIds', 'collectionId');
+
 function rulesQuery(s: Settings, limit: number): PublicStoreProductsParams {
   const q: PublicStoreProductsParams = { limit, sort: (PRODUCT_RULE_SORTS as readonly string[]).includes(text(s.ruleSort)) ? (s.ruleSort as RuleSort) : 'newest' };
-  if (text(s.categoryId)) q.categoryId = text(s.categoryId);
-  if (text(s.collectionId)) q.collectionId = text(s.collectionId);
+  if (categoryIds(s).length) q.categoryId = categoryIds(s).join(',');
+  if (collectionIds(s).length) q.collectionId = collectionIds(s).join(',');
   const tags = strings(s.ruleTags);
   if (tags.length) q.tags = tags;
   const vendors = strings(s.ruleVendors);
@@ -41,8 +49,8 @@ const NO_PRODUCT_ID = '000000000000000000000000';
  *  were filling the storefront. True when the section is still waiting for a pick. */
 export function needsPick(s: Settings): boolean {
   switch (s.source) {
-    case 'category': return !text(s.categoryId);
-    case 'collection': return !text(s.collectionId);
+    case 'category': return categoryIds(s).length === 0;
+    case 'collection': return collectionIds(s).length === 0;
     case 'manual':
     case 'pinned': return strings(s.productIds).length === 0;
     default: return false;
@@ -57,8 +65,8 @@ export function featuredProductsQuery(s: Settings, defaultLimit = 8): PublicStor
     case 'bestsellers': q = { limit, sort: 'best_selling' }; break;
     case 'trending': q = { limit, sort: 'trending' }; break;
     case 'onSale': q = { limit, onSale: true, sort: 'newest' }; break;
-    case 'category': q = { limit, categoryId: text(s.categoryId), sort: 'newest' }; break;
-    case 'collection': q = { limit, collectionId: text(s.collectionId), sort: 'newest' }; break;
+    case 'category': q = { limit, categoryId: categoryIds(s).join(','), sort: 'newest' }; break;
+    case 'collection': q = { limit, collectionId: collectionIds(s).join(','), sort: 'newest' }; break;
     case 'rules': q = rulesQuery(s, limit); break;
     case 'manual':
     case 'pinned': {
@@ -74,12 +82,14 @@ export function featuredProductsQuery(s: Settings, defaultLimit = 8): PublicStor
 
 /** Where "View all" goes: the collection when that is the whole list, otherwise the shop-wide search. */
 export function featuredViewAllPath(s: Settings): string {
-  const collection = text(s.collectionId);
+  // "View all" can only open ONE collection page: with several picked it goes to the shop-wide search.
+  const all = collectionIds(s);
+  const collection = all.length === 1 ? all[0] : '';
   if (!collection) return '/search';
   if (s.source === 'collection') return `/collections/${collection}`;
   if (s.source === 'rules') {
     const hasOtherRule = strings(s.ruleTags).length || strings(s.ruleVendors).length || money(s.rulePriceMin) !== undefined || money(s.rulePriceMax) !== undefined
-      || s.ruleType === 'physical' || s.ruleType === 'digital' || s.ruleStock === 'in_stock' || s.ruleOnSale === true || text(s.categoryId);
+      || s.ruleType === 'physical' || s.ruleType === 'digital' || s.ruleStock === 'in_stock' || s.ruleOnSale === true || categoryIds(s).length > 0;
     if (!hasOtherRule) return `/collections/${collection}`;
   }
   return '/search';

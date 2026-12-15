@@ -49,7 +49,7 @@ export type FieldKind =
   | 'socialIcon'
   | 'text' | 'textarea' | 'richtext' | 'number' | 'select' | 'checkbox'
   | 'image' | 'images' | 'video' | 'url' | 'link' | 'datetime' | 'color' | 'focalPoint'
-  | 'categoryPicker' | 'collectionPicker' | 'categoryMultiPicker' | 'productMultiPicker' | 'serviceMultiPicker'
+  | 'categoryPicker' | 'collectionPicker' | 'categoryMultiPicker' | 'collectionMultiPicker' | 'productMultiPicker' | 'serviceMultiPicker'
   | 'metaobjectTypePicker' | 'metafieldKeyPicker'
   | 'itemList' | 'shareNetworks' | 'formFields'
   /** A short list of tags / vendors as chips (`listSource`), and a live "N products match" line for a section's product rules. */
@@ -93,6 +93,8 @@ export interface FieldSchema {
   numeric?: boolean;
   /** Other settings keys to null out when this field changes — e.g. picking a category clears a previously-picked collection on the same "filter to" slot, matching the old hand-written mutual-exclusivity behavior. */
   clears?: string[];
+  /** 'categoryMultiPicker' / 'collectionMultiPicker' only — the older single-id key this list replaces (still read, cleared on the first change). */
+  legacyKey?: string;
   /** 'socialIcon' only — key prefix for the stored keys (e.g. 'sep' saves sepIcon / sepIconPath / sepIconUrl). */
   iconPrefix?: string;
   /** 'socialIcon' only — do not fill an empty `label` with the picked icon's name. */
@@ -566,7 +568,15 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
       return <EntityPickerField mode="collections" multiple={false} value={value} storeId={storeId} label="Choose a collection" onPick={ids => set({ [field.key]: ids[0] })} />;
 
     case 'categoryMultiPicker':
-      return <EntityPickerField mode="categories" multiple value={value} storeId={storeId} label="Choose categories" onPick={ids => set({ [field.key]: ids.slice(0, 12) })} />;
+    case 'collectionMultiPicker': {
+      // `legacyKey` = the older single-id setting: shown as a one-item list until the seller changes it, then cleared.
+      const old = field.legacyKey ? settings[field.legacyKey] : undefined;
+      const list = Array.isArray(value) && value.length ? value : (typeof old === 'string' && old ? [old] : []);
+      const isCat = field.kind === 'categoryMultiPicker';
+      return <EntityPickerField mode={isCat ? 'categories' : 'collections'} multiple value={list} storeId={storeId}
+        label={isCat ? 'Choose categories' : 'Choose collections'}
+        onPick={ids => set({ [field.key]: ids.slice(0, 12), ...(field.legacyKey ? { [field.legacyKey]: undefined } : {}) })} />;
+    }
 
     case 'serviceMultiPicker':
       return <ServicePickerField value={value} storeId={storeId} onChange={ids => set({ [field.key]: ids })} />;

@@ -61,8 +61,13 @@ export function useRecommendedProducts(settings: Record<string, any>): { items: 
   const pickedKey = (picked ?? []).join(',');
   const needsProduct = source === 'related' || source === 'complementary';
   const applicable = !needsProduct || !!productId;
-  const settingsCategoryId = settings.categoryId as string | undefined;
-  const settingsCollectionId = settings.collectionId as string | undefined;
+  // The seller may pick several (comma-joined for the API); the older single id still works.
+  const joinIds = (list: unknown, one: unknown): string | undefined => {
+    const ids = (Array.isArray(list) ? list : []).filter((x): x is string => typeof x === 'string' && !!x.trim());
+    return ids.length ? ids.join(',') : (typeof one === 'string' && one ? one : undefined);
+  };
+  const settingsCategoryId = joinIds(settings.categoryIds, settings.categoryId);
+  const settingsCollectionId = joinIds(settings.collectionIds, settings.collectionId);
 
   const query: Query = { source, productId, categoryId, subCategoryId, limit, ids: pickedKey ? pickedKey.split(',') : [], settingsCategoryId, settingsCollectionId };
   const ssrKey = `recs:${store.storeId}:${JSON.stringify([source, productId ?? '', categoryId ?? '', subCategoryId ?? '', limit, pickedKey, settingsCategoryId ?? '', settingsCollectionId ?? ''])}`;

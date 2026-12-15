@@ -151,15 +151,15 @@ export const SECTION_META: SectionMeta[] = [
     allowedBlockTypes: [], blockLabel: '',
     defaultBlockSettings: {},
     settingsSchema: withHeading([
-      { key: 'source', kind: 'select', label: 'Source', clears: ['categoryId', 'collectionId'], options: [
+      { key: 'source', kind: 'select', label: 'Source', clears: ['categoryId', 'collectionId', 'categoryIds', 'collectionIds'], options: [
         { value: 'pinned', label: 'Store pins (older list)' }, { value: 'bestsellers', label: 'Best Sellers' },
         { value: 'newArrivals', label: 'New Arrivals' }, { value: 'trending', label: 'Trending' },
         { value: 'onSale', label: 'On Sale' }, { value: 'category', label: 'A specific category' },
         { value: 'collection', label: 'A collection' }, { value: 'manual', label: 'Hand-picked products' },
         { value: 'rules', label: 'Products that match rules' },
       ] },
-      { key: 'categoryId', kind: 'categoryPicker', label: 'Category', showIf: s => s.source === 'category' || s.source === 'rules', hint: 'Pick one. Until you do, this section stays hidden on your store. With rules: only products of this category.' },
-      { key: 'collectionId', kind: 'collectionPicker', label: 'Collection', showIf: s => s.source === 'collection' || s.source === 'rules', hint: 'Pick one. Until you do, this section stays hidden on your store. With rules: only products of this collection.' },
+      { key: 'categoryIds', legacyKey: 'categoryId', kind: 'categoryMultiPicker', label: 'Categories', showIf: s => s.source === 'category' || s.source === 'rules', hint: 'Pick one or more (up to 12). Until you do, this section stays hidden on your store. With rules: only products of these categories.' },
+      { key: 'collectionIds', legacyKey: 'collectionId', kind: 'collectionMultiPicker', label: 'Collections', showIf: s => s.source === 'collection' || s.source === 'rules', hint: 'Pick one or more (up to 12). Until you do, this section stays hidden on your store. With rules: only products of these collections.' },
       { key: 'ruleTags', kind: 'valueList', listSource: 'tags', label: 'Tags', showIf: s => s.source === 'rules' },
       { key: 'ruleVendors', kind: 'valueList', listSource: 'vendors', label: 'Brand / vendor', showIf: s => s.source === 'rules' },
       { key: 'rulePriceMin', kind: 'number', label: 'Lowest price', min: 0, max: 1000000000, step: 1, half: true, showIf: s => s.source === 'rules', hint: 'In your store currency.' },
@@ -787,7 +787,7 @@ export const SECTION_META: SectionMeta[] = [
     allowedBlockTypes: [], blockLabel: '',
     defaultBlockSettings: {},
     settingsSchema: withHeading([
-      { key: 'source', kind: 'select', label: 'Show', clears: ['categoryId', 'collectionId'],
+      { key: 'source', kind: 'select', label: 'Show', clears: ['categoryId', 'collectionId', 'categoryIds', 'collectionIds'],
         hint: 'Related and Complementary only appear on a product page. For Complementary, pick the products on each product\'s edit page → "Complementary products"; a product with none shows nothing here.',
         options: [
           { value: 'related', label: 'Related products (same category, automatic)' },
@@ -796,8 +796,8 @@ export const SECTION_META: SectionMeta[] = [
           { value: 'collection', label: 'A collection' },
           { value: 'manual', label: 'Hand-picked products (same on every product page)' },
         ] },
-      { key: 'categoryId', kind: 'categoryPicker', label: 'Category', showIf: s => s.source === 'category' },
-      { key: 'collectionId', kind: 'collectionPicker', label: 'Collection', showIf: s => s.source === 'collection' },
+      { key: 'categoryIds', legacyKey: 'categoryId', kind: 'categoryMultiPicker', label: 'Categories', showIf: s => s.source === 'category', hint: 'Pick one or more (up to 12).' },
+      { key: 'collectionIds', legacyKey: 'collectionId', kind: 'collectionMultiPicker', label: 'Collections', showIf: s => s.source === 'collection', hint: 'Pick one or more (up to 12).' },
       { key: 'productIds', kind: 'productMultiPicker', label: 'Products', showIf: s => s.source === 'manual', hint: 'Shown in this order, up to 24.' },
       { key: 'columns', kind: 'number', label: 'Columns', min: 1, max: 8, hint: 'Any number from 1 to 8. Phones always show fewer.' },
       { key: 'limit', kind: 'number', label: 'How many products', min: 2, max: 12, step: 1 },
