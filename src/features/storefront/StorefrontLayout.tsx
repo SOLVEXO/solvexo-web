@@ -33,6 +33,8 @@ import { setStorefrontAnalyticsConsent, trackStorefrontPageView } from '@/utils/
 import { loadExperiments, reportExposure, useExperimentAssignments } from '@/features/storefront-themes/core/experiments/experimentsStore';
 import { CookieConsentBanner } from './CookieConsentBanner';
 import { SignupPopup } from './SignupPopup';
+import { CampaignHost } from './campaigns/CampaignHost';
+import { activeLocale } from '@/features/storefront-themes/core/locale';
 import { FloatingContactBar } from './FloatingContactBar';
 import { FEATURES } from '@/constants/features';
 import { captureAffiliateRef } from '@/utils/affiliateAttribution';
@@ -470,6 +472,11 @@ export function StorefrontLayout() {
      <StorefrontMarketProvider storeId={store.storeId} allowedCurrencies={store.enabledCurrencies} baseCurrency={store.baseCurrency} sourceLanguage={sourceLanguage}>
       <CartProvider storeId={store.storeId}>
         <WishlistProvider storeId={store.storeId}>
+          {/* Popups & Banners: one renderer for every theme (top bars render here, above the theme header; the rest float over the page) */}
+          <CampaignHost
+            storeId={store.storeId} languages={[]} language={activeLocale() ?? 'en'}
+            tokens={{ primary: cfg.primaryColor, bg: cfg.bgColor, text: cfg.textColor, accent: cfg.accentColor, font: cfg.font, buttonRadius: cfg.buttonRadiusPx, imageRadius: cfg.imageRadiusPx }}
+          />
           {theme?.sourcePackageVersion != null && liquidRoute
             ? <PublishedLiquidStorefront key={`${store.storeId}:${theme.sourcePackageVersion}`} storeId={store.storeId} />
             // A theme loaded on demand (Tech, Ledup) has a lazy Layout: show that theme's own skeleton while its chunk arrives.

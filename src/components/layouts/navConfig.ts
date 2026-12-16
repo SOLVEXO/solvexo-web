@@ -145,6 +145,7 @@ const RAW_NAV: { group: string; items: NavItem[]; collapsible?: boolean; groupIc
     items: [
       { id: 'online-store-themes',    Icon: Palette,    label: 'Themes',    path: 'online-store/themes',    requiredPermission: 'onlinestore.themes.manage' },
       { id: 'online-store-brand',     Icon: Paintbrush, label: 'Brand Kit', path: 'online-store/brand-kit', requiredPermission: 'onlinestore.themes.manage' },
+      { id: 'online-store-popups',    Icon: Megaphone, label: 'Popups & banners', path: 'online-store/popups', requiredPermission: 'onlinestore.content.manage' },
       { id: 'online-store-offline',   Icon: Smartphone, label: 'Offline catalog', path: 'online-store/offline-catalog', requiredPermission: 'onlinestore.content.manage' },
       { id: 'online-store-pages',     Icon: LayoutGrid, label: 'Pages',     path: 'online-store/pages',     requiredPermission: 'onlinestore.content.manage' },
       { id: 'online-store-menus',     Icon: ListTree,   label: 'Navigation', path: 'online-store/menus',     requiredPermission: 'content.menus.manage' },

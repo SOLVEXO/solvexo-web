@@ -128,6 +128,8 @@ const BlogPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStor
 const AppsPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/apps/AppsPage').then(m => ({ default: m.AppsPage })));
 const OfflineCatalogManager = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/offline/OfflineCatalogManager').then(m => ({ default: m.OfflineCatalogManager })));
 const BrandKitPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/brand/BrandKitPage').then(m => ({ default: m.BrandKitPage })));
+const PopupsListPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/popups/PopupsListPage').then(m => ({ default: m.PopupsListPage })));
+const PopupEditorPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/popups/PopupEditorPage').then(m => ({ default: m.PopupEditorPage })));
 const ThemeLibraryPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/themes/ThemeLibraryPage').then(m => ({ default: m.ThemeLibraryPage })));
 const ThemeCustomizePage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/themes/ThemeCustomizePage').then(m => ({ default: m.ThemeCustomizePage })));
 const ThemeHeaderFooterPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/themes/ThemeHeaderFooterPage').then(m => ({ default: m.ThemeHeaderFooterPage })));
@@ -543,6 +545,8 @@ const mainRouter = createBrowserRouter([
           { path: 'storebuilder',                     element: <Navigate to="online-store/themes" replace /> },
           { path: 'online-store/themes',               element: <ThemeLibraryPage /> },
           { path: 'online-store/brand-kit',            element: <BrandKitPage /> },
+          { path: 'online-store/popups',               element: <PopupsListPage /> },
+          { path: 'online-store/popups/:id',           element: <PopupEditorPage /> },
           { path: 'online-store/offline-catalog',      element: <OfflineCatalogManager /> },
           // `:themeId` is carried in the URL for a real reason now — it used
           // to be a hardcoded theme name unconditionally, even while
