@@ -4,8 +4,8 @@ import { useStorefront, type ResolvedStorefrontNavItem, type StorefrontNavItemSe
 import { useContentLocale } from '@/features/storefront/storefrontMarket';
 import { apiGetPublicCollections, type PublicCollectionSummary } from '@/api/services/collections';
 import { apiListPublicStorePages, type PublicPageSummary } from '@/api/services/storePages';
-import { blocksNeedVendors, buildNavImageLookup, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
-import { useNavVendors } from '../../navigation/useNavVendors';
+import { blocksNeedSources, buildNavImageLookup, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
+import { useNavSources } from '../../navigation/useNavSources';
 import { useNavRuleContext } from '../../navigation/useNavRuleContext';
 import { useInlineEditActive } from '../../inlineEdit';
 import { readHeaderOptions } from '../../navigation/headerOptions';
@@ -30,9 +30,9 @@ export function useGravityNav(): { items: ResolvedStorefrontNavItem[]; pages: Pu
   // Menu items can carry show-when rules (signed-in state, country, language, schedule). The editor always shows every item.
   const editing = useInlineEditActive();
   const ruleCtx = useNavRuleContext(!!header?.blocks?.some(b => b.type === 'nav_link' && navHasSchedule([b.settings as StorefrontNavItemSettings])));
-  const vendors = useNavVendors(store.storeId, blocksNeedVendors(header?.blocks));
+  const sources = useNavSources(store.storeId, blocksNeedSources(header?.blocks));
   const items = useMemo(() => {
-    const lookup = buildNavImageLookup([], collections, vendors);
+    const lookup = buildNavImageLookup([], collections, sources);
     const authored = (header?.blocks ?? []).filter(b => b.type === 'nav_link' && b.enabled !== false);
     if (authored.length > 0) return normalizeNavItems(authored.map(b => b.settings as StorefrontNavItemSettings), resolveLink, lookup, 'nav', locale, editing ? undefined : ruleCtx);
     const auto: StorefrontNavItemSettings[] = [];
@@ -40,7 +40,7 @@ export function useGravityNav(): { items: ResolvedStorefrontNavItem[]; pages: Pu
     if (o.includePagesInNav) pages.filter(p => p.showInNav).forEach(p => auto.push({ label: p.title, linkType: 'page', pageSlug: p.slug }));
     if (o.showDefaultBlogLink) auto.push({ label: o.blogLabel, linkType: 'blog' });
     return normalizeNavItems(auto, resolveLink, lookup, 'auto', locale);
-  }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages, vendors]);
+  }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages, sources]);
 
   return { items, pages };
 }

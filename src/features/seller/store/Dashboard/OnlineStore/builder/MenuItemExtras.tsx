@@ -11,8 +11,20 @@ export interface NavExtrasValue {
   badge?: string | null; badgeColor?: string | null;
   showTo?: string | null; showFrom?: string | null; showUntil?: string | null; showCountries?: string | null; hideCountries?: string | null; showLanguages?: string | null;
   megaColumns?: number | null; megaPromos?: MegaPromoValue[] | null;
-  megaLayout?: 'columns' | 'az' | null; megaSource?: 'none' | 'collections' | 'vendors' | null;
+  megaLayout?: 'columns' | 'az' | 'grid' | 'sidebar' | null; megaSource?: 'none' | 'collections' | 'vendors' | 'categories' | null;
+  megaMaxHeight?: number | null; megaViewAll?: boolean | null;
 }
+
+export type MegaExtrasPatch = Partial<Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaViewAll'>>;
+
+/** One-click starting points. They only set layout fields (never the seller's own links or promo cards), and everything stays editable afterwards. */
+export const MEGA_PRESETS: { id: string; label: string; hint: string; patch: MegaExtrasPatch }[] = [
+  { id: 'columns', label: 'Simple columns', hint: 'Your links in tidy columns.', patch: { megaLayout: 'columns', megaSource: 'none', megaColumns: 0, megaMaxHeight: 0, megaViewAll: false } },
+  { id: 'brands', label: 'Brand directory A–Z', hint: 'All your brands, grouped by letter.', patch: { megaLayout: 'az', megaSource: 'vendors', megaColumns: 4, megaMaxHeight: 420, megaViewAll: true } },
+  { id: 'collections', label: 'Collection picture grid', hint: 'All your collections as picture cards.', patch: { megaLayout: 'grid', megaSource: 'collections', megaColumns: 4, megaMaxHeight: 0, megaViewAll: true } },
+  { id: 'categories', label: 'Category list', hint: 'All your categories in columns.', patch: { megaLayout: 'columns', megaSource: 'categories', megaColumns: 3, megaMaxHeight: 0, megaViewAll: true } },
+  { id: 'sidebar', label: 'Sidebar menu', hint: 'Your links on the left, their sub-links on the right.', patch: { megaLayout: 'sidebar', megaSource: 'none', megaColumns: 0, megaMaxHeight: 0, megaViewAll: false } },
+];
 
 /** The saved moment (ISO, UTC) on the seller's own clock for a datetime-local input, and back. */
 function isoToLocalInput(value: string | null | undefined): string {
@@ -84,8 +96,8 @@ export function NavRulesField({ value, onChange }: { value: NavExtrasValue; onCh
 
 /** Top-level mega menu: how many columns, and up to two promo cards beside them. */
 export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
-  value: Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource'>;
-  onChange: (patch: Partial<Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource'>>) => void;
+  value: Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaViewAll'>;
+  onChange: (patch: MegaExtrasPatch) => void;
   storeId: string;
   pageOptions: { slug: string; title: string }[];
 }) {
@@ -102,22 +114,41 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
         </Select>
       </Field>
 
+      <Field label="Start from a ready-made layout">
+        <Select value="" onChange={e => { const p = MEGA_PRESETS.find(x => x.id === e.target.value); if (p) onChange(p.patch); }}>
+          <option value="">Choose a preset…</option>
+          {MEGA_PRESETS.map(p => <option key={p.id} value={p.id}>{p.label} — {p.hint}</option>)}
+        </Select>
+        <p className="text-[11px] text-slate mt-1">Sets the layout only. Your links and promo cards are kept, and every setting below can still be changed.</p>
+      </Field>
       <Field label="Links come from">
-        <Select value={value.megaSource || 'none'} onChange={e => onChange({ megaSource: e.target.value as 'none' | 'collections' | 'vendors' })}>
+        <Select value={value.megaSource || 'none'} onChange={e => onChange({ megaSource: e.target.value as NonNullable<NavExtrasValue['megaSource']> })}>
           <option value="none">The links I add below</option>
           <option value="collections">All my collections (automatic)</option>
           <option value="vendors">All my brands (automatic)</option>
+          <option value="categories">All my categories (automatic)</option>
         </Select>
         {value.megaSource && value.megaSource !== 'none' && <p className="text-[11px] text-slate mt-1">The panel fills itself from your store and stays up to date. The links you added by hand are kept but not shown.</p>}
       </Field>
       <Field label="Arrange links">
-        <Select value={value.megaLayout || 'columns'} onChange={e => onChange({ megaLayout: e.target.value as 'columns' | 'az' })}>
+        <Select value={value.megaLayout || 'columns'} onChange={e => onChange({ megaLayout: e.target.value as NonNullable<NavExtrasValue['megaLayout']> })}>
           <option value="columns">In columns</option>
           <option value="az">A–Z, grouped by first letter</option>
+          <option value="grid">Picture grid (each link is a picture card)</option>
+          <option value="sidebar">Sidebar (links on the left, their sub-links on the right)</option>
         </Select>
       </Field>
+      <div className="grid grid-cols-2 gap-2 items-end">
+        <Field label="Maximum height (px)">
+          <input type="number" min={0} max={900} step={20} className={inp} value={value.megaMaxHeight || ''} placeholder="Automatic"
+            onChange={e => { const n = Math.round(Number(e.target.value)); onChange({ megaMaxHeight: !n ? 0 : Math.min(900, Math.max(200, n)) }); }} />
+        </Field>
+        <label className="flex items-center gap-2 pb-2 text-[12.5px] text-charcoal">
+          <input type="checkbox" checked={!!value.megaViewAll} onChange={e => onChange({ megaViewAll: e.target.checked })} /> Show a "View all" link
+        </label>
+      </div>
 
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Promo cards <span className="font-normal normal-case">(up to 2, shown beside the columns on large screens)</span></p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Promo cards <span className="font-normal normal-case">(up to 4, shown beside the links on large screens)</span></p>
       {promos.map((p, i) => (
         <div key={i} className="flex flex-col gap-2 rounded-lg border border-bone bg-white p-3">
           <div className="flex items-center justify-between">
@@ -138,7 +169,7 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
           {!p.imageUrl && !(p.title ?? '').trim() && <p role="alert" className="text-[11.5px] text-error">A card needs a picture or a title.</p>}
         </div>
       ))}
-      {promos.length < 2 && (
+      {promos.length < 4 && (
         <button type="button" onClick={() => onChange({ megaColumns: value.megaColumns, megaPromos: [...promos, { imageUrl: '', title: '', text: '', buttonLabel: '', link: null }] })}
           className="self-start flex items-center gap-1 text-[12px] font-semibold text-brand-orange bg-transparent border-none cursor-pointer"><Plus size={13} /> Add a promo card</button>
       )}

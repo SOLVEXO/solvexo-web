@@ -97,16 +97,18 @@ describe('MegaExtrasField', () => {
     expect(last.megaPromos).toEqual([{ imageUrl: 'https://cdn.example.com/up.jpg', title: 'Summer sale', text: 'Up to 50% off', buttonLabel: 'Shop now', link: null }]);
   });
 
-  it('a card is a link only when asked; at most two cards; a card can be removed', () => {
+  it('a card is a link only when asked; at most four cards; a card can be removed', () => {
     const spy = mount({ megaPromos: [{ title: 'A' }] });
     fireEvent.click(screen.getByLabelText('The card is a link'));
     expect(((spy.mock.calls.at(-1)![0] as NavExtrasValue).megaPromos![0]).link).toEqual({ linkType: 'home' });
-    fireEvent.click(screen.getByText('Add a promo card'));
-    expect(screen.queryByText('Add a promo card')).toBeNull(); // two is the limit
-    fireEvent.click(screen.getByLabelText('Remove card 2'));
     expect(screen.getByText('Add a promo card')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Remove card 1'));
     expect((spy.mock.calls.at(-1)![0] as NavExtrasValue).megaPromos).toEqual([]);
+  });
+
+  it('four cards is the limit', () => {
+    mount({ megaPromos: [{ title: 'A' }, { title: 'B' }, { title: 'C' }, { title: 'D' }] });
+    expect(screen.queryByText('Add a promo card')).toBeNull();
   });
 
   it('typing markup into a card text is stripped', () => {
@@ -133,9 +135,10 @@ describe('the header menu editor (nav_link block) offers the new options', () =>
     expect(screen.queryByText('Mega menu layout')).toBeNull();
   });
 
-  it('a mega item without dropdown items has nothing to lay out yet', () => {
+  it('a mega item can be set to fill itself automatically, so it shows the layout controls even with no links yet', () => {
     mount({ ...settings, children: [] });
-    expect(screen.queryByText('Mega menu layout')).toBeNull();
+    expect(screen.getByText('Mega menu layout')).toBeTruthy();
+    expect(screen.getByText('Links come from')).toBeTruthy();
   });
 
   it('each dropdown item can carry its own badge', () => {

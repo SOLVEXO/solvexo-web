@@ -5,8 +5,12 @@ import { ts } from '@/utils/tStatic';
 import type { ResolvedStorefrontNavItem } from '@/features/storefront/StorefrontContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavBadge } from '../../navigation/NavBadge';
+import { SharedMegaBody, megaPanelStyle } from '../../navigation/MegaLayouts';
 import { buildMegaColumns, isMegaLetter } from '../../navigation/megaNav';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
+
+/** This theme's colours for the picture grid and promo cards. */
+const TOK = { ink: '#1F2937', inkMuted: '#6B7280', border: '#E5E7EB', bg: '#ffffff', bgAlt: '#F3F4F6', accent: '#1F2937', accentInk: '#ffffff', radius: 24 };
 
 /** Mega menu like freshcart.pt: parent items on the left (underline slides in on hover), the chosen parent's groups in the middle (a link's arrow fades in on hover), its photo on the right. Always mounted so it can fade in/out. */
 export function FreshcartMegaMenu({ items, activeId, onClose }: { items: ResolvedStorefrontNavItem[]; activeId: string | null; onClose: () => void }) {
@@ -35,7 +39,7 @@ export function FreshcartMegaMenu({ items, activeId, onClose }: { items: Resolve
             </a>
           </div>
 
-          <div className={`flex flex-col ps-10 ${current.imageUrl && !current.promos?.length ? 'w-3/5' : 'flex-1'}`}>
+          <div className={`flex flex-col ps-10 ${current.imageUrl && !current.promos?.length ? 'w-3/5' : 'flex-1'}`} style={megaPanelStyle(current)}>
           <div className="grid grid-cols-2 content-start gap-x-10 gap-y-8 xl:grid-cols-3" style={current.megaColumns ? { gridTemplateColumns: `repeat(${current.megaColumns}, minmax(0, 1fr))` } : undefined}>
             {columns.map(col => (
               <div key={col.id} className="flex flex-col gap-2">
@@ -61,7 +65,7 @@ export function FreshcartMegaMenu({ items, activeId, onClose }: { items: Resolve
           )}
           </div>
 
-          <div className="ps-6"><MegaPromoCards promos={current.promos} width={240} tokens={{ ink: '#1F2937', inkMuted: '#6B7280', border: '#E5E7EB', bg: '#ffffff', bgAlt: '#F3F4F6', accent: '#1F2937', accentInk: '#ffffff', radius: 24 }} /></div>
+          <div className="ps-6"><MegaPromoCards promos={current.promos} width={240} tokens={TOK} /></div>
           {current.imageUrl && (
             <div className="w-1/5 shrink-0 ps-5">
               <p className="m-0 mb-3 text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">{ts('ld.featured', 'Featured')}</p>

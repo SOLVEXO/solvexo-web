@@ -15,8 +15,9 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { TokenStorage } from '@/api/services/auth';
 import { useCartDrawer } from '../../cartDrawerContext';
-import { blocksNeedVendors, buildMegaColumns, buildNavImageLookup, isMegaLetter, isMegaItem, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
-import { useNavVendors } from '../../navigation/useNavVendors';
+import { blocksNeedSources, buildMegaColumns, buildNavImageLookup, isMegaLetter, isMegaItem, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
+import { MegaViewAll, SharedMegaBody, megaPanelStyle, usesSharedMegaLayout } from '../../navigation/MegaLayouts';
+import { useNavSources } from '../../navigation/useNavSources';
 import { NavBadge } from '../../navigation/NavBadge';
 import { DesktopSubMenu, deskPanel, deskSubStyle, desktopMenuItems, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
@@ -110,9 +111,9 @@ export function FashionNavbar() {
   const editing = useInlineEditActive();
   const hd = useHeaderDrag({ centerIcons: false });
   const ruleCtx = useNavRuleContext(!!header?.blocks?.some(b => b.type === 'nav_link' && navHasSchedule([b.settings as StorefrontNavItemSettings])));
-  const vendors = useNavVendors(store.storeId, blocksNeedVendors(header?.blocks));
+  const sources = useNavSources(store.storeId, blocksNeedSources(header?.blocks));
   const items: ResolvedStorefrontNavItem[] = useMemo(() => {
-    const lookup = buildNavImageLookup([], collections, vendors);
+    const lookup = buildNavImageLookup([], collections, sources);
     const authored = (header?.blocks ?? []).filter(b => b.type === 'nav_link' && b.enabled !== false);
     if (authored.length > 0) {
       return normalizeNavItems(authored.map(b => b.settings as StorefrontNavItemSettings), resolveLink, lookup, 'nav', locale, editing ? undefined : ruleCtx);
@@ -127,7 +128,7 @@ export function FashionNavbar() {
     if (o.includePagesInNav) pages.filter(p => p.showInNav).forEach(p => auto.push({ label: p.title, linkType: 'page', pageSlug: p.slug }));
     if (o.showDefaultBlogLink) auto.push({ label: o.blogLabel, linkType: 'blog' });
     return normalizeNavItems(auto, resolveLink, lookup, 'auto', locale);
-  }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages, vendors]);
+  }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages, sources]);
 
   const bg = o.bgColor ?? t.colors.bg;
   const fg = transparent && scroll.clear ? o.transparentTextColor : o.textColor ?? t.colors.ink;
@@ -206,10 +207,13 @@ export function FashionNavbar() {
                   {isMegaItem(item) && (() => {
                     // Columns come from the shared builder: groups (and picture items) stay their own column, plain links share one, long lists split, A-Z when the seller chose it.
                     const cols = buildMegaColumns(item, t.mega.columns, { imageColumns: true });
+                    const tok = { ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, bg: t.colors.bg, bgAlt: t.colors.bgAlt, accent: t.colors.accent, accentInk: t.colors.accentInk, radius: 16, fontDisplay: t.fonts.display };
                     return (
                       <MegaPanel fixedMode={o.menuOverflow !== 'wrap'} className="invisible absolute top-full z-50 pt-3 opacity-0 transition-all duration-200 group-data-[open=true]:visible group-data-[open=true]:opacity-100 group-hover:visible group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100 group-data-[dismissed=true]:invisible! group-data-[dismissed=true]:opacity-0!">
                         <div style={{ padding: "0 24px" }}>
-                          <div data-nav-card className="mx-auto flex gap-8 p-6" style={{ maxWidth: 1840, width: t.mega.width === 'fit' ? 'fit-content' : undefined, maxHeight: '72vh', overflowY: 'auto', background: t.colors.bg, border: `1px solid ${t.colors.border}`, borderRadius: 24 }}>
+                          <div data-nav-card className="mx-auto flex gap-8 p-6" style={{ maxWidth: 1840, width: t.mega.width === 'fit' ? 'fit-content' : undefined, ...megaPanelStyle(item, '72vh'), background: t.colors.bg, border: `1px solid ${t.colors.border}`, borderRadius: 24 }}>
+                            <div className="flex min-w-0 flex-1 flex-col">
+                            {usesSharedMegaLayout(item) ? <SharedMegaBody item={item} tokens={tok} /> : (
                             <div className="grid min-w-0 flex-1 content-start gap-x-8 gap-y-6" style={{ gridTemplateColumns: t.mega.width === 'fit' ? `repeat(${Math.min(cols.length, item.megaColumns || t.mega.columns)}, minmax(150px, max-content))` : `repeat(${Math.min(cols.length, item.megaColumns || t.mega.columns)}, minmax(0, 1fr))` }}>
                               {cols.map(c => (
                                 <div key={c.id}>
@@ -225,7 +229,10 @@ export function FashionNavbar() {
                                 </div>
                               ))}
                             </div>
-                            <MegaPromoCards promos={item.promos} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, bg: t.colors.bg, bgAlt: t.colors.bgAlt, accent: t.colors.accent, accentInk: t.colors.accentInk, radius: 16, fontDisplay: t.fonts.display }} />
+                            )}
+                            <MegaViewAll item={item} tokens={tok} />
+                            </div>
+                            <MegaPromoCards promos={item.promos} tokens={tok} />
                             {item.imageUrl && t.mega.featured && (
                               <NavAnchor link={item.link} navStyle={item.style} className="relative hidden shrink-0 self-stretch overflow-hidden no-underline lg:block" style={{ width: 300, minHeight: 240, borderRadius: 16, background: t.colors.bgAlt }}>
                                 <img src={item.imageUrl} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />

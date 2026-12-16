@@ -1,0 +1,93 @@
+import { useState, type CSSProperties } from 'react';
+import { ChevronRight } from 'lucide-react';
+import type { ResolvedStorefrontNavItem } from '@/features/storefront/StorefrontContext';
+import { ts } from '@/utils/tStatic';
+import { cased } from '../textCase';
+import { NavAnchor } from './NavAnchor';
+import { NavBadge } from './NavBadge';
+import type { PromoTokens } from './MegaPromoCards';
+
+/**
+ * The mega panel layouts that are the same in every theme: the picture grid, the sidebar (hovered link on the left, its links on the
+ * right), the "View all" link and the panel's height limit. Each theme passes its own colours/corner radius (`PromoTokens`), so
+ * the shape is shared but the look stays the theme's. The plain column layouts come from `buildMegaColumns` (megaNav.ts).
+ */
+
+/** Height limit chosen for this item, else the theme's own (`fallback`, any CSS size). */
+export function megaPanelStyle(item: ResolvedStorefrontNavItem, fallback?: string): CSSProperties {
+  const max = item.megaMaxHeight ? `${item.megaMaxHeight}px` : fallback;
+  return max ? { maxHeight: max, overflowY: 'auto' } : {};
+}
+
+/** Does this item use one of the layouts drawn by this file (and not the columns)? */
+export const usesSharedMegaLayout = (item: ResolvedStorefrontNavItem): boolean => item.megaLayout === 'grid' || item.megaLayout === 'sidebar';
+
+export function MegaViewAll({ item, tokens: t }: { item: ResolvedStorefrontNavItem; tokens: Pick<PromoTokens, 'ink' | 'accent'> }) {
+  if (!item.megaViewAll || !(item.link.to || item.link.href)) return null;
+  return (
+    <div className="mt-4 border-t pt-3" style={{ borderColor: 'color-mix(in srgb, currentColor 14%, transparent)' }}>
+      <NavAnchor link={item.link} navStyle={item.style} className="inline-flex items-center gap-1 text-sm font-semibold no-underline" style={{ color: t.accent }}>
+        {ts('pg.view_all_label', 'View all {{label}}', { label: item.label })}<ChevronRight size={14} aria-hidden className="rtl:rotate-180" />
+      </NavAnchor>
+    </div>
+  );
+}
+
+/** Picture tiles: every first-level link is a card with its picture (the linked category/collection image when none was set). */
+export function MegaGrid({ item, tokens: t }: { item: ResolvedStorefrontNavItem; tokens: PromoTokens }) {
+  const cols = Math.min(6, Math.max(2, item.megaColumns || 4));
+  return (
+    <ul data-mega-grid className="m-0 grid min-w-0 flex-1 list-none content-start gap-4 p-0" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      {item.children.map(c => (
+        <li key={c.id} className="min-w-0">
+          <NavAnchor link={c.link} navStyle={c.style} className="block no-underline" style={{ color: t.ink }}>
+            <span className="block overflow-hidden" style={{ borderRadius: t.radius, background: t.bgAlt, aspectRatio: '4 / 3', border: `1px solid ${t.border}` }}>
+              {c.imageUrl
+                ? <img src={c.imageUrl} alt="" loading="lazy" className="size-full object-cover" />
+                : <span aria-hidden className="grid size-full place-items-center text-2xl font-semibold" style={{ color: t.inkMuted, fontFamily: t.fontDisplay }}>{c.label.trim().charAt(0).toUpperCase()}</span>}
+            </span>
+            <span className="mt-2 block text-sm font-medium" style={{ fontFamily: t.fontDisplay }}>{cased('megaLink', c.label)}<NavBadge badge={c.badge} fallbackBg={t.accent} fallbackInk={t.accentInk} /></span>
+          </NavAnchor>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** First-level links on the left; hovering/focusing one shows its own links on the right. */
+export function MegaSidebar({ item, tokens: t }: { item: ResolvedStorefrontNavItem; tokens: PromoTokens }) {
+  const [active, setActive] = useState(() => item.children.find(c => c.children.length > 0)?.id ?? item.children[0]?.id);
+  const current = item.children.find(c => c.id === active) ?? item.children[0];
+  return (
+    <div className="grid min-w-0 flex-1" style={{ gridTemplateColumns: '240px 1fr', minHeight: 200 }}>
+      <ul className="m-0 list-none p-0 pe-2" style={{ borderInlineEnd: `1px solid ${t.border}` }}>
+        {item.children.map(c => (
+          <li key={c.id} onMouseEnter={() => setActive(c.id)}>
+            <NavAnchor link={c.link} navStyle={c.style} onFocus={() => setActive(c.id)} className="flex items-center justify-between rounded-lg px-4 py-2.5 text-sm font-semibold no-underline"
+              style={{ color: t.ink, background: c.id === current?.id ? t.bgAlt : 'transparent' }}>
+              <span>{cased('megaLink', c.label)}<NavBadge badge={c.badge} fallbackBg={t.accent} fallbackInk={t.accentInk} /></span>
+              {c.children.length > 0 && <ChevronRight size={14} aria-hidden className="rtl:rotate-180" />}
+            </NavAnchor>
+          </li>
+        ))}
+      </ul>
+      <ul className="m-0 grid list-none content-start gap-x-6 p-4 ps-6 sm:grid-cols-2">
+        {current?.children.map(g => (
+          <li key={g.id}>
+            <NavAnchor link={g.link} navStyle={g.style} className="block py-1.5 text-sm no-underline hover:underline" style={{ color: t.ink }}>{cased('megaLink', g.label)}<NavBadge badge={g.badge} fallbackBg={t.accent} fallbackInk={t.accentInk} /></NavAnchor>
+          </li>
+        ))}
+        {current && current.children.length === 0 && (
+          <li><NavAnchor link={current.link} navStyle={current.style} className="block py-1.5 text-sm font-semibold no-underline hover:underline" style={{ color: t.accent }}>{ts('pg.shop_now', 'Shop now')}</NavAnchor></li>
+        )}
+      </ul>
+    </div>
+  );
+}
+
+/** The shared layout for an item that picked grid or sidebar (null for the column layouts, which each theme lays out from buildMegaColumns). */
+export function SharedMegaBody({ item, tokens }: { item: ResolvedStorefrontNavItem; tokens: PromoTokens }) {
+  if (item.megaLayout === 'grid') return <MegaGrid item={item} tokens={tokens} />;
+  if (item.megaLayout === 'sidebar') return <MegaSidebar item={item} tokens={tokens} />;
+  return null;
+}

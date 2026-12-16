@@ -17,11 +17,18 @@ export interface NavImageLookup {
   /** The store's collections and brands (vendors), for a mega panel the seller set to fill itself. */
   collections: PublicCollectionSummary[];
   vendors: { value: string; count: number }[];
+  categories: { id: string; name: string; slug: string; count: number }[];
+}
+
+/** What the navbar loads from the catalog for panels set to fill themselves (see useNavSources). */
+export interface NavCatalogSources {
+  vendors: { value: string; count: number }[];
+  categories: { id: string; name: string; slug: string; count: number }[];
 }
 
 /** Category/collection images by id, so a mega tile linked to a category or
  *  collection shows that image automatically when the seller set none. */
-export function buildNavImageLookup(categories: CategoryNode[], collections: PublicCollectionSummary[], vendors: { value: string; count: number }[] = []): NavImageLookup {
+export function buildNavImageLookup(categories: CategoryNode[], collections: PublicCollectionSummary[], sources: NavCatalogSources = { vendors: [], categories: [] }): NavImageLookup {
   const category = new Map<string, string>();
   const walk = (nodes: CategoryNode[]) => {
     for (const node of nodes) {
@@ -32,10 +39,10 @@ export function buildNavImageLookup(categories: CategoryNode[], collections: Pub
   walk(categories);
   const collection = new Map<string, string>();
   for (const c of collections) if (c.image) collection.set(c._id, c.image);
-  return { category, collection, collections, vendors };
+  return { category, collection, collections, vendors: sources.vendors, categories: sources.categories };
 }
 
-const EMPTY_LOOKUP: NavImageLookup = { category: new Map(), collection: new Map(), collections: [], vendors: [] };
+const EMPTY_LOOKUP: NavImageLookup = { category: new Map(), collection: new Map(), collections: [], vendors: [], categories: [] };
 
 /** Turns saved nav settings (inline header blocks or a standalone Menu — the
  *  same recursive shape) into render-ready items. Items saved without an id
@@ -65,7 +72,9 @@ export function normalizeNavItems(
       menuStyle: item.menuStyle === 'mega' ? 'mega' : 'dropdown',
       imageUrl: item.imageUrl || linkedImage || null,
       badge: normalizeBadge(item),
-      megaLayout: item.megaLayout === 'az' ? 'az' : 'columns',
+      megaLayout: item.megaLayout === 'az' || item.megaLayout === 'grid' || item.megaLayout === 'sidebar' ? item.megaLayout : 'columns',
+      megaMaxHeight: typeof item.megaMaxHeight === 'number' && item.megaMaxHeight >= 200 && item.megaMaxHeight <= 900 ? Math.round(item.megaMaxHeight) : 0,
+      megaViewAll: item.megaViewAll === true,
       megaColumns: typeof item.megaColumns === 'number' && item.megaColumns >= 2 && item.megaColumns <= 6 ? Math.round(item.megaColumns) : 0,
       promos: normalizePromos(item, resolveLink),
       children: autoSourceChildren(item, id, lookup) ?? normalizeNavItems(item.children ?? [], resolveLink, lookup, id, locale, rules),
@@ -78,18 +87,22 @@ export function normalizeNavItems(
 function autoSourceChildren(item: StorefrontNavItemSettings, id: string, lookup: NavImageLookup): ResolvedStorefrontNavItem[] | null {
   const leaf = (key: string, label: string, to: string, imageUrl: string | null = null): ResolvedStorefrontNavItem => ({ id: `${id}-${key}`, label, link: { to }, imageUrl, badge: null, children: [] });
   if (item.megaSource === 'collections') return lookup.collections.map(c => leaf(c._id, c.name, `/collections/${c.slug || c._id}`, c.image || null));
+  if (item.megaSource === 'categories') return lookup.categories.map(c => leaf(c.id, c.name, `/category/${c.slug || c.id}`));
   if (item.megaSource === 'vendors') return lookup.vendors.map(v => leaf(v.value, v.value, `/search?filter.p.vendor=${encodeURIComponent(v.value)}`));
   return null;
 }
 
-/** Does any item ask for its brands list to be filled from the catalog? Then the navbar fetches the store's brands once. */
-export function navNeedsVendors(items: StorefrontNavItemSettings[]): boolean {
-  return items.some(i => i.megaSource === 'vendors' || navNeedsVendors(i.children ?? []));
+/** Which catalog lists do the items ask to be filled from? The navbar then fetches only those, once. */
+export function navNeedsSources(items: StorefrontNavItemSettings[]): { vendors: boolean; categories: boolean } {
+  return {
+    vendors: items.some(i => i.megaSource === 'vendors'),
+    categories: items.some(i => i.megaSource === 'categories'),
+  };
 }
 
-/** Do the header's menu items ask for a brands panel? (blocks as saved on the theme header) */
-export function blocksNeedVendors(blocks: { type: string; settings: unknown }[] | undefined): boolean {
-  return (blocks ?? []).some(b => b.type === 'nav_link' && navNeedsVendors([b.settings as StorefrontNavItemSettings]));
+/** The header's menu items (blocks as saved on the theme header) → which catalog lists they need. */
+export function blocksNeedSources(blocks: { type: string; settings: unknown }[] | undefined): { vendors: boolean; categories: boolean } {
+  return navNeedsSources((blocks ?? []).filter(b => b.type === 'nav_link').map(b => b.settings as StorefrontNavItemSettings));
 }
 
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
@@ -102,7 +115,7 @@ export function normalizeBadge(item: StorefrontNavItemSettings): ResolvedStorefr
 
 function normalizePromos(item: StorefrontNavItemSettings, resolveLink: (link: StorefrontLinkSettings) => { to?: string; href?: string; newTab?: boolean }): ResolvedMegaPromo[] {
   const https = (v: unknown) => (typeof v === 'string' && /^https:\/\//i.test(v.trim()) ? v.trim() : null);
-  return (Array.isArray(item.megaPromos) ? item.megaPromos : []).slice(0, 2).flatMap(p => {
+  return (Array.isArray(item.megaPromos) ? item.megaPromos : []).slice(0, 4).flatMap(p => {
     const imageUrl = https(p?.imageUrl);
     const title = typeof p?.title === 'string' ? p.title.trim() : '';
     if (!imageUrl && !title) return [];

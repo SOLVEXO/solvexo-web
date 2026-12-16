@@ -43,7 +43,7 @@ describe('buildMegaColumns', () => {
 describe('automatic mega sources', () => {
   const resolve = (l: { linkType: string }) => ({ to: `/${l.linkType}` });
   it('fills a panel from the store\'s brands, ignoring hand-made children', () => {
-    const lookup = buildNavImageLookup([], [], [{ value: 'Nike', count: 3 }, { value: 'Puma & Co', count: 1 }]);
+    const lookup = buildNavImageLookup([], [], { vendors: [{ value: 'Nike', count: 3 }, { value: 'Puma & Co', count: 1 }], categories: [] });
     const [item] = normalizeNavItems([{ label: 'Brands', linkType: 'home', menuStyle: 'mega', megaSource: 'vendors', children: [{ label: 'Hand', linkType: 'home' }] }], resolve, lookup);
     expect(item.children.map(c => c.label)).toEqual(['Nike', 'Puma & Co']);
     expect(item.children[1].link.to).toBe('/search?filter.p.vendor=Puma%20%26%20Co');
@@ -52,6 +52,20 @@ describe('automatic mega sources', () => {
     const lookup = buildNavImageLookup([], [{ _id: 'c1', name: 'Summer', slug: 'summer', image: null }] as never, []);
     const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', menuStyle: 'mega', megaSource: 'collections' }], resolve, lookup);
     expect(item.children[0].link.to).toBe('/collections/summer');
+  });
+  it('fills a panel from the store\'s categories', () => {
+    const lookup = buildNavImageLookup([], [], { vendors: [], categories: [{ id: 'k1', name: 'Shoes', slug: 'shoes', count: 4 }] });
+    const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', menuStyle: 'mega', megaSource: 'categories' }], resolve, lookup);
+    expect(item.children[0].link.to).toBe('/category/shoes');
+  });
+  it('reads layout, height and View all, and keeps up to 4 promo cards', () => {
+    const promo = { imageUrl: 'https://x.com/a.jpg', title: 't' };
+    const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', menuStyle: 'mega', megaLayout: 'grid', megaMaxHeight: 420, megaViewAll: true, megaPromos: [promo, promo, promo, promo, promo] }], resolve);
+    expect([item.megaLayout, item.megaMaxHeight, item.megaViewAll, item.promos?.length]).toEqual(['grid', 420, true, 4]);
+  });
+  it('ignores an out-of-range height and an unknown layout', () => {
+    const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', megaLayout: 'spiral' as never, megaMaxHeight: 50 }], resolve);
+    expect([item.megaLayout, item.megaMaxHeight]).toEqual(['columns', 0]);
   });
   it('leaves the seller\'s own links alone by default', () => {
     const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', menuStyle: 'mega', children: [{ label: 'Hand', linkType: 'home' }] }], resolve);
