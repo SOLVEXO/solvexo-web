@@ -43,7 +43,7 @@ export const BADGE_PRESETS: { id: string; label: string; badge: Badge }[] = [
   { id: 'tag', label: 'Square tag', badge: { bg: '#FACC15', color: '#111111', radius: 2, padX: 12, padY: 5, textSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1.5 } },
 ];
 
-export function BadgeStylePanel({ value, onChange, title = 'Badge look', startOpen = false }: { value: unknown; onChange: (next: Badge | undefined) => void; title?: string; startOpen?: boolean }) {
+export function BadgeStylePanel({ value, onChange, title = 'Badge look', startOpen = false, hint, warn = false }: { value: unknown; onChange: (next: Badge | undefined) => void; title?: string; startOpen?: boolean; hint?: string; warn?: boolean }) {
   const badge: Badge = value && typeof value === 'object' && !Array.isArray(value) ? (value as Badge) : {};
   const count = Object.keys(badge).length;
   const [open, setOpen] = useState(startOpen || count > 0);
@@ -60,6 +60,7 @@ export function BadgeStylePanel({ value, onChange, title = 'Badge look', startOp
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)} className="flex w-full items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-slate">
         <span>{title}{count ? ` (${count})` : ''}</span><span>{open ? '−' : '+'}</span>
       </button>
+      {hint && <p className={`mt-1 text-[11px] ${warn ? 'font-semibold text-error' : 'text-slate'}`}>{hint}</p>}
       {open && (
         <div className="mt-2 flex flex-col gap-3">
           <label className="flex flex-col gap-1 text-[11px] text-slate">
