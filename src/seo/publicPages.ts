@@ -157,7 +157,7 @@ const BLOG_PAGES: PublicPageSeo[] = [
 const SEO_LANDING_PAGES: PublicPageSeo[] = [
   { path: '/compare', index: true, priority: 0.7, changefreq: 'monthly',
     title: 'Compare Solvexo with Shopify, Webx, WooCommerce & Daraz',
-    description: 'Side-by-side comparisons for sellers in Pakistan: Solvexo against Shopify, Webx, WooCommerce, Daraz and Dialboxx on prices, cash on delivery, POS and more.' },
+    description: 'Side-by-side comparisons for sellers in Pakistan: Solvexo against Shopify, Webx, WooCommerce, Daraz, Dialboxx and EloShop on prices, COD, POS and more.' },
   ...SEO_PAGES.map(p => ({
     path: p.path,
     index: true,
