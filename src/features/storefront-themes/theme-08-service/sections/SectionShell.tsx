@@ -6,6 +6,7 @@ import { useStorefront, type StorefrontLinkSettings } from '@/features/storefron
 import { baseTheme as t, type BaseColors } from '../theme.base';
 import { EditableText } from '../../inlineEdit';
 import { ctaLook } from '../components/buttonLook';
+import { Eyebrow } from '../../Eyebrow';
 
 /** Standard section frame: vertical rhythm from the merchant's spacing setting, centered content box (`mx-auto`
  *  so a section's "full width" option can lift it), optional eyebrow + heading + trailing action. */
@@ -18,7 +19,7 @@ export function SectionShell({ colors, eyebrow, heading, action, align = 'left',
         {(heading || eyebrow) && (
           <header className={`mb-8 flex gap-4 md:mb-10 ${align === 'center' ? 'flex-col items-center text-center' : 'flex-wrap items-end justify-between'}`}>
             <div>
-              {eyebrow && <p className="sx-eyebrow m-0 mb-2 text-sm font-medium" style={{ color: colors.inkMuted, fontFamily: t.fonts.body }}>{eyebrow}</p>}
+              {eyebrow && <Eyebrow className="sx-eyebrow m-0 mb-2 text-sm font-medium" style={{ color: colors.inkMuted, fontFamily: t.fonts.body }}>{eyebrow}</Eyebrow>}
               {heading && <h2 className="sx-h2 m-0 text-[clamp(26px,3.2vw,40px)] font-semibold leading-[1.15] tracking-tight" style={{ fontFamily: t.fonts.display, color: colors.ink }}><EditableText value={heading} settingKey="heading" /></h2>}
             </div>
             {action}

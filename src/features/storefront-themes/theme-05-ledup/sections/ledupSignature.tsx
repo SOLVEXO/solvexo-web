@@ -8,6 +8,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { scrollRootRef } from '@/utils/scrollRoot';
 import { PreviewBlock } from '../../previewInspector';
 import '../ledup-signature.css';
+import { Eyebrow } from '../../Eyebrow';
 
 export const txt = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
 
@@ -42,7 +43,7 @@ export function HeadBlock({ eyebrow, heading, text, align = 'center' }: { eyebro
   if (!eyebrow && !heading && !text) return null;
   return (
     <div className="lds-head" style={align === 'left' ? { textAlign: 'left', margin: '0 0 40px' } : undefined}>
-      {eyebrow && <p className="lds-eyebrow">{eyebrow}</p>}
+      {eyebrow && <Eyebrow className="lds-eyebrow">{eyebrow}</Eyebrow>}
       {heading && <h2 className="lds-h2">{heading}</h2>}
       {text && <p className="lds-p">{text}</p>}
     </div>
@@ -134,7 +135,7 @@ export function Projects({ settings, blocks }: { settings: Record<string, any>; 
           <div className="lds-projects-text">
             <Badge label={txt(settings.dragText) || 'Arrastar para ver mais projetos incríveis'} />
             <div className="lds-projects-copy">
-              {txt(settings.eyebrow) && <p className="lds-eyebrow">{txt(settings.eyebrow)}</p>}
+              {txt(settings.eyebrow) && <Eyebrow className="lds-eyebrow">{txt(settings.eyebrow)}</Eyebrow>}
               {txt(settings.heading) && <h2 className="lds-h2">{txt(settings.heading)}</h2>}
               {txt(settings.text) && <p className="lds-p">{txt(settings.text)}</p>}
             </div>
@@ -168,7 +169,7 @@ export function Statement({ settings }: { settings: Record<string, any> }) {
   return (
     <section className="lds lds-statement">
       <div className="lds-wrap">
-        {txt(settings.eyebrow) && <p className="lds-eyebrow">{txt(settings.eyebrow)}</p>}
+        {txt(settings.eyebrow) && <Eyebrow className="lds-eyebrow">{txt(settings.eyebrow)}</Eyebrow>}
         {heading && <h2 className="lds-h2">{heading}</h2>}
         {txt(settings.text) && <p className="lds-p">{txt(settings.text)}</p>}
         {txt(settings.ctaText) && <LinkOrDiv link={settings.ctaLink} className="lds-pill">{txt(settings.ctaText)} <ArrowUpRight size={14} aria-hidden /></LinkOrDiv>}

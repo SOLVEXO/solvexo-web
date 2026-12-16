@@ -16,6 +16,7 @@ import { AppDownloadSection, APP_DOWNLOAD_KEY } from '../../storeSections/AppDow
 import { FreshcartSectionShell } from './freshcartSectionsPort';
 import { renderStoreSection } from '../../storeSections/renderStoreSection';
 import { renderFreshcartGrocerySection } from './freshcartGrocerySections';
+import { Eyebrow } from '../../Eyebrow';
 
 const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
 
@@ -74,7 +75,7 @@ function FeatureList({ settings, blocks }: { settings: Record<string, any>; bloc
       <FreshcartBox padY={false}>
         {(heading || eyebrow) && (
           <div className="mx-auto mb-10 max-w-2xl text-center">
-            {eyebrow && <span className="text-xs font-semibold uppercase tracking-wider text-[var(--fc-accent)]">{eyebrow}</span>}
+            {eyebrow && <Eyebrow as="span" className="text-xs font-semibold uppercase tracking-wider text-[var(--fc-accent)]">{eyebrow}</Eyebrow>}
             {heading && <h2 className="mt-2 text-2xl font-bold tracking-tight text-gray-900 md:text-4xl" style={{ fontFamily: t.fonts.display }}>{heading}</h2>}
             {text(settings.text) && <p className="mt-3 text-sm leading-relaxed text-gray-600">{text(settings.text)}</p>}
           </div>

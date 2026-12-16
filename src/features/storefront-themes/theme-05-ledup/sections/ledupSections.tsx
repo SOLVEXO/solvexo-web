@@ -20,6 +20,7 @@ import { Bento, LinkOrDiv, Projects, Simulation, Stacked, Statement } from './le
 import { LedupSectionShell } from './ledupSectionsPort';
 import { renderStoreSection } from '../../storeSections/renderStoreSection';
 import { Collage, ContactReveal, Districts, Mission, TimelineCarousel } from './ledupSignature2';
+import { Eyebrow } from '../../Eyebrow';
 
 const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
 
@@ -78,7 +79,7 @@ function FeatureList({ settings, blocks }: { settings: Record<string, any>; bloc
       <LedupBox padY={false}>
         {(heading || eyebrow) && (
           <div className="mx-auto mb-10 max-w-2xl text-center">
-            {eyebrow && <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ld-accent)]">{eyebrow}</span>}
+            {eyebrow && <Eyebrow as="span" className="text-xs font-semibold uppercase tracking-wider text-[var(--ld-accent)]">{eyebrow}</Eyebrow>}
             {heading && <h2 className="mt-2 text-2xl font-bold tracking-tight text-stone-900 md:text-4xl" style={{ fontFamily: t.fonts.display }}>{heading}</h2>}
             {text(settings.text) && <p className="mt-3 text-sm leading-relaxed text-stone-600">{text(settings.text)}</p>}
           </div>

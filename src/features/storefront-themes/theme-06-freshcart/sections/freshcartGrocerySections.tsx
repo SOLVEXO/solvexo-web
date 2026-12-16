@@ -9,6 +9,7 @@ import { featureIcon } from '../../featureIcons';
 import { PreviewBlock } from '../../previewInspector';
 import { FreshcartBox } from '../ui/freshcartUi';
 import { baseTheme as t } from '../theme.base';
+import { Eyebrow } from '../../Eyebrow';
 
 const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -35,7 +36,7 @@ function Head({ heading, eyebrow, center }: { heading?: string; eyebrow?: string
   if (!heading && !eyebrow) return null;
   return (
     <div className={center ? 'mb-8 text-center' : 'mb-8'}>
-      {eyebrow && <span className="text-xs font-semibold uppercase tracking-wider text-green-600">{eyebrow}</span>}
+      {eyebrow && <Eyebrow as="span" className="text-xs font-semibold uppercase tracking-wider text-green-600">{eyebrow}</Eyebrow>}
       {heading && <h2 className="m-0 text-2xl font-bold tracking-tight text-gray-900 md:text-3xl" style={{ fontFamily: t.fonts.display }}>{heading}</h2>}
     </div>
   );

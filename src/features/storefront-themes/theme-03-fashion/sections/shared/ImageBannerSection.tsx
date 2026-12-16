@@ -6,6 +6,7 @@ import { fashionTheme as t } from '../../theme.config';
 import { EditableText } from '../../../inlineEdit';
 import { LinkButton } from '../SectionShell';
 import type { SharedSectionProps } from './types';
+import { Eyebrow } from '../../../Eyebrow';
 
 const HEIGHT = { small: 320, medium: 480, large: 640 } as const;
 const TEXT_WIDTH = { narrow: 480, normal: 720, wide: 1100 } as const;
@@ -44,7 +45,7 @@ export function ImageBannerSection({ section, colors }: SharedSectionProps) {
         <ImageLink settings={s} label={s.heading} />
         {!only && <div className={`${hasImage ? 'tx-on-image ' : ''}flex p-8 md:p-14`} style={{ position: adapt ? 'absolute' : 'relative', inset: adapt ? 0 : undefined, minHeight: adapt ? undefined : 'inherit', justifyContent: justify, alignItems, textAlign: align, color: textColor }}>
           <div className="flex w-full flex-col gap-4" style={{ maxWidth: textWidth }}>
-            {s.eyebrow && <p className="m-0 text-xs font-medium uppercase tracking-[0.16em] opacity-90 md:text-sm" style={{ fontFamily: t.fonts.body }}>{s.eyebrow}</p>}
+            {s.eyebrow && <Eyebrow className="m-0 text-xs font-medium uppercase tracking-[0.16em] opacity-90 md:text-sm" style={{ fontFamily: t.fonts.body }}>{s.eyebrow}</Eyebrow>}
             {s.heading && <h2 className="sx-h2 m-0 text-[clamp(34px,6vw,76px)] font-light leading-[1] tracking-[-0.035em]" style={{ fontFamily: t.fonts.display }}><EditableText value={s.heading} settingKey="heading" /></h2>}
             {s.subheading && <p className="m-0 text-base leading-relaxed opacity-90 md:text-lg" style={{ fontFamily: t.fonts.body }}><EditableText value={s.subheading} settingKey="subheading" /></p>}
             <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: alignItems }}>

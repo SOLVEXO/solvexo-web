@@ -15,6 +15,7 @@ import { baseTheme as t, type BaseColors } from '../theme.base';
 import { registerSvcSection } from './svcSectionRegistry';
 import { LinkButton, SectionShell } from './SectionShell';
 import { TestimonialsSection } from '../../TestimonialsSection';
+import { Eyebrow } from '../../Eyebrow';
 
 const bid = (b: Block, i: number) => b._id ?? String(i);
 
@@ -38,7 +39,7 @@ registerSvcSection('image_with_text', (section, blocks, colors) => {
                   <ImageLink settings={s} label={s.heading} />
                 </div>
                 <div className="max-w-[480px]" style={{ borderTop: `2px solid ${colors.accent}`, paddingTop: 20 }}>
-                  {eyebrow && <p className="m-0 mb-3 text-sm font-medium" style={{ color: colors.inkMuted, fontFamily: t.fonts.body }}>{eyebrow}</p>}
+                  {eyebrow && <Eyebrow className="m-0 mb-3 text-sm font-medium" style={{ color: colors.inkMuted, fontFamily: t.fonts.body }}>{eyebrow}</Eyebrow>}
                   {s.heading && <h3 className="m-0 mb-4 text-[clamp(24px,2.8vw,36px)] font-semibold leading-[1.15] tracking-[-0.02em]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight }}>{s.heading}</h3>}
                   {s.body && <div className="mb-8 text-[15px] leading-[1.8]" style={{ color: colors.inkMuted }}>{renderRichText(s.body)}</div>}
                   <LinkButton text={s.ctaText} link={s.ctaLink ?? { linkType: 'home' }} variant="outline" />
@@ -156,7 +157,7 @@ function Newsletter({ settings: s, colors }: { settings: Record<string, any>; co
   return (
     <section style={{ background: colors.ink, color: colors.bg, padding: `${t.layout.sectionPadY} ${t.layout.containerPadX}` }}>
       <div className="mx-auto max-w-[620px] text-center">
-        {eyebrowText(s) && <p className="m-0 mb-3 text-[11px] font-semibold tracking-[0.2em]" style={{ color: colors.bg, opacity: 0.7 }}>{eyebrowText(s)}</p>}
+        {eyebrowText(s) && <Eyebrow className="m-0 mb-3 text-[11px] font-semibold tracking-[0.2em]" style={{ color: colors.bg, opacity: 0.7 }}>{eyebrowText(s)}</Eyebrow>}
         <h2 className="sx-h2 m-0 mb-4 text-[clamp(28px,3.6vw,44px)] leading-[1.1]" style={{ fontFamily: t.fonts.display, fontWeight: t.headingWeight, color: colors.bg }}>{s.heading || ts('pg.stay_in_the_loop', 'Stay in the loop')}</h2>
         {s.subtext && <p className="m-0 mb-8 text-[15px] leading-[1.7]" style={{ color: colors.bg, opacity: 0.75 }}>{s.subtext}</p>}
         {state === 'done' ? <p role="status" className="m-0 text-[15px]" style={{ color: t.colors.success }}>{message}</p> : (

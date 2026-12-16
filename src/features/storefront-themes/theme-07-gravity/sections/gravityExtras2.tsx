@@ -7,6 +7,7 @@ import { GxLink } from './gravityHero';
 import { GxHead } from './gravityTrending';
 import '../gravity-home.css';
 import '../gravity-extras.css';
+import { Eyebrow } from '../../Eyebrow';
 
 const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
 const num = (v: unknown, d: number, min: number, max: number) => { const n = Number(v); return Number.isFinite(n) && n !== 0 ? Math.min(max, Math.max(min, n)) : d; };
@@ -20,7 +21,7 @@ export function GravitySectionHeading({ settings: s }: { settings: Record<string
   return (
     <section className="gxh-sec" style={pad(s)}>
       <div className="gxh-wrap gxe-sh" style={{ textAlign: align, maxWidth: num(s.width, 900, 300, 1600) }}>
-        {text(s.eyebrow) && <small>{text(s.eyebrow)}</small>}
+        {text(s.eyebrow) && <Eyebrow as="small">{text(s.eyebrow)}</Eyebrow>}
         <h2>{text(s.heading)}</h2>
         {text(s.text) && <p>{text(s.text)}</p>}
       </div>

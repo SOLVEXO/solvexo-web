@@ -10,6 +10,7 @@ import { featureIcon } from '../../featureIcons';
 import { PreviewBlock } from '../../previewInspector';
 import { LinkOrDiv, clamp01, reducedMotion, txt, useScrollTick } from './ledupSignature';
 import '../ledup-signature.css';
+import { Eyebrow } from '../../Eyebrow';
 
 // ───────────────────────── About: scroll collage hero ─────────────────────────
 // Photos around the headline; while the page scrolls they drift outward and fade, and the headline grows.
@@ -66,7 +67,7 @@ export function Mission({ settings, blocks }: { settings: Record<string, any>; b
               <PreviewBlock key={String(b._id ?? i)} blockId={String(b._id ?? i)}>
                 <article className={`lds-glass lds-glass--${i}`}>
                   <div className="lds-glass-ico"><Icon size={26} strokeWidth={1.4} aria-hidden /></div>
-                  {txt(s.eyebrow) && <small>{txt(s.eyebrow)}</small>}
+                  {txt(s.eyebrow) && <Eyebrow as="small">{txt(s.eyebrow)}</Eyebrow>}
                   {txt(s.title) && <h3>{txt(s.title)}</h3>}
                   {txt(s.text) && <p>{txt(s.text)}</p>}
                 </article>
@@ -249,7 +250,7 @@ export function ContactReveal({ section }: { section: Section }) {
   return (
     <section ref={root} className="lds lds-reveal" onPointerMove={move}>
       <div className="lds-wrap">
-        {txt(s.eyebrow) && <small>{txt(s.eyebrow)}</small>}
+        {txt(s.eyebrow) && <Eyebrow as="small">{txt(s.eyebrow)}</Eyebrow>}
         {txt(s.heading) && <h1 data-spot style={spot}>{txt(s.heading)}</h1>}
         {txt(s.text) && <p className="lds-p" data-spot style={spot}>{txt(s.text)}</p>}
         <button type="button" className="lds-pill lds-pill--light" onClick={() => setOpen(true)}>{txt(s.ctaText) || 'Preencher Formulário'}</button>

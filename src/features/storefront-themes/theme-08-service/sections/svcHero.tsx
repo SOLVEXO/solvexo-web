@@ -11,6 +11,7 @@ import { useBookingSection } from '../../core/booking/useBookingSection';
 import { money } from '../../core/booking/bookingUi';
 import { svcTheme as t } from '../theme.config';
 import { svcCustom } from './svcSections';
+import { Eyebrow } from '../../Eyebrow';
 
 const text = (v: unknown) => (typeof v === 'string' ? v : '');
 const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -67,7 +68,7 @@ function Hero({ section, blocks }: { section: Section; blocks: Block[] }) {
     <section aria-roledescription={count > 1 ? 'carousel' : undefined} aria-label={text(section.settings.heading) || ts('pg.featured', 'Featured')} className="sv-hero" style={{ fontFamily: t.fonts.body, color: t.colors.ink }}>
       <div className="sv-hero-inner" style={{ maxWidth: t.layout.maxWidth, padding: `clamp(20px,3vw,40px) ${t.layout.containerPadX} clamp(36px,5vw,72px)` }}>
         <div className="sv-hero-copy" aria-live={autoplay ? 'off' : 'polite'} {...blockStyleProps(s.style)}>
-          {text(s.eyebrow) && <p className="sv-chip"><span aria-hidden className="sv-chip-dot" />{text(s.eyebrow)}</p>}
+          {text(s.eyebrow) && <Eyebrow className="sv-chip"><span aria-hidden className="sv-chip-dot" />{text(s.eyebrow)}</Eyebrow>}
           <h1 className="sv-hero-title" style={{ fontFamily: t.fonts.display }}>{text(s.heading)}</h1>
           {text(s.text) && <p className="sv-hero-text" style={{ color: t.colors.inkMuted }}>{text(s.text)}</p>}
           {(text(s.buttonLabel) && s.link) || (text(s.secondLabel) && s.secondLink) ? (

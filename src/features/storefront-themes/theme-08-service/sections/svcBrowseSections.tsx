@@ -6,6 +6,7 @@ import { SvcProductBrowser } from '../components/SvcProductBrowser';
 import { SvcSectionShell } from './svcSections';
 import { registerSvcSection } from './svcSectionRegistry';
 import { showEyebrow } from '../../sectionCopy';
+import { Eyebrow } from '../../Eyebrow';
 
 /** The collection page's product list: the seller's collection template holds this section, Svc draws it with the filter sidebar. */
 function CollectionGrid({ settings: s, colors }: { settings: Record<string, any>; colors: Parameters<typeof SvcSectionShell>[0]['colors'] }) {
@@ -37,7 +38,7 @@ registerSvcSection('product_catalog', (section, _b, colors) => {
       <div id="shop">
         <SvcProductBrowser heading={s.heading || eyebrow ? (
           <div className="mb-5">
-            {eyebrow && <p className="m-0 mb-2 text-sm font-medium" style={{ color: colors.inkMuted }}>{eyebrow}</p>}
+            {eyebrow && <Eyebrow className="m-0 mb-2 text-sm font-medium" style={{ color: colors.inkMuted }}>{eyebrow}</Eyebrow>}
             {s.heading && <h2 className="m-0 text-[clamp(20px,2.4vw,26px)] font-semibold">{s.heading}</h2>}
           </div>
         ) : undefined} categoryId={s.categoryId || undefined} collectionId={s.collectionId || undefined} defaultSort={s.defaultSort} showFilters={s.showFilters !== false} />

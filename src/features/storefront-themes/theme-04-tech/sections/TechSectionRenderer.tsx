@@ -11,6 +11,7 @@ import { SectionRulesGate, SectionVideoBg } from '../../sectionDesignRuntime';
 import { useSectionReveal } from '../../useSectionReveal';
 import { useResolvedSavedSections } from '../../useSavedSections';
 import { PreviewInspectorProvider, BlockStyleProvider, type PreviewBlockSelection } from '../../previewInspector';
+import { EyebrowBadgeProvider } from '../../Eyebrow';
 import { InlineEditProvider, type InlineEditHandler } from '../../inlineEdit';
 import './register';
 import { resolveTechSection } from './techSectionRegistry';
@@ -75,7 +76,7 @@ export function TechSectionRenderer({ sections: authored, selectable, selectedSe
               <SectionVideoBg settings={section.settings} />
               {scoped && <style>{scoped}</style>}
               <SectionContentLayer items={section.settings.contentItems} ink={colors.ink} displayFont={baseTheme.fonts.display} bodyFont={baseTheme.fonts.body} />
-              <BlockStyleProvider blocks={blocks}>{render(section, blocks, colors, dynamic, previewContext)}</BlockStyleProvider>
+              <BlockStyleProvider blocks={blocks}>{<EyebrowBadgeProvider value={section.settings.eyebrowBadge}>{render(section, blocks, colors, dynamic, previewContext)}</EyebrowBadgeProvider>}</BlockStyleProvider>
             </div>
           </SectionRulesGate>
           );
@@ -94,7 +95,7 @@ export function TechSectionRenderer({ sections: authored, selectable, selectedSe
             {scoped && <style>{scoped}</style>}
             <SectionContentLayer items={section.settings.contentItems} ink={colors.ink} displayFont={baseTheme.fonts.display} bodyFont={baseTheme.fonts.body} selectable />
             <PreviewInspectorProvider value={{ sectionId: key, selectedBlockId: on ? selectedBlockId : null, onSelectBlock, blockStyles: Object.fromEntries(blocks.map(b => [String(b._id), (b.settings as Record<string, unknown>).style])) }}>
-              {onEditText ? <InlineEditProvider sectionId={key} onEdit={onEditText}>{render(section, blocks, colors, dynamic, previewContext)}</InlineEditProvider> : render(section, blocks, colors, dynamic, previewContext)}
+              {onEditText ? <InlineEditProvider sectionId={key} onEdit={onEditText}>{<EyebrowBadgeProvider value={section.settings.eyebrowBadge}>{render(section, blocks, colors, dynamic, previewContext)}</EyebrowBadgeProvider>}</InlineEditProvider> : <EyebrowBadgeProvider value={section.settings.eyebrowBadge}>{render(section, blocks, colors, dynamic, previewContext)}</EyebrowBadgeProvider>}
             </PreviewInspectorProvider>
           </div>
         );

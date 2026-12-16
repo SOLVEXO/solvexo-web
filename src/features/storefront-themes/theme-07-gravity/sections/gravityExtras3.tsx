@@ -14,6 +14,7 @@ import { GxLink } from './gravityHero';
 import { GxHead } from './gravityTrending';
 import '../gravity-home.css';
 import '../gravity-extras.css';
+import { Eyebrow } from '../../Eyebrow';
 
 const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
 const num = (v: unknown, d: number, min: number, max: number) => { const n = Number(v); return Number.isFinite(n) && n !== 0 ? Math.min(max, Math.max(min, n)) : d; };
@@ -81,7 +82,7 @@ export function GravityPremiumHero({ settings: s }: { settings: Record<string, a
       {img && <img src={img} alt="" loading="eager" />}
       <span className="gxe-ph-shade" style={{ background: `rgba(0,0,0,${overlay})` }} />
       <div className="gxe-ph-copy" style={{ alignItems: align, textAlign: s.align === 'center' ? 'center' : s.align === 'right' ? 'right' : 'left' }}>
-        {text(s.eyebrow) && <small>{text(s.eyebrow)}</small>}
+        {text(s.eyebrow) && <Eyebrow as="small">{text(s.eyebrow)}</Eyebrow>}
         {text(s.heading) && <h1>{text(s.heading)}</h1>}
         {text(s.text) && <p>{text(s.text)}</p>}
         <div>
