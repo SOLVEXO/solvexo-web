@@ -6,16 +6,16 @@ import { LinkTargetFields, type LinkTarget } from './LinkTargetFields';
 const inp = 'w-full px-3 py-2 text-[13px] border border-bone rounded-lg text-charcoal bg-white outline-none focus:border-brand-orange';
 
 /** What a menu item can carry beyond its label and link: a badge, show-when rules, and (top level, mega) columns and promo cards. */
-export interface MegaPromoValue { imageUrl?: string | null; title?: string | null; text?: string | null; buttonLabel?: string | null; link?: LinkTarget | null }
+export interface MegaPromoValue { imageUrl?: string | null; title?: string | null; text?: string | null; buttonLabel?: string | null; badge?: string | null; link?: LinkTarget | null }
 export interface NavExtrasValue {
   badge?: string | null; badgeColor?: string | null;
   showTo?: string | null; showFrom?: string | null; showUntil?: string | null; showCountries?: string | null; hideCountries?: string | null; showLanguages?: string | null;
   megaColumns?: number | null; megaPromos?: MegaPromoValue[] | null;
   megaLayout?: 'columns' | 'az' | 'grid' | 'sidebar' | null; megaSource?: 'none' | 'collections' | 'vendors' | 'categories' | null;
-  megaMaxHeight?: number | null; megaWidth?: number | null; megaViewAll?: boolean | null;
+  megaPromoSide?: 'auto' | 'left' | 'right' | null; megaMaxHeight?: number | null; megaWidth?: number | null; megaHeading?: string | null; megaFooterLabel?: string | null; megaFooterLink?: LinkTarget | null; megaViewAll?: boolean | null;
 }
 
-export type MegaExtrasPatch = Partial<Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaWidth' | 'megaViewAll'>>;
+export type MegaExtrasPatch = Partial<Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaPromoSide' | 'megaWidth' | 'megaHeading' | 'megaFooterLabel' | 'megaFooterLink' | 'megaViewAll'>>;
 
 /** One-click starting points. They only set layout fields (never the seller's own links or promo cards), and everything stays editable afterwards. */
 export const MEGA_PRESETS: { id: string; label: string; hint: string; patch: MegaExtrasPatch }[] = [
@@ -96,7 +96,7 @@ export function NavRulesField({ value, onChange }: { value: NavExtrasValue; onCh
 
 /** Top-level mega menu: how many columns, and up to two promo cards beside them. */
 export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
-  value: Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaWidth' | 'megaViewAll'>;
+  value: Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaPromoSide' | 'megaWidth' | 'megaHeading' | 'megaFooterLabel' | 'megaFooterLink' | 'megaViewAll'>;
   onChange: (patch: MegaExtrasPatch) => void;
   storeId: string;
   pageOptions: { slug: string; title: string }[];
@@ -110,7 +110,7 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
       <Field label="Columns">
         <Select value={String(value.megaColumns || 0)} onChange={e => onChange({ megaColumns: Number(e.target.value), megaPromos: value.megaPromos })}>
           <option value="0">Automatic (your theme setting)</option>
-          {[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n} columns</option>)}
+          {[2, 3, 4, 5, 6, 7, 8].map(n => <option key={n} value={n}>{n} columns</option>)}
         </Select>
       </Field>
 
@@ -138,14 +138,32 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
           <option value="sidebar">Sidebar (links on the left, their sub-links on the right)</option>
         </Select>
       </Field>
+      <Field label="Heading above the links (optional)">
+        <input className={inp} value={value.megaHeading ?? ''} maxLength={120} placeholder="e.g. SHOP BY BRAND (empty = the item's name)"
+          onChange={e => onChange({ megaHeading: e.target.value.replace(/[<>]/g, '') })} />
+      </Field>
+      <Field label="Bottom link text (optional)">
+        <input className={inp} value={value.megaFooterLabel ?? ''} maxLength={120} placeholder="e.g. Mixed brand bundles"
+          onChange={e => onChange({ megaFooterLabel: e.target.value.replace(/[<>]/g, ''), ...(value.megaFooterLink ? {} : { megaFooterLink: { linkType: 'home' } }) })} />
+      </Field>
+      {!!(value.megaFooterLabel ?? '').trim() && value.megaFooterLink && (
+        <LinkTargetFields value={value.megaFooterLink} onChange={next => onChange({ megaFooterLink: next })} pageOptions={pageOptions} storeId={storeId} />
+      )}
+      <Field label="Promo cards sit on">
+        <Select value={value.megaPromoSide ?? 'auto'} onChange={e => onChange({ megaPromoSide: e.target.value as 'auto' | 'left' | 'right' })}>
+          <option value="auto">The theme's own side</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+        </Select>
+      </Field>
       <Field label="Panel width (px)">
-        <input type="number" min={0} max={1600} step={20} className={inp} value={value.megaWidth || ''} placeholder="Theme default"
-          onChange={e => { const n = Math.round(Number(e.target.value)); onChange({ megaWidth: !n ? 0 : Math.min(1600, Math.max(480, n)) }); }} />
+        <input type="number" min={0} max={2400} step={20} className={inp} value={value.megaWidth || ''} placeholder="Theme default"
+          onChange={e => { const n = Math.round(Number(e.target.value)); onChange({ megaWidth: !n ? 0 : Math.min(2400, Math.max(300, n)) }); }} />
       </Field>
       <div className="grid grid-cols-2 gap-2 items-end">
         <Field label="Maximum height (px)">
-          <input type="number" min={0} max={900} step={20} className={inp} value={value.megaMaxHeight || ''} placeholder="Automatic"
-            onChange={e => { const n = Math.round(Number(e.target.value)); onChange({ megaMaxHeight: !n ? 0 : Math.min(900, Math.max(200, n)) }); }} />
+          <input type="number" min={0} max={2000} step={20} className={inp} value={value.megaMaxHeight || ''} placeholder="Automatic"
+            onChange={e => { const n = Math.round(Number(e.target.value)); onChange({ megaMaxHeight: !n ? 0 : Math.min(2000, Math.max(100, n)) }); }} />
         </Field>
         <label className="flex items-center gap-2 pb-2 text-[12.5px] text-charcoal">
           <input type="checkbox" checked={!!value.megaViewAll} onChange={e => onChange({ megaViewAll: e.target.checked })} /> Show a "View all" link
@@ -165,6 +183,7 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
           </Field>
           <Field label="Title"><input className={inp} value={p.title ?? ''} maxLength={300} onChange={e => setPromo(i, { title: e.target.value.replace(/[<>]/g, '') })} /></Field>
           <Field label="Short text"><input className={inp} value={p.text ?? ''} maxLength={500} onChange={e => setPromo(i, { text: e.target.value.replace(/[<>]/g, '') })} /></Field>
+          <Field label="Tag on the card (optional)"><input className={inp} value={p.badge ?? ''} maxLength={30} placeholder="WHOLESALE" onChange={e => setPromo(i, { badge: e.target.value.replace(/[<>]/g, '') })} /></Field>
           <Field label="Button text (optional)"><input className={inp} value={p.buttonLabel ?? ''} maxLength={200} placeholder="Shop now" onChange={e => setPromo(i, { buttonLabel: e.target.value.replace(/[<>]/g, '') })} /></Field>
           <label className="flex items-center gap-2 text-[12.5px] text-charcoal">
             <input type="checkbox" checked={!!p.link} onChange={e => setPromo(i, { link: e.target.checked ? { linkType: 'home' } : null })} /> The card is a link
@@ -173,7 +192,7 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
           {!p.imageUrl && !(p.title ?? '').trim() && <p role="alert" className="text-[11.5px] text-error">A card needs a picture or a title.</p>}
         </div>
       ))}
-      {promos.length < 4 && (
+      {promos.length < 12 && (
         <button type="button" onClick={() => onChange({ megaColumns: value.megaColumns, megaPromos: [...promos, { imageUrl: '', title: '', text: '', buttonLabel: '', link: null }] })}
           className="self-start flex items-center gap-1 text-[12px] font-semibold text-brand-orange bg-transparent border-none cursor-pointer"><Plus size={13} /> Add a promo card</button>
       )}

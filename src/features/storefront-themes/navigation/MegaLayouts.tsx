@@ -24,15 +24,22 @@ export function megaWidthStyle(item: ResolvedStorefrontNavItem): CSSProperties {
   return item.megaWidth ? { width: `min(${item.megaWidth}px, 96vw)`, maxWidth: '96vw' } : {};
 }
 
+/** CSS `order` for the promo cards: the seller's side choice (auto = leave it where the theme puts it). Works because the panel body is a flex row. */
+export function megaPromoOrder(item: { megaPromoSide?: 'auto' | 'left' | 'right' }): CSSProperties {
+  return item.megaPromoSide === 'left' ? { order: -1 } : item.megaPromoSide === 'right' ? { order: 99 } : {};
+}
+
 /** Does this item use one of the layouts drawn by this file (and not the columns)? */
 export const usesSharedMegaLayout = (item: ResolvedStorefrontNavItem): boolean => item.megaLayout === 'grid' || item.megaLayout === 'sidebar';
 
 export function MegaViewAll({ item, tokens: t }: { item: ResolvedStorefrontNavItem; tokens: Pick<PromoTokens, 'ink' | 'accent'> }) {
-  if (!item.megaViewAll || !(item.link.to || item.link.href)) return null;
+  const own = item.megaFooter;
+  const link = own?.link ?? item.link;
+  if ((!item.megaViewAll && !own) || !(link.to || link.href)) return null;
   return (
     <div className="mt-4 border-t pt-3" style={{ borderColor: 'color-mix(in srgb, currentColor 14%, transparent)' }}>
-      <NavAnchor link={item.link} navStyle={item.style} className="inline-flex items-center gap-1 text-sm font-semibold no-underline" style={{ color: t.accent }}>
-        {ts('pg.view_all_label', 'View all {{label}}', { label: item.label })}<ChevronRight size={14} aria-hidden className="rtl:rotate-180" />
+      <NavAnchor link={link} navStyle={item.style} className="inline-flex items-center gap-1 text-sm font-semibold no-underline" style={{ color: t.accent }}>
+        {own ? own.label : ts('pg.view_all_label', 'View all {{label}}', { label: item.label })}<ChevronRight size={14} aria-hidden className="rtl:rotate-180" />
       </NavAnchor>
     </div>
   );
@@ -40,7 +47,7 @@ export function MegaViewAll({ item, tokens: t }: { item: ResolvedStorefrontNavIt
 
 /** Picture tiles: every first-level link is a card with its picture (the linked category/collection image when none was set). */
 export function MegaGrid({ item, tokens: t }: { item: ResolvedStorefrontNavItem; tokens: PromoTokens }) {
-  const cols = Math.min(6, Math.max(2, item.megaColumns || 4));
+  const cols = Math.min(8, Math.max(2, item.megaColumns || 4));
   return (
     <ul data-mega-grid className="m-0 grid min-w-0 flex-1 list-none content-start gap-4 p-0" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
       {item.children.map(c => (
