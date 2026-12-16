@@ -13,6 +13,7 @@ import {
   INSTAGRAM_GRADIENT, brandColor, cardBoxStyle, eyebrowStyle, formLookCss, hasFormLook, headingStyle, hexOf, iconLook, infoItemHref, numOf,
   readableOn, resolveSocialLook, splitLayout, type ContactCardColors, type Settings,
 } from './contactCard';
+import { Eyebrow } from '../../Eyebrow';
 
 /**
  * Contact info card + the form beside it, shared by every theme. A theme only hands over its own section shell and its own
@@ -90,7 +91,7 @@ export function ContactInfoCard({ settings, blocks, colors, displayFont }: { set
   const dividerLine = `${numOf(settings.dividerWidth, 1, 20) ?? 1}px solid ${hexOf(settings.dividerColor) ?? `color-mix(in srgb, ${ink} 14%, transparent)`}`;
   return (
     <div className="flex flex-col gap-5" style={{ ...box, boxSizing: 'border-box', height: '100%' }}>
-      {eyebrow && <p className="m-0 -mb-3" style={eyebrowStyle(settings, iconColor)}>{eyebrow}</p>}
+      {eyebrow && <Eyebrow className="m-0 -mb-3" style={eyebrowStyle(settings, iconColor)}>{eyebrow}</Eyebrow>}
       {heading && <h2 className="m-0" style={headingStyle(settings, ink, headingSize, displayFont)}>{heading}</h2>}
       {text && <p className="m-0 whitespace-pre-line leading-relaxed" style={{ color: muted, fontSize: textSize, unicodeBidi: 'plaintext' }}>{text}</p>}
       {items.length > 0 && (
@@ -174,7 +175,7 @@ export function ContactFormLayout({ section, blocks, colors, Shell, renderForm, 
   const form = (
     <div className={scope} style={{ minWidth: 0 }}>
       {style}
-      {typeof s.formEyebrow === 'string' && s.formEyebrow.trim() && <p className="m-0 mb-2" style={eyebrowStyle(s, colors.ink)}>{s.formEyebrow}</p>}
+      {typeof s.formEyebrow === 'string' && s.formEyebrow.trim() && <Eyebrow className="m-0 mb-2" style={eyebrowStyle(s, colors.ink)}>{s.formEyebrow}</Eyebrow>}
       {typeof s.formHeading === 'string' && s.formHeading.trim() && <h2 className="m-0 mb-4" style={headingStyle(s, colors.ink, numOf(s.formHeadingSize, 8, 200) ?? numOf(s.cardHeadingSize, 8, 200), displayFont)}>{s.formHeading}</h2>}
       {typeof s.intro === 'string' && s.intro.trim() && <p className="m-0 mb-5 text-base leading-relaxed" style={{ color: colors.inkMuted }}>{s.intro}</p>}
       {renderForm(true)}

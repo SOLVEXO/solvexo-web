@@ -17,6 +17,7 @@ import { findCustomBlockDef } from '@/features/storefront-themes/themeManifest';
 import { SectionFields } from './SectionFields';
 import { BlockFields, type PageOption } from './BlockFields';
 import { BlockStylePanel, styleSupported, layoutItemLabel } from './BlockStylePanel';
+import { BadgeStylePanel } from './BadgeStylePanel';
 import { SortableList } from './Sortable';
 import { MAX_BLOCKS_PER_SECTION, MAX_SECTIONS_PER_PAGE } from './editorLimits';
 import { AddSectionModal } from './AddSectionModal';
@@ -158,7 +159,7 @@ function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onCh
       </div>
       {open && (
         <div className="px-3 pb-3 pt-1 border-t border-bone/70">
-          <><BlockFields type={block.type} settings={block.settings} onChange={settings => onChange({ ...block, settings })} pageOptions={pageOptions} storeId={storeId} installedApps={installedApps} ownerResource={ownerResource} />{styleSupported(block.type) && <BlockStylePanel settings={block.settings} onChange={settings => onChange({ ...block, settings })} />}</>
+          <><BlockFields type={block.type} settings={block.settings} onChange={settings => onChange({ ...block, settings })} pageOptions={pageOptions} storeId={storeId} installedApps={installedApps} ownerResource={ownerResource} />{block.type === 'layout_item' && block.settings.kind === 'badge' && <BadgeStylePanel title="Badge look (colour, shape, tilt, icon, text)" startOpen value={block.settings.badge} onChange={badge => { const next = { ...block.settings }; if (badge) next.badge = badge; else delete next.badge; onChange({ ...block, settings: next }); }} />}{styleSupported(block.type) && <BlockStylePanel settings={block.settings} onChange={settings => onChange({ ...block, settings })} />}</>
         </div>
       )}
       {confirmingRemove && (

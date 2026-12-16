@@ -7,6 +7,7 @@ import { PreviewBlock } from './previewInspector';
 import { useInlineEdit } from './inlineEdit';
 import { useState } from 'react';
 import { VideoBody, resolveVideo } from './VideoSection';
+import { BadgeChip } from './Eyebrow';
 
 /** Free layout (no-code): a row of 1-6 columns; every item picks its column. Shared by all themes; uses the section's own colours. */
 type Colors = { ink: string; bg: string; inkMuted?: string };
@@ -46,6 +47,8 @@ function Item({ block, colors, displayFont }: { block: Block; colors: Colors; di
       const btn = <span style={{ display: 'inline-block', padding: '12px 26px', borderRadius: 999, fontWeight: 600, ...look }}>{s.buttonLabel}</span>;
       return <div>{wrap(btn)}</div>;
     }
+    case 'badge':
+      return text ? <BadgeChip text={text} badge={s.badge} ink={colors.ink} bg={colors.bg} /> : null;
     case 'spacer': return <div aria-hidden style={{ height: typeof s.height === 'number' ? s.height : 24 }} />;
     case 'divider': return <hr style={{ border: 0, borderTop: `1px solid ${colors.inkMuted ?? colors.ink}`, opacity: 0.4, width: '100%', margin: 0 }} />;
     default: return null;

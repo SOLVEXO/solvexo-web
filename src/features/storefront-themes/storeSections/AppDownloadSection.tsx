@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import { Eyebrow } from '../Eyebrow';
 export { APP_DOWNLOAD_KEY } from './appDownloadDef';
 
 /**
@@ -80,7 +81,7 @@ export function AppDownloadSection({ settings }: { settings: Record<string, any>
 
   const copy = (center: boolean) => (
     <div style={{ flex: '1 1 320px', minWidth: 0, textAlign: center ? 'center' : 'start' }}>
-      {eyebrow && <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', opacity: 0.75 }}>{eyebrow}</p>}
+      {eyebrow && <Eyebrow style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', opacity: 0.75 }}>{eyebrow}</Eyebrow>}
       {heading && <h2 className="sx-h2" style={{ margin: 0, fontSize: layout === 'strip' ? 22 : 'clamp(24px,3.4vw,38px)', lineHeight: 1.15 }}>{heading}</h2>}
       {text && <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.6, opacity: 0.85, maxWidth: 520, marginInline: center ? 'auto' : undefined }}>{text}</p>}
     </div>

@@ -18,6 +18,7 @@ import { responsiveGridColumnsClass } from '@/features/storefront/browse/gridLay
 import { fashionTheme as t, type FashionColors } from '../../theme.config';
 import { BrowseButton, BrowsePagination, BrowseSkeleton, CheckRow, FilterDrawer, PriceFields, type FacetGroup } from './FashionFilterParts';
 import { ts } from '@/utils/tStatic';
+import { Eyebrow } from '../../../Eyebrow';
 
 interface Props {
   renderCard: (p: PublicStoreProduct, currency: string) => ReactNode;
@@ -176,7 +177,7 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
 
   return (
     <div ref={topRef} style={{ scrollMarginTop: 80, fontFamily: t.fonts.body, color: ink }}>
-      {eyebrow && <p data-sx-eyebrow className="m-0 mb-2 text-sm font-medium" style={{ color: colors ? c.inkMuted : t.colors.inkMuted, fontFamily: t.fonts.body }}>{eyebrow}</p>}
+      {eyebrow && <Eyebrow data-sx-eyebrow className="m-0 mb-2 text-sm font-medium" style={{ color: colors ? c.inkMuted : t.colors.inkMuted, fontFamily: t.fonts.body }}>{eyebrow}</Eyebrow>}
       {heading && <h1 className="m-0 mb-7 text-[clamp(26px,3.4vw,40px)] font-medium leading-tight tracking-tight" style={{ fontFamily: t.fonts.display }}>{heading}</h1>}
 
       <div ref={barRef} className="mb-4 flex flex-wrap items-center justify-between gap-3">

@@ -1330,9 +1330,9 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'link', kind: 'link', label: 'Link (optional)' },
   ],
   layout_item: [
-    { key: 'kind', kind: 'select', label: 'Item type', options: [{ value: 'heading', label: 'Heading' }, { value: 'text', label: 'Text' }, { value: 'button', label: 'Button' }, { value: 'image', label: 'Image' }, { value: 'video', label: 'Video' }, { value: 'spacer', label: 'Empty space' }, { value: 'divider', label: 'Divider line' }] },
+    { key: 'kind', kind: 'select', label: 'Item type', options: [{ value: 'heading', label: 'Heading' }, { value: 'text', label: 'Text' }, { value: 'button', label: 'Button' }, { value: 'image', label: 'Image' }, { value: 'video', label: 'Video' }, { value: 'badge', label: 'Badge / label (pill, sticker, tag)' }, { value: 'spacer', label: 'Empty space' }, { value: 'divider', label: 'Divider line' }] },
     { key: 'column', kind: 'number', label: 'Which column (1, 2, 3...)', min: 1, max: 8 },
-    { key: 'text', kind: 'textarea', label: 'Text (heading / text)', rows: 4, maxLength: 5000 },
+    { key: 'text', kind: 'textarea', label: 'Text (heading / text / badge)', rows: 4, maxLength: 5000 },
     { key: 'headingTag', kind: 'select', label: 'Heading level', options: [{ value: 'h2', label: 'H2' }, { value: 'h1', label: 'H1' }, { value: 'h3', label: 'H3' }, { value: 'h4', label: 'H4' }] },
     { key: 'imageUrl', kind: 'image', label: 'Photo (image)' },
     { key: 'alt', kind: 'text', label: 'Alt text', maxLength: 150 },

@@ -6,6 +6,7 @@ import { useStorefront, type StorefrontLinkSettings } from '@/features/storefron
 import type { Block, Section } from '@/api/services/storefrontTypes';
 import { PreviewBlock } from './previewInspector';
 import { heroFrame } from './heroFrame';
+import { Eyebrow } from './Eyebrow';
 
 /**
  * "Slider + side banners": a slider on the left (hero_slide blocks) and 1-3 banners on the right (promo_card blocks).
@@ -111,7 +112,7 @@ function Copy({ eyebrow, heading, text, cta, ink, btnBg, btnInk, align, position
     : {};
   return (
     <div className="hs-copy" style={{ color: ink, textAlign: align as 'left', alignItems: items, justifyContent: POS[position ?? ''] ?? 'center', ...box }}>
-      {eyebrow && <span style={{ fontSize: 14, fontWeight: 500, unicodeBidi: 'plaintext', color: ink }}>{eyebrow}</span>}
+      {eyebrow && <Eyebrow as="span" style={{ fontSize: 14, fontWeight: 500, unicodeBidi: 'plaintext', color: ink }}>{eyebrow}</Eyebrow>}
       {heading && <h2 style={{ margin: 0, color: ink, fontSize: 'clamp(22px,3.2vw,46px)', lineHeight: 1.1, fontWeight: 700, whiteSpace: 'pre-line', unicodeBidi: 'plaintext', ...(displayFont ? { fontFamily: displayFont } : {}) }}>{heading}</h2>}
       {text && <p style={{ margin: 0, color: ink, fontSize: 15, lineHeight: 1.5, opacity: 0.9, whiteSpace: 'pre-line', unicodeBidi: 'plaintext' }}>{text}</p>}
       {cta && <span className="hs-btn" style={{ background: btnBg, color: btnInk, alignSelf: items }}>{cta}</span>}

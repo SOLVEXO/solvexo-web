@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TextStylePanel } from './TextStylePanel';
+import { BadgeStylePanel } from './BadgeStylePanel';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { SectionType } from '@/api/services/storefrontTypes';
 import type { MetafieldOwnerResource } from '@/api/services/metafields';
@@ -238,6 +239,7 @@ export function SectionFields({ type, settings, onChange, storeId, pageOptions, 
       {!isLocked && (
         <div>
           <SectionTextStyle settings={settings} onChange={onChange} />
+          <div className="border-b border-bone pb-3"><BadgeStylePanel title="Small label look (turn it into a badge)" value={settings.eyebrowBadge} onChange={badge => { const next = { ...settings }; if (badge) next.eyebrowBadge = badge; else delete next.eyebrowBadge; onChange(next); }} /></div>
           {DESIGN_GROUPS.map(g => (
             <DesignGroup key={g.id} title={g.title} fields={g.fields} settings={settings} onChange={onChange} storeId={storeId} pageOptions={pageOptions} ownerResource={ownerResource} />
           ))}

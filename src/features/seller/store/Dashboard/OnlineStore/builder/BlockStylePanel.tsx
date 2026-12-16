@@ -123,8 +123,8 @@ export function BlockStylePanel({ settings, onChange, variant = 'block' }: { set
 
 /** Editor list name of a Free Layout item: "Heading: Welcome", "Button: Shop now", "Image"... */
 export function layoutItemLabel(s: Record<string, any>): string {
-  const names: Record<string, string> = { heading: 'Heading', text: 'Text', button: 'Button', image: 'Image', spacer: 'Empty space', divider: 'Divider' };
+  const names: Record<string, string> = { heading: 'Heading', text: 'Text', button: 'Button', image: 'Image', video: 'Video', badge: 'Badge', spacer: 'Empty space', divider: 'Divider' };
   const base = names[String(s.kind)] ?? 'Item';
-  const detail = String(s.kind === 'button' ? s.buttonLabel ?? '' : s.kind === 'heading' || s.kind === 'text' ? s.text ?? '' : '').trim().slice(0, 28);
+  const detail = String(s.kind === 'button' ? s.buttonLabel ?? '' : s.kind === 'heading' || s.kind === 'text' || s.kind === 'badge' ? s.text ?? '' : '').trim().slice(0, 28);
   return `${base}${detail ? `: ${detail}` : ''} (col ${Number(s.column) || 1})`;
 }
