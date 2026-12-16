@@ -42,6 +42,9 @@ export function buildNavImageLookup(categories: CategoryNode[], collections: Pub
   return { category, collection, collections, vendors: sources.vendors, categories: sources.categories };
 }
 
+/** The mega panel's DESIGN (layout, columns, width, height, "View all", promo side) is set once, in Theme Settings → Mega menu, and applies to every mega item. A menu item only carries CONTENT (its links, where they come from, heading, bottom link, promo cards). Set by `readMobileMenu`. */
+export const megaDefaults = { layout: 'columns' as 'columns' | 'az' | 'grid' | 'sidebar', columns: 0, width: 0, maxHeight: 0, viewAll: false, promoSide: 'auto' as 'auto' | 'left' | 'right' };
+
 const EMPTY_LOOKUP: NavImageLookup = { category: new Map(), collection: new Map(), collections: [], vendors: [], categories: [] };
 
 /** Turns saved nav settings (inline header blocks or a standalone Menu — the
@@ -72,16 +75,16 @@ export function normalizeNavItems(
       menuStyle: item.menuStyle === 'mega' ? 'mega' : 'dropdown',
       imageUrl: item.imageUrl || linkedImage || null,
       badge: normalizeBadge(item),
-      megaLayout: item.megaLayout === 'az' || item.megaLayout === 'grid' || item.megaLayout === 'sidebar' ? item.megaLayout : 'columns',
-      megaWidth: typeof item.megaWidth === 'number' && item.megaWidth >= 300 && item.megaWidth <= 2400 ? Math.round(item.megaWidth) : 0,
-      megaMaxHeight: typeof item.megaMaxHeight === 'number' && item.megaMaxHeight >= 100 && item.megaMaxHeight <= 2000 ? Math.round(item.megaMaxHeight) : 0,
-      megaPromoSide: item.megaPromoSide === 'left' || item.megaPromoSide === 'right' ? item.megaPromoSide : 'auto',
+      megaLayout: megaDefaults.layout,
+      megaWidth: megaDefaults.width,
+      megaMaxHeight: megaDefaults.maxHeight,
+      megaPromoSide: megaDefaults.promoSide,
       megaHeading: typeof item.megaHeading === 'string' ? item.megaHeading.trim().slice(0, 120) : '',
       megaFooter: typeof item.megaFooterLabel === 'string' && item.megaFooterLabel.trim()
         ? { label: item.megaFooterLabel.trim().slice(0, 120), link: item.megaFooterLink ? resolveLink(item.megaFooterLink) : resolveLink(item) }
         : null,
-      megaViewAll: item.megaViewAll === true,
-      megaColumns: typeof item.megaColumns === 'number' && item.megaColumns >= 2 && item.megaColumns <= 8 ? Math.round(item.megaColumns) : 0,
+      megaViewAll: megaDefaults.viewAll,
+      megaColumns: megaDefaults.columns,
       promos: normalizePromos(item, resolveLink),
       children: autoSourceChildren(item, id, lookup) ?? normalizeNavItems(item.children ?? [], resolveLink, lookup, id, locale, rules),
     });

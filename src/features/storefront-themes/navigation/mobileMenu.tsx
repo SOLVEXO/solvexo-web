@@ -4,6 +4,7 @@ import type { ResolvedStorefrontNavItem } from '@/features/storefront/Storefront
 import { ts } from '@/utils/tStatic';
 import type { ThemeSettingsFieldDef } from '../themeManifest';
 import { NavAnchor } from './NavAnchor';
+import { megaDefaults } from './megaNav';
 
 /** Menu options shared by every theme (seller settings `custom.menuStyleDesktop`, `custom.mobileMenu*`). Set by each theme's settings reader. */
 export const mobileMenuOptions = { onlyOneOpen: true, viewAll: true, desktopAccordion: false, desktopFlyout: false, desktopFlyoutClick: false, desktopColumns: false, desktopDrill: false, desktopCustom: false, desktopParentsOnly: false, desktopArrow: 'chevron' as 'chevron' | 'plus' | 'none', desktopWidth: 'auto', desktopRadius: 'default', desktopShadow: 'default', desktopSubSize: 'default', desktopSubIndent: 'default', phoneFlat: false };
@@ -27,6 +28,14 @@ export function readMobileMenu(ts: Record<string, unknown> | undefined | null, p
   mobileMenuOptions.desktopShadow = pick(ts?.menuPanelShadow);
   mobileMenuOptions.desktopSubSize = pick(ts?.menuSubSize);
   mobileMenuOptions.desktopSubIndent = pick(ts?.menuSubIndent);
+  const num = (v: unknown) => (typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : 0);
+  const lay = ts?.megaLayout;
+  megaDefaults.layout = lay === 'az' || lay === 'grid' || lay === 'sidebar' ? lay : 'columns';
+  megaDefaults.columns = num(ts?.megaColumns);
+  megaDefaults.width = num(ts?.megaWidth);
+  megaDefaults.maxHeight = num(ts?.megaMaxHeight);
+  megaDefaults.viewAll = ts?.megaViewAll === 'show';
+  megaDefaults.promoSide = ts?.megaPromoSide === 'left' || ts?.megaPromoSide === 'right' ? ts.megaPromoSide : 'auto';
   const phone = ts?.mobileMenuStyle;
   mobileMenuOptions.phoneFlat = (phone === 'flat' || phone === 'accordion' ? phone : phoneDefault) === 'flat';
 }
@@ -50,17 +59,28 @@ const desktopFields = (mode: DesktopMenuMode): ThemeSettingsFieldDef[] => {
     deskSelect([NORMAL, ACCORDION, opt('flyout', 'Side flyout (opens on hover)'), opt('flyout-click', 'Side flyout (opens on click)'), opt('columns', 'Columns (sub-items grouped under headings)'), opt('drill', 'Two-column (main items left, sub-items right)'), PARENTS],
       DESK_HELP + ' Accordion: each arrow opens its own sub-items. Side flyout: sub-items open in a panel beside the item. Columns and two-column show everything in one wide panel.'),
     ARROW_FIELD,
-    sel('menuPanelWidth', 'Dropdown width', [opt('default', 'Automatic'), opt('narrow', 'Narrow'), opt('wide', 'Wide'), opt('extra-wide', 'Extra wide')]),
-    sel('menuPanelRadius', 'Dropdown corners', [opt('default', 'Theme default'), opt('square', 'Square'), opt('soft', 'Slightly rounded'), opt('round', 'Rounded'), opt('pill', 'Very rounded')]),
-    sel('menuPanelShadow', 'Dropdown shadow', [opt('default', 'Theme default'), opt('none', 'None'), opt('soft', 'Soft'), opt('strong', 'Strong')]),
-    sel('menuSubSize', 'Sub-item text size', [opt('default', 'Theme default'), opt('small', 'Small'), opt('medium', 'Medium'), opt('large', 'Large')]),
-    sel('menuSubIndent', 'Sub-item indent', [opt('default', 'Theme default'), opt('none', 'No indent'), opt('small', 'Small'), opt('large', 'Large')]),
+    sel('menuPanelWidth', 'Dropdown width', [opt('default', 'Automatic'), opt('narrow', 'Narrow'), opt('wide', 'Wide'), opt('extra-wide', 'Extra wide')], 'How wide a plain dropdown panel is.'),
+    sel('menuPanelRadius', 'Dropdown corners', [opt('default', 'Theme default'), opt('square', 'Square'), opt('soft', 'Slightly rounded'), opt('round', 'Rounded'), opt('pill', 'Very rounded')], 'The corner roundness of a dropdown panel.'),
+    sel('menuPanelShadow', 'Dropdown shadow', [opt('default', 'Theme default'), opt('none', 'None'), opt('soft', 'Soft'), opt('strong', 'Strong')], 'The shadow under a dropdown panel.'),
+    sel('menuSubSize', 'Sub-item text size', [opt('default', 'Theme default'), opt('small', 'Small'), opt('medium', 'Medium'), opt('large', 'Large')], 'The text size of sub-items inside a dropdown.'),
+    sel('menuSubIndent', 'Sub-item indent', [opt('default', 'Theme default'), opt('none', 'No indent'), opt('small', 'Small'), opt('large', 'Large')], 'How far sub-items are pushed in from the left.'),
   ];
 };
+
+const MEGA_HELP = 'Applies to every Mega menu item. Each item only sets its own links, heading and promo cards (Online Store → Navigation).';
+const megaFields = (): ThemeSettingsFieldDef[] => [
+  sel('megaLayout', 'Mega panel layout', [opt('columns', 'Columns'), opt('az', 'A\u2013Z directory'), opt('grid', 'Picture grid'), opt('sidebar', 'Sidebar (parents left)')], MEGA_HELP),
+  sel('megaColumns', 'Mega panel columns', [opt('0', 'Automatic'), opt('2', '2'), opt('3', '3'), opt('4', '4'), opt('5', '5'), opt('6', '6'), opt('7', '7'), opt('8', '8')], 'How many columns the links are split into. Automatic picks a good number.'),
+  sel('megaWidth', 'Mega panel width', [opt('0', 'Theme default'), opt('700', 'Narrow (700px)'), opt('960', 'Medium (960px)'), opt('1200', 'Wide (1200px)'), opt('1600', 'Extra wide (1600px)')], 'The big mega panel. "Dropdown width" above is for plain dropdowns.'),
+  sel('megaMaxHeight', 'Mega panel max height', [opt('0', 'No limit'), opt('320', 'Short (scrolls)'), opt('480', 'Medium (scrolls)'), opt('640', 'Tall (scrolls)'), opt('800', 'Very tall (scrolls)')], 'A taller panel scrolls inside instead of running off the screen.'),
+  sel('megaViewAll', 'Mega panel "View all" link', [opt('hide', 'Hide'), opt('show', 'Show at the bottom')], 'A link under the links that opens the menu item's own page.'),
+  sel('megaPromoSide', 'Promo cards side', [opt('auto', 'Theme default'), opt('left', 'Left'), opt('right', 'Right')], 'Which side the promo cards sit on. Promo cards themselves are added per item in Navigation.'),
+];
 
 /** `desktop`: add the large-screen dropdown choice (only for themes whose desktop menu has a plain dropdown). `mode`: which styles that theme can offer. */
 export const mobileMenuFields = (desktop: boolean, phone = true, mode: DesktopMenuMode = 'full'): ThemeSettingsFieldDef[] => [
   ...(desktop ? desktopFields(mode) : []),
+  ...(desktop ? megaFields() : []),
   ...(phone ? [{ key: 'custom.mobileMenuStyle', label: 'Phone menu style', group: 'Mega menu', control: { kind: 'select', options: [{ value: 'accordion', label: 'Accordion (tap the arrow to open)' }, { value: 'flat', label: 'Flat list (everything visible)' }] }, helpText: 'Accordion keeps the phone menu short: each arrow opens only its own sub-items. Flat shows every item at once.' } as ThemeSettingsFieldDef] : []),
   { key: 'custom.mobileMenuOpen', label: 'Accordion: open sections', group: 'Mega menu', control: { kind: 'select', options: [{ value: 'one', label: 'One at a time' }, { value: 'many', label: 'Several at once' }] }, helpText: 'Used when the menu is an accordion (phone, or large screens if you chose it). "One at a time" closes the others when one opens.' },
   { key: 'custom.mobileMenuViewAll', label: 'Accordion: "View all" link', group: 'Mega menu', control: { kind: 'select', options: [{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }] }, helpText: 'Adds a "View all" link at the top of each opened section (only for items that have their own link).' },

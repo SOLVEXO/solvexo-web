@@ -77,10 +77,10 @@ describe('MegaExtrasField', () => {
     return spy;
   };
 
-  it('columns: automatic or 2 to 6', () => {
-    const spy = mount();
-    chooseValue(dropdown('Automatic (your theme setting)'), '4');
-    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ megaColumns: 4 }));
+  it('has no design controls: layout, columns, width and height live in Theme Settings only', () => {
+    mount();
+    for (const label of ['Columns', 'Arrange links', 'Panel width (px)', 'Maximum height (px)', 'Promo cards sit on']) expect(screen.queryByText(label)).toBeNull();
+    expect(screen.queryByText('Start from a ready-made layout')).toBeNull();
   });
 
   it('adds a card, fills it, and warns until it has a picture or a title', () => {
@@ -122,10 +122,10 @@ describe('the header menu editor (nav_link block) offers the new options', () =>
   const settings = { label: 'Shop', linkType: 'home', menuStyle: 'mega', children: [{ label: 'Men', linkType: 'home' }] };
   const mount = (s: Record<string, unknown>) => render(<BlockFields type="nav_link" settings={s} onChange={vi.fn()} pageOptions={[]} storeId="S1" />);
 
-  it('a mega item shows badge, mega layout (columns + promo cards) and the show-when rules', () => {
+  it('a mega item shows badge, mega content (promo cards) and the show-when rules', () => {
     mount(settings);
     expect(screen.getAllByLabelText('Badge text').length).toBeGreaterThan(0);
-    expect(screen.getByText('Mega menu layout')).toBeTruthy();
+    expect(screen.getByText('Mega menu content')).toBeTruthy();
     expect(screen.getByText('Add a promo card')).toBeTruthy();
     expect(screen.getByText(/Show only to certain visitors/)).toBeTruthy();
   });
@@ -135,9 +135,9 @@ describe('the header menu editor (nav_link block) offers the new options', () =>
     expect(screen.queryByText('Mega menu layout')).toBeNull();
   });
 
-  it('a mega item can be set to fill itself automatically, so it shows the layout controls even with no links yet', () => {
+  it('a mega item can be set to fill itself automatically, so it shows the content controls even with no links yet', () => {
     mount({ ...settings, children: [] });
-    expect(screen.getByText('Mega menu layout')).toBeTruthy();
+    expect(screen.getByText('Mega menu content')).toBeTruthy();
     expect(screen.getByText('Links come from')).toBeTruthy();
   });
 
