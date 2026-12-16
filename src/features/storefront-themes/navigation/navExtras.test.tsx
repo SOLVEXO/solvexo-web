@@ -31,11 +31,16 @@ describe('normalizeNavItems: badge, columns, promos', () => {
     expect(top.children[0].badge?.text).toBe('Hot');
   });
 
-  it('mega design comes only from Theme Settings (megaDefaults), never from the item', () => {
-    const one = () => norm([{ label: 'A', linkType: 'home', megaColumns: 7, megaLayout: 'az' as never, megaWidth: 900 }])[0];
+  it('mega design: Theme Settings is the default, an item\'s own value overrides it', () => {
+    const one = (extra: Record<string, unknown> = {}) => norm([{ label: 'A', linkType: 'home', ...extra }])[0];
     expect([one().megaColumns, one().megaLayout, one().megaWidth]).toEqual([0, 'columns', 0]);
     Object.assign(megaDefaults, { columns: 4, layout: 'grid', width: 960 });
-    try { expect([one().megaColumns, one().megaLayout, one().megaWidth]).toEqual([4, 'grid', 960]); }
+    try {
+      expect([one().megaColumns, one().megaLayout, one().megaWidth]).toEqual([4, 'grid', 960]);
+      // an item's own value wins over the theme's; 'default' / 0 follow the theme
+      expect([one({ megaColumns: 7 }).megaColumns, one({ megaLayout: 'az' }).megaLayout, one({ megaWidth: 900 }).megaWidth]).toEqual([7, 'az', 900]);
+      expect(one({ megaLayout: 'default', megaWidth: 0 }).megaLayout).toBe('grid');
+    }
     finally { Object.assign(megaDefaults, { columns: 0, layout: 'columns', width: 0 }); }
   });
 
