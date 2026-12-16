@@ -200,7 +200,7 @@ export interface StorefrontNavItemSettings extends StorefrontLinkSettings {
   /** Top level, mega only: columns (0 / absent = the theme's own setting) and up to 2 promo cards beside them. */
   megaColumns?: number | null;
   /** Mega only: balanced columns (default) or A-Z letter groups. */
-  megaLayout?: 'columns' | 'az' | 'grid' | 'sidebar' | null;
+  megaLayout?: 'default' | 'columns' | 'az' | 'grid' | 'sidebar' | null;
   /** Mega only: fill the panel from the catalog instead of the seller's own children. */
   megaSource?: 'none' | 'collections' | 'vendors' | 'categories' | null;
   /** Mega only: panel max height in px (0 / absent = the theme's own) and a "View all" link at the end. */

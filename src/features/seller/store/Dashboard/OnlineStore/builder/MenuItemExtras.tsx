@@ -11,7 +11,7 @@ export interface NavExtrasValue {
   badge?: string | null; badgeColor?: string | null;
   showTo?: string | null; showFrom?: string | null; showUntil?: string | null; showCountries?: string | null; hideCountries?: string | null; showLanguages?: string | null;
   megaColumns?: number | null; megaPromos?: MegaPromoValue[] | null;
-  megaLayout?: 'columns' | 'az' | 'grid' | 'sidebar' | null; megaSource?: 'none' | 'collections' | 'vendors' | 'categories' | null;
+  megaLayout?: 'default' | 'columns' | 'az' | 'grid' | 'sidebar' | null; megaSource?: 'none' | 'collections' | 'vendors' | 'categories' | null;
   megaPromoSide?: 'auto' | 'left' | 'right' | null; megaMaxHeight?: number | null; megaWidth?: number | null; megaHeading?: string | null; megaFooterLabel?: string | null; megaFooterLink?: LinkTarget | null; megaViewAll?: boolean | null;
 }
 
@@ -98,7 +98,22 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-bone bg-cream/40 p-3">
       <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Mega menu content</p>
-      <p className="text-[11.5px] text-slate -mt-1">Layout, columns, width, height, the "View all" link and the promo side are set once for the whole store in Themes → Customize → Theme Settings → Mega menu.</p>
+      <p className="text-[11.5px] text-slate -mt-1">The store-wide look is set in Theme Settings → Mega menu. Anything you change here applies to this item only; leave it on "Same as theme" to follow the store.</p>
+      <Field label="Layout">
+        <Select value={value.megaLayout || 'default'} onChange={e => onChange({ megaLayout: e.target.value as NonNullable<NavExtrasValue['megaLayout']> })}>
+          <option value="default">Same as theme</option>
+          <option value="columns">In columns</option>
+          <option value="az">A–Z, grouped by first letter</option>
+          <option value="grid">Picture grid</option>
+          <option value="sidebar">Sidebar (links left, sub-links right)</option>
+        </Select>
+      </Field>
+      <Field label="Columns">
+        <Select value={String(value.megaColumns || 0)} onChange={e => onChange({ megaColumns: Number(e.target.value), megaPromos: value.megaPromos })}>
+          <option value="0">Same as theme</option>
+          {[2, 3, 4, 5, 6, 7, 8].map(n => <option key={n} value={n}>{n} columns</option>)}
+        </Select>
+      </Field>
       <Field label="Links come from">
         <Select value={value.megaSource || 'none'} onChange={e => onChange({ megaSource: e.target.value as NonNullable<NavExtrasValue['megaSource']> })}>
           <option value="none">The links I add below</option>
@@ -119,6 +134,26 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
       {!!(value.megaFooterLabel ?? '').trim() && value.megaFooterLink && (
         <LinkTargetFields value={value.megaFooterLink} onChange={next => onChange({ megaFooterLink: next })} pageOptions={pageOptions} storeId={storeId} />
       )}
+      <Field label="Promo cards sit on">
+        <Select value={value.megaPromoSide ?? 'auto'} onChange={e => onChange({ megaPromoSide: e.target.value as 'auto' | 'left' | 'right' })}>
+          <option value="auto">Same as theme</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+        </Select>
+      </Field>
+      <div className="grid grid-cols-2 gap-2 items-end">
+        <Field label="Panel width (px)">
+          <input type="number" min={0} max={2400} step={20} className={inp} value={value.megaWidth || ''} placeholder="Same as theme"
+            onChange={e => { const n = Math.round(Number(e.target.value)); onChange({ megaWidth: !n ? 0 : Math.min(2400, Math.max(300, n)) }); }} />
+        </Field>
+        <Field label="Maximum height (px)">
+          <input type="number" min={0} max={2000} step={20} className={inp} value={value.megaMaxHeight || ''} placeholder="Same as theme"
+            onChange={e => { const n = Math.round(Number(e.target.value)); onChange({ megaMaxHeight: !n ? 0 : Math.min(2000, Math.max(100, n)) }); }} />
+        </Field>
+      </div>
+      <label className="flex items-center gap-2 text-[12.5px] text-charcoal">
+        <input type="checkbox" checked={!!value.megaViewAll} onChange={e => onChange({ megaViewAll: e.target.checked })} /> Show a "View all" link on this item
+      </label>
 
       <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Promo cards <span className="font-normal normal-case">(up to 4, shown beside the links on large screens)</span></p>
       {promos.map((p, i) => (
