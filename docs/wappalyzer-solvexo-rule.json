@@ -22,6 +22,6 @@
     "saas": true,
     "pricing": ["low", "recurring"],
     "website": "https://www.solvexo.store",
-    "icon": "Solvexo.svg"
+    "icon": "Solvexo.png"
   }
 }
