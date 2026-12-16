@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { resolveStorefrontLink, type StorefrontNavItemSettings } from '@/features/storefront/StorefrontContext';
-import { navHasSchedule, normalizeNavItems } from './megaNav';
+import { navHasSchedule, normalizeNavItems, megaDefaults } from './megaNav';
 import { NavBadge } from './NavBadge';
 import { MegaPromoCards, type PromoTokens } from './MegaPromoCards';
 import type { SectionRuleContext } from '../sectionRules';
@@ -31,10 +31,12 @@ describe('normalizeNavItems: badge, columns, promos', () => {
     expect(top.children[0].badge?.text).toBe('Hot');
   });
 
-  it('mega columns: 2 to 8 only (0 = the theme\'s own setting)', () => {
-    const cols = (n: number | null | undefined) => norm([{ label: 'A', linkType: 'home', megaColumns: n }])[0].megaColumns;
-    expect(cols(4)).toBe(4);
-    expect([cols(0), cols(1), cols(9), cols(null), cols(undefined)]).toEqual([0, 0, 0, 0, 0]);
+  it('mega design comes only from Theme Settings (megaDefaults), never from the item', () => {
+    const one = () => norm([{ label: 'A', linkType: 'home', megaColumns: 7, megaLayout: 'az' as never, megaWidth: 900 }])[0];
+    expect([one().megaColumns, one().megaLayout, one().megaWidth]).toEqual([0, 'columns', 0]);
+    Object.assign(megaDefaults, { columns: 4, layout: 'grid', width: 960 });
+    try { expect([one().megaColumns, one().megaLayout, one().megaWidth]).toEqual([4, 'grid', 960]); }
+    finally { Object.assign(megaDefaults, { columns: 0, layout: 'columns', width: 0 }); }
   });
 
   it('promo cards: resolved links, https images only, empty ones dropped', () => {

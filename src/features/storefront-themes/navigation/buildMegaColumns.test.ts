@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMegaColumns, isMegaLetter, normalizeNavItems, buildNavImageLookup, type MegaColumnLink } from './megaNav';
+import { buildMegaColumns, isMegaLetter, normalizeNavItems, buildNavImageLookup, megaDefaults, type MegaColumnLink } from './megaNav';
 import type { ResolvedStorefrontNavItem } from '@/features/storefront/StorefrontContext';
 
 const leaf = (label: string): ResolvedStorefrontNavItem => ({ id: label, label, link: { to: '/' }, children: [] });
@@ -58,10 +58,13 @@ describe('automatic mega sources', () => {
     const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', menuStyle: 'mega', megaSource: 'categories' }], resolve, lookup);
     expect(item.children[0].link.to).toBe('/category/shoes');
   });
-  it('reads layout, height and View all, and keeps up to 12 promo cards', () => {
+  it('reads layout, height and View all from Theme Settings, and keeps up to 12 promo cards', () => {
     const promo = { imageUrl: 'https://x.com/a.jpg', title: 't' };
-    const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', menuStyle: 'mega', megaLayout: 'grid', megaMaxHeight: 420, megaViewAll: true, megaPromos: [promo, promo, promo, promo, promo] }], resolve);
-    expect([item.megaLayout, item.megaMaxHeight, item.megaViewAll, item.promos?.length]).toEqual(['grid', 420, true, 5]);
+    Object.assign(megaDefaults, { layout: 'grid', maxHeight: 420, viewAll: true });
+    try {
+      const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', menuStyle: 'mega', megaPromos: [promo, promo, promo, promo, promo] }], resolve);
+      expect([item.megaLayout, item.megaMaxHeight, item.megaViewAll, item.promos?.length]).toEqual(['grid', 420, true, 5]);
+    } finally { Object.assign(megaDefaults, { layout: 'columns', maxHeight: 0, viewAll: false }); }
   });
   it('ignores an out-of-range height and an unknown layout', () => {
     const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', megaLayout: 'spiral' as never, megaMaxHeight: 50 }], resolve);
