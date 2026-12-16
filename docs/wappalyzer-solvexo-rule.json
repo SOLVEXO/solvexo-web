@@ -19,7 +19,6 @@
     },
     "scriptSrc": ["/_solvexo/storefront\\.js"],
     "url": ["^https?://[^/]+\\.solvexo\\.store(?:/|$)"],
-    "implies": ["React"],
     "saas": true,
     "pricing": ["low", "recurring"],
     "website": "https://www.solvexo.store",
