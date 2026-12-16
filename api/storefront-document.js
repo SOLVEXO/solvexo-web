@@ -141,6 +141,24 @@ function heroPreloadTag(home) {
  * Only a plain public store is ever inlined. The per-visitor field (`cookieBannerEnabled`) is left out on purpose: the
  * page is cached for everyone, and the browser asks the live endpoint for it right after loading.
  */
+/**
+ * The platform's public fingerprint, the same kind every big platform leaves (Shopify: window.Shopify, x-shopid, meta tags): a
+ * `window.Solvexo` object (merged into the one set by the fixed /_solvexo/storefront.js script) and a few meta tags. Only public
+ * facts (they are already in the bootstrap response). Built from validated values, never from free text.
+ */
+function platformMarkers(store, theme) {
+  const id = /^[a-f0-9]{24}$/i.test(String(store.storeId)) ? String(store.storeId) : '';
+  const clean = (value, max = 80) => String(value ?? '').replace(/[^\w .@/:-]/g, '').slice(0, max);
+  const info = {
+    shop: clean(store.slug ?? store.name),
+    shopId: id,
+    currency: /^[A-Za-z]{3}$/.test(String(store.baseCurrency ?? '')) ? String(store.baseCurrency).toUpperCase() : undefined,
+    theme: clean(theme?.themeDefinitionId, 60) || undefined,
+  };
+  const meta = id ? `<meta name="solvexo-shop-id" content="${id}">\n    ` : '';
+  return `${meta}<script>window.Solvexo=Object.assign(window.Solvexo||{},${safeJson(info)});</script>`;
+}
+
 function injectBoot(html, boot, { omitHome = false } = {}) {
   const store = boot?.store;
   const theme = boot?.theme;
@@ -156,7 +174,7 @@ function injectBoot(html, boot, { omitHome = false } = {}) {
     ink: hexOr(theme.theme?.textColor, '#111111'),
     accent: hexOr(theme.theme?.primaryColor, '#111111'),
   };
-  const head = `<style>html,body{background:${palette.bg}}</style>\n    <script>window.__SX_BOOT__=${json};</script>`;
+  const head = `<style>html,body{background:${palette.bg}}</style>\n    ${platformMarkers(publicStore, theme)}\n    <script>window.__SX_BOOT__=${json};</script>`;
   const themeId = typeof theme.themeDefinitionId === 'string' ? theme.themeDefinitionId : '';
   // The hero picture goes FIRST in <head>, before the long list of script preloads that follow, so it is requested at once.
   const withHead = html.replace('<head>', () => `<head>${heroPreloadTag(boot.home)}`).replace('</head>', () => `    ${head}\n  </head>`);
@@ -321,6 +339,7 @@ async function sendPage(response, meta, boot, result, { source, pending, noStore
   }
   response.setHeader('X-Solvexo-SSR', rendered ? 'hit' : 'off');
   response.setHeader('X-Solvexo-SSR-Source', source);
+  if (inlined && /^[a-f0-9]{24}$/i.test(String(boot?.store?.storeId))) response.setHeader('X-Solvexo-Store', boot.store.storeId); // public stores only
   // Lets one store's cached pages be purged together (e.g. when the seller publishes).
   if (inlined && /^[a-f0-9]{24}$/i.test(String(boot?.store?.storeId))) response.setHeader('Vercel-Cache-Tag', `store-${boot.store.storeId}`);
   // A request that forced SSR with ?__ssr=1 is a test: never cached. With the store data inside the page the cache is kept
