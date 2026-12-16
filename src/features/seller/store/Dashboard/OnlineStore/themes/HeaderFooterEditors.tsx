@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+﻿import { LogoToneFields } from './LogoToneFields';
+import { useState } from 'react';
 import { Plus, Eye, EyeOff, Copy } from 'lucide-react';
 import { ImageUpload, Select } from '@/components/comman/ui';
 import type { StorefrontHeader, StorefrontFooter, LogoLink } from '@/api/services/storeTheme';
@@ -187,6 +188,7 @@ export function HeaderEditor({ hf, storeId, onError, supports, choices }: { hf: 
           {headerDraft.logoSource === 'custom' && (
             <ImageUpload value={headerDraft.customLogoUrl ? [headerDraft.customLogoUrl] : []} onChange={urls => setHeader({ ...headerDraft, customLogoUrl: urls[0] ?? null })} maxFiles={1} storeId={storeId} />
           )}
+          <LogoToneFields header={headerDraft} onChange={setHeader} storeId={storeId} />
           <p className="text-[11px] text-slate mt-2 mb-1">Logo link — where customers go when they click the logo.</p>
           <LinkTargetFields value={(headerDraft.logoLink as LinkTarget | null | undefined) ?? { linkType: 'home' }}
             onChange={next => setHeader({ ...headerDraft, logoLink: next as LogoLink })} pageOptions={pageOptions} storeId={storeId} />

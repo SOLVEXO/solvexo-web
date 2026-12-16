@@ -23,7 +23,7 @@ import { useNavRuleContext } from '../../navigation/useNavRuleContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavScrollRow } from '../../navigation/NavScrollRow';
 import { useHeaderScroll } from '../../navigation/useHeaderScroll';
-import { headerNavCss, headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerNavCss, headerPopupCss, headerLogoChoice, withLogoFilter, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { fashionTheme as t } from '../theme.config';
 import { FashionPredictiveSearch } from './browse/FashionPredictiveSearch';
 import { FashionLocaleControls } from './FashionLocaleControls';
@@ -130,8 +130,13 @@ export function FashionNavbar() {
   const bg = o.bgColor ?? t.colors.bg;
   const fg = transparent && scroll.clear ? o.transparentTextColor : o.textColor ?? t.colors.ink;
   const headerBg = transparent && scroll.clear ? 'transparent' : bg;
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
-  const logo = logoImageProps(o);
+  const lc = headerLogoChoice(header, store.logo, o, transparent && scroll.clear);
+  const logoUrl = logoSrc(lc.raw, logoDeliveryWidth(o));
+  const logo = withLogoFilter(logoImageProps(o), lc.filter);
+  // The slide-out menu keeps the theme's own background, so it always uses the normal (solid) logo.
+  const lcSolid = headerLogoChoice(header, store.logo, o, false);
+  const solidUrl = logoSrc(lcSolid.raw, logoDeliveryWidth(o));
+  const solidLogo = withLogoFilter(logoImageProps(o), lcSolid.filter);
   const accountTo = TokenStorage.isLoggedIn() ? '/account' : '/login';
   const scope = 'fx-header';
   const padY = 18 + o.paddingDelta;
@@ -302,7 +307,7 @@ export function FashionNavbar() {
       {(header?.sections?.length ?? 0) > 0 && <FashionSectionRenderer sections={header?.sections ?? []} />}
 
       <FashionMobileNav
-        open={mobileOpen} onClose={() => setMobileOpen(false)} storeName={store.name} brand={wordmark}
+        open={mobileOpen} onClose={() => setMobileOpen(false)} storeName={store.name} brand={solidUrl ? <img src={solidUrl} alt={store.name} className={solidLogo.className} style={solidLogo.style} /> : wordmark}
         items={items} shop={null} showSearch={o.showSearch} onSearch={() => setSearchOpen(true)}
         showAccount={o.showAccount} accountTo={accountTo} showWishlist={o.showWishlist} wishlistCount={wishlistCount}
         footer={<FashionLocaleControls />}

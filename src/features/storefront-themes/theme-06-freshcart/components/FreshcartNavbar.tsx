@@ -12,7 +12,7 @@ import { useWishlistContext } from '@/contexts/WishlistContext';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { MobileAccordion, desktopMenuItems, mobileMenuOptions } from '../../navigation/mobileMenu';
-import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerPopupCss, headerPaint, headerLogoChoice, withLogoFilter, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { useHeaderScroll } from '../../navigation/useHeaderScroll';
 import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
@@ -40,12 +40,15 @@ export function FreshcartNavbar() {
 
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
-  const logo = logoImageProps(o);
   const hd = useHeaderDrag({ below: false, centerIcons: false });
   const transparent = o.transparentOnHome && pathname === '/';
   const scroll = useHeaderScroll(o.stickyMode, transparent);
   const clearNow = transparent && scroll.clear;
+  const paint = headerPaint(o, { bg: '#ffffff', ink: '#111827' }, clearNow);
+  const seller = clearNow || !!o.textColor || !!o.bgColor;
+  const lc = headerLogoChoice(header, store.logo, o, clearNow);
+  const logoUrl = logoSrc(lc.raw, logoDeliveryWidth(o));
+  const logo = withLogoFilter(logoImageProps(o), lc.filter);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- close the open panels when the route changes
@@ -87,7 +90,7 @@ export function FreshcartNavbar() {
           </div>
         </div>
       )}
-      <header ref={el => scroll.attach(el)} className={clearNow ? 'border-b border-transparent' : 'bg-white border-b border-gray-200'} style={{ ...scroll.style, ...(clearNow ? { color: o.transparentTextColor, background: 'transparent' } : null) }}>
+      <header ref={el => scroll.attach(el)} className={`${clearNow ? 'border-b border-transparent' : o.bgColor ? 'border-b border-gray-200' : 'bg-white border-b border-gray-200'}${seller ? ' fc-paint' : ''}`} style={{ ...scroll.style, ...(seller ? { color: paint.fg } : null), ...(clearNow ? { background: 'transparent' } : o.bgColor ? { background: paint.bg } : null) }}>
         <div className="fc-row relative mx-auto flex max-w-screen-xl flex-wrap items-center gap-5 p-4" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} data-icons={header?.iconsPosition ?? undefined}>
           {hd.zones}
           <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="fc-logo flex shrink-0 items-center no-underline" dragProps={hd.logoProps}>

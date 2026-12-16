@@ -194,6 +194,11 @@ export interface StorefrontHeader {
   sections?:     Section[];
   logoSource:    'store' | 'custom';
   customLogoUrl: string | null;
+  /** Optional separate logo while the header is see-through over the banner. */
+  transparentLogoUrl?: string | null;
+  /** Recolour the logo: as uploaded, black or white (normal header / see-through header). */
+  logoTone?: 'original' | 'dark' | 'light';
+  transparentLogoTone?: 'original' | 'dark' | 'light';
   /** Where clicking the logo goes; missing/null = the home page. */
   logoLink?:     LogoLink | null;
   blocks:        Block[]; // nav_link blocks — the fallback content when no menu is attached

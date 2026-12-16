@@ -1,5 +1,5 @@
 import { logoSrc } from '@/utils/cloudinaryImage';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { cased } from '../../textCase';
 import { NavMoreList } from '../../navigation/NavMoreList';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -16,7 +16,7 @@ import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavBadge } from '../../navigation/NavBadge';
 import { MobileAccordion, mobileMenuOptions, desktopMenuItems } from '../../navigation/mobileMenu';
 import { NavScrollRow } from '../../navigation/NavScrollRow';
-import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerPopupCss, headerLogoChoice, withLogoFilter, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
 import { ledupTheme } from '../theme.config';
@@ -45,8 +45,9 @@ export function LedupNavbar() {
   const transparent = o.transparentOnHome && pathname === '/';
   const scroll = useHeaderScroll('always', transparent);
   const clearNow = transparent && scroll.clear;
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
-  const logo = logoImageProps(o);
+  const lc = headerLogoChoice(header, store.logo, o, clearNow);
+  const logoUrl = logoSrc(lc.raw, logoDeliveryWidth(o));
+  const logo = withLogoFilter(logoImageProps(o), lc.filter);
   const hd = useHeaderDrag({ below: false, centerIcons: false });
   const cta = o.cta;
   const iconPrefs = resolveIconPrefs(o, LEDUP_ICON_SETS);
@@ -92,12 +93,12 @@ export function LedupNavbar() {
           popup={{ variant: 'glass' }} />
       )}
       {panelOpen && <div className="ld-backdrop" aria-hidden onClick={closeAll} />}
-      <header ref={el => scroll.attach(el)} data-clear={clearNow && !megaId && !searchOpen ? '1' : undefined} style={{ ...scroll.style, zIndex: 100, ...(clearNow && !megaId && !searchOpen ? { color: o.transparentTextColor } : null) }} className={`ld-header ${megaId ? 'ld-header--menu' : ''} ${searchOpen ? 'ld-header--glass' : ''}`} onMouseLeave={() => setMegaId(null)}>
+      <header ref={el => scroll.attach(el)} data-clear={clearNow && !megaId && !searchOpen ? '1' : undefined} data-hfg={!clearNow && o.textColor ? '1' : undefined} data-hbg={!clearNow && o.bgColor ? '1' : undefined} style={{ ...scroll.style, zIndex: 100, ...(clearNow && !megaId && !searchOpen ? { color: o.transparentTextColor } : null), ...(o.textColor ? { '--sx-hfg': o.textColor } : null), ...(o.bgColor ? { '--sx-hbg': o.bgColor } : null) } as CSSProperties} className={`ld-header ${megaId ? 'ld-header--menu' : ''} ${searchOpen ? 'ld-header--glass' : ''}`} onMouseLeave={() => setMegaId(null)}>
         <div className="ld-header-row" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} data-icons={header?.iconsPosition ?? undefined} style={{ position: 'relative' }}>
           {hd.zones}
           <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex shrink-0 items-center text-stone-900 no-underline" dragProps={hd.logoProps}>
             {logoUrl
-              ? <img src={logoUrl} alt={store.name} className={logo.className} style={{ ...logo.style, transition: 'filter .3s ease', ...(onDark ? { filter: 'brightness(0) invert(1)' } : {}) }} />
+              ? <img src={logoUrl} alt={store.name} className={logo.className} style={{ ...logo.style, transition: 'filter .3s ease', ...(!lc.filter && onDark ? { filter: 'brightness(0) invert(1)' } : {}) }} />
               : <span className="whitespace-nowrap text-2xl font-bold tracking-tight" style={{ color: onDark ? '#fff' : 'var(--ld-accent)', transition: 'color .3s ease' }}>{store.name}</span>}
           </NavAnchor>
 

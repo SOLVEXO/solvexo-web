@@ -10,7 +10,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import { scrollRootRef } from '@/utils/scrollRoot';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
-import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerPopupCss, readableInk, headerLogoChoice, withLogoFilter, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { HeaderIconStyles } from '../../navigation/headerIcons';
 import { GravitySearchPanel } from './GravitySearchPanel';
 import { GravityMegaMenu } from './GravityMegaMenu';
@@ -60,10 +60,11 @@ export function GravityNavbar() {
 
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
-  const logo = logoImageProps(o);
   const hd = useHeaderDrag({ below: false, centerIcons: false });
   const clearNow = o.transparentOnHome && pathname === '/' && !stuck;
+  const lc = headerLogoChoice(header, store.logo, o, clearNow);
+  const logoUrl = logoSrc(lc.raw, logoDeliveryWidth(o));
+  const logo = withLogoFilter(logoImageProps(o), lc.filter);
   const loggedIn = TokenStorage.isLoggedIn();
 
   useEffect(() => {
@@ -86,7 +87,7 @@ export function GravityNavbar() {
     <>
       <GravityAnnouncement bar={o.topBar} full={stuck} />
       <div className="gx-hwrap">
-        <header className={`gx-header ${stuck ? 'is-stuck' : ''}`} data-clear={clearNow ? '1' : undefined} style={clearNow ? { color: o.transparentTextColor } : undefined}>
+        <header className={`gx-header ${stuck ? 'is-stuck' : ''}`} data-clear={clearNow ? '1' : undefined} style={clearNow ? { color: o.transparentTextColor } : (o.bgColor || o.textColor) ? ({ ...(o.bgColor ? { '--gv-chrome-bg': o.bgColor } : null), '--gv-chrome-ink': o.textColor ?? readableInk(o.bgColor ?? '#ffffff') } as CSSProperties) : undefined}>
           <div className="gx-header-in" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} data-icons={header?.iconsPosition ?? undefined}>
             {hd.zones}
             <div className="gx-burger-slot" style={{ display: 'contents' }}>

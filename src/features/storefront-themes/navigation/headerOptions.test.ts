@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readHeaderOptions, logoImageProps, logoDeliveryWidth, readFooterOptions, expandCopyright, footerLayoutBlocks, headerNavCss, footerColumnFlex } from './headerOptions';
+import { readHeaderOptions, headerPaint, headerLogoChoice, logoImageProps, logoDeliveryWidth, readFooterOptions, expandCopyright, footerLayoutBlocks, headerNavCss, footerColumnFlex } from './headerOptions';
 import { resolveStorefrontLink } from '@/features/storefront/StorefrontContext';
 import type { StorefrontHeader, StorefrontFooter } from '@/api/services/storeTheme';
 
@@ -8,7 +8,7 @@ describe('readHeaderOptions', () => {
     expect(readHeaderOptions(undefined, 'Journal')).toEqual({
       logoWidth: null, mobileLogoWidth: null, sticky: false, showSearch: true, showAccount: true, showWishlist: true,
       showShopMenu: true, shopLabel: 'Shop', includePagesInNav: true, showDefaultBlogLink: true, blogLabel: 'Journal',
-      headerStyle: 'standard', navAlignment: 'left', logoPosition: 'left', menuPosition: 'beside', bgColor: null, textColor: null, paddingDelta: 0, showDivider: true,
+      headerStyle: 'standard', navAlignment: 'left', logoPosition: 'left', menuPosition: 'beside', bgColor: null, textColor: null, transparentLogoUrl: null, logoTone: 'original', transparentLogoTone: 'original', paddingDelta: 0, showDivider: true,
       stickyMode: 'off', transparentOnHome: false, transparentTextColor: '#ffffff', navFontSize: 'md', navUppercase: false,
       navHoverStyle: 'none', searchStyle: 'icon', searchPosition: 'icons', iconsPosition: null, ctaPosition: null, cta: null, topBar: null,
       menuOverflow: 'more', showCart: true, iconSet: null, iconSize: 'md', iconStroke: 'regular', iconTooltips: true, iconLabels: 'none',
@@ -172,5 +172,26 @@ describe('logoDeliveryWidth', () => {
     expect(logoDeliveryWidth({ logoWidth: 100, mobileLogoWidth: null })).toBe(300);
     expect(logoDeliveryWidth({ logoWidth: 400, mobileLogoWidth: null })).toBe(1200);
     expect(logoDeliveryWidth({ logoWidth: 40, mobileLogoWidth: 40 })).toBe(240);
+  });
+});
+
+describe('header paint and logo choice (same in every theme)', () => {
+  const base = { bgColor: null, textColor: null, transparentTextColor: '#ffffff' };
+  it('see-through header: no background, the over-the-banner text colour', () => {
+    expect(headerPaint(base, { bg: '#fff', ink: '#111' }, true)).toEqual({ bg: 'transparent', fg: '#ffffff' });
+  });
+  it('solid header: seller colours win, then the theme', () => {
+    expect(headerPaint(base, { bg: '#fff', ink: '#111' }, false)).toEqual({ bg: '#fff', fg: '#111' });
+    expect(headerPaint({ ...base, bgColor: '#112233', textColor: '#ff0000' }, { bg: '#fff', ink: '#111' }, false)).toEqual({ bg: '#112233', fg: '#ff0000' });
+  });
+  it('a seller background with no text colour gets a readable text colour', () => {
+    expect(headerPaint({ ...base, bgColor: '#0b1b3a' }, { bg: '#fff', ink: '#111' }, false).fg).toBe('#ffffff');
+    expect(headerPaint({ ...base, bgColor: '#f5f5f5' }, { bg: '#fff', ink: '#111' }, false).fg).toBe('#161412');
+  });
+  it('logo: own picture and colour per state, falls back to the normal logo', () => {
+    const o = { transparentLogoUrl: 'https://x/white.png', logoTone: 'dark' as const, transparentLogoTone: 'original' as const };
+    expect(headerLogoChoice(null, 'https://x/store.png', o, true)).toEqual({ raw: 'https://x/white.png', filter: undefined });
+    expect(headerLogoChoice(null, 'https://x/store.png', o, false)).toEqual({ raw: 'https://x/store.png', filter: 'brightness(0)' });
+    expect(headerLogoChoice(null, 'https://x/store.png', { ...o, transparentLogoUrl: null, transparentLogoTone: 'light' }, true)).toEqual({ raw: 'https://x/store.png', filter: 'brightness(0) invert(1)' });
   });
 });

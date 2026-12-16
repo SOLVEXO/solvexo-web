@@ -26,7 +26,7 @@ import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { HeaderSlotRow } from '../../navigation/HeaderSlotRow';
 import { computeHeaderSlots } from '../../navigation/headerSlots';
 import { useHeaderScroll } from '../../navigation/useHeaderScroll';
-import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerPopupCss, headerPaint, headerLogoChoice, withLogoFilter, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { techTheme as t } from '../theme.config';
 import { TechSectionRenderer } from '../sections/TechSectionRenderer';
 import { techButtonStyle } from '../ui/techStyle';
@@ -200,8 +200,14 @@ export function TechNavbar() {
     return normalizeNavItems(auto, resolveLink, lookup, 'auto', locale);
   }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages]);
 
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
-  const logo = logoImageProps(o);
+  const paint = headerPaint(o, { bg: t.colors.bg, ink: t.colors.ink }, clearNow);
+  const lc = headerLogoChoice(header, store.logo, o, clearNow);
+  const logoUrl = logoSrc(lc.raw, logoDeliveryWidth(o));
+  const logo = withLogoFilter(logoImageProps(o), lc.filter);
+  // The slide-out menu always has the theme's own background, so it uses the normal (solid) logo.
+  const lcSolid = headerLogoChoice(header, store.logo, o, false);
+  const solidUrl = logoSrc(lcSolid.raw, logoDeliveryWidth(o));
+  const solidLogo = withLogoFilter(logoImageProps(o), lcSolid.filter);
   const accountTo = TokenStorage.isLoggedIn() ? '/account' : '/login';
   const openCart = () => (drawerMounted ? openDrawer() : navigate('/cart'));
   const wordmark = logoUrl
@@ -215,8 +221,8 @@ export function TechNavbar() {
   // A top bar shows when the seller set any of its content: header text/phone/email, hours or a showroom line.
   const bar: TopBarData | null = o.topBar ?? (t.topBarHours || t.topBarShowroom ? { text: null, phone: null, email: null, bg: null, color: null, items: [], size: 'md' as const } : null);
 
-  const logoLink = <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex shrink-0 items-center no-underline" style={{ color: t.colors.ink }}>{wordmark}</NavAnchor>;
-  const menuButton = <button type="button" className={`${iconBtn} lg:hidden`} aria-label={ts('nav.openMenu', 'Open menu')} onClick={() => setMobileOpen(true)} style={{ color: t.colors.ink }}><Menu size={22} /></button>;
+  const logoLink = <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex shrink-0 items-center no-underline" style={{ color: 'inherit' }}>{wordmark}</NavAnchor>;
+  const menuButton = <button type="button" className={`${iconBtn} lg:hidden`} aria-label={ts('nav.openMenu', 'Open menu')} onClick={() => setMobileOpen(true)} style={{ color: 'inherit' }}><Menu size={22} /></button>;
 
   const scrollMenu = o.menuOverflow !== 'wrap';
   const ctaRight = o.ctaPosition === 'right';
@@ -230,7 +236,7 @@ export function TechNavbar() {
       {desktopMenuItems(items, isMegaItem).map(item => (
         <div key={item.id} className="group relative" data-nav-group={item.id}
           {...hd.navItemProps(item.id, !header?.menuId)}>
-          <NavAnchor link={item.link} navStyle={item.style} className="tx-navlink inline-flex items-center gap-1 whitespace-nowrap py-3 text-sm font-medium no-underline" style={{ color: t.colors.ink }}>
+          <NavAnchor link={item.link} navStyle={item.style} className="tx-navlink inline-flex items-center gap-1 whitespace-nowrap py-3 text-sm font-medium no-underline" style={{ color: 'inherit' }}>
             {cased('menu', item.label)}<NavBadge badge={item.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} />{item.children.length > 0 && <ChevronDown size={13} aria-hidden />}
           </NavAnchor>
           {item.children.length > 0 && (
@@ -257,16 +263,16 @@ export function TechNavbar() {
 
   /** The search icon: opens the search bar (always visible from the large breakpoint in the search-first and centered layouts). */
   const searchToggle = o.showSearch && (
-    <HeaderIconButton kind="search" prefs={iconPrefs} skin={iconSkin} label={searchOpen ? ts('nav.closeSearch', 'Close search') : ts('nav.search', 'Search')} wrapClassName={searchFirst || centered ? 'lg:hidden' : undefined} className={iconBtn} style={{ color: searchOpen ? t.colors.accent : t.colors.ink }} expanded={searchOpen} onClick={() => setSearchOpen(s => !s)} glyph={searchOpen ? <X size={20} aria-hidden /> : undefined} />
+    <HeaderIconButton kind="search" prefs={iconPrefs} skin={iconSkin} label={searchOpen ? ts('nav.closeSearch', 'Close search') : ts('nav.search', 'Search')} wrapClassName={searchFirst || centered ? 'lg:hidden' : undefined} className={iconBtn} style={{ color: searchOpen ? t.colors.accent : 'inherit' }} expanded={searchOpen} onClick={() => setSearchOpen(s => !s)} glyph={searchOpen ? <X size={20} aria-hidden /> : undefined} />
   );
   const icons = (
     <div className="ms-auto flex items-center gap-0.5" {...hd.iconsProps}>
       {ctaRight && ctaLink && <span className="me-2 hidden lg:inline-flex">{ctaLink}</span>}
       <HeaderIconStyles />
       {searchToggle}
-      {o.showWishlist && <HeaderIconButton kind="wishlist" prefs={iconPrefs} skin={iconSkin} label={ts('nav.wishlist', 'Wishlist')} to="/wishlist" wrapClassName="hidden sm:inline-flex" className={iconBtn} style={{ color: t.colors.ink }} badge={badge(wishlistCount)} />}
-      {o.showCart && <HeaderIconButton kind="cart" prefs={iconPrefs} skin={iconSkin} label={cartCount > 0 ? ts('nav.cartTip', 'Cart ({{count}})', { count: cartCount }) : ts('nav.cart', 'Cart')} ariaLabel={ts('nav.cartAria', 'Cart, {{count}} items', { count: cartCount })} className={iconBtn} style={{ color: t.colors.ink }} onClick={openCart} badge={badge(cartCount)} />}
-      {o.showAccount && <HeaderIconButton kind="account" prefs={iconPrefs} skin={iconSkin} label={TokenStorage.isLoggedIn() ? ts('nav.account', 'Account') : ts('nav.signIn', 'Sign in')} ariaLabel={ts('nav.account', 'Account')} to={accountTo} align="end" wrapClassName="hidden sm:inline-flex" className={iconBtn} style={{ color: t.colors.ink }} />}
+      {o.showWishlist && <HeaderIconButton kind="wishlist" prefs={iconPrefs} skin={iconSkin} label={ts('nav.wishlist', 'Wishlist')} to="/wishlist" wrapClassName="hidden sm:inline-flex" className={iconBtn} style={{ color: 'inherit' }} badge={badge(wishlistCount)} />}
+      {o.showCart && <HeaderIconButton kind="cart" prefs={iconPrefs} skin={iconSkin} label={cartCount > 0 ? ts('nav.cartTip', 'Cart ({{count}})', { count: cartCount }) : ts('nav.cart', 'Cart')} ariaLabel={ts('nav.cartAria', 'Cart, {{count}} items', { count: cartCount })} className={iconBtn} style={{ color: 'inherit' }} onClick={openCart} badge={badge(cartCount)} />}
+      {o.showAccount && <HeaderIconButton kind="account" prefs={iconPrefs} skin={iconSkin} label={TokenStorage.isLoggedIn() ? ts('nav.account', 'Account') : ts('nav.signIn', 'Sign in')} ariaLabel={ts('nav.account', 'Account')} to={accountTo} align="end" wrapClassName="hidden sm:inline-flex" className={iconBtn} style={{ color: 'inherit' }} />}
     </div>
   );
   const box = { maxWidth: t.layout.maxWidth, padding: `${padY}px ${t.layout.containerPadX}` };
@@ -327,12 +333,12 @@ export function TechNavbar() {
   return (
     <>
       {t.topBar && bar && <TopBar bar={bar} />}
-      <header ref={el => scroll.attach(el)} className="relative" style={{ ...scroll.style, background: clearNow ? 'transparent' : t.colors.bg, color: clearNow ? o.transparentTextColor : t.colors.ink, borderBottom: clearNow ? '1px solid transparent' : `1px solid ${t.colors.border}`, fontFamily: t.fonts.body }}>
+      <header ref={el => scroll.attach(el)} className="relative" style={{ ...scroll.style, background: paint.bg, color: paint.fg, borderBottom: clearNow ? '1px solid transparent' : `1px solid ${t.colors.border}`, fontFamily: t.fonts.body }}>
       <style>{headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk })}</style>
         <div className="relative">{rows}{hd.zones}</div>
       </header>
       {(header?.sections?.length ?? 0) > 0 && <TechSectionRenderer sections={header?.sections ?? []} />}
-      <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} items={items} logo={wordmark} accountTo={accountTo} wishlistCount={wishlistCount} />
+      <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} items={items} logo={solidUrl ? <img src={solidUrl} alt={store.name} className={solidLogo.className} style={solidLogo.style} /> : wordmark} accountTo={accountTo} wishlistCount={wishlistCount} />
     </>
   );
 }

@@ -26,7 +26,7 @@ import { useHeaderScroll } from '../../navigation/useHeaderScroll';
 import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import { HeaderSlotRow } from '../../navigation/HeaderSlotRow';
 import { computeHeaderSlots } from '../../navigation/headerSlots';
-import { headerPopupCss, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
+import { headerPopupCss, headerPaint, headerLogoChoice, withLogoFilter, logoImageProps, logoDeliveryWidth, readHeaderOptions } from '../../navigation/headerOptions';
 import { svcTheme as t } from '../theme.config';
 import { SvcSectionRenderer } from '../sections/SvcSectionRenderer';
 import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
@@ -201,8 +201,14 @@ export function SvcNavbar() {
     return normalizeNavItems(auto, resolveLink, lookup, 'auto', locale);
   }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages]);
 
-  const logoUrl = logoSrc(header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : store.logo, logoDeliveryWidth(o));
-  const logo = logoImageProps(o);
+  const paint = headerPaint(o, { bg: t.colors.bg, ink: t.colors.ink }, clearNow);
+  const lc = headerLogoChoice(header, store.logo, o, clearNow);
+  const logoUrl = logoSrc(lc.raw, logoDeliveryWidth(o));
+  const logo = withLogoFilter(logoImageProps(o), lc.filter);
+  // The slide-out menu keeps the theme's own background, so it always uses the normal (solid) logo.
+  const lcSolid = headerLogoChoice(header, store.logo, o, false);
+  const solidUrl = logoSrc(lcSolid.raw, logoDeliveryWidth(o));
+  const solidLogo = withLogoFilter(logoImageProps(o), lcSolid.filter);
   const accountTo = TokenStorage.isLoggedIn() ? '/account' : '/login';
   const openCart = () => (drawerMounted ? openDrawer() : navigate('/cart'));
   const wordmark = logoUrl
@@ -216,8 +222,8 @@ export function SvcNavbar() {
   // A top bar shows when the seller set any of its content: header text/phone/email, hours or a showroom line.
   const bar: TopBarData | null = o.topBar ?? (t.topBarHours || t.topBarShowroom ? { text: null, phone: null, email: null, bg: null, color: null, items: [], size: 'md' as const } : null);
 
-  const logoLink = <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex shrink-0 items-center no-underline" style={{ color: t.colors.ink }}>{wordmark}</NavAnchor>;
-  const menuButton = <button type="button" className={`${iconBtn} lg:hidden`} aria-label={ts('nav.openMenu', 'Open menu')} onClick={() => setMobileOpen(true)} style={{ color: t.colors.ink }}><Menu size={22} /></button>;
+  const logoLink = <NavAnchor link={resolveLink(header?.logoLink ?? { linkType: 'home' })} className="flex shrink-0 items-center no-underline" style={{ color: 'inherit' }}>{wordmark}</NavAnchor>;
+  const menuButton = <button type="button" className={`${iconBtn} lg:hidden`} aria-label={ts('nav.openMenu', 'Open menu')} onClick={() => setMobileOpen(true)} style={{ color: 'inherit' }}><Menu size={22} /></button>;
 
   const scrollMenu = o.menuOverflow !== 'wrap';
   const custom = header?.logoPosition != null || header?.menuPosition != null || header?.navAlignment != null || header?.iconsPosition != null || header?.ctaPosition != null;
@@ -233,7 +239,7 @@ export function SvcNavbar() {
       {desktopMenuItems(items, isMegaItem).map(item => (
         <div key={item.id} className="group relative" data-nav-group={item.id}
           {...hd.navItemProps(item.id, !header?.menuId)}>
-          <NavAnchor link={item.link} navStyle={item.style} className="sv-navlink inline-flex items-center gap-1 whitespace-nowrap px-3.5 py-2 text-sm font-semibold no-underline" style={{ color: t.colors.ink }}>
+          <NavAnchor link={item.link} navStyle={item.style} className="sv-navlink inline-flex items-center gap-1 whitespace-nowrap px-3.5 py-2 text-sm font-semibold no-underline" style={{ color: 'inherit' }}>
             {cased('menu', item.label)}<NavBadge badge={item.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} />{item.children.length > 0 && <ChevronDown size={13} aria-hidden />}
           </NavAnchor>
           {item.children.length > 0 && (
@@ -261,16 +267,16 @@ export function SvcNavbar() {
 
   /** The search icon: opens the search bar (always visible from the large breakpoint in the search-first and centered layouts). */
   const searchToggle = o.showSearch && (
-    <HeaderIconButton kind="search" prefs={iconPrefs} skin={iconSkin} label={searchOpen ? ts('nav.closeSearch', 'Close search') : ts('nav.search', 'Search')} wrapClassName={searchFirst || centered ? 'lg:hidden' : undefined} className={iconBtn} style={{ color: searchOpen ? t.colors.accent : t.colors.ink }} expanded={searchOpen} onClick={() => setSearchOpen(s => !s)} glyph={searchOpen ? <X size={20} aria-hidden /> : undefined} />
+    <HeaderIconButton kind="search" prefs={iconPrefs} skin={iconSkin} label={searchOpen ? ts('nav.closeSearch', 'Close search') : ts('nav.search', 'Search')} wrapClassName={searchFirst || centered ? 'lg:hidden' : undefined} className={iconBtn} style={{ color: searchOpen ? t.colors.accent : 'inherit' }} expanded={searchOpen} onClick={() => setSearchOpen(s => !s)} glyph={searchOpen ? <X size={20} aria-hidden /> : undefined} />
   );
   const icons = (
     <div className="ms-auto flex items-center gap-0.5" {...hd.iconsProps}>
       <HeaderIconStyles />
       {ctaRight && ctaLink && <span className="me-2 hidden lg:inline-flex">{ctaLink}</span>}
       {searchToggle}
-      {o.showWishlist && <HeaderIconButton kind="wishlist" prefs={iconPrefs} skin={iconSkin} label={ts('nav.wishlist', 'Wishlist')} to="/wishlist" wrapClassName="hidden sm:inline-flex" className={iconBtn} style={{ color: t.colors.ink }} badge={badge(wishlistCount)} />}
-      {o.showCart && <HeaderIconButton kind="cart" prefs={iconPrefs} skin={iconSkin} label={cartCount > 0 ? ts('nav.cartTip', 'Cart ({{count}})', { count: cartCount }) : ts('nav.cart', 'Cart')} ariaLabel={ts('nav.cartAria', 'Cart, {{count}} items', { count: cartCount })} className={iconBtn} style={{ color: t.colors.ink }} onClick={openCart} badge={badge(cartCount)} />}
-      {o.showAccount && <HeaderIconButton kind="account" prefs={iconPrefs} skin={iconSkin} label={TokenStorage.isLoggedIn() ? ts('nav.account', 'Account') : ts('nav.signIn', 'Sign in')} ariaLabel={ts('nav.account', 'Account')} to={accountTo} align="end" wrapClassName="hidden sm:inline-flex" className={iconBtn} style={{ color: t.colors.ink }} />}
+      {o.showWishlist && <HeaderIconButton kind="wishlist" prefs={iconPrefs} skin={iconSkin} label={ts('nav.wishlist', 'Wishlist')} to="/wishlist" wrapClassName="hidden sm:inline-flex" className={iconBtn} style={{ color: 'inherit' }} badge={badge(wishlistCount)} />}
+      {o.showCart && <HeaderIconButton kind="cart" prefs={iconPrefs} skin={iconSkin} label={cartCount > 0 ? ts('nav.cartTip', 'Cart ({{count}})', { count: cartCount }) : ts('nav.cart', 'Cart')} ariaLabel={ts('nav.cartAria', 'Cart, {{count}} items', { count: cartCount })} className={iconBtn} style={{ color: 'inherit' }} onClick={openCart} badge={badge(cartCount)} />}
+      {o.showAccount && <HeaderIconButton kind="account" prefs={iconPrefs} skin={iconSkin} label={TokenStorage.isLoggedIn() ? ts('nav.account', 'Account') : ts('nav.signIn', 'Sign in')} ariaLabel={ts('nav.account', 'Account')} to={accountTo} align="end" wrapClassName="hidden sm:inline-flex" className={iconBtn} style={{ color: 'inherit' }} />}
     </div>
   );
   const box = { padding: `${padY}px 10px ${padY}px 22px` };
@@ -333,12 +339,12 @@ export function SvcNavbar() {
   return (
     <>
       {t.topBar && bar && <TopBar bar={bar} />}
-      <header ref={el => scroll.attach(el)} className="sv-header" data-clear={clearNow ? '1' : undefined} style={{ ...scroll.style, color: clearNow ? o.transparentTextColor : t.colors.ink, fontFamily: t.fonts.body }}>
+      <header ref={el => scroll.attach(el)} className="sv-header" data-clear={clearNow ? '1' : undefined} style={{ ...scroll.style, color: paint.fg, fontFamily: t.fonts.body }}>
       <style>{headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk })}</style>
-        <div className={tall ? 'sv-dock sv-dock-tall' : 'sv-dock'} style={{ maxWidth: t.layout.maxWidth, position: 'relative' }}>{rows}{hd.zones}</div>
+        <div className={tall ? 'sv-dock sv-dock-tall' : 'sv-dock'} style={{ maxWidth: t.layout.maxWidth, position: 'relative', ...(o.bgColor && !clearNow ? { background: o.bgColor } : null) }}>{rows}{hd.zones}</div>
       </header>
       {(header?.sections?.length ?? 0) > 0 && <SvcSectionRenderer sections={header?.sections ?? []} />}
-      <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} items={items} logo={wordmark} accountTo={accountTo} wishlistCount={wishlistCount} />
+      <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} items={items} logo={solidUrl ? <img src={solidUrl} alt={store.name} className={solidLogo.className} style={solidLogo.style} /> : wordmark} accountTo={accountTo} wishlistCount={wishlistCount} />
     </>
   );
 }

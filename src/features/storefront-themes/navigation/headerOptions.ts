@@ -10,6 +10,9 @@ import type { TopStripData } from '@/features/storefront/chrome/ChromeTopStrip';
  * The retailer-controlled header settings, with every missing value read as "today's look" — a store saved
  * before these settings existed (or a public payload that omits them) renders exactly as it always did.
  */
+export type LogoTone = 'original' | 'dark' | 'light';
+const tone = (v: unknown): LogoTone => (v === 'dark' || v === 'light' ? v : 'original');
+
 export interface HeaderOptions {
   logoWidth: number | null;
   mobileLogoWidth: number | null;
@@ -29,6 +32,10 @@ export interface HeaderOptions {
   menuPosition: 'beside' | 'below';
   bgColor: string | null;
   textColor: string | null;
+  /** Optional separate logo while the header is see-through over the banner, and how each state recolours the logo. */
+  transparentLogoUrl: string | null;
+  logoTone: LogoTone;
+  transparentLogoTone: LogoTone;
   /** px added to the theme's own header padding (compact < 0). */
   paddingDelta: number;
   showDivider: boolean;
@@ -138,6 +145,9 @@ export function readHeaderOptions(header: Partial<StorefrontHeader> | null | und
     menuPosition: h.menuPosition === 'beside' || h.menuPosition === 'below' ? h.menuPosition : legacy === 'centered' ? 'below' : 'beside',
     bgColor: hex(h.bgColor),
     textColor: hex(h.textColor),
+    transparentLogoUrl: typeof h.transparentLogoUrl === 'string' && h.transparentLogoUrl.trim() ? h.transparentLogoUrl.trim() : null,
+    logoTone: tone(h.logoTone),
+    transparentLogoTone: tone(h.transparentLogoTone),
     paddingDelta: HEADER_PADDING[h.paddingY === 'compact' || h.paddingY === 'spacious' ? h.paddingY : 'normal'],
     showDivider: h.showDivider !== false,
     stickyMode: h.stickyMode === 'off' || h.stickyMode === 'always' || h.stickyMode === 'scroll-up' ? h.stickyMode : h.sticky === true ? 'always' : 'off',
@@ -207,6 +217,41 @@ export function logoImageProps(opts: Pick<HeaderOptions, 'logoWidth' | 'mobileLo
     className: 'h-auto max-w-full object-contain w-[var(--logo-w-m)] lg:w-[var(--logo-w)]',
     style: { '--logo-w': `${desktop}px`, '--logo-w-m': `${mobile}px` } as CSSProperties,
   };
+}
+
+/** Black or white text for a background colour (so a header the seller colours is always readable). */
+export function readableInk(bg: string): string {
+  const m = /^#([0-9a-f]{6})$/i.exec(bg);
+  if (!m) return '#161412';
+  const n = parseInt(m[1], 16);
+  const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return L > 0.45 ? '#161412' : '#ffffff';
+}
+
+/**
+ * The header's own paint, the same in every theme: the seller's colours win, then the theme's.
+ * While see-through over the banner there is no background and the text colour is the seller's "over the banner" colour.
+ * A seller background with no text colour gets a readable one automatically.
+ */
+export function headerPaint(o: Pick<HeaderOptions, 'bgColor' | 'textColor' | 'transparentTextColor'>, theme: { bg: string; ink: string }, clear: boolean): { bg: string; fg: string } {
+  if (clear) return { bg: 'transparent', fg: o.transparentTextColor };
+  const bg = o.bgColor ?? theme.bg;
+  return { bg, fg: o.textColor ?? (o.bgColor ? readableInk(o.bgColor) : theme.ink) };
+}
+
+const TONE_FILTER: Record<LogoTone, string | undefined> = { original: undefined, dark: 'brightness(0)', light: 'brightness(0) invert(1)' };
+
+/** Which logo picture to draw and how to recolour it: the see-through header can have its own picture, and each state can force black or white. */
+export function headerLogoChoice(header: Partial<StorefrontHeader> | null | undefined, storeLogo: string | null | undefined, o: Pick<HeaderOptions, 'transparentLogoUrl' | 'logoTone' | 'transparentLogoTone'>, clear: boolean): { raw: string | null | undefined; filter: string | undefined } {
+  const main = header?.logoSource === 'custom' && header.customLogoUrl ? header.customLogoUrl : storeLogo;
+  return clear
+    ? { raw: o.transparentLogoUrl ?? main, filter: TONE_FILTER[o.transparentLogoTone] }
+    : { raw: main, filter: TONE_FILTER[o.logoTone] };
+}
+
+export function withLogoFilter(props: { className: string; style?: CSSProperties }, filter: string | undefined): { className: string; style?: CSSProperties } {
+  return filter ? { ...props, style: { ...props.style, filter } } : props;
 }
 
 export interface FooterOptions {

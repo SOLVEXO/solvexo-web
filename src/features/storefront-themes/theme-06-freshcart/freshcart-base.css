@@ -150,3 +150,6 @@ article[data-fx-align='center'] .lb-card-body :is(p.flex, ul.flex, div.flex.item
   .fc-row[data-icons='left'] .fc-actions { order: -1; margin-inline: 0 1rem; }
   .fc-row[data-icons='left'][data-logo='center'] .fc-actions, .fc-row[data-icons='left'][data-logo='right'] .fc-actions { order: -1; margin-inline: 0 1rem; }
 }
+
+/* Seller's own header colours / see-through header: menu and icons follow the header's colour instead of the fixed grays. */
+.fc-paint .fc-nav a, .fc-paint .fc-actions > a, .fc-paint .fc-actions > button, .fc-paint .fc-actions > div > button, .fc-paint .fc-actions > div > a { color: inherit; }
