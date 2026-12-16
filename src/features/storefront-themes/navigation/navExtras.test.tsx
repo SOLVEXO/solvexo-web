@@ -31,13 +31,13 @@ describe('normalizeNavItems: badge, columns, promos', () => {
     expect(top.children[0].badge?.text).toBe('Hot');
   });
 
-  it('mega columns: 2 to 6 only (0 = the theme\'s own setting)', () => {
+  it('mega columns: 2 to 8 only (0 = the theme\'s own setting)', () => {
     const cols = (n: number | null | undefined) => norm([{ label: 'A', linkType: 'home', megaColumns: n }])[0].megaColumns;
     expect(cols(4)).toBe(4);
-    expect([cols(0), cols(1), cols(7), cols(null), cols(undefined)]).toEqual([0, 0, 0, 0, 0]);
+    expect([cols(0), cols(1), cols(9), cols(null), cols(undefined)]).toEqual([0, 0, 0, 0, 0]);
   });
 
-  it('promo cards: resolved links, https images only, at most four, empty ones dropped', () => {
+  it('promo cards: resolved links, https images only, empty ones dropped', () => {
     const [top] = norm([{
       label: 'Shop', linkType: 'home', menuStyle: 'mega',
       megaPromos: [
@@ -46,13 +46,13 @@ describe('normalizeNavItems: badge, columns, promos', () => {
         { text: 'no picture and no title' },
         { title: 'third' },
         { title: 'fourth' },
-        { title: 'fifth is cut' },
+        { title: 'fifth' },
       ],
     }]);
-    // only the first four are considered; the one with no picture and no title is dropped
-    expect(top.promos).toHaveLength(3);
-    expect(top.promos!.map(p => p.title)).toEqual(['Summer', 'No image shown', 'third']);
-    expect(top.promos![0]).toEqual({ imageUrl: 'https://cdn.x/a.jpg', title: 'Summer', text: 'Up to 50%', buttonLabel: 'Shop', link: { to: '/sale' } });
+    // the one with no picture and no title is dropped
+    expect(top.promos).toHaveLength(5);
+    expect(top.promos!.map(p => p.title)).toEqual(['Summer', 'No image shown', 'third', 'fourth', 'fifth']);
+    expect(top.promos![0]).toEqual({ imageUrl: 'https://cdn.x/a.jpg', title: 'Summer', text: 'Up to 50%', buttonLabel: 'Shop', badge: '', link: { to: '/sale' } });
     expect(top.promos![1].imageUrl).toBeNull();
   });
 });

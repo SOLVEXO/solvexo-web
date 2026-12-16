@@ -58,10 +58,10 @@ describe('automatic mega sources', () => {
     const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', menuStyle: 'mega', megaSource: 'categories' }], resolve, lookup);
     expect(item.children[0].link.to).toBe('/category/shoes');
   });
-  it('reads layout, height and View all, and keeps up to 4 promo cards', () => {
+  it('reads layout, height and View all, and keeps up to 12 promo cards', () => {
     const promo = { imageUrl: 'https://x.com/a.jpg', title: 't' };
     const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', menuStyle: 'mega', megaLayout: 'grid', megaMaxHeight: 420, megaViewAll: true, megaPromos: [promo, promo, promo, promo, promo] }], resolve);
-    expect([item.megaLayout, item.megaMaxHeight, item.megaViewAll, item.promos?.length]).toEqual(['grid', 420, true, 4]);
+    expect([item.megaLayout, item.megaMaxHeight, item.megaViewAll, item.promos?.length]).toEqual(['grid', 420, true, 5]);
   });
   it('ignores an out-of-range height and an unknown layout', () => {
     const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', megaLayout: 'spiral' as never, megaMaxHeight: 50 }], resolve);

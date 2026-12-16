@@ -232,7 +232,7 @@ export function FashionNavbar() {
                             )}
                             <MegaViewAll item={item} tokens={tok} />
                             </div>
-                            <MegaPromoCards promos={item.promos} tokens={tok} />
+                            <MegaPromoCards promos={item.promos} side={item.megaPromoSide} tokens={tok} />
                             {item.imageUrl && t.mega.featured && (
                               <NavAnchor link={item.link} navStyle={item.style} className="relative hidden shrink-0 self-stretch overflow-hidden no-underline lg:block" style={{ width: 300, minHeight: 240, borderRadius: 16, background: t.colors.bgAlt }}>
                                 <img src={item.imageUrl} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />

@@ -90,14 +90,14 @@ describe('MegaExtrasField', () => {
     fireEvent.click(screen.getByText('upload picture'));
     expect(screen.queryByRole('alert')).toBeNull();
     const inputs = screen.getAllByRole('textbox');
-    fireEvent.change(inputs[0], { target: { value: 'Summer sale' } });
-    fireEvent.change(inputs[1], { target: { value: 'Up to 50% off' } });
-    fireEvent.change(inputs[2], { target: { value: 'Shop now' } });
+    fireEvent.change(inputs[2], { target: { value: 'Summer sale' } });
+    fireEvent.change(inputs[3], { target: { value: 'Up to 50% off' } });
+    fireEvent.change(inputs[5], { target: { value: 'Shop now' } });
     const last = spy.mock.calls.at(-1)![0] as NavExtrasValue;
     expect(last.megaPromos).toEqual([{ imageUrl: 'https://cdn.example.com/up.jpg', title: 'Summer sale', text: 'Up to 50% off', buttonLabel: 'Shop now', link: null }]);
   });
 
-  it('a card is a link only when asked; at most four cards; a card can be removed', () => {
+  it('a card is a link only when asked; a card can be removed', () => {
     const spy = mount({ megaPromos: [{ title: 'A' }] });
     fireEvent.click(screen.getByLabelText('The card is a link'));
     expect(((spy.mock.calls.at(-1)![0] as NavExtrasValue).megaPromos![0]).link).toEqual({ linkType: 'home' });
@@ -106,14 +106,14 @@ describe('MegaExtrasField', () => {
     expect((spy.mock.calls.at(-1)![0] as NavExtrasValue).megaPromos).toEqual([]);
   });
 
-  it('four cards is the limit', () => {
-    mount({ megaPromos: [{ title: 'A' }, { title: 'B' }, { title: 'C' }, { title: 'D' }] });
-    expect(screen.queryByText('Add a promo card')).toBeNull();
+  it('cards are not capped at four', () => {
+    mount({ megaPromos: [{ title: 'A' }, { title: 'B' }, { title: 'C' }, { title: 'D' }, { title: 'E' }] });
+    expect(screen.getByText('Add a promo card')).toBeTruthy();
   });
 
   it('typing markup into a card text is stripped', () => {
     const spy = mount({ megaPromos: [{ title: 'A' }] });
-    fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: '<script>x' } });
+    fireEvent.change(screen.getAllByRole('textbox')[2], { target: { value: '<script>x' } });
     expect(((spy.mock.calls.at(-1)![0] as NavExtrasValue).megaPromos![0]).title).toBe('scriptx');
   });
 });
