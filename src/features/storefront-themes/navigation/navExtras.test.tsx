@@ -37,17 +37,21 @@ describe('normalizeNavItems: badge, columns, promos', () => {
     expect([cols(0), cols(1), cols(7), cols(null), cols(undefined)]).toEqual([0, 0, 0, 0, 0]);
   });
 
-  it('promo cards: resolved links, https images only, at most two, empty ones dropped', () => {
+  it('promo cards: resolved links, https images only, at most four, empty ones dropped', () => {
     const [top] = norm([{
       label: 'Shop', linkType: 'home', menuStyle: 'mega',
       megaPromos: [
         { imageUrl: 'https://cdn.x/a.jpg', title: ' Summer ', text: 'Up to 50%', buttonLabel: 'Shop', link: { linkType: 'page', pageSlug: 'sale' } },
         { imageUrl: 'javascript:alert(1)', title: 'No image shown' },
         { text: 'no picture and no title' },
-        { title: 'third is cut' },
+        { title: 'third' },
+        { title: 'fourth' },
+        { title: 'fifth is cut' },
       ],
     }]);
-    expect(top.promos).toHaveLength(2);
+    // only the first four are considered; the one with no picture and no title is dropped
+    expect(top.promos).toHaveLength(3);
+    expect(top.promos!.map(p => p.title)).toEqual(['Summer', 'No image shown', 'third']);
     expect(top.promos![0]).toEqual({ imageUrl: 'https://cdn.x/a.jpg', title: 'Summer', text: 'Up to 50%', buttonLabel: 'Shop', link: { to: '/sale' } });
     expect(top.promos![1].imageUrl).toBeNull();
   });

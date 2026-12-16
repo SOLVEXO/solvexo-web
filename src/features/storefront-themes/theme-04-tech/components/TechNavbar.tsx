@@ -14,7 +14,9 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { TokenStorage } from '@/api/services/auth';
 import { useCartDrawer } from '../../cartDrawerContext';
-import { buildNavImageLookup, isMegaItem, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
+import { MegaViewAll, SharedMegaBody, megaPanelStyle, megaWidthStyle, usesSharedMegaLayout } from '../../navigation/MegaLayouts';
+import { blocksNeedSources, buildMegaColumns, buildNavImageLookup, isMegaLetter, isMegaItem, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
+import { useNavSources } from '../../navigation/useNavSources';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavScrollRow } from '../../navigation/NavScrollRow';
 import { NavBadge } from '../../navigation/NavBadge';
@@ -52,16 +54,16 @@ function TopBar({ bar }: { bar: TopBarData }) {
 
 /** Two-level mega panel: first-level links on the left, the hovered link's own children on the right. The menu allows 3 levels in total. */
 function MegaColumns({ item }: { item: ResolvedStorefrontNavItem }) {
-  const cols = item.children;
+  const cols = buildMegaColumns(item, t.megaColumns || 4);
   const perRow = item.megaColumns || t.megaColumns || Math.min(Math.max(cols.length, 1), 6);
   return (
-    <div data-nav-card className="tx-pop" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, color: t.colors.ink, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)' }}>
+    <div data-nav-card className="tx-pop" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, color: t.colors.ink, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', ...megaPanelStyle(item) }}>
       <div className="grid gap-x-8 gap-y-6 p-6" style={{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))${item.promos?.length ? ' 260px' : ''}${t.megaFeatured && item.imageUrl ? ' 260px' : ''}` }}>
         {cols.map(c => (
           <div key={c.id} className="min-w-0">
-            <NavAnchor link={c.link} navStyle={c.style} className="block pb-2 text-sm font-semibold no-underline" style={{ color: t.colors.ink, borderBottom: `2px solid ${t.colors.accent}` }}>{cased('megaHeading', c.label)}<NavBadge badge={c.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
+            {c.title && <NavAnchor link={c.link} navStyle={c.style} className="block pb-2 text-sm font-semibold no-underline" style={{ color: t.colors.ink, borderBottom: `2px solid ${t.colors.accent}` }}>{cased('megaHeading', c.title)}<NavBadge badge={c.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>}
             <ul className="m-0 mt-2 list-none p-0">
-              {c.children.map(g => <li key={g.id}><NavAnchor link={g.link} navStyle={g.style} className="block py-1.5 text-sm no-underline hover:underline" style={{ color: t.colors.inkMuted }}>{cased('megaLink', g.label)}<NavBadge badge={g.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor></li>)}
+              {c.links.map(g => isMegaLetter(g) ? <li key={`l-${g.letter}`} aria-hidden className="pt-1 text-xs font-semibold uppercase tracking-wider opacity-60">{g.letter}</li> : <li key={g.id}><NavAnchor link={g.link} navStyle={g.style} className="block py-1.5 text-sm no-underline hover:underline" style={{ color: t.colors.inkMuted }}>{cased('megaLink', g.label)}<NavBadge badge={g.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor></li>)}
             </ul>
           </div>
         ))}
@@ -73,43 +75,30 @@ function MegaColumns({ item }: { item: ResolvedStorefrontNavItem }) {
           </NavAnchor>
         )}
       </div>
+      <div className="px-6 pb-4"><MegaViewAll item={item} tokens={megaTokens()} /></div>
     </div>
   );
 }
 
-function MegaPanel({ item }: { item: ResolvedStorefrontNavItem }) {
-  return t.megaStyle === 'columns' ? <MegaColumns item={item} /> : <MegaSidebar item={item} />;
+/** The theme's colours for the layouts every theme shares (picture grid, sidebar, promo cards, "View all"). */
+function megaTokens() {
+  return { ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, bg: t.colors.bg, bgAlt: t.colors.bgAlt, accent: t.colors.accent, accentInk: t.colors.accentInk, radius: parseInt(t.cardRadiusPx, 10) || 0, fontDisplay: t.fonts.display };
 }
 
-function MegaSidebar({ item }: { item: ResolvedStorefrontNavItem }) {
-  const [active, setActive] = useState(() => item.children.find(c => c.children.length > 0)?.id ?? item.children[0]?.id);
-  const current = item.children.find(c => c.id === active) ?? item.children[0];
+/** Picture grid or sidebar (chosen on the item, or this theme's own default for a plain-columns item), drawn by the shared layouts. */
+function MegaSharedCard({ item }: { item: ResolvedStorefrontNavItem }) {
+  const tok = megaTokens();
+  const body: ResolvedStorefrontNavItem = item.megaLayout === 'grid' || item.megaLayout === 'sidebar' ? item : { ...item, megaLayout: 'sidebar' };
   return (
-    <div data-nav-card className="tx-pop" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, color: t.colors.ink, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)' }}>
-      <div className="grid" style={{ gridTemplateColumns: `280px 1fr${item.promos?.length ? ' 260px' : ''}${t.megaFeatured && item.imageUrl ? ' 280px' : ''}`, minHeight: 220 }}>
-        <ul className="m-0 list-none p-0" style={{ borderRight: `1px solid ${t.colors.border}` }}>
-          {item.children.map(c => (
-            <li key={c.id} onMouseEnter={() => setActive(c.id)}>
-              <NavAnchor link={c.link} navStyle={c.style} onFocus={() => setActive(c.id)} className="flex items-center justify-between px-6 py-3 text-sm font-semibold no-underline"
-                style={{ color: t.colors.ink, background: c.id === current?.id ? t.colors.bgAlt : 'transparent' }}>
-                {c.label}<NavBadge badge={c.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} />{c.children.length > 0 && <ChevronRight size={14} aria-hidden className="tx-flip-rtl" />}
-              </NavAnchor>
-            </li>
-          ))}
-        </ul>
-        <ul className="m-0 grid list-none content-start gap-x-6 p-6 sm:grid-cols-2">
-          {current?.children.map(g => (
-            <li key={g.id}>
-              <NavAnchor link={g.link} navStyle={g.style} className="block py-2 text-sm no-underline hover:underline" style={{ color: t.colors.ink }}>{cased('megaLink', g.label)}<NavBadge badge={g.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
-            </li>
-          ))}
-          {current && current.children.length === 0 && (
-            <li><NavAnchor link={current.link} navStyle={current.style} className="block py-2 text-sm font-semibold no-underline hover:underline" style={{ color: t.colors.accent }}>{ts('pg.shop_now', 'Shop now')}</NavAnchor></li>
-          )}
-        </ul>
-        <MegaPromoCards promos={item.promos} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, bg: t.colors.bg, bgAlt: t.colors.bgAlt, accent: t.colors.accent, accentInk: t.colors.accentInk, radius: parseInt(t.cardRadiusPx, 10) || 0, fontDisplay: t.fonts.display }} />
+    <div data-nav-card className="tx-pop" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, color: t.colors.ink, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', ...megaPanelStyle(item) }}>
+      <div className="flex gap-6 p-6">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <SharedMegaBody item={body} tokens={tok} />
+          <MegaViewAll item={item} tokens={tok} />
+        </div>
+        <MegaPromoCards promos={item.promos} tokens={tok} />
         {t.megaFeatured && item.imageUrl && (
-          <NavAnchor link={item.link} navStyle={item.style} className="relative hidden overflow-hidden no-underline lg:block" style={{ background: t.colors.bgAlt }}>
+          <NavAnchor link={item.link} navStyle={item.style} className="relative hidden w-[260px] shrink-0 overflow-hidden no-underline lg:block" style={{ background: t.colors.bgAlt, minHeight: 180 }}>
             <img src={item.imageUrl} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
             <span className="absolute inset-x-0 bottom-0 p-4 text-sm font-semibold" style={{ background: 'linear-gradient(transparent, rgba(2,2,3,.65))', color: '#fff' }}>{item.label}</span>
           </NavAnchor>
@@ -117,6 +106,11 @@ function MegaSidebar({ item }: { item: ResolvedStorefrontNavItem }) {
       </div>
     </div>
   );
+}
+
+function MegaPanel({ item }: { item: ResolvedStorefrontNavItem }) {
+  const shared = usesSharedMegaLayout(item) || (item.megaLayout === 'columns' && t.megaStyle !== 'columns');
+  return shared ? <MegaSharedCard item={item} /> : <MegaColumns item={item} />;
 }
 
 const deskLook = {
@@ -189,8 +183,9 @@ export function TechNavbar() {
   const editing = useInlineEditActive();
   const hd = useHeaderDrag();
   const ruleCtx = useNavRuleContext(!!header?.blocks?.some(b => b.type === 'nav_link' && navHasSchedule([b.settings as StorefrontNavItemSettings])));
+  const sources = useNavSources(store.storeId, blocksNeedSources(header?.blocks));
   const items: ResolvedStorefrontNavItem[] = useMemo(() => {
-    const lookup = buildNavImageLookup([], collections);
+    const lookup = buildNavImageLookup([], collections, sources);
     const authored = (header?.blocks ?? []).filter(b => b.type === 'nav_link' && b.enabled !== false);
     if (authored.length > 0) return normalizeNavItems(authored.map(b => b.settings as StorefrontNavItemSettings), resolveLink, lookup, 'nav', locale, editing ? undefined : ruleCtx);
     const auto: StorefrontNavItemSettings[] = [];
@@ -198,7 +193,7 @@ export function TechNavbar() {
     if (o.includePagesInNav) pages.filter(p => p.showInNav).forEach(p => auto.push({ label: p.title, linkType: 'page', pageSlug: p.slug }));
     if (o.showDefaultBlogLink) auto.push({ label: o.blogLabel, linkType: 'blog' });
     return normalizeNavItems(auto, resolveLink, lookup, 'auto', locale);
-  }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages]);
+  }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages, sources]);
 
   const paint = headerPaint(o, { bg: t.colors.bg, ink: t.colors.ink }, clearNow);
   const lc = headerLogoChoice(header, store.logo, o, clearNow);
@@ -240,7 +235,7 @@ export function TechNavbar() {
             {cased('menu', item.label)}<NavBadge badge={item.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} />{item.children.length > 0 && <ChevronDown size={13} aria-hidden />}
           </NavAnchor>
           {item.children.length > 0 && (
-            <div data-nav-panel className={`invisible absolute start-0 top-full z-50 pt-1 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${isMegaItem(item) ? 'w-[min(920px,92vw)]' : 'min-w-[220px]'}`}>
+            <div data-nav-panel style={isMegaItem(item) ? megaWidthStyle(item) : undefined} className={`invisible absolute start-0 top-full z-50 pt-1 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${isMegaItem(item) ? 'w-[min(920px,92vw)]' : 'min-w-[220px]'}`}>
               {isMegaItem(item) ? <MegaPanel item={item} /> : (
                 <ul data-nav-card className="tx-pop m-0 list-none p-2" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', ...deskPanel() }}>
                   {mobileMenuOptions.desktopCustom ? <DesktopSubMenu items={item.children} parent={item} look={deskLook} card={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', color: t.colors.ink }} /> : item.children.map(c => (

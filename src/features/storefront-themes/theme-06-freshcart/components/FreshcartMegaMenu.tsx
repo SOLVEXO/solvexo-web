@@ -5,7 +5,12 @@ import { ts } from '@/utils/tStatic';
 import type { ResolvedStorefrontNavItem } from '@/features/storefront/StorefrontContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavBadge } from '../../navigation/NavBadge';
+import { SharedMegaBody, megaPanelStyle, megaWidthStyle } from '../../navigation/MegaLayouts';
+import { buildMegaColumns, isMegaLetter } from '../../navigation/megaNav';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
+
+/** This theme's colours for the picture grid and promo cards. */
+const TOK = { ink: '#1F2937', inkMuted: '#6B7280', border: '#E5E7EB', bg: '#ffffff', bgAlt: '#F3F4F6', accent: '#1F2937', accentInk: '#ffffff', radius: 24 };
 
 /** Mega menu like freshcart.pt: parent items on the left (underline slides in on hover), the chosen parent's groups in the middle (a link's arrow fades in on hover), its photo on the right. Always mounted so it can fade in/out. */
 export function FreshcartMegaMenu({ items, activeId, onClose }: { items: ResolvedStorefrontNavItem[]; activeId: string | null; onClose: () => void }) {
@@ -16,17 +21,12 @@ export function FreshcartMegaMenu({ items, activeId, onClose }: { items: Resolve
   const picked = hover.from === activeId ? hover.id : null;
   const current = parents.find(i => i.id === (picked ?? activeId)) ?? parents[0];
 
-  const groups = current ? current.children.filter(c => c.children.length > 0) : [];
-  const loose = current ? current.children.filter(c => c.children.length === 0) : [];
-  const columns = current ? [
-    ...(loose.length > 0 ? [{ id: 'loose', title: current.label, badge: current.badge, link: current.link, style: current.style, links: loose }] : []),
-    ...groups.map(g => ({ id: g.id, title: g.label, badge: g.badge, link: g.link, style: g.style, links: g.children })),
-  ] : [];
+  const columns = current ? buildMegaColumns(current, 3) : [];
 
   return (
     <div className={`fc-mega ${visible ? 'is-visible' : ''}`} aria-hidden={!visible}>
       {current && (
-        <div data-nav-card className="fc-mega-surface">
+        <div data-nav-card className="fc-mega-surface" style={current ? megaWidthStyle(current) : undefined}>
           <div className="flex w-1/5 shrink-0 flex-col gap-7 border-e border-[#E5E7EB] pe-6">
             {parents.map(it => (
               <button key={it.id} type="button" tabIndex={visible ? 0 : -1} className={`fc-parent ${it.id === current.id ? 'is-active' : ''}`}
@@ -39,13 +39,15 @@ export function FreshcartMegaMenu({ items, activeId, onClose }: { items: Resolve
             </a>
           </div>
 
-          <div className={`flex flex-col ps-10 ${current.imageUrl && !current.promos?.length ? 'w-3/5' : 'flex-1'}`}>
+          <div className={`flex flex-col ps-10 ${current.imageUrl && !current.promos?.length ? 'w-3/5' : 'flex-1'}`} style={megaPanelStyle(current)}>
           <div className="grid grid-cols-2 content-start gap-x-10 gap-y-8 xl:grid-cols-3" style={current.megaColumns ? { gridTemplateColumns: `repeat(${current.megaColumns}, minmax(0, 1fr))` } : undefined}>
             {columns.map(col => (
               <div key={col.id} className="flex flex-col gap-2">
-                <NavAnchor link={col.link} navStyle={col.style} onClick={onClose} className="fc-childtitle" style={textCaseOf('megaHeading') ? { textTransform: 'none' } : undefined} tabIndex={visible ? 0 : -1}>{cased('megaHeading', col.title)}<NavBadge badge={col.badge} fallbackBg="#1F2937" fallbackInk="#ffffff" /></NavAnchor>
+                <NavAnchor link={col.link} navStyle={col.style} onClick={onClose} className="fc-childtitle" style={textCaseOf('megaHeading') ? { textTransform: 'none' } : undefined} tabIndex={visible ? 0 : -1}>{col.title ? cased('megaHeading', col.title) : null}<NavBadge badge={col.badge} fallbackBg="#1F2937" fallbackInk="#ffffff" /></NavAnchor>
                 <ul className="m-0 mt-1 flex list-none flex-col gap-2.5 p-0">
-                  {col.links.map(l => (
+                  {col.links.map(l => isMegaLetter(l) ? (
+                    <li key={`l-${l.letter}`} className="mt-1 text-xs font-semibold uppercase tracking-wider opacity-60" aria-hidden>{l.letter}</li>
+                  ) : (
                     <li key={l.id}>
                       <NavAnchor link={l.link} navStyle={l.style} onClick={onClose} className="fc-grand" tabIndex={visible ? 0 : -1}>
                         {cased('megaLink', l.label)}<NavBadge badge={l.badge} fallbackBg="#1F2937" fallbackInk="#ffffff" /><ArrowRight size={14} className="fc-arrow" aria-hidden />
@@ -63,7 +65,7 @@ export function FreshcartMegaMenu({ items, activeId, onClose }: { items: Resolve
           )}
           </div>
 
-          <div className="ps-6"><MegaPromoCards promos={current.promos} width={240} tokens={{ ink: '#1F2937', inkMuted: '#6B7280', border: '#E5E7EB', bg: '#ffffff', bgAlt: '#F3F4F6', accent: '#1F2937', accentInk: '#ffffff', radius: 24 }} /></div>
+          <div className="ps-6"><MegaPromoCards promos={current.promos} width={240} tokens={TOK} /></div>
           {current.imageUrl && (
             <div className="w-1/5 shrink-0 ps-5">
               <p className="m-0 mb-3 text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">{ts('ld.featured', 'Featured')}</p>

@@ -98,7 +98,7 @@ export function BlockFields({ type, settings, onChange, pageOptions, storeId, in
           </div>
           <MenuStyleField value={settings.menuStyle} onChange={menuStyle => set({ menuStyle })} hasChildren={children.length > 0} />
           <NavBadgeField value={settings} onChange={patch => set(patch)} />
-          {settings.menuStyle === 'mega' && children.length > 0 && (
+          {settings.menuStyle === 'mega' && (
             <MegaExtrasField value={settings} onChange={patch => set(patch)} storeId={storeId} pageOptions={pageOptions} />
           )}
           <NavRulesField value={settings} onChange={patch => set(patch)} />
