@@ -286,6 +286,12 @@ export const ENDPOINTS = {
     },
   },
 
+  BRANDS: {
+    PUBLIC: (storeId: string) => `/api/brands/public/${storeId}`,
+    LIST:   (storeId: string) => `/api/brands/${storeId}`,
+    DELETE: (storeId: string, brandId: string) => `/api/brands/${storeId}/${brandId}`,
+  },
+
   // ── COLLECTIONS (named, curated per-store product groupings) ────────────
   COLLECTIONS: {
     LIST:            (storeId: string) => `/api/collections/${storeId}`,

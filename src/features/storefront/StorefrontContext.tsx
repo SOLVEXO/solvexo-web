@@ -205,6 +205,7 @@ export interface StorefrontNavItemSettings extends StorefrontLinkSettings {
   megaSource?: 'none' | 'collections' | 'vendors' | 'categories' | null;
   /** Mega only: panel max height in px (0 / absent = the theme's own) and a "View all" link at the end. */
   megaMaxHeight?: number | null;
+  megaWidth?: number | null;
   megaViewAll?: boolean | null;
   megaPromos?: StorefrontMegaPromo[] | null;
   children?: StorefrontNavItemSettings[];
@@ -233,6 +234,7 @@ export interface ResolvedStorefrontNavItem {
   megaColumns?: number;
   megaLayout?: 'columns' | 'az' | 'grid' | 'sidebar';
   megaMaxHeight?: number;
+  megaWidth?: number;
   megaViewAll?: boolean;
   /** Mega promo cards (already resolved to real links). */
   promos?: ResolvedMegaPromo[];

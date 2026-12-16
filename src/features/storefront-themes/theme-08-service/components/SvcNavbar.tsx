@@ -14,7 +14,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { TokenStorage } from '@/api/services/auth';
 import { useCartDrawer } from '../../cartDrawerContext';
-import { MegaViewAll, SharedMegaBody, megaPanelStyle, usesSharedMegaLayout } from '../../navigation/MegaLayouts';
+import { MegaViewAll, SharedMegaBody, megaPanelStyle, megaWidthStyle, usesSharedMegaLayout } from '../../navigation/MegaLayouts';
 import { blocksNeedSources, buildMegaColumns, buildNavImageLookup, isMegaLetter, isMegaItem, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
 import { useNavSources } from '../../navigation/useNavSources';
 import { NavAnchor } from '../../navigation/NavAnchor';
@@ -238,7 +238,7 @@ export function SvcNavbar() {
             {cased('menu', item.label)}<NavBadge badge={item.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} />{item.children.length > 0 && <ChevronDown size={13} aria-hidden />}
           </NavAnchor>
           {item.children.length > 0 && (
-            <div data-nav-panel className={`invisible absolute start-0 top-full z-50 pt-1 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${isMegaItem(item) ? 'w-[min(920px,92vw)]' : 'min-w-[220px]'}`}>
+            <div data-nav-panel style={isMegaItem(item) ? megaWidthStyle(item) : undefined} className={`invisible absolute start-0 top-full z-50 pt-1 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${isMegaItem(item) ? 'w-[min(920px,92vw)]' : 'min-w-[220px]'}`}>
               {isMegaItem(item) ? <MegaPanel item={item} /> : (
                 <ul data-nav-card className="sv-pop m-0 list-none p-2" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', ...deskPanel() }}>
                   {mobileMenuOptions.desktopCustom ? <DesktopSubMenu items={item.children} parent={item} look={deskLook} card={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', color: t.colors.ink }} /> : item.children.map(c => (

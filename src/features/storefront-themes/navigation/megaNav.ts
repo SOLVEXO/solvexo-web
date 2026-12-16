@@ -16,13 +16,13 @@ export interface NavImageLookup {
   collection: Map<string, string>;
   /** The store's collections and brands (vendors), for a mega panel the seller set to fill itself. */
   collections: PublicCollectionSummary[];
-  vendors: { value: string; count: number }[];
+  vendors: { value: string; count: number; logoUrl?: string | null }[];
   categories: { id: string; name: string; slug: string; count: number }[];
 }
 
 /** What the navbar loads from the catalog for panels set to fill themselves (see useNavSources). */
 export interface NavCatalogSources {
-  vendors: { value: string; count: number }[];
+  vendors: { value: string; count: number; logoUrl?: string | null }[];
   categories: { id: string; name: string; slug: string; count: number }[];
 }
 
@@ -73,6 +73,7 @@ export function normalizeNavItems(
       imageUrl: item.imageUrl || linkedImage || null,
       badge: normalizeBadge(item),
       megaLayout: item.megaLayout === 'az' || item.megaLayout === 'grid' || item.megaLayout === 'sidebar' ? item.megaLayout : 'columns',
+      megaWidth: typeof item.megaWidth === 'number' && item.megaWidth >= 480 && item.megaWidth <= 1600 ? Math.round(item.megaWidth) : 0,
       megaMaxHeight: typeof item.megaMaxHeight === 'number' && item.megaMaxHeight >= 200 && item.megaMaxHeight <= 900 ? Math.round(item.megaMaxHeight) : 0,
       megaViewAll: item.megaViewAll === true,
       megaColumns: typeof item.megaColumns === 'number' && item.megaColumns >= 2 && item.megaColumns <= 6 ? Math.round(item.megaColumns) : 0,
@@ -88,7 +89,7 @@ function autoSourceChildren(item: StorefrontNavItemSettings, id: string, lookup:
   const leaf = (key: string, label: string, to: string, imageUrl: string | null = null): ResolvedStorefrontNavItem => ({ id: `${id}-${key}`, label, link: { to }, imageUrl, badge: null, children: [] });
   if (item.megaSource === 'collections') return lookup.collections.map(c => leaf(c._id, c.name, `/collections/${c.slug || c._id}`, c.image || null));
   if (item.megaSource === 'categories') return lookup.categories.map(c => leaf(c.id, c.name, `/category/${c.slug || c.id}`));
-  if (item.megaSource === 'vendors') return lookup.vendors.map(v => leaf(v.value, v.value, `/search?filter.p.vendor=${encodeURIComponent(v.value)}`));
+  if (item.megaSource === 'vendors') return lookup.vendors.map(v => leaf(v.value, v.value, `/search?filter.p.vendor=${encodeURIComponent(v.value)}`, v.logoUrl || null));
   return null;
 }
 

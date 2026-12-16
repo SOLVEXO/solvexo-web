@@ -19,6 +19,11 @@ export function megaPanelStyle(item: ResolvedStorefrontNavItem, fallback?: strin
   return max ? { maxHeight: max, overflowY: 'auto' } : {};
 }
 
+/** The seller's own panel width (px, never wider than the screen); nothing when they left it on the theme's own. */
+export function megaWidthStyle(item: ResolvedStorefrontNavItem): CSSProperties {
+  return item.megaWidth ? { width: `min(${item.megaWidth}px, 96vw)`, maxWidth: '96vw' } : {};
+}
+
 /** Does this item use one of the layouts drawn by this file (and not the columns)? */
 export const usesSharedMegaLayout = (item: ResolvedStorefrontNavItem): boolean => item.megaLayout === 'grid' || item.megaLayout === 'sidebar';
 

@@ -8,6 +8,8 @@ import { SortableList } from '@/features/seller/store/Dashboard/OnlineStore/buil
 import { MenuStyleField, MenuImageField } from '@/features/seller/store/Dashboard/OnlineStore/builder/MenuItemExtraFields';
 import { MegaExtrasField, NavBadgeField, NavRulesField } from '@/features/seller/store/Dashboard/OnlineStore/builder/MenuItemExtras';
 import { BlockStylePanel } from '@/features/seller/store/Dashboard/OnlineStore/builder/BlockStylePanel';
+import { ImageUpload } from '@/components/comman/ui/Upload';
+import { apiListBrands, apiSaveBrand, apiDeleteBrand, type Brand } from '@/api/services/brands';
 import { apiListStorePages } from '@/api/services/storePages';
 import {
   apiListMenus, apiCreateMenu, apiUpdateMenu, apiDeleteMenu,
@@ -18,6 +20,44 @@ const inp = 'w-full px-3 py-2 text-[13px] border border-bone rounded-lg text-cha
 
 function newItem(): MenuItem {
   return { id: `new-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, label: '', linkType: 'home', children: [] };
+}
+
+/** Brand names come from products' "vendor" text; here the seller gives a brand a logo, which the
+ *  "Brand directory" mega menu then shows. A brand with no logo still appears — by name. */
+function BrandsModal({ storeId, onClose }: { storeId: string; onClose: () => void }) {
+  const toast = useToast();
+  const [brands, setBrands] = useState<Brand[] | null>(null);
+  const [name, setName] = useState('');
+  const [logo, setLogo] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(() => { apiListBrands(storeId).then(r => setBrands(r.data)).catch(() => setBrands([])); }, [storeId]);
+  useEffect(() => { load(); }, [load]);
+  const save = async (n: string, logoUrl: string | null) => {
+    setBusy(true);
+    try { await apiSaveBrand(storeId, { name: n, logoUrl }); setName(''); setLogo([]); load(); }
+    catch (err) { toast.error(err instanceof Error ? err.message : 'Could not save this brand.'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Modal onClose={onClose} title="Brand logos" width={520}>
+      <p className="text-[12.5px] text-slate mb-3">Type a brand exactly as it appears on your products (upper/lower case doesn't matter) and add its logo.</p>
+      <div className="flex flex-col gap-2 mb-4">
+        <input className={inp} value={name} maxLength={80} placeholder="Brand name" onChange={e => setName(e.target.value)} />
+        <ImageUpload value={logo} onChange={setLogo} storeId={storeId} />
+        <Button variant="primary" disabled={busy || !name.trim()} onClick={() => save(name, logo[0] ?? null)}>Save brand</Button>
+      </div>
+      <div className="flex flex-col gap-1.5 max-h-64 overflow-y-auto">
+        {(brands ?? []).map(b => (
+          <div key={b._id} className="flex items-center gap-3 border border-bone rounded-lg px-3 py-2">
+            {b.logoUrl ? <img src={b.logoUrl} alt="" className="h-8 w-12 object-contain" /> : <span className="h-8 w-12" />}
+            <span className="flex-1 text-[13px] text-charcoal">{b.name}</span>
+            <button type="button" aria-label={`Delete ${b.name}`} className="text-slate cursor-pointer"
+              onClick={() => { apiDeleteBrand(storeId, b._id).then(load).catch(() => toast.error('Could not delete this brand.')); }}><Trash2 size={14} /></button>
+          </div>
+        ))}
+      </div>
+    </Modal>
+  );
 }
 
 /** One menu item — label + link target + highlight + its own nested
@@ -203,6 +243,7 @@ export function MenuManagerPage() {
       .catch(err => setLoadError(err instanceof Error ? err.message : 'Could not load your menus.'));
   }, [storeId]);
 
+  const [brandsOpen, setBrandsOpen] = useState(false);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     apiListStorePages(storeId).then(res => setPageOptions(res.data.map(p => ({ slug: p.slug, title: p.title })))).catch(() => setPageOptions([]));
@@ -229,12 +270,16 @@ export function MenuManagerPage() {
         title="Navigation"
         subtitle="Build reusable navigation menus, then attach one to your storefront's header or footer."
         actions={(
-          <Button variant="primary" icon={<Plus size={14} />} onClick={() => setEditing('new')}>
-            New Menu
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={() => setBrandsOpen(true)}>Brand logos</Button>
+            <Button variant="primary" icon={<Plus size={14} />} onClick={() => setEditing('new')}>
+              New Menu
+            </Button>
+          </div>
         )}
       />
 
+      {brandsOpen && <BrandsModal storeId={storeId} onClose={() => setBrandsOpen(false)} />}
       <div className="px-4 md:px-7 py-5">
       {loadError ? (
         <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">

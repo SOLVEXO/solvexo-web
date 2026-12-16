@@ -12,10 +12,10 @@ export interface NavExtrasValue {
   showTo?: string | null; showFrom?: string | null; showUntil?: string | null; showCountries?: string | null; hideCountries?: string | null; showLanguages?: string | null;
   megaColumns?: number | null; megaPromos?: MegaPromoValue[] | null;
   megaLayout?: 'columns' | 'az' | 'grid' | 'sidebar' | null; megaSource?: 'none' | 'collections' | 'vendors' | 'categories' | null;
-  megaMaxHeight?: number | null; megaViewAll?: boolean | null;
+  megaMaxHeight?: number | null; megaWidth?: number | null; megaViewAll?: boolean | null;
 }
 
-export type MegaExtrasPatch = Partial<Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaViewAll'>>;
+export type MegaExtrasPatch = Partial<Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaWidth' | 'megaViewAll'>>;
 
 /** One-click starting points. They only set layout fields (never the seller's own links or promo cards), and everything stays editable afterwards. */
 export const MEGA_PRESETS: { id: string; label: string; hint: string; patch: MegaExtrasPatch }[] = [
@@ -96,7 +96,7 @@ export function NavRulesField({ value, onChange }: { value: NavExtrasValue; onCh
 
 /** Top-level mega menu: how many columns, and up to two promo cards beside them. */
 export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
-  value: Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaViewAll'>;
+  value: Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaWidth' | 'megaViewAll'>;
   onChange: (patch: MegaExtrasPatch) => void;
   storeId: string;
   pageOptions: { slug: string; title: string }[];
@@ -137,6 +137,10 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
           <option value="grid">Picture grid (each link is a picture card)</option>
           <option value="sidebar">Sidebar (links on the left, their sub-links on the right)</option>
         </Select>
+      </Field>
+      <Field label="Panel width (px)">
+        <input type="number" min={0} max={1600} step={20} className={inp} value={value.megaWidth || ''} placeholder="Theme default"
+          onChange={e => { const n = Math.round(Number(e.target.value)); onChange({ megaWidth: !n ? 0 : Math.min(1600, Math.max(480, n)) }); }} />
       </Field>
       <div className="grid grid-cols-2 gap-2 items-end">
         <Field label="Maximum height (px)">

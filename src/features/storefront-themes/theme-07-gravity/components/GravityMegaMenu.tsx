@@ -1,7 +1,7 @@
 import { cased } from '../../textCase';
 import type { ResolvedStorefrontNavItem } from '@/features/storefront/StorefrontContext';
 import { buildMegaColumns, isMegaLetter } from '../../navigation/megaNav';
-import { MegaViewAll, SharedMegaBody, megaPanelStyle, usesSharedMegaLayout } from '../../navigation/MegaLayouts';
+import { MegaViewAll, SharedMegaBody, megaPanelStyle, megaWidthStyle, usesSharedMegaLayout } from '../../navigation/MegaLayouts';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavBadge } from '../../navigation/NavBadge';
 import '../gravity-chrome.css';
@@ -23,7 +23,7 @@ export function GravityMegaMenu({ item }: { item: ResolvedStorefrontNavItem }) {
   const cols = Math.min(Math.max(columns.length, 1), 6);
   return (
     <div className="gx-mega">
-      <div className="gx-mega-in">
+      <div className="gx-mega-in" style={megaWidthStyle(item)}>
         {usesSharedMegaLayout(item) ? (
           <div className="min-w-0 flex-1" style={megaPanelStyle(item)}><SharedMegaBody item={item} tokens={TOK} /><MegaViewAll item={item} tokens={TOK} /></div>
         ) : (

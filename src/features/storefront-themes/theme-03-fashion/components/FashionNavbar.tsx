@@ -16,7 +16,7 @@ import { useWishlistContext } from '@/contexts/WishlistContext';
 import { TokenStorage } from '@/api/services/auth';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { blocksNeedSources, buildMegaColumns, buildNavImageLookup, isMegaLetter, isMegaItem, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
-import { MegaViewAll, SharedMegaBody, megaPanelStyle, usesSharedMegaLayout } from '../../navigation/MegaLayouts';
+import { MegaViewAll, SharedMegaBody, megaPanelStyle, megaWidthStyle, usesSharedMegaLayout } from '../../navigation/MegaLayouts';
 import { useNavSources } from '../../navigation/useNavSources';
 import { NavBadge } from '../../navigation/NavBadge';
 import { DesktopSubMenu, deskPanel, deskSubStyle, desktopMenuItems, mobileMenuOptions } from '../../navigation/mobileMenu';
@@ -211,7 +211,7 @@ export function FashionNavbar() {
                     return (
                       <MegaPanel fixedMode={o.menuOverflow !== 'wrap'} className="invisible absolute top-full z-50 pt-3 opacity-0 transition-all duration-200 group-data-[open=true]:visible group-data-[open=true]:opacity-100 group-hover:visible group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100 group-data-[dismissed=true]:invisible! group-data-[dismissed=true]:opacity-0!">
                         <div style={{ padding: "0 24px" }}>
-                          <div data-nav-card className="mx-auto flex gap-8 p-6" style={{ maxWidth: 1840, width: t.mega.width === 'fit' ? 'fit-content' : undefined, ...megaPanelStyle(item, '72vh'), background: t.colors.bg, border: `1px solid ${t.colors.border}`, borderRadius: 24 }}>
+                          <div data-nav-card className="mx-auto flex gap-8 p-6" style={{ maxWidth: 1840, width: t.mega.width === 'fit' ? 'fit-content' : undefined, ...megaPanelStyle(item, '72vh'), ...megaWidthStyle(item), background: t.colors.bg, border: `1px solid ${t.colors.border}`, borderRadius: 24 }}>
                             <div className="flex min-w-0 flex-1 flex-col">
                             {usesSharedMegaLayout(item) ? <SharedMegaBody item={item} tokens={tok} /> : (
                             <div className="grid min-w-0 flex-1 content-start gap-x-8 gap-y-6" style={{ gridTemplateColumns: t.mega.width === 'fit' ? `repeat(${Math.min(cols.length, item.megaColumns || t.mega.columns)}, minmax(150px, max-content))` : `repeat(${Math.min(cols.length, item.megaColumns || t.mega.columns)}, minmax(0, 1fr))` }}>
