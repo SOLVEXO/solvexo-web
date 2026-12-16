@@ -73,7 +73,7 @@ const megaFields = (): ThemeSettingsFieldDef[] => [
   sel('megaColumns', 'Mega panel columns', [opt('0', 'Automatic'), opt('2', '2'), opt('3', '3'), opt('4', '4'), opt('5', '5'), opt('6', '6'), opt('7', '7'), opt('8', '8')], 'How many columns the links are split into. Automatic picks a good number.'),
   sel('megaWidth', 'Mega panel width', [opt('0', 'Theme default'), opt('700', 'Narrow (700px)'), opt('960', 'Medium (960px)'), opt('1200', 'Wide (1200px)'), opt('1600', 'Extra wide (1600px)')], 'The big mega panel. "Dropdown width" above is for plain dropdowns.'),
   sel('megaMaxHeight', 'Mega panel max height', [opt('0', 'No limit'), opt('320', 'Short (scrolls)'), opt('480', 'Medium (scrolls)'), opt('640', 'Tall (scrolls)'), opt('800', 'Very tall (scrolls)')], 'A taller panel scrolls inside instead of running off the screen.'),
-  sel('megaViewAll', 'Mega panel "View all" link', [opt('hide', 'Hide'), opt('show', 'Show at the bottom')], 'A link under the links that opens the menu item's own page.'),
+  sel('megaViewAll', 'Mega panel "View all" link', [opt('hide', 'Hide'), opt('show', 'Show at the bottom')], 'A link under the links that opens the menu item\'s own page.'),
   sel('megaPromoSide', 'Promo cards side', [opt('auto', 'Theme default'), opt('left', 'Left'), opt('right', 'Right')], 'Which side the promo cards sit on. Promo cards themselves are added per item in Navigation.'),
 ];
 

@@ -42,7 +42,7 @@ export function buildNavImageLookup(categories: CategoryNode[], collections: Pub
   return { category, collection, collections, vendors: sources.vendors, categories: sources.categories };
 }
 
-/** The mega panel's DESIGN (layout, columns, width, height, "View all", promo side) is set once, in Theme Settings → Mega menu, and applies to every mega item. A menu item only carries CONTENT (its links, where they come from, heading, bottom link, promo cards). Set by `readMobileMenu`. */
+/** The store-wide mega panel design (Theme Settings → Mega menu): layout, columns, width, height, "View all", promo side. It is the DEFAULT for every mega item; an item that sets its own value (Navigation) overrides it, one left on "Same as theme" follows it. Set by `readMobileMenu`. */
 export const megaDefaults = { layout: 'columns' as 'columns' | 'az' | 'grid' | 'sidebar', columns: 0, width: 0, maxHeight: 0, viewAll: false, promoSide: 'auto' as 'auto' | 'left' | 'right' };
 
 const EMPTY_LOOKUP: NavImageLookup = { category: new Map(), collection: new Map(), collections: [], vendors: [], categories: [] };
@@ -75,16 +75,16 @@ export function normalizeNavItems(
       menuStyle: item.menuStyle === 'mega' ? 'mega' : 'dropdown',
       imageUrl: item.imageUrl || linkedImage || null,
       badge: normalizeBadge(item),
-      megaLayout: megaDefaults.layout,
-      megaWidth: megaDefaults.width,
-      megaMaxHeight: megaDefaults.maxHeight,
-      megaPromoSide: megaDefaults.promoSide,
+      megaLayout: item.megaLayout === 'az' || item.megaLayout === 'grid' || item.megaLayout === 'sidebar' || item.megaLayout === 'columns' ? item.megaLayout : megaDefaults.layout,
+      megaWidth: typeof item.megaWidth === 'number' && item.megaWidth >= 300 && item.megaWidth <= 2400 ? Math.round(item.megaWidth) : megaDefaults.width,
+      megaMaxHeight: typeof item.megaMaxHeight === 'number' && item.megaMaxHeight >= 100 && item.megaMaxHeight <= 2000 ? Math.round(item.megaMaxHeight) : megaDefaults.maxHeight,
+      megaPromoSide: item.megaPromoSide === 'left' || item.megaPromoSide === 'right' ? item.megaPromoSide : megaDefaults.promoSide,
       megaHeading: typeof item.megaHeading === 'string' ? item.megaHeading.trim().slice(0, 120) : '',
       megaFooter: typeof item.megaFooterLabel === 'string' && item.megaFooterLabel.trim()
         ? { label: item.megaFooterLabel.trim().slice(0, 120), link: item.megaFooterLink ? resolveLink(item.megaFooterLink) : resolveLink(item) }
         : null,
-      megaViewAll: megaDefaults.viewAll,
-      megaColumns: megaDefaults.columns,
+      megaViewAll: item.megaViewAll === true || megaDefaults.viewAll,
+      megaColumns: typeof item.megaColumns === 'number' && item.megaColumns >= 2 && item.megaColumns <= 8 ? Math.round(item.megaColumns) : megaDefaults.columns,
       promos: normalizePromos(item, resolveLink),
       children: autoSourceChildren(item, id, lookup) ?? normalizeNavItems(item.children ?? [], resolveLink, lookup, id, locale, rules),
     });

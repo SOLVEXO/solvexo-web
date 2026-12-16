@@ -77,10 +77,11 @@ describe('MegaExtrasField', () => {
     return spy;
   };
 
-  it('has no design controls: layout, columns, width and height live in Theme Settings only', () => {
-    mount();
-    for (const label of ['Columns', 'Arrange links', 'Panel width (px)', 'Maximum height (px)', 'Promo cards sit on']) expect(screen.queryByText(label)).toBeNull();
-    expect(screen.queryByText('Start from a ready-made layout')).toBeNull();
+  it('design controls default to "Same as theme" and an item can override them', () => {
+    const spy = mount();
+    expect(screen.getAllByText('Same as theme').length).toBeGreaterThan(0);
+    fireEvent.change(screen.getAllByPlaceholderText('Same as theme')[0], { target: { value: '900' } });
+    expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({ megaWidth: 900 }));
   });
 
   it('adds a card, fills it, and warns until it has a picture or a title', () => {
