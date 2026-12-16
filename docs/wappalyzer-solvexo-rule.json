@@ -1,0 +1,28 @@
+{
+  "_how_to_use": "Add the \"Solvexo\" entry below to src/technologies/s.json in https://github.com/enthec/webappanalyzer (the maintained fork of Wappalyzer's rules) and open a pull request, then do the same for BuiltWith's technology request form. Until a detector adds it, no third-party tool can show 'Solvexo'. Every signal below exists on a live public Solvexo store: window.Solvexo (inline + /_solvexo/storefront.js), the fixed script URL, <meta name=generator>, <meta name=solvexo-shop-id>, and the X-Solvexo-Platform / X-Solvexo-Store / X-Powered-By headers. Category 6 = Ecommerce.",
+  "Solvexo": {
+    "cats": [6],
+    "description": "Solvexo is an all-in-one commerce platform for online stores, point of sale, digital products and services.",
+    "headers": {
+      "x-solvexo-platform": "",
+      "x-solvexo-store": "",
+      "x-powered-by": "^Solvexo$"
+    },
+    "meta": {
+      "generator": "^Solvexo$",
+      "solvexo-shop-id": ""
+    },
+    "js": {
+      "Solvexo": "",
+      "Solvexo.platform": "^Solvexo$",
+      "Solvexo.shop": ""
+    },
+    "scriptSrc": ["/_solvexo/storefront\\.js"],
+    "url": ["^https?://[^/]+\\.solvexo\\.store(?:/|$)"],
+    "implies": ["React"],
+    "saas": true,
+    "pricing": ["low", "recurring"],
+    "website": "https://www.solvexo.store",
+    "icon": "Solvexo.svg"
+  }
+}

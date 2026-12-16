@@ -16,7 +16,8 @@ const SEO_API_ORIGIN = 'https://api.solvexo.store';
 export default function middleware(request: Request) {
   const hostname = request.headers.get('host')?.split(':')[0]?.toLowerCase();
   const pathname = new URL(request.url).pathname;
-  const crawlerFile = pathname === '/robots.txt' || pathname === '/products.json' || pathname === '/sitemap.xml' || /^\/sitemap-\d+\.xml$/.test(pathname);
+  // robots/sitemap for crawlers, plus Shopify-shaped public JSON (`/products.json`, `/products/<handle>.json`, `/collections.json`, `/cart.js`).
+  const crawlerFile = pathname === '/robots.txt' || pathname === '/products.json' || pathname === '/collections.json' || pathname === '/cart.js' || /^\/products\/[^/]+\.json$/.test(pathname) || pathname === '/sitemap.xml' || /^\/sitemap-\d+\.xml$/.test(pathname);
   if (crawlerFile && hostname && isStorefrontHost(hostname)) {
     const target = new URL(`${SEO_API_ORIGIN}/api/storefront-seo${pathname}`);
     new URL(request.url).searchParams.forEach((value, key) => { if (key !== 'host') target.searchParams.set(key, value); });
