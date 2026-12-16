@@ -73,6 +73,7 @@ export const SECTION_TYPES = [
   'related_products',
   'gallery_grid',
   'layout_grid',
+  'spotlight_product',
   'hero_split',
   'feature_list',
   'team_grid',

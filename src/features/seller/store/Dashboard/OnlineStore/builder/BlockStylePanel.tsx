@@ -92,12 +92,16 @@ export function BlockStylePanel({ settings, onChange, variant = 'block' }: { set
             <Num label="Corner radius" value={style.borderRadius} max={200} onChange={v => set('borderRadius', v)} />
             <Pick label="Shadow" value={style.shadow} onChange={v => set('shadow', v)} options={[['soft', 'Soft'], ['medium', 'Medium'], ['strong', 'Strong']]} />
             <Num label="Opacity (%)" value={style.opacity} max={100} onChange={v => set('opacity', v)} />
+            <Num label="Rotate (°, negative = left)" value={style.rotate} min={-180} max={180} onChange={v => set('rotate', v)} />
+            <Color label="Flat shadow colour" value={style.hardShadowColor} onChange={v => set('hardShadowColor', v)} />
+            <Num label="Flat shadow right (px)" value={style.hardShadowX} min={-100} max={100} onChange={v => set('hardShadowX', v)} />
+            <Num label="Flat shadow down (px)" value={style.hardShadowY} min={-100} max={100} onChange={v => set('hardShadowY', v)} />
             {!nav && <Num label="Max width (px)" value={style.maxWidth} min={40} max={2000} onChange={v => set('maxWidth', v)} />}
             {!nav && <Pick label="Position" value={style.align} onChange={v => set('align', v)} options={[['center', 'Centre'], ['right', 'Right']]} />}
           </div>
           <p className="text-[10.5px] font-semibold text-slate">Behaviour</p>
           <div className="grid grid-cols-2 gap-2">
-            <Pick label="On hover" value={style.hover} onChange={v => set('hover', v)} options={[['lift', 'Lift up'], ['zoom', 'Zoom'], ['fade', 'Fade'], ['shadow', 'Add shadow'], ['tilt', 'Tilt'], ['glow', 'Glow']]} />
+            <Pick label="On hover" value={style.hover} onChange={v => set('hover', v)} options={[['lift', 'Lift up'], ['zoom', 'Zoom'], ['fade', 'Fade'], ['shadow', 'Add shadow'], ['tilt', 'Tilt'], ['glow', 'Glow'], ['straighten', 'Straighten (when rotated)']]} />
             <Pick label="Show on" value={style.visibility} onChange={v => set('visibility', v)} options={[['desktop', 'Desktop only'], ['mobile', 'Phone only']]} />
           </div>
           {!nav && <p className="text-[10.5px] font-semibold text-slate">Animation</p>}

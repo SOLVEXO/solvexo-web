@@ -12,6 +12,7 @@ export const BLOCK_STYLE_CSS =
   '.bs-ta-l,.bs-ta-l *{text-align:left!important}.bs-ta-c,.bs-ta-c *{text-align:center!important}.bs-ta-r,.bs-ta-r *{text-align:right!important}' +
   '.bs-tc,.bs-tc :is(h1,h2,h3,h4,h5,h6,p,span,li,a):not(button *){color:var(--bs-tc)!important}' +
   '.bs-hov-tilt{transition:transform .25s ease}.bs-hov-tilt:hover{transform:rotate(-2deg) scale(1.02)}' +
+  '.bs-hov-straighten{transition:transform .25s ease}.bs-hov-straighten:hover{transform:rotate(0deg)!important}' +
   '.bs-hov-glow{transition:box-shadow .25s ease}.bs-hov-glow:hover{box-shadow:0 0 28px var(--bs-glow,rgba(255,180,80,.55))!important}' +
   // entrance animations reuse the section reveal observer (`.sx-anim` / `data-sx-pre`)
   '.sx-anim.bs-a{transition:opacity var(--sx-ad-dur,.6s) var(--sx-ease,ease) var(--sx-ad,0ms),transform var(--sx-ad-dur,.6s) var(--sx-ease,ease) var(--sx-ad,0ms),filter var(--sx-ad-dur,.6s) var(--sx-ease,ease) var(--sx-ad,0ms),clip-path var(--sx-ad-dur,.6s) var(--sx-ease,ease) var(--sx-ad,0ms)}' +
@@ -32,7 +33,7 @@ export const BLOCK_STYLE_CSS =
 const SHADOWS: Record<string, string> = { soft: '0 2px 10px rgba(0,0,0,.08)', medium: '0 8px 24px rgba(0,0,0,.14)', strong: '0 16px 44px rgba(0,0,0,.25)' };
 const WEIGHTS: Record<string, string> = { normal: '400', medium: '500', semibold: '600', bold: '700', black: '900' };
 const ALIGN: Record<string, string> = { left: 'l', center: 'c', right: 'r', justify: 'j' };
-const HOVERS = ['lift', 'zoom', 'fade', 'shadow', 'tilt', 'glow'];
+const HOVERS = ['lift', 'zoom', 'fade', 'shadow', 'tilt', 'glow', 'straighten'];
 // 'fade', 'slide-up', 'slide-left', 'slide-right', 'zoom' are the section ones (sx-anim-*, defined in sectionSpacing.ts)
 const SECTION_ANIMS = ['fade', 'slide-up', 'slide-left', 'slide-right', 'zoom'];
 const OWN_ANIMS = ['slide-down', 'zoom-out', 'blur', 'rotate', 'flip', 'bounce', 'wipe'];
@@ -58,6 +59,10 @@ export function blockStyle(raw: unknown): { className: string; style: CSSPropert
   if (bw) { style.borderWidth = bw; style.borderStyle = 'solid'; style.borderColor = hex(s.borderColor) ?? 'currentColor'; }
   const r = n(s.borderRadius, 0, 200); if (r) { style.borderRadius = r; style.overflow = 'hidden'; }
   const sh = SHADOWS[String(s.shadow)]; if (sh) style.boxShadow = sh;
+  // hard offset shadow (a flat copy of the box behind it, no blur): replaces the soft shadow
+  const hx = n(s.hardShadowX, -100, 100), hy = n(s.hardShadowY, -100, 100), hc = hex(s.hardShadowColor);
+  if (hx !== undefined || hy !== undefined || hc) style.boxShadow = `${hx ?? 8}px ${hy ?? 8}px 0 ${hc ?? '#000000'}`;
+  const rot = n(s.rotate, -180, 180); if (rot) style.transform = `rotate(${rot}deg)`;
   const op = n(s.opacity, 0, 100); if (op !== undefined && op < 100) style.opacity = op / 100;
   const mw = n(s.maxWidth, 40, 2000); if (mw) { style.maxWidth = mw; style.width = '100%'; }
   const al = String(s.align);

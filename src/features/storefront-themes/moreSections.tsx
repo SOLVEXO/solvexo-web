@@ -138,7 +138,7 @@ export function CollageSection({ section, blocks, colors, theme }: Props) {
 }
 
 // ── Featured product (one product, large) ───────────────────────────────────
-function usePrice() {
+export function usePrice() {
   const { store } = useStorefront();
   const cp = useCurrencyPreferenceOptional();
   const native = store.baseCurrency ?? cp?.currency ?? 'USD';

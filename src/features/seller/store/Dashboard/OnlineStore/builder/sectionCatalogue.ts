@@ -35,6 +35,7 @@ export const SECTION_CATALOGUE: Partial<Record<SectionType, CatalogueEntry>> = {
   product_catalog: { group: 'products', name: 'Product list with filters', when: 'A full shop grid that visitors can filter and sort.' },
   product_tabs: { group: 'products', name: 'Products in tabs', when: 'New arrivals, best sellers and sale items in one tabbed block.' },
   collection_columns: { group: 'products', name: 'Product columns', when: 'Short product lists side by side, e.g. New, Popular, On sale.' },
+  spotlight_product: { group: 'products', name: 'Poster product (tilted photo, sticker, fact tiles)', when: 'A bestseller poster: big title, tilted photo card, round sticker, coloured facts, price and buttons.', words: 'bestseller sticker tiles tilt hero product' },
   featured_product: { group: 'products', name: 'Single product spotlight', when: 'Give one product a big, dedicated space.' },
   related_products: { group: 'products', name: 'You may also like', when: 'On product pages: suggest similar products.' },
   recently_viewed: { group: 'products', name: 'Recently viewed', when: 'Remind visitors of the products they looked at.' },

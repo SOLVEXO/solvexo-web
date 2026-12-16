@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
 import { LayoutGridSection } from '../../LayoutGridSection';
+import { SpotlightProductSection } from '../../SpotlightSection';
 import { HeroSplitSection } from '../../HeroSplitSection';
 import { FashionBookingSection } from './FashionBookingSection';
 import { DocumentsGridSection } from '@/features/storefront-themes/core/documents/DocumentsGrid';
@@ -46,6 +47,7 @@ registerFashionSection('custom_html', (section, blocks, colors) => <CustomHtmlSe
 registerFashionSection('image_banner', (section, blocks, colors) => <ImageBannerSection section={section} blocks={blocks} colors={colors} />);
 registerFashionSection('collection_list', (section, blocks, colors) => <CollectionListSection section={section} blocks={blocks} colors={colors} />);
 registerFashionSection('gallery_grid', (section, blocks, colors) => <GalleryGridSection section={section} blocks={blocks} colors={colors} />);
+registerFashionSection('spotlight_product', (section, blocks, colors) => <SpotlightProductSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerFashionSection('layout_grid', (section, blocks, colors) => <LayoutGridSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerFashionSection('hero_split', (section, blocks, colors) => <HeroSplitSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerFashionSection('store_locations', (section, blocks, colors) => <StoreLocationsSection section={section} blocks={blocks} colors={colors} />);
