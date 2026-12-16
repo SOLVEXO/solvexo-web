@@ -243,12 +243,16 @@ export function CampaignFrame(props: FrameProps) {
     const id = window.requestAnimationFrame(() => window.requestAnimationFrame(() => setState('in')));
     return () => window.cancelAnimationFrame(id);
   }, [open, edit]);
+  const closedTimer = useRef<number | null>(null);
+  const onClosedRef = useRef(onClosed);
+  useEffect(() => { onClosedRef.current = onClosed; }, [onClosed]);
   useEffect(() => {
-    if (open || state === 'out' || edit) return;
+    if (open || edit || closedTimer.current !== null) return;
     setState('out');
-    const id = window.setTimeout(onClosed, parseFloat(speed) * 1000 + 30);
-    return () => window.clearTimeout(id);
-  }, [open, state, edit, speed, onClosed]);
+    // not cleared when the state flips to "out" (that cleanup used to cancel the timer and the frame never left the page)
+    closedTimer.current = window.setTimeout(() => onClosedRef.current(), parseFloat(speed) * 1000 + 30);
+  }, [open, edit, speed]);
+  useEffect(() => () => { if (closedTimer.current !== null) window.clearTimeout(closedTimer.current); }, []);
 
   // keyboard + focus for blocking kinds
   useEffect(() => {
