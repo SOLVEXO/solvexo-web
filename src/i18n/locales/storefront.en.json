@@ -1365,6 +1365,7 @@
     "shared_a_product": "Shared a product",
     "shipping_name": "Shipping: {{name}}",
     "shop_now": "Shop now",
+    "view_all_label": "View all {{label}}",
     "show_all": "Show all",
     "show_all_posts": "Show all posts",
     "show_fewer": "Show fewer",

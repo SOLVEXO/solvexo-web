@@ -14,11 +14,21 @@ import { localizeMenuItemLabel } from '@/utils/localize';
 export interface NavImageLookup {
   category: Map<string, string>;
   collection: Map<string, string>;
+  /** The store's collections and brands (vendors), for a mega panel the seller set to fill itself. */
+  collections: PublicCollectionSummary[];
+  vendors: { value: string; count: number; logoUrl?: string | null }[];
+  categories: { id: string; name: string; slug: string; count: number }[];
+}
+
+/** What the navbar loads from the catalog for panels set to fill themselves (see useNavSources). */
+export interface NavCatalogSources {
+  vendors: { value: string; count: number; logoUrl?: string | null }[];
+  categories: { id: string; name: string; slug: string; count: number }[];
 }
 
 /** Category/collection images by id, so a mega tile linked to a category or
  *  collection shows that image automatically when the seller set none. */
-export function buildNavImageLookup(categories: CategoryNode[], collections: PublicCollectionSummary[]): NavImageLookup {
+export function buildNavImageLookup(categories: CategoryNode[], collections: PublicCollectionSummary[], sources: NavCatalogSources = { vendors: [], categories: [] }): NavImageLookup {
   const category = new Map<string, string>();
   const walk = (nodes: CategoryNode[]) => {
     for (const node of nodes) {
@@ -29,10 +39,10 @@ export function buildNavImageLookup(categories: CategoryNode[], collections: Pub
   walk(categories);
   const collection = new Map<string, string>();
   for (const c of collections) if (c.image) collection.set(c._id, c.image);
-  return { category, collection };
+  return { category, collection, collections, vendors: sources.vendors, categories: sources.categories };
 }
 
-const EMPTY_LOOKUP: NavImageLookup = { category: new Map(), collection: new Map() };
+const EMPTY_LOOKUP: NavImageLookup = { category: new Map(), collection: new Map(), collections: [], vendors: [], categories: [] };
 
 /** Turns saved nav settings (inline header blocks or a standalone Menu — the
  *  same recursive shape) into render-ready items. Items saved without an id
@@ -62,12 +72,38 @@ export function normalizeNavItems(
       menuStyle: item.menuStyle === 'mega' ? 'mega' : 'dropdown',
       imageUrl: item.imageUrl || linkedImage || null,
       badge: normalizeBadge(item),
+      megaLayout: item.megaLayout === 'az' || item.megaLayout === 'grid' || item.megaLayout === 'sidebar' ? item.megaLayout : 'columns',
+      megaWidth: typeof item.megaWidth === 'number' && item.megaWidth >= 480 && item.megaWidth <= 1600 ? Math.round(item.megaWidth) : 0,
+      megaMaxHeight: typeof item.megaMaxHeight === 'number' && item.megaMaxHeight >= 200 && item.megaMaxHeight <= 900 ? Math.round(item.megaMaxHeight) : 0,
+      megaViewAll: item.megaViewAll === true,
       megaColumns: typeof item.megaColumns === 'number' && item.megaColumns >= 2 && item.megaColumns <= 6 ? Math.round(item.megaColumns) : 0,
       promos: normalizePromos(item, resolveLink),
-      children: normalizeNavItems(item.children ?? [], resolveLink, lookup, id, locale, rules),
+      children: autoSourceChildren(item, id, lookup) ?? normalizeNavItems(item.children ?? [], resolveLink, lookup, id, locale, rules),
     });
   });
   return out;
+}
+
+/** A mega panel the seller set to fill itself: its links come from the catalog (collections, or brands as search links) instead of the hand-made list. null = use the seller's own children. */
+function autoSourceChildren(item: StorefrontNavItemSettings, id: string, lookup: NavImageLookup): ResolvedStorefrontNavItem[] | null {
+  const leaf = (key: string, label: string, to: string, imageUrl: string | null = null): ResolvedStorefrontNavItem => ({ id: `${id}-${key}`, label, link: { to }, imageUrl, badge: null, children: [] });
+  if (item.megaSource === 'collections') return lookup.collections.map(c => leaf(c._id, c.name, `/collections/${c.slug || c._id}`, c.image || null));
+  if (item.megaSource === 'categories') return lookup.categories.map(c => leaf(c.id, c.name, `/category/${c.slug || c.id}`));
+  if (item.megaSource === 'vendors') return lookup.vendors.map(v => leaf(v.value, v.value, `/search?filter.p.vendor=${encodeURIComponent(v.value)}`, v.logoUrl || null));
+  return null;
+}
+
+/** Which catalog lists do the items ask to be filled from? The navbar then fetches only those, once. */
+export function navNeedsSources(items: StorefrontNavItemSettings[]): { vendors: boolean; categories: boolean } {
+  return {
+    vendors: items.some(i => i.megaSource === 'vendors'),
+    categories: items.some(i => i.megaSource === 'categories'),
+  };
+}
+
+/** The header's menu items (blocks as saved on the theme header) → which catalog lists they need. */
+export function blocksNeedSources(blocks: { type: string; settings: unknown }[] | undefined): { vendors: boolean; categories: boolean } {
+  return navNeedsSources((blocks ?? []).filter(b => b.type === 'nav_link').map(b => b.settings as StorefrontNavItemSettings));
 }
 
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
@@ -80,7 +116,7 @@ export function normalizeBadge(item: StorefrontNavItemSettings): ResolvedStorefr
 
 function normalizePromos(item: StorefrontNavItemSettings, resolveLink: (link: StorefrontLinkSettings) => { to?: string; href?: string; newTab?: boolean }): ResolvedMegaPromo[] {
   const https = (v: unknown) => (typeof v === 'string' && /^https:\/\//i.test(v.trim()) ? v.trim() : null);
-  return (Array.isArray(item.megaPromos) ? item.megaPromos : []).slice(0, 2).flatMap(p => {
+  return (Array.isArray(item.megaPromos) ? item.megaPromos : []).slice(0, 4).flatMap(p => {
     const imageUrl = https(p?.imageUrl);
     const title = typeof p?.title === 'string' ? p.title.trim() : '';
     if (!imageUrl && !title) return [];
@@ -160,4 +196,74 @@ export function useMegaNav() {
   };
 
   return { openId, open, toggle, scheduleClose, closeNow, keepOpen: clearTimer, headerProps };
+}
+
+/** One link inside a mega column: a real link, or an A-Z letter heading. */
+export type MegaColumnLink = ResolvedStorefrontNavItem | { letter: string };
+export const isMegaLetter = (l: MegaColumnLink): l is { letter: string } => 'letter' in l;
+
+export interface MegaColumn {
+  id: string;
+  /** Column heading (absent = none). */
+  title?: string;
+  link: ResolvedStorefrontNavItem['link'];
+  badge?: ResolvedStorefrontNavItem['badge'];
+  style?: ResolvedStorefrontNavItem['style'];
+  imageUrl?: string | null;
+  links: MegaColumnLink[];
+}
+
+/** Roughly how many links one column holds before a long flat list is split into another column. */
+const LINKS_PER_COLUMN = 8;
+
+function chunkEvenly<T>(list: T[], parts: number): T[][] {
+  const size = Math.ceil(list.length / Math.max(1, parts));
+  return Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
+}
+
+/** Links grouped under A-Z letters (anything else under #), split over `parts` columns without cutting a letter in half when avoidable. */
+function azColumns(id: string, links: ResolvedStorefrontNavItem[], parts: number): MegaColumn[] {
+  const buckets = new Map<string, ResolvedStorefrontNavItem[]>();
+  [...links].sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })).forEach(l => {
+    const first = l.label.trim().charAt(0).toUpperCase();
+    const key = /[A-Z]/.test(first) ? first : '#';
+    buckets.set(key, [...(buckets.get(key) ?? []), l]);
+  });
+  const letters = [...buckets.entries()].sort(([a], [b]) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)));
+  const target = Math.ceil((links.length + letters.length) / Math.max(1, parts));
+  const cols: MegaColumn[] = [];
+  let cur: MegaColumnLink[] = [];
+  for (const [letter, group] of letters) {
+    if (cur.length > 0 && cur.length + group.length + 1 > target && cols.length < parts - 1) { cols.push({ id: `${id}-az${cols.length}`, link: {}, links: cur }); cur = []; }
+    cur.push({ letter }, ...group);
+  }
+  if (cur.length) cols.push({ id: `${id}-az${cols.length}`, link: {}, links: cur });
+  return cols;
+}
+
+/**
+ * The columns of one mega panel, the same for EVERY theme (each theme only paints them).
+ * - A child with sub-links is its own column; with `imageColumns`, a child carrying a picture is too.
+ * - The remaining plain links share one column under the item's own name, and a long flat list is split
+ *   into several balanced columns instead of one endless column.
+ * - `megaLayout: 'az'` groups every link under its first letter.
+ * @param fallbackColumns the theme's own column count, used when the seller did not pick one for this item.
+ */
+export function buildMegaColumns(item: ResolvedStorefrontNavItem, fallbackColumns: number, opts: { imageColumns?: boolean } = {}): MegaColumn[] {
+  const parts = Math.max(1, item.megaColumns || fallbackColumns);
+  const isGroup = (c: ResolvedStorefrontNavItem) => c.children.length > 0 || (!!opts.imageColumns && !!c.imageUrl);
+  const groups = item.children.filter(isGroup);
+  const loose = item.children.filter(c => !isGroup(c));
+  if (item.megaLayout === 'az') {
+    return azColumns(item.id, [...loose, ...groups.flatMap(g => g.children)], parts);
+  }
+  const head = (): Pick<MegaColumn, 'title' | 'link' | 'badge' | 'style'> => ({ title: item.label, link: item.link, badge: item.badge, style: item.style });
+  const looseColumns: MegaColumn[] = loose.length === 0 ? []
+    : groups.length > 0 || loose.length <= LINKS_PER_COLUMN
+      ? [{ id: `${item.id}-loose`, ...head(), links: loose }]
+      : chunkEvenly(loose, Math.min(parts, Math.ceil(loose.length / LINKS_PER_COLUMN))).map((chunk, i) => ({ id: `${item.id}-loose${i}`, ...(i === 0 ? head() : { link: {} }), links: chunk }));
+  return [
+    ...looseColumns,
+    ...groups.map(g => ({ id: g.id, title: g.label, link: g.link, badge: g.badge, style: g.style, imageUrl: g.imageUrl, links: g.children })),
+  ];
 }
