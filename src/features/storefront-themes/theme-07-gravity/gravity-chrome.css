@@ -45,7 +45,13 @@
 .gv-root .gx-logo { display: inline-flex; align-items: center; color: inherit; text-decoration: none; font-weight: 700; font-size: 22px; letter-spacing: -.01em; }
 .gv-root .gx-logo img { display: block; height: 28px; width: auto; max-width: 194px; object-fit: contain; }
 .gv-root .gx-nav { display: flex; align-items: center; justify-content: center; gap: 0; height: 100%; }
-.gv-root .gx-nav-li { position: relative; height: 100%; display: flex; align-items: center; }
+.gv-root .gx-nav-li { position: relative; height: 100%; display: flex; align-items: center; flex-shrink: 0; }
+/* A menu with 7+ items does not fit the 1020px pill: widen the pill and tighten the links instead of letting each label be cut ("VEGETA", "FRU"). */
+@media (min-width: 1025px) {
+  .gv-root .gx-header:not(.is-stuck):has(.gx-nav-li:nth-child(7)) { max-width: min(1400px, calc(100% - 24px)); }
+  .gv-root .gx-header:has(.gx-nav-li:nth-child(7)) .gx-nav-link { padding: 0 12px; }
+  .gv-root .gx-header:has(.gx-nav-li:nth-child(7)) .gx-header-in { gap: 16px; padding: 0 20px; }
+}
 .gv-root .gx-nav-link {
   display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 18px;
   color: inherit; text-decoration: none; background: none; border: 0; cursor: pointer;

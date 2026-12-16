@@ -10,8 +10,8 @@
 .gv-root .gxss-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .3s ease; }
 .gv-root .gxss.is-gray .gxss-img img { filter: grayscale(1); }
 .gv-root .gxss.is-gray .gxss-item:hover .gxss-img img { filter: none; }
-.gv-root .gxss-copy h2 { margin: 0 0 18px; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.15; text-transform: uppercase; }
-.gv-root .gxss-copy p { margin: 0 0 28px; font-size: 16px; line-height: 24px; color: #4a4a4a; white-space: pre-line; }
+.gv-root .gxss-copy h2 { margin: 0 0 14px; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.15; }
+.gv-root .gxss-copy p { margin: 0 0 24px; font-size: 14px; line-height: 22px; color: #555; white-space: pre-line; }
 @supports (animation-timeline: view()) {
   .gv-root .gxss-item { animation: gxss-shrink linear both; animation-timeline: view(); animation-range: exit-crossing 0% exit 100%; }
   @keyframes gxss-shrink { to { transform: scale(.94); } }

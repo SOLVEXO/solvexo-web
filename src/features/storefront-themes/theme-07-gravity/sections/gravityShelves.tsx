@@ -10,6 +10,7 @@ import { usePublicCollections } from '../../core/hooks/usePublicLists';
 import { PreviewBlock } from '../../previewInspector';
 import { applyBlockStyle } from '../../blockStyle';
 import { cased } from '../../textCase';
+import { handleOf } from '@/utils/activeStoreText';
 import { GravityProductCard } from '../components/GravityProductCard';
 import { GravityDrawer } from '../ui/GravityDrawer';
 import { GxLink } from './gravityHero';
@@ -151,32 +152,57 @@ export function GravityHotspots({ settings, blocks }: { settings: Record<string,
   );
 }
 
-/** Collection tabs ("SHOP BY SEASONS"): a row of tabs; each shows the products of its collection, fading between tabs. */
+/**
+ * Collection tabs ("SHOP BY SEASONS"), as on the real Gravity: a dark section with a centred heading, an endless free-running strip of
+ * product photos (cards alternate between 3:4 and 2:3, so the strip looks staggered) for the active tab, and the tabs underneath as
+ * columns of icon + title + short text; the active tab sits on a lighter plate. Clicking a tab swaps the photos.
+ */
 export function GravityCollectionTabs({ settings, blocks }: { settings: Record<string, any>; blocks: Block[] }) {
   const tabs = blocks.map((b, i) => ({ id: String(b._id ?? i), s: (b.settings ?? {}) as Record<string, any> })).filter(t => text(t.s.title) || cidOf(t.s.collection));
   const [active, setActive] = useState(0);
   const idx = Math.min(active, Math.max(0, tabs.length - 1));
   const cur = tabs[idx];
-  const limit = num(settings.limit, 8, 1, 24);
+  const limit = num(settings.limit, 10, 2, 24);
   const { data } = useGxProducts(cur?.s.collection, limit);
   if (tabs.length === 0) return null;
-  const cols = num(settings.columns, 4, 1, 6);
+  const photos = (data ?? []).map(p => ({ id: p._id, src: p.images?.[0] ?? '', to: `/product/${handleOf(p)}`, alt: p.name })).filter(p => p.src);
+  // The strip is the photo set twice, sliding by exactly one set, so it loops without a jump (needs enough photos to be wider than the screen).
+  const reps = photos.length ? Math.max(1, Math.ceil(8 / photos.length)) : 1;
+  const set = Array.from({ length: reps }, () => photos).flat();
+  const seconds = num(settings.speed, 60, 10, 400);
   return (
-    <section className="gxh-sec gxtb" style={{ paddingTop: num(settings.spacingTop, 80, 0, 300), paddingBottom: num(settings.spacingBottom, 80, 0, 300), ['--gxfc-cols' as string]: cols, ['--gxfc-mob' as string]: 2 }}>
+    <section className="gxh-sec gxtb" style={{ paddingTop: num(settings.spacingTop, 100, 0, 300), paddingBottom: num(settings.spacingBottom, 100, 0, 300) }}>
       <div className="gxh-wrap">
-        <GxHead heading={text(settings.heading) || 'SHOP BY SEASONS'} align={String(settings.headingAlign || 'center')} />
-        <div className="gxtb-tabs" role="tablist">
+        <GxHead heading={text(settings.heading) || 'Shop By Seasons'} align={String(settings.headingAlign || 'center')} />
+      </div>
+      <div className="gxtb-strip" key={cur?.id} aria-live="polite">
+        {data === null ? <div className="gxtb-skel" /> : (
+          <div className="gxtb-track" style={{ animationDuration: `${seconds}s` }}>
+            {[0, 1].map(copy => (
+              <div className="gxtb-set" key={copy} aria-hidden={copy === 1 || undefined}>
+                {set.map((p, i) => (
+                  <a key={`${copy}-${p.id}-${i}`} href={p.to} className={`gxtb-slide ${i % 2 ? 'is-tall' : ''}`} tabIndex={copy === 1 ? -1 : undefined}>
+                    <img src={p.src} alt={copy === 1 ? '' : p.alt} loading="lazy" />
+                  </a>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="gxh-wrap">
+        <div className="gxtb-tabs" role="tablist" style={{ ['--gxtb-n' as string]: Math.min(tabs.length, 4) }}>
           {tabs.map((t, i) => (
             <PreviewBlock key={t.id} blockId={t.id}>
               <button type="button" role="tab" aria-selected={i === idx} className={`gxtb-tab ${i === idx ? 'is-on' : ''}`} onClick={() => setActive(i)}>
-                {text(t.s.imageUrl) && <img src={text(t.s.imageUrl)} alt="" />}
-                <span>{cased('heading', text(t.s.title) || '')}</span>
+                {text(t.s.imageUrl) && <img className="gxtb-ico" src={text(t.s.imageUrl)} alt="" />}
+                <span className="gxtb-copy">
+                  <span className="gxtb-title">{text(t.s.title)}</span>
+                  {text(t.s.text) && <span className="gxtb-text">{text(t.s.text)}</span>}
+                </span>
               </button>
             </PreviewBlock>
           ))}
-        </div>
-        <div className="gxfc-grid gxtb-panel" key={cur?.id}>
-          {data === null ? Array.from({ length: cols }, (_, i) => <div key={i} className="gxfc-skel" />) : data.map(p => <GravityProductCard key={p._id} product={p} panel="glass" />)}
         </div>
       </div>
     </section>

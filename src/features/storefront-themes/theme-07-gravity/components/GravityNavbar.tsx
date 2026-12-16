@@ -85,7 +85,7 @@ export function GravityNavbar() {
 
   return (
     <>
-      <GravityAnnouncement bar={o.topBar} full={stuck} />
+      <GravityAnnouncement bar={o.topBar} storeBar={store.announcementBar} home={pathname === '/' || pathname === ''} full={stuck} />
       <div className="gx-hwrap">
         <header className={`gx-header ${stuck ? 'is-stuck' : ''}`} data-clear={clearNow ? '1' : undefined} style={clearNow ? { color: o.transparentTextColor } : (o.bgColor || o.textColor) ? ({ ...(o.bgColor ? { '--gv-chrome-bg': o.bgColor } : null), '--gv-chrome-ink': o.textColor ?? readableInk(o.bgColor ?? '#ffffff') } as CSSProperties) : undefined}>
           <div className="gx-header-in" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} data-icons={header?.iconsPosition ?? undefined}>

@@ -163,18 +163,19 @@ export const GRAVITY_CUSTOM_SECTIONS: CustomSection[] = [
   },
   {
     key: 'gravity.collection_tabs', label: 'Collection tabs', color: COLOR,
-    description: 'A row of tabs; each tab shows the products of its own collection.',
+    description: 'A dark band with a free-running strip of product photos; tabs underneath (icon, title and short text) switch the collection shown.',
     fields: [
       { key: 'heading', kind: 'text', label: 'Heading', maxLength: 80 },
       { key: 'headingAlign', kind: 'select', label: 'Heading alignment', options: opt(['center', 'Center'], ['left', 'Left'], ['right', 'Right']) },
-      { key: 'limit', kind: 'number', label: 'Products per tab', min: 1, max: 24 },
-      { key: 'columns', kind: 'number', label: 'Columns per row', min: 1, max: 6 },
+      { key: 'limit', kind: 'number', label: 'Photos per tab', min: 2, max: 24 },
+      { key: 'speed', kind: 'number', label: 'Strip speed (seconds per loop, higher is slower)', min: 10, max: 400 },
       { key: 'spacingTop', kind: 'number', label: 'Space above (px)', min: 0, max: 300 },
       { key: 'spacingBottom', kind: 'number', label: 'Space below (px)', min: 0, max: 300 },
     ],
-    defaults: { heading: 'SHOP BY SEASONS', headingAlign: 'center', limit: 8, columns: 4, spacingTop: 80, spacingBottom: 80 },
+    defaults: { heading: 'Shop By Seasons', headingAlign: 'center', limit: 10, speed: 60, spacingTop: 100, spacingBottom: 100 },
     block: { key: 'tab', label: 'Tab', fields: [
       { key: 'title', kind: 'text', label: 'Tab title', maxLength: 40 },
+      { key: 'text', kind: 'textarea', label: 'Short text under the title', rows: 2, maxLength: 160 },
       { key: 'imageUrl', kind: 'image', label: 'Icon (optional)' },
       { key: 'collection', kind: 'link', label: 'Collection' },
     ] },

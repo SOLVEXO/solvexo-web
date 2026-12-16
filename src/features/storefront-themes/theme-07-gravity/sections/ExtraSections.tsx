@@ -10,7 +10,8 @@ import { apiGetPublicMetaobjectEntriesByType, type MetaobjectEntry } from '@/api
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { imageFit } from '../../imageFit';
 import { copyText } from '../../sectionCopy';
-import { CollageSection, CollectionBannerSection, FeaturedProductSection, MultirowSection, RecentlyViewedSection } from '../../moreSections';
+import { GravityFeaturedProduct } from './gravityFeaturedProduct';
+import { CollageSection, CollectionBannerSection, MultirowSection, RecentlyViewedSection } from '../../moreSections';
 import type { SharedThemeTokens } from '../../sharedSections';
 import { baseTheme as t, type BaseColors } from '../theme.base';
 import { GravityArrowButton } from '../components/GravityArrowButton';
@@ -29,7 +30,7 @@ const lib = (Comp: typeof MultirowSection) => (section: Section, blocks: Block[]
 );
 registerGravitySection('multirow', lib(MultirowSection));
 registerGravitySection('collage', lib(CollageSection));
-registerGravitySection('featured_product', lib(FeaturedProductSection));
+registerGravitySection('featured_product', section => <GravityFeaturedProduct settings={section.settings} />);
 registerGravitySection('collection_banner', lib(CollectionBannerSection));
 registerGravitySection('recently_viewed', lib(RecentlyViewedSection));
 
