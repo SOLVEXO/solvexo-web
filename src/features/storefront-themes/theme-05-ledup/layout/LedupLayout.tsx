@@ -44,8 +44,9 @@ export function LedupLayout({ children }: { children: ReactNode }) {
         <PageBgLayer bg={t.colors.bg} p={baseTheme.pageBg} />
         <style>{baseTypographyCss('main')}{cardBorderCss('.ld-product-card', baseTheme.cardBorder, t.colors.border)}</style>
         <LedupPreloader />
-        {store.announcementBar?.message && <LedupAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
+        {store.announcementBar?.message && store.announcementBar.placement === 'above' && <LedupAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
         <LedupNavbar />
+        {store.announcementBar?.message && store.announcementBar.placement !== 'above' && <LedupAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
         <main className="min-h-[100svh] flex-1 w-full">{children}</main>
         <LedupFooter />
       </div>

@@ -7,6 +7,7 @@ import { HeaderIconStyles } from '../../navigation/headerIcons';
 import { ts } from '@/utils/tStatic';
 import { TokenStorage } from '@/api/services/auth';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
+import { useStorefrontMarketOptional } from '@/features/storefront/storefrontMarket';
 import { useCartContext } from '@/contexts/CartContext';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { useCartDrawer } from '../../cartDrawerContext';
@@ -26,6 +27,7 @@ import { useFreshcartNav } from './useFreshcartNav';
 /** theme-1 FreshCart navbar: white bar, logo, plain menu links, then search / wishlist / cart / account on the right. */
 export function FreshcartNavbar() {
   const { store, theme, resolveLink } = useStorefront();
+  const market = useStorefrontMarketOptional();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { cartCount } = useCartContext();
@@ -79,16 +81,14 @@ export function FreshcartNavbar() {
           displayFont={freshcartTheme.fonts.display} borderColor={freshcartTheme.colors.border} buttonRadius={freshcartTheme.buttonRadiusPx}
           popup={{ variant: 'glass' }} />
       ) : (
-        <div className="border-b border-gray-200 bg-gray-100 py-1">
-          <div className="mx-auto flex max-w-screen-xl flex-wrap items-center px-4">
-            <div className="w-full text-center md:w-1/2 md:text-left">
-              <span className="text-xs text-gray-700">{ts('nav.announcement', 'Super Value Deals - Save more with coupons')}</span>
-            </div>
-            <div className="hidden w-1/2 text-right lg:block">
-              <div className="flex justify-end"><FreshcartLanguageSwitcher /></div>
+        // No built-in promo text any more: the seller writes their own in Header -> Top info strip.
+        (market?.languages.length ?? 0) > 1 && (
+          <div className="hidden border-b border-gray-200 bg-gray-100 py-1 lg:block">
+            <div className="mx-auto flex max-w-screen-xl items-center justify-end px-4">
+              <FreshcartLanguageSwitcher />
             </div>
           </div>
-        </div>
+        )
       )}
       <header ref={el => scroll.attach(el)} className={`${clearNow ? 'border-b border-transparent' : o.bgColor ? 'border-b border-gray-200' : 'bg-white border-b border-gray-200'}${seller ? ' fc-paint' : ''}`} style={{ ...scroll.style, ...(seller ? { color: paint.fg } : null), ...(clearNow ? { background: 'transparent' } : o.bgColor ? { background: paint.bg } : null) }}>
         <div className="fc-row relative mx-auto flex max-w-screen-xl flex-wrap items-center gap-5 p-4" data-logo={header?.logoPosition ?? undefined} data-navalign={header?.navAlignment ?? undefined} data-icons={header?.iconsPosition ?? undefined}>

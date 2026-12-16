@@ -41,8 +41,9 @@ export function FreshcartLayout({ children }: { children: ReactNode }) {
         <PageBgLayer bg={t.colors.bg} p={baseTheme.pageBg} />
         <style>{baseTypographyCss('main')}{cardBorderCss('.fc-product-card', baseTheme.cardBorder, t.colors.border)}</style>
         <FreshcartPreloader />
-        {store.announcementBar?.message && <FreshcartAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
+        {store.announcementBar?.message && store.announcementBar.placement === 'above' && <FreshcartAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
         <FreshcartNavbar />
+        {store.announcementBar?.message && store.announcementBar.placement !== 'above' && <FreshcartAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
         <main className="min-h-[100svh] mx-auto my-8 w-full max-w-screen-xl flex-1">{children}</main>
         <FreshcartFooter />
       </div>
