@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { sanitizeHtml } from './sanitizeHtml';
+import { healEntities } from './healEntities';
 
 /**
  * A deliberately-scoped "markdown-lite" renderer — **bold**, *italic*, and
@@ -36,7 +37,10 @@ function isSafeHttpUrl(url: string): boolean {
   }
 }
 
-const HAS_HTML = /<\/?(p|h[1-6]|ul|ol|li|br|strong|b|em|i|a|div|span)\b[^>]*>/i;
+const HAS_TAGS = /<\/?(p|h[1-6]|ul|ol|li|br|strong|b|em|i|a|div|span)\b[^>]*>/i;
+/** The editor writes a typed space as "&nbsp;" and "&" as "&amp;" with NO tag around them: that is still HTML, not plain text. */
+const HAS_ENTITY = /&(?:nbsp|amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);/i;
+const isHtml = (s: string) => HAS_TAGS.test(s) || HAS_ENTITY.test(s);
 
 /**
  * Seller text for a section (Multirow, Image with text, Columns, Rich text paragraphs). Two kinds of stored value:
@@ -49,8 +53,9 @@ export function RichContent({ text, className = '', style, headingColor, heading
   text: string | undefined | null; className?: string; style?: CSSProperties; headingColor?: string; headingFont?: string;
 }) {
   if (!text || !text.trim()) return null;
+  text = healEntities(text); // text saved while an older editor escaped it again on every keystroke
   const vars = { ...style, ...(headingColor ? { '--rc-heading': headingColor } : {}), ...(headingFont ? { '--rc-heading-font': headingFont } : {}) } as CSSProperties;
-  if (HAS_HTML.test(text)) {
+  if (isHtml(text)) {
     return <div className={`rc-rich ${className}`} style={vars} dangerouslySetInnerHTML={{ __html: sanitizeHtml(text) }} />;
   }
   const paragraphs = text.split(/\r?\n[ \t]*\r?\n/).filter(p => p.trim());
@@ -65,10 +70,11 @@ export function RichContent({ text, className = '', style, headingColor, heading
 
 export function renderRichText(text: string | undefined | null): ReactNode {
   if (!text) return null;
-  // The seller's rich editor stores HTML (<b>, <br>, <h3>, <p>, lists...). Showing it through the markdown-lite
-  // path below printed the tags as visible text, so any HTML value is sanitised and drawn as markup instead.
+  text = healEntities(text);
+  // The seller's rich editor stores HTML (<b>, <br>, <h3>, <p>, lists... or just entities like &nbsp; / &amp;). Showing it through the markdown-lite
+  // path below printed the tags/entities as visible text, so any HTML value is sanitised and drawn as markup instead.
   // A block-level span keeps it valid inside the <p>/<li> wrappers several sections put around this call.
-  if (HAS_HTML.test(text)) {
+  if (isHtml(text)) {
     return <span className="rc-rich" style={{ display: 'block' }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(text) }} />;
   }
   return text.split(TOKEN_RE).map((part, i) => {

@@ -52,6 +52,30 @@ describe('renderRichText', () => {
   });
 });
 
+describe('entities written by the editor without any tag', () => {
+  it('RichContent shows &nbsp; as a space and &amp; as &, never the raw entity', () => {
+    const { container } = render(<RichContent text="Mon - Sat&nbsp; &nbsp;9am - 6pm &amp; Sunday" />);
+    expect(container.textContent).not.toMatch(/&nbsp;|&amp;/);
+    expect(container.textContent).toContain('9am - 6pm & Sunday');
+  });
+
+  it('renderRichText does the same (Easy Exchange &amp; Returns)', () => {
+    const { container } = render(<div>{renderRichText('Easy Exchange &amp; Returns')}</div>);
+    expect(container.textContent).toBe('Easy Exchange & Returns');
+  });
+
+  it('heals text that an older editor escaped again on every keystroke', () => {
+    const { container } = render(<RichContent text="Sat&amp;nbsp; &amp;amp;nbsp;9am &amp;amp;amp; more" />);
+    expect(container.textContent).not.toMatch(/&nbsp;|&amp;/);
+    expect(container.textContent).toContain('9am & more');
+  });
+
+  it('plain text with a lone & keeps working', () => {
+    const { container } = render(<RichContent text="Tom & Jerry" />);
+    expect(container.textContent).toBe('Tom & Jerry');
+  });
+});
+
 describe('cleanPastedHtml', () => {
   it('keeps structure, drops colours/fonts/scripts and unsafe links', () => {
     const out = cleanPastedHtml('<div style="color:red"><h1 class="x">Title</h1><p><span style="font-size:30px">Hello <b>there</b></span></p><script>bad()</script><a href="javascript:alert(1)">x</a><a href="https://ok.com">ok</a></div>');
