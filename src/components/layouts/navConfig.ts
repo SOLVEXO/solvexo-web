@@ -299,7 +299,7 @@ const LAYOUT: { group: string; ids: string[]; collapsible?: boolean; groupIcon?:
   { group: 'Growth', collapsible: true, groupIcon: TrendingUp, ids: ['growth', 'marketing', 'forms', 'messaging', 'creatives', 'seo'] },
   { group: 'Discounts', ids: ['discounts'] },
   // Online Store = everything that builds and tunes the storefront; Sales channels = other places the products are sold (feeds, app).
-  { group: 'Online Store', collapsible: true, groupIcon: Store, ids: ['online-store-themes', 'online-store-pages', 'online-store-menus', 'online-store-blog', 'online-store-files', 'online-store-translations', 'search-settings', 'experiments'] },
+  { group: 'Online Store', collapsible: true, groupIcon: Store, ids: ['online-store-themes', 'online-store-popups', 'online-store-pages', 'online-store-menus', 'online-store-blog', 'online-store-files', 'online-store-translations', 'search-settings', 'experiments'] },
   { group: 'Sales channels', ids: ['sales-channels', 'pos'] },
   { group: 'Apps', ids: ['apps'] },
   { group: 'Finance', ids: ['finance', 'accounting'] },
