@@ -75,7 +75,7 @@ function MenuItemEditor({ item, onChange, onRemove, pageOptions, storeId, depth 
         )}
         <NavBadgeField value={item} onChange={patch => onChange({ ...item, ...patch })} />
         <BlockStylePanel variant="nav" settings={item as unknown as Record<string, any>} onChange={next => onChange(next as unknown as MenuItem)} />
-        {depth === 1 && item.menuStyle === 'mega' && children.length > 0 && (
+        {depth === 1 && item.menuStyle === 'mega' && (
           <MegaExtrasField value={item} onChange={patch => onChange({ ...item, ...patch })} storeId={storeId} pageOptions={pageOptions} />
         )}
         <NavRulesField value={item} onChange={patch => onChange({ ...item, ...patch })} />

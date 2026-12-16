@@ -5,6 +5,7 @@ import { ts } from '@/utils/tStatic';
 import type { ResolvedStorefrontNavItem } from '@/features/storefront/StorefrontContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavBadge } from '../../navigation/NavBadge';
+import { buildMegaColumns, isMegaLetter } from '../../navigation/megaNav';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
 import { MobileAccordion, mobileMenuOptions } from '../../navigation/mobileMenu';
 
@@ -25,12 +26,7 @@ export function LedupMegaMenu({ items, activeId, onClose }: { items: ResolvedSto
   const picked = hover.from === activeId ? hover.id : null;
   const current = parents.find(i => i.id === (picked ?? activeId)) ?? parents[0];
 
-  const groups = current ? current.children.filter(c => c.children.length > 0) : [];
-  const loose = current ? current.children.filter(c => c.children.length === 0) : [];
-  const columns = current ? [
-    ...(loose.length > 0 ? [{ id: 'loose', title: current.label, badge: current.badge, link: current.link, style: current.style, links: loose }] : []),
-    ...groups.map(g => ({ id: g.id, title: g.label, badge: g.badge, link: g.link, style: g.style, links: g.children })),
-  ] : [];
+  const columns = current ? buildMegaColumns(current, 3) : [];
 
   return (
     <div className={`ld-mega ${visible ? 'is-visible' : ''}`} aria-hidden={!visible}>
@@ -54,9 +50,11 @@ export function LedupMegaMenu({ items, activeId, onClose }: { items: ResolvedSto
           ) : <div className="grid grid-cols-2 content-start gap-x-10 gap-y-8 xl:grid-cols-3" style={current.megaColumns ? { gridTemplateColumns: `repeat(${current.megaColumns}, minmax(0, 1fr))` } : undefined}>
             {columns.map(col => (
               <div key={col.id} className="flex flex-col gap-2">
-                <NavAnchor link={col.link} navStyle={col.style} onClick={onClose} className="ld-childtitle" style={textCaseOf('megaHeading') ? { textTransform: 'none' } : undefined} tabIndex={visible ? 0 : -1}>{cased('megaHeading', col.title)}<NavBadge badge={col.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></NavAnchor>
+                <NavAnchor link={col.link} navStyle={col.style} onClick={onClose} className="ld-childtitle" style={textCaseOf('megaHeading') ? { textTransform: 'none' } : undefined} tabIndex={visible ? 0 : -1}>{col.title ? cased('megaHeading', col.title) : null}<NavBadge badge={col.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /></NavAnchor>
                 <ul className="m-0 mt-1 flex list-none flex-col gap-2.5 p-0">
-                  {col.links.map(l => (
+                  {col.links.map(l => isMegaLetter(l) ? (
+                    <li key={`l-${l.letter}`} className="mt-1 text-xs font-semibold uppercase tracking-wider opacity-60" aria-hidden>{l.letter}</li>
+                  ) : (
                     <li key={l.id}>
                       <NavAnchor link={l.link} navStyle={l.style} onClick={onClose} className="ld-grand" tabIndex={visible ? 0 : -1}>
                         {cased('megaLink', l.label)}<NavBadge badge={l.badge} fallbackBg="#4b423b" fallbackInk="#ffffff" /><ArrowRight size={14} className="ld-arrow" aria-hidden />

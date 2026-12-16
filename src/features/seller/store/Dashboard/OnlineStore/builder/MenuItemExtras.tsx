@@ -11,6 +11,7 @@ export interface NavExtrasValue {
   badge?: string | null; badgeColor?: string | null;
   showTo?: string | null; showFrom?: string | null; showUntil?: string | null; showCountries?: string | null; hideCountries?: string | null; showLanguages?: string | null;
   megaColumns?: number | null; megaPromos?: MegaPromoValue[] | null;
+  megaLayout?: 'columns' | 'az' | null; megaSource?: 'none' | 'collections' | 'vendors' | null;
 }
 
 /** The saved moment (ISO, UTC) on the seller's own clock for a datetime-local input, and back. */
@@ -83,8 +84,8 @@ export function NavRulesField({ value, onChange }: { value: NavExtrasValue; onCh
 
 /** Top-level mega menu: how many columns, and up to two promo cards beside them. */
 export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
-  value: Pick<NavExtrasValue, 'megaColumns' | 'megaPromos'>;
-  onChange: (patch: Pick<NavExtrasValue, 'megaColumns' | 'megaPromos'>) => void;
+  value: Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource'>;
+  onChange: (patch: Partial<Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource'>>) => void;
   storeId: string;
   pageOptions: { slug: string; title: string }[];
 }) {
@@ -98,6 +99,21 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
         <Select value={String(value.megaColumns || 0)} onChange={e => onChange({ megaColumns: Number(e.target.value), megaPromos: value.megaPromos })}>
           <option value="0">Automatic (your theme setting)</option>
           {[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n} columns</option>)}
+        </Select>
+      </Field>
+
+      <Field label="Links come from">
+        <Select value={value.megaSource || 'none'} onChange={e => onChange({ megaSource: e.target.value as 'none' | 'collections' | 'vendors' })}>
+          <option value="none">The links I add below</option>
+          <option value="collections">All my collections (automatic)</option>
+          <option value="vendors">All my brands (automatic)</option>
+        </Select>
+        {value.megaSource && value.megaSource !== 'none' && <p className="text-[11px] text-slate mt-1">The panel fills itself from your store and stays up to date. The links you added by hand are kept but not shown.</p>}
+      </Field>
+      <Field label="Arrange links">
+        <Select value={value.megaLayout || 'columns'} onChange={e => onChange({ megaLayout: e.target.value as 'columns' | 'az' })}>
+          <option value="columns">In columns</option>
+          <option value="az">A–Z, grouped by first letter</option>
         </Select>
       </Field>
 

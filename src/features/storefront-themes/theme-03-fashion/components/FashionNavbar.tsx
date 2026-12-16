@@ -15,7 +15,8 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { TokenStorage } from '@/api/services/auth';
 import { useCartDrawer } from '../../cartDrawerContext';
-import { buildNavImageLookup, isMegaItem, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
+import { blocksNeedVendors, buildMegaColumns, buildNavImageLookup, isMegaLetter, isMegaItem, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
+import { useNavVendors } from '../../navigation/useNavVendors';
 import { NavBadge } from '../../navigation/NavBadge';
 import { DesktopSubMenu, deskPanel, deskSubStyle, desktopMenuItems, mobileMenuOptions } from '../../navigation/mobileMenu';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
@@ -109,8 +110,9 @@ export function FashionNavbar() {
   const editing = useInlineEditActive();
   const hd = useHeaderDrag({ centerIcons: false });
   const ruleCtx = useNavRuleContext(!!header?.blocks?.some(b => b.type === 'nav_link' && navHasSchedule([b.settings as StorefrontNavItemSettings])));
+  const vendors = useNavVendors(store.storeId, blocksNeedVendors(header?.blocks));
   const items: ResolvedStorefrontNavItem[] = useMemo(() => {
-    const lookup = buildNavImageLookup([], collections);
+    const lookup = buildNavImageLookup([], collections, vendors);
     const authored = (header?.blocks ?? []).filter(b => b.type === 'nav_link' && b.enabled !== false);
     if (authored.length > 0) {
       return normalizeNavItems(authored.map(b => b.settings as StorefrontNavItemSettings), resolveLink, lookup, 'nav', locale, editing ? undefined : ruleCtx);
@@ -125,7 +127,7 @@ export function FashionNavbar() {
     if (o.includePagesInNav) pages.filter(p => p.showInNav).forEach(p => auto.push({ label: p.title, linkType: 'page', pageSlug: p.slug }));
     if (o.showDefaultBlogLink) auto.push({ label: o.blogLabel, linkType: 'blog' });
     return normalizeNavItems(auto, resolveLink, lookup, 'auto', locale);
-  }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages]);
+  }, [header?.blocks, resolveLink, locale, editing, ruleCtx, o.showShopMenu, o.shopLabel, o.includePagesInNav, o.showDefaultBlogLink, o.blogLabel, collections, pages, vendors]);
 
   const bg = o.bgColor ?? t.colors.bg;
   const fg = transparent && scroll.clear ? o.transparentTextColor : o.textColor ?? t.colors.ink;
@@ -202,26 +204,19 @@ export function FashionNavbar() {
                   )}
                   </div>
                   {isMegaItem(item) && (() => {
-                    // Plain links (no sub-links, no photo) share ONE tidy column under the item's own name; items that carry sub-links or a photo keep their own column.
-                    const columns = item.children.filter(c => c.children.length > 0 || c.imageUrl);
-                    const plain = item.children.filter(c => c.children.length === 0 && !c.imageUrl);
+                    // Columns come from the shared builder: groups (and picture items) stay their own column, plain links share one, long lists split, A-Z when the seller chose it.
+                    const cols = buildMegaColumns(item, t.mega.columns, { imageColumns: true });
                     return (
                       <MegaPanel fixedMode={o.menuOverflow !== 'wrap'} className="invisible absolute top-full z-50 pt-3 opacity-0 transition-all duration-200 group-data-[open=true]:visible group-data-[open=true]:opacity-100 group-hover:visible group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100 group-data-[dismissed=true]:invisible! group-data-[dismissed=true]:opacity-0!">
                         <div style={{ padding: "0 24px" }}>
                           <div data-nav-card className="mx-auto flex gap-8 p-6" style={{ maxWidth: 1840, width: t.mega.width === 'fit' ? 'fit-content' : undefined, maxHeight: '72vh', overflowY: 'auto', background: t.colors.bg, border: `1px solid ${t.colors.border}`, borderRadius: 24 }}>
-                            <div className="grid min-w-0 flex-1 content-start gap-x-8 gap-y-6" style={{ gridTemplateColumns: t.mega.width === 'fit' ? `repeat(${item.megaColumns || t.mega.columns}, minmax(150px, max-content))` : `repeat(${item.megaColumns || t.mega.columns}, minmax(0, 1fr))` }}>
-                              {plain.length > 0 && (
-                                <div>
-                                  <MegaHeading label={item.label} badge={item.badge} />
-                                  {plain.map(c => (
-                                    <NavAnchor key={c.id} link={c.link} navStyle={c.style} className="block rounded-xl px-3 py-2 text-sm no-underline hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]" style={{ color: t.colors.ink }}>{cased('megaLink', c.label)}<NavBadge badge={c.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>
-                                  ))}
-                                </div>
-                              )}
-                              {columns.map(c => (
+                            <div className="grid min-w-0 flex-1 content-start gap-x-8 gap-y-6" style={{ gridTemplateColumns: t.mega.width === 'fit' ? `repeat(${Math.min(cols.length, item.megaColumns || t.mega.columns)}, minmax(150px, max-content))` : `repeat(${Math.min(cols.length, item.megaColumns || t.mega.columns)}, minmax(0, 1fr))` }}>
+                              {cols.map(c => (
                                 <div key={c.id}>
-                                  <MegaHeading label={c.label} link={c.link} imageUrl={c.imageUrl} badge={c.badge} />
-                                  {c.children.map(g => (
+                                  {c.title && <MegaHeading label={c.title} link={c.link} imageUrl={c.imageUrl} badge={c.badge} />}
+                                  {c.links.map(g => isMegaLetter(g) ? (
+                                    <div key={`l-${g.letter}`} aria-hidden className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider" style={{ color: t.colors.inkMuted }}>{g.letter}</div>
+                                  ) : (
                                     <NavAnchor key={g.id} link={g.link} navStyle={g.style} className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] no-underline hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)]" style={{ color: t.colors.inkMuted }}>
                                       {g.imageUrl && <img src={g.imageUrl} alt="" loading="lazy" className="shrink-0 object-cover" style={{ width: { square: 28, landscape: 36, portrait: 24 }[t.mega.photo], height: { square: 28, landscape: 26, portrait: 34 }[t.mega.photo], borderRadius: 8, background: t.colors.bgAlt }} />}
                                       <span>{cased('megaLink', g.label)}<NavBadge badge={g.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></span>

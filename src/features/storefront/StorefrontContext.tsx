@@ -199,6 +199,10 @@ export interface StorefrontNavItemSettings extends StorefrontLinkSettings {
   showLanguages?: string | null;
   /** Top level, mega only: columns (0 / absent = the theme's own setting) and up to 2 promo cards beside them. */
   megaColumns?: number | null;
+  /** Mega only: balanced columns (default) or A-Z letter groups. */
+  megaLayout?: 'columns' | 'az' | null;
+  /** Mega only: fill the panel from the catalog instead of the seller's own children. */
+  megaSource?: 'none' | 'collections' | 'vendors' | null;
   megaPromos?: StorefrontMegaPromo[] | null;
   children?: StorefrontNavItemSettings[];
 }
@@ -224,6 +228,7 @@ export interface ResolvedStorefrontNavItem {
   badge?: { text: string; color: string | null } | null;
   /** Mega panel columns chosen for THIS item (0 / absent = the theme's own setting). */
   megaColumns?: number;
+  megaLayout?: 'columns' | 'az';
   /** Mega promo cards (already resolved to real links). */
   promos?: ResolvedMegaPromo[];
   children: ResolvedStorefrontNavItem[];
