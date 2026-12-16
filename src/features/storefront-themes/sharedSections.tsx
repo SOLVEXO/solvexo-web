@@ -30,7 +30,7 @@ export interface SharedThemeTokens {
   imageRadiusPx: string;
   /** How the theme dresses shared library sections: Maison 'editorial', Tech 'spec', Ledup 'soft'. Missing = 'soft'. */
   look?: 'editorial' | 'spec' | 'soft';
-  Button: ComponentType<{ variant?: 'primary' | 'outline'; children?: ReactNode }>;
+  Button: ComponentType<{ variant?: 'primary' | 'outline'; children?: ReactNode; onClick?: () => void; disabled?: boolean; loading?: boolean }>;
   /** The theme's own product card — used by sections that list products. */
   ProductCard?: ComponentType<{ product: PublicStoreProduct; currency: string }>;
 }

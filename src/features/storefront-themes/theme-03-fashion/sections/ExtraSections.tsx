@@ -20,7 +20,7 @@ import { LinkButton, SectionShell, TextLink } from './SectionShell';
 import { formatPostDate } from '../../core/content/blogUtils';
 
 // ── Library sections shared across themes (one implementation, Maison's tokens) ──────────
-const tokens = (): SharedThemeTokens => ({
+export const tokens = (): SharedThemeTokens => ({
   fonts: t.fonts, layout: t.layout, imageRadiusPx: t.imageRadiusPx, look: 'editorial',
   Button: FashionButton as SharedThemeTokens['Button'], ProductCard: FashionProductCard as SharedThemeTokens['ProductCard'],
 });

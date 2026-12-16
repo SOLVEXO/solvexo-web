@@ -7,7 +7,7 @@ type Badge = Record<string, any>;
 
 const inp = 'w-full px-2 py-1.5 text-[12px] border border-bone rounded-lg text-charcoal bg-white outline-none';
 
-function Color({ label, value, onChange }: { label: string; value: unknown; onChange: (v: string | undefined) => void }) {
+export function Color({ label, value, onChange }: { label: string; value: unknown; onChange: (v: string | undefined) => void }) {
   const on = typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
   return (
     <div className="flex flex-col gap-1 text-[11px] text-slate">
@@ -20,7 +20,7 @@ function Color({ label, value, onChange }: { label: string; value: unknown; onCh
   );
 }
 
-function Pick({ label, value, options, onChange }: { label: string; value: unknown; options: [string, string][]; onChange: (v: string | undefined) => void }) {
+export function Pick({ label, value, options, onChange }: { label: string; value: unknown; options: [string, string][]; onChange: (v: string | undefined) => void }) {
   return (
     <label className="flex flex-col gap-1 text-[11px] text-slate">
       {label}

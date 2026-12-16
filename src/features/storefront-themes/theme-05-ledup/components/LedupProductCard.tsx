@@ -85,7 +85,7 @@ export function LedupProductCard({ product, currency, className = '' }: LedupPro
   };
 
   return (
-    <article className={`ld-product-card group relative flex flex-col p-4 sm:p-5 ${className}`}>
+    <article className={`sx-pcard ld-product-card group relative flex flex-col p-4 sm:p-5 ${className}`}>
       <div className="absolute left-3 top-3 z-[1] flex flex-col items-start gap-1">
         {!inStock && b.soldOutBadge && <span style={{ ...chip, background: '#4b423b' }}>{ts('product.soldOut', 'Sold out')}</span>}
         {inStock && b.saleBadge && sale.onSale && pct > 0 && <span style={{ ...chip, background: t.colors.danger }}>{b.saleBadgeText === 'label' ? ts('pg.sale', 'Sale') : `-${pct}%`}</span>}

@@ -58,7 +58,7 @@ export function FashionProductCardView({ to, name, image, secondImage, tag, tagH
   const photoCls = adapt ? 'block h-auto w-full' : `absolute inset-0 h-full w-full ${fit}`;
 
   return (
-    <article data-fx-card data-fx-hover={t.cardHover} data-fx-align={t.cardTextAlign} className="group flex h-full flex-col overflow-hidden transition-[box-shadow,transform] duration-300"
+    <article data-fx-card data-fx-hover={t.cardHover} data-fx-align={t.cardTextAlign} className="sx-pcard group flex h-full flex-col overflow-hidden transition-[box-shadow,transform] duration-300"
       style={{ ['--fx-b' as string]: t.colors.border, border: BORDER[t.cardStyle ?? 'theme'], boxShadow: t.cardStyle === 'elevated' ? '0 4px 24px -8px rgba(0,0,0,.14)' : undefined, borderRadius: t.productCardRadiusPx, background: t.colors.cardBg, color: t.cardText ?? t.colors.ink, fontFamily: t.fonts.body }}>
       <Link to={to} className="relative block overflow-hidden" style={{ aspectRatio: ratio === 'auto' ? undefined : ratio, background: t.colors.bgAlt }} aria-label={name}
         onMouseEnter={hoverVideo ? () => { void videoRef.current?.play().catch(() => {}); } : undefined}

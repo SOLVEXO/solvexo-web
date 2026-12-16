@@ -11,6 +11,7 @@ import { useLoad } from './core/pageHooks';
 import { PreviewBlock } from './previewInspector';
 import { Eyebrow } from './Eyebrow';
 import { usePrice } from './moreSections';
+import type { SharedThemeTokens } from './sharedSections';
 
 /** "Spotlight product": one product shown as a poster. Big heading, a photo card that can rest tilted and straighten on hover with a flat
  *  offset shadow, a round sticker over its corner, coloured fact tiles (blocks), the price and two buttons. Shared by every theme;
@@ -52,8 +53,9 @@ function Sticker({ s }: { s: Record<string, unknown> }) {
   );
 }
 
-export function SpotlightProductSection({ section, blocks, colors, displayFont, imageRadiusPx }: { section: Section; blocks: Block[]; colors: Colors; displayFont?: string; imageRadiusPx?: string }) {
+export function SpotlightProductSection({ section, blocks, colors, theme }: { section: Section; blocks: Block[]; colors: Colors; theme: SharedThemeTokens }) {
   const s = section.settings as Record<string, unknown>;
+  const displayFont = theme.fonts.display, imageRadiusPx = theme.imageRadiusPx, B = theme.Button;
   const { store, resolveLink } = useStorefront();
   const cart = useCartContext();
   const price = usePrice();
@@ -84,9 +86,6 @@ export function SpotlightProductSection({ section, blocks, colors, displayFont, 
   const buyable = !!product && !!product.variantId && (product.variants?.length ?? 0) <= 1 && product.inStock !== false;
   const caption = s.showCaption !== false && product;
 
-  const primary: CSSProperties = { display: 'inline-block', padding: '13px 26px', borderRadius: 999, fontWeight: 700, fontSize: 14, border: '2px solid transparent', background: colors.ink, color: colors.bg, cursor: 'pointer', textDecoration: 'none', fontFamily: 'inherit' };
-  const secondary: CSSProperties = { ...primary, background: 'transparent', color: colors.ink, borderColor: colors.ink };
-
   async function add() {
     if (!product?.variantId || adding) return;
     setAdding(true);
@@ -96,9 +95,9 @@ export function SpotlightProductSection({ section, blocks, colors, displayFont, 
   if (!product && !image && !heading && blocks.length === 0) return null;
 
   return (
-    <div style={{ padding: 'clamp(32px,6vw,72px) 16px', boxSizing: 'border-box', overflowX: 'clip' }}>
+    <div style={{ padding: `${theme.layout.sectionPadY} ${theme.layout.containerPadX}`, boxSizing: 'border-box', overflowX: 'clip' }}>
       <style>{SPOTLIGHT_CSS}</style>
-      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+      <div style={{ maxWidth: theme.layout.maxWidth, margin: '0 auto' }}>
         {str(s.eyebrow) && <Eyebrow className="m-0 mb-3 text-sm font-semibold" style={{ color: colors.inkMuted }}>{str(s.eyebrow)}</Eyebrow>}
         {heading && (
           <h2 className="sx-h2" style={{ margin: '0 0 28px', fontFamily: displayFont, fontSize: 'clamp(40px, 8vw, 112px)', lineHeight: 1, color: colors.ink, unicodeBidi: 'plaintext' }}>{heading}</h2>
@@ -149,11 +148,11 @@ export function SpotlightProductSection({ section, blocks, colors, displayFont, 
                 )}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                   {product && (buyable
-                    ? <button type="button" onClick={add} disabled={adding} style={primary}>{str(s.buttonLabel) || tt('sections.addToCart', 'Add to cart')}</button>
-                    : <Link to={productPath} style={primary}>{str(s.buttonLabel) || tt('sections.viewProduct', 'View product')}</Link>)}
+                    ? <B onClick={add} disabled={adding} loading={adding}>{str(s.buttonLabel) || tt('sections.addToCart', 'Add to cart')}</B>
+                    : <Link to={productPath} className="no-underline"><B>{str(s.buttonLabel) || tt('sections.viewProduct', 'View product')}</B></Link>)}
                   {str(s.secondButtonLabel) && secondLink && (secondLink.to
-                    ? <Link to={secondLink.to} {...newTabProps(secondLink)} style={secondary}>{str(s.secondButtonLabel)}</Link>
-                    : <a href={secondLink.href ?? '#'} style={secondary} {...(secondLink.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{str(s.secondButtonLabel)}</a>)}
+                    ? <Link to={secondLink.to} {...newTabProps(secondLink)} className="no-underline"><B variant="outline">{str(s.secondButtonLabel)}</B></Link>
+                    : <a href={secondLink.href ?? '#'} className="no-underline" {...(secondLink.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><B variant="outline">{str(s.secondButtonLabel)}</B></a>)}
                 </div>
               </div>
             )}

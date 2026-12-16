@@ -89,7 +89,7 @@ export function GravityProductCard({ product, currency, className = '', panel = 
   const name = cased('product', p.name);
 
   return (
-    <div className={`gxc-card gxc-${panel} ${className}`}>
+    <div className={`sx-pcard gxc-card gxc-${panel} ${className}`}>
       <Link to={to} className="gxc-media" aria-label={p.name}>
         {image ? <img className="gxc-img" src={image} alt="" loading="lazy" /> : <span className="gxc-noimg">{ts('ld.noImage', 'No image')}</span>}
         {hover && <img className="gxc-img gxc-img2" src={hover} alt="" loading="lazy" />}

@@ -144,7 +144,7 @@ export function TechProductCard({ product, currency, layout = 'grid' }: { produc
 
   if (layout === 'list') {
     return (
-      <article className="tx-card gap-4 p-4 grid-cols-[96px_1fr] sm:grid-cols-[180px_1fr_auto]" data-style={t.productCardStyle} style={{ display: 'grid', background: t.colors.bg, color: t.colors.ink, fontFamily: t.fonts.body, borderRadius: t.cardRadiusPx }}>
+      <article className="tx-card sx-pcard gap-4 p-4 grid-cols-[96px_1fr] sm:grid-cols-[180px_1fr_auto]" data-style={t.productCardStyle} style={{ display: 'grid', background: t.colors.bg, color: t.colors.ink, fontFamily: t.fonts.body, borderRadius: t.cardRadiusPx }}>
         {imageBox}
         <div className="flex min-w-0 flex-col gap-2">
           {showStock && <TechStock inStock={inStock} />}
@@ -164,7 +164,7 @@ export function TechProductCard({ product, currency, layout = 'grid' }: { produc
   }
 
   return (
-    <article className="tx-card gap-2 p-3" data-style={t.productCardStyle} data-fx-align={b.cardTextAlign} data-fx-hover={b.cardHover} style={{ background: t.colors.bg, color: t.colors.ink, fontFamily: t.fonts.body, borderRadius: t.cardRadiusPx }}>
+    <article className="tx-card sx-pcard gap-2 p-3" data-style={t.productCardStyle} data-fx-align={b.cardTextAlign} data-fx-hover={b.cardHover} style={{ background: t.colors.bg, color: t.colors.ink, fontFamily: t.fonts.body, borderRadius: t.cardRadiusPx }}>
       {showStock && <TechStock inStock={inStock} />}
       <div className="relative">
         {imageBox}

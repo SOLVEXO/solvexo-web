@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module registers renderers as a side effect */
 import { LayoutGridSection } from '../../LayoutGridSection';
+import { tokens } from './ExtraSections';
 import { SpotlightProductSection } from '../../SpotlightSection';
 import { HeroSplitSection } from '../../HeroSplitSection';
 import { LedupBookingSection } from './LedupBookingSection';
@@ -47,7 +48,7 @@ registerLedupSection('custom_html', (section, blocks, colors) => <CustomHtmlSect
 registerLedupSection('image_banner', (section, blocks, colors) => <ImageBannerSection section={section} blocks={blocks} colors={colors} />);
 registerLedupSection('collection_list', (section, blocks, colors) => <CollectionListSection section={section} blocks={blocks} colors={colors} />);
 registerLedupSection('gallery_grid', (section, blocks, colors) => <GalleryGridSection section={section} blocks={blocks} colors={colors} />);
-registerLedupSection('spotlight_product', (section, blocks, colors) => <SpotlightProductSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} imageRadiusPx={t.imageRadiusPx} />);
+registerLedupSection('spotlight_product', (section, blocks, colors) => <SpotlightProductSection section={section} blocks={blocks} colors={colors} theme={tokens()} />);
 registerLedupSection('layout_grid', (section, blocks, colors) => <LayoutGridSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerLedupSection('hero_split', (section, blocks, colors) => <HeroSplitSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerLedupSection('store_locations', (section, blocks, colors) => <StoreLocationsSection section={section} blocks={blocks} colors={colors} />);

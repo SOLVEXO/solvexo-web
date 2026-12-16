@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TextStylePanel } from './TextStylePanel';
+import { CardLookPanel } from './CardLookPanel';
 import { BadgeStylePanel } from './BadgeStylePanel';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { SectionType } from '@/api/services/storefrontTypes';
@@ -240,6 +241,7 @@ export function SectionFields({ type, settings, onChange, storeId, pageOptions, 
         <div>
           <SectionTextStyle settings={settings} onChange={onChange} />
           <SectionTextStyle settings={settings} onChange={onChange} field="headingStyle" title="Heading style (big, bold, outline, gradient…)" />
+          <CardLookPanel value={settings.cardLook} onChange={v => { const r = { ...settings }; if (v) r.cardLook = v; else delete r.cardLook; onChange(r); }} />
           <div className="border-b border-bone pb-3"><BadgeStylePanel title="Small label look (turn it into a badge)" hint={settings.eyebrow ? 'Styles the small label above the heading.' : 'Nothing shows yet: type the small label (the field named "Small label / Small text above the heading" in Content) first. The badge look only changes that label.'} warn={!settings.eyebrow && !!settings.eyebrowBadge} value={settings.eyebrowBadge} onChange={badge => { const next = { ...settings }; if (badge) next.eyebrowBadge = badge; else delete next.eyebrowBadge; onChange(next); }} /></div>
           {DESIGN_GROUPS.map(g => (
             <DesignGroup key={g.id} title={g.title} fields={g.fields} settings={settings} onChange={onChange} storeId={storeId} pageOptions={pageOptions} ownerResource={ownerResource} />

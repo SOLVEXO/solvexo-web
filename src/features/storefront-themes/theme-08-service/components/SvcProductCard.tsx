@@ -144,7 +144,7 @@ export function SvcProductCard({ product, currency, layout = 'grid' }: { product
 
   if (layout === 'list') {
     return (
-      <article className="sv-card gap-4 p-4 grid-cols-[96px_1fr] sm:grid-cols-[180px_1fr_auto]" data-style={t.productCardStyle} style={{ display: 'grid', background: t.colors.bg, color: t.colors.ink, fontFamily: t.fonts.body, borderRadius: 'var(--sv-r-lg)' }}>
+      <article className="sv-card sx-pcard gap-4 p-4 grid-cols-[96px_1fr] sm:grid-cols-[180px_1fr_auto]" data-style={t.productCardStyle} style={{ display: 'grid', background: t.colors.bg, color: t.colors.ink, fontFamily: t.fonts.body, borderRadius: 'var(--sv-r-lg)' }}>
         {imageBox}
         <div className="flex min-w-0 flex-col gap-2">
           {showStock && <SvcStock inStock={inStock} />}
@@ -164,7 +164,7 @@ export function SvcProductCard({ product, currency, layout = 'grid' }: { product
   }
 
   return (
-    <article className="sv-card sv-pcard gap-2 p-3" data-style={t.productCardStyle} data-fx-align={b.cardTextAlign} data-fx-hover={b.cardHover} style={{ background: t.colors.bg, color: t.colors.ink, fontFamily: t.fonts.body, borderRadius: 'var(--sv-r-lg)' }}>
+    <article className="sv-card sx-pcard sv-pcard gap-2 p-3" data-style={t.productCardStyle} data-fx-align={b.cardTextAlign} data-fx-hover={b.cardHover} style={{ background: t.colors.bg, color: t.colors.ink, fontFamily: t.fonts.body, borderRadius: 'var(--sv-r-lg)' }}>
       <div className="relative">
         {imageBox}
         {(quickBtn || heartBtn || compareBtn) && <div className="sv-card-actions">{quickBtn}{heartBtn}{compareBtn}</div>}

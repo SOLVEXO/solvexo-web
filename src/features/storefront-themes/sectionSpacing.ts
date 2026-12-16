@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { TEXT_STYLE_CSS, textStyle, headingStyle } from './textStyle';
+import { CARD_LOOK_CSS, cardLook } from './cardLook';
 
 /** Shared section-wrapper behaviour for every theme (Shopify's per-section
  *  "Section settings" that every section gets):
@@ -77,7 +78,8 @@ export const SECTION_SPACING_CSS =
   '.sx-mt-m{margin-top:var(--sx-mtm)!important}.sx-mb-m{margin-bottom:var(--sx-mbm)!important}' +
   '.sx-tam-l,.sx-tam-l *{text-align:left!important}.sx-tam-c,.sx-tam-c *{text-align:center!important}.sx-tam-r,.sx-tam-r *{text-align:right!important}' +
   '}' +
-  TEXT_STYLE_CSS;
+  TEXT_STYLE_CSS +
+  CARD_LOOK_CSS;
 
 const ALIGN_CODE: Record<string, string> = { left: 'l', center: 'c', right: 'r' };
 const HEADING_WEIGHT: Record<string, string> = { normal: '400', medium: '500', semibold: '600', bold: '700', black: '900' };
@@ -155,6 +157,7 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
   const headingCase = ['uppercase', 'lowercase', 'capitalize', 'sentence', 'none'].includes(String(settings?.headingCase)) ? String(settings?.headingCase) : undefined;
   const txt = textStyle(settings?.textStyle, 's');
   const hst = headingStyle(settings?.headingStyle);
+  const cl = cardLook(settings?.cardLook);
   const sticky = settings?.sticky === true;
   const stickyOffset = num0(settings?.stickyOffset, 300) ?? 0;
   const anim = ANIMATIONS.find(a => a === settings?.animation);
@@ -198,6 +201,7 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
       videoUrl ? 'sx-vid' : '',
       ...txt.classes,
       ...hst.classes,
+      ...cl.classes,
       anim ? `sx-anim sx-anim-${anim}` : '',
       visibilityClasses(visibility),
     ].filter(Boolean).join(' '),
@@ -234,6 +238,7 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
       ...(headingCase ? { '--sx-hcase': headingCase === 'sentence' ? 'lowercase' : headingCase } : {}),
       ...txt.vars,
       ...hst.vars,
+      ...cl.vars,
       ...(sticky ? { position: 'sticky' as const, top: stickyOffset, zIndex: 20 } : {}),
       ...(anim && animDelay ? { '--sx-ad': `${animDelay}ms` } : {}),
       ...(anim && animSpeed ? { '--sx-ad-dur': animSpeed } : {}),

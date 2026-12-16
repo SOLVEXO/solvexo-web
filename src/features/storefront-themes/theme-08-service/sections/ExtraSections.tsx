@@ -20,7 +20,7 @@ import { LinkButton, SectionShell, TextLink } from './SectionShell';
 import { formatPostDate } from '../../core/content/blogUtils';
 
 // ── Library sections shared across themes (one implementation, Svc's tokens) ──────────
-const tokens = (): SharedThemeTokens => ({
+export const tokens = (): SharedThemeTokens => ({
   fonts: t.fonts, layout: t.layout, imageRadiusPx: t.imageRadiusPx, look: 'spec',
   Button: SvcArrowButton as SharedThemeTokens['Button'], ProductCard: SvcProductCard as SharedThemeTokens['ProductCard'],
 });

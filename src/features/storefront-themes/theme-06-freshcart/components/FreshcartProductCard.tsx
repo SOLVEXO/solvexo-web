@@ -65,7 +65,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
   const categoryLabel = product.vendor ?? '';
 
   return (
-    <div className={`group relative overflow-hidden ${className}`}>
+    <div className={`sx-pcard group relative overflow-hidden ${className}`}>
       <Link to={to} className="no-underline">
         {image ? (
           <img src={image} alt={p.name} loading="lazy" className="w-full" />
