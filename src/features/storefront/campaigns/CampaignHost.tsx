@@ -16,11 +16,13 @@ import { KIND_INFO, type CampaignAction, type PublicCampaign, type ThemeTokens }
 
 const DEFAULT_DELAY: Partial<Record<string, number>> = { popup: 4, fullscreen: 3, slide_in: 6, side_drawer: 4 };
 
-export function CampaignHost({ storeId, tokens, timeZone, languages, language }: { storeId: string; tokens: ThemeTokens; timeZone?: string | null; languages: string[]; language: string }) {
+export function CampaignHost({ storeId, tokens, timeZone: tzProp, languages, language }: { storeId: string; tokens: ThemeTokens; timeZone?: string | null; languages: string[]; language: string }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { cartCount, cart } = useCartContext();
   const [list, setList] = useState<PublicCampaign[]>([]);
+  const [storeTz, setStoreTz] = useState<string | null>(null);
+  const timeZone = storeTz ?? tzProp ?? null; // the store's clock decides schedules; the visitor's browser is only the fallback
   const [open, setOpen] = useState<string[]>([]);       // ids on screen (also while their closing animation runs)
   const [closing, setClosing] = useState<string[]>([]); // ids that are animating out
   const firedRef = useRef(new Set<string>());
@@ -38,7 +40,7 @@ export function CampaignHost({ storeId, tokens, timeZone, languages, language }:
   useEffect(() => {
     if (inFrame) return; // the theme editor preview never shows the store's live popups
     let alive = true;
-    apiGetPublicCampaigns(storeId).then(r => { if (alive) setList(Array.isArray(r.data) ? r.data : []); }).catch(() => { /* a failed lookup just means no popups */ });
+    apiGetPublicCampaigns(storeId).then(r => { if (!alive) return; setList(Array.isArray(r.data) ? r.data : []); setStoreTz(typeof r.timeZone === 'string' && r.timeZone ? r.timeZone : null); }).catch(() => { /* a failed lookup just means no popups */ });
     return () => { alive = false; };
   }, [storeId, inFrame]);
 
@@ -80,6 +82,30 @@ export function CampaignHost({ storeId, tokens, timeZone, languages, language }:
       apiCampaignEvent(storeId, id, 'close').catch(() => undefined);
     }
   }, [byId, storeId]);
+
+  // A theme whose header is position:fixed would sit on top of a top bar / notice banner. Whatever the theme, push that header down by
+  // the part of the banner still on screen (0 once the banner has scrolled away), and put it back when the banner is gone.
+  const hasTopBar = open.some(id => { const c = byId.get(id); return c && KIND_INFO[c.kind].slot === 'top'; });
+  useEffect(() => {
+    if (inFrame || !hasTopBar) return;
+    let header: HTMLElement | null = null;
+    let base = 0;
+    let had = '';
+    const restore = () => { if (header) { if (had) header.style.setProperty('top', had); else header.style.removeProperty('top'); } header = null; };
+    const tick = () => {
+      const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-cp-top]'));
+      const offset = Math.max(0, ...bars.map(b => b.getBoundingClientRect().bottom));
+      const h = document.querySelector<HTMLElement>('header');
+      if (!h || getComputedStyle(h).position !== 'fixed') { restore(); return; }
+      if (h !== header) { restore(); header = h; had = h.style.getPropertyValue('top'); h.style.removeProperty('top'); base = parseFloat(getComputedStyle(h).top) || 0; }
+      header.style.setProperty('top', `${base + offset}px`, 'important');
+    };
+    tick();
+    const t = window.setInterval(tick, 250);
+    document.addEventListener('scroll', tick, true);
+    window.addEventListener('resize', tick);
+    return () => { window.clearInterval(t); document.removeEventListener('scroll', tick, true); window.removeEventListener('resize', tick); restore(); };
+  }, [hasTopBar, inFrame]);
 
   const afterClosed = useCallback((id: string) => {
     openRef.current = openRef.current.filter(x => x !== id);

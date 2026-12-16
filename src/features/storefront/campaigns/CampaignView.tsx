@@ -275,7 +275,7 @@ export function CampaignFrame(props: FrameProps) {
   let node: ReactNode;
   if (slot === 'top') {
     node = (
-      <div className={animClass} style={{ ...animVars, position: design.sticky && !contained ? 'sticky' : 'relative', top: design.sticky ? 0 : undefined, zIndex: 70, padding: kind === 'notice_banner' ? '12px 16px' : 0, display: 'flex', justifyContent: 'center' }} role="region" aria-label={label}>
+      <div className={animClass} style={{ ...animVars, position: design.sticky && !contained ? 'sticky' : 'relative', top: design.sticky ? 0 : undefined, zIndex: 70, padding: kind === 'notice_banner' ? '12px 16px' : 0, display: 'flex', justifyContent: 'center' }} role="region" aria-label={label} data-cp-top={contained || edit ? undefined : ''}>
         {box}
       </div>
     );

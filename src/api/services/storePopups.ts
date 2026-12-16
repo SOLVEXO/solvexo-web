@@ -2,7 +2,7 @@ import client from '../client';
 import type { CampaignDesign, CampaignKind, CampaignRules, PublicCampaign, SellerCampaign, SellerCampaignSummary } from '@/features/storefront/campaigns/campaignTypes';
 
 // Popups & Banners. Seller side: /api/store-popups/:storeId, storefront side: /api/public/store-popups/:storeId.
-interface Api<T> { success: boolean; message?: string; data: T }
+interface Api<T> { success: boolean; message?: string; data: T; timeZone?: string }
 
 export interface CampaignInput { name?: string; kind?: CampaignKind; design?: CampaignDesign; rules?: CampaignRules }
 
