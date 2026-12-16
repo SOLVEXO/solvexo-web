@@ -5,7 +5,7 @@ import { ts } from '@/utils/tStatic';
 import type { ResolvedStorefrontNavItem } from '@/features/storefront/StorefrontContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavBadge } from '../../navigation/NavBadge';
-import { SharedMegaBody, megaPanelStyle, megaWidthStyle } from '../../navigation/MegaLayouts';
+import { SharedMegaBody, megaPanelStyle, megaWidthStyle, megaPromoOrder } from '../../navigation/MegaLayouts';
 import { buildMegaColumns, isMegaLetter } from '../../navigation/megaNav';
 import { MegaPromoCards } from '../../navigation/MegaPromoCards';
 
@@ -65,7 +65,7 @@ export function FreshcartMegaMenu({ items, activeId, onClose }: { items: Resolve
           )}
           </div>
 
-          <div className="ps-6"><MegaPromoCards promos={current.promos} width={240} tokens={TOK} /></div>
+          <div className="ps-6" style={megaPromoOrder(current)}><MegaPromoCards promos={current.promos} width={240} tokens={TOK} /></div>
           {current.imageUrl && (
             <div className="w-1/5 shrink-0 ps-5">
               <p className="m-0 mb-3 text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">{ts('ld.featured', 'Featured')}</p>

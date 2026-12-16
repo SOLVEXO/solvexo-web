@@ -73,10 +73,15 @@ export function normalizeNavItems(
       imageUrl: item.imageUrl || linkedImage || null,
       badge: normalizeBadge(item),
       megaLayout: item.megaLayout === 'az' || item.megaLayout === 'grid' || item.megaLayout === 'sidebar' ? item.megaLayout : 'columns',
-      megaWidth: typeof item.megaWidth === 'number' && item.megaWidth >= 480 && item.megaWidth <= 1600 ? Math.round(item.megaWidth) : 0,
-      megaMaxHeight: typeof item.megaMaxHeight === 'number' && item.megaMaxHeight >= 200 && item.megaMaxHeight <= 900 ? Math.round(item.megaMaxHeight) : 0,
+      megaWidth: typeof item.megaWidth === 'number' && item.megaWidth >= 300 && item.megaWidth <= 2400 ? Math.round(item.megaWidth) : 0,
+      megaMaxHeight: typeof item.megaMaxHeight === 'number' && item.megaMaxHeight >= 100 && item.megaMaxHeight <= 2000 ? Math.round(item.megaMaxHeight) : 0,
+      megaPromoSide: item.megaPromoSide === 'left' || item.megaPromoSide === 'right' ? item.megaPromoSide : 'auto',
+      megaHeading: typeof item.megaHeading === 'string' ? item.megaHeading.trim().slice(0, 120) : '',
+      megaFooter: typeof item.megaFooterLabel === 'string' && item.megaFooterLabel.trim()
+        ? { label: item.megaFooterLabel.trim().slice(0, 120), link: item.megaFooterLink ? resolveLink(item.megaFooterLink) : resolveLink(item) }
+        : null,
       megaViewAll: item.megaViewAll === true,
-      megaColumns: typeof item.megaColumns === 'number' && item.megaColumns >= 2 && item.megaColumns <= 6 ? Math.round(item.megaColumns) : 0,
+      megaColumns: typeof item.megaColumns === 'number' && item.megaColumns >= 2 && item.megaColumns <= 8 ? Math.round(item.megaColumns) : 0,
       promos: normalizePromos(item, resolveLink),
       children: autoSourceChildren(item, id, lookup) ?? normalizeNavItems(item.children ?? [], resolveLink, lookup, id, locale, rules),
     });
@@ -116,11 +121,11 @@ export function normalizeBadge(item: StorefrontNavItemSettings): ResolvedStorefr
 
 function normalizePromos(item: StorefrontNavItemSettings, resolveLink: (link: StorefrontLinkSettings) => { to?: string; href?: string; newTab?: boolean }): ResolvedMegaPromo[] {
   const https = (v: unknown) => (typeof v === 'string' && /^https:\/\//i.test(v.trim()) ? v.trim() : null);
-  return (Array.isArray(item.megaPromos) ? item.megaPromos : []).slice(0, 4).flatMap(p => {
+  return (Array.isArray(item.megaPromos) ? item.megaPromos : []).slice(0, 12).flatMap(p => {
     const imageUrl = https(p?.imageUrl);
     const title = typeof p?.title === 'string' ? p.title.trim() : '';
     if (!imageUrl && !title) return [];
-    return [{ imageUrl, title, text: typeof p?.text === 'string' ? p.text.trim() : '', buttonLabel: typeof p?.buttonLabel === 'string' ? p.buttonLabel.trim() : '', link: p?.link ? resolveLink(p.link) : {} }];
+    return [{ imageUrl, title, text: typeof p?.text === 'string' ? p.text.trim() : '', buttonLabel: typeof p?.buttonLabel === 'string' ? p.buttonLabel.trim() : '', badge: typeof p?.badge === 'string' ? p.badge.trim().slice(0, 30) : '', link: p?.link ? resolveLink(p.link) : {} }];
   });
 }
 
@@ -257,7 +262,7 @@ export function buildMegaColumns(item: ResolvedStorefrontNavItem, fallbackColumn
   if (item.megaLayout === 'az') {
     return azColumns(item.id, [...loose, ...groups.flatMap(g => g.children)], parts);
   }
-  const head = (): Pick<MegaColumn, 'title' | 'link' | 'badge' | 'style'> => ({ title: item.label, link: item.link, badge: item.badge, style: item.style });
+  const head = (): Pick<MegaColumn, 'title' | 'link' | 'badge' | 'style'> => ({ title: item.megaHeading || item.label, link: item.link, badge: item.badge, style: item.style });
   const looseColumns: MegaColumn[] = loose.length === 0 ? []
     : groups.length > 0 || loose.length <= LINKS_PER_COLUMN
       ? [{ id: `${item.id}-loose`, ...head(), links: loose }]

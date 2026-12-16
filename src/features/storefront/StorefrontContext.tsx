@@ -206,6 +206,11 @@ export interface StorefrontNavItemSettings extends StorefrontLinkSettings {
   /** Mega only: panel max height in px (0 / absent = the theme's own) and a "View all" link at the end. */
   megaMaxHeight?: number | null;
   megaWidth?: number | null;
+  /** Mega only: heading above the links (empty = the item's name) and the seller's own bottom link. */
+  megaPromoSide?: 'auto' | 'left' | 'right' | null;
+  megaHeading?: string | null;
+  megaFooterLabel?: string | null;
+  megaFooterLink?: StorefrontLinkSettings | null;
   megaViewAll?: boolean | null;
   megaPromos?: StorefrontMegaPromo[] | null;
   children?: StorefrontNavItemSettings[];
@@ -217,6 +222,8 @@ export interface StorefrontMegaPromo {
   title?: string | null;
   text?: string | null;
   buttonLabel?: string | null;
+  /** Small tag on the card ("WHOLESALE"). */
+  badge?: string | null;
   link?: StorefrontLinkSettings | null;
 }
 
@@ -235,6 +242,10 @@ export interface ResolvedStorefrontNavItem {
   megaLayout?: 'columns' | 'az' | 'grid' | 'sidebar';
   megaMaxHeight?: number;
   megaWidth?: number;
+  megaHeading?: string;
+  megaPromoSide?: 'auto' | 'left' | 'right';
+  /** The seller's own bottom link; absent = the default "View all" (when megaViewAll). */
+  megaFooter?: { label: string; link: { to?: string; href?: string; newTab?: boolean } } | null;
   megaViewAll?: boolean;
   /** Mega promo cards (already resolved to real links). */
   promos?: ResolvedMegaPromo[];
@@ -246,6 +257,7 @@ export interface ResolvedMegaPromo {
   title: string;
   text: string;
   buttonLabel: string;
+  badge: string;
   link: { to?: string; href?: string; newTab?: boolean };
 }
 

@@ -66,7 +66,7 @@ function MegaColumns({ item }: { item: ResolvedStorefrontNavItem }) {
             </ul>
           </div>
         ))}
-        <MegaPromoCards promos={item.promos} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, bg: t.colors.bg, bgAlt: t.colors.bgAlt, accent: t.colors.accent, accentInk: t.colors.accentInk, radius: parseInt(t.cardRadiusPx, 10) || 0, fontDisplay: t.fonts.display }} />
+        <MegaPromoCards promos={item.promos} side={item.megaPromoSide} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, bg: t.colors.bg, bgAlt: t.colors.bgAlt, accent: t.colors.accent, accentInk: t.colors.accentInk, radius: parseInt(t.cardRadiusPx, 10) || 0, fontDisplay: t.fonts.display }} />
         {t.megaFeatured && item.imageUrl && (
           <NavAnchor link={item.link} navStyle={item.style} className="relative hidden overflow-hidden no-underline lg:block" style={{ background: t.colors.bgAlt, minHeight: 180 }}>
             <img src={item.imageUrl} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
@@ -95,7 +95,7 @@ function MegaSharedCard({ item }: { item: ResolvedStorefrontNavItem }) {
           <SharedMegaBody item={body} tokens={tok} />
           <MegaViewAll item={item} tokens={tok} />
         </div>
-        <MegaPromoCards promos={item.promos} tokens={tok} />
+        <MegaPromoCards promos={item.promos} side={item.megaPromoSide} tokens={tok} />
         {t.megaFeatured && item.imageUrl && (
           <NavAnchor link={item.link} navStyle={item.style} className="relative hidden w-[260px] shrink-0 overflow-hidden no-underline lg:block" style={{ background: t.colors.bgAlt, minHeight: 180 }}>
             <img src={item.imageUrl} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
