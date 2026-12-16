@@ -25,9 +25,9 @@ const renderAt = (url: string) => render(
 );
 
 describe('search landing and comparison pages', () => {
-  it('has six landing pages and five comparison pages, each in the sitemap and known to the 404 check', () => {
+  it('has six landing pages and six comparison pages, each in the sitemap and known to the 404 check', () => {
     expect(SEO_LANDING_PAGES).toHaveLength(6);
-    expect(COMPARE_PAGES).toHaveLength(5);
+    expect(COMPARE_PAGES).toHaveLength(6);
     for (const p of SEO_PAGES) {
       expect(seoForPath(p.path)?.index, p.path).toBe(true);
       expect(isUnknownPublicPath(p.path), p.path).toBe(false);
