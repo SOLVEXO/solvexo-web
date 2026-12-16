@@ -47,7 +47,7 @@ registerFreshcartSection('custom_html', (section, blocks, colors) => <CustomHtml
 registerFreshcartSection('image_banner', (section, blocks, colors) => <FreshcartImageBannerSection section={section} blocks={blocks} colors={colors} />);
 registerFreshcartSection('collection_list', (section, blocks, colors) => <CollectionListSection section={section} blocks={blocks} colors={colors} />);
 registerFreshcartSection('gallery_grid', (section, blocks, colors) => <FreshcartGalleryGridSection section={section} blocks={blocks} colors={colors} />);
-registerFreshcartSection('spotlight_product', (section, blocks, colors) => <SpotlightProductSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
+registerFreshcartSection('spotlight_product', (section, blocks, colors) => <SpotlightProductSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} imageRadiusPx={t.imageRadiusPx} />);
 registerFreshcartSection('layout_grid', (section, blocks, colors) => <LayoutGridSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerFreshcartSection('hero_split', (section, blocks, colors) => <HeroSplitSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerFreshcartSection('store_locations', (section, blocks, colors) => <StoreLocationsSection section={section} blocks={blocks} colors={colors} />);

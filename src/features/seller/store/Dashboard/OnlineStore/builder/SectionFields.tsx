@@ -183,28 +183,28 @@ function DesignGroup({ defaultOpen, title, fields, settings, onChange, storeId, 
 }
 
 /** Section-wide text style (sliders): every heading, paragraph and link of the section (cards keep their own look). Stored in `settings.textStyle`. */
-function SectionTextStyle({ settings, onChange }: { settings: Record<string, any>; onChange: (next: Record<string, any>) => void }) {
-  const ts: Record<string, any> = settings.textStyle && typeof settings.textStyle === 'object' ? settings.textStyle : {};
+function SectionTextStyle({ settings, onChange, field = 'textStyle', title = 'Text style (size, bold, italic, font…)' }: { settings: Record<string, any>; onChange: (next: Record<string, any>) => void; field?: 'textStyle' | 'headingStyle'; title?: string }) {
+  const ts: Record<string, any> = settings[field] && typeof settings[field] === 'object' ? settings[field] : {};
   const [open, setOpen] = useState(() => Object.keys(ts).length > 0);
   const setKey = (key: string, v: unknown) => {
     const next = { ...ts };
     if (v === undefined || v === '') delete next[key]; else next[key] = v;
     const rest = { ...settings };
-    if (Object.keys(next).length) rest.textStyle = next; else delete rest.textStyle;
+    if (Object.keys(next).length) rest[field] = next; else delete rest[field];
     onChange(rest);
   };
   return (
     <div className="border-b border-bone">
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="w-full flex items-center gap-2 bg-transparent border-none cursor-pointer p-0 py-3 text-left text-[14px] font-semibold text-charcoal">
-        Text style (size, bold, italic, font…)
+        {title}
         {!open && Object.keys(ts).length > 0 && <span className="size-1.5 rounded-full bg-brand-orange" aria-label="In use" />}
         <span className="ml-auto text-slate">{open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</span>
       </button>
       {open && (
         <div className="pb-3 pt-1">
           <TextStylePanel style={ts} setKey={setKey} scope="section" />
-          {Object.keys(ts).length > 0 && <button type="button" className="mt-2 text-[11px] underline text-slate" onClick={() => { const r = { ...settings }; delete r.textStyle; onChange(r); }}>Reset text style</button>}
+          {Object.keys(ts).length > 0 && <button type="button" className="mt-2 text-[11px] underline text-slate" onClick={() => { const r = { ...settings }; delete r[field]; onChange(r); }}>Reset</button>}
         </div>
       )}
     </div>
@@ -239,6 +239,7 @@ export function SectionFields({ type, settings, onChange, storeId, pageOptions, 
       {!isLocked && (
         <div>
           <SectionTextStyle settings={settings} onChange={onChange} />
+          <SectionTextStyle settings={settings} onChange={onChange} field="headingStyle" title="Heading style (big, bold, outline, gradient…)" />
           <div className="border-b border-bone pb-3"><BadgeStylePanel title="Small label look (turn it into a badge)" hint={settings.eyebrow ? 'Styles the small label above the heading.' : 'Nothing shows yet: type the small label (the field named "Small label / Small text above the heading" in Content) first. The badge look only changes that label.'} warn={!settings.eyebrow && !!settings.eyebrowBadge} value={settings.eyebrowBadge} onChange={badge => { const next = { ...settings }; if (badge) next.eyebrowBadge = badge; else delete next.eyebrowBadge; onChange(next); }} /></div>
           {DESIGN_GROUPS.map(g => (
             <DesignGroup key={g.id} title={g.title} fields={g.fields} settings={settings} onChange={onChange} storeId={storeId} pageOptions={pageOptions} ownerResource={ownerResource} />

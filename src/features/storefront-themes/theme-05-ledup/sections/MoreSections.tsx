@@ -47,7 +47,7 @@ registerLedupSection('custom_html', (section, blocks, colors) => <CustomHtmlSect
 registerLedupSection('image_banner', (section, blocks, colors) => <ImageBannerSection section={section} blocks={blocks} colors={colors} />);
 registerLedupSection('collection_list', (section, blocks, colors) => <CollectionListSection section={section} blocks={blocks} colors={colors} />);
 registerLedupSection('gallery_grid', (section, blocks, colors) => <GalleryGridSection section={section} blocks={blocks} colors={colors} />);
-registerLedupSection('spotlight_product', (section, blocks, colors) => <SpotlightProductSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
+registerLedupSection('spotlight_product', (section, blocks, colors) => <SpotlightProductSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} imageRadiusPx={t.imageRadiusPx} />);
 registerLedupSection('layout_grid', (section, blocks, colors) => <LayoutGridSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerLedupSection('hero_split', (section, blocks, colors) => <HeroSplitSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerLedupSection('store_locations', (section, blocks, colors) => <StoreLocationsSection section={section} blocks={blocks} colors={colors} />);

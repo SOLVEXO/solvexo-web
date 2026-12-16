@@ -30,9 +30,8 @@ type Scope = 'b' | 's';
 /** Elements a SECTION-level text style reaches (cards and own-surface panels keep their look, like the other section text options). */
 const SECTION_TEXT = ':is(h1,h2,h3,h4,h5,h6,p,li,blockquote,span,a,dd,dt,figcaption,label,small,td,th):not(article *,[data-sx-surface] *,button *)';
 
-function rules(): string {
-  // [class, declarations]; the same declarations are emitted for both scopes.
-  const defs: [string, string][] = [
+/** [class, declarations]; the same declarations are emitted for the block, section and heading scopes. */
+const DEFS: [string, string][] = [
     ['ts-tsz', 'font-size:var(--ts-tsz)!important'],
     ['ts-fw', 'font-weight:var(--ts-fw)!important'],
     ['ts-fi', 'font-style:var(--ts-fi)!important'],
@@ -48,7 +47,10 @@ function rules(): string {
     ['ts-wr', 'text-wrap:var(--ts-wr)!important'],
     ['ts-in', 'text-indent:var(--ts-in)!important'],
     ['ts-sc', 'font-variant-caps:small-caps!important'],
-  ];
+];
+
+function rules(): string {
+  const defs = DEFS;
   let css = '';
   for (const [cls, decl] of defs) {
     // block scope is more specific (4 classes) so a block always beats the section it sits in
@@ -62,7 +64,16 @@ function rules(): string {
   css += '@media (max-width:749px){.ts-tszm.ts-b.ts-b.ts-b,.ts-tszm.ts-b.ts-b.ts-b *{font-size:var(--ts-tszm)!important}.ts-tszm.ts-s ' + SECTION_TEXT + '{font-size:var(--ts-tszm)!important}}';
   return css;
 }
-export const TEXT_STYLE_CSS = rules();
+/** Headings only (h1-h4 outside cards): the section's "Heading style" (`settings.headingStyle`). Own `th-*` classes and `--th-*` vars so it never clashes with the section Text style. */
+const HEAD_SEL = ':is(h1,h2,h3,h4):not(article *,[data-sx-surface] *,button *)';
+function headRules(): string {
+  let css = '';
+  for (const [cls, decl] of DEFS) css += `.${cls.replace('ts-', 'th-')}.th-h ${HEAD_SEL}{${decl.replace(/--ts-/g, '--th-')}}`;
+  css += `.th-gr.th-h ${HEAD_SEL}{background-image:linear-gradient(var(--th-gra,90deg),var(--th-grf),var(--th-grt));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important;color:transparent!important}`;
+  css += `@media (max-width:749px){.th-tszm.th-h ${HEAD_SEL}{font-size:var(--th-tszm)!important}}`;
+  return css;
+}
+export const TEXT_STYLE_CSS = rules() + headRules();
 
 export interface TextStyleResult { classes: string[]; vars: Record<string, string> }
 
@@ -118,4 +129,13 @@ export function textStyle(raw: unknown, scope: Scope, opts: { weight?: boolean }
   // only the scope marker and nothing else = nothing to apply
   if (out.classes.length === 1) return { classes: [], vars: {} };
   return out;
+}
+
+/** Heading style: the same options as the section Text style, but only headings are touched. */
+export function headingStyle(raw: unknown): TextStyleResult {
+  const r = textStyle(raw, 's');
+  if (!r.classes.length) return r;
+  const vars: Record<string, string> = {};
+  for (const [k, v] of Object.entries(r.vars)) vars[k.replace('--ts-', '--th-')] = v;
+  return { classes: r.classes.map(c => (c === 'ts-s' ? 'th-h' : c.replace(/^ts-/, 'th-'))), vars };
 }

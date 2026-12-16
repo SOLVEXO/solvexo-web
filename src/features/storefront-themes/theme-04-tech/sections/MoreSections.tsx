@@ -47,7 +47,7 @@ registerTechSection('custom_html', (section, blocks, colors) => <CustomHtmlSecti
 registerTechSection('image_banner', (section, blocks, colors) => <ImageBannerSection section={section} blocks={blocks} colors={colors} />);
 registerTechSection('collection_list', (section, blocks, colors) => <CollectionListSection section={section} blocks={blocks} colors={colors} />);
 registerTechSection('gallery_grid', (section, blocks, colors) => <GalleryGridSection section={section} blocks={blocks} colors={colors} />);
-registerTechSection('spotlight_product', (section, blocks, colors) => <SpotlightProductSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
+registerTechSection('spotlight_product', (section, blocks, colors) => <SpotlightProductSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} imageRadiusPx={t.imageRadiusPx} />);
 registerTechSection('layout_grid', (section, blocks, colors) => <LayoutGridSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerTechSection('hero_split', (section, blocks, colors) => <HeroSplitSection section={section} blocks={blocks} colors={colors} displayFont={t.fonts.display} />);
 registerTechSection('store_locations', (section, blocks, colors) => <StoreLocationsSection section={section} blocks={blocks} colors={colors} />);

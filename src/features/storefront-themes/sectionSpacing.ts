@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { TEXT_STYLE_CSS, textStyle } from './textStyle';
+import { TEXT_STYLE_CSS, textStyle, headingStyle } from './textStyle';
 
 /** Shared section-wrapper behaviour for every theme (Shopify's per-section
  *  "Section settings" that every section gets):
@@ -154,6 +154,7 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
   const headingWeight = HEADING_WEIGHT[String(settings?.headingWeight)];
   const headingCase = ['uppercase', 'lowercase', 'capitalize', 'sentence', 'none'].includes(String(settings?.headingCase)) ? String(settings?.headingCase) : undefined;
   const txt = textStyle(settings?.textStyle, 's');
+  const hst = headingStyle(settings?.headingStyle);
   const sticky = settings?.sticky === true;
   const stickyOffset = num0(settings?.stickyOffset, 300) ?? 0;
   const anim = ANIMATIONS.find(a => a === settings?.animation);
@@ -196,6 +197,7 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
       headingCase === 'sentence' ? 'sx-hcase-s' : '',
       videoUrl ? 'sx-vid' : '',
       ...txt.classes,
+      ...hst.classes,
       anim ? `sx-anim sx-anim-${anim}` : '',
       visibilityClasses(visibility),
     ].filter(Boolean).join(' '),
@@ -231,6 +233,7 @@ export function sectionSpacing(settings: Record<string, unknown> | undefined): {
       ...(headingWeight ? { '--sx-hw': headingWeight } : {}),
       ...(headingCase ? { '--sx-hcase': headingCase === 'sentence' ? 'lowercase' : headingCase } : {}),
       ...txt.vars,
+      ...hst.vars,
       ...(sticky ? { position: 'sticky' as const, top: stickyOffset, zIndex: 20 } : {}),
       ...(anim && animDelay ? { '--sx-ad': `${animDelay}ms` } : {}),
       ...(anim && animSpeed ? { '--sx-ad-dur': animSpeed } : {}),

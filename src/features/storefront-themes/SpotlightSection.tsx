@@ -52,7 +52,7 @@ function Sticker({ s }: { s: Record<string, unknown> }) {
   );
 }
 
-export function SpotlightProductSection({ section, blocks, colors, displayFont }: { section: Section; blocks: Block[]; colors: Colors; displayFont?: string }) {
+export function SpotlightProductSection({ section, blocks, colors, displayFont, imageRadiusPx }: { section: Section; blocks: Block[]; colors: Colors; displayFont?: string; imageRadiusPx?: string }) {
   const s = section.settings as Record<string, unknown>;
   const { store, resolveLink } = useStorefront();
   const cart = useCartContext();
@@ -71,7 +71,8 @@ export function SpotlightProductSection({ section, blocks, colors, displayFont }
   const straighten = s.straightenOnHover !== false;
   const shadowColor = hex(s.cardShadowColor, '#000000');
   const sx = num(s.cardShadowX, 10, -60, 60), sy = num(s.cardShadowY, 10, -60, 60);
-  const radius = num(s.cardRadius, 28, 0, 80);
+  const themeRadius = Number.parseFloat(String(imageRadiusPx ?? ''));
+  const radius = num(s.cardRadius, Number.isFinite(themeRadius) ? Math.max(themeRadius, 12) : 28, 0, 80);
   const cardBg = hex(s.cardBg, '#FFFFFF');
   const bw = num(s.cardBorderWidth, 0, 0, 12);
   const cols = Math.round(num(s.tileColumns, 2, 1, 4));
@@ -100,7 +101,7 @@ export function SpotlightProductSection({ section, blocks, colors, displayFont }
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         {str(s.eyebrow) && <Eyebrow className="m-0 mb-3 text-sm font-semibold" style={{ color: colors.inkMuted }}>{str(s.eyebrow)}</Eyebrow>}
         {heading && (
-          <h2 style={{ margin: '0 0 28px', fontFamily: displayFont, fontWeight: 900, fontSize: 'clamp(44px, 10vw, 140px)', lineHeight: 0.95, letterSpacing: '-.02em', color: colors.ink, textTransform: 'uppercase', unicodeBidi: 'plaintext' }}>{heading}</h2>
+          <h2 className="sx-h2" style={{ margin: '0 0 28px', fontFamily: displayFont, fontSize: 'clamp(40px, 8vw, 112px)', lineHeight: 1, color: colors.ink, unicodeBidi: 'plaintext' }}>{heading}</h2>
         )}
         <div className="sp-grid" style={{ display: 'grid', gridTemplateColumns: photoRight ? '1fr minmax(0,1.05fr)' : 'minmax(0,1.05fr) 1fr', gap: 'clamp(24px,5vw,64px)', alignItems: 'center' }}>
           <div style={{ order: photoRight ? 2 : 1, position: 'relative', paddingRight: Math.max(0, sx), paddingBottom: Math.max(0, sy) }}>
