@@ -1,4 +1,5 @@
 import { OfferSaveChip } from '../../core/product/quantityOffers';
+import { sendToPriceChoice } from '../../core/product/payWhatYouWant';
 import { useMemo, useState, type MouseEvent } from 'react';
 import { cased } from '../../textCase';
 import { useWholesaleGate } from '../../core/b2b/useWholesale';
@@ -73,6 +74,7 @@ export function TechProductCard({ product, currency, layout = 'grid' }: { produc
   const add = async (e: MouseEvent) => {
     e.preventDefault();
     if (!product.variantId) return;
+    if (sendToPriceChoice(e, product)) return;
     const ok = await addToCart(product._id, product.variantId, product.type === 'digital' ? 'digital' : 'physical', 1);
     if (ok && drawerMounted) openDrawer();
   };

@@ -16,6 +16,17 @@ export function usePayWhatYouWant(product: any, variant: { price: number } | nul
 
 export type PayWhatYouWant = ReturnType<typeof usePayWhatYouWant>;
 
+/** Card "quick add" for a pay-what-you-want product: the buyer has to name a price, which only the product page offers.
+ *  Follows the card's own product link instead of adding at the suggested price. Returns true when it did (the caller stops);
+ *  false = not such a product, or the card has no link around the button, so the normal quick add runs. */
+export function sendToPriceChoice(e: { currentTarget: unknown }, product: { type?: string; payWhatYouWant?: { enabled?: boolean } | null }): boolean {
+  if (product.type !== 'digital' || !product.payWhatYouWant?.enabled) return false;
+  const link = (e.currentTarget as HTMLElement | null)?.closest?.('a');
+  if (!link) return false;
+  link.click();
+  return true;
+}
+
 /** Plain, theme-neutral input (inherits the page colours). Renders nothing when the product is not pay-what-you-want. */
 export function PayWhatYouWantField({ pw, currency }: { pw: PayWhatYouWant; currency?: string }) {
   if (!pw.enabled) return null;

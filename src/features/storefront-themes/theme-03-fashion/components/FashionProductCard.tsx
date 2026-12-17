@@ -1,5 +1,6 @@
 import { useMemo, useState, type MouseEvent } from 'react';
 import { useWholesaleGate } from '../../core/b2b/useWholesale';
+import { sendToPriceChoice } from '../../core/product/payWhatYouWant';
 import { cardSwatches } from '../../core/product/cardSwatches';
 import { useFilteredVariant } from '../../core/product/filteredVariant';
 import { vendorPath } from '@/features/storefront-themes/core/VendorLink';
@@ -58,6 +59,7 @@ export function FashionProductCard({ product, currency }: { product: PublicStore
   const add = async (e: MouseEvent) => {
     e.preventDefault();
     if (!product.variantId) return;
+    if (sendToPriceChoice(e, product)) return;
     const ok = await addToCart(product._id, product.variantId, product.type === 'digital' ? 'digital' : 'physical', 1);
     if (ok && drawerMounted) openDrawer();
   };

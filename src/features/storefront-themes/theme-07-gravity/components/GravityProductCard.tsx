@@ -1,4 +1,5 @@
 import { OfferSaveChip } from '../../core/product/quantityOffers';
+import { sendToPriceChoice } from '../../core/product/payWhatYouWant';
 import { useFilteredVariant } from '../../core/product/filteredVariant';
 import { useState, type MouseEvent } from 'react';
 import { cased } from '../../textCase';
@@ -74,6 +75,7 @@ export function GravityProductCard({ product, currency, className = '', panel = 
   const quickAdd = async (e: MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
     if (!product.variantId || !inStock) return;
+    if (sendToPriceChoice(e, product)) return;
     const ok = await addToCart(product._id, product.variantId, product.type === 'digital' ? 'digital' : 'physical', 1);
     if (ok && drawerMounted) openDrawer();
   };
