@@ -28,7 +28,6 @@ export function GravityFooter() {
   const band = opts.bgColor ?? t.colors.footerBg;
   const bandInk = opts.textColor ?? t.colors.footerInk;
   const bandMuted = `color-mix(in srgb, ${bandInk} 70%, transparent)`;
-  const bandLine = `color-mix(in srgb, ${bandInk} 18%, transparent)`;
   const cardInk = t.colors.ink;
   const cardMuted = t.colors.inkMuted;
 
@@ -82,19 +81,19 @@ export function GravityFooter() {
               <div className="gx-ft-cols"><FooterColumns tokens={cardTokens} /></div>
               <div className="gx-ft-news" data-gv-dark><FooterNewsletterStrip tokens={darkTokens} maxWidth="100%" padX="0px" line="rgba(255,255,255,.18)" /></div>
             </div>
+            <div className="gx-ft-bottom" style={{ borderTop: fc.border ? '1px solid #e5e5e5' : 'none' }}>
+              <p style={{ margin: 0 }}>
+                {copyright ? expandCopyright(copyright) : tsNodes('pg.year_store_all_rights_reserved', '© {{year}} {{store}}. All rights reserved.', { store: <bdi>{store.name}</bdi> }, { year: new Date().getFullYear() })}
+                <VerifiedBusinessBadge badges={store.badges} className="ms-2" />
+              </p>
+              {fc.payment && paymentIcons.length > 0 && <PaymentBadges icons={[...new Set(paymentIcons)]} tokens={{ fontFamily: t.fonts.body, color: cardInk, muted: cardMuted, fontSize: '12px' }} border="#e5e5e5" />}
+              <nav aria-label={ts('pg.legal', 'Legal')} className="gx-ft-legal">
+                {legal.map(p => <Link key={p._id} to={`/${handleOf(p)}`}>{p.title}</Link>)}
+                <PoweredBySolvexo show={opts.showPoweredBy} text={opts.poweredByText} url={opts.poweredByUrl} />
+              </nav>
+            </div>
           </div>
 
-          <div className="gx-ft-bottom" style={{ borderTop: fc.border ? `1px solid ${bandLine}` : 'none' }}>
-            <p style={{ margin: 0 }}>
-              {copyright ? expandCopyright(copyright) : tsNodes('pg.year_store_all_rights_reserved', '© {{year}} {{store}}. All rights reserved.', { store: <bdi>{store.name}</bdi> }, { year: new Date().getFullYear() })}
-              <VerifiedBusinessBadge badges={store.badges} className="ms-2" />
-            </p>
-            {fc.payment && paymentIcons.length > 0 && <PaymentBadges icons={[...new Set(paymentIcons)]} tokens={{ fontFamily: t.fonts.body, color: bandInk, muted: bandMuted, fontSize: '12px' }} border={bandLine} />}
-            <nav aria-label={ts('pg.legal', 'Legal')} className="gx-ft-legal">
-              {legal.map(p => <Link key={p._id} to={`/${handleOf(p)}`}>{p.title}</Link>)}
-              <PoweredBySolvexo show={opts.showPoweredBy} text={opts.poweredByText} url={opts.poweredByUrl} />
-            </nav>
-          </div>
         </div>
         <div className="gx-ft-mark" aria-hidden>{fc.bottomLogo ? <img src={fc.bottomLogo} alt="" style={{ width: '100%', maxWidth: 1600, display: 'block', margin: '0 auto' }} /> : <bdi>{store.name}</bdi>}</div>
       </footer>
