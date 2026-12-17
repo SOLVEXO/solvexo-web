@@ -14,7 +14,7 @@ import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
 import { useNavigate, useParams } from 'react-router-dom';
 import { VendorLink } from '@/features/storefront-themes/core/VendorLink';
 import { Play } from 'lucide-react';
-import { parseProductVideo } from '@/utils/productVideo';
+import { parseProductVideo, productVideoPlayProps } from '@/utils/productVideo';
 import { TrimVideo } from '../../videoTrim';
 import { ts } from '@/utils/tStatic';
 import type { ProductVariant } from '@/api/services/marketplace';
@@ -303,7 +303,7 @@ function GravityVideoBox({ video, poster, aspect }: { video: NonNullable<ReturnT
   return (
     <div className="absolute inset-0 overflow-hidden rounded-3xl" style={{ aspectRatio: aspect, background: '#000' }}>
       {video.kind === 'file'
-        ? <TrimVideo key={video.src} src={video.src} trim={video.trim} poster={video.poster ?? poster} controls playsInline preload="metadata" className="size-full object-contain" aria-label="Product video"><track kind="captions" /></TrimVideo>
+        ? <TrimVideo key={video.src} src={video.src} trim={video.trim} poster={video.poster ?? poster} {...productVideoPlayProps(video.trim).props} playsInline preload="metadata" className={`size-full ${productVideoPlayProps(video.trim).fitClass}`} aria-label="Product video"><track kind="captions" /></TrimVideo>
         : video.kind === 'link'
           ? (
             <a href={video.src} target="_blank" rel="noopener noreferrer" aria-label="Product video" className="relative block size-full">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseProductVideo, splitVideoTrim, withVideoTrim } from './productVideo';
+import { parseProductVideo, productVideoPlayProps, splitVideoTrim, withVideoTrim } from './productVideo';
 
 describe('parseProductVideo', () => {
   it('reads YouTube watch, short and shorts links', () => {
@@ -62,5 +62,34 @@ describe('product video play range', () => {
   });
   it('does not add a range to a link that has its own # part', () => {
     expect(withVideoTrim('https://x.com/a.mp4#t=5', { start: 9, end: 0, progress: false })).toBe('https://x.com/a.mp4#t=5');
+  });
+});
+
+describe('product video player choices', () => {
+  const base = 'https://res.cloudinary.com/demo/video/upload/v1/clip.mp4';
+  it('are saved in the link and read back', () => {
+    const link = withVideoTrim(base, { start: 0, end: 0, progress: false, autoplay: true, loop: true, hideControls: true, fill: true });
+    expect(link).toBe(`${base}#sxv=,,0,lanf`);
+    expect(splitVideoTrim(link).trim).toMatchObject({ autoplay: true, loop: true, hideControls: true, fill: true });
+    expect(splitVideoTrim(link).url).toBe(base);
+  });
+  it('a link with no choices stays plain and keeps the old defaults', () => {
+    expect(withVideoTrim(base, { start: 0, end: 0, progress: false })).toBe(base);
+    const { props, fitClass } = productVideoPlayProps(splitVideoTrim(base).trim);
+    expect(props).toEqual({ controls: true, autoPlay: false, muted: false, loop: false });
+    expect(fitClass).toBe('object-contain');
+  });
+  it('autoplay is always muted; fill crops', () => {
+    const t = splitVideoTrim(`${base}#sxv=10,,0,af`).trim;
+    expect(t.start).toBe(10);
+    expect(productVideoPlayProps(t).props).toMatchObject({ autoPlay: true, muted: true });
+    expect(productVideoPlayProps(t).fitClass).toBe('object-cover');
+  });
+  it('YouTube and Vimeo get the matching player options', () => {
+    const yt = parseProductVideo('https://youtu.be/dQw4w9WgXcQ#sxv=,,0,lan');
+    expect(yt?.src).toContain('&controls=0');
+    expect(yt?.src).toContain('&loop=1&playlist=dQw4w9WgXcQ');
+    expect(yt?.src).toContain('&autoplay=1&mute=1');
+    expect(parseProductVideo('https://vimeo.com/123456789#sxv=,,0,la')?.src).toBe('https://player.vimeo.com/video/123456789?loop=1&autoplay=1&muted=1');
   });
 });

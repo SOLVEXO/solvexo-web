@@ -27,3 +27,12 @@ describe('TrimVideo', () => {
     expect(container.querySelectorAll('div').length).toBeGreaterThan(1);
   });
 });
+
+describe('readBackdrop (background videos)', () => {
+  it('repeat and autoplay are on unless turned off; controls are off unless turned on', async () => {
+    const { readBackdrop } = await import('./videoTrim');
+    expect(readBackdrop({}, 'video')).toEqual({ loop: true, autoplay: true, controls: false, fit: 'cover' });
+    expect(readBackdrop({ videoLoop: false, videoAutoplay: false, videoControls: true, videoFit: 'contain' }, 'video')).toEqual({ loop: false, autoplay: false, controls: true, fit: 'contain' });
+    expect(readBackdrop({ backgroundVideoLoop: false }, 'backgroundVideo').loop).toBe(false);
+  });
+});

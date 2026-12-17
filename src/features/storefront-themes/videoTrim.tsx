@@ -22,6 +22,17 @@ export function readTrim(s: Record<string, unknown> | undefined, keys: { start: 
   return { start, end, progress: false };
 }
 
+/** Look options of a BACKGROUND video (hero slide: prefix 'video', section background: prefix 'backgroundVideo'): repeat and
+ *  play-by-itself are on unless the seller turned them off, controls are off unless turned on, fit fills the box unless "whole video". */
+export function readBackdrop(s: Record<string, unknown> | undefined, prefix: string): { loop: boolean; autoplay: boolean; controls: boolean; fit: 'cover' | 'contain' } {
+  return {
+    loop: s?.[`${prefix}Loop`] !== false,
+    autoplay: s?.[`${prefix}Autoplay`] !== false,
+    controls: s?.[`${prefix}Controls`] === true,
+    fit: s?.[`${prefix}Fit`] === 'contain' ? 'contain' : 'cover',
+  };
+}
+
 export const HERO_TRIM_KEYS = { start: 'videoStart', end: 'videoEnd', progress: 'videoProgress' };
 export const BG_TRIM_KEYS = { start: 'backgroundVideoStart', end: 'backgroundVideoEnd', progress: 'backgroundVideoProgress' };
 

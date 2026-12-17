@@ -3,7 +3,7 @@ import { TokenStorage, isGuestUser } from '@/api/services/auth';
 import { useStorefrontMarketOptional } from '@/features/storefront/storefrontMarket';
 import { sectionAllowed, hasSectionRules } from './sectionRules';
 import { sectionVideoUrl } from './sectionSpacing';
-import { TrimVideo, readTrim, BG_TRIM_KEYS } from './videoTrim';
+import { TrimVideo, readTrim, readBackdrop, BG_TRIM_KEYS } from './videoTrim';
 
 /** Runtime pieces of "Section design v2" shared by every theme's section renderer (the pure styling lives in
  *  `sectionSpacing.ts`, the visibility rules in `sectionRules.ts`). */
@@ -13,11 +13,12 @@ export function SectionVideoBg({ settings }: { settings: Record<string, unknown>
   const url = sectionVideoUrl(settings);
   if (!url) return null;
   const trim = readTrim(settings, BG_TRIM_KEYS);
+  const look = readBackdrop(settings, 'backgroundVideo');
   const overlay = typeof settings?.backgroundOverlay === 'number' ? Math.min(80, Math.max(0, settings.backgroundOverlay)) / 100 : 0;
   const poster = typeof settings?.backgroundImageUrl === 'string' && /^https:\/\//i.test(settings.backgroundImageUrl) ? settings.backgroundImageUrl : undefined;
   return (
     <>
-      <TrimVideo className="sx-vid-el" wrapperClassName="sx-vid-wrap" src={trim.start ? `${url}#t=${trim.start}` : url} trim={trim} poster={poster} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
+      <TrimVideo className="sx-vid-el" wrapperClassName="sx-vid-wrap" src={trim.start ? `${url}#t=${trim.start}` : url} trim={trim} poster={poster} autoPlay={look.autoplay} muted loop={look.loop} playsInline preload="metadata" aria-hidden="true" tabIndex={-1} style={look.fit === 'contain' ? { objectFit: 'contain' } : undefined} />
       {overlay > 0 && <div className="sx-vid-ov" style={{ background: `rgba(0,0,0,${overlay})` }} />}
     </>
   );

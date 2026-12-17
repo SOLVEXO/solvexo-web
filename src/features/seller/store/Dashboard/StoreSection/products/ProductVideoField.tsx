@@ -132,6 +132,26 @@ function VideoTrimInputs({ url, kind, onChange, compact = false }: { url: string
     <div className={compact ? 'mt-1' : ''}>
       <p className="m-0 mb-1 text-[12px] font-semibold text-charcoal">Play only this part</p>
       <VideoRangeBar url={plain} start={trim.start} end={trim.end} onChange={r => onChange(withVideoTrim(url, { ...trim, ...r }))} />
+      <div className="mt-3 flex flex-col gap-2">
+        <label className="flex items-center gap-2 text-[12.5px] text-charcoal cursor-pointer">
+          <input type="checkbox" checked={!!trim.autoplay} onChange={e => onChange(withVideoTrim(url, { ...trim, autoplay: e.target.checked }))} />
+          Play automatically (muted)
+        </label>
+        <label className="flex items-center gap-2 text-[12.5px] text-charcoal cursor-pointer">
+          <input type="checkbox" checked={!!trim.loop} onChange={e => onChange(withVideoTrim(url, { ...trim, loop: e.target.checked }))} />
+          Repeat the video
+        </label>
+        <label className="flex items-center gap-2 text-[12.5px] text-charcoal cursor-pointer">
+          <input type="checkbox" checked={!trim.hideControls} onChange={e => onChange(withVideoTrim(url, { ...trim, hideControls: !e.target.checked }))} />
+          Show player controls
+        </label>
+        {kind === 'file' && (
+          <label className="flex items-center gap-2 text-[12.5px] text-charcoal cursor-pointer">
+            <input type="checkbox" checked={!!trim.fill} onChange={e => onChange(withVideoTrim(url, { ...trim, fill: e.target.checked }))} />
+            Fill the whole box (crops the edges) instead of showing the full video
+          </label>
+        )}
+      </div>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import type { Block, Section } from '@/api/services/storefrontTypes';
 import { PreviewBlock } from './previewInspector';
 import { heroFrame } from './heroFrame';
 import { Eyebrow } from './Eyebrow';
-import { TrimVideo, readTrim, HERO_TRIM_KEYS } from './videoTrim';
+import { TrimVideo, readTrim, readBackdrop, HERO_TRIM_KEYS } from './videoTrim';
 
 /**
  * "Slider + side banners": a slider on the left (hero_slide blocks) and 1-3 banners on the right (promo_card blocks).
@@ -249,12 +249,13 @@ const H: Record<string, number> = { small: 300, medium: 440, large: 580 };
             const whole = st.imageFit === 'whole';
             const pos = str(s.focalPoint) || 'center';
             const video = (phone && str(s.mobileVideoUrl)) || str(s.videoUrl);
+            const vlook = readBackdrop(s, 'video');
             const vtrim = { ...readTrim(s, HERO_TRIM_KEYS), progress: false }; // this split layout has no room for the bar
             const inner = (
               <>
                 {str(s.imageUrl) && whole && <img className="hs-blur" src={s.imageUrl} alt="" aria-hidden loading="lazy" />}
                 {active && video
-                  ? <TrimVideo className="hs-img" src={vtrim.start ? `${video}#t=${vtrim.start}` : video} trim={vtrim} poster={str(s.imageUrl) || undefined} autoPlay muted loop playsInline style={{ objectPosition: pos }} />
+                  ? <TrimVideo className="hs-img" src={vtrim.start ? `${video}#t=${vtrim.start}` : video} trim={vtrim} poster={str(s.imageUrl) || undefined} autoPlay={vlook.autoplay} muted loop={vlook.loop} controls={vlook.controls} playsInline style={{ objectPosition: pos, objectFit: vlook.fit }} />
                   : str(s.imageUrl) && <img className="hs-img" src={s.imageUrl} alt={str(s.heading)} loading={k === 0 ? 'eager' : 'lazy'} style={{ objectFit: whole ? 'contain' : 'cover', objectPosition: pos }} />}
                 {dim > 0 && <div className="hs-dim" aria-hidden style={{ position: 'absolute', inset: 0, background: `rgba(0,0,0,${dim})` }} />}
                 {!imageOnly && <Copy heading={str(s.heading)} text={str(s.subheading)} cta={str(s.ctaText)} ink={ink} btnBg={ink} btnInk={onColour(ink)} align={str(s.contentAlign) || 'left'} position={str(s.contentPosition)} width={str(s.contentWidth)} displayFont={displayFont} />}

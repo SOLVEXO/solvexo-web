@@ -240,10 +240,11 @@ export function BlockView({ block, ctx, play, inFloat }: { block: CampaignBlock;
       const trim = readTrim(p, { start: 'start', end: 'end', progress: 'progress' });
       const e = embedUrl(String(p.src), p);
       if (e.kind === 'iframe' && trim.start) e.url += /youtube/.test(e.url) ? `&start=${whole(trim.start)}${trim.end ? `&end=${whole(trim.end)}` : ''}` : `#t=${whole(trim.start)}s`;
-      const wrap: CSSProperties = { aspectRatio: p.ratio && p.ratio !== 'auto' ? RATIOS[p.ratio as string] : '16/9', borderRadius: typeof p.radius === 'number' ? p.radius : ctx.t.imageRadius, overflow: 'hidden', background: '#000', width: '100%' };
-      body = e.kind === 'iframe'
+      const wrap: CSSProperties = { aspectRatio: p.ratio && p.ratio !== 'auto' ? RATIOS[p.ratio as string] : '16/9', borderRadius: typeof p.radius === 'number' ? p.radius : ctx.t.imageRadius, overflow: 'hidden', background: '#000', width: typeof p.width === 'number' ? p.width : '100%', maxWidth: '100%' };
+      const place = (node: ReactNode) => <div style={{ display: 'flex', justifyContent: ALIGN_FLEX[(p.align as string) || 'center'] }}>{node}</div>;
+      body = place(e.kind === 'iframe'
         ? <div style={wrap}><iframe src={e.url} title="Video" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen style={{ width: '100%', height: '100%', border: 0 }} /></div>
-        : <div style={wrap}><TrimVideo src={trim.start ? `${e.url}#t=${trim.start}` : e.url} trim={trim} poster={p.poster ? String(p.poster) : undefined} autoPlay={!!p.autoplay} loop={!!p.loop} muted={p.muted !== false || !!p.autoplay} controls={p.controls !== false} playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
+        : <div style={wrap}><TrimVideo src={trim.start ? `${e.url}#t=${trim.start}` : e.url} trim={trim} poster={p.poster ? String(p.poster) : undefined} autoPlay={!!p.autoplay} loop={!!p.loop} muted={p.muted !== false || !!p.autoplay} controls={p.controls !== false} playsInline style={{ width: '100%', height: '100%', objectFit: (p.fit as CSSProperties['objectFit']) || 'cover' }} /></div>);
       break;
     }
     case 'icon': {

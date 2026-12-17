@@ -67,6 +67,8 @@ const V2_FIELDS: FieldSchema[] = [
   { key: 'gradientAngle', kind: 'number', label: 'Gradient direction (degrees)', min: 0, max: 360, step: 15, showIf: s => !!s.gradientFrom && !!s.gradientTo, hint: '180 = top to bottom, 90 = left to right.' },
   { key: 'backgroundVideoUrl', kind: 'video', allowLink: true, label: 'Background video', hint: 'Plays muted on a loop behind the section. Keep it short and small (under 5 MB). Hidden for visitors who asked their device for less motion; the background image is shown instead.' },
   ...videoTrimFields({ start: 'backgroundVideoStart', end: 'backgroundVideoEnd' }, { videoKeys: ['backgroundVideoUrl'], showIf: s => !!s.backgroundVideoUrl }),
+  { key: 'backgroundVideoLoop', kind: 'checkbox', label: 'Repeat the background video', hint: 'Off = it plays once and stops on the last picture.', showIf: s => !!s.backgroundVideoUrl },
+  { key: 'backgroundVideoFit', kind: 'select', label: 'Background video fit', showIf: s => !!s.backgroundVideoUrl, options: [{ value: 'cover', label: 'Fill the section' }, { value: 'contain', label: 'Show whole video' }] },
   { key: 'textAlign', kind: 'select', label: 'Text alignment', options: ALIGN_OPTIONS, half: true },
   { key: 'textAlignMobile', kind: 'select', label: 'Text alignment on phone', options: ALIGN_OPTIONS, half: true },
   { key: 'textColor', kind: 'color', label: 'Text colour', half: true, hint: 'Paragraph and list text. Buttons keep their own colours.' },
@@ -140,7 +142,7 @@ const pick = (keys: string[]): FieldSchema[] => keys.map(k => {
 /** The "Design & visibility" panel, split into small groups (each opens by itself when it already holds a value). */
 const DESIGN_GROUPS: { id: string; title: string; fields: FieldSchema[] }[] = [
   { id: 'spacing', title: 'Spacing & width', fields: pick(['spacingTop', 'spacingBottom', 'paddingTop', 'paddingBottom', 'spacingTopMobile', 'spacingBottomMobile', 'paddingTopMobile', 'paddingBottomMobile', 'fullWidth']) },
-  { id: 'background', title: 'Background', fields: pick(['sectionBgColor', 'gradientFrom', 'gradientTo', 'gradientAngle', 'backgroundImageUrl', 'backgroundVideoUrl', 'backgroundVideoStart', 'backgroundOverlay']) },
+  { id: 'background', title: 'Background', fields: pick(['sectionBgColor', 'gradientFrom', 'gradientTo', 'gradientAngle', 'backgroundImageUrl', 'backgroundVideoUrl', 'backgroundVideoStart', 'backgroundVideoLoop', 'backgroundVideoFit', 'backgroundOverlay']) },
   { id: 'border', title: 'Border & shadow', fields: pick(['borderWidth', 'borderColor', 'borderRadius', 'shadow']) },
   { id: 'text', title: 'Text', fields: pick(['textAlign', 'textAlignMobile', 'textColor', 'headingColor', 'headingWeight', 'headingCase']) },
   { id: 'elements', title: 'Sizes & buttons', fields: pick(['elHeadingSize', 'elHeadingSizeMobile', 'elTextSize', 'elTextSizeMobile', 'elBtnBg', 'elBtnColor', 'elBtnFontSize', 'elBtnHeight', 'elBtnWidth', 'elBtnFull', 'elBtnRadius']) },
