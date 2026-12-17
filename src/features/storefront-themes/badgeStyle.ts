@@ -13,10 +13,17 @@ export const BADGE_ENUMS: Record<string, string[]> = {
   borderStyle: ['solid', 'dashed', 'dotted', 'double'],
   align: ['left', 'center', 'right'],
   iconPosition: ['before', 'after'],
+  position: ['above', 'below', 'left', 'right'],
 };
 export const BADGE_COLORS = ['bg', 'bgTo', 'color', 'borderColor', 'shadowColor'];
 /** The look keys that make something a badge; text keys alone do not (they just restyle the text). */
 export const BADGE_LOOK_KEYS = [...Object.keys(BADGE_NUMS), 'borderStyle', ...BADGE_COLORS, 'icon'];
+
+/** Where the small label sits relative to the heading (any section). Unset = above, the theme's own place. */
+export function eyebrowPosition(raw: unknown): 'above' | 'below' | 'left' | 'right' {
+  const p = raw && typeof raw === 'object' ? (raw as Record<string, unknown>).position : undefined;
+  return p === 'below' || p === 'left' || p === 'right' ? p : 'above';
+}
 
 export interface BadgeLook { className: string; style: CSSProperties; icon?: string; iconPosition: 'before' | 'after'; align?: 'left' | 'center' | 'right' }
 
