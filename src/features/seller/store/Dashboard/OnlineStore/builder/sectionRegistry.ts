@@ -3,6 +3,7 @@ import { brandListFields } from '@/features/storefront-themes/brandListFields';
 import type { SectionType } from '@/api/services/storefrontTypes';
 import type { FieldSchema } from './SchemaForm';
 import { videoTrimFields } from './videoTrimFields';
+import { videoPlayerFields } from './videoPlayerFields';
 import { FEATURE_ICON_OPTIONS } from '@/features/storefront-themes/featureIcons';
 import { COLLECTION_ICON_OPTIONS } from '@/features/storefront-themes/collectionIcons';
 import { legacyContactFields } from '@/features/storefront-themes/core/forms/contactFormFields';
@@ -296,27 +297,7 @@ export const SECTION_META: SectionMeta[] = [
     allowedBlockTypes: [], blockLabel: '',
     defaultBlockSettings: {},
     settingsSchema: withHeading([
-      { key: 'videoUrl', kind: 'url', label: 'Video URL', hint: 'Any video link (YouTube, Vimeo, or a direct .mp4 link) — or upload a file below', placeholder: 'https://…', showIf: s => !s.videoFileUrl },
-      { key: 'videoFileUrl', kind: 'video', label: 'Upload video file', hint: 'MP4 / WebM / MOV, up to 100MB. Replaces the link above.' },
-      { key: 'coverImageUrl', kind: 'image', label: 'Cover image', hint: 'Shown before the video plays. For a YouTube/Vimeo link the video loads only when the visitor clicks it.' },
-      { key: 'width', kind: 'select', label: 'Video width', options: [
-        { value: 'narrow', label: 'Narrow (720 px)' }, { value: 'standard', label: 'Standard (960 px)' }, { value: 'wide', label: 'Wide (1200 px)' }, { value: 'full', label: 'Full width' },
-      ] },
-      { key: 'aspectRatio', kind: 'select', label: 'Aspect ratio', options: [
-        { value: '16:9', label: '16:9 (widescreen)' }, { value: '21:9', label: '21:9 (cinema)' }, { value: '4:3', label: '4:3' }, { value: '1:1', label: '1:1 (square)' }, { value: '9:16', label: '9:16 (portrait)' },
-      ] },
-      { key: 'corners', kind: 'select', label: 'Corners', options: [
-        { value: '', label: 'Theme default' }, { value: 'none', label: 'Square' }, { value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' },
-      ] },
-      { key: 'cornersPx', kind: 'number', label: 'Or your own corner roundness (px)', min: 0, max: 500, slide: [0, 80], placeholder: 'Uses the choice above' },
-      { key: 'fit', kind: 'select', label: 'Video fit (uploaded file)', hint: 'Fill crops the edges to cover the box. Contain shows the whole video.', options: [
-        { value: 'cover', label: 'Fill the box' }, { value: 'contain', label: 'Show whole video' },
-      ] },
-      { key: 'autoplay', kind: 'checkbox', label: 'Play automatically (muted)', defaultOff: true },
-      { key: 'loop', kind: 'checkbox', label: 'Repeat the video', defaultOff: true },
-      ...videoTrimFields(),
-      { key: 'showControls', kind: 'checkbox', label: 'Show player controls' },
-      { key: 'caption', kind: 'text', label: 'Caption (optional)', placeholder: 'Shown under the video', maxLength: 200 },
+      ...videoPlayerFields(),
     ]),
   },
   {
@@ -1259,14 +1240,7 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'caption', kind: 'text', label: 'Caption (optional)' },
   ],
   video: [
-    { key: 'videoUrl', kind: 'url', label: 'Video link', placeholder: 'https://youtube.com/watch?v=…', hint: 'YouTube, Vimeo or a direct .mp4 link — or upload a file below.', showIf: s => !s.videoFileUrl },
-    { key: 'videoFileUrl', kind: 'video', label: 'Upload video file', hint: 'MP4 / WebM / MOV, up to 100MB. Replaces the link above.' },
-    { key: 'coverImageUrl', kind: 'image', label: 'Cover image (optional)', hint: 'Shown before the video plays.' },
-    { key: 'aspectRatio', kind: 'select', label: 'Aspect ratio', options: [{ value: '16:9', label: '16:9' }, { value: '21:9', label: '21:9' }, { value: '4:3', label: '4:3' }, { value: '1:1', label: '1:1' }, { value: '9:16', label: '9:16 (portrait)' }] },
-    { key: 'autoplay', kind: 'checkbox', label: 'Play automatically (muted)', defaultOff: true },
-    { key: 'loop', kind: 'checkbox', label: 'Repeat the video', defaultOff: true },
-    ...videoTrimFields(),
-    { key: 'caption', kind: 'text', label: 'Caption (optional)', maxLength: 200 },
+    ...videoPlayerFields({ defaultWidthNote: 'In text and blog posts the video fills the text width unless you pick a size.' }),
   ],
   quote: [
     { key: 'text', kind: 'textarea', label: 'Quote', required: true, maxLength: 500 },
@@ -1390,13 +1364,7 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'buttonStyle', kind: 'select', label: 'Button style', options: [{ value: 'solid', label: 'Solid' }, { value: 'outline', label: 'Outline' }, { value: 'light', label: 'White button (for dark pictures)' }, { value: 'link', label: 'Text link' }] },
     { key: 'link', kind: 'link', label: 'Link (button / image)' },
     { key: 'height', kind: 'number', label: 'Height (px, empty space)', min: 0, max: 600 },
-    { key: 'videoUrl', kind: 'url', label: 'Video link (video)', placeholder: 'https://youtube.com/watch?v=…', hint: 'YouTube, Vimeo or a direct .mp4 link.', showIf: s => s.kind === 'video' && !s.videoFileUrl },
-    { key: 'videoFileUrl', kind: 'video', label: 'Or upload a video file (video)', hint: 'MP4 / WebM / MOV, up to 100MB.', showIf: s => s.kind === 'video' },
-    { key: 'coverImageUrl', kind: 'image', label: 'Cover image (video)', showIf: s => s.kind === 'video' },
-    { key: 'aspectRatio', kind: 'select', label: 'Aspect ratio (video)', showIf: s => s.kind === 'video', options: [{ value: '16:9', label: '16:9' }, { value: '21:9', label: '21:9' }, { value: '4:3', label: '4:3' }, { value: '1:1', label: '1:1' }, { value: '9:16', label: '9:16 (portrait)' }] },
-    { key: 'autoplay', kind: 'checkbox', label: 'Play automatically, muted (video)', defaultOff: true, showIf: s => s.kind === 'video' },
-    { key: 'loop', kind: 'checkbox', label: 'Repeat the video (video)', defaultOff: true, showIf: s => s.kind === 'video' },
-    ...videoTrimFields(undefined, { showIf: s => s.kind === 'video' }),
+    ...videoPlayerFields({ showIf: s => s.kind === 'video' }),
   ],
   info_item: INFO_ITEM_FIELDS,
   location_item: [

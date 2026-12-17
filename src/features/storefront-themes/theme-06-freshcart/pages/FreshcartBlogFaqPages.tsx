@@ -124,7 +124,7 @@ function ArticleBlocks({ blocks }: { blocks: Block[] }) {
           case 'video': {
             const v = resolveVideo(s);
             if (!v.embed && !v.file) return null;
-            return <div key={key} className="my-2"><VideoBody settings={{ ...s, width: 'full', corners: s.corners || 'medium' }} radius={16} background="#000" captionColor="#78716c" /></div>;
+            return <div key={key} className="my-2"><VideoBody settings={{ width: 'full', ...s, corners: s.corners || 'medium' }} radius={16} background="#000" captionColor="#78716c" /></div>;
           }
           case 'quote':
             return <blockquote key={key} className="m-0 my-3 rounded-2xl bg-gray-50 px-8 py-6"><p className="m-0 text-xl leading-snug text-gray-800">“{s.text}”</p>{s.author && <footer className="mt-3 text-sm font-medium text-gray-500">{s.author}</footer>}</blockquote>;

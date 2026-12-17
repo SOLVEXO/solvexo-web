@@ -87,7 +87,7 @@ registerGravitySection('rich_text', (section, blocks, colors, dynamic) => {
           );
           else if (b.type === 'video') {
             const v = resolveVideo(bs);
-            if (v.embed || v.file) node = <div className="my-6"><VideoBody settings={{ ...bs, width: 'full', corners: bs.corners || 'medium' }} radius={16} background="#000" captionColor={colors.inkMuted} /></div>;
+            if (v.embed || v.file) node = <div className="my-6"><VideoBody settings={{ width: 'full', ...bs, corners: bs.corners || 'medium' }} radius={16} background="#000" captionColor={colors.inkMuted} /></div>;
           } else if (b.type === 'list') {
             const items: string[] = Array.isArray(bs.items) ? (bs.items as string[]) : String(text ?? '').split('\n').filter(Boolean);
             const List = bs.style === 'numbered' ? 'ol' : 'ul';

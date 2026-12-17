@@ -36,7 +36,7 @@ function Item({ block, colors, displayFont }: { block: Block; colors: Colors; di
     case 'video': {
       const { embed, file } = resolveVideo(s);
       if (!embed && !file) return null;
-      return <VideoBody settings={{ ...s, width: 'full', corners: s.corners || 'medium' }} radius={16} background="#000" captionColor={colors.inkMuted ?? colors.ink} />;
+      return <VideoBody settings={{ width: 'full', ...s, corners: s.corners || 'medium' }} radius={16} background="#000" captionColor={colors.inkMuted ?? colors.ink} />;
     }
     case 'button': {
       if (!s.buttonLabel) return null;

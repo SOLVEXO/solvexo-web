@@ -123,7 +123,7 @@ function ArticleBlocks({ blocks }: { blocks: Block[] }) {
           case 'video': {
             const v = resolveVideo(s);
             if (!v.embed && !v.file) return null;
-            return <div key={key} style={{ margin: '18px 0' }}><VideoBody settings={{ ...s, width: 'full', corners: 'none' }} radius={0} background="#000" captionColor="#6b6b6b" /></div>;
+            return <div key={key} style={{ margin: '18px 0' }}><VideoBody settings={{ width: 'full', ...s, corners: s.corners || 'none' }} radius={0} background="#000" captionColor="#6b6b6b" /></div>;
           }
           case 'quote':
             return <blockquote key={key}><p style={{ margin: 0 }}>“{s.text}”</p>{s.author && <footer style={{ marginTop: 8, fontSize: 13 }}>{s.author}</footer>}</blockquote>;

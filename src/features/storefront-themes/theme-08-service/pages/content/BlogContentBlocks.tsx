@@ -48,7 +48,7 @@ export function BlogContentBlocks({ blocks, dynamicSourceValues = {} }: { blocks
           case 'video': {
             const v = resolveVideo(s);
             if (!v.embed && !v.file) return null;
-            return <PreviewBlock key={id} blockId={id}><div className="my-2"><VideoBody settings={{ ...s, width: 'full', corners: s.corners || 'large' }} radius={24} background="#000" captionColor={t.colors.inkMuted} /></div></PreviewBlock>;
+            return <PreviewBlock key={id} blockId={id}><div className="my-2"><VideoBody settings={{ width: 'full', ...s, corners: s.corners || 'large' }} radius={24} background="#000" captionColor={t.colors.inkMuted} /></div></PreviewBlock>;
           }
           case 'quote':
             return (
