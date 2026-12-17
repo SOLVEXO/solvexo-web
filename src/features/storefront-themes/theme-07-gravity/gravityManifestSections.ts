@@ -338,11 +338,11 @@ export const GRAVITY_CUSTOM_SECTIONS: CustomSection[] = [
       { key: 'headingWeight', kind: 'select', label: 'Heading weight', options: opt(['light', 'Light'], ['medium', 'Medium'], ['bold', 'Bold']) },
       { key: 'buttonLabel', kind: 'text', label: 'Button label', maxLength: 30 },
       { key: 'successMessage', kind: 'text', label: 'Message after subscribing', maxLength: 140 },
-      { key: 'width', kind: 'number', label: 'Content width (px)', min: 500, max: 1600 },
+      { key: 'width', kind: 'number', label: 'Content width (px)', min: 500, max: 1720 },
       { key: 'spacingTop', kind: 'number', label: 'Space above (px)', min: 0, max: 300 },
       { key: 'spacingBottom', kind: 'number', label: 'Space below (px)', min: 0, max: 300 },
     ],
-    defaults: { layout: 'inline', heading: 'Get the Latest Trends, Tips and Exclusive Offers Delivered to Inbox', headingWeight: 'light', width: 1030, spacingTop: 100, spacingBottom: 100 },
+    defaults: { layout: 'inline', heading: 'Get the Latest Trends, Tips and Exclusive Offers Delivered to Inbox', headingWeight: 'light', width: 1720, spacingTop: 100, spacingBottom: 100 },
   },
   {
     key: 'gravity.countdown', label: 'Countdown timer', color: COLOR,

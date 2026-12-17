@@ -38,9 +38,9 @@
 
 /* ---------- Newsletter ---------- */
 .gv-root .gxn { background: #252525; color: #fff; }
-.gv-root .gxn-in { max-width: var(--gxn-w, 1030px); margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; }
+.gv-root .gxn-in { max-width: var(--gxn-w, 1720px); margin: 0 auto; padding: 0 50px; display: grid; grid-template-columns: minmax(0, 650fr) minmax(0, 670fr); gap: 20px; align-items: end; }
 .gv-root .gxn-in.is-stack { grid-template-columns: 1fr; text-align: center; justify-items: center; }
-.gv-root .gxn-copy h2 { margin: 0; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.25; color: inherit; }
+.gv-root .gxn-copy h2 { margin: 0; font-size: clamp(30px, 3.5vw, 50px); font-weight: 300; line-height: 1.2; color: inherit; }
 .gv-root .gxn-sub { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; opacity: .8; }
 .gv-root .gxn-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; width: 100%; }
 .gv-root .gxn-field { flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; }

@@ -132,7 +132,7 @@ export function GravityMulticolumn({ settings, blocks }: { settings: Record<stri
   if (items.length === 0) return null;
   const cols = num(settings.columns, 4, 1, 6);
   return (
-    <section className="gxh-sec gxmc" style={{ paddingTop: num(settings.spacingTop, 80, 0, 300), paddingBottom: num(settings.spacingBottom, 80, 0, 300), ['--gxmc-cols' as string]: cols, ['--gxmc-gap' as string]: `${num(settings.gap, 8, 0, 60)}px`, ['--gxmc-shade' as string]: String(num(settings.overlay, 20, 0, 100) / 100) }}>
+    <section className="gxh-sec gxmc" style={{ paddingTop: num(settings.spacingTop, 80, 0, 300), paddingBottom: num(settings.spacingBottom, 0, 0, 300), ['--gxmc-cols' as string]: cols, ['--gxmc-gap' as string]: `${num(settings.gap, 17, 0, 60)}px`, ['--gxmc-shade' as string]: String(num(settings.overlay, 20, 0, 100) / 100) }}>
       <div className="gxh-wrap">
         <GxHead heading={text(settings.heading) || 'EXPLORE // MORE'} align={String(settings.headingAlign || 'left')} />
         <div className="gxmc-grid">
