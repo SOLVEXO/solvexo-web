@@ -3,7 +3,7 @@ import { TRUST_ICON_OPTIONS } from '@/features/storefront-themes/core/product/tr
 import { LinkTargetFields, type LinkTarget } from './LinkTargetFields';
 import { SortableList } from './Sortable';
 import { MenuStyleField, MenuImageField } from './MenuItemExtraFields';
-import { MegaExtrasField, NavBadgeField, NavRulesField } from './MenuItemExtras';
+import { ColumnSourceField, MegaExtrasField, NavBadgeField, NavRulesField } from './MenuItemExtras';
 import { SchemaForm, type FieldSchema, type FieldKind } from './SchemaForm';
 import { BLOCK_SCHEMAS, FOOTER_WIDTH_OPTIONS } from './sectionRegistry';
 import { customBlockSchema } from './themeSectionMeta';
@@ -116,6 +116,9 @@ export function BlockFields({ type, settings, onChange, pageOptions, storeId, in
                   <Field label="Label"><input className={inp} value={child.label ?? ''} onChange={e => set({ children: children.map((c, j) => j === i ? { ...c, label: e.target.value } : c) })} /></Field>
                   <LinkTargetFields value={child} onChange={next => set({ children: children.map((c, j) => j === i ? { ...c, ...next } : c) })} pageOptions={pageOptions} storeId={storeId} allowNone />
                   <NavBadgeField value={child} onChange={patch => set({ children: children.map((c, j) => j === i ? { ...c, ...patch } : c) })} />
+                  {settings.menuStyle === 'mega' && (
+                    <ColumnSourceField value={(child as { megaSource?: 'none' | 'collections' | 'vendors' | 'categories' }).megaSource} onChange={megaSource => set({ children: children.map((c, j) => j === i ? { ...c, megaSource } : c) })} />
+                  )}
                   <BlockStylePanel variant="nav" settings={child} onChange={next => set({ children: children.map((c, j) => j === i ? next : c) })} />
                   {settings.menuStyle === 'mega' && (
                     <MenuImageField value={child.imageUrl} onChange={imageUrl => set({ children: children.map((c, j) => j === i ? { ...c, imageUrl } : c) })} storeId={storeId} />

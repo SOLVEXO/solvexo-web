@@ -5,9 +5,9 @@ import { ts } from '@/utils/tStatic';
 import type { ResolvedStorefrontNavItem } from '@/features/storefront/StorefrontContext';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavBadge } from '../../navigation/NavBadge';
-import { SharedMegaBody, megaPanelStyle, megaWidthStyle, megaPromoOrder } from '../../navigation/MegaLayouts';
+import { SharedMegaBody, usesSharedMegaLayout, megaPanelStyle, megaWidthStyle, megaSkinStyle, megaSkinAttrs, megaPromoOrder } from '../../navigation/MegaLayouts';
 import { buildMegaColumns, isMegaLetter } from '../../navigation/megaNav';
-import { MegaPromoCards } from '../../navigation/MegaPromoCards';
+import { MegaPromoCards, isPromoStrip } from '../../navigation/MegaPromoCards';
 
 /** This theme's colours for the picture grid and promo cards. */
 const TOK = { ink: '#1F2937', inkMuted: '#6B7280', border: '#E5E7EB', bg: '#ffffff', bgAlt: '#F3F4F6', accent: '#1F2937', accentInk: '#ffffff', radius: 24 };
@@ -26,7 +26,7 @@ export function FreshcartMegaMenu({ items, activeId, onClose }: { items: Resolve
   return (
     <div className={`fc-mega ${visible ? 'is-visible' : ''}`} aria-hidden={!visible}>
       {current && (
-        <div data-nav-card className="fc-mega-surface" style={current ? megaWidthStyle(current) : undefined}>
+        <div data-nav-card className="fc-mega-surface" style={current ? { ...megaWidthStyle(current), ...megaSkinStyle(current) } : undefined} {...(current ? megaSkinAttrs(current) : {})}>
           <div className="flex w-1/5 shrink-0 flex-col gap-7 border-e border-[#E5E7EB] pe-6">
             {parents.map(it => (
               <button key={it.id} type="button" tabIndex={visible ? 0 : -1} className={`fc-parent ${it.id === current.id ? 'is-active' : ''}`}
@@ -40,7 +40,8 @@ export function FreshcartMegaMenu({ items, activeId, onClose }: { items: Resolve
           </div>
 
           <div className={`flex flex-col ps-10 ${current.imageUrl && !current.promos?.length ? 'w-3/5' : 'flex-1'}`} style={megaPanelStyle(current)}>
-          <div className="grid grid-cols-2 content-start gap-x-10 gap-y-8 xl:grid-cols-3" style={current.megaColumns ? { gridTemplateColumns: `repeat(${current.megaColumns}, minmax(0, 1fr))` } : undefined}>
+          <MegaPromoCards promos={current.promos} side={current.megaPromoSide} slot="top" tokens={TOK} />
+          {usesSharedMegaLayout(current) ? <SharedMegaBody item={current} tokens={TOK} /> : <div className="grid grid-cols-2 content-start gap-x-10 gap-y-8 xl:grid-cols-3" style={current.megaColumns ? { gridTemplateColumns: `repeat(${current.megaColumns}, minmax(0, 1fr))` } : undefined}>
             {columns.map(col => (
               <div key={col.id} className="flex flex-col gap-2">
                 <NavAnchor link={col.link} navStyle={col.style} onClick={onClose} className="fc-childtitle" style={textCaseOf('megaHeading') ? { textTransform: 'none' } : undefined} tabIndex={visible ? 0 : -1}>{col.title ? cased('megaHeading', col.title) : null}<NavBadge badge={col.badge} fallbackBg="#1F2937" fallbackInk="#ffffff" /></NavAnchor>
@@ -57,15 +58,16 @@ export function FreshcartMegaMenu({ items, activeId, onClose }: { items: Resolve
                 </ul>
               </div>
             ))}
-          </div>
-          {(current.link.to || current.link.href) && (
-            <NavAnchor link={current.link} navStyle={current.style} onClick={onClose} className="fc-pillbtn mt-10" tabIndex={visible ? 0 : -1}>
-              {ts('ld.viewAllIn', 'View all in {{name}}', { name: current.label })} <ArrowUpRight size={14} aria-hidden />
+          </div>}
+          <MegaPromoCards promos={current.promos} side={current.megaPromoSide} slot="bottom" tokens={TOK} />
+          {((current.megaFooter?.link ?? current.link).to || (current.megaFooter?.link ?? current.link).href) && (
+            <NavAnchor link={current.megaFooter?.link ?? current.link} navStyle={current.style} onClick={onClose} className="fc-pillbtn mt-10" tabIndex={visible ? 0 : -1}>
+              {current.megaFooter?.label ?? ts('ld.viewAllIn', 'View all in {{name}}', { name: current.label })} <ArrowUpRight size={14} aria-hidden />
             </NavAnchor>
           )}
           </div>
 
-          <div className="ps-6" style={megaPromoOrder(current)}><MegaPromoCards promos={current.promos} width={240} tokens={TOK} /></div>
+          {current.promos?.length && !isPromoStrip(current.megaPromoSide) ? <div className="ps-6" style={megaPromoOrder(current)}><MegaPromoCards promos={current.promos} width={240} tokens={TOK} /></div> : null}
           {current.imageUrl && (
             <div className="w-1/5 shrink-0 ps-5">
               <p className="m-0 mb-3 text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">{ts('ld.featured', 'Featured')}</p>

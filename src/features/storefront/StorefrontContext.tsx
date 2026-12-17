@@ -207,11 +207,16 @@ export interface StorefrontNavItemSettings extends StorefrontLinkSettings {
   megaMaxHeight?: number | null;
   megaWidth?: number | null;
   /** Mega only: heading above the links (empty = the item's name) and the seller's own bottom link. */
-  megaPromoSide?: 'auto' | 'left' | 'right' | null;
+  megaPromoSide?: 'auto' | 'left' | 'right' | 'top' | 'bottom' | null;
   megaHeading?: string | null;
   megaFooterLabel?: string | null;
   megaFooterLink?: StorefrontLinkSettings | null;
   megaViewAll?: boolean | null;
+  /** Mega only: the panel's own look (#RRGGBB, empty = the theme's own) and corner radius in px. */
+  megaPanelBg?: string | null;
+  megaPanelBorder?: string | null;
+  megaPanelText?: string | null;
+  megaPanelRadius?: number | null;
   megaPromos?: StorefrontMegaPromo[] | null;
   children?: StorefrontNavItemSettings[];
 }
@@ -225,6 +230,15 @@ export interface StorefrontMegaPromo {
   /** Small tag on the card ("WHOLESALE"). */
   badge?: string | null;
   link?: StorefrontLinkSettings | null;
+  /** The card's own colours (#RRGGBB; empty = the theme's own), text alignment, and "fill the panel height" (button pinned to the bottom). */
+  bgColor?: string | null;
+  textColor?: string | null;
+  buttonBg?: string | null;
+  buttonText?: string | null;
+  badgeBg?: string | null;
+  badgeText?: string | null;
+  align?: 'left' | 'center' | null;
+  fill?: boolean | null;
 }
 
 export interface ResolvedStorefrontNavItem {
@@ -243,10 +257,12 @@ export interface ResolvedStorefrontNavItem {
   megaMaxHeight?: number;
   megaWidth?: number;
   megaHeading?: string;
-  megaPromoSide?: 'auto' | 'left' | 'right';
+  megaPromoSide?: 'auto' | 'left' | 'right' | 'top' | 'bottom';
   /** The seller's own bottom link; absent = the default "View all" (when megaViewAll). */
   megaFooter?: { label: string; link: { to?: string; href?: string; newTab?: boolean } } | null;
   megaViewAll?: boolean;
+  /** The panel's own look; absent = the theme's own. */
+  megaSkin?: { bg?: string; border?: string; text?: string; radius?: number };
   /** Mega promo cards (already resolved to real links). */
   promos?: ResolvedMegaPromo[];
   children: ResolvedStorefrontNavItem[];
@@ -259,6 +275,14 @@ export interface ResolvedMegaPromo {
   buttonLabel: string;
   badge: string;
   link: { to?: string; href?: string; newTab?: boolean };
+  bgColor?: string;
+  textColor?: string;
+  buttonBg?: string;
+  buttonText?: string;
+  badgeBg?: string;
+  badgeText?: string;
+  align?: 'left' | 'center';
+  fill?: boolean;
 }
 
 /** Resolves a nav_link/footer-link/CTA block's link settings into a real

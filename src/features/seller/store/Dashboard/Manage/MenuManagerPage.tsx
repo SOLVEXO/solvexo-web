@@ -6,7 +6,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { LinkTargetFields, type LinkTarget } from '@/features/seller/store/Dashboard/OnlineStore/builder/LinkTargetFields';
 import { SortableList } from '@/features/seller/store/Dashboard/OnlineStore/builder/Sortable';
 import { MenuStyleField, MenuImageField } from '@/features/seller/store/Dashboard/OnlineStore/builder/MenuItemExtraFields';
-import { MegaExtrasField, NavBadgeField, NavRulesField } from '@/features/seller/store/Dashboard/OnlineStore/builder/MenuItemExtras';
+import { ColumnSourceField, MegaExtrasField, NavBadgeField, NavRulesField } from '@/features/seller/store/Dashboard/OnlineStore/builder/MenuItemExtras';
 import { BlockStylePanel } from '@/features/seller/store/Dashboard/OnlineStore/builder/BlockStylePanel';
 import { ImageUpload } from '@/components/comman/ui/Upload';
 import { apiListBrands, apiSaveBrand, apiDeleteBrand, type Brand } from '@/api/services/brands';
@@ -112,6 +112,9 @@ function MenuItemEditor({ item, onChange, onRemove, pageOptions, storeId, depth 
         )}
         {depth > 1 && mega && (
           <MenuImageField value={item.imageUrl} onChange={imageUrl => onChange({ ...item, imageUrl })} storeId={storeId} />
+        )}
+        {depth === 2 && mega && (
+          <ColumnSourceField value={item.megaSource} onChange={megaSource => onChange({ ...item, megaSource })} />
         )}
         <NavBadgeField value={item} onChange={patch => onChange({ ...item, ...patch })} />
         <BlockStylePanel variant="nav" settings={item as unknown as Record<string, any>} onChange={next => onChange(next as unknown as MenuItem)} />

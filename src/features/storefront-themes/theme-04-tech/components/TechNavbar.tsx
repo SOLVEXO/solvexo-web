@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cased } from '../../textCase';
 import { NavMoreList } from '../../navigation/NavMoreList';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Heart, Menu, User, X } from 'lucide-react';
+import { ChevronDown, Heart, Menu, User, X } from 'lucide-react';
 import { HeaderIconButton, HeaderIconStyles, resolveIconPrefs } from '../../navigation/headerIcons';
 import { TECH_ICON_SETS, techIconSkin } from '../headerIconSets';
 import { ts } from '@/utils/tStatic';
@@ -14,14 +14,14 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { TokenStorage } from '@/api/services/auth';
 import { useCartDrawer } from '../../cartDrawerContext';
-import { MegaViewAll, SharedMegaBody, megaPanelStyle, megaWidthStyle, usesSharedMegaLayout } from '../../navigation/MegaLayouts';
+import { MegaViewAll, SharedMegaBody, megaPanelStyle, megaWidthStyle, megaSkinStyle, megaSkinAttrs, usesSharedMegaLayout } from '../../navigation/MegaLayouts';
 import { blocksNeedSources, buildMegaColumns, buildNavImageLookup, isMegaLetter, isMegaItem, navHasSchedule, normalizeNavItems } from '../../navigation/megaNav';
 import { useNavSources } from '../../navigation/useNavSources';
 import { NavAnchor } from '../../navigation/NavAnchor';
 import { NavScrollRow } from '../../navigation/NavScrollRow';
 import { NavBadge } from '../../navigation/NavBadge';
 import { DesktopSubMenu, MobileAccordion, deskPanel, deskSubStyle, desktopMenuItems, mobileMenuOptions } from '../../navigation/mobileMenu';
-import { MegaPromoCards } from '../../navigation/MegaPromoCards';
+import { MegaPromoCards, isPromoStrip } from '../../navigation/MegaPromoCards';
 import { useNavRuleContext } from '../../navigation/useNavRuleContext';
 import { useInlineEditActive } from '../../inlineEdit';
 import { useHeaderDrag } from '../../navigation/HeaderDragZones';
@@ -57,8 +57,9 @@ function MegaColumns({ item }: { item: ResolvedStorefrontNavItem }) {
   const cols = buildMegaColumns(item, t.megaColumns || 4);
   const perRow = item.megaColumns || t.megaColumns || Math.min(Math.max(cols.length, 1), 6);
   return (
-    <div data-nav-card className="tx-pop" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, color: t.colors.ink, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', ...megaPanelStyle(item) }}>
-      <div className="grid gap-x-8 gap-y-6 p-6" style={{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))${item.promos?.length ? ' 260px' : ''}${t.megaFeatured && item.imageUrl ? ' 260px' : ''}` }}>
+    <div data-nav-card className="tx-pop" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, color: t.colors.ink, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', ...megaPanelStyle(item), ...megaSkinStyle(item) }} {...megaSkinAttrs(item)}>
+      <MegaPromoCards promos={item.promos} side={item.megaPromoSide} slot="top" tokens={megaTokens()} style={{ margin: '24px 24px 0' }} />
+      <div className="grid gap-x-8 gap-y-6 p-6" style={{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))${item.promos?.length && !isPromoStrip(item.megaPromoSide) ? ' 260px' : ''}${t.megaFeatured && item.imageUrl ? ' 260px' : ''}` }}>
         {cols.map(c => (
           <div key={c.id} className="min-w-0">
             {c.title && <NavAnchor link={c.link} navStyle={c.style} className="block pb-2 text-sm font-semibold no-underline" style={{ color: t.colors.ink, borderBottom: `2px solid ${t.colors.accent}` }}>{cased('megaHeading', c.title)}<NavBadge badge={c.badge} fallbackBg={t.colors.accent} fallbackInk={t.colors.accentInk} /></NavAnchor>}
@@ -76,6 +77,7 @@ function MegaColumns({ item }: { item: ResolvedStorefrontNavItem }) {
         )}
       </div>
       <div className="px-6 pb-4"><MegaViewAll item={item} tokens={megaTokens()} /></div>
+      <MegaPromoCards promos={item.promos} side={item.megaPromoSide} slot="bottom" tokens={megaTokens()} style={{ margin: '0 24px 24px' }} />
     </div>
   );
 }
@@ -90,11 +92,13 @@ function MegaSharedCard({ item }: { item: ResolvedStorefrontNavItem }) {
   const tok = megaTokens();
   const body: ResolvedStorefrontNavItem = item.megaLayout === 'grid' || item.megaLayout === 'sidebar' ? item : { ...item, megaLayout: 'sidebar' };
   return (
-    <div data-nav-card className="tx-pop" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, color: t.colors.ink, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', ...megaPanelStyle(item) }}>
+    <div data-nav-card className="tx-pop" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}`, color: t.colors.ink, boxShadow: '0 12px 32px -12px rgba(2,2,3,.25)', ...megaPanelStyle(item), ...megaSkinStyle(item) }} {...megaSkinAttrs(item)}>
       <div className="flex gap-6 p-6">
         <div className="flex min-w-0 flex-1 flex-col">
+          <MegaPromoCards promos={item.promos} side={item.megaPromoSide} slot="top" tokens={tok} />
           <SharedMegaBody item={body} tokens={tok} />
           <MegaViewAll item={item} tokens={tok} />
+          <MegaPromoCards promos={item.promos} side={item.megaPromoSide} slot="bottom" tokens={tok} />
         </div>
         <MegaPromoCards promos={item.promos} side={item.megaPromoSide} tokens={tok} />
         {t.megaFeatured && item.imageUrl && (

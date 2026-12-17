@@ -6,16 +6,52 @@ import { LinkTargetFields, type LinkTarget } from './LinkTargetFields';
 const inp = 'w-full px-3 py-2 text-[13px] border border-bone rounded-lg text-charcoal bg-white outline-none focus:border-brand-orange';
 
 /** What a menu item can carry beyond its label and link: a badge, show-when rules, and (top level, mega) columns and promo cards. */
-export interface MegaPromoValue { imageUrl?: string | null; title?: string | null; text?: string | null; buttonLabel?: string | null; badge?: string | null; link?: LinkTarget | null }
+export interface MegaPromoValue {
+  imageUrl?: string | null; title?: string | null; text?: string | null; buttonLabel?: string | null; badge?: string | null; link?: LinkTarget | null;
+  bgColor?: string | null; textColor?: string | null; buttonBg?: string | null; buttonText?: string | null; badgeBg?: string | null; badgeText?: string | null;
+  align?: 'left' | 'center' | null; fill?: boolean | null;
+}
 export interface NavExtrasValue {
   badge?: string | null; badgeColor?: string | null;
   showTo?: string | null; showFrom?: string | null; showUntil?: string | null; showCountries?: string | null; hideCountries?: string | null; showLanguages?: string | null;
   megaColumns?: number | null; megaPromos?: MegaPromoValue[] | null;
   megaLayout?: 'default' | 'columns' | 'az' | 'grid' | 'sidebar' | null; megaSource?: 'none' | 'collections' | 'vendors' | 'categories' | null;
-  megaPromoSide?: 'auto' | 'left' | 'right' | null; megaMaxHeight?: number | null; megaWidth?: number | null; megaHeading?: string | null; megaFooterLabel?: string | null; megaFooterLink?: LinkTarget | null; megaViewAll?: boolean | null;
+  megaPromoSide?: 'auto' | 'left' | 'right' | 'top' | 'bottom' | null; megaMaxHeight?: number | null; megaWidth?: number | null; megaHeading?: string | null; megaFooterLabel?: string | null; megaFooterLink?: LinkTarget | null; megaViewAll?: boolean | null;
+  megaPanelBg?: string | null; megaPanelBorder?: string | null; megaPanelText?: string | null; megaPanelRadius?: number | null;
 }
 
-export type MegaExtrasPatch = Partial<Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaPromoSide' | 'megaWidth' | 'megaHeading' | 'megaFooterLabel' | 'megaFooterLink' | 'megaViewAll'>>;
+type MegaKeys = 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaPromoSide' | 'megaWidth' | 'megaHeading' | 'megaFooterLabel' | 'megaFooterLink' | 'megaViewAll' | 'megaPanelBg' | 'megaPanelBorder' | 'megaPanelText' | 'megaPanelRadius';
+export type MegaExtrasPatch = Partial<Pick<NavExtrasValue, MegaKeys>>;
+
+/** One column of a mega panel (a first-level dropdown item) can fill itself from the store, so a panel can mix hand-made columns with automatic ones. */
+export function ColumnSourceField({ value, onChange }: { value?: NavExtrasValue['megaSource']; onChange: (v: NonNullable<NavExtrasValue['megaSource']>) => void }) {
+  return (
+    <Field label="This column's links come from">
+      <Select value={value || 'none'} onChange={e => onChange(e.target.value as NonNullable<NavExtrasValue['megaSource']>)}>
+        <option value="none">The links I add below</option>
+        <option value="collections">All my collections (automatic)</option>
+        <option value="vendors">All my brands (automatic)</option>
+        <option value="categories">All my categories (automatic)</option>
+      </Select>
+      {value && value !== 'none' && <p className="text-[11px] text-slate mt-1">This column fills itself from your store and stays up to date. The label above is its heading; links added by hand are kept but not shown.</p>}
+    </Field>
+  );
+}
+
+/** A colour the seller may leave on "theme default": empty = the theme's own, the swatch sets one. */
+function OptColor({ label, value, onChange }: { label: string; value?: string | null; onChange: (hex: string) => void }) {
+  const color = value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : '';
+  return (
+    <Field label={label}>
+      <div className="flex items-center gap-2">
+        <ColorField compact aria-label={label} value={color || '#ffffff'} onChange={e => onChange(e.target.value)} />
+        {color
+          ? <button type="button" onClick={() => onChange('')} className="text-[11px] text-slate bg-transparent border-none cursor-pointer underline shrink-0">Theme default</button>
+          : <span className="text-[11px] text-slate">Theme default</span>}
+      </div>
+    </Field>
+  );
+}
 
 /** The saved moment (ISO, UTC) on the seller's own clock for a datetime-local input, and back. */
 function isoToLocalInput(value: string | null | undefined): string {
@@ -87,7 +123,7 @@ export function NavRulesField({ value, onChange }: { value: NavExtrasValue; onCh
 
 /** Top-level mega menu: how many columns, and up to two promo cards beside them. */
 export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
-  value: Pick<NavExtrasValue, 'megaColumns' | 'megaPromos' | 'megaLayout' | 'megaSource' | 'megaMaxHeight' | 'megaPromoSide' | 'megaWidth' | 'megaHeading' | 'megaFooterLabel' | 'megaFooterLink' | 'megaViewAll'>;
+  value: Pick<NavExtrasValue, MegaKeys>;
   onChange: (patch: MegaExtrasPatch) => void;
   storeId: string;
   pageOptions: { slug: string; title: string }[];
@@ -135,10 +171,12 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
         <LinkTargetFields value={value.megaFooterLink} onChange={next => onChange({ megaFooterLink: next })} pageOptions={pageOptions} storeId={storeId} />
       )}
       <Field label="Promo cards sit on">
-        <Select value={value.megaPromoSide ?? 'auto'} onChange={e => onChange({ megaPromoSide: e.target.value as 'auto' | 'left' | 'right' })}>
+        <Select value={value.megaPromoSide ?? 'auto'} onChange={e => onChange({ megaPromoSide: e.target.value as 'auto' | 'left' | 'right' | 'top' | 'bottom' })}>
           <option value="auto">Same as theme</option>
           <option value="left">Left</option>
           <option value="right">Right</option>
+          <option value="top">Above the links</option>
+          <option value="bottom">Below the links</option>
         </Select>
       </Field>
       <div className="grid grid-cols-2 gap-2 items-end">
@@ -155,6 +193,17 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
         <input type="checkbox" checked={!!value.megaViewAll} onChange={e => onChange({ megaViewAll: e.target.checked })} /> Show a "View all" link on this item
       </label>
 
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Panel look <span className="font-normal normal-case">(empty = the theme's own)</span></p>
+      <div className="grid grid-cols-2 gap-2 items-end">
+        <OptColor label="Background" value={value.megaPanelBg} onChange={hex => onChange({ megaPanelBg: hex })} />
+        <OptColor label="Border" value={value.megaPanelBorder} onChange={hex => onChange({ megaPanelBorder: hex })} />
+        <OptColor label="Text" value={value.megaPanelText} onChange={hex => onChange({ megaPanelText: hex })} />
+        <Field label="Corner radius (px)">
+          <input type="number" min={0} max={48} step={2} className={inp} value={value.megaPanelRadius || ''} placeholder="Theme default"
+            onChange={e => { const n = Math.round(Number(e.target.value)); onChange({ megaPanelRadius: !n ? 0 : Math.min(48, Math.max(0, n)) }); }} />
+        </Field>
+      </div>
+
       <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Promo cards <span className="font-normal normal-case">(up to 4, shown beside the links on large screens)</span></p>
       {promos.map((p, i) => (
         <div key={i} className="flex flex-col gap-2 rounded-lg border border-bone bg-white p-3">
@@ -170,6 +219,24 @@ export function MegaExtrasField({ value, onChange, storeId, pageOptions }: {
           <Field label="Short text"><input className={inp} value={p.text ?? ''} maxLength={500} onChange={e => setPromo(i, { text: e.target.value.replace(/[<>]/g, '') })} /></Field>
           <Field label="Tag on the card (optional)"><input className={inp} value={p.badge ?? ''} maxLength={30} placeholder="WHOLESALE" onChange={e => setPromo(i, { badge: e.target.value.replace(/[<>]/g, '') })} /></Field>
           <Field label="Button text (optional)"><input className={inp} value={p.buttonLabel ?? ''} maxLength={200} placeholder="Shop now" onChange={e => setPromo(i, { buttonLabel: e.target.value.replace(/[<>]/g, '') })} /></Field>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate">Card look <span className="font-normal normal-case">(empty = the theme's own)</span></p>
+          <div className="grid grid-cols-2 gap-2 items-end">
+            <OptColor label="Card background" value={p.bgColor} onChange={hex => setPromo(i, { bgColor: hex })} />
+            <OptColor label="Card text" value={p.textColor} onChange={hex => setPromo(i, { textColor: hex })} />
+            <OptColor label="Button" value={p.buttonBg} onChange={hex => setPromo(i, { buttonBg: hex })} />
+            <OptColor label="Button text" value={p.buttonText} onChange={hex => setPromo(i, { buttonText: hex })} />
+            <OptColor label="Tag" value={p.badgeBg} onChange={hex => setPromo(i, { badgeBg: hex })} />
+            <OptColor label="Tag text" value={p.badgeText} onChange={hex => setPromo(i, { badgeText: hex })} />
+          </div>
+          <Field label="Text alignment">
+            <Select value={p.align || 'left'} onChange={e => setPromo(i, { align: e.target.value as 'left' | 'center' })}>
+              <option value="left">Left</option>
+              <option value="center">Centre</option>
+            </Select>
+          </Field>
+          <label className="flex items-center gap-2 text-[12.5px] text-charcoal">
+            <input type="checkbox" checked={!!p.fill} onChange={e => setPromo(i, { fill: e.target.checked })} /> Fill the panel height and keep the button at the bottom
+          </label>
           <label className="flex items-center gap-2 text-[12.5px] text-charcoal">
             <input type="checkbox" checked={!!p.link} onChange={e => setPromo(i, { link: e.target.checked ? { linkType: 'home' } : null })} /> The card is a link
           </label>

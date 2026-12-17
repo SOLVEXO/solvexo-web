@@ -1066,3 +1066,7 @@ html.sx-embed header, html.sx-embed footer, html.sx-embed [data-sx-announcement]
 .sx-pane-in-r { animation: sx-pane-in-r 240ms cubic-bezier(.22,.61,.36,1) backwards; }
 .sx-pane-in-l { animation: sx-pane-in-l 240ms cubic-bezier(.22,.61,.36,1) backwards; }
 @media (prefers-reduced-motion: reduce) { .sx-pane-in-r, .sx-pane-in-l { animation: none; } }
+
+/* Mega menu: the seller's own text colour for a panel (Customize → menu item → Panel look). Theme links set their colour inline, so
+   it needs !important; the tags (data-nav-badge) and the promo cards keep their own colours. */
+[data-mega-skin] :where(a, h3, h4, p, li, span, button):not([data-nav-badge], [data-mega-promos] *) { color: var(--mega-ink) !important; }

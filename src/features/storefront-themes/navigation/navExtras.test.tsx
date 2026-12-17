@@ -125,8 +125,8 @@ describe('NavBadge', () => {
 describe('MegaPromoCards', () => {
   const tokens: PromoTokens = { ink: '#111', inkMuted: '#666', border: '#ddd', bg: '#fff', bgAlt: '#f4f4f4', accent: '#0156ff', accentInk: '#fff', radius: 16 };
   const promos = [
-    { imageUrl: 'https://cdn.x/a.jpg', title: 'Summer sale', text: 'Up to 50% off', buttonLabel: 'Shop now', link: { to: '/collections/sale' } },
-    { imageUrl: null, title: 'No link card', text: '', buttonLabel: '', link: {} },
+    { imageUrl: 'https://cdn.x/a.jpg', title: 'Summer sale', text: 'Up to 50% off', buttonLabel: 'Shop now', badge: '', link: { to: '/collections/sale' } },
+    { imageUrl: null, title: 'No link card', text: '', buttonLabel: '', badge: '', link: {} },
   ];
 
   it('draws each card; a card with a link is one link, a card without is plain', () => {

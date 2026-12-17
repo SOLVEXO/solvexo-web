@@ -24,9 +24,27 @@ export function megaWidthStyle(item: ResolvedStorefrontNavItem): CSSProperties {
   return item.megaWidth ? { width: `min(${item.megaWidth}px, 96vw)`, maxWidth: '96vw' } : {};
 }
 
+/** The seller's own panel look (background, border, text colour, corner radius), only the parts they set. Spread AFTER the theme's own
+ *  panel style so it wins, and put `megaSkinAttrs(item)` on the same element: it switches on the text-colour rule in index.css
+ *  (theme links set their colour inline, so inheritance alone would not reach them). Nothing set = nothing changes. */
+export function megaSkinStyle(item: Pick<ResolvedStorefrontNavItem, 'megaSkin'>): CSSProperties {
+  const s = item.megaSkin;
+  if (!s) return {};
+  return {
+    ...(s.bg ? { background: s.bg } : {}),
+    ...(s.border ? { border: `1px solid ${s.border}` } : {}),
+    ...(s.text ? { color: s.text, ['--mega-ink' as string]: s.text } : {}),
+    ...(s.radius !== undefined ? { borderRadius: s.radius } : {}),
+  };
+}
+export function megaSkinAttrs(item: Pick<ResolvedStorefrontNavItem, 'megaSkin'>): { 'data-mega-skin'?: string } {
+  return item.megaSkin?.text ? { 'data-mega-skin': '' } : {};
+}
+
 /** CSS `order` for the promo cards: the seller's side choice (auto = leave it where the theme puts it). Works because the panel body is a flex row. */
-export function megaPromoOrder(item: { megaPromoSide?: 'auto' | 'left' | 'right' }): CSSProperties {
-  return item.megaPromoSide === 'left' ? { order: -1 } : item.megaPromoSide === 'right' ? { order: 99 } : {};
+export function megaPromoOrder(item: { megaPromoSide?: 'auto' | 'left' | 'right' | 'top' | 'bottom' }): CSSProperties {
+  // on the left the card needs room on its inside edge instead of its outside one, or it touches the column next to it
+  return item.megaPromoSide === 'left' ? { order: -1, paddingInlineStart: 0, paddingInlineEnd: 24 } : item.megaPromoSide === 'right' ? { order: 99 } : {};
 }
 
 /** Does this item use one of the layouts drawn by this file (and not the columns)? */
@@ -76,7 +94,7 @@ export function MegaSidebar({ item, tokens: t }: { item: ResolvedStorefrontNavIt
         {item.children.map(c => (
           <li key={c.id} onMouseEnter={() => setActive(c.id)}>
             <NavAnchor link={c.link} navStyle={c.style} onFocus={() => setActive(c.id)} className="flex items-center justify-between rounded-lg px-4 py-2.5 text-sm font-semibold no-underline"
-              style={{ color: t.ink, background: c.id === current?.id ? t.bgAlt : 'transparent' }}>
+              style={{ color: t.ink, background: c.id !== current?.id ? 'transparent' : item.megaSkin?.text ? 'color-mix(in srgb, currentColor 14%, transparent)' : t.bgAlt }}>
               <span>{cased('megaLink', c.label)}<NavBadge badge={c.badge} fallbackBg={t.accent} fallbackInk={t.accentInk} /></span>
               {c.children.length > 0 && <ChevronRight size={14} aria-hidden className="rtl:rotate-180" />}
             </NavAnchor>

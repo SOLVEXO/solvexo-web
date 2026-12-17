@@ -43,7 +43,7 @@ export function buildNavImageLookup(categories: CategoryNode[], collections: Pub
 }
 
 /** The store-wide mega panel design (Theme Settings → Mega menu): layout, columns, width, height, "View all", promo side. It is the DEFAULT for every mega item; an item that sets its own value (Navigation) overrides it, one left on "Same as theme" follows it. Set by `readMobileMenu`. */
-export const megaDefaults = { layout: 'columns' as 'columns' | 'az' | 'grid' | 'sidebar', columns: 0, width: 0, maxHeight: 0, viewAll: false, promoSide: 'auto' as 'auto' | 'left' | 'right' };
+export const megaDefaults = { layout: 'columns' as 'columns' | 'az' | 'grid' | 'sidebar', columns: 0, width: 0, maxHeight: 0, viewAll: false, promoSide: 'auto' as 'auto' | 'left' | 'right' | 'top' | 'bottom' };
 
 const EMPTY_LOOKUP: NavImageLookup = { category: new Map(), collection: new Map(), collections: [], vendors: [], categories: [] };
 
@@ -78,13 +78,14 @@ export function normalizeNavItems(
       megaLayout: item.megaLayout === 'az' || item.megaLayout === 'grid' || item.megaLayout === 'sidebar' || item.megaLayout === 'columns' ? item.megaLayout : megaDefaults.layout,
       megaWidth: typeof item.megaWidth === 'number' && item.megaWidth >= 300 && item.megaWidth <= 2400 ? Math.round(item.megaWidth) : megaDefaults.width,
       megaMaxHeight: typeof item.megaMaxHeight === 'number' && item.megaMaxHeight >= 100 && item.megaMaxHeight <= 2000 ? Math.round(item.megaMaxHeight) : megaDefaults.maxHeight,
-      megaPromoSide: item.megaPromoSide === 'left' || item.megaPromoSide === 'right' ? item.megaPromoSide : megaDefaults.promoSide,
+      megaPromoSide: item.megaPromoSide === 'left' || item.megaPromoSide === 'right' || item.megaPromoSide === 'top' || item.megaPromoSide === 'bottom' ? item.megaPromoSide : megaDefaults.promoSide,
       megaHeading: typeof item.megaHeading === 'string' ? item.megaHeading.trim().slice(0, 120) : '',
       megaFooter: typeof item.megaFooterLabel === 'string' && item.megaFooterLabel.trim()
         ? { label: item.megaFooterLabel.trim().slice(0, 120), link: item.megaFooterLink ? resolveLink(item.megaFooterLink) : resolveLink(item) }
         : null,
       megaViewAll: item.megaViewAll === true || megaDefaults.viewAll,
       megaColumns: typeof item.megaColumns === 'number' && item.megaColumns >= 2 && item.megaColumns <= 8 ? Math.round(item.megaColumns) : megaDefaults.columns,
+      megaSkin: normalizeSkin(item),
       promos: normalizePromos(item, resolveLink),
       children: autoSourceChildren(item, id, lookup) ?? normalizeNavItems(item.children ?? [], resolveLink, lookup, id, locale, rules),
     });
@@ -103,10 +104,9 @@ function autoSourceChildren(item: StorefrontNavItemSettings, id: string, lookup:
 
 /** Which catalog lists do the items ask to be filled from? The navbar then fetches only those, once. */
 export function navNeedsSources(items: StorefrontNavItemSettings[]): { vendors: boolean; categories: boolean } {
-  return {
-    vendors: items.some(i => i.megaSource === 'vendors'),
-    categories: items.some(i => i.megaSource === 'categories'),
-  };
+  // a COLUMN (a first-level item of a mega panel) can fill itself too, so look at every level
+  const has = (list: StorefrontNavItemSettings[], source: 'vendors' | 'categories'): boolean => list.some(i => i.megaSource === source || has(i.children ?? [], source));
+  return { vendors: has(items, 'vendors'), categories: has(items, 'categories') };
 }
 
 /** The header's menu items (blocks as saved on the theme header) → which catalog lists they need. */
@@ -122,13 +122,24 @@ export function normalizeBadge(item: StorefrontNavItemSettings): ResolvedStorefr
   return { text, color: typeof item.badgeColor === 'string' && HEX6.test(item.badgeColor) ? item.badgeColor : null };
 }
 
+const hex = (v: unknown): string | undefined => (typeof v === 'string' && HEX6.test(v) ? v : undefined);
+
+/** The seller's own panel look, only the parts they set (absent = the theme's own). */
+function normalizeSkin(item: StorefrontNavItemSettings): ResolvedStorefrontNavItem['megaSkin'] {
+  const bg = hex(item.megaPanelBg), border = hex(item.megaPanelBorder), text = hex(item.megaPanelText);
+  const radius = typeof item.megaPanelRadius === 'number' && item.megaPanelRadius > 0 && item.megaPanelRadius <= 48 ? Math.round(item.megaPanelRadius) : undefined;
+  return bg || border || text || radius !== undefined ? { bg, border, text, radius } : undefined;
+}
+
 function normalizePromos(item: StorefrontNavItemSettings, resolveLink: (link: StorefrontLinkSettings) => { to?: string; href?: string; newTab?: boolean }): ResolvedMegaPromo[] {
   const https = (v: unknown) => (typeof v === 'string' && /^https:\/\//i.test(v.trim()) ? v.trim() : null);
   return (Array.isArray(item.megaPromos) ? item.megaPromos : []).slice(0, 12).flatMap(p => {
     const imageUrl = https(p?.imageUrl);
     const title = typeof p?.title === 'string' ? p.title.trim() : '';
     if (!imageUrl && !title) return [];
-    return [{ imageUrl, title, text: typeof p?.text === 'string' ? p.text.trim() : '', buttonLabel: typeof p?.buttonLabel === 'string' ? p.buttonLabel.trim() : '', badge: typeof p?.badge === 'string' ? p.badge.trim().slice(0, 30) : '', link: p?.link ? resolveLink(p.link) : {} }];
+    return [{ imageUrl, title, text: typeof p?.text === 'string' ? p.text.trim() : '', buttonLabel: typeof p?.buttonLabel === 'string' ? p.buttonLabel.trim() : '', badge: typeof p?.badge === 'string' ? p.badge.trim().slice(0, 30) : '', link: p?.link ? resolveLink(p.link) : {},
+      bgColor: hex(p?.bgColor), textColor: hex(p?.textColor), buttonBg: hex(p?.buttonBg), buttonText: hex(p?.buttonText), badgeBg: hex(p?.badgeBg), badgeText: hex(p?.badgeText),
+      align: p?.align === 'center' ? 'center' as const : undefined, fill: p?.fill === true ? true : undefined }];
   });
 }
 

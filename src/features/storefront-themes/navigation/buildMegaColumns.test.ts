@@ -31,7 +31,7 @@ describe('buildMegaColumns', () => {
     const item = mega([leaf('Zara'), leaf('adidas'), leaf('Apple'), leaf('9Lives')], { megaLayout: 'az' });
     const flat: MegaColumnLink[] = buildMegaColumns(item, 1).flatMap(c => c.links);
     expect(flat.filter(isMegaLetter).map(l => l.letter)).toEqual(['A', 'Z', '#']);
-    expect(flat.filter(l => !isMegaLetter(l)).map(l => l.label)).toEqual(['adidas', 'Apple', 'Zara', '9Lives']);
+    expect(flat.filter(l => !isMegaLetter(l)).map(l => (l as { label: string }).label)).toEqual(['adidas', 'Apple', 'Zara', '9Lives']);
   });
   it('A-Z over several columns never loses a link', () => {
     const cols = buildMegaColumns(mega(brands(60), { megaLayout: 'az' }), 4);
@@ -49,7 +49,7 @@ describe('automatic mega sources', () => {
     expect(item.children[1].link.to).toBe('/search?filter.p.vendor=Puma%20%26%20Co');
   });
   it('fills a panel from collections', () => {
-    const lookup = buildNavImageLookup([], [{ _id: 'c1', name: 'Summer', slug: 'summer', image: null }] as never, []);
+    const lookup = buildNavImageLookup([], [{ _id: 'c1', name: 'Summer', slug: 'summer', image: null }] as never);
     const [item] = normalizeNavItems([{ label: 'Shop', linkType: 'home', menuStyle: 'mega', megaSource: 'collections' }], resolve, lookup);
     expect(item.children[0].link.to).toBe('/collections/summer');
   });

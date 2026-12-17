@@ -35,7 +35,7 @@ export function readMobileMenu(ts: Record<string, unknown> | undefined | null, p
   megaDefaults.width = num(ts?.megaWidth);
   megaDefaults.maxHeight = num(ts?.megaMaxHeight);
   megaDefaults.viewAll = ts?.megaViewAll === 'show';
-  megaDefaults.promoSide = ts?.megaPromoSide === 'left' || ts?.megaPromoSide === 'right' ? ts.megaPromoSide : 'auto';
+  megaDefaults.promoSide = ts?.megaPromoSide === 'left' || ts?.megaPromoSide === 'right' || ts?.megaPromoSide === 'top' || ts?.megaPromoSide === 'bottom' ? ts.megaPromoSide : 'auto';
   const phone = ts?.mobileMenuStyle;
   mobileMenuOptions.phoneFlat = (phone === 'flat' || phone === 'accordion' ? phone : phoneDefault) === 'flat';
 }
@@ -74,7 +74,7 @@ const megaFields = (): ThemeSettingsFieldDef[] => [
   sel('megaWidth', 'Mega panel width', [opt('0', 'Theme default'), opt('700', 'Narrow (700px)'), opt('960', 'Medium (960px)'), opt('1200', 'Wide (1200px)'), opt('1600', 'Extra wide (1600px)')], 'The big mega panel. "Dropdown width" above is for plain dropdowns.'),
   sel('megaMaxHeight', 'Mega panel max height', [opt('0', 'No limit'), opt('320', 'Short (scrolls)'), opt('480', 'Medium (scrolls)'), opt('640', 'Tall (scrolls)'), opt('800', 'Very tall (scrolls)')], 'A taller panel scrolls inside instead of running off the screen.'),
   sel('megaViewAll', 'Mega panel "View all" link', [opt('hide', 'Hide'), opt('show', 'Show at the bottom')], 'A link under the links that opens the menu item\'s own page.'),
-  sel('megaPromoSide', 'Promo cards side', [opt('auto', 'Theme default'), opt('left', 'Left'), opt('right', 'Right')], 'Which side the promo cards sit on. Promo cards themselves are added per item in Navigation.'),
+  sel('megaPromoSide', 'Promo cards side', [opt('auto', 'Theme default'), opt('left', 'Left'), opt('right', 'Right'), opt('top', 'Above the links'), opt('bottom', 'Below the links')], 'Which side the promo cards sit on. Promo cards themselves are added per item in Navigation.'),
 ];
 
 /** `desktop`: add the large-screen dropdown choice (only for themes whose desktop menu has a plain dropdown). `mode`: which styles that theme can offer. */
