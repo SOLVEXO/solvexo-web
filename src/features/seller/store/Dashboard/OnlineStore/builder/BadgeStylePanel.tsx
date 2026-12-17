@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { TextStylePanel, Slide } from './TextStylePanel';
 
 /** No-code BADGE look editor. Stored as an object (`settings.eyebrowBadge` on a section, `settings.badge` on a Free Layout Badge item),
@@ -43,7 +43,7 @@ export const BADGE_PRESETS: { id: string; label: string; badge: Badge }[] = [
   { id: 'tag', label: 'Square tag', badge: { bg: '#FACC15', color: '#111111', radius: 2, padX: 12, padY: 5, textSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1.5 } },
 ];
 
-export function BadgeStylePanel({ value, onChange, title = 'Badge look', startOpen = false, hint, warn = false }: { value: unknown; onChange: (next: Badge | undefined) => void; title?: string; startOpen?: boolean; hint?: string; warn?: boolean }) {
+export function BadgeStylePanel({ value, onChange, title = 'Badge look', startOpen = false, hint, warn = false, extra }: { extra?: ReactNode; value: unknown; onChange: (next: Badge | undefined) => void; title?: string; startOpen?: boolean; hint?: string; warn?: boolean }) {
   const badge: Badge = value && typeof value === 'object' && !Array.isArray(value) ? (value as Badge) : {};
   const count = Object.keys(badge).length;
   const [open, setOpen] = useState(startOpen || count > 0);
@@ -64,6 +64,7 @@ export function BadgeStylePanel({ value, onChange, title = 'Badge look', startOp
       {open && (
         <div className="mt-2 flex flex-col gap-3">
           <Pick label="Position of the badge / small text" value={badge.position} onChange={v => setKey('position', v)} options={[['above', 'Above the heading'], ['below', 'Below the heading'], ['left', 'Left of the heading'], ['right', 'Right of the heading']]} />
+          {extra && <div className="flex flex-col gap-3">{extra}</div>}
           <label className="flex flex-col gap-1 text-[11px] text-slate">
             Ready looks
             <select className={inp} value="" onChange={e => { const p = BADGE_PRESETS.find(x => x.id === e.target.value); if (p) onChange({ ...p.badge }); }}>
