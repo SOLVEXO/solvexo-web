@@ -50,7 +50,7 @@
 @media (max-width: 640px) {
   .gv-root .gxc-name { font-size: 14px; line-height: 22px; }
   .gv-root .gxc-price { font-size: 16px; }
-  .gv-root .gxc-glass .gxc-info { position: static; background: #252525; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 12px; }
+  .gv-root .gxc-glass .gxc-info { position: static; background: transparent; color: #252525; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 10px 0; }
   .gv-root .gxc-card { overflow: visible; }
   .gv-root .gxc-media { overflow: hidden; }
 }

@@ -67,9 +67,12 @@
 .gv-root .gxp-acc .gxp-acc-body { padding: 0 5px 20px; font-size: 15px; line-height: 24px; color: #4a4a4a; }
 
 @media (max-width: 989px) {
+  .gv-root .gxp { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 20px; }
+  .gv-root .gxp-title { font-size: 30px; line-height: 36px; }
+}
+@media (max-width: 749px) {
   .gv-root .gxp { grid-template-columns: 1fr; gap: 24px; }
   .gv-root .gxp-info { position: static; }
-  .gv-root .gxp-title { font-size: 30px; line-height: 36px; }
 }
 @media (max-width: 640px) { .gv-root .gxp-media { gap: 10px; } .gv-root .gxp-title { font-size: 26px; line-height: 32px; } .gv-root .gxp-price b { font-size: 24px; } }
 

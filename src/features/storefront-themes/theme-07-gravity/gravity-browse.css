@@ -11,7 +11,7 @@
 .gv-root .gxbr-empty { margin: 40px 0; padding: 60px 20px; text-align: center; background: #f5f5f5; color: #6b6b6b; }
 @media (max-width: 1499px) { .gv-root .gxbr-grid { grid-template-columns: repeat(min(var(--gxbr-cols, 3), 4), minmax(0, 1fr)); } }
 @media (max-width: 989px) { .gv-root .gxbr-grid { grid-template-columns: repeat(min(var(--gxbr-cols, 3), 3), minmax(0, 1fr)); } }
-@media (max-width: 768px) { .gv-root .gxbr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+@media (max-width: 749px) { .gv-root .gxbr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
 
 /* numbered pagination: a dark round current page */
 .gv-root .gxbr-pages { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 56px; }

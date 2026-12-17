@@ -1,5 +1,6 @@
 /* Gravity content pages: collections list, blog list + article, FAQ. Prefix gxl-. Measured on the Gravity demo at 1440px. */
-.gxl-wrap { padding: 40px 0 20px; }
+.gxl-wrap { padding: 40px 0 60px; }
+@media (max-width: 640px) { .gxl-wrap { padding: 20px 0 30px; } }
 .gxl-pager { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 36px 0 20px; }
 .gxl-pager button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: #f5f5f5; color: #252525; font: inherit; font-size: 13px; cursor: pointer; display: grid; place-items: center; }
 .gxl-pager button.is-on { background: #252525; color: #fff; }
