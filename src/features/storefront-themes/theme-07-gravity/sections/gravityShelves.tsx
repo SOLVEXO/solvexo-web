@@ -57,7 +57,7 @@ export function GravityStairSlider({ settings, blocks }: { settings: Record<stri
   const align = String(settings.headingAlign || 'center');
   const ratio = ({ square: '1 / 1', landscape: '4 / 3' } as Record<string, string>)[String(settings.ratio)] ?? '3 / 4';
   return (
-    <section className="gxh-sec gxst" style={{ paddingTop: num(settings.spacingTop, 72, 0, 300), paddingBottom: num(settings.spacingBottom, 72, 0, 300) }} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+    <section className="gxh-sec gxst" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 72, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 72, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)' }} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <div className="gxh-wrap">
         <GxHead heading={text(settings.heading) || 'THIS SEASON // MUST HAVE'} align={align} />
         <div className="gxst-view">
@@ -103,7 +103,7 @@ export function GravityFeaturedCollection({ settings }: { settings: Record<strin
   const panel = settings.cardInfo === 'below' ? 'below' : 'glass';
   const viewAll = settings.showViewAll === 'no' ? undefined : (settings.collection ?? { linkType: 'search' });
   return (
-    <section className="gxh-sec gxfc" style={{ paddingTop: num(settings.spacingTop, 80, 0, 300), paddingBottom: num(settings.spacingBottom, 80, 0, 300), ['--gxfc-cols' as string]: cols, ['--gxfc-mob' as string]: settings.mobileCols === 'one' ? 1 : 2 }}>
+    <section className="gxh-sec gxfc" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 80, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 80, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)', ['--gxfc-cols' as string]: cols, ['--gxfc-mob' as string]: settings.mobileCols === 'one' ? 1 : 2 }}>
       <div className="gxh-wrap">
         <GxHead heading={text(settings.heading) || 'TRENDING // NOW'} align={String(settings.headingAlign || 'left')} link={viewAll} />
         <div className={`gxfc-grid ${slider ? 'is-slider' : ''}`}>
@@ -126,7 +126,7 @@ export function GravityHotspots({ settings, blocks }: { settings: Record<string,
   if (!img) return null;
   const viewAll = settings.showViewAll === 'no' ? undefined : (settings.link ?? { linkType: 'search' });
   return (
-    <section className="gxh-sec gxhs" style={{ paddingTop: num(settings.spacingTop, 80, 0, 300), paddingBottom: num(settings.spacingBottom, 100, 0, 300) }}>
+    <section className="gxh-sec gxhs" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 80, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 100, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)' }}>
       <div className="gxh-wrap">
         <GxHead heading={text(settings.heading) || 'HOTSPOT // DEALS'} align={String(settings.headingAlign || 'left')} link={viewAll} label={text(settings.buttonLabel) || undefined} />
         <div className="gxhs-stage">
@@ -171,7 +171,7 @@ export function GravityCollectionTabs({ settings, blocks }: { settings: Record<s
   const set = Array.from({ length: reps }, () => photos).flat();
   const seconds = num(settings.speed, 60, 10, 400);
   return (
-    <section className="gxh-sec gxtb" style={{ paddingTop: num(settings.spacingTop, 100, 0, 300), paddingBottom: num(settings.spacingBottom, 100, 0, 300) }}>
+    <section className="gxh-sec gxtb" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 100, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 100, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)' }}>
       <div className="gxh-wrap">
         <GxHead heading={text(settings.heading) || 'Shop By Seasons'} align={String(settings.headingAlign || 'center')} />
       </div>

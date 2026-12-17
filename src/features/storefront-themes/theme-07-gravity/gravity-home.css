@@ -52,23 +52,27 @@
 }
 @media (max-width: 989px) {
   .gv-root .gxh-slide { grid-template-columns: 1fr; }
-  .gv-root .gxh-copy { padding: 24px 24px 12px; }
-  .gv-root .gxh-bigtrack span { font-size: clamp(90px, 22vw, 140px); line-height: clamp(90px, 22vw, 140px); }
-  .gv-root .gxh-bigrow { height: clamp(90px, 22vw, 140px); }
+  .gv-root .gxh-stage { padding: 0 30px 30px; }
+  .gv-root .gxh-fig { padding: 0; }
+  .gv-root .gxh-copy { padding: 20px 0 0; max-width: none; align-self: start; }
+  .gv-root .gxh-bigtrack span { font-size: 20vw; line-height: 20vw; }
+  .gv-root .gxh-bigrow { height: 20vw; }
 }
 @media (max-width: 640px) {
-  .gv-root .gxh-hero { padding-top: 0; }
-  .gv-root .gxh-copy { padding: 28px 15px 8px; }
+  .gv-root .gxh-hero { padding-top: 30px; }
+  .gv-root .gxh-stage { padding: 0 15px 30px; }
+  .gv-root .gxh-copy { padding: 20px 0 0; }
   .gv-root .gxh-copy h1 { font-size: 30px; line-height: 36px; }
   .gv-root .gxh-thumb { width: 100px; height: 125px; }
-  .gv-root .gxh-fig img { max-height: 70svh; }
+  .gv-root .gxh-fig img { max-height: none; }
 }
 @media (prefers-reduced-motion: reduce) { .gv-root .gxh-bigtrack { animation: none; } }
 
 /* the hero reaches up behind the announcement bar and the floating header (both are overlays in the real design) */
 .gv-root:has(.gx-ann) .gxh-hero { margin-top: -46px; padding-top: 159px; }
 @media (min-width: 990px) { .gv-root .gxh-copy { align-self: end; padding-bottom: 177px; } }
-@media (max-width: 640px) { .gv-root:has(.gx-ann) .gxh-hero { margin-top: 0; padding-top: 0; } }
+@media (max-width: 640px) { .gv-root:has(.gx-ann) .gxh-hero { margin-top: 0; padding-top: 30px; } }
+@media (min-width: 641px) and (max-width: 989px) { .gv-root:has(.gx-ann) .gxh-hero { padding-top: 165px; } }
 
 /* ---------- Shared section frame and heading row ---------- */
 .gv-root .gxh-sec { width: 100%; }
@@ -151,3 +155,5 @@
 }
 @media (max-width: 640px) { .gv-root .gxd-boxes { gap: 8px; } .gv-root .gxd-lab { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { .gv-root .gxd-track { animation: none; } }
+/* Gravity halves every section's top/bottom spacing on phones */
+@media (max-width: 640px) { .gv-root .gxh-sec { padding-top: calc(var(--gxh-pt, 80px) / 2) !important; padding-bottom: calc(var(--gxh-pb, 80px) / 2) !important; } }

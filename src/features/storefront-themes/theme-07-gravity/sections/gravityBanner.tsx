@@ -30,7 +30,7 @@ export function GravityImageBanner({ settings }: { settings: Record<string, any>
     <section
       className={`gxh-sec gxb ${width === 'container' ? 'is-container' : ''}`}
       style={{
-        paddingTop: num(settings.spacingTop, 0, 0, 300), paddingBottom: num(settings.spacingBottom, 0, 0, 300),
+        ['--gxh-pt' as string]: `${num(settings.spacingTop, 0, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 0, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)',
         ['--gxb-h' as string]: HEIGHT[String(settings.height)] ?? HEIGHT.full, ['--gxb-hm' as string]: HEIGHT[String(settings.heightMobile)] ?? HEIGHT.two_third,
         ['--gxb-overlay' as string]: String(num(settings.overlay, 20, 0, 100) / 100), ['--gxb-max' as string]: width === 'custom' ? `${num(settings.customWidth, 1480, 600, 2400)}px` : '100%',
       }}
@@ -74,7 +74,7 @@ export function GravityNewsletter({ settings }: { settings: Record<string, any> 
   };
   const stack = settings.layout === 'stack';
   return (
-    <section className="gxh-sec gxn" style={{ paddingTop: num(settings.spacingTop, 100, 0, 300), paddingBottom: num(settings.spacingBottom, 100, 0, 300), ['--gxn-w' as string]: `${num(settings.width, 1720, 500, 1720)}px` }}>
+    <section className="gxh-sec gxn" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 100, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 100, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)', ['--gxn-w' as string]: `${num(settings.width, 1720, 500, 1720)}px` }}>
       <div className={`gxn-in ${stack ? 'is-stack' : ''}`}>
         <div className="gxn-copy">
           {text(settings.subheading) && <p className="gxn-sub">{text(settings.subheading)}</p>}

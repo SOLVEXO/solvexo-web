@@ -195,7 +195,7 @@ export const GRAVITY_CUSTOM_SECTIONS: CustomSection[] = [
       { key: 'spacingTop', kind: 'number', label: 'Space above (px)', min: 0, max: 300 },
       { key: 'spacingBottom', kind: 'number', label: 'Space below (px)', min: 0, max: 300 },
     ],
-    defaults: { widthMode: 'custom', width: 1210, direction: 'right', gap: 100, ratio: 'portrait', buttonType: 'primary', grayscale: 'yes', spacingTop: 80, spacingBottom: 80 },
+    defaults: { widthMode: 'custom', width: 1210, direction: 'right', gap: 0, ratio: 'portrait', buttonType: 'primary', grayscale: 'yes', spacingTop: 100, spacingBottom: 40 },
     block: { key: 'item', label: 'Block', fields: [
       { key: 'imageUrl', kind: 'image', label: 'Photo' },
       { key: 'imageSide', kind: 'select', label: 'Photo side', options: opt(['left', 'Left'], ['right', 'Right']) },

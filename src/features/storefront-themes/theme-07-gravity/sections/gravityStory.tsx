@@ -27,7 +27,7 @@ export function GravityStickyStory({ settings, blocks }: { settings: Record<stri
   if (items.length === 0) return null;
   const dir = settings.direction === 'left' ? 'left' : settings.direction === 'center' ? 'center' : 'right';
   return (
-    <section className={`gxh-sec gxss ${settings.grayscale === 'no' ? '' : 'is-gray'}`} style={{ paddingTop: num(settings.spacingTop, 80, 0, 300), paddingBottom: num(settings.spacingBottom, 80, 0, 300), ['--gxss-w' as string]: settings.widthMode === 'default' ? '1720px' : `${num(settings.width, 1210, 600, 1920)}px`, ['--gxss-gap' as string]: `${num(settings.gap, 100, 0, 300)}px` }}>
+    <section className={`gxh-sec gxss ${settings.grayscale === 'no' ? '' : 'is-gray'}`} style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 100, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 40, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)', ['--gxss-w' as string]: settings.widthMode === 'default' ? '1720px' : `${num(settings.width, 1210, 600, 1920)}px`, ['--gxss-gap' as string]: `${num(settings.gap, 0, 0, 300)}px` }}>
       <div className={`gxss-stack is-${dir}`}>
         {items.map((b, i) => {
           const s = (b.settings ?? {}) as Record<string, any>;
@@ -36,7 +36,7 @@ export function GravityStickyStory({ settings, blocks }: { settings: Record<stri
             <PreviewBlock key={id} blockId={id}>
               {applyBlockStyle(
                 <article className={`gxss-item ${s.imageSide === 'right' ? 'img-right' : ''}`} style={{ top: 70, background: text(s.bgColor) || undefined }}>
-                  <div className="gxss-img" style={{ aspectRatio: RATIO[String(settings.ratio)] ?? RATIO.portrait }}>{text(s.imageUrl) && <img src={text(s.imageUrl)} alt="" loading="lazy" />}</div>
+                  <div className="gxss-img" style={{ aspectRatio: ({ ...RATIO, portrait: '4 / 5' } as Record<string, string>)[String(settings.ratio)] ?? '4 / 5' }}>{text(s.imageUrl) && <img src={text(s.imageUrl)} alt="" loading="lazy" />}</div>
                   <div className="gxss-copy">
                     {text(s.heading) && <h2 style={{ fontWeight: weight(s.headingWeight) }}>{text(s.heading)}</h2>}
                     {text(s.text) && <p>{text(s.text)}</p>}
@@ -59,7 +59,7 @@ export function GravityInfoImage({ settings, blocks }: { settings: Record<string
   if (cards.length === 0) return null;
   const viewAll = settings.showButton === 'no' ? undefined : settings.link ?? { linkType: 'search' };
   return (
-    <section className="gxh-sec gxii" style={{ paddingTop: num(settings.spacingTop, 80, 0, 300), paddingBottom: num(settings.spacingBottom, 80, 0, 300) }}>
+    <section className="gxh-sec gxii" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 80, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 80, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)' }}>
       <div className="gxh-wrap">
         <GxHead heading={text(settings.heading) || 'LUXURY // FABRIC'} align={String(settings.headingAlign || 'left')} link={viewAll} label={text(settings.buttonLabel) || undefined} />
         <div className="gxii-grid">
@@ -101,7 +101,7 @@ export function GravityTestimonials({ settings, blocks }: { settings: Record<str
   const s = (items[idx].settings ?? {}) as Record<string, any>;
   const stars = Math.min(5, Math.max(0, Math.round(Number(s.rating) || 5)));
   return (
-    <section className="gxh-sec gxts" style={{ paddingTop: num(settings.spacingTop, 100, 0, 300), paddingBottom: num(settings.spacingBottom, 50, 0, 300) }}>
+    <section className="gxh-sec gxts" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 100, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 50, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)' }}>
       <div className="gxh-wrap gxts-in">
         {text(settings.heading) && <GxHead heading={text(settings.heading)} align={String(settings.headingAlign || 'center')} />}
         <PreviewBlock blockId={String(items[idx]._id ?? idx)}>
@@ -132,7 +132,7 @@ export function GravityMulticolumn({ settings, blocks }: { settings: Record<stri
   if (items.length === 0) return null;
   const cols = num(settings.columns, 4, 1, 6);
   return (
-    <section className="gxh-sec gxmc" style={{ paddingTop: num(settings.spacingTop, 80, 0, 300), paddingBottom: num(settings.spacingBottom, 0, 0, 300), ['--gxmc-cols' as string]: cols, ['--gxmc-gap' as string]: `${num(settings.gap, 17, 0, 60)}px`, ['--gxmc-shade' as string]: String(num(settings.overlay, 20, 0, 100) / 100) }}>
+    <section className="gxh-sec gxmc" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 80, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 0, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)', ['--gxmc-cols' as string]: cols, ['--gxmc-gap' as string]: `${num(settings.gap, 17, 0, 60)}px`, ['--gxmc-shade' as string]: String(num(settings.overlay, 20, 0, 100) / 100) }}>
       <div className="gxh-wrap">
         <GxHead heading={text(settings.heading) || 'EXPLORE // MORE'} align={String(settings.headingAlign || 'left')} />
         <div className="gxmc-grid">
@@ -168,7 +168,7 @@ export function GravityGallery({ settings, blocks }: { settings: Record<string, 
   const max = Math.max(0, items.length - cols);
   const top = settings.headingPosition === 'top';
   return (
-    <section className="gxh-sec gxg" style={{ paddingTop: num(settings.spacingTop, 80, 0, 300), paddingBottom: num(settings.spacingBottom, 80, 0, 300), ['--gxg-cols' as string]: cols, ['--gxg-mob' as string]: settings.mobileCols === 'one' ? 1 : 2 }}>
+    <section className="gxh-sec gxg" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 80, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 80, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)', ['--gxg-cols' as string]: cols, ['--gxg-mob' as string]: settings.mobileCols === 'one' ? 1 : 2 }}>
       <div className={`gxh-wrap gxg-in ${top ? 'is-top' : ''}`}>
         {text(settings.heading) && <h3 className="gxg-head" style={{ fontWeight: weight(settings.headingWeight) }}>{highlighted(text(settings.heading))}</h3>}
         <div className="gxg-stage">

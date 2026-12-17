@@ -50,7 +50,7 @@ export function GravityScrollList({ settings, blocks }: { settings: Record<strin
   return (
     <section
       className={`gxh-sec gxs ${light ? 'is-light' : ''} ${settings.borders === 'yes' ? 'has-borders' : ''} ${settings.fade === 'yes' ? 'has-fade' : ''} ${settings.tilt === 'yes' ? 'is-tilt' : ''}`}
-      style={{ paddingTop: num(settings.spacingTop, 20, 0, 300), paddingBottom: num(settings.spacingBottom, 20, 0, 300), ['--gxs-size' as string]: `${size}px`, ['--gxs-gap' as string]: `${gap}px`, ['--gxs-dur' as string]: `${seconds}s`, ['--gxs-weight' as string]: settings.weight === 'regular' ? 400 : 700 }}
+      style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 20, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 20, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)', ['--gxs-size' as string]: `${size}px`, ['--gxs-gap' as string]: `${gap}px`, ['--gxs-dur' as string]: `${seconds}s`, ['--gxs-weight' as string]: settings.weight === 'regular' ? 400 : 700 }}
     >
       <div className="gxs-bar" dir="ltr">
         <div className={`gxs-track ${settings.direction === 'right' ? 'is-rev' : ''}`}>{half}<span aria-hidden style={{ display: 'contents' }}>{half}</span></div>
@@ -81,7 +81,7 @@ export function GravityCollectionList({ settings, blocks }: { settings: Record<s
   const align = String(settings.headingAlign || 'left');
   const viewAll = settings.showViewAll === 'no' ? undefined : { linkType: 'search' };
   return (
-    <section className="gxh-sec gxcl" style={{ paddingTop: num(settings.spacingTop, 100, 0, 300), paddingBottom: num(settings.spacingBottom, 50, 0, 300) }}>
+    <section className="gxh-sec gxcl" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 100, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 50, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)' }}>
       <div className="gxh-wrap">
         <GxHead heading={text(settings.heading) || 'EXPLORE // CATEGORY'} align={align} link={viewAll} />
         <div className={`gxcl-stage ${sideImage ? 'has-side' : ''}`}>
