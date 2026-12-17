@@ -145,8 +145,8 @@
 @keyframes gxd-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
 @keyframes gxd-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @media (max-width: 989px) {
-  .gv-root .gxd-in { grid-template-columns: 1fr; min-height: 0; padding-top: 50px; padding-bottom: 50px; }
-  .gv-root .gxd-cols { height: 420px; transform: none; }
+  .gv-root .gxd-in { grid-template-columns: 1fr; min-height: 0; padding-top: 40px; padding-bottom: 40px; }
+  .gv-root .gxd-cols { display: none; }
   .gv-root .gxd-copy h2 { font-size: 30px; line-height: 36px; }
 }
 @media (max-width: 640px) { .gv-root .gxd-boxes { gap: 8px; } .gv-root .gxd-lab { font-size: 11px; } }
