@@ -4,12 +4,43 @@
 
 export type ProductVideoKind = 'file' | 'youtube' | 'vimeo' | 'link';
 
+/** Play range + progress bar the seller chose for this video (seconds; 0 = not set). */
+export interface ProductVideoTrim { start: number; end: number; progress: boolean }
+
 export interface ParsedProductVideo {
   kind: ProductVideoKind;
   /** What to put in a <video src> (file), an <iframe src> (youtube / vimeo) or an <a href> (link). */
   src: string;
   /** A still frame for the thumbnail / player poster (Vimeo's comes from the free vumbnail.com service). */
   poster: string | null;
+  /** Start / stop second and progress bar. Stored inside the saved link itself (see `withVideoTrim`), so no product field is needed. */
+  trim: ProductVideoTrim;
+}
+
+// The seller's play range travels in the link's own #fragment ("#sxv=30,90,1" = start 30 s, stop 90 s, progress bar on). A fragment is never
+// sent to the video host, so the link keeps working everywhere and a product saved with it needs no new field.
+const TRIM_RE = /#sxv=(\d{0,6}),(\d{0,6}),([01])$/;
+
+/** Splits a saved link into the plain link and the seller's play range. */
+export function splitVideoTrim(raw: string | null | undefined): { url: string; trim: ProductVideoTrim } {
+  const text = String(raw ?? '').trim();
+  const m = text.match(TRIM_RE);
+  if (!m) return { url: text, trim: { start: 0, end: 0, progress: false } };
+  const start = Number(m[1] || 0);
+  let end = Number(m[2] || 0);
+  if (end && end <= start) end = 0;
+  return { url: text.slice(0, m.index), trim: { start, end, progress: m[3] === '1' } };
+}
+
+/** Puts a play range into a link (an empty range removes it). Any old range on the link is replaced. */
+export function withVideoTrim(raw: string, trim: ProductVideoTrim): string {
+  const { url } = splitVideoTrim(raw);
+  const start = Math.max(0, Math.min(86400, Math.floor(trim.start || 0)));
+  let end = Math.max(0, Math.min(86400, Math.floor(trim.end || 0)));
+  if (end && end <= start) end = 0;
+  if (!start && !end && !trim.progress) return url;
+  // a link that already has a #fragment of its own cannot carry ours
+  return /#/.test(url) ? url : `${url}#sxv=${start || ''},${end || ''},${trim.progress ? 1 : 0}`;
 }
 
 function youtubeId(u: URL): string | null {
@@ -31,26 +62,28 @@ function vimeoId(u: URL): string | null {
 }
 
 export function parseProductVideo(raw: string | null | undefined): ParsedProductVideo | null {
-  const url = String(raw ?? '').trim();
+  const { url, trim } = splitVideoTrim(raw);
   if (!url) return null;
   let u: URL;
   try { u = new URL(url); } catch { return null; }
   if (u.protocol !== 'https:') return null;
+  const fileSrc = trim.start ? `${url}#t=${trim.start}` : url; // the browser opens a file at this second
 
   const yt = youtubeId(u);
   if (yt && /^[\w-]{6,20}$/.test(yt)) {
-    return { kind: 'youtube', src: `https://www.youtube-nocookie.com/embed/${yt}?rel=0&modestbranding=1`, poster: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` };
+    const range = `${trim.start ? `&start=${trim.start}` : ''}${trim.end ? `&end=${trim.end}` : ''}`;
+    return { kind: 'youtube', src: `https://www.youtube-nocookie.com/embed/${yt}?rel=0&modestbranding=1${range}`, poster: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, trim };
   }
   const vm = vimeoId(u);
-  if (vm) return { kind: 'vimeo', src: `https://player.vimeo.com/video/${vm}`, poster: `https://vumbnail.com/${vm}.jpg` };
+  if (vm) return { kind: 'vimeo', src: `https://player.vimeo.com/video/${vm}${trim.start ? `#t=${trim.start}s` : ''}`, poster: `https://vumbnail.com/${vm}.jpg`, trim };
 
   if (u.hostname === 'res.cloudinary.com') {
     // Cloudinary serves a still frame of a video when the extension is swapped for .jpg
-    return /\/video\/upload\//.test(u.pathname) ? { kind: 'file', src: url, poster: url.replace(/\.[a-z0-9]{2,4}(\?.*)?$/i, '.jpg') } : null;
+    return /\/video\/upload\//.test(u.pathname) ? { kind: 'file', src: fileSrc, poster: url.replace(/\.[a-z0-9]{2,4}(\?.*)?$/i, '.jpg'), trim } : null;
   }
   const host = u.hostname.toLowerCase();
   if (host === 'localhost' || host.endsWith('.local') || /^[\d.]+$/.test(host) || host.includes(':')) return null;
   // A direct link to a video file plays in the page; any other https page opens in a new tab.
-  if (/\.(mp4|webm|mov|m4v|ogv)$/i.test(u.pathname)) return { kind: 'file', src: url, poster: null };
-  return { kind: 'link', src: url, poster: null };
+  if (/\.(mp4|webm|mov|m4v|ogv)$/i.test(u.pathname)) return { kind: 'file', src: fileSrc, poster: null, trim };
+  return { kind: 'link', src: url, poster: null, trim };
 }

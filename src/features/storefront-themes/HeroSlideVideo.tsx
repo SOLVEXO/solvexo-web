@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isDirectVideo } from './VideoEmbed';
+import { TrimVideo, readTrim, HERO_TRIM_KEYS, type VideoTrim } from './videoTrim';
 
 type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- seller-authored block settings
 
@@ -24,29 +25,22 @@ export function HeroSlideVideo({ settings: s, active, reserveSpace }: { settings
     return () => q.removeEventListener?.('change', on);
   }, []);
   if (!desktop && !phone) return null;
+  const trim = readTrim(s, HERO_TRIM_KEYS);
   return (
     <>
       {reserveSpace && <div aria-hidden className="block w-full" style={{ aspectRatio: '16 / 9' }} />}
-      {!reduced && desktop && <SlideVideo src={desktop} poster={s.imageUrl} active={active} className={phone ? 'hidden md:block' : ''} />}
-      {!reduced && phone && <SlideVideo src={phone} poster={s.imageUrl} active={active} className={desktop ? 'md:hidden' : 'md:hidden'} />}
+      {!reduced && desktop && <SlideVideo src={desktop} poster={s.imageUrl} active={active} trim={trim} className={phone ? 'hidden md:block' : ''} />}
+      {!reduced && phone && <SlideVideo src={phone} poster={s.imageUrl} active={active} trim={trim} className={desktop ? 'md:hidden' : 'md:hidden'} />}
     </>
   );
 }
 
-function SlideVideo({ src, poster, active, className }: { src: string; poster?: string; active: boolean; className: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    if (active) {
-      const started = v.play() as Promise<void> | undefined; // older browsers return nothing
-      started?.catch?.(() => { /* autoplay blocked: the poster image stays */ });
-    } else v.pause();
-  }, [active]);
+function SlideVideo({ src, poster, active, className, trim }: { src: string; poster?: string; active: boolean; className: string; trim: VideoTrim }) {
   return (
-    <video
-      ref={ref}
-      src={src}
+    <TrimVideo
+      src={trim.start ? `${src}#t=${trim.start}` : src}
+      trim={trim}
+      active={active}
       poster={poster}
       muted
       loop
@@ -55,6 +49,7 @@ function SlideVideo({ src, poster, active, className }: { src: string; poster?: 
       preload={active ? 'auto' : 'metadata'}
       aria-hidden
       tabIndex={-1}
+      wrapperClassName={`absolute inset-0 ${className}`}
       className={`absolute inset-0 h-full w-full object-cover ${className}`}
     />
   );

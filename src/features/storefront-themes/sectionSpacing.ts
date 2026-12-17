@@ -62,13 +62,14 @@ export const SECTION_SPACING_CSS =
   '.sx-vid{position:relative;isolation:isolate}' +
   '.sx-vid-el{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}' +
   '.sx-vid-ov{position:absolute;inset:0;z-index:-1;pointer-events:none}' +
+  '.sx-vid-wrap{position:absolute;inset:0;z-index:-1;pointer-events:none}.sx-vid-wrap .sx-vid-el{z-index:0}' +
   '.sx-anim{transition:opacity var(--sx-ad-dur,.6s) ease var(--sx-ad,0ms),transform var(--sx-ad-dur,.6s) ease var(--sx-ad,0ms)}' +
   '.sx-anim[data-sx-pre]{opacity:0}' +
   '.sx-anim-slide-up[data-sx-pre]{transform:translateY(32px)}' +
   '.sx-anim-slide-left[data-sx-pre]{transform:translateX(-40px)}' +
   '.sx-anim-slide-right[data-sx-pre]{transform:translateX(40px)}' +
   '.sx-anim-zoom[data-sx-pre]{transform:scale(.94)}' +
-  '@media (prefers-reduced-motion:reduce){.sx-anim{transition:none}.sx-anim[data-sx-pre]{opacity:1;transform:none}.sx-vid-el{display:none}}' +
+  '@media (prefers-reduced-motion:reduce){.sx-anim{transition:none}.sx-anim[data-sx-pre]{opacity:1;transform:none}.sx-vid-el,.sx-vid-wrap{display:none}}' +
   '@media (max-width:749px){' +
   '.sx-ebs.sx-ebs :is(.sx-eyebrow,[data-sx-eyebrow]){font-size:var(--sx-ebsm,var(--sx-ebs))!important}' +
   '.sx-hsm.sx-hsm :is(h1,h2,h3):not(article *,[data-sx-surface] *){font-size:var(--sx-hsm)!important}' +

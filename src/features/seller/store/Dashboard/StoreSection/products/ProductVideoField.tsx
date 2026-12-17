@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type ChangeEvent } from 'react';
 import { Loader2, Play, Upload, X } from 'lucide-react';
 import { useUpload } from '@/hooks/upload/useUpload';
-import { parseProductVideo } from '@/utils/productVideo';
+import { parseProductVideo, splitVideoTrim, withVideoTrim, type ProductVideoKind } from '@/utils/productVideo';
 
 const MAX_VIDEO_MB = 100;
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v'];
@@ -76,6 +76,7 @@ export function ProductVideoField({ value, onChange, bare = false, title = 'Vide
               <X size={12} /> Remove
             </button>
           </div>
+          <VideoTrimInputs url={value.videoUrl} kind={parsed.kind} onChange={u => onChange({ ...value, videoUrl: u })} />
           {!bare && (
             <label className="flex items-center gap-2 text-[13px] text-charcoal cursor-pointer">
               <input type="checkbox" checked={value.videoFirst} onChange={e => onChange({ ...value, videoFirst: e.target.checked })} />
@@ -117,6 +118,38 @@ export function ProductVideoField({ value, onChange, bare = false, title = 'Vide
       )}
 
       {(message || uploadError) && <p role="alert" className="mt-2 text-[12px] text-error">{message || uploadError}</p>}
+    </div>
+  );
+}
+
+/** "Play only this part": start second, stop second, progress bar. Saved inside the video link itself (see `withVideoTrim`). */
+function VideoTrimInputs({ url, kind, onChange, compact = false }: { url: string; kind: ProductVideoKind; onChange: (url: string) => void; compact?: boolean }) {
+  const { trim } = splitVideoTrim(url);
+  const id = useId();
+  if (kind === 'link') return null; // a page that opens in a new tab has no player to trim
+  const set = (patch: Partial<typeof trim>) => onChange(withVideoTrim(url, { ...trim, ...patch }));
+  const num = (v: string) => (v.trim() === '' ? 0 : Math.max(0, Math.min(86400, Math.floor(Number(v)) || 0)));
+  const box = 'w-[88px] rounded-[8px] border border-bone bg-white px-2 py-[5px] text-[12.5px] text-charcoal outline-none focus:border-brand-orange';
+  const hasHash = /#/.test(splitVideoTrim(url).url);
+  return (
+    <div className={compact ? 'mt-1' : ''}>
+      <div className="flex flex-wrap items-end gap-3">
+        <div>
+          <label htmlFor={`${id}-s`} className="mb-1 block text-[11.5px] font-medium text-graphite">Start at (seconds)</label>
+          <input id={`${id}-s`} type="number" min={0} max={86400} value={trim.start || ''} placeholder="0" disabled={hasHash} onChange={e => set({ start: num(e.target.value) })} className={box} />
+        </div>
+        <div>
+          <label htmlFor={`${id}-e`} className="mb-1 block text-[11.5px] font-medium text-graphite">Stop at (seconds)</label>
+          <input id={`${id}-e`} type="number" min={0} max={86400} value={trim.end || ''} placeholder="End" disabled={hasHash} onChange={e => set({ end: num(e.target.value) })} className={box} />
+        </div>
+        <label className="flex items-center gap-2 pb-[6px] text-[12.5px] text-charcoal">
+          <input type="checkbox" checked={trim.progress} disabled={hasHash || kind !== 'file'} onChange={e => set({ progress: e.target.checked })} />
+          Show a progress bar
+        </label>
+      </div>
+      <p className="m-0 mt-1 text-[11.5px] text-slate">
+        {hasHash ? 'This link already has a # part, so a start / stop time cannot be added to it.' : 'Empty = the whole video (90 = 1:30). The progress bar works for uploaded files and .mp4 links; YouTube and Vimeo show their own bar. Vimeo supports the start time only.'}
+      </p>
     </div>
   );
 }
@@ -168,7 +201,10 @@ function MoreVideos({ value, onChange }: { value: ProductVideoValue; onChange: (
                   {p?.poster && <img src={p.poster} alt="" className="size-full object-cover" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />}
                   <span className="absolute inset-0 flex items-center justify-center"><span className="flex size-6 items-center justify-center rounded-full bg-black/60 text-white"><Play size={11} fill="currentColor" /></span></span>
                 </div>
-                <p className="m-0 min-w-0 flex-1 truncate text-[12px] text-slate">{u}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="m-0 truncate text-[12px] text-slate">{splitVideoTrim(u).url}</p>
+                  <VideoTrimInputs url={u} kind={p?.kind ?? 'link'} compact onChange={nu => setMore(more.map((x, j) => (j === i ? nu : x)))} />
+                </div>
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up" className="cursor-pointer rounded-md border border-bone bg-white px-2 py-1 text-[12px] disabled:opacity-40">↑</button>
                 <button type="button" onClick={() => move(i, 1)} disabled={i === more.length - 1} aria-label="Move down" className="cursor-pointer rounded-md border border-bone bg-white px-2 py-1 text-[12px] disabled:opacity-40">↓</button>
                 <button type="button" onClick={() => setMore(more.filter((_, j) => j !== i))} className="flex cursor-pointer items-center gap-1 rounded-[9px] border border-bone bg-white px-3 py-[6px] text-[12px] font-semibold text-charcoal"><X size={12} /> Remove</button>

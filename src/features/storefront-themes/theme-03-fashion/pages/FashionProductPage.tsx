@@ -9,6 +9,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Minus, Play, Plus, Star, ZoomIn } from 'lucide-react';
 import { parseProductVideo } from '@/utils/productVideo';
+import { TrimVideo } from '../../videoTrim';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
 import type { ProductVariant } from '@/api/services/marketplace';
 
@@ -349,7 +350,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
                   {videoActive && video ? (
                     <div className="relative flex-1 overflow-hidden" style={{ aspectRatio: '4 / 5', background: '#000', borderRadius: 24 }}>
                       {video.kind === 'file'
-                        ? <video key={video.src} src={video.src} poster={video.poster ?? images[0]} controls playsInline preload="metadata" className="size-full object-contain" aria-label={tr('product.video', 'Product video')} />
+                        ? <TrimVideo key={video.src} src={video.src} trim={video.trim} poster={video.poster ?? images[0]} controls playsInline preload="metadata" className="size-full object-contain" aria-label={tr('product.video', 'Product video')} />
                         : video.kind === 'link'
                           ? (
                             <a href={video.src} target="_blank" rel="noopener noreferrer" aria-label={tr('product.video', 'Product video')} className="relative block size-full">

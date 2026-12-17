@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Play } from 'lucide-react';
-import { VideoEmbed, videoStill, isDirectVideo } from './VideoEmbed';
+import { VideoEmbed, isDirectVideo } from './VideoEmbed';
 import { useInlineEditActive } from './inlineEdit';
+import { TrimVideo, readTrim, whole } from './videoTrim';
 
 type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- seller-authored section settings
 
@@ -45,6 +46,7 @@ export function VideoBody({ settings: s, radius, background, captionColor }: { s
   const cover = typeof s.coverImageUrl === 'string' && s.coverImageUrl ? s.coverImageUrl : '';
   const caption = typeof s.caption === 'string' ? s.caption.trim() : '';
   const title = String(s.heading || 'Video');
+  const trim = readTrim(s);
 
   let player;
   if (embed) {
@@ -52,6 +54,8 @@ export function VideoBody({ settings: s, radius, background, captionColor }: { s
     const q = new URLSearchParams();
     if (embed.kind === 'youtube') {
       q.set('rel', '0');
+      if (trim.start) q.set('start', String(whole(trim.start)));
+      if (trim.end) q.set('end', String(whole(trim.end)));
       if (!controls) q.set('controls', '0');
       if (loop) { q.set('loop', '1'); q.set('playlist', id); }
       if (autoplay) { q.set('autoplay', '1'); q.set('mute', '1'); }
@@ -71,21 +75,24 @@ export function VideoBody({ settings: s, radius, background, captionColor }: { s
       // Starting from the cover means the visitor asked for it: play at once.
       if (started && !autoplay) q.set('autoplay', '1');
       const qs = q.toString();
-      player = <VideoEmbed src={embed.src + (qs ? `?${qs}` : '')} title={title} poster={cover || undefined} />;
+      // Vimeo has a start time (no end time) through the link's #t= part.
+      const hash = embed.kind === 'vimeo' && trim.start ? `#t=${whole(trim.start)}s` : '';
+      player = <VideoEmbed src={embed.src + (qs ? `?${qs}` : '') + hash} title={title} poster={cover || undefined} />;
     }
   } else {
     player = (
-      <video
-        src={videoStill(String(file))}
+      <TrimVideo
+        src={String(file) + (/#/.test(String(file)) ? '' : `#t=${trim.start || 0.1}`)}
+        trim={trim}
+        loop={loop}
         poster={cover || undefined}
         controls={controls}
         autoPlay={autoplay && !editing}
         muted={autoplay || s.muted === true}
-        loop={loop}
         playsInline
         preload="metadata"
         className={`size-full ${s.fit === 'contain' ? 'object-contain' : 'object-cover'}`}
-      ><track kind="captions" /></video>
+      ><track kind="captions" /></TrimVideo>
     );
   }
 

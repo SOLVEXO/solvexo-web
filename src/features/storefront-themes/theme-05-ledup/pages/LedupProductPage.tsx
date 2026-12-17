@@ -18,6 +18,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { VendorLink } from '@/features/storefront-themes/core/VendorLink';
 import { ShoppingBag, Minus, Play, Plus } from 'lucide-react';
 import { parseProductVideo } from '@/utils/productVideo';
+import { TrimVideo } from '../../videoTrim';
 import { ts } from '@/utils/tStatic';
 import type { ProductVariant } from '@/api/services/marketplace';
 import { apiGetPublicStoreProducts, type PublicStoreProduct } from '@/api/services/store';
@@ -379,7 +380,7 @@ function LedupVideoBox({ video, poster, aspect }: { video: NonNullable<ReturnTyp
   return (
     <div className="absolute inset-0 overflow-hidden rounded-3xl" style={{ aspectRatio: aspect, background: '#000' }}>
       {video.kind === 'file'
-        ? <video key={video.src} src={video.src} poster={video.poster ?? poster} controls playsInline preload="metadata" className="size-full object-contain" aria-label="Product video"><track kind="captions" /></video>
+        ? <TrimVideo key={video.src} src={video.src} trim={video.trim} poster={video.poster ?? poster} controls playsInline preload="metadata" className="size-full object-contain" aria-label="Product video"><track kind="captions" /></TrimVideo>
         : video.kind === 'link'
           ? (
             <a href={video.src} target="_blank" rel="noopener noreferrer" aria-label="Product video" className="relative block size-full">

@@ -37,6 +37,8 @@ const FIELDS: Record<CampaignBlock['type'], FieldDef[]> = {
   video: [
     { k: 'src', l: 'Video link', t: 'video', help: 'YouTube, Vimeo, or an mp4 / webm file' }, { k: 'poster', l: 'Cover picture (mp4 only)', t: 'image' }, { k: 'ratio', l: 'Shape of the frame', t: 'select', o: RATIO },
     { k: 'autoplay', l: 'Play automatically (muted)', t: 'bool' }, { k: 'loop', l: 'Loop', t: 'bool' }, { k: 'controls', l: 'Show controls', t: 'bool', def: true }, { k: 'radius', l: 'Corner radius', t: 'num', min: 0, max: 999 },
+    { k: 'start', l: 'Start at (seconds)', t: 'num', min: 0, max: 86400, help: 'Empty or 0 = from the beginning. 90 = 1:30.' }, { k: 'end', l: 'Stop at (seconds)', t: 'num', min: 0, max: 86400, help: 'Empty or 0 = till the end. YouTube: start and stop work; Vimeo: only start.' },
+    { k: 'progress', l: 'Show a progress bar (mp4 files only)', t: 'bool' },
   ],
   icon: [{ k: 'name', l: 'Icon', t: 'icon' }, { k: 'size', l: 'Size (px)', t: 'num', min: 10, max: 240 }, { k: 'color', l: 'Colour', t: 'color' }, { k: 'bgShape', l: 'Background shape', t: 'select', o: [['none', 'None'], ['circle', 'Circle'], ['rounded', 'Rounded square'], ['square', 'Square']] }, { k: 'bg', l: 'Background colour', t: 'color' }, { k: 'align', l: 'Align', t: 'select', o: ALIGN }],
   illustration: [{ k: 'name', l: 'Artwork', t: 'illustration' }, { k: 'size', l: 'Size (px)', t: 'num', min: 40, max: 900 }, { k: 'color', l: 'Main colour', t: 'color' }, { k: 'color2', l: 'Second colour', t: 'color' }, { k: 'align', l: 'Align', t: 'select', o: ALIGN }],
