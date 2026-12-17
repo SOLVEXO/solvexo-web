@@ -60,7 +60,7 @@
 .gxk-fav-grid span { position: absolute; left: 0; bottom: 0; right: 20px; padding: 10px; font-size: 14px; background: linear-gradient(90deg, rgba(37,37,37,.7), rgba(37,37,37,.3)); backdrop-filter: blur(8px); }
 
 /* Cart page */
-.gxk-page { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; align-items: start; padding: 40px 0 20px; }
+.gxk-page { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; align-items: start; padding: 40px 0 60px; }
 .gxk-page h1 { margin: 0 0 24px; font-size: 40px; font-weight: 400; line-height: 1.2; }
 .gxk-head { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; background: #252525; color: #fff; font-size: 14px; text-align: center; }
 .gxk-head span { padding: 12px 10px; border-inline-start: 1px solid rgba(255,255,255,.35); }
@@ -85,6 +85,7 @@
 .gxk-ship input, .gxk-ship select { height: 42px; padding: 0 12px; background: #f5f5f5; border: 1px solid #e6e6e6; font: inherit; font-size: 14px; }
 @media (max-width: 1099px) { .gxk-page { grid-template-columns: 1fr; gap: 32px; } }
 @media (max-width: 640px) {
+  .gxk-page { padding: 20px 0 40px; }
   .gxk-page h1 { font-size: 30px; }
   .gxk-head { display: none; }
   .gxk-row { grid-template-columns: 1fr; gap: 10px; }
