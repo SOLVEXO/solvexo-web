@@ -92,17 +92,17 @@
 .gv-root .gx-nav-li.is-mega:hover > .gx-mega, .gv-root .gx-nav-li.is-mega:focus-within > .gx-mega { opacity: 1; transform: none; pointer-events: auto; }
 .gv-root .gx-nav { position: static; }
 .gv-root .gx-header-in { position: relative; }
-.gv-root .gx-mega-in { display: flex; gap: 0; padding: 0 15px; min-height: 331px; }
-.gv-root .gx-mega-cols { flex: 1; display: grid; grid-template-columns: repeat(var(--gv-mega-cols, 4), minmax(0, 168px)); column-gap: 0; padding: 30px 0; align-content: start; }
+.gv-root .gx-mega-in { display: flex; gap: 20px; padding: 50px 15px; min-height: 331px; box-sizing: border-box; }
+.gv-root .gx-mega-cols { flex: 1; display: grid; grid-template-columns: repeat(var(--gv-mega-cols, 4), minmax(0, 168px)); column-gap: 0; padding: 0; align-content: start; }
 .gv-root .gx-mega-col h4 { margin: 0 0 14px; font-size: 16px; font-weight: 600; line-height: 1.6; }
 .gv-root .gx-mega-col h4 a { color: inherit; text-decoration: none; }
 .gv-root .gx-mega-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .gv-root .gx-mega-col li a { color: inherit; text-decoration: none; font-size: 14px; line-height: 1.6; text-transform: none; opacity: .92; }
 .gv-root .gx-mega-col li a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
-.gv-root .gx-mega-img { flex: none; width: 248px; aspect-ratio: 3 / 4; margin: 0 0 0 auto; position: relative; overflow: hidden; display: block; color: #fff; text-decoration: none; }
-.gv-root .gx-mega-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+.gv-root .gx-mega-img { flex: none; width: 297px; overflow: hidden; margin: 0 0 0 auto; display: flex; flex-direction: column; gap: 10px; color: inherit; text-decoration: none; }
+.gv-root .gx-mega-img img { width: 100%; height: 198px; object-fit: cover; display: block; transition: transform .3s ease; }
 .gv-root .gx-mega-img:hover img { transform: scale(1.05); }
-.gv-root .gx-mega-img span { position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 16px 14px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; background: linear-gradient(to top, rgba(0,0,0,.6), transparent); }
+.gv-root .gx-mega-img span { font-size: 14px; line-height: 22px; font-weight: 400; text-transform: uppercase; }
 
 /* icons */
 .gv-root .gx-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
