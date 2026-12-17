@@ -51,7 +51,7 @@ function cardLookFields(): FieldSchema[] {
 /** The small label above a heading. Shows ONLY what the seller types here; blank = no label (themes add no words of their own). */
 function eyebrowFields(): FieldSchema[] {
   return [
-    { key: 'eyebrow', kind: 'text', label: 'Small label above the heading (optional)', maxLength: 60, placeholder: 'e.g. New this season', hint: 'Leave blank to show no label.' },
+    { key: 'eyebrow', kind: 'text', label: 'Badge / small text (optional)', maxLength: 60, placeholder: 'e.g. New this season', hint: 'Badge or small line like "New", "Sale", "Summer 2026". Below, open "Badge & small text" to make it a badge and to put it above, below, left or right of the heading.' },
   ];
 }
 
@@ -234,7 +234,7 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'collectionId', kind: 'collectionPicker', label: 'Filter by collection', clears: ['categoryId'] },
       { key: 'showFilters', kind: 'checkbox', label: 'Show tag filters' },
       // Blank shows nothing (the catalog never had a label, so existing stores look the same).
-      { key: 'eyebrow', kind: 'text', label: 'Small label above the heading', maxLength: 60, placeholder: 'e.g. SUMMER COLLECTION', hint: 'Optional. Leave blank to show no label.' },
+      { key: 'eyebrow', kind: 'text', label: 'Badge / small text (optional)', maxLength: 60, placeholder: 'e.g. SUMMER COLLECTION', hint: 'Badge or small line like "New", "Sale", "Summer 2026". Below, open "Badge & small text" to make it a badge and to put it above, below, left or right of the heading.' },
       { key: 'catalogLabelColor', kind: 'color', label: 'Small label colour', half: true, showIf: s => !!s.eyebrow },
     ])),
   },
@@ -651,7 +651,7 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'tileStyle', kind: 'select', label: 'Tile style', options: [{ value: 'card', label: 'Image with arrow button' }, { value: 'simple', label: 'Image with name below' }] },
       { key: 'textAlign', kind: 'select', label: 'Name alignment', options: [{ value: 'left', label: 'Left' }, { value: 'center', label: 'Center' }] },
       { key: 'layout', kind: 'select', label: 'Layout', options: [{ value: 'grid', label: 'Grid' }, { value: 'carousel', label: 'Scrolling row with arrows' }] },
-      { key: 'eyebrow', kind: 'text', label: 'Small text above the heading (optional)', maxLength: 60, hint: 'Open "Small label look" below to make it a badge and to move it above, below, left or right of the heading.' },
+      { key: 'eyebrow', kind: 'text', label: 'Badge / small text (optional)', maxLength: 60, hint: 'Badge or small line like "New", "Sale", "Summer 2026". Below, open "Badge & small text" to make it a badge and to put it above, below, left or right of the heading.' },
       { key: 'clickAction', kind: 'select', label: 'When a customer clicks a tile', options: [{ value: 'link', label: 'Open the collection page' }, { value: 'show_products', label: 'Show its products below, with "Add all to cart"' }], hint: 'The second choice builds a "complete set" picker: pick a grade/class tile, see only its products and add them all in one click. Each tile must have a collection chosen.' },
       { key: 'showSubtotal', kind: 'checkbox', label: 'Show the total price of the shown products' },
       { key: 'addAllLabel', kind: 'text', label: 'Add-all button text (optional)', maxLength: 60, hint: 'Empty = "Add all N to cart".' },
@@ -869,7 +869,7 @@ export const SECTION_META: SectionMeta[] = [
     defaultBlockSettings: { value: 'Grade A', label: 'ready to resell', bg: '#22C55E', color: '#111111' },
     settingsSchema: [
       { key: 'productIds', kind: 'productMultiPicker', label: 'Product', hint: 'Pick one product (only the first is shown). Its photo, name and price are used.' },
-      { key: 'eyebrow', kind: 'text', label: 'Small label above the title', maxLength: 60, hint: 'Use "Small label look" below to turn it into a badge.' },
+      { key: 'eyebrow', kind: 'text', label: 'Badge / small text (optional)', maxLength: 60, hint: 'Badge or small line like "New", "Sale", "Summer 2026". Below, open "Badge & small text" to make it a badge and to put it above, below, left or right of the heading.' },
       { key: 'heading', kind: 'text', label: 'Big title', maxLength: 120, placeholder: 'Bestseller' },
       { key: 'description', kind: 'textarea', label: 'Text beside the photo', rows: 4, maxLength: 600 },
       { key: 'imageUrl', kind: 'image', label: 'Photo (blank = the product photo)' },
@@ -967,7 +967,7 @@ export const SECTION_META: SectionMeta[] = [
       { key: 'imageLinkOn', kind: 'checkbox', label: 'Make the whole image a link', defaultOff: true },
       { key: 'imageLink', kind: 'link', label: 'Image link', showIf: s => s.imageLinkOn === true },
       { key: 'imageOnly', kind: 'checkbox', label: 'Show the image only (no text, button or dark layer)', defaultOff: true, hint: 'Use this when your picture already has its own words and button. Nothing is drawn on top of it and the dark layer is removed. Tip: turn on "Make the whole image a link" so shoppers can click it.' },
-      { key: 'eyebrow', kind: 'text', label: 'Small label above the heading (optional)', maxLength: 60, showIf: s => s.imageOnly !== true },
+      { key: 'eyebrow', kind: 'text', label: 'Badge / small text (optional)', maxLength: 60, showIf: s => s.imageOnly !== true },
       { key: 'heading', kind: 'text', label: 'Heading', showIf: s => s.imageOnly !== true },
       { key: 'subheading', kind: 'text', label: 'Text', showIf: s => s.imageOnly !== true },
       { key: 'ctaText', kind: 'text', label: 'Button text', showIf: s => s.imageOnly !== true },

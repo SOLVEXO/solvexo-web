@@ -63,6 +63,7 @@ export function BadgeStylePanel({ value, onChange, title = 'Badge look', startOp
       {hint && <p className={`mt-1 text-[11px] ${warn ? 'font-semibold text-error' : 'text-slate'}`}>{hint}</p>}
       {open && (
         <div className="mt-2 flex flex-col gap-3">
+          <Pick label="Position of the badge / small text" value={badge.position} onChange={v => setKey('position', v)} options={[['above', 'Above the heading'], ['below', 'Below the heading'], ['left', 'Left of the heading'], ['right', 'Right of the heading']]} />
           <label className="flex flex-col gap-1 text-[11px] text-slate">
             Ready looks
             <select className={inp} value="" onChange={e => { const p = BADGE_PRESETS.find(x => x.id === e.target.value); if (p) onChange({ ...p.badge }); }}>
@@ -93,7 +94,6 @@ export function BadgeStylePanel({ value, onChange, title = 'Badge look', startOp
           {num('shadowX', 'Shadow left / right (px)', -100, 100, 0)}
           {num('shadowY', 'Shadow up / down (px)', -100, 100, 4)}
           {num('shadowBlur', 'Shadow blur (px)', 0, 200, 12)}
-          <Pick label="Where the small text sits" value={badge.position} onChange={v => setKey('position', v)} options={[['above', 'Above the heading'], ['below', 'Below the heading'], ['left', 'Left of the heading'], ['right', 'Right of the heading']]} />
           <p className="text-[10.5px] font-semibold text-slate">Icon and position</p>
           <label className="flex flex-col gap-1 text-[11px] text-slate">
             Icon or emoji (optional)

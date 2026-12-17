@@ -40,7 +40,7 @@ describe('badge look in the real editor', () => {
     fireEvent.click(await screen.findByText(/Free Layout/i));
     fireEvent.click(await screen.findByText(/Badge: STACK'D WHOLESALE/));
     expect(await screen.findByText(/Badge look \(colour, shape, tilt, icon, text\)/)).toBeTruthy();
-    const pick = (await screen.findByText('Ready looks')).parentElement!.querySelector('select') as HTMLSelectElement;
+    const pick = (await screen.findByText('Ready looks')).querySelector('select') as HTMLSelectElement;
     fireEvent.change(pick, { target: { value: 'sticker' } });
     await waitFor(() => {
       const last = spy.mock.calls.at(-1)![0] as Section[];
@@ -60,8 +60,9 @@ describe('badge look in the real editor', () => {
     const spy = vi.fn();
     render(<Harness initial={[newsletter]} spy={spy} />);
     fireEvent.click(await screen.findByText(/Newsletter/i));
-    fireEvent.click(await screen.findByText(/Small label look/));
-    const pick = (await screen.findByText('Ready looks')).parentElement!.querySelector('select') as HTMLSelectElement;
+    await screen.findByText(/Badge & small text/);
+    if (!screen.queryByText("Ready looks")) fireEvent.click(screen.getByText(/Badge & small text/));
+    const pick = (await screen.findByText('Ready looks')).querySelector('select') as HTMLSelectElement;
     fireEvent.change(pick, { target: { value: 'gradient' } });
     await waitFor(() => {
       const last = spy.mock.calls.at(-1)![0] as Section[];
