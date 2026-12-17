@@ -146,6 +146,7 @@
 /* ---------- Mobile / tablet header (<= 1240px) ---------- */
 @media (max-width: 1240px) {
   .gv-root { --gv-header-h: 56px; }
+  .gv-root .gx-header:not(.is-stuck) { max-width: calc(100% - 30px); }
   .gv-root .gx-header-in { grid-template-columns: 1fr 2fr 1fr; padding: 0 12px; gap: 8px; }
   .gv-root .gx-nav, .gv-root .gx-acc-desktop { display: none; }
   .gv-root .gx-burger { display: inline-flex; justify-self: start; }
@@ -154,7 +155,8 @@
 /* the bar only floats over the hero from 641px up; on phones it is a normal sticky bar */
 @media (max-width: 640px) {
   .gv-root .gx-hwrap { height: auto; }
-  .gv-root .gx-header { position: relative; left: auto; top: 0; transform: none; max-width: 100%; }
+  .gv-root .gx-header { position: relative; left: auto; top: 0; transform: none; max-width: none; margin: 6px 15px 0; width: auto; }
+  .gv-root .gx-header.is-stuck { margin: 0; }
   .gv-root .gx-ann { padding-top: 0; }
   .gv-root .gx-ann-pill { max-width: 100%; }
 }

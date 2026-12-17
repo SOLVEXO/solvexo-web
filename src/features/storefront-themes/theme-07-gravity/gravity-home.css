@@ -84,7 +84,7 @@
 .gv-root .gxh-viewall > span > span { display: block; transition: transform .3s ease; }
 .gv-root .gxh-viewall > span > span + span { position: absolute; left: 0; top: 100%; }
 .gv-root .gxh-viewall:hover > span > span { transform: translateY(-100%); }
-@media (max-width: 640px) { .gv-root .gxh-head h3 { font-size: 22px; line-height: 30px; } .gv-root .gxh-head { margin-bottom: 24px; } }
+@media (max-width: 640px) { .gv-root .gxh-head h3 { font-size: 24px; line-height: 31px; } .gv-root .gxh-head { margin-bottom: 24px; } }
 
 /* ---------- Trending: five tall cards, hovered card grows ---------- */
 .gv-root .gxt-row { display: flex; gap: 17px; align-items: stretch; }
