@@ -18,7 +18,8 @@ export function readTrim(s: Record<string, unknown> | undefined, keys: { start: 
   const start = secs(s[keys.start]);
   let end = secs(s[keys.end]);
   if (end && end <= start) end = 0;
-  return { start, end, progress: s[keys.progress] === true };
+  void keys.progress; // the progress bar option was removed from the editors; an older saved value is ignored
+  return { start, end, progress: false };
 }
 
 export const HERO_TRIM_KEYS = { start: 'videoStart', end: 'videoEnd', progress: 'videoProgress' };

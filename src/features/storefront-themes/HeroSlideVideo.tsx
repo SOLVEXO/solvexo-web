@@ -5,16 +5,29 @@ import { TrimVideo, readTrim, HERO_TRIM_KEYS, type VideoTrim } from './videoTrim
 type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- seller-authored block settings
 
 /** True when this hero slide carries a playable background video (desktop or phone). */
+/** A link the <video> tag can try: a direct video file, or a storage / CDN link with no file ending at all (many upload and drive
+ *  links look like that). Web pages (a trailing slash, .html), pictures and YouTube / Vimeo pages are not. If a link still cannot
+ *  play, the slide's own image stays. */
+function playableLink(url: string): boolean {
+  if (isDirectVideo(url)) return true;
+  if (!/^https:\/\/[^\s"'<>\\]+$/i.test(url) || /(?:youtube\.com|youtu\.be|vimeo\.com)\//i.test(url)) return false;
+  let path: string;
+  try { path = new URL(url).pathname; } catch { return false; }
+  if (path === '' || path.endsWith('/')) return false;
+  const last = path.split('/').pop() ?? '';
+  return !/\.[a-z0-9]{1,5}$/i.test(last); // any other ending (.html, .jpg, ...) means it is not a video
+}
+
 export function slideHasVideo(s: S): boolean {
-  return isDirectVideo(String(s.videoUrl ?? '')) || isDirectVideo(String(s.mobileVideoUrl ?? ''));
+  return playableLink(String(s.videoUrl ?? '')) || playableLink(String(s.mobileVideoUrl ?? ''));
 }
 
 /** Background video of a hero slide, shared by every theme. Sits over the slide's image (which stays as the poster and as the
  *  fallback for visitors who asked for less motion) and under the text. A separate phone video can be chosen; with only one
  *  video it is used on every screen. Plays only while its slide is the visible one. */
 export function HeroSlideVideo({ settings: s, active, reserveSpace }: { settings: S; active: boolean; reserveSpace?: boolean }) {
-  const desktop = isDirectVideo(String(s.videoUrl ?? '')) ? String(s.videoUrl) : null;
-  const phone = isDirectVideo(String(s.mobileVideoUrl ?? '')) ? String(s.mobileVideoUrl) : null;
+  const desktop = playableLink(String(s.videoUrl ?? '')) ? String(s.videoUrl) : null;
+  const phone = playableLink(String(s.mobileVideoUrl ?? '')) ? String(s.mobileVideoUrl) : null;
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
     const q = window.matchMedia?.('(prefers-reduced-motion: reduce)');

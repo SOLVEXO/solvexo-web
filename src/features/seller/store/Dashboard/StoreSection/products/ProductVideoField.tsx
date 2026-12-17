@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type ChangeEvent } from 'react';
 import { Loader2, Play, Upload, X } from 'lucide-react';
 import { useUpload } from '@/hooks/upload/useUpload';
+import { VideoRangeBar } from '../../OnlineStore/builder/VideoRangeBar';
 import { parseProductVideo, splitVideoTrim, withVideoTrim, type ProductVideoKind } from '@/utils/productVideo';
 
 const MAX_VIDEO_MB = 100;
@@ -122,34 +123,15 @@ export function ProductVideoField({ value, onChange, bare = false, title = 'Vide
   );
 }
 
-/** "Play only this part": start second, stop second, progress bar. Saved inside the video link itself (see `withVideoTrim`). */
+/** "Play only this part": one bar with two handles (see VideoRangeBar). Saved inside the video link itself (see `withVideoTrim`). */
 function VideoTrimInputs({ url, kind, onChange, compact = false }: { url: string; kind: ProductVideoKind; onChange: (url: string) => void; compact?: boolean }) {
-  const { trim } = splitVideoTrim(url);
-  const id = useId();
   if (kind === 'link') return null; // a page that opens in a new tab has no player to trim
-  const set = (patch: Partial<typeof trim>) => onChange(withVideoTrim(url, { ...trim, ...patch }));
-  const num = (v: string) => (v.trim() === '' ? 0 : Math.max(0, Math.min(86400, Math.floor(Number(v)) || 0)));
-  const box = 'w-[88px] rounded-[8px] border border-bone bg-white px-2 py-[5px] text-[12.5px] text-charcoal outline-none focus:border-brand-orange';
-  const hasHash = /#/.test(splitVideoTrim(url).url);
+  const { url: plain, trim } = splitVideoTrim(url);
+  if (/#/.test(plain)) return <p className="m-0 mt-1 text-[11.5px] text-slate">This link already has a # part, so a start / stop time cannot be added to it.</p>;
   return (
     <div className={compact ? 'mt-1' : ''}>
-      <div className="flex flex-wrap items-end gap-3">
-        <div>
-          <label htmlFor={`${id}-s`} className="mb-1 block text-[11.5px] font-medium text-graphite">Start at (seconds)</label>
-          <input id={`${id}-s`} type="number" min={0} max={86400} value={trim.start || ''} placeholder="0" disabled={hasHash} onChange={e => set({ start: num(e.target.value) })} className={box} />
-        </div>
-        <div>
-          <label htmlFor={`${id}-e`} className="mb-1 block text-[11.5px] font-medium text-graphite">Stop at (seconds)</label>
-          <input id={`${id}-e`} type="number" min={0} max={86400} value={trim.end || ''} placeholder="End" disabled={hasHash} onChange={e => set({ end: num(e.target.value) })} className={box} />
-        </div>
-        <label className="flex items-center gap-2 pb-[6px] text-[12.5px] text-charcoal">
-          <input type="checkbox" checked={trim.progress} disabled={hasHash || kind !== 'file'} onChange={e => set({ progress: e.target.checked })} />
-          Show a progress bar
-        </label>
-      </div>
-      <p className="m-0 mt-1 text-[11.5px] text-slate">
-        {hasHash ? 'This link already has a # part, so a start / stop time cannot be added to it.' : 'Empty = the whole video (90 = 1:30). The progress bar works for uploaded files and .mp4 links; YouTube and Vimeo show their own bar. Vimeo supports the start time only.'}
-      </p>
+      <p className="m-0 mb-1 text-[12px] font-semibold text-charcoal">Play only this part</p>
+      <VideoRangeBar url={plain} start={trim.start} end={trim.end} onChange={r => onChange(withVideoTrim(url, { ...trim, ...r }))} />
     </div>
   );
 }

@@ -1207,7 +1207,7 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'imageUrl', kind: 'image', label: 'Image', required: true, hint: 'With a video below, this is the poster shown while the video loads, and for visitors who asked for less motion.' },
     { key: 'videoUrl', kind: 'video', allowLink: true, label: 'Background video (optional)', hint: 'Plays muted on a loop behind the text. Upload an MP4/WebM or paste a direct .mp4 link. Keep it short and light.' },
     { key: 'mobileVideoUrl', kind: 'video', allowLink: true, label: 'Different video on phones (optional)', hint: 'Shown on small screens instead of the video above — for example a portrait cut.', showIf: s => !!s.videoUrl },
-    ...videoTrimFields({ start: 'videoStart', end: 'videoEnd', progress: 'videoProgress' }, { showIf: s => !!s.videoUrl || !!s.mobileVideoUrl }),
+    ...videoTrimFields({ start: 'videoStart', end: 'videoEnd' }, { videoKeys: ['videoUrl', 'mobileVideoUrl'], showIf: s => !!s.videoUrl || !!s.mobileVideoUrl }),
     { key: 'focalPoint', kind: 'focalPoint', label: 'Image focal point', hint: 'The part of the image that must stay visible when it is cropped (small screens, fixed heights).' },
     { key: 'imageOnly', kind: 'checkbox', label: 'Show the image only (no text, button or dark layer)', defaultOff: true, hint: 'Use this when your picture already has its own words and button. Nothing is drawn on top of it and the dark layer is removed. Tip: turn on "Make the whole slide a link" so shoppers can click it.' },
     { key: 'heading', kind: 'text', label: 'Heading', showIf: s => s.imageOnly !== true },
@@ -1396,7 +1396,7 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'aspectRatio', kind: 'select', label: 'Aspect ratio (video)', showIf: s => s.kind === 'video', options: [{ value: '16:9', label: '16:9' }, { value: '21:9', label: '21:9' }, { value: '4:3', label: '4:3' }, { value: '1:1', label: '1:1' }, { value: '9:16', label: '9:16 (portrait)' }] },
     { key: 'autoplay', kind: 'checkbox', label: 'Play automatically, muted (video)', defaultOff: true, showIf: s => s.kind === 'video' },
     { key: 'loop', kind: 'checkbox', label: 'Repeat the video (video)', defaultOff: true, showIf: s => s.kind === 'video' },
-    ...videoTrimFields(undefined, { showIf: s => s.kind === 'video', suffix: ' (video)' }),
+    ...videoTrimFields(undefined, { showIf: s => s.kind === 'video' }),
   ],
   info_item: INFO_ITEM_FIELDS,
   location_item: [

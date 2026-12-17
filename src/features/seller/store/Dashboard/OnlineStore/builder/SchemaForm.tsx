@@ -19,6 +19,7 @@ import { SocialIcon } from '@/features/storefront-themes/navigation/FooterParts'
 import { ChromeIcon } from '@/features/storefront/chrome/ChromeIcon';
 import { BrandIconSearch } from './BrandIconSearch';
 import { ServicePickerField } from './ServicePickerField';
+import { VideoRangeBar } from './VideoRangeBar';
 
 const MediaLibraryPickerModal = lazy(() => import('./MediaLibraryPickerModal').then(m => ({ default: m.MediaLibraryPickerModal })));
 
@@ -49,7 +50,7 @@ const MediaLibraryPickerModal = lazy(() => import('./MediaLibraryPickerModal').t
 export type FieldKind =
   | 'socialIcon'
   | 'text' | 'textarea' | 'richtext' | 'number' | 'select' | 'checkbox'
-  | 'image' | 'images' | 'video' | 'url' | 'link' | 'datetime' | 'color' | 'focalPoint'
+  | 'image' | 'images' | 'video' | 'videoRange' | 'url' | 'link' | 'datetime' | 'color' | 'focalPoint'
   | 'categoryPicker' | 'collectionPicker' | 'categoryMultiPicker' | 'collectionMultiPicker' | 'categoryTiles' | 'productMultiPicker' | 'serviceMultiPicker'
   | 'metaobjectTypePicker' | 'metafieldKeyPicker'
   | 'itemList' | 'shareNetworks' | 'formFields'
@@ -90,6 +91,9 @@ export interface FieldSchema {
   defaultOff?: boolean;
   /** 'video' only — also accept a pasted https video link (.mp4 / .webm), not just an uploaded file. */
   allowLink?: boolean;
+  /** 'videoRange' only — `key` is the start-second key; `endKey` the stop-second key; `videoKeys` the settings keys that hold the video link (first filled one is read for the length). */
+  endKey?: string;
+  videoKeys?: string[];
   /** 'select' only — store the chosen option as a Number (e.g. `columns`), not the raw string the <select> element gives back. */
   numeric?: boolean;
   /** Other settings keys to null out when this field changes — e.g. picking a category clears a previously-picked collection on the same "filter to" slot, matching the old hand-written mutual-exclusivity behavior. */
@@ -546,6 +550,11 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
 
     case 'images':
       return <ImageUpload value={Array.isArray(value) ? value : []} onChange={urls => set({ [field.key]: urls.slice(0, field.max ?? 6) })} maxFiles={field.max ?? 6} storeId={storeId} />;
+
+    case 'videoRange': {
+      const url = (field.videoKeys ?? []).map(k => String(settings[k] ?? '')).find(Boolean) ?? '';
+      return <VideoRangeBar url={url} start={Number(settings[field.key]) || 0} end={Number(settings[field.endKey ?? '']) || 0} onChange={r => set({ [field.key]: r.start || null, [field.endKey ?? 'videoEnd']: r.end || null })} />;
+    }
 
     case 'video':
       return <VideoUploadField value={value} onChange={url => set({ [field.key]: url })} storeId={storeId} allowLink={field.allowLink} />;

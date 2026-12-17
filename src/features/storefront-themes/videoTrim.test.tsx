@@ -3,8 +3,8 @@ import { render } from '@testing-library/react';
 import { readTrim, TrimVideo, HERO_TRIM_KEYS } from './videoTrim';
 
 describe('readTrim', () => {
-  it('reads seconds and the progress switch', () => {
-    expect(readTrim({ videoStart: 5, videoEnd: 20, showProgress: true })).toEqual({ start: 5, end: 20, progress: true });
+  it('reads seconds and ignores the old progress switch', () => {
+    expect(readTrim({ videoStart: 5, videoEnd: 20, showProgress: true })).toEqual({ start: 5, end: 20, progress: false });
   });
   it('ignores nonsense and an end that is not after the start', () => {
     expect(readTrim({ videoStart: -3, videoEnd: 'x' })).toEqual({ start: 0, end: 0, progress: false });
@@ -12,7 +12,7 @@ describe('readTrim', () => {
     expect(readTrim(undefined)).toEqual({ start: 0, end: 0, progress: false });
   });
   it('uses other key names for hero slides', () => {
-    expect(readTrim({ videoStart: 2, videoProgress: true }, HERO_TRIM_KEYS)).toEqual({ start: 2, end: 0, progress: true });
+    expect(readTrim({ videoStart: 2, videoProgress: true }, HERO_TRIM_KEYS)).toEqual({ start: 2, end: 0, progress: false });
   });
 });
 

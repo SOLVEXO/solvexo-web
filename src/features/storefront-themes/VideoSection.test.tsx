@@ -120,3 +120,12 @@ describe('HeroSlideVideo (hero slide background video)', () => {
     expect(container.querySelector('div[aria-hidden]')).not.toBeNull();
   });
 });
+
+describe('hero slide: links without a .mp4 ending', () => {
+  it('tries a storage link with no file ending, but not a web page or a picture', () => {
+    expect(slideHasVideo({ videoUrl: 'https://files.example.com/v/abc123' })).toBe(true);
+    expect(slideHasVideo({ videoUrl: 'https://files.example.com/page.html' })).toBe(false);
+    expect(slideHasVideo({ videoUrl: 'https://files.example.com/a.jpg' })).toBe(false);
+    expect(slideHasVideo({ videoUrl: 'https://youtu.be/dQw4w9WgXcQ' })).toBe(false);
+  });
+});

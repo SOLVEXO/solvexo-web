@@ -29,7 +29,7 @@ export function splitVideoTrim(raw: string | null | undefined): { url: string; t
   const start = Number(m[1] || 0);
   let end = Number(m[2] || 0);
   if (end && end <= start) end = 0;
-  return { url: text.slice(0, m.index), trim: { start, end, progress: m[3] === '1' } };
+  return { url: text.slice(0, m.index), trim: { start, end, progress: false } }; // the progress bar option was removed; an older saved flag is ignored
 }
 
 /** Puts a play range into a link (an empty range removes it). Any old range on the link is replaced. */
@@ -38,9 +38,9 @@ export function withVideoTrim(raw: string, trim: ProductVideoTrim): string {
   const start = Math.max(0, Math.min(86400, Math.floor(trim.start || 0)));
   let end = Math.max(0, Math.min(86400, Math.floor(trim.end || 0)));
   if (end && end <= start) end = 0;
-  if (!start && !end && !trim.progress) return url;
+  if (!start && !end) return url;
   // a link that already has a #fragment of its own cannot carry ours
-  return /#/.test(url) ? url : `${url}#sxv=${start || ''},${end || ''},${trim.progress ? 1 : 0}`;
+  return /#/.test(url) ? url : `${url}#sxv=${start || ''},${end || ''},0`;
 }
 
 function youtubeId(u: URL): string | null {

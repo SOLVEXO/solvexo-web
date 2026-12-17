@@ -39,9 +39,9 @@ describe('parseProductVideo', () => {
 describe('product video play range', () => {
   it('stores the range inside the link and reads it back', () => {
     const link = withVideoTrim('https://res.cloudinary.com/demo/video/upload/v1/clip.mp4', { start: 30, end: 90, progress: true });
-    expect(link).toBe('https://res.cloudinary.com/demo/video/upload/v1/clip.mp4#sxv=30,90,1');
+    expect(link).toBe('https://res.cloudinary.com/demo/video/upload/v1/clip.mp4#sxv=30,90,0');
     const p = parseProductVideo(link);
-    expect(p?.trim).toEqual({ start: 30, end: 90, progress: true });
+    expect(p?.trim).toEqual({ start: 30, end: 90, progress: false });
     expect(p?.src).toBe('https://res.cloudinary.com/demo/video/upload/v1/clip.mp4#t=30');
     expect(splitVideoTrim(link).url).toBe('https://res.cloudinary.com/demo/video/upload/v1/clip.mp4');
   });
