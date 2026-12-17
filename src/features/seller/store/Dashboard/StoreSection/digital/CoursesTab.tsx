@@ -6,6 +6,7 @@ import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useToast } from '@/contexts/ToastContext';
 import { FileUpload } from '@/components/comman/ui';
 import { BulkImportButton } from '@/components/comman/bulk-import/BulkImportButton';
+import { CourseProductPicker } from './CourseProductPicker';
 
 interface Lesson {
   id?: string; title: string; type: 'text' | 'video' | 'file' | 'quiz'; text?: string; videoPublicId?: string | null; filePublicId?: string | null; fileName?: string | null;
@@ -140,7 +141,7 @@ export function CoursesTab({ storeId }: { storeId: string }) {
           <Select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as CourseForm['status'] })}><option value="draft">Draft</option><option value="published">Published</option></Select>
         </label>
         <label className="text-[12px] md:col-span-2">Description<textarea className="w-full rounded-lg border border-bone p-2 text-[13px]" maxLength={2000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-        <label className="text-[12px] md:col-span-2">Sold by product ID (optional: buyers of this digital product get the course)<input className={`${inp} w-full`} value={form.productId} onChange={(e) => setForm({ ...form, productId: e.target.value })} /></label>
+        <CourseProductPicker storeId={storeId} value={form.productId} onChange={(id) => setForm({ ...form, productId: id })} />
       </div>
       {form.modules.map((m, mi) => (
         <section key={mi} className="surface-panel rounded-xl p-3 flex flex-col gap-2">
