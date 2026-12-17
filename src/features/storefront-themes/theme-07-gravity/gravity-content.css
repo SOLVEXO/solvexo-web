@@ -1,6 +1,10 @@
 /* Gravity content pages: collections list, blog list + article, FAQ. Prefix gxl-. Measured on the Gravity demo at 1440px. */
 .gxl-wrap { padding: 40px 0 60px; }
 @media (max-width: 640px) { .gxl-wrap { padding: 20px 0 30px; } }
+.gxl-wrap:has(.gxl-faq) { padding: 60px 0 30px; }
+.gxl-wrap:has(.gxl-art) { padding: 60px 0; }
+.gxl-wrap:has(.gxl-404) { padding: 80px 0 100px; }
+@media (max-width: 640px) { .gxl-wrap:has(.gxl-faq) { padding: 30px 0 15px; } .gxl-wrap:has(.gxl-art) { padding: 30px 0; } .gxl-wrap:has(.gxl-404) { padding: 40px 0 50px; } }
 .gxl-pager { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 36px 0 20px; }
 .gxl-pager button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: #f5f5f5; color: #252525; font: inherit; font-size: 13px; cursor: pointer; display: grid; place-items: center; }
 .gxl-pager button.is-on { background: #252525; color: #fff; }
@@ -61,11 +65,11 @@
 .gxl-faq { max-width: 1100px; margin: 0 auto; }
 .gxl-faq h1 { margin: 0 0 24px; font-size: 32px; font-weight: 400; }
 .gxl-faq details { background: #f5f5f5; margin-bottom: 10px; }
-.gxl-faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 22px; cursor: pointer; font-size: 17px; }
+.gxl-faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 30px; cursor: pointer; font-size: 17px; }
 .gxl-faq summary::-webkit-details-marker { display: none; }
 .gxl-faq summary i { font-style: normal; font-size: 22px; line-height: 1; transition: transform .3s; }
 .gxl-faq details[open] summary i { transform: rotate(45deg); }
-.gxl-faq details p { margin: 0; padding: 0 22px 20px; font-size: 14px; line-height: 22px; white-space: pre-line; }
+.gxl-faq details p { margin: 0; padding: 0 30px 24px; font-size: 14px; line-height: 22px; white-space: pre-line; }
 .gxl-empty { padding: 48px 20px; text-align: center; background: #f5f5f5; font-size: 14px; }
 .gxl-wrap > div { padding-top: 0 !important; padding-bottom: 0 !important; }
 
@@ -92,7 +96,7 @@
 @media (max-width: 899px) { .gv-root .gx-cf.has-img { grid-template-columns: 1fr; } .gv-root .gx-cf-body { padding: 32px 20px; } .gv-root .gx-cf-wrap { padding: 30px 15px; } .gv-root .gx-cf-img img { min-height: 260px; } }
 
 /* 404 */
-.gxl-404 { text-align: center; padding: 70px 0 40px; }
+.gxl-404 { text-align: center; padding: 0; }
 .gxl-404 b { display: block; font-size: clamp(120px, 18vw, 220px); line-height: 1; font-weight: 800; color: #252525; letter-spacing: -.02em; }
 .gxl-404 h1 { margin: 10px 0 14px; font-size: clamp(30px, 4vw, 44px); font-weight: 400; }
 .gxl-404 p { margin: 0 0 28px; font-size: 14px; }
