@@ -163,7 +163,7 @@
 
 /* ---------- Drawer system: backdrop fades .3s, panel slides in .4s after a .3s delay ---------- */
 .gx-drawer-layer {
-  position: fixed; inset: 0; z-index: 99; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  position: fixed; inset: 0; z-index: 950; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   opacity: 0; pointer-events: none; transition: opacity .3s ease .4s;
   font-family: var(--gv-font, 'Figtree', system-ui, sans-serif); color: #252525;
 }
