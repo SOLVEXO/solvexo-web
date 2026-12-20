@@ -36,7 +36,7 @@ export function EditorTopBar({ exitTo, title, subtitle, children, exitInRail }: 
   }, [store?.name, title]);
 
   return (
-    <div className="bg-white border-b border-bone px-4 md:px-5 py-1.5 flex items-center gap-3 flex-wrap justify-between sticky top-0 z-10 shrink-0">
+    <div className="bg-white border-b border-bone px-4 md:px-5 py-1.5 flex items-center gap-3 flex-wrap justify-between sticky top-0 z-30 shrink-0">
       <div className="flex items-center gap-3 min-w-0">
         <Link
           to={exitTo}

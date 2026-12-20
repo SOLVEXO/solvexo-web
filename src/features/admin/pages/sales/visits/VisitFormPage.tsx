@@ -190,7 +190,7 @@ export function VisitFormPage() {
 
   return (
     <div className="min-h-full bg-cream">
-      <div ref={topRef} className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-bone bg-white px-4 py-3">
+      <div ref={topRef} className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-bone bg-white px-4 py-3">
         <div className="flex items-center gap-2 min-w-0">
           <Link to="/admin/sales?tab=visits" aria-label="Back to visits" className="rounded-md p-1 text-slate hover:bg-fog"><ArrowLeft size={18} /></Link>
           <h1 className="text-[15px] font-semibold text-charcoal truncate">New visit</h1>

@@ -71,7 +71,7 @@ export function SalesLeadDetail() {
 
   return (
     <>
-      <div className="bg-white border-b border-bone px-4 sm:px-7 py-4 sticky top-0 z-10">
+      <div className="bg-white border-b border-bone px-4 sm:px-7 py-4 sticky top-0 z-30">
         <Link to="/admin/sales" className="inline-flex items-center gap-1 text-[12px] text-slate hover:text-charcoal mb-2"><ArrowLeft size={13} /> Pipeline</Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

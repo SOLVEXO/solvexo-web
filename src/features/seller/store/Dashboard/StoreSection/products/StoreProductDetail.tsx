@@ -100,7 +100,7 @@ export default function StoreProductDetail() {
       <div className="bg-cream min-h-dvh">
 
         {/* ── Header skeleton ── */}
-        <div className="sticky top-0 z-10 bg-white border-b border-bone px-7 py-[14px] flex items-center justify-between">
+        <div className="sticky top-0 z-30 bg-white border-b border-bone px-7 py-[14px] flex items-center justify-between">
           <div className="flex flex-col gap-2">
             <SkeletonBox width={220} height={17} rounded="6px" />
             <SkeletonBox width={90} height={18} rounded="5px" />
@@ -172,7 +172,7 @@ export default function StoreProductDetail() {
     <div className="bg-cream min-h-dvh">
 
       {/* ── Header ── */}
-      <div className="sticky top-0 z-10 bg-white border-b border-bone px-7 py-[14px] flex items-center justify-between">
+      <div className="sticky top-0 z-30 bg-white border-b border-bone px-7 py-[14px] flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div>
             <h1 className="text-[17px] font-bold text-charcoal leading-tight">{p.name}</h1>

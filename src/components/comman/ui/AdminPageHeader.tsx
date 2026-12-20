@@ -20,7 +20,7 @@ interface AdminPageHeaderProps {
 // px-7 regardless of viewport.
 export function AdminPageHeader({ title, subtitle, actions, icon }: AdminPageHeaderProps) {
   return (
-    <div className="bg-white border-b border-bone px-4 sm:px-7 py-[14px] sticky top-0 z-10 flex items-center justify-between gap-3 flex-wrap">
+    <div className="bg-white border-b border-bone px-4 sm:px-7 py-[14px] sticky top-0 z-30 flex items-center justify-between gap-3 flex-wrap">
       <div className="flex items-center gap-3">
         {icon && (
           <div className="flex size-9 items-center justify-center rounded-xl bg-brand-pale-orange text-brand-deep-orange shrink-0">

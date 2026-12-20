@@ -142,7 +142,7 @@ export function AdminFaqs({ tabs }: { tabs?: ReactNode } = {}) {
 
   return (
     <div>
-      <div className="bg-white border-b border-bone px-4 sm:px-7 py-[14px] sticky top-0 z-10 flex items-center justify-between gap-3 flex-wrap">
+      <div className="bg-white border-b border-bone px-4 sm:px-7 py-[14px] sticky top-0 z-30 flex items-center justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <h1 className="text-[18px] font-bold text-charcoal leading-[1.3]">FAQs</h1>
           <p className="text-[12px] text-slate mt-[2px]">{stats.active} active · {stats.inactive} inactive</p>

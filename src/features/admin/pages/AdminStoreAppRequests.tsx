@@ -250,7 +250,7 @@ export function AdminStoreAppRequests() {
 
   return (
     <div>
-      <div className="bg-white border-b border-bone px-4 sm:px-7 py-[14px] sticky top-0 z-10 flex items-center gap-3 flex-wrap">
+      <div className="bg-white border-b border-bone px-4 sm:px-7 py-[14px] sticky top-0 z-30 flex items-center gap-3 flex-wrap">
         <div className="w-10 h-10 rounded-xl bg-brand-pale-orange flex items-center justify-center shrink-0">
           <Smartphone size={18} className="text-brand-deep-orange" />
         </div>
