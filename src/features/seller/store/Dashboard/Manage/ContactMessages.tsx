@@ -145,12 +145,12 @@ export default function ContactMessages() {
               className="w-full rounded-lg border border-bone bg-white py-2 pl-9 pr-3 text-[13px] outline-none focus:border-brand-orange" />
           </div>
           {forms.length > 1 && (
-            <Select aria-label="Filter by form" value={form} onChange={e => { setForm(e.target.value); setPage(1); }}>
+            <Select aria-label="Filter by form" value={form} onChange={e => { setForm(e.target.value); setPage(1); }} wrapperClassName="w-fit shrink-0">
               <option value="">All forms</option>
               {forms.map(f => <option key={f.name || '__unnamed'} value={f.name || '__unnamed'}>{f.name || 'Unnamed form'} ({f.total})</option>)}
             </Select>
           )}
-          <Select aria-label="Filter by source" value={source} onChange={e => { setSource(e.target.value); setPage(1); }}>
+          <Select aria-label="Filter by source" value={source} onChange={e => { setSource(e.target.value); setPage(1); }} wrapperClassName="w-fit shrink-0">
             <option value="">All sources</option>
             {['direct', 'search', 'social', 'email', 'paid', 'referral'].map(k => <option key={k} value={k}>{k[0].toUpperCase() + k.slice(1)}</option>)}
           </Select>

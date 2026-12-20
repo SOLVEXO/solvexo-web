@@ -261,7 +261,7 @@ export function StoreReturnList() {
                 />
               </div>
 
-              <Select aria-label="Filter by return status" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }} wrapperClassName="shrink-0">
+              <Select aria-label="Filter by return status" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }} wrapperClassName="w-fit shrink-0">
                 {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </Select>
 

@@ -191,7 +191,7 @@ export function StorePaymentProofs() {
         <div className="bg-white border border-bone rounded-[10px] overflow-hidden">
           <div className="px-4 sm:px-5 py-[12px] sm:py-[14px] border-b border-bone overflow-x-auto scrollbar-hide overscroll-x-contain">
             <div className="flex items-center gap-2.5 min-w-max">
-              <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value as ManualPaymentProofStatus | '')} wrapperClassName="shrink-0">
+              <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value as ManualPaymentProofStatus | '')} wrapperClassName="w-fit shrink-0">
                 <option value="">All Statuses</option>
                 {(['pending', 'approved', 'rejected'] as const).map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
               </Select>

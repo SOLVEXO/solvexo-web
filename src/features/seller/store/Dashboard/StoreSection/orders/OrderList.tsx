@@ -562,12 +562,12 @@ export function StoreOrderList() {
                 <button type="button" onClick={() => setFiltersOpen(true)} className="sm:hidden shrink-0 px-3 py-2 rounded-lg border border-bone bg-white text-[13px] text-charcoal cursor-pointer">
                   Filters{(statusF ? 1 : 0) + (typeF ? 1 : 0) > 0 ? ` (${(statusF ? 1 : 0) + (typeF ? 1 : 0)})` : ''}
                 </button>
-                <Select aria-label="Order views" value={preorderOnly ? 'preorders' : view} onChange={e => { const id = e.target.value; if (id === 'preorders') { setView(''); setPreorderOnly(true); } else { setPreorderOnly(false); setView(id); } }} wrapperClassName="shrink-0">
+                <Select aria-label="Order views" value={preorderOnly ? 'preorders' : view} onChange={e => { const id = e.target.value; if (id === 'preorders') { setView(''); setPreorderOnly(true); } else { setPreorderOnly(false); setView(id); } }} wrapperClassName="w-fit shrink-0">
                   {([['', 'All'], ['unfulfilled', 'Unfulfilled'], ['unpaid', 'Unpaid'], ['open', 'Open'], ['preorders', 'Pre-orders'], ['cod_awaiting', 'COD awaiting confirmation']] as const).map(([id, label]) => (
                     <option key={id || 'all'} value={id}>{label}</option>
                   ))}
                 </Select>
-                <Select value={statusF || 'All Status'} onChange={e => setStatusF(e.target.value === 'All Status' ? '' : e.target.value)} wrapperClassName="max-sm:hidden shrink-0">
+                <Select value={statusF || 'All Status'} onChange={e => setStatusF(e.target.value === 'All Status' ? '' : e.target.value)} wrapperClassName="max-sm:hidden w-fit shrink-0">
                   {['All Status', 'pending', 'processing', 'shipped', 'completed', 'cancelled'].map(o => (
                     <option key={o} value={o}>{o === 'All Status' ? 'All Status' : o.charAt(0).toUpperCase() + o.slice(1)}</option>
                   ))}
@@ -575,7 +575,7 @@ export function StoreOrderList() {
                 <label className="flex items-center gap-1.5 text-[13px] text-charcoal cursor-pointer shrink-0">
                   <input type="checkbox" className="accent-brand-orange" checked={localOnly} onChange={e => setLocalOnly(e.target.checked)} /> Local delivery
                 </label>
-                <Select value={typeF || 'All Types'} onChange={e => setTypeF(e.target.value === 'All Types' ? '' : e.target.value)} wrapperClassName="max-sm:hidden shrink-0">
+                <Select value={typeF || 'All Types'} onChange={e => setTypeF(e.target.value === 'All Types' ? '' : e.target.value)} wrapperClassName="max-sm:hidden w-fit shrink-0">
                   {['All Types', 'digital', 'physical'].map(o => (
                     <option key={o} value={o}>{o === 'All Types' ? 'All Types' : o.charAt(0).toUpperCase() + o.slice(1)}</option>
                   ))}
