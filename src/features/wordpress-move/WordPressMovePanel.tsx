@@ -7,7 +7,7 @@ import {
   WOO_MOVE_STEPS, WOO_UPLOAD_MAX_BYTES,
   type WooMove, type WooMoveApi, type WooMoveReport, type WooUpload, type WooUploadKind,
 } from '@/api/services/wooMigration';
-import { ErrorText, LoadFailed, MoveInvitesCard, MoveProblemsCard, MoveProgressCard, MoveReportCard, Note, SwitchoverGuideCard } from '@/features/store-move/MoveParts';
+import { ErrorText, LoadFailed, MoveHealthCard, MoveInvitesCard, MoveProblemsCard, MoveProgressCard, MoveReportCard, Note, SwitchoverGuideCard } from '@/features/store-move/MoveParts';
 import { errMsg, fmt, when, type MoveReportView } from '@/features/store-move/moveUtils';
 
 const toReportView = (r: WooMoveReport): MoveReportView => ({
@@ -80,7 +80,7 @@ export function WordPressMovePanel({ api, forSeller = true }: { api: WooMoveApi;
           <div className="flex flex-col gap-3">
             {!!missing.length && (
               <Note>
-                Not included: {missing.map(s => s.label.toLowerCase()).join(', ')}. {missing.some(s => ['customers', 'orders', 'discounts'].includes(s.id)) ? 'Connect with the WooCommerce API keys to bring them.' : 'Connect with the API keys or upload the export file that has them.'}
+                Not included: {missing.map(s => s.label.toLowerCase()).join(', ')}. {missing.some(s => ['customers', 'orders', 'discounts', 'shipping'].includes(s.id)) ? 'Connect with the WooCommerce API keys to bring them.' : 'Connect with the API keys or upload the export file that has them.'}
               </Note>
             )}
             <div className="flex flex-wrap items-center gap-2">
@@ -102,6 +102,7 @@ export function WordPressMovePanel({ api, forSeller = true }: { api: WooMoveApi;
         </SettingsCard>
       )}
 
+      {hasRun && <MoveHealthCard health={move} sourceName="WooCommerce" forSeller={forSeller} />}
       {hasRun && <MoveProgressCard steps={WOO_MOVE_STEPS} move={move} running={running} stuck={stuck} forSeller={forSeller} pollFailed={pollFailed} />}
       {hasRun && !running && (
         <MoveReportCard

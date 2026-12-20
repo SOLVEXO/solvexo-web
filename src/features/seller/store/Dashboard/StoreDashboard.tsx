@@ -21,6 +21,7 @@ import { apiGetSellerReturns } from '@/api/services/orders';
 import { apiGetOpenDisputeCount, apiGetHighRiskOrderCount, apiGetAwaitingCaptureCount } from '@/api/services/payment';
 import { type PublicStoreProduct } from '@/api/services/store';
 import { apiGetStoreEntitlements, apiGetStorePlatformPlan, type EntitlementsSummary } from '@/api/services/platformPlans';
+import { apiListStoreShippingZones } from '@/api/services/shipping';
 import { apiGetFinanceDashboard, type FinanceWallet } from '@/api/services/finance';
 import { apiGetActivityLog, type ActivityLogEntry, type ActivityCategory } from '@/api/services/activityLog';
 import { timeAgo } from '@/utils/timeAgo';
@@ -177,6 +178,29 @@ function useStoreDashboardMetrics(storeId: string) {
 // green rows are the only ones trimmed past the cap — a signal you can act
 // on is never hidden.
 interface AttentionItem { label: string; okLabel: string; count: number; path: string; Icon: LucideIcon; color: string; perm: string }
+
+// A store selling physical products with no active shipping zone can't take a single order: checkout has no shipping
+// option to offer. Shown only once the zone list has loaded and is genuinely empty (never on a failed fetch).
+function NoShippingZoneBanner({ storeId, sellsPhysical }: { storeId: string; sellsPhysical: boolean }) {
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    if (!sellsPhysical) return;
+    let cancelled = false;
+    apiListStoreShippingZones(storeId, 'shipping')
+      .then(r => { if (!cancelled && Array.isArray(r.data)) setMissing(!r.data.some(z => z.status === 'active')); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [storeId, sellsPhysical]);
+  if (!missing) return null;
+  return (
+    <div className="px-4 lg:px-7 pt-4">
+      <Link to={`/store/${storeId}/shipping`} className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] hover:bg-red-100">
+        <span><b className="text-red-700">Customers can't check out yet.</b> <span className="text-slate">You sell physical products but have no active shipping zone, so buyers see "no shipping method available". Add one now.</span></span>
+        <span className="font-semibold text-red-700 whitespace-nowrap">Add shipping zone</span>
+      </Link>
+    </div>
+  );
+}
 
 function NeedsAttentionCard({ storeId, lowStockCount, pendingOrdersCount, unpaidDeliveredCount, openReturnsCount, openDisputeCount, highRiskOrderCount, awaitingCaptureCount }: {
   storeId: string; lowStockCount: number; pendingOrdersCount: number; unpaidDeliveredCount: number; openReturnsCount: number; openDisputeCount: number; highRiskOrderCount: number; awaitingCaptureCount: number;
@@ -1077,6 +1101,8 @@ export default function StoreDashboard() {
           </Link>
         </div>
       )}
+
+      {!staff && <NoShippingZoneBanner storeId={storeId} sellsPhysical={(store?.productTypes ?? []).includes('physical_products')} />}
 
       {/* One-time nudge on first dashboard landing — see useTestimonialPrompt's own doc comment. */}
       {testimonialPrompt.show && !staff && (

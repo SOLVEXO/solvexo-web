@@ -5,7 +5,7 @@ import { SettingsCard, SettingsGroupLabel } from '@/components/comman/settings';
 import { currencySymbol, fmt2 } from '@/utils/currency';
 import { useToast } from '@/contexts/ToastContext';
 import { MOVE_STEPS, type MoveReport, type ShopifyMove, type ShopifyMoveApi } from '@/api/services/shopifyMigration';
-import { ErrorText, LoadFailed, MoveInvitesCard, MoveProblemsCard, MoveProgressCard, MoveReportCard, Note, SwitchoverGuideCard } from '@/features/store-move/MoveParts';
+import { ErrorText, LoadFailed, MoveHealthCard, MoveInvitesCard, MoveProblemsCard, MoveProgressCard, MoveReportCard, Note, SwitchoverGuideCard } from '@/features/store-move/MoveParts';
 import { errMsg, fmt, type MoveReportView } from '@/features/store-move/moveUtils';
 
 const toReportView = (r: MoveReport): MoveReportView => ({
@@ -102,6 +102,7 @@ export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveAp
         </div>
       </SettingsCard>
 
+      {hasRun && <MoveHealthCard health={move} sourceName="Shopify" forSeller={forSeller} />}
       {hasRun && <MoveProgressCard steps={MOVE_STEPS} move={move} running={running} stuck={stuck} forSeller={forSeller} pollFailed={pollFailed} />}
       {hasRun && !running && (
         <MoveReportCard

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { AlertCircle, BarChart3, CheckCircle2, Download, Globe, ListChecks, Loader2, Mail, TriangleAlert } from 'lucide-react';
+import { AlertCircle, BarChart3, CheckCircle2, Download, Globe, ListChecks, Loader2, Mail, RefreshCw, TriangleAlert } from 'lucide-react';
 import { Badge, Button, Modal, Table, type TableColumn } from '@/components/comman/ui';
 import { SettingsCard } from '@/components/comman/settings';
 import { useToast } from '@/contexts/ToastContext';
@@ -26,6 +26,50 @@ export function Note({ children }: { children: ReactNode }) {
       <TriangleAlert size={14} className="mt-0.5 shrink-0 text-brand-orange" />
       <span>{children}</span>
     </div>
+  );
+}
+
+/** What the server reports next to a move: whether the automatic sync is on, and whether buyers can check out. */
+export interface MoveHealthView {
+  sync?: { syncedUpTo: string | null; auto: boolean; switchedOver: boolean; sourceHost: string | null };
+  checkout?: { physicalProducts: number; shippingZones: number; ready: boolean };
+}
+
+/**
+ * "Is this store really in step with the old shop?": when it was last brought up to date, whether new orders keep
+ * coming over by themselves, and (the usual reason a moved store sells nothing) whether it has a shipping zone.
+ */
+export function MoveHealthCard({ health, sourceName, forSeller }: { health: MoveHealthView; sourceName: string; forSeller: boolean }) {
+  const { sync, checkout } = health;
+  if (!sync && !checkout) return null;
+  const upTo = sync?.syncedUpTo ? when(sync.syncedUpTo) : null;
+  const noCheckout = !!checkout && !checkout.ready;
+  return (
+    <SettingsCard
+      title="Sync and checkout"
+      tone={noCheckout || sync?.switchedOver ? 'danger' : 'default'}
+      icon={<RefreshCw size={14} />}
+      description={upTo ? `Orders and customers are up to date as of ${upTo}.` : undefined}
+    >
+      <div className="flex flex-col gap-3">
+        {noCheckout && (
+          <Note>
+            <strong>{forSeller ? 'Your buyers cannot check out yet.' : 'Buyers cannot check out yet.'}</strong> The store has {checkout!.physicalProducts.toLocaleString()} physical product(s) but no shipping zone, so checkout stops at “no shipping method available”.
+            Shipping zones are not brought over by the move: add one in Settings → Shipping (for example a flat rate for your country).
+          </Note>
+        )}
+        {sync?.switchedOver ? (
+          <Note>
+            {sync.sourceHost} now points to Solvexo, so new orders arrive here directly and the automatic sync is off.
+            Orders placed on the old {sourceName} site after {upTo ?? 'the move'} are not here: get them from the old site (connect again using its temporary address from the hosting company, then run “Catch up”), or add them by hand.
+          </Note>
+        ) : sync?.auto ? (
+          <p className="m-0 text-[12.5px] text-charcoal leading-relaxed">Automatic sync is on: new orders and customers from {sourceName} come over about every 30 minutes until {forSeller ? 'you disconnect or switch your address to Solvexo' : 'it is disconnected or the address is switched to Solvexo'}. Products are not changed by it.</p>
+        ) : (
+          <p className="m-0 text-[12.5px] text-slate leading-relaxed">Automatic sync is off: it needs a finished move with {sourceName} connected through its API.</p>
+        )}
+      </div>
+    </SettingsCard>
   );
 }
 

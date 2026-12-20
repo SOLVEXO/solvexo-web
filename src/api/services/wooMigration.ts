@@ -2,12 +2,12 @@ import client from '../client';
 import type { InvitePreview, MoveInvites, MoveListCommon, MoveProblem, MoveStartedBy, MoveStatus, MoveStep } from './storeMove';
 
 /** Move from WordPress (WooCommerce): seller Settings → Move from WordPress; Super Admin acts for a store with sales.manage. */
-export type WooStepId = 'products' | 'collections' | 'customers' | 'orders' | 'pages' | 'blogs' | 'redirects' | 'discounts';
+export type WooStepId = 'products' | 'collections' | 'customers' | 'orders' | 'pages' | 'blogs' | 'redirects' | 'discounts' | 'shipping';
 /** In the order the server runs them. */
 export const WOO_MOVE_STEPS: { id: WooStepId; label: string }[] = [
   { id: 'products', label: 'Products' }, { id: 'collections', label: 'Categories' }, { id: 'customers', label: 'Customers' },
   { id: 'orders', label: 'Order history' }, { id: 'pages', label: 'Pages' }, { id: 'blogs', label: 'Blog posts' },
-  { id: 'redirects', label: 'Old links' }, { id: 'discounts', label: 'Coupons' },
+  { id: 'redirects', label: 'Old links' }, { id: 'discounts', label: 'Coupons' }, { id: 'shipping', label: 'Shipping zones' },
 ];
 
 export type WooUploadKind = 'products_csv' | 'wordpress_xml';
@@ -48,6 +48,8 @@ export interface WooMove {
   wooTotals?: { orders: number; sales: Record<string, number> } | null;
   invites?: MoveInvites | null;
   canCatchUp?: boolean;
+  sync?: { syncedUpTo: string | null; auto: boolean; switchedOver: boolean; sourceHost: string | null };
+  checkout?: { physicalProducts: number; shippingZones: number; ready: boolean };
   storeCurrency: string | null;
 }
 export interface WooMoveReport {

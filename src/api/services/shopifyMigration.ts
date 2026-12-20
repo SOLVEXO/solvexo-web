@@ -4,11 +4,11 @@ import type { InvitePreview, MoveStep } from './storeMove';
 export type { InvitePreview, MoveStep } from './storeMove';
 
 /** Move from Shopify (seller Settings → Move from Shopify; Super Admin acts for a store with sales.manage). */
-export type MoveStepId = 'products' | 'collections' | 'customers' | 'orders' | 'pages' | 'blogs' | 'redirects' | 'discounts' | 'giftCards';
+export type MoveStepId = 'products' | 'collections' | 'customers' | 'orders' | 'pages' | 'blogs' | 'redirects' | 'discounts' | 'giftCards' | 'shipping';
 export const MOVE_STEPS: { id: MoveStepId; label: string }[] = [
   { id: 'products', label: 'Products' }, { id: 'collections', label: 'Collections' }, { id: 'customers', label: 'Customers' },
   { id: 'orders', label: 'Order history' }, { id: 'pages', label: 'Pages' }, { id: 'blogs', label: 'Blog posts' }, { id: 'redirects', label: 'Old links' },
-  { id: 'discounts', label: 'Discount codes' }, { id: 'giftCards', label: 'Gift cards' },
+  { id: 'discounts', label: 'Discount codes' }, { id: 'giftCards', label: 'Gift cards' }, { id: 'shipping', label: 'Shipping zones' },
 ];
 export interface ShopifyMove {
   connected: boolean;
@@ -26,6 +26,8 @@ export interface ShopifyMove {
   startedAt?: string | null; finishedAt?: string | null; syncedFrom?: string | null; error?: string | null;
   startedBy?: { kind: 'seller' | 'admin'; name: string | null } | null;
   storeCurrency?: string | null;
+  sync?: { syncedUpTo: string | null; auto: boolean; switchedOver: boolean; sourceHost: string | null };
+  checkout?: { physicalProducts: number; shippingZones: number; ready: boolean };
   shopifyTotals?: { orders: number; sales: Record<string, number> } | null;
   invites?: { status: 'queued' | 'sending' | 'done' | 'failed'; total: number; sent: number; failed: number; startedAt: string | null; finishedAt: string | null; error?: string | null } | null;
 }
