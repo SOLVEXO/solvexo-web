@@ -741,7 +741,7 @@ export function StoreInventory({ embedded = false }: { embedded?: boolean } = {}
             <div className="px-5 pt-4 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <p className="text-[14px] font-bold text-charcoal shrink-0">All Stock (per SKU)</p>
               <div className="flex items-center gap-2 sm:ml-auto">
-                <Select value={statusFilter} onChange={e => { setStatusFilter(e.target.value as StockLineStatusFilter | ''); setPage(1); }} wrapperClassName="w-fit shrink-0">
+                <Select value={statusFilter} onChange={e => { setStatusFilter(e.target.value as StockLineStatusFilter | ''); setPage(1); }} variant="filter" wrapperClassName="shrink-0">
                   <option value="">All Status</option>
                   <option value="in_stock">In Stock</option>
                   <option value="low_stock">Low Stock</option>
