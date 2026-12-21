@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import client from '@/api/client';
 import { errorMessage } from '@/api/errorMessage';
 import { can } from '@/hooks/auth/useCan';
 import { Badge, Button, Card, Input } from '@/components/comman/ui';
+import { cameraScanSupported, useCodeScanner } from '@/hooks/useCodeScanner';
 
 interface Ticket { id: string; code: string; seq: number; productName: string; holder: string | null; startsAt: string | null; venue: string | null; status: 'issued' | 'used' | 'void'; usedAt: string | null }
 interface Result { result: 'ok' | 'already_used' | 'void' | 'not_found'; ticket?: Ticket }
@@ -27,6 +28,9 @@ export function TicketsTab({ storeId }: { storeId: string }) {
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const limit = 20;
+  const [cameraOn, setCameraOn] = useState(false);
+  const busyRef = useRef(false);
+  const supportsCamera = cameraScanSupported();
 
   const load = useCallback(async () => {
     try {
@@ -36,15 +40,17 @@ export function TicketsTab({ storeId }: { storeId: string }) {
   }, [base, page]);
   useEffect(() => { void load(); }, [load]);
 
-  async function checkIn() {
-    if (!code.trim()) return;
-    setBusy(true); setScanError(null);
+  async function checkIn(value: string = code) {
+    if (!value.trim() || busyRef.current) return;
+    busyRef.current = true; setBusy(true); setScanError(null);
     try {
-      const res = (await client.post(`${base}/check-in`, { code })) as Result;
+      const res = (await client.post(`${base}/check-in`, { code: value })) as Result;
       setLast(res); setCode('');
+      if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(res.result === 'ok' ? 80 : [120, 60, 120]);
       void load();
-    } catch (e) { setScanError(errorMessage(e, 'Check-in failed')); } finally { setBusy(false); }
+    } catch (e) { setScanError(errorMessage(e, 'Check-in failed')); } finally { busyRef.current = false; setBusy(false); }
   }
+  const { videoRef, error: cameraError } = useCodeScanner({ active: cameraOn, onCode: (c) => { void checkIn(c); } });
   async function undo(id: string) {
     try { await client.post(`${base}/${id}/undo`, {}); setLast(null); void load(); } catch (e) { setScanError(errorMessage(e, 'Could not undo')); }
   }
@@ -59,6 +65,14 @@ export function TicketsTab({ storeId }: { storeId: string }) {
             <div className="min-w-[240px] flex-1"><Input label="Ticket code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="TK-XXXX-XXXX-XXXX" autoFocus /></div>
             <Button type="submit" disabled={busy || !code.trim()}>{busy ? 'Checking...' : 'Check in'}</Button>
           </form>
+          {supportsCamera && (
+            <div className="mt-3 flex flex-col gap-2">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setCameraOn((v) => !v)}>{cameraOn ? 'Stop camera' : 'Scan with camera'}</Button>
+              {cameraOn && <video ref={videoRef} playsInline muted aria-label="Camera preview" className="w-full max-h-[260px] rounded-lg bg-black object-cover" />}
+              {cameraOn && <p className="m-0 text-[12px] text-slate">Keep the camera open: every ticket it sees is checked in one after another.</p>}
+              {cameraError && <p role="alert" className="m-0 text-[12.5px] text-error">{cameraError}</p>}
+            </div>
+          )}
           {scanError && <p role="alert" className="mt-2 text-[13px] text-error">{scanError}</p>}
           {last && (
             <div role="status" className="mt-3 rounded-xl border border-bone p-3">
