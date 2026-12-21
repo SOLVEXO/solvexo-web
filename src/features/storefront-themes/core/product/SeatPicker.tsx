@@ -6,7 +6,7 @@ import { TokenStorage } from '@/api/services/auth';
 import { useCartContext } from '@/contexts/CartContext';
 import { ts } from '../../../../utils/tStatic';
 
-interface Section { id: string; name: string; rows: number; seatsPerRow: number }
+interface Section { id: string; name: string; rows: number; seatsPerRow: number; price?: number | null }
 interface MapData { sections: Section[]; taken: string[]; mine: string[]; maxPerOrder: number }
 
 /** Plain, theme-neutral seat chooser for an event with a seat map. Renders nothing for any other product.
@@ -61,7 +61,7 @@ export function SeatPicker({ product, variantId, storeId }: { product: any; vari
       <p className="m-0 text-sm font-medium">{ts('product.seatMap', 'Choose your seats')}</p>
       {sections.map((s) => (
         <div key={s.id} className="flex flex-col gap-1">
-          <p className="m-0 text-xs opacity-70">{s.name}</p>
+          <p className="m-0 text-xs opacity-70">{s.name}{s.price ? ` · ${formatPrice(s.price, product?.currency ?? product?.variants?.[0]?.currency)}` : ''}</p>
           <div className="overflow-x-auto">
             <div className="inline-flex flex-col gap-1">
               {Array.from({ length: s.rows }, (_, r) => (
@@ -100,4 +100,8 @@ export function SeatPicker({ product, variantId, storeId }: { product: any; vari
       {msg && <p role="alert" className="m-0 text-xs">{msg}</p>}
     </div>
   );
+}
+
+function formatPrice(n: number, currency?: string): string {
+  try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 2 }).format(n); } catch { return String(n); }
 }
