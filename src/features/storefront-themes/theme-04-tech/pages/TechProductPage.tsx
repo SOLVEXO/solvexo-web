@@ -1,3 +1,4 @@
+import { SeatPicker } from '../../core/product/SeatPicker';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { MembersOnlyNote, PayWhatYouWantField, usePayWhatYouWant } from '../../core/product/payWhatYouWant';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
@@ -278,6 +279,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />
           {!pw.enabled && !wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ accent: t.colors.ink, radius: 10 }} />}
           <MembersOnlyNote product={detail?.product} />
+          <SeatPicker product={detail?.product} variantId={variant?._id} storeId={String(store.storeId)} />
 <PayWhatYouWantField pw={pw} currency={String(variant.currency ?? store.baseCurrency ?? '')} />
           <TechButton block disabled={!canBuy || pw.invalid} loading={busy} onClick={() => add(false)}><ShoppingCart size={16} aria-hidden />{!canBuy ? (own('soldOutLabel') ?? addLabel) : pre ? (own('preorderLabel') ?? addLabel) : (own('addToCartLabel') ?? addLabel)}</TechButton>
         </div>

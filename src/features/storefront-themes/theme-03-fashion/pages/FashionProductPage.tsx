@@ -1,3 +1,4 @@
+import { SeatPicker } from '../../core/product/SeatPicker';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
 import { useProductReviews } from '../../core/hooks/useProductReviews';
@@ -310,6 +311,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
               <a href="/memberships" className="mt-1 inline-block font-medium underline">{tr('product.membersOnlyJoin', 'See membership plans')}</a>
             </div>
           )}
+          <SeatPicker product={detail.product} variantId={variant?._id} storeId={String(store.storeId)} />
           {pwyw && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="fx-pwyw" className="text-sm font-medium">{tr('product.nameYourPrice', 'Name your price')} ({String(variant.currency ?? store.baseCurrency ?? '')})</label>

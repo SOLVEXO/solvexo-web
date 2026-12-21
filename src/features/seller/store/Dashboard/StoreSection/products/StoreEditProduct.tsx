@@ -23,7 +23,7 @@ import { CustomLevelInput } from './CustomLevelInput';
 import { useStoreCategoryTree } from '@/hooks/store/useStoreCategoryTree';
 import { ImageUpload, DateTimePickerModal, SkeletonBox } from '@/components/comman/ui';
 import { DigitalVersionsEditor } from './DigitalVersionsEditor';
-import { TicketFields, ticketPayload, ticketStartsAtInput } from './TicketFields';
+import { TicketFields, ticketPayload, ticketStartsAtInput, seatSectionsInput, type SeatSectionForm } from './TicketFields';
 import { DigitalBundleFields } from './DigitalBundleFields';
 import { DigitalFilesEditor,DigitalDeliveryFields, DigitalLinksEditor, LicenseKeyFields } from './DigitalFilesEditor';
 import { filesPayload, linksFromServer, linksPayload, rowsFromServer, type AccessLinkRow, type DigitalFileRow } from './digitalFiles';
@@ -131,7 +131,7 @@ const blankDig = {
   pwywEnabled: false, pwywMin: '',
   offers: [] as TierRow[],
   licenseEnabled: false, licenseLimit: '1',
-  downloadLimit: 'unlimited', linkExpiryDays: '', copiesLimit: '', bundleProductIds: [] as string[], ticketEnabled: false, ticketStartsAt: '', ticketVenue: '',
+  downloadLimit: 'unlimited', linkExpiryDays: '', copiesLimit: '', bundleProductIds: [] as string[], ticketEnabled: false, ticketStartsAt: '', ticketVenue: '', ticketSeats: [] as SeatSectionForm[],
   pdfStampingEnabled: false, licenseType: 'personal' as LicenseType,
   buyerDeliveryMessage: '', educationLevel: '' as EducationLevel | '', customLevel: '',
   previewEnabled: false,
@@ -229,6 +229,7 @@ function digFromEntry(p: StoreProduct, v: ProductVariant): DigForm {
     ticketEnabled: !!d?.ticket?.enabled,
     ticketStartsAt: ticketStartsAtInput(d?.ticket?.startsAt),
     ticketVenue: d?.ticket?.venue ?? '',
+    ticketSeats: seatSectionsInput(d?.ticket?.seatSections),
     pdfStampingEnabled: d?.pdfStampingEnabled ?? false,
     licenseType: (d?.licenseType as LicenseType) ?? 'personal',
     buyerDeliveryMessage: d?.buyerDeliveryMessage ?? '',
@@ -468,7 +469,7 @@ export default function StoreEditProduct() {
           compareAtPrice: dig.compareAtPrice ? Number(dig.compareAtPrice) : null,
           templateKey,
           complementaryProductIds: complementaryReady ? complementaryIds : undefined,
-          digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue }), pdfStampingEnabled: dig.pdfStampingEnabled, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileIndex: 0 } },
+          digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue, seats: dig.ticketSeats }), pdfStampingEnabled: dig.pdfStampingEnabled, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileIndex: 0 } },
         });
         updateCachedProduct(storeId, productId, { product: res.data.product, variant: res.data.variant });
       }
@@ -700,7 +701,7 @@ export default function StoreEditProduct() {
                 )}
                 <KeyStockFields enabled={dig.keyStock} onEnabled={v => sd('keyStock', v)} storeId={storeId} productId={productId} />
                 <DigitalBundleFields storeId={storeId} productId={productId} value={dig.bundleProductIds} onChange={v => sd('bundleProductIds', v)} />
-                <TicketFields value={{ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue }} onChange={t => { sd('ticketEnabled', t.enabled); sd('ticketStartsAt', t.startsAt); sd('ticketVenue', t.venue); }} />
+                <TicketFields value={{ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue, seats: dig.ticketSeats }} onChange={t => { sd('ticketEnabled', t.enabled); sd('ticketStartsAt', t.startsAt); sd('ticketVenue', t.venue); sd('ticketSeats', t.seats); }} />
                 <F label="License Type">
                   <div className="flex gap-2 mt-0.5 flex-wrap">
                     {(pType === 'educational'

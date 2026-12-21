@@ -5,7 +5,7 @@ import { can } from '@/hooks/auth/useCan';
 import { Badge, Button, Card, Input } from '@/components/comman/ui';
 import { cameraScanSupported, useCodeScanner } from '@/hooks/useCodeScanner';
 
-interface Ticket { id: string; code: string; seq: number; productName: string; holder: string | null; startsAt: string | null; venue: string | null; status: 'issued' | 'used' | 'void'; usedAt: string | null }
+interface Ticket { id: string; code: string; seq: number; productName: string; holder: string | null; startsAt: string | null; venue: string | null; seat?: string | null; status: 'issued' | 'used' | 'void'; usedAt: string | null }
 interface Result { result: 'ok' | 'already_used' | 'void' | 'not_found'; ticket?: Ticket }
 
 const MESSAGE: Record<Result['result'], { text: string; tone: string }> = {
@@ -108,7 +108,7 @@ export function TicketsTab({ storeId }: { storeId: string }) {
           {rows?.map((t) => (
             <li key={t.id} className="flex items-center gap-3 py-2 text-[13px]">
               <div className="min-w-0 flex-1">
-                <p className="m-0 truncate font-medium">{t.productName} · Ticket {t.seq}</p>
+                <p className="m-0 truncate font-medium">{t.productName} · Ticket {t.seq}{t.seat ? ` · ${t.seat}` : ''}</p>
                 <p className="m-0 text-slate">{t.holder ?? 'Guest'} · <code>{t.code}</code></p>
               </div>
               {canCheckIn && t.status !== 'void' && <button type="button" disabled={mailing === t.id} onClick={() => void resend(t.id)} className="text-[12px] underline text-slate disabled:opacity-50">{mailing === t.id ? 'Sending...' : 'Resend e-mail'}</button>}

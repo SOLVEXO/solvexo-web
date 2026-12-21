@@ -6,7 +6,7 @@ import client from '@/api/client';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { TokenStorage } from '@/api/services/auth';
 
-interface Row { id: string; code: string; seq: number; productName: string; holder: string | null; startsAt: string | null; venue: string | null; status: 'issued' | 'used' | 'void' }
+interface Row { id: string; code: string; seq: number; productName: string; holder: string | null; startsAt: string | null; venue: string | null; seat?: string | null; status: 'issued' | 'used' | 'void' }
 
 /** Theme-neutral "My tickets" page (route key `tickets`): one card per ticket with a QR code the door staff scan. */
 export function DefaultTicketsPage() {
@@ -71,6 +71,7 @@ export function DefaultTicketsPage() {
               <p className="m-0 text-base font-semibold">{r.productName}</p>
               {when(r.startsAt) && <p className="m-0 mt-1 opacity-80">{when(r.startsAt)}</p>}
               {r.venue && <p className="m-0 opacity-80">{r.venue}</p>}
+              {r.seat && <p className="m-0 font-medium">{r.seat}</p>}
               <p className="m-0 mt-2 opacity-70">{r.holder ? `${r.holder} · ` : ''}Ticket {r.seq}</p>
               <code className="mt-1 block font-mono select-all">{r.code}</code>
               <p className={`m-0 mt-2 font-medium ${r.status === 'issued' ? '' : 'opacity-70'}`}>{r.status === 'issued' ? 'Valid' : r.status === 'used' ? 'Already used' : 'Cancelled (refunded)'}</p>

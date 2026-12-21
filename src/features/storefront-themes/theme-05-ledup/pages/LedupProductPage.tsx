@@ -1,3 +1,4 @@
+import { SeatPicker } from '../../core/product/SeatPicker';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { MembersOnlyNote, PayWhatYouWantField, usePayWhatYouWant } from '../../core/product/payWhatYouWant';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
@@ -288,6 +289,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
 
             {!pw.enabled && !wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ radius: 20 }} />}
             <MembersOnlyNote product={detail?.product} />
+          <SeatPicker product={detail?.product} variantId={variant?._id} storeId={String(store.storeId)} />
 {!wholesale.locked && <PayWhatYouWantField pw={pw} currency={String(variant.currency ?? store.baseCurrency ?? '')} />}
             {!wholesale.locked && <div className="mt-4 flex flex-wrap items-center gap-4">
               <div className="flex items-center rounded-full border border-stone-300 bg-white px-3 py-1.5">
