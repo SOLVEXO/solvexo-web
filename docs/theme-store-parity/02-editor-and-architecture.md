@@ -55,8 +55,8 @@ Weights: core = 2 points, common = 1, edge = 1. Score per row: DONE 1, PARTIAL 0
 
 Counting core rows double:
 
-- Area A: 19 rows. DONE 11, PARTIAL 5, MISSING 3 (A5 A8 A16... see table; A18/A19 are edge N/A in practice).
-- Area B: 18 rows. DONE 15, PARTIAL 3, MISSING 0.
+- Area A: 19 rows. DONE 9, PARTIAL 5 (A6 A7 A10 A12 A13), MISSING 5 (A5 A8 A16 A18 A19; A18/A19 need a public app platform, so they are edge).
+- Area B: 18 rows. DONE 16, PARTIAL 2 (B14 B17), MISSING 0.
 
 The merchant-facing editor (B) is much closer to Shopify than the owner's "40 %" feeling. The real gaps are structural, in A: **no nested blocks (A5), header/footer are not sections (A7), no theme-update-safe settings schema (A16), colour schemes only built in for Gravity (A10), shallow dynamic sources (A12).** These four are the Phase 3 / Phase 6 work.
 
