@@ -1620,6 +1620,8 @@
     "nameYourPrice": "Tentukan harga Anda",
     "minPriceError": "Masukkan minimal {{min}}",
     "minPriceHelp": "Bayar sesuai keinginan, minimal {{min}}",
+    "membersOnly": "Khusus anggota: tersedia untuk anggota {{plan}}.",
+    "membersOnlyJoin": "Lihat paket keanggotaan",
     "quantityOffers": "Penawaran jumlah",
     "savePct": "HEMAT {{pct}}%",
     "saveUpTo": "Hemat hingga {{pct}}%"

@@ -1620,6 +1620,8 @@
     "nameYourPrice": "원하는 가격을 정하세요",
     "minPriceError": "최소 {{min}} 이상 입력하세요",
     "minPriceHelp": "원하는 만큼 지불하세요(최소 {{min}})",
+    "membersOnly": "회원 전용: {{plan}} 회원에게 제공됩니다.",
+    "membersOnlyJoin": "멤버십 플랜 보기",
     "quantityOffers": "수량 할인",
     "savePct": "{{pct}}% 절약",
     "saveUpTo": "최대 {{pct}}% 절약"

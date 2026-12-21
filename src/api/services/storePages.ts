@@ -57,6 +57,8 @@ export interface StorePageData {
   showInNav:       boolean;
   showInFooter:    boolean;
   policyType:      StorePagePolicyType | null;
+  /** Id of the membership plan that unlocks this page (null = public). */
+  requiresPlan?:   string | null;
   createdAt:       string;
   updatedAt:       string;
 }
@@ -70,6 +72,8 @@ export interface PublicPageSummary {
   showInNav:    boolean;
   showInFooter: boolean;
   policyType:   StorePagePolicyType | null;
+  /** True when only members can read the page (the plan itself stays on the server). */
+  membersOnly?: boolean;
 }
 
 // ── Seller ───────────────────────────────────────────────────────────────────
@@ -90,7 +94,7 @@ export function apiCreateStorePage(storeId: string, payload: { title: string; sl
   return client.post<never, ApiResponse<StorePageData>>(ENDPOINTS.STORE_PAGES.CREATE(storeId), payload);
 }
 
-export function apiUpdateStorePage(storeId: string, pageId: string, payload: Partial<{ title: string; slug: string; seo: Partial<StorePageSeo>; showInNav: boolean; showInFooter: boolean; policyType: StorePagePolicyType | null; publishAt: string | null }>) {
+export function apiUpdateStorePage(storeId: string, pageId: string, payload: Partial<{ title: string; slug: string; seo: Partial<StorePageSeo>; showInNav: boolean; showInFooter: boolean; policyType: StorePagePolicyType | null; requiresPlan: string | null; publishAt: string | null }>) {
   return client.patch<never, ApiResponse<StorePageData>>(ENDPOINTS.STORE_PAGES.UPDATE(storeId, pageId), payload);
 }
 

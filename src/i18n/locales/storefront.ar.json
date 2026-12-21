@@ -1632,6 +1632,8 @@
     "nameYourPrice": "حدد سعرك",
     "minPriceError": "أدخل {{min}} على الأقل",
     "minPriceHelp": "ادفع ما تشاء، الحد الأدنى {{min}}",
+    "membersOnly": "للأعضاء فقط: متاح لأعضاء {{plan}}.",
+    "membersOnlyJoin": "عرض خطط العضوية",
     "quantityOffers": "عروض الكمية",
     "savePct": "وفّر {{pct}}%",
     "saveUpTo": "وفّر حتى {{pct}}%"

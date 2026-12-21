@@ -1644,6 +1644,8 @@
     "nameYourPrice": "Fixez votre prix",
     "minPriceError": "Saisissez au moins {{min}}",
     "minPriceHelp": "Payez ce que vous voulez, minimum {{min}}",
+    "membersOnly": "Réservé aux membres : disponible pour les membres de {{plan}}.",
+    "membersOnlyJoin": "Voir les abonnements",
     "quantityOffers": "Offres de quantité",
     "savePct": "ÉCONOMISEZ {{pct}} %",
     "saveUpTo": "Économisez jusqu'à {{pct}} %"

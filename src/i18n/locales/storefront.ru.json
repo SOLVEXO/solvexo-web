@@ -1656,6 +1656,8 @@
     "nameYourPrice": "Назовите свою цену",
     "minPriceError": "Введите не менее {{min}}",
     "minPriceHelp": "Заплатите сколько хотите, минимум {{min}}",
+    "membersOnly": "Только для участников: доступно участникам {{plan}}.",
+    "membersOnlyJoin": "Посмотреть тарифы членства",
     "quantityOffers": "Скидки за количество",
     "savePct": "СКИДКА {{pct}}%",
     "saveUpTo": "Скидка до {{pct}}%"

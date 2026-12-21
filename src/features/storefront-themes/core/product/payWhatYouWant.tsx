@@ -27,6 +27,18 @@ export function sendToPriceChoice(e: { currentTarget: unknown }, product: { type
   return true;
 }
 
+/** "Members only" notice: shown when the product is sold to members of one plan (the server refuses the cart/checkout anyway). */
+export function MembersOnlyNote({ product }: { product: any }) {
+  const m = product?.membersOnly;
+  if (!m?.name) return null;
+  return (
+    <div role="note" className="my-3 rounded-lg border border-current/30 p-3 text-sm">
+      <p className="m-0">{ts('product.membersOnly', 'Members only: available to members of {{plan}}.', { plan: m.name })}</p>
+      <a href="/memberships" className="mt-1 inline-block font-medium underline">{ts('product.membersOnlyJoin', 'See membership plans')}</a>
+    </div>
+  );
+}
+
 /** Plain, theme-neutral input (inherits the page colours). Renders nothing when the product is not pay-what-you-want. */
 export function PayWhatYouWantField({ pw, currency }: { pw: PayWhatYouWant; currency?: string }) {
   if (!pw.enabled) return null;

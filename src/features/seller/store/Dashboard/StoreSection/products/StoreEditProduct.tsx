@@ -46,6 +46,7 @@ import { PackageDimensionsFields } from './PackageDimensionsFields';
 import { CustomsInformationFields } from './CustomsInformationFields';
 import { customsPayload, customsText } from './customsInfo';
 import { ShippingProfileField } from './ShippingProfileField';
+import { MembersOnlyField } from './MembersOnlyField';
 import { SellingOptionsField, initSellingOptions, sellingOptionsFromProduct, sellingOptionsPayload } from './SellingOptionsField';
 import { ProductVideoField } from './ProductVideoField';
 import { dimensionPayload, dimensionText } from './packageDimensions';
@@ -271,6 +272,7 @@ export default function StoreEditProduct() {
   const [templateKey,       setTemplateKey]       = useState('default');
   const [complementaryIds,  setComplementaryIds]  = useState<string[]>([]);
   const [complementaryReady, setComplementaryReady] = useState(false);
+  const [requiresPlan, setRequiresPlan] = useState('');
   const [phys,             setPhys]              = useState<PhysForm>(blankPhys);
   const [dig,               setDig]               = useState<DigForm>(blankDig);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
@@ -295,6 +297,7 @@ export default function StoreEditProduct() {
     setPType(p.productType);
     setVariantId(v._id || null);
     setTemplateKey(p.templateKey ?? 'default');
+    setRequiresPlan(p.requiresPlan ?? '');
     if (p.complementaryProductIds) { setComplementaryIds(p.complementaryProductIds); setComplementaryReady(true); }
     else {
       // A list/cache entry from before this field existed doesn't carry it — load the real value
@@ -379,6 +382,7 @@ export default function StoreEditProduct() {
           shippingProfileId: phys.shippingProfileId || null,
           supplierId: phys.supplierId || null,
           ...sellingOptionsPayload(phys.selling),
+          requiresPlan: requiresPlan || null,
         });
 
         // Reconcile the desired variant set (either the real matrix, or a
@@ -459,6 +463,7 @@ export default function StoreEditProduct() {
           scheduledAt: finalStatus === 'scheduled' ? dig.scheduledAt || null : null,
           price: Number(dig.price),
           payWhatYouWant: { enabled: dig.pwywEnabled, minPrice: dig.pwywEnabled ? Number(dig.pwywMin) || 0 : 0 },
+          requiresPlan: requiresPlan || null,
           quantityOffers: dig.pwywEnabled ? [] : tierRowsPayload(dig.offers),
           compareAtPrice: dig.compareAtPrice ? Number(dig.compareAtPrice) : null,
           templateKey,
@@ -951,6 +956,10 @@ export default function StoreEditProduct() {
               </div>
             </Modal>
           )}
+
+          <Card title="Who can buy">
+            <MembersOnlyField storeId={storeId} value={requiresPlan} onChange={setRequiresPlan} label="Who can buy this" hint="Everyone, or only members of one of your membership plans. Others can still see the product but cannot add it to the cart; they are told which plan to join." />
+          </Card>
 
           {/* Listing Status */}
           <Card title="Listing Status">

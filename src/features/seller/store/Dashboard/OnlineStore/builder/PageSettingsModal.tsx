@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal, Button, Field, Toggle, Select, DateTimeField } from '@/components/comman/ui';
 import { apiUpdateStorePage, type StorePageData, type StorePagePolicyType } from '@/api/services/storePages';
 import { MetafieldsEditor } from '../customize/MetafieldsEditor';
+import { MembersOnlyField } from '../../StoreSection/products/MembersOnlyField';
 
 const inp = 'w-full px-3 py-2 text-[13px] border border-bone rounded-lg text-charcoal bg-white outline-none';
 const textarea = `${inp} resize-none`;
@@ -43,6 +44,7 @@ export function PageSettingsModal({ page, storeId, onClose, onSaved }: {
   const [showInNav, setShowInNav] = useState(page.showInNav);
   const [showInFooter, setShowInFooter] = useState(page.showInFooter);
   const [policyType, setPolicyType] = useState<StorePagePolicyType | ''>(page.policyType ?? '');
+  const [requiresPlan, setRequiresPlan] = useState<string>(page.requiresPlan ?? '');
   // Shopify "Visibility → set visible date": local datetime string for the input.
   const toLocalInput = (iso?: string | null) => {
     if (!iso) return '';
@@ -71,7 +73,7 @@ export function PageSettingsModal({ page, storeId, onClose, onSaved }: {
         },
         showInNav,
         showInFooter,
-        ...(isHome ? {} : { policyType: policyType || null, publishAt: publishAt ? new Date(publishAt).toISOString() : null }),
+        ...(isHome ? {} : { policyType: policyType || null, requiresPlan: requiresPlan || null, publishAt: publishAt ? new Date(publishAt).toISOString() : null }),
       });
       onSaved(res.data);
       onClose();
@@ -164,6 +166,17 @@ export function PageSettingsModal({ page, storeId, onClose, onSaved }: {
                 {POLICY_TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </Select>
             </Field>
+          </div>
+        )}
+
+        {!isHome && (
+          <div className="border-t border-bone pt-3">
+            <MembersOnlyField
+              storeId={storeId} value={requiresPlan} onChange={setRequiresPlan}
+              label="Who can read this page"
+              hint="Everyone, or only members of one of your membership plans. Visitors who are not members see a short notice with a Join link; the page is left out of search engines and the sitemap."
+              disabled={!!policyType} disabledReason="A policy page (privacy, terms, refund, shipping) must stay public. Remove the policy type above to make it members-only."
+            />
           </div>
         )}
 

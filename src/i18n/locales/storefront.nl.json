@@ -1632,6 +1632,8 @@
     "nameYourPrice": "Bepaal je prijs",
     "minPriceError": "Voer minimaal {{min}} in",
     "minPriceHelp": "Betaal wat je wilt, minimaal {{min}}",
+    "membersOnly": "Alleen voor leden: beschikbaar voor leden van {{plan}}.",
+    "membersOnlyJoin": "Bekijk lidmaatschappen",
     "quantityOffers": "Hoeveelheidskorting",
     "savePct": "BESPAAR {{pct}}%",
     "saveUpTo": "Bespaar tot {{pct}}%"

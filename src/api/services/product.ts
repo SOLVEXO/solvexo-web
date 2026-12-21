@@ -133,6 +133,8 @@ export interface VariantInput {
 
 /** Vendor label + order quantity rules + pre-order (physical products). */
 export interface ProductSellingOptions {
+  /** "Members only": id of one of the store's membership plans (null / absent = sold to everyone). */
+  requiresPlan?: string | null;
   vendor?: string;
   /** The seller's own label on this product's card ("New", "Grade-3"). Empty = none. */
   cardBadgeText?: string;
@@ -224,6 +226,7 @@ export interface CreatePhysicalPayload extends ProductSellingOptions {
 }
 
 export interface CreateDigitalPayload {
+  requiresPlan?: string | null;
   quantityOffers?: { qty: number; label: string; type: 'percent' | 'fixed'; value: number }[];
   payWhatYouWant?: { enabled: boolean; minPrice: number };
   shortDescription?: string;
@@ -283,6 +286,7 @@ export interface EditPhysicalPayload extends ProductSellingOptions {
 }
 
 export interface EditDigitalPayload {
+  requiresPlan?: string | null;
   quantityOffers?: { qty: number; label: string; type: 'percent' | 'fixed'; value: number }[];
   payWhatYouWant?: { enabled: boolean; minPrice: number };
   productId:      string;

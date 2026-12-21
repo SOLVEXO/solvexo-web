@@ -1632,6 +1632,8 @@
     "nameYourPrice": "قیمت خود را تعیین کنید",
     "minPriceError": "حداقل {{min}} وارد کنید",
     "minPriceHelp": "هر مبلغی که می‌خواهید بپردازید، حداقل {{min}}",
+    "membersOnly": "فقط برای اعضا: برای اعضای {{plan}} در دسترس است.",
+    "membersOnlyJoin": "مشاهده طرح‌های عضویت",
     "quantityOffers": "تخفیف تعدادی",
     "savePct": "{{pct}}٪ صرفه‌جویی",
     "saveUpTo": "تا {{pct}}٪ صرفه‌جویی"

@@ -1620,6 +1620,8 @@
     "nameYourPrice": "自定价格",
     "minPriceError": "请至少输入 {{min}}",
     "minPriceHelp": "随意支付，最低 {{min}}",
+    "membersOnly": "仅限会员：{{plan}} 的会员可购买。",
+    "membersOnlyJoin": "查看会员方案",
     "quantityOffers": "数量优惠",
     "savePct": "立省 {{pct}}%",
     "saveUpTo": "最高立省 {{pct}}%"

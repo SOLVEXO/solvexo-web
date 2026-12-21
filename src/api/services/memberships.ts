@@ -14,6 +14,11 @@ const ME = '/api/memberships/me';
 export const apiCountStorePlans = (storeId: string) =>
   (client.get(`/api/memberships/store/${storeId}/plans`, { params: { page: 1, limit: 1 } }) as Promise<{ total: number }>).then(r => r.total ?? 0);
 
+export interface StorePlanOption { _id: string; name: string; status: 'active' | 'archived' }
+/** Seller side: the store's plans for a "Members only" picker (needs `members.manage`; rejects without it). */
+export const apiListStorePlans = (storeId: string) =>
+  (client.get(`/api/memberships/store/${storeId}/plans`, { params: { page: 1, limit: 100 } }) as Promise<{ items: StorePlanOption[] }>).then(r => (r.items ?? []).filter(p => p.status === 'active'));
+
 export const apiPublicPlans = (storeId: string) => client.get(`/api/public/memberships/${storeId}/plans`) as Promise<PublicPlan[]>;
 export const apiMyMemberships = (storeId: string) => client.get(ME, { params: { storeId } }) as Promise<MySubscription[]>;
 /** Starts an automatic card subscription: returns Stripe's hosted checkout link. */

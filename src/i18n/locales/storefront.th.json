@@ -1620,6 +1620,8 @@
     "nameYourPrice": "กำหนดราคาของคุณ",
     "minPriceError": "กรอกอย่างน้อย {{min}}",
     "minPriceHelp": "จ่ายตามที่ต้องการ ขั้นต่ำ {{min}}",
+    "membersOnly": "สำหรับสมาชิกเท่านั้น: สำหรับสมาชิกของ {{plan}}",
+    "membersOnlyJoin": "ดูแพ็กเกจสมาชิก",
     "quantityOffers": "ข้อเสนอตามจำนวน",
     "savePct": "ประหยัด {{pct}}%",
     "saveUpTo": "ประหยัดสูงสุด {{pct}}%"

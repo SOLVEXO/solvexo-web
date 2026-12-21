@@ -1632,6 +1632,8 @@
     "nameYourPrice": "Nenne deinen Preis",
     "minPriceError": "Gib mindestens {{min}} ein",
     "minPriceHelp": "Zahle, was du möchtest, mindestens {{min}}",
+    "membersOnly": "Nur für Mitglieder: verfügbar für Mitglieder von {{plan}}.",
+    "membersOnlyJoin": "Mitgliedschaften ansehen",
     "quantityOffers": "Mengenrabatte",
     "savePct": "{{pct}}% SPAREN",
     "saveUpTo": "Bis zu {{pct}}% sparen"

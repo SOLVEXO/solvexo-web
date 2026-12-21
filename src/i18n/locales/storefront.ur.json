@@ -1674,6 +1674,8 @@
     "nameYourPrice": "اپنی قیمت خود طے کریں",
     "minPriceError": "کم از کم {{min}} درج کریں",
     "minPriceHelp": "جتنا چاہیں ادا کریں، کم از کم {{min}}",
+    "membersOnly": "صرف اراکین کے لیے: {{plan}} کے اراکین کو دستیاب۔",
+    "membersOnlyJoin": "رکنیت کے پلان دیکھیں",
     "quantityOffers": "مقدار کی پیشکش",
     "savePct": "{{pct}}% بچت",
     "saveUpTo": "{{pct}}% تک بچت"

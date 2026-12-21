@@ -1620,6 +1620,8 @@
     "nameYourPrice": "Tentukan harga anda",
     "minPriceError": "Masukkan sekurang-kurangnya {{min}}",
     "minPriceHelp": "Bayar mengikut kemampuan anda, minimum {{min}}",
+    "membersOnly": "Untuk ahli sahaja: tersedia untuk ahli {{plan}}.",
+    "membersOnlyJoin": "Lihat pelan keahlian",
     "quantityOffers": "Tawaran kuantiti",
     "savePct": "JIMAT {{pct}}%",
     "saveUpTo": "Jimat sehingga {{pct}}%"

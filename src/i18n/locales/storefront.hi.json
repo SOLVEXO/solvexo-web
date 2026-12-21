@@ -1632,6 +1632,8 @@
     "nameYourPrice": "अपनी कीमत तय करें",
     "minPriceError": "कम से कम {{min}} दर्ज करें",
     "minPriceHelp": "जितना चाहें उतना दें, न्यूनतम {{min}}",
+    "membersOnly": "केवल सदस्यों के लिए: {{plan}} के सदस्यों को उपलब्ध।",
+    "membersOnlyJoin": "सदस्यता योजनाएँ देखें",
     "quantityOffers": "मात्रा ऑफ़र",
     "savePct": "{{pct}}% बचाएँ",
     "saveUpTo": "{{pct}}% तक बचाएँ"

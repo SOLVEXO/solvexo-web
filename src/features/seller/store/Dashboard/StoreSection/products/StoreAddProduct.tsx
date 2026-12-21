@@ -40,6 +40,7 @@ import { PackageDimensionsFields } from './PackageDimensionsFields';
 import { CustomsInformationFields } from './CustomsInformationFields';
 import { customsPayload } from './customsInfo';
 import { ShippingProfileField } from './ShippingProfileField';
+import { MembersOnlyField } from './MembersOnlyField';
 import { SellingOptionsField, initSellingOptions, sellingOptionsPayload } from './SellingOptionsField';
 import { ProductVideoField } from './ProductVideoField';
 import { dimensionPayload } from './packageDimensions';
@@ -155,6 +156,7 @@ export default function StoreAddProduct() {
   const [specValues, setSpecValues] = useState<Record<string, string>>({});
   const [error,             setError]             = useState('');
   const [nameError,         setNameError]         = useState('');
+  const [requiresPlan, setRequiresPlan] = useState('');
   const [phys,              setPhys]              = useState<PhysForm>(initPhys);
   const [dig,               setDig]               = useState<DigForm>(initDig);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
@@ -250,6 +252,7 @@ export default function StoreAddProduct() {
           shippingProfileId: phys.shippingProfileId || null,
           supplierId: phys.supplierId || null,
           ...sellingOptionsPayload(phys.selling),
+          requiresPlan: requiresPlan || null,
           variants,
         });
         addCachedProduct(storeId, { product: res.data.product, variant: res.data.defaultVariant });
@@ -267,6 +270,7 @@ export default function StoreAddProduct() {
           scheduledAt: finalStatus === 'scheduled' ? dig.scheduledAt || null : null,
           price: Number(dig.price), compareAtPrice: dig.compareAtPrice ? Number(dig.compareAtPrice) : null,
           payWhatYouWant: { enabled: dig.pwywEnabled, minPrice: dig.pwywEnabled ? Number(dig.pwywMin) || 0 : 0 },
+          requiresPlan: requiresPlan || null,
           quantityOffers: dig.pwywEnabled ? [] : tierRowsPayload(dig.offers),
           digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue }), pdfStampingEnabled: dig.pdfStampingEnabled, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileIndex: 0 } },
         });
@@ -734,6 +738,10 @@ export default function StoreAddProduct() {
               </div>
             </Modal>
           )}
+
+          <Card title="Who can buy">
+            <MembersOnlyField storeId={storeId} value={requiresPlan} onChange={setRequiresPlan} label="Who can buy this" hint="Everyone, or only members of one of your membership plans. Others can still see the product but cannot add it to the cart; they are told which plan to join." />
+          </Card>
 
           {/* Listing Status */}
           <Card title="Listing Status">

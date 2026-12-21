@@ -1632,6 +1632,8 @@
     "nameYourPrice": "Ange ditt pris",
     "minPriceError": "Ange minst {{min}}",
     "minPriceHelp": "Betala vad du vill, minst {{min}}",
+    "membersOnly": "Endast för medlemmar: tillgänglig för medlemmar i {{plan}}.",
+    "membersOnlyJoin": "Se medlemskap",
     "quantityOffers": "Mängdrabatter",
     "savePct": "SPARA {{pct}}%",
     "saveUpTo": "Spara upp till {{pct}}%"

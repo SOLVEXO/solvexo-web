@@ -304,6 +304,12 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
           {wholesalePrice && !wholesalePrice.available && wholesalePrice.error && <p role="alert" className="m-0 text-xs font-medium" style={{ color: t.colors.danger }}>{wholesalePrice.error}</p>}
           <BundleIncludes bundle={detail.bundle} ink={t.colors.ink} inkMuted={t.colors.inkMuted} />
           <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />
+          {detail.product.membersOnly?.name && (
+            <div role="note" className="my-3 rounded-lg p-3 text-sm" style={{ border: `1px solid ${t.colors.border}`, color: t.colors.ink }}>
+              <p className="m-0">{tr('product.membersOnly', 'Members only: available to members of {{plan}}.', { plan: detail.product.membersOnly.name })}</p>
+              <a href="/memberships" className="mt-1 inline-block font-medium underline">{tr('product.membersOnlyJoin', 'See membership plans')}</a>
+            </div>
+          )}
           {pwyw && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="fx-pwyw" className="text-sm font-medium">{tr('product.nameYourPrice', 'Name your price')} ({String(variant.currency ?? store.baseCurrency ?? '')})</label>

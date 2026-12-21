@@ -1620,6 +1620,8 @@
     "nameYourPrice": "Đặt giá của bạn",
     "minPriceError": "Nhập ít nhất {{min}}",
     "minPriceHelp": "Trả theo ý bạn, tối thiểu {{min}}",
+    "membersOnly": "Chỉ dành cho thành viên: dành cho thành viên của {{plan}}.",
+    "membersOnlyJoin": "Xem các gói thành viên",
     "quantityOffers": "Ưu đãi theo số lượng",
     "savePct": "TIẾT KIỆM {{pct}}%",
     "saveUpTo": "Tiết kiệm đến {{pct}}%"

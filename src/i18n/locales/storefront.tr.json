@@ -1632,6 +1632,8 @@
     "nameYourPrice": "Fiyatını belirle",
     "minPriceError": "En az {{min}} girin",
     "minPriceHelp": "İstediğiniz kadar ödeyin, en az {{min}}",
+    "membersOnly": "Yalnızca üyelere özel: {{plan}} üyeleri için geçerlidir.",
+    "membersOnlyJoin": "Üyelik planlarını gör",
     "quantityOffers": "Adet fırsatları",
     "savePct": "%{{pct}} TASARRUF",
     "saveUpTo": "%{{pct}}'e varan tasarruf"
