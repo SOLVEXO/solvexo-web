@@ -29,7 +29,7 @@ function injectMetadata(html, meta) {
     `<title>${escapeHtml(meta.title || 'Online Store')}</title>`,
     meta.description ? `<meta name="description" content="${escapeHtml(meta.description)}">` : '',
     meta.canonicalUrl ? `<link rel="canonical" href="${escapeHtml(meta.canonicalUrl)}">` : '',
-    ...(Array.isArray(meta.alternates) ? meta.alternates.map((a) => `<link rel="alternate" hreflang="${escapeHtml(a.hreflang)}" href="${escapeHtml(a.href)}">`) : []),
+    ...(Array.isArray(meta.alternates) ? meta.alternates.map((a) => `<link rel="alternate" data-seo-hreflang="1" hreflang="${escapeHtml(a.hreflang)}" href="${escapeHtml(a.href)}">`) : []),
     `<link rel="icon" href="${meta.favicon ? escapeHtml(sizedIcon(meta.favicon)) : BLANK_ICON}">`,
     `<meta name="robots" content="${meta.noindex ? 'noindex, nofollow' : 'index, follow'}">`,
     `<meta property="og:type" content="website">`,
@@ -42,7 +42,7 @@ function injectMetadata(html, meta) {
     `<meta name="twitter:card" content="${escapeHtml(meta.twitterCard || (meta.ogImage ? 'summary_large_image' : 'summary'))}">`,
     `<meta name="twitter:title" content="${escapeHtml(meta.ogTitle || meta.title || '')}">`,
     `<meta name="twitter:description" content="${escapeHtml(meta.ogDescription || meta.description || '')}">`,
-    ...(Array.isArray(meta.jsonLd) ? meta.jsonLd.map((schema) => `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`) : []),
+    ...(Array.isArray(meta.jsonLd) ? meta.jsonLd.map((schema) => `<script type="application/ld+json" data-sx-ld="server">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`) : []),
   ].filter(Boolean).join('\n    ');
 
   const withoutOldSeo = html

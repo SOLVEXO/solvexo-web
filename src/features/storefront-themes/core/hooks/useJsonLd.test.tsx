@@ -19,6 +19,16 @@ describe('useJsonLd', () => {
     expect(JSON.parse(el.textContent!).name).toBe('</script><b>x');
   });
 
+  it('replaces the server block of the same type, keeps the other types', () => {
+    document.head.innerHTML = '<script type="application/ld+json" data-sx-ld="server">{"@type":"Product","name":"Old"}</script><script type="application/ld+json" data-sx-ld="server">{"@type":"BreadcrumbList"}</script>';
+    const { unmount } = renderHook(() => useJsonLd('t4', { '@type': 'Product', name: 'New' }));
+    const blocks = Array.from(document.head.querySelectorAll('script[type="application/ld+json"]')).map(e => JSON.parse(e.textContent!));
+    expect(blocks.filter(b => b['@type'] === 'Product')).toEqual([{ '@type': 'Product', name: 'New' }]);
+    expect(blocks.filter(b => b['@type'] === 'BreadcrumbList')).toHaveLength(1);
+    unmount();
+    document.head.innerHTML = '';
+  });
+
   it('adds nothing while there is no data yet', () => {
     renderHook(() => useJsonLd('t3', null));
     expect(document.head.querySelector('script#ld-t3')).toBeNull();
