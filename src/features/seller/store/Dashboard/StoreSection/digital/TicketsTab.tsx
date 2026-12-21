@@ -27,6 +27,8 @@ export function TicketsTab({ storeId }: { storeId: string }) {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [mailNote, setMailNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [mailing, setMailing] = useState<string | null>(null);
   const limit = 20;
   const [cameraOn, setCameraOn] = useState(false);
   const busyRef = useRef(false);
@@ -51,6 +53,19 @@ export function TicketsTab({ storeId }: { storeId: string }) {
     } catch (e) { setScanError(errorMessage(e, 'Check-in failed')); } finally { busyRef.current = false; setBusy(false); }
   }
   const { videoRef, error: cameraError } = useCodeScanner({ active: cameraOn, onCode: (c) => { void checkIn(c); } });
+  const MAIL_RESULT: Record<string, { ok: boolean; text: string }> = {
+    sent: { ok: true, text: 'Ticket e-mail sent again.' },
+    disabled: { ok: false, text: 'Not sent: the "Tickets" e-mail is switched off in Settings -> Notifications.' },
+    skipped: { ok: false, text: 'Not sent: this buyer has no e-mail address (guest checkout without one).' },
+    failed: { ok: false, text: 'The e-mail could not be sent. Try again in a moment.' },
+  };
+  async function resend(id: string) {
+    setMailing(id); setMailNote(null);
+    try {
+      const res = (await client.post(`/api/digital/${storeId}/tickets/${id}/resend`, {})) as { result: string };
+      setMailNote(MAIL_RESULT[res.result] ?? { ok: false, text: 'Could not send.' });
+    } catch (e) { setMailNote({ ok: false, text: errorMessage(e, 'Could not send the e-mail') }); } finally { setMailing(null); }
+  }
   async function undo(id: string) {
     try { await client.post(`${base}/${id}/undo`, {}); setLast(null); void load(); } catch (e) { setScanError(errorMessage(e, 'Could not undo')); }
   }
@@ -85,6 +100,7 @@ export function TicketsTab({ storeId }: { storeId: string }) {
       )}
       <Card padding="md">
         <h3 className="m-0 mb-2 text-[14px] font-semibold">{`Tickets sold${total ? ` (${total})` : ''}`}</h3>
+        {mailNote && <p role="status" className={`mb-2 text-[13px] ${mailNote.ok ? 'text-success' : 'text-error'}`}>{mailNote.text}</p>}
         {error && <p role="alert" className="text-[13px] text-error">{error} <button type="button" className="underline" onClick={() => void load()}>Retry</button></p>}
         {rows === null && !error && <p className="text-[13px] text-slate">Loading...</p>}
         {rows?.length === 0 && !error && <p className="text-[13px] text-slate">No tickets sold yet. Switch on &quot;Sell as event ticket&quot; in a digital product.</p>}
@@ -95,6 +111,7 @@ export function TicketsTab({ storeId }: { storeId: string }) {
                 <p className="m-0 truncate font-medium">{t.productName} · Ticket {t.seq}</p>
                 <p className="m-0 text-slate">{t.holder ?? 'Guest'} · <code>{t.code}</code></p>
               </div>
+              {canCheckIn && t.status !== 'void' && <button type="button" disabled={mailing === t.id} onClick={() => void resend(t.id)} className="text-[12px] underline text-slate disabled:opacity-50">{mailing === t.id ? 'Sending...' : 'Resend e-mail'}</button>}
               <Badge color={t.status === 'issued' ? 'green' : t.status === 'used' ? 'gray' : 'red'} size="sm">{t.status === 'issued' ? 'Not used' : t.status === 'used' ? 'Checked in' : 'Void'}</Badge>
             </li>
           ))}

@@ -35,6 +35,30 @@ describe('TicketsTab check-in', () => {
     await waitFor(() => expect(screen.getByText(/do not let them in/i)).toBeInTheDocument());
   });
 
+  it('resends the e-mail for a ticket and tells the seller the outcome', async () => {
+    get.mockResolvedValue({ items: [{ ...ticket, status: 'issued' }], total: 1 });
+    post.mockResolvedValue({ result: 'sent' });
+    render(<TicketsTab storeId="s1" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Resend e-mail' }));
+    expect(await screen.findByText(/sent again/i)).toBeInTheDocument();
+    expect(post).toHaveBeenCalledWith('/api/digital/s1/tickets/t1/resend', {});
+  });
+
+  it('explains why a resend did not go out', async () => {
+    get.mockResolvedValue({ items: [{ ...ticket, status: 'issued' }], total: 1 });
+    post.mockResolvedValue({ result: 'disabled' });
+    render(<TicketsTab storeId="s1" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Resend e-mail' }));
+    expect(await screen.findByText(/switched off/i)).toBeInTheDocument();
+  });
+
+  it('offers no resend for a void ticket', async () => {
+    get.mockResolvedValue({ items: [{ ...ticket, status: 'void' }], total: 1 });
+    render(<TicketsTab storeId="s1" />);
+    await screen.findByText(/Void/);
+    expect(screen.queryByRole('button', { name: 'Resend e-mail' })).toBeNull();
+  });
+
   it('hides the camera button when the browser cannot scan', () => {
     render(<TicketsTab storeId="s1" />);
     expect(screen.queryByRole('button', { name: /scan with camera/i })).toBeNull();
