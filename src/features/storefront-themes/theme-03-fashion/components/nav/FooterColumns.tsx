@@ -179,7 +179,7 @@ export function FooterColumns({ tokens: k }: { tokens: FooterColumnTokens }) {
   const heading0: CSSProperties = hMode === 'uppercase'
     ? { ...k.heading, textTransform: 'none', letterSpacing: '.08em', fontSize: '13px' }
     : { ...k.heading, textTransform: 'none', letterSpacing: 'normal', fontSize: '14px' };
-  const heading: CSSProperties = { ...heading0, ...(opts.headingSize ? { fontSize: `${opts.headingSize}px` } : {}), ...(opts.headingWeight ? { fontWeight: opts.headingWeight } : {}) };
+  const heading: CSSProperties = { ...heading0, ...(opts.headingSize ? { fontSize: `clamp(${Math.max(11, Math.round(opts.headingSize * 0.8))}px, calc(${(opts.headingSize * 0.8).toFixed(1)}px + 0.35vw), ${opts.headingSize}px)` } : {}), ...(opts.headingWeight ? { fontWeight: opts.headingWeight } : {}) };
 
   /** Column heading; on phones (when the retailer allows it) it folds the column open/closed. */
   const fold = (id: string, rawTitle: ReactNode, children: ReactNode, key?: string) => {

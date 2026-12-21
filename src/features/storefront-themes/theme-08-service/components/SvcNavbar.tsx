@@ -338,7 +338,7 @@ export function SvcNavbar() {
   return (
     <>
       {t.topBar && bar && <TopBar bar={bar} />}
-      <header ref={el => scroll.attach(el)} className="sv-header" data-clear={clearNow ? '1' : undefined} style={{ ...scroll.style, color: paint.fg, fontFamily: t.fonts.body }}>
+      <header ref={el => scroll.attach(el)} className="sv-header" data-clear={clearNow ? '1' : undefined} style={{ ...scroll.style, color: paint.fg, fontFamily: t.fonts.body, ...(o.bgColor && !clearNow ? { background: o.bgColor } : null) }}>
       <style>{headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk })}</style>
         <div className={tall ? 'sv-dock sv-dock-tall' : 'sv-dock'} style={{ maxWidth: t.layout.maxWidth, position: 'relative', ...(o.bgColor && !clearNow ? { background: o.bgColor } : null) }}>{rows}{hd.zones}</div>
       </header>

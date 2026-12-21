@@ -8,7 +8,7 @@ type UploadType = 'public' | 'private';
 type Result<T extends UploadType> = T extends 'public' ? PublicUploadData : PrivateUploadData;
 
 /** A bare "server error" tells a seller nothing: say what to check and what to do next. */
-function friendlyUploadError(err: unknown, fallback: string): string {
+export function friendlyUploadError(err: unknown, fallback: string): string {
   const m = err instanceof Error ? err.message : fallback;
   if (/something went wrong on our side|internal server error|status code 5\d\d/i.test(m)) {
     return 'The image could not be saved right now. Check that it is a JPG, PNG or WebP under 10 MB and try again. If it keeps failing, contact support.';

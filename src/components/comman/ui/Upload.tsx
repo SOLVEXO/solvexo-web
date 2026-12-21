@@ -6,7 +6,7 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy, useSortable, arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useUpload } from '@/hooks/upload/useUpload';
+import { useUpload, friendlyUploadError } from '@/hooks/upload/useUpload';
 import { isNetworkError } from '@/api/client';
 import type { PrivateUploadData } from '@/api/upload';
 import { apiUploadMediaAsset, apiUploadMediaAssetFromUrl } from '@/api/services/mediaLibrary';
@@ -195,7 +195,7 @@ function ImageUploadInner({
         if (urls.length > 0) onChange([...value, ...urls].slice(0, maxFiles));
         if (failed > 0) {
           const firstErr = results.find(r => r.status === 'rejected') as PromiseRejectedResult | undefined;
-          const reason = firstErr?.reason instanceof Error ? firstErr.reason.message : '';
+          const reason = firstErr?.reason instanceof Error ? friendlyUploadError(firstErr.reason, '') : '';
           setNotice(prev => [prev, `${failed} ${failed === 1 ? 'image' : 'images'} could not be uploaded${reason ? `: ${reason}` : '. Please try again.'}`].filter(Boolean).join(' '));
         }
       })
@@ -211,7 +211,7 @@ function ImageUploadInner({
       : uploadUrl(trimmed);
     promise
       .then(data => { addUrl(data.url); setUrlValue(''); setUrlMode(false); })
-      .catch((err: unknown) => setUrlError(err instanceof Error ? err.message : 'Could not load that image URL'));
+      .catch((err: unknown) => setUrlError(friendlyUploadError(err, 'Could not load that image URL')));
   };
 
   const handleUrlKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -405,7 +405,7 @@ export function PasteImageUrl({ upload, onUploaded, className, placeholder = 'Pa
     setSubmitting(true);
     upload(trimmed)
       .then(data => { onUploaded(data.url); reset(); })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load that image URL'))
+      .catch((err: unknown) => setError(friendlyUploadError(err, 'Could not load that image URL')))
       .finally(() => setSubmitting(false));
   };
 

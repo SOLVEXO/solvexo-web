@@ -326,3 +326,5 @@ a:hover > .lds-circ--dark, .lds-circ--dark:hover { background: var(--lds-ink); c
 .ld-root .ld-header[data-hfg="1"] .ld-header-actions .ld-iconbtn { color: var(--sx-hfg); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .ld-root .ld-header[data-hfg="1"] .ld-header-actions .ld-iconbtn:hover { background: color-mix(in srgb, var(--sx-hfg) 14%, transparent); }
 .ld-root .ld-header[data-hbg="1"] .ld-glass-pill { background: var(--sx-hbg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* A seller-chosen header colour fills the whole header strip, not just the floating pill. */
+.ld-root .ld-header[data-hbg="1"] { background: var(--sx-hbg); }
