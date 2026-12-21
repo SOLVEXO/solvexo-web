@@ -3,6 +3,7 @@ import { ENDPOINTS } from '../endpoints';
 import type { Section } from './storefrontTypes';
 import type { StorefrontColors, StorefrontHeader, StorefrontFooter, IdentityBanner } from './storeTheme';
 import type { StoreThemeData } from './storeTheme';
+import type { ThemeCompatibility } from './liquidTheme';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -26,6 +27,16 @@ export const THEME_CATALOG_CATEGORY_LABELS: Record<ThemeCatalogCategory, string>
 
 export type ThemeCatalogStatus = 'draft' | 'published' | 'archived';
 export type ThemeCatalogTier = 'free' | 'premium';
+/** One catalog, two kinds of entry: a preset (colours + header/footer + home sections) or an uploaded Liquid theme package. */
+export type ThemeCatalogKind = 'preset' | 'liquid';
+
+export interface ThemeCatalogLiquidInfo {
+  packageVersion: number;
+  fileCount: number;
+  uploadedAt?: string;
+  /** Import-time report; present on the admin endpoints, left out of the public list. */
+  compatibility?: ThemeCompatibility | null;
+}
 
 /** One global, admin-managed theme in the marketplace — a seller never
  *  mutates this directly; "Use Theme" copies its fields into the seller's
@@ -43,6 +54,9 @@ export interface ThemeDefinition {
   status:      ThemeCatalogStatus;
   featured:    boolean;
   tier:        ThemeCatalogTier;
+  /** Older API versions do not send it: treat a missing value as a preset. */
+  kind?:       ThemeCatalogKind;
+  liquid?:     ThemeCatalogLiquidInfo | null;
   badge:       'new' | 'popular' | 'trending' | null;
   theme:           StorefrontColors;
   header:          StorefrontHeader;
@@ -120,4 +134,18 @@ export function apiAdminSetThemeCatalogStatus(id: string, status: ThemeCatalogSt
 
 export function apiAdminSetThemeCatalogFeatured(id: string, featured: boolean) {
   return client.patch<never, ApiResponse<ThemeDefinition>>(ENDPOINTS.THEME_CATALOG.ADMIN_SET_FEATURED(id), { featured });
+}
+
+/** Admin: upload the Liquid theme ZIP of a catalog entry. The server reads, checks and saves it, so allow time for big themes. */
+export function apiAdminUploadCatalogLiquid(id: string, file: File) {
+  const body = new FormData();
+  body.append('file', file);
+  return client.post<never, ApiResponse<{ packageVersion: number; fileCount: number; compatibility: ThemeCompatibility | null }>>(
+    ENDPOINTS.THEME_CATALOG.ADMIN_UPLOAD_LIQUID(id), body, { timeout: 180_000 },
+  );
+}
+
+/** Seller: install a published Liquid catalog entry as a new (inactive) theme of this store. Returns the existing row when it is already installed. */
+export function apiInstallCatalogLiquid(storeId: string, definitionId: string) {
+  return client.post<never, ApiResponse<StoreThemeData>>(ENDPOINTS.STORE_THEME.INSTALL_CATALOG(storeId, definitionId), undefined, { timeout: 120_000 });
 }

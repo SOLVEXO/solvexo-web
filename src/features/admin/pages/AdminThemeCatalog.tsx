@@ -10,6 +10,7 @@ import { Button } from '@/components/comman/ui/Button';
 import { Modal } from '@/components/comman/ui/Modal';
 import { Input, Textarea, Select } from '@/components/comman/ui/Input';
 import { Table, type TableColumn } from '@/components/comman/ui/Table';
+import { CatalogLiquidCard } from './CatalogLiquidCard';
 
 const STATUS_COLORS: Record<ThemeCatalogStatus, { bg: string; text: string }> = {
   draft:     { bg: '#F0EEE6', text: '#5A5852' },
@@ -25,7 +26,7 @@ const STATUS_COLORS: Record<ThemeCatalogStatus, { bg: string; text: string }> = 
 // the seller-facing Store Builder for no real benefit; this page is where
 // an admin manages which of those authored themes are live in the
 // marketplace, not where the content itself gets hand-drawn.
-function ThemeFormModal({ theme, onClose, onSaved }: { theme: ThemeDefinition | 'new'; onClose: () => void; onSaved: () => void }) {
+function ThemeFormModal({ theme, onClose, onSaved, onChanged }: { theme: ThemeDefinition | 'new'; onClose: () => void; onSaved: () => void; onChanged: () => void }) {
   const isEdit = theme !== 'new';
   const [name, setName] = useState(isEdit ? theme.name : '');
   const [slug, setSlug] = useState(isEdit ? theme.slug : '');
@@ -83,9 +84,15 @@ function ThemeFormModal({ theme, onClose, onSaved }: { theme: ThemeDefinition | 
           </Select>
         </div>
         <Input label="Tags (comma-separated)" placeholder="luxury, editorial, fashion" value={tags} onChange={e => setTags(e.target.value)} />
-        {isEdit && (
+        {isEdit && <CatalogLiquidCard theme={theme} onUploaded={onChanged} />}
+        {isEdit && theme.kind !== 'liquid' && (
           <p className="text-[11.5px] text-slate leading-relaxed bg-cream/60 rounded-lg px-3 py-2">
-            Colors, header/footer style, and home-page sections are authored via the theme catalog seed/content pipeline, not this form — this only manages listing metadata and lifecycle.
+            A preset's colors, header/footer style, and home-page sections are authored via the theme catalog seed/content pipeline, not this form. Upload a ZIP above to make this a Liquid theme instead.
+          </p>
+        )}
+        {!isEdit && (
+          <p className="text-[11.5px] text-slate leading-relaxed bg-cream/60 rounded-lg px-3 py-2">
+            Create the entry first. Then open Edit to upload a Liquid theme ZIP.
           </p>
         )}
         {error && <p className="text-[12px] text-error">{error}</p>}
@@ -130,6 +137,9 @@ export function AdminThemeCatalog() {
         </div>
       ),
     },
+    { key: 'kind', header: 'Type', render: t => (
+      <span className="text-slate whitespace-nowrap">{t.kind === 'liquid' ? `Liquid${t.liquid?.packageVersion ? ` v${t.liquid.packageVersion}` : ' (no ZIP yet)'}` : 'Preset'}</span>
+    ) },
     { key: 'category', header: 'Category', render: t => <span className="text-slate">{THEME_CATALOG_CATEGORY_LABELS[t.category]}</span> },
     { key: 'tier', header: 'Tier', render: t => <span className="text-slate capitalize">{t.tier}</span> },
     {
@@ -202,6 +212,7 @@ export function AdminThemeCatalog() {
           theme={editing}
           onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); refetch(); }}
+          onChanged={() => { refetch(); }}
         />
       )}
     </div>

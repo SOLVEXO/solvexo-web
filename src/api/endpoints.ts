@@ -333,6 +333,7 @@ export const ENDPOINTS = {
     CARRY_PREVIEW:  (storeId: string, installedThemeId: string) => `/api/store-theme/${storeId}/installed/${installedThemeId}/carry-content/preview`,
     UNINSTALL:      (storeId: string, installedThemeId: string) => `/api/store-theme/${storeId}/installed/${installedThemeId}`,
     APPLY:          (storeId: string, themeDefinitionId: string) => `/api/store-theme/${storeId}/apply/${themeDefinitionId}`,
+    INSTALL_CATALOG: (storeId: string, definitionId: string) => `/api/store-theme/${storeId}/catalog/${definitionId}/install`,
     DUPLICATE:      (storeId: string, installedThemeId: string) => `/api/store-theme/${storeId}/installed/${installedThemeId}/duplicate`,
     RENAME:         (storeId: string, installedThemeId: string) => `/api/store-theme/${storeId}/installed/${installedThemeId}/name`,
     PREVIEW_LINK:      (storeId: string) => `/api/store-theme/${storeId}/preview-link`,
@@ -349,6 +350,7 @@ export const ENDPOINTS = {
     ADMIN_UPDATE: (id: string) => `/api/admin/theme-catalog/${id}`,
     ADMIN_SET_STATUS:   (id: string) => `/api/admin/theme-catalog/${id}/status`,
     ADMIN_SET_FEATURED: (id: string) => `/api/admin/theme-catalog/${id}/featured`,
+    ADMIN_UPLOAD_LIQUID: (id: string) => `/api/admin/theme-catalog/${id}/liquid`,
   },
 
   // ── STORE PAGES (home + custom pages, each composed of sections/blocks) ────
