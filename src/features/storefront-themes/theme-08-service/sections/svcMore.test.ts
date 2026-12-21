@@ -9,7 +9,7 @@ const manifest = THEME_MANIFESTS['theme-08-service'];
 
 describe('Service theme: every declared section is drawn', () => {
   it('has a renderer for each customSection key in the manifest', () => {
-    const missing = (manifest.customSections ?? []).map(d => d.key).filter(k => !svcCustom.has(k));
+    const missing = (manifest.customSections ?? []).map(d => d.key).filter(k => k !== 'app.download' && !svcCustom.has(k));
     expect(missing).toEqual([]);
   });
 

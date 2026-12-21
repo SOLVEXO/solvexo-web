@@ -28,7 +28,7 @@ describe('Service theme: custom sections', () => {
       expect(defs.some(d => d.key === k), `manifest ${k}`).toBe(true);
       expect(svcCustom.has(k), `renderer ${k}`).toBe(true);
     }
-    for (const d of defs) {
+    for (const d of defs.filter(x => x.key !== 'app.download')) { // the shared App download section is drawn by the theme_section branch, not the svc registry
       expect(d.key.startsWith('svc.'), d.key).toBe(true);
       expect(svcCustom.has(d.key), `renderer for ${d.key}`).toBe(true);
     }
