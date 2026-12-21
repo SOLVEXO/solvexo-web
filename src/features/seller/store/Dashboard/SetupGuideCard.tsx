@@ -193,7 +193,7 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
   if (focus.some(f => f.id === 'enable_license_keys')) {
     productTasks.push({
       id: 'license-keys', label: 'Give buyers a license key',
-      desc: 'Open a digital product and switch on "Give each buyer a license key". Each paid order gets its own key.',
+      desc: 'Open a digital product and switch on "Give each buyer a license key". Every copy a buyer buys gets its own key.',
       cta: 'Open products', Icon: FileDown, path: 'products', done: focusDone('enable_license_keys'), manual: false,
     });
   }
