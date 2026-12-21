@@ -1,5 +1,5 @@
 import '@/features/storefront-themes/editorThemes';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useUrlTab } from '@/hooks/useUrlTab';
 import { Loader2, RotateCcw, History, Undo2, Redo2, Monitor, Tablet, Smartphone, Megaphone } from 'lucide-react';
@@ -23,6 +23,18 @@ import { DEFAULT_THEME_ID } from '@/features/storefront-themes/registry';
 // Platform brand colour for editor chrome (not the theme's accent).
 const ADMIN_ACCENT = '#D97757';
 
+/** The desktop preview is always laid out at a real desktop width and shrunk to fit, so the menu links show instead of the phone hamburger. */
+const DESKTOP_PREVIEW_PX = 1280;
+
+/** Turns the server's field-path validation messages into plain sentences a seller can act on. */
+function friendlyEditorError(raw: string): string {
+  const m = raw.trim();
+  if (/children\[\d*\]\.label/i.test(m)) return 'A dropdown item under one of your menu links has no name. Open each menu link, give every dropdown item a name, then try again.';
+  if (/\blabel\b.*(is required|should not be empty|must be)/i.test(m)) return 'One of your links has no name. Open your menu links, give each one a name, then try again.';
+  if (/url.*(valid|https)/i.test(m)) return 'A link address is not valid. Web addresses must start with https:// (for example https://example.com).';
+  if (/\b(blocks?|settings|header|footer)\b[\w.\[\]]*\s+(is required|must be|should not)/i.test(m)) return 'Something in your header or footer is missing or not valid: ' + m.replace(/[\w]+(\[\d*\])?\.[\w.\[\]]+/g, 'a field') + '. Check the highlighted section and try again.';
+  return m;
+}
 const DEVICE_WIDTH: Record<'desktop' | 'tablet' | 'mobile', string> = { desktop: '100%', tablet: '768px', mobile: '390px' };
 
 /** Online Store → Themes → Header & Footer. The same header/footer/announcement
@@ -32,7 +44,7 @@ const DEVICE_WIDTH: Record<'desktop' | 'tablet' | 'mobile', string> = { desktop:
 export function ThemeHeaderFooterPage() {
   const { store, storeId, loading: storeLoading, refetch: refetchStore } = useStoreWorkspace();
   const toast = useToast();
-  const flash = (ok: boolean, text: string) => { if (ok) toast.success(text); else toast.error(text); };
+  const flash = (ok: boolean, text: string) => { if (ok) toast.success(text); else toast.error(friendlyEditorError(text)); };
 
   // Resolves the URL's `:themeId` to this theme's own installed row so edits
   // never land on a different, active theme.
@@ -41,6 +53,15 @@ export function ThemeHeaderFooterPage() {
 
   const [tab, setTab] = useUrlTab<'header' | 'footer' | 'announcement'>('header', { allowed: ['header', 'footer', 'announcement'] });
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [desktopZoom, setDesktopZoom] = useState(0.74);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setDesktopZoom(Math.min(1, Math.max(0.3, (el.clientWidth - 32) / DESKTOP_PREVIEW_PX))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [versionsOpen, setVersionsOpen] = useState(false);
 
   const hf = useHeaderFooterDraft({ storeId, installedThemeId, ready: themeInstance.status === 'ready', store, refetchStore });
@@ -188,8 +209,8 @@ export function ThemeHeaderFooterPage() {
         </div>
 
         <div className="border border-bone rounded-2xl bg-white overflow-hidden" style={{ height: 'calc(100vh - 220px)' }}>
-          <div className="h-full overflow-auto flex justify-center bg-[#F1EDE5] p-4">
-            <div style={{ width: DEVICE_WIDTH[device], maxWidth: '100%', background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
+          <div ref={stageRef} className="h-full overflow-auto flex justify-center bg-[#F1EDE5] p-4">
+            <div style={{ width: device === 'desktop' ? DESKTOP_PREVIEW_PX : DEVICE_WIDTH[device], maxWidth: device === 'desktop' ? undefined : '100%', zoom: device === 'desktop' ? desktopZoom : undefined, background: previewPanelBg, boxShadow: device !== 'desktop' ? '0 0 0 1px #E4DFD3' : undefined, transition: 'width 200ms' }}>
               <ThemeLivePreview sections={[]} showChrome draftTheme={hf.previewTheme} announcementOverride={hf.announcementForm} />
             </div>
           </div>

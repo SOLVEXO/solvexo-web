@@ -103,7 +103,7 @@ export function AnnouncementForm({ value, onChange }: { value: Value; onChange: 
         </button>
         <label className="flex flex-col gap-1.5">
           <span className={LABEL}>Text</span>
-          <textarea value={b.message} maxLength={500} rows={2} placeholder="Free shipping on orders over Rs. 3,000"
+          <textarea value={b.message} maxLength={500} rows={2} placeholder="Free shipping on your first order"
             onChange={e => patchBlock(selected, { message: e.target.value })}
             className={`${INPUT} resize-none focus:outline-none focus:ring-1`} style={{ fontFamily: 'inherit' }} />
         </label>
@@ -149,7 +149,7 @@ export function AnnouncementForm({ value, onChange }: { value: Value; onChange: 
       <div className="flex items-center justify-between bg-white border border-bone rounded-lg px-3 py-2.5 mb-2">
         <div>
           <p className="text-[12.5px] font-semibold text-charcoal">Show announcement bar</p>
-          <p className="text-[11px] text-slate">Shown at the top of every page of your store.</p>
+          <p className="text-[11px] text-slate">Shown on your store pages. Unlike the header and footer, there is no draft: Save puts changes live straight away.</p>
         </div>
         <Toggle checked={value.isActive} onChange={isActive => set({ isActive })} ariaLabel="Show announcement bar" />
       </div>

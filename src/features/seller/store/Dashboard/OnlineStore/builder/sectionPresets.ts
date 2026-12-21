@@ -85,7 +85,7 @@ export const SECTION_PRESETS: SectionPreset[] = [
   { id: 'banner-left', type: 'image_banner', category: 'banners', name: 'Banner, text on the left', description: 'Editorial look with the words on one side', mock: 'banner-left',
     build: only({ imageUrl: '', heading: 'Made to last', subheading: 'Quality pieces you will reach for every day.', ctaText: 'Explore', ctaLink: shopLink, heightPreset: 'medium', contentAlign: 'left', contentPosition: 'middle', overlayOpacity: 25 }) },
   { id: 'banner-promo', type: 'image_banner', category: 'banners', name: 'Slim promo banner', description: 'A short strip for an offer', mock: 'strip',
-    build: only({ imageUrl: '', heading: 'Free delivery on orders over Rs. 3,000', subheading: '', ctaText: 'Start shopping', ctaLink: shopLink, heightPreset: 'small', contentAlign: 'center', contentPosition: 'middle', overlayOpacity: 30 }) },
+    build: only({ imageUrl: '', heading: 'Free delivery on your first order', subheading: '', ctaText: 'Start shopping', ctaLink: shopLink, heightPreset: 'small', contentAlign: 'center', contentPosition: 'middle', overlayOpacity: 30 }) },
   { id: 'hero-slides', type: 'hero', category: 'banners', name: 'Slideshow', description: 'Several images that rotate, with arrows', mock: 'slides',
     build: only({ heightPreset: 'large', autoplay: true, autoplaySeconds: 6, showArrows: true, showPauseButton: false, pagination: 'dots', transition: 'fade' }) },
   { id: 'countdown-sale', type: 'drop_countdown', category: 'banners', name: 'Sale countdown', description: 'Live timer to the end of your sale', mock: 'countdown',
@@ -254,7 +254,7 @@ export const SECTION_PRESETS: SectionPreset[] = [
     build: only({ heading: 'Get 10% off your first order', subtext: 'Join our list for new arrivals and members-only offers.', placeholder: 'Your email address', buttonLabel: 'Get my code', successMessage: 'Check your inbox — your code is on its way.' }) },
   { id: 'marquee-offers', type: 'marquee', category: 'marketing', name: 'Scrolling offers', description: 'A moving strip of short messages', mock: 'marquee',
     build: () => ({ settings: { speed: 'medium', direction: 'left', pauseOnHover: true }, blocks: [
-      { type: 'marquee_item', settings: { text: 'Free delivery over Rs. 3,000' } },
+      { type: 'marquee_item', settings: { text: 'Free delivery on your first order' } },
       { type: 'marquee_item', settings: { text: 'Cash on delivery available' } },
       { type: 'marquee_item', settings: { text: 'Easy 7-day returns' } },
     ] }) },

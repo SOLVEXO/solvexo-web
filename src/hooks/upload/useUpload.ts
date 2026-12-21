@@ -7,6 +7,15 @@ import {
 type UploadType = 'public' | 'private';
 type Result<T extends UploadType> = T extends 'public' ? PublicUploadData : PrivateUploadData;
 
+/** A bare "server error" tells a seller nothing: say what to check and what to do next. */
+function friendlyUploadError(err: unknown, fallback: string): string {
+  const m = err instanceof Error ? err.message : fallback;
+  if (/something went wrong on our side|internal server error|status code 5\d\d/i.test(m)) {
+    return 'The image could not be saved right now. Check that it is a JPG, PNG or WebP under 10 MB and try again. If it keeps failing, contact support.';
+  }
+  return m;
+}
+
 export function useUpload<T extends UploadType>(type: T) {
   const [uploading, setUploading] = useState(false);
   const [error,     setError]     = useState('');
@@ -18,7 +27,7 @@ export function useUpload<T extends UploadType>(type: T) {
     return promise
       .then(res => res.data as Result<T>)
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Upload failed');
+        setError(friendlyUploadError(err, 'Upload failed'));
         throw err;
       })
       .finally(() => setUploading(false));
@@ -31,7 +40,7 @@ export function useUpload<T extends UploadType>(type: T) {
     return apiUploadFromUrl(url)
       .then(res => res.data)
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Could not load that image URL');
+        setError(friendlyUploadError(err, 'Could not load that image URL'));
         throw err;
       })
       .finally(() => setUploading(false));

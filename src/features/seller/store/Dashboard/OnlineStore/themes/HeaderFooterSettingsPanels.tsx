@@ -66,6 +66,28 @@ export function Group({ title, children, defaultOpen = false }: { title: string;
   );
 }
 
+function luminanceOf(hex: string | null | undefined): number | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec((hex ?? '').trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+}
+
+/** Tells the seller, in plain words, when the background they picked will make the text hard to read. */
+export function ContrastNote({ bg, text, what }: { bg: string | null | undefined; text: string | null | undefined; what: string }) {
+  const lb = luminanceOf(bg);
+  if (lb === null) return null;
+  const lt = luminanceOf(text);
+  if (lt === null) {
+    if (lb > 0.35) return null;
+    return <p role="status" className="text-[11px] text-error m-0">This background is dark. Set the text colour to something light, or {what} may be hard to read.</p>;
+  }
+  const ratio = (Math.max(lb, lt) + 0.05) / (Math.min(lb, lt) + 0.05);
+  if (ratio >= 4.5) return null;
+  return <p role="status" className="text-[11px] text-error m-0">These two colours are too close to read comfortably ({ratio.toFixed(1)}:1, aim for 4.5:1 or more). Make the text lighter or darker.</p>;
+}
+
 /** A colour choice. Empty = the theme's own colour, shown as "Auto" (never a made-up swatch that is not on the store). */
 export function ColorField({ label, value, fallback, onChange }: { label: string; value: string | null | undefined; fallback: string; onChange: (v: string | null) => void }) {
   return (
@@ -262,7 +284,7 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
           </Select>
         </label>}
         {can('transparent') && <><label className="flex flex-col gap-1">
-          <span className="text-[11.5px] text-charcoal">Header over banner (home page)</span>
+          <span className="text-[11.5px] text-charcoal">Header on the home page</span>
           <Select value={header.transparentOnHome ? 'over' : 'solid'} onChange={e => set({ transparentOnHome: e.target.value === 'over' })}>
             <option value="solid">Solid: the banner starts below the header</option>
             <option value="over">Over the banner: transparent, turns solid on scroll</option>
@@ -317,7 +339,7 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
         <SwitchRow label="Show a thin strip above the header" checked={header.topBarEnabled === true} onChange={v => set({ topBarEnabled: v })} />
         {header.topBarEnabled && (
           <>
-            <TextField label="Text" value={header.topBarText} maxLength={500} placeholder="Free shipping on orders over Rs. 3,000" onChange={v => set({ topBarText: v })} />
+            <TextField label="Text" value={header.topBarText} maxLength={500} placeholder="Free shipping on your first order" onChange={v => set({ topBarText: v })} />
             <div className="grid grid-cols-2 gap-3">
               <TextField label="Phone" value={header.topBarPhone} maxLength={500} placeholder="+92 300 1234567" onChange={v => set({ topBarPhone: v })} />
               <TextField label="Email" value={header.topBarEmail} maxLength={500} placeholder="hello@yourstore.com" onChange={v => set({ topBarEmail: v })} />
@@ -376,6 +398,7 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
           <ColorField label="Background" value={header.bgColor} fallback="#ffffff" onChange={v => set({ bgColor: v })} />
           <ColorField label="Text and icons" value={header.textColor} fallback="#161412" onChange={v => set({ textColor: v })} />
         </div>
+        <ContrastNote bg={header.bgColor} text={header.textColor} what="the menu, logo and icons" />
         <label className="flex flex-col gap-1">
           <span className="text-[11.5px] text-charcoal">Height</span>
           <Select value={header.paddingY ?? 'normal'} onChange={e => set({ paddingY: e.target.value as StorefrontHeader['paddingY'] })}>
@@ -530,7 +553,7 @@ export function FooterSettingsPanel({ footer, onChange, storeId, pageOptions, su
           </div>
         )}
         <div className="grid grid-cols-2 gap-3">
-          {([['headingSize', 'Heading size', [12, 13, 14, 16, 18, 20, 24]], ['linkSize', 'Link size', [12, 13, 14, 15, 16, 18]], ['linkGap', 'Space between links', [2, 4, 8, 12, 16, 24]]] as const).map(([key, label, sizes]) => (
+          {([['headingSize', 'Heading size', [12, 13, 14, 16, 18, 20, 24, 28, 32]], ['linkSize', 'Link size', [12, 13, 14, 15, 16, 18]], ['linkGap', 'Space between links', [2, 4, 8, 12, 16, 24]]] as const).map(([key, label, sizes]) => (
             <label key={key} className="flex flex-col gap-1">
               <span className="text-[11.5px] text-charcoal">{label}</span>
               <Select value={footer[key] == null ? '' : String(footer[key])} onChange={e => set({ [key]: e.target.value === '' ? null : Number(e.target.value) })}>
@@ -590,6 +613,9 @@ export function FooterSettingsPanel({ footer, onChange, storeId, pageOptions, su
             <ColorField label="Background" value={footer.bgColor} fallback="#161412" onChange={v => set({ bgColor: v })} />
             <ColorField label="Text" value={footer.textColor} fallback="#ede9e1" onChange={v => set({ textColor: v })} />
           </div>
+        )}
+        {can('colours') && (
+          <ContrastNote bg={footer.bgColor} text={footer.textColor ?? "#ede9e1"} what="the footer text" />
         )}
         {can('backgroundImage') && (
           <>

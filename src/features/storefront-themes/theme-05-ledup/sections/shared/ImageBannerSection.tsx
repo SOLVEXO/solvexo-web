@@ -44,7 +44,7 @@ export function ImageBannerSection({ section, colors }: SharedSectionProps) {
         {hasImage && overlay > 0 && <div aria-hidden className="absolute inset-0" style={{ background: `rgba(0,0,0,${overlay / 100})` }} />}
         <ImageLink settings={s} label={s.heading} />
         {!only && <div className={`${hasImage ? 'lb-on-image ' : ''}flex p-8 md:p-14`} style={{ position: adapt ? 'absolute' : 'relative', inset: adapt ? 0 : undefined, minHeight: adapt ? undefined : 'inherit', justifyContent: justify, alignItems, textAlign: align, color: textColor }}>
-          <div className="flex w-full flex-col gap-4" style={{ maxWidth: textWidth }}>
+          <div className="flex w-full flex-col gap-4" style={{ maxWidth: textWidth, ...(align === 'center' ? { marginInline: 'auto', alignItems: 'center' } : align === 'right' ? { marginInlineStart: 'auto', alignItems: 'flex-end' } : null) }}>
             {s.eyebrow && <Eyebrow className="m-0 text-xs font-medium uppercase tracking-[0.16em] opacity-90 md:text-sm" style={{ fontFamily: t.fonts.body }}>{s.eyebrow}</Eyebrow>}
             {s.heading && <h2 className="sx-h2 m-0 max-w-[720px] text-[clamp(30px,5vw,62px)] font-light leading-[1.08]" style={{ fontFamily: t.fonts.display }}><EditableText value={s.heading} settingKey="heading" /></h2>}
             {s.subheading && <p className="m-0 max-w-[560px] text-base leading-relaxed opacity-90 md:text-lg" style={{ fontFamily: t.fonts.body }}><EditableText value={s.subheading} settingKey="subheading" /></p>}

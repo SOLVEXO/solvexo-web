@@ -268,6 +268,9 @@
 .ld-root .ld-product-card:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -18px rgba(75,66,59,.35); }
 .ld-root .ld-search-input, .ld-root .ld-search-input:focus { border: 0 !important; border-bottom: 1px solid #a1948c !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
 .ld-banner-wrap { margin-top: -3.05rem; padding: 0 1rem; }
+/* An announcement bar under the header must not be covered by the hero / banner that normally slides up under the floating header. */
+.ld-annbelow + main > div:first-of-type section[aria-roledescription="carousel"], .ld-annbelow + main .ld-banner-wrap { margin-top: 0; }
+.ld-annbelow { position: relative; z-index: 1; }
 @media (min-width: 640px) { .ld-banner-wrap { padding: 0 2.75rem; } }
 .ld-banner { position: relative; border-radius: 2rem; padding-top: 12.1rem; overflow: hidden; }
 @media (min-width: 1024px) { .ld-banner { border-radius: 3.125rem; } .ld-banner-wrap { padding: 0 2.2rem; } }

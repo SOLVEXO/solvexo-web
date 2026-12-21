@@ -12,6 +12,7 @@ import { PageSectionsEditor } from '../builder/PageSectionsEditor';
 import type { Section, SectionType } from '@/api/services/storefrontTypes';
 import { ConfirmDialog } from '../builder/ConfirmDialog';
 import { HeaderSettingsPanel, FooterSettingsPanel, Group } from './HeaderFooterSettingsPanels';
+import { HeaderQuickLayouts, FooterQuickLayouts } from './QuickLayouts';
 import { footerLayoutBlocks, FOOTER_COLUMN_TYPES } from '@/features/storefront-themes/navigation/headerOptions';
 
 /** Footer column blocks: which row they sit in, their vertical position, and the same Style panel sections have. */
@@ -46,7 +47,7 @@ const FOOTER_BLOCK_OPTIONS: { type: string; label: string; hint: string; default
   { type: 'footer_payment_icons', label: 'Payment icons', hint: 'Shown in the bottom bar', defaults: { icons: [] } },
   { type: 'copyright_text', label: 'Copyright', hint: 'Bottom bar text, {year} = current year', defaults: { text: '' } },
 ];
-const BLOCK_LABEL: Record<string, string> = Object.fromEntries(FOOTER_BLOCK_OPTIONS.map(o => [o.type, o.label]));
+const BLOCK_LABEL: Record<string, string> = { nav_link: 'Menu link', ...Object.fromEntries(FOOTER_BLOCK_OPTIONS.map(o => [o.type, o.label])) };
 
 /** Content strips that make sense under the header / above the footer (the server enforces the same list). */
 const CHROME_SECTION_TYPES: SectionType[] = ['newsletter', 'trust_badges', 'image_banner', 'rich_text', 'testimonials', 'marquee', 'logo_list', 'multicolumn', 'custom_html', 'divider', 'image_with_text', 'multirow', 'gallery_grid', 'faq'];
@@ -135,16 +136,17 @@ export function HeaderEditor({ hf, storeId, onError, supports, choices }: { hf: 
   const setHeader = (header: StorefrontHeader) => editor.edit(prev => ({ ...prev!, header }));
   return (
     <div className="flex flex-col">
+      <HeaderQuickLayouts header={headerDraft} onChange={setHeader} supports={supports} />
       <Group title="Menu" defaultOpen>
         <label className="flex flex-col gap-1">
           <span className="text-[11.5px] text-charcoal">Menu to show</span>
           <Select value={headerDraft.menuId ?? ''} onChange={e => setHeader({ ...headerDraft, menuId: e.target.value || null })}>
-            <option value="">Links below</option>
+            <option value="">My own links (listed below)</option>
             {menus.map(m => <option key={m._id} value={m._id}>{m.name}</option>)}
           </Select>
         </label>
         {headerDraft.menuId ? (
-          <p className="text-[11px] text-slate">Edit this menu's links under Online Store → Menus. The links below are kept in case you switch back.</p>
+          <p className="text-[11px] text-slate">Edit this menu's links under Online Store → Menus. Your own links are kept in case you switch back.</p>
         ) : (
           <>
             <SortableList items={headerDraft.blocks} keyFor={(b, i) => b._id ?? `new-${i}`} onReorder={blocks => setHeader({ ...headerDraft, blocks })}>
@@ -163,8 +165,11 @@ export function HeaderEditor({ hf, storeId, onError, supports, choices }: { hf: 
                 />
               )}
             </SortableList>
+            {headerDraft.blocks.length === 0 && (
+              <p className="text-[11px] text-slate m-0">You have no links of your own here yet. Your store is showing its automatic menu (for example Shop and Journal): see "Automatic menu items" below, or add your own link to replace it.</p>
+            )}
             {headerDraft.blocks.length < 10 ? (
-              <button type="button" onClick={() => setHeader({ ...headerDraft, blocks: [...headerDraft.blocks, { type: 'nav_link', settings: { label: '', linkType: 'home' } }] })}
+              <button type="button" onClick={() => setHeader({ ...headerDraft, blocks: [...headerDraft.blocks, { type: 'nav_link', settings: { label: 'New link', linkType: 'home' } }] })}
                 className="text-[12.5px] font-semibold cursor-pointer bg-transparent border-none text-left flex items-center gap-1" style={{ color: ADMIN_ACCENT }}>
                 <Plus size={14} /> Add menu item
               </button>
@@ -173,7 +178,7 @@ export function HeaderEditor({ hf, storeId, onError, supports, choices }: { hf: 
           </>
         )}
       </Group>
-      <Group title="Header sections">
+      <Group title="Extra strips under the header">
         <ChromeSections sections={headerDraft.sections ?? []} pageOptions={pageOptions} storeId={storeId}
           helperText="Extra full-width sections shown right under the header bar, like a promo strip or a trust row."
           onChange={next => setHeader({ ...headerDraft, sections: next })}
@@ -208,10 +213,11 @@ export function FooterEditor({ hf, storeId, onError, supports }: { hf: HeaderFoo
   const setBlocks = (next: Block[]) => setFooter(withBlocks(next));
   return (
     <div className="flex flex-col">
+      <FooterQuickLayouts footer={footerDraft} onChange={setFooter} />
       <Group title="Footer blocks" defaultOpen>
         <p className="text-[11px] text-slate -mt-1">Each block is a column, shown left to right in this order. Drag to reorder.</p>
         {blocks.length === 0 && (
-          <p className="text-[12.5px] text-slate bg-white border border-bone rounded-lg px-3 py-2.5">Your footer has no blocks yet. Add one below.</p>
+          <p className="text-[12.5px] text-slate bg-white border border-bone rounded-lg px-3 py-2.5">You have no blocks of your own yet, so your store shows its default Shop and Account columns (edit them under "Default Shop and Account columns" further down). Add a block below to replace them.</p>
         )}
         <SortableList items={blocks} keyFor={(b, i) => b._id ?? `${b.type}-${i}`} onReorder={setBlocks}>
           {(block, i) => (
@@ -240,7 +246,7 @@ export function FooterEditor({ hf, storeId, onError, supports }: { hf: HeaderFoo
         </Select>
         <p className="text-[11px] text-slate">A menu from Online Store → Menus replaces your Link column blocks, in the place of the first one.</p>
       </Group>
-      <Group title="Footer sections">
+      <Group title="Extra strips above the footer">
         <ChromeSections sections={footerDraft.sections ?? []} pageOptions={pageOptions} storeId={storeId}
           helperText="Extra full-width sections shown above the footer, like an email sign-up, reviews or brand logos."
           onChange={next => setFooter({ ...footerDraft, sections: next })}

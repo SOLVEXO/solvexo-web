@@ -25,6 +25,15 @@ export function SortableList<T>({
   );
   const ids = items.map((item, i) => keyFor(item, i));
 
+  // Spoken messages use the item's position ("item 2 of 5"), never the internal database ids dnd-kit would read out.
+  const place = (id: unknown) => { const i = ids.indexOf(String(id)); return i === -1 ? 'item' : `item ${i + 1} of ${ids.length}`; };
+  const announcements = {
+    onDragStart: ({ active }: { active: { id: unknown } }) => `Picked up ${place(active.id)}.`,
+    onDragOver: ({ active, over }: { active: { id: unknown }; over: { id: unknown } | null }) => (over ? `${place(active.id)} is now over position ${ids.indexOf(String(over.id)) + 1}.` : undefined),
+    onDragEnd: ({ active, over }: { active: { id: unknown }; over: { id: unknown } | null }) => (over ? `Dropped ${place(active.id)} at position ${ids.indexOf(String(over.id)) + 1}.` : 'Dropped. Nothing changed.'),
+    onDragCancel: () => 'Move cancelled. Nothing changed.',
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -35,7 +44,7 @@ export function SortableList<T>({
   };
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd} accessibility={{ announcements, screenReaderInstructions: { draggable: 'To reorder, press space, use the arrow keys to move the item, then press space again to drop it. Press escape to cancel.' } }}>
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
         <div className="flex flex-col gap-1.5">
           {items.map((item, i) => (

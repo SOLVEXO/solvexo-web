@@ -51,6 +51,10 @@ export function BlockStylePanel({ settings, onChange, variant = 'block' }: { set
   const nav = variant === 'nav'; // menu links: no animation, margins, width or position (they would fight the menu layout)
   const [open, setOpen] = useState(false);
   const style: Style = (settings.style && typeof settings.style === 'object') ? settings.style : {};
+  // Rarely used controls stay behind "More options" so a first-time seller sees only the basics; they open by themselves when one is already set.
+  const ADVANCED = ['rotate', 'hardShadowColor', 'hardShadowX', 'hardShadowY', 'animationEase', 'animationDuration', 'animationDelay', 'loop', 'loopSeconds'];
+  const [advOpen, setAdvOpen] = useState(false);
+  const adv = advOpen || ADVANCED.some(k => style[k] !== undefined);
   const set = (key: string, v: unknown) => {
     const next = { ...style };
     if (v === undefined || v === '') delete next[key]; else next[key] = v;
@@ -92,10 +96,10 @@ export function BlockStylePanel({ settings, onChange, variant = 'block' }: { set
             <Num label="Corner radius" value={style.borderRadius} max={200} onChange={v => set('borderRadius', v)} />
             <Pick label="Shadow" value={style.shadow} onChange={v => set('shadow', v)} options={[['soft', 'Soft'], ['medium', 'Medium'], ['strong', 'Strong']]} />
             <Num label="Opacity (%)" value={style.opacity} max={100} onChange={v => set('opacity', v)} />
-            <Num label="Rotate (°, negative = left)" value={style.rotate} min={-180} max={180} onChange={v => set('rotate', v)} />
-            <Color label="Flat shadow colour" value={style.hardShadowColor} onChange={v => set('hardShadowColor', v)} />
-            <Num label="Flat shadow right (px)" value={style.hardShadowX} min={-100} max={100} onChange={v => set('hardShadowX', v)} />
-            <Num label="Flat shadow down (px)" value={style.hardShadowY} min={-100} max={100} onChange={v => set('hardShadowY', v)} />
+            {adv && <Num label="Rotate (°, negative = left)" value={style.rotate} min={-180} max={180} onChange={v => set('rotate', v)} />}
+            {adv && <Color label="Flat shadow colour" value={style.hardShadowColor} onChange={v => set('hardShadowColor', v)} />}
+            {adv && <Num label="Flat shadow right (px)" value={style.hardShadowX} min={-100} max={100} onChange={v => set('hardShadowX', v)} />}
+            {adv && <Num label="Flat shadow down (px)" value={style.hardShadowY} min={-100} max={100} onChange={v => set('hardShadowY', v)} />}
             {!nav && <Num label="Max width (px)" value={style.maxWidth} min={40} max={2000} onChange={v => set('maxWidth', v)} />}
             {!nav && <Pick label="Position" value={style.align} onChange={v => set('align', v)} options={[['center', 'Centre'], ['right', 'Right']]} />}
           </div>
@@ -108,9 +112,9 @@ export function BlockStylePanel({ settings, onChange, variant = 'block' }: { set
           {!nav && <div className="grid grid-cols-2 gap-2">
             <Pick label="When it appears" value={style.animation} onChange={v => set('animation', v)} options={[['fade', 'Fade in'], ['slide-up', 'Slide up'], ['slide-down', 'Slide down'], ['slide-left', 'Slide from left'], ['slide-right', 'Slide from right'], ['zoom', 'Zoom in'], ['zoom-out', 'Zoom out'], ['blur', 'Blur in'], ['rotate', 'Rotate in'], ['flip', 'Flip in'], ['bounce', 'Bounce up'], ['wipe', 'Wipe (left to right)']]} />
             <Pick label="Speed" value={style.animationSpeed} onChange={v => set('animationSpeed', v)} options={[['fast', 'Fast'], ['normal', 'Normal'], ['slow', 'Slow'], ['very-slow', 'Very slow']]} />
-            <Pick label="Easing" value={style.animationEase} onChange={v => set('animationEase', v)} options={[['smooth', 'Smooth'], ['ease-out', 'Soft stop'], ['bouncy', 'Bouncy'], ['linear', 'Even']]} />
+            {adv && <Pick label="Easing" value={style.animationEase} onChange={v => set('animationEase', v)} options={[['smooth', 'Smooth'], ['ease-out', 'Soft stop'], ['bouncy', 'Bouncy'], ['linear', 'Even']]} />}
           </div>}
-          {!nav && (
+          {!nav && adv && (
             <div className="flex flex-col gap-3">
               <Slide label="Animation time (replaces Speed)" value={style.animationDuration} onChange={v => set('animationDuration', v)} min={100} max={4000} hardMin={20} hardMax={60000} step={50} unit="ms" fallback={600} hint="Your own duration in milliseconds. Empty = the Speed choice above." />
               <Slide label="Delay before it starts" value={style.animationDelay} onChange={v => set('animationDelay', v)} min={0} max={3000} hardMin={0} hardMax={60000} step={50} unit="ms" fallback={0} />
@@ -118,6 +122,7 @@ export function BlockStylePanel({ settings, onChange, variant = 'block' }: { set
               {!!style.loop && <Slide label="Loop time (one round)" value={style.loopSeconds} onChange={v => set('loopSeconds', v)} min={0.2} max={30} hardMin={0.1} hardMax={600} step={0.1} unit="s" fallback={3} />}
             </div>
           )}
+          {!ADVANCED.some(k => style[k] !== undefined) && <button type="button" className="self-start text-[11px] font-semibold underline text-slate" onClick={() => setAdvOpen(o => !o)}>{advOpen ? 'Fewer options' : 'More options (rotate, flat shadow, easing, timing, looping)'}</button>}
           {count > 0 && <button type="button" className="self-start text-[11px] underline text-slate" onClick={() => { const r = { ...settings }; delete r.style; onChange(r); }}>Reset style</button>}
         </div>
       )}

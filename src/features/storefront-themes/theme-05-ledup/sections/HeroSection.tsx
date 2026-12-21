@@ -26,7 +26,7 @@ function SlideText({ block, color, onImage }: { block: Block; color: string; onI
   return (
     <div className={`${onImage ? 'ld-on-image' : ''} ${s.contentAlign === 'center' ? 'mx-auto' : s.contentAlign === 'right' ? 'ml-auto' : ''}`} style={{ color, maxWidth: ({ narrow: 480, normal: 640, wide: 1100 } as Record<string, number>)[String(s.contentWidth)] ?? 640 }}>
       {s.heading && <h1 className="ld-up m-0 mb-5 text-[clamp(30px,4vw,57.6px)] font-medium leading-[1.2] tracking-normal" style={{ fontFamily: t.fonts.display }}>{editing ? <EditableText value={s.heading} settingKey="heading" blockId={block._id ?? null} /> : s.heading}</h1>}
-      {s.subheading && <p className="ld-up ld-up-1 m-0 mb-8 max-w-[820px] text-[15px] leading-[1.5] md:text-[18px]" style={{ fontFamily: t.fonts.body }}><EditableText value={s.subheading} settingKey="subheading" blockId={block._id ?? null} /></p>}
+      {s.subheading && <p className={`ld-up ld-up-1 m-0 mb-8 max-w-[820px] text-[15px] leading-[1.5] md:text-[18px] ${s.contentAlign === 'center' ? 'mx-auto text-center' : s.contentAlign === 'right' ? 'ml-auto text-right' : ''}`} style={{ fontFamily: t.fonts.body }}><EditableText value={s.subheading} settingKey="subheading" blockId={block._id ?? null} /></p>}
       <LinkButton text={s.ctaText} link={s.ctaLink} variant={onImage ? 'light' : 'outline'} style={{ position: 'relative', zIndex: 2 }} />
     </div>
   );

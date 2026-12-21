@@ -139,7 +139,10 @@ article[data-fx-align='center'] .lb-card-body :is(p.flex, ul.flex, div.flex.item
 
 /* Seller's header layout (desktop): logo position and menu alignment. Unset = the design as before. */
 @media (min-width: 1024px) {
-  .fc-row[data-logo='center'] .fc-logo { order: 2; margin-inline: auto; }
+  /* Centred logo sits at the true middle of the bar (the menu on one side and the icons on the other have different widths). */
+  .fc-row[data-logo='center'] .fc-logo { position: absolute; inset-inline-start: 50%; top: 50%; translate: -50% -50%; z-index: 1; }
+  [dir='rtl'] .fc-row[data-logo='center'] .fc-logo { translate: 50% -50%; }
+  .fc-row[data-logo='center'] .fc-actions { order: 3; margin-inline-start: auto; }
   .fc-row[data-logo='right'] .fc-logo { order: 2; margin-inline: auto 0; }
   .fc-row[data-logo='center'] .fc-actions, .fc-row[data-logo='right'] .fc-actions { order: 3; margin-inline-start: 0; }
   .fc-row[data-navalign='center']:not([data-logo='center']):not([data-logo='right']) .fc-nav { margin-inline: auto; }

@@ -46,7 +46,7 @@ export function LedupLayout({ children }: { children: ReactNode }) {
         <LedupPreloader />
         {store.announcementBar?.message && store.announcementBar.placement === 'above' && <LedupAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
         <LedupNavbar />
-        {store.announcementBar?.message && store.announcementBar.placement !== 'above' && <LedupAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
+        {store.announcementBar?.message && store.announcementBar.placement !== 'above' && <div className="ld-annbelow"><LedupAnnouncementBar {...store.announcementBar} storeId={store.storeId} /></div>}
         <main className="min-h-[100svh] flex-1 w-full">{children}</main>
         <LedupFooter />
       </div>
