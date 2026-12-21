@@ -61,8 +61,36 @@ export function TicketFields({ value, onChange }: { value: TicketForm; onChange:
             >Add section</button>
             {value.seats.length > 0 && <span className="text-[12px] text-slate">{seatTotal(value.seats)} seats in total</span>}
           </div>
+          {value.seats.length > 0 && <SeatLayoutPreview seats={value.seats} />}
         </div>
       )}
+    </div>
+  );
+}
+
+/** A small picture of the hall as buyers will see it (one dot per seat, capped so a big hall stays light). */
+function SeatLayoutPreview({ seats }: { seats: SeatSectionForm[] }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-lg bg-cream/60 p-3" aria-label="Seat map preview">
+      <p className="m-0 text-[11px] font-medium uppercase tracking-wide text-slate">Preview</p>
+      <div className="mx-auto w-3/4 rounded-b-xl bg-slate/20 py-1 text-center text-[11px] text-slate">Stage</div>
+      {seats.map((s) => {
+        const rows = Math.min(60, Math.max(0, Number(s.rows) || 0));
+        const per = Math.min(60, Math.max(0, Number(s.seatsPerRow) || 0));
+        if (!rows || !per) return null;
+        return (
+          <div key={s.id} className="flex flex-col items-center gap-1 overflow-x-auto">
+            <span className="text-[12px] font-medium">{s.name || 'Section'} <span className="font-normal text-slate">({rows * per} seats)</span></span>
+            <div className="flex flex-col gap-[3px]" aria-hidden="true">
+              {Array.from({ length: rows }, (_, r) => (
+                <div key={r} className="flex gap-[3px]">
+                  {Array.from({ length: per }, (_, c) => <span key={c} className="size-[7px] rounded-[2px] bg-slate/50" />)}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
