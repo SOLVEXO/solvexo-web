@@ -1,5 +1,5 @@
 import client from '../client';
-import type { InvitePreview, MoveStep } from './storeMove';
+import type { InvitePreview, MoveHealthFields, MoveStep } from './storeMove';
 
 export type { InvitePreview, MoveStep } from './storeMove';
 
@@ -10,7 +10,7 @@ export const MOVE_STEPS: { id: MoveStepId; label: string }[] = [
   { id: 'orders', label: 'Order history' }, { id: 'pages', label: 'Pages' }, { id: 'blogs', label: 'Blog posts' }, { id: 'redirects', label: 'Old links' },
   { id: 'discounts', label: 'Discount codes' }, { id: 'giftCards', label: 'Gift cards' }, { id: 'shipping', label: 'Shipping zones' },
 ];
-export interface ShopifyMove {
+export interface ShopifyMove extends MoveHealthFields {
   connected: boolean;
   shopDomain?: string;
   authKind?: 'client' | 'token';
@@ -26,8 +26,6 @@ export interface ShopifyMove {
   startedAt?: string | null; finishedAt?: string | null; syncedFrom?: string | null; error?: string | null;
   startedBy?: { kind: 'seller' | 'admin'; name: string | null } | null;
   storeCurrency?: string | null;
-  sync?: { syncedUpTo: string | null; auto: boolean; switchedOver: boolean; sourceHost: string | null };
-  checkout?: { physicalProducts: number; shippingZones: number; ready: boolean };
   shopifyTotals?: { orders: number; sales: Record<string, number> } | null;
   invites?: { status: 'queued' | 'sending' | 'done' | 'failed'; total: number; sent: number; failed: number; startedAt: string | null; finishedAt: string | null; error?: string | null } | null;
 }
@@ -48,6 +46,7 @@ export interface ShopifyMoveApi {
   report(): Promise<MoveReport>;
   invitePreview(): Promise<InvitePreview>;
   sendInvites(): Promise<ShopifyMove>;
+  defaultZone(): Promise<ShopifyMove>;
 }
 
 // The API returns the object itself (no { data } wrapper); the client unwraps the HTTP response.
@@ -63,6 +62,7 @@ export const sellerShopifyMoveApi = (storeId: string): ShopifyMoveApi => {
     report: () => call(client.get(`${base}/report`)),
     invitePreview: () => call(client.get(`${base}/invites/preview`)),
     sendInvites: () => call(client.post(`${base}/invites`, {}, { toast: false })),
+    defaultZone: () => call(client.post(`${base}/default-zone`, {}, { toast: false })),
   };
 };
 
@@ -76,6 +76,7 @@ export const adminShopifyMoveApi = (storeId: string): ShopifyMoveApi => {
     report: () => call(client.get(`${base}/report`)),
     invitePreview: () => call(client.get(`${base}/invites/preview`)),
     sendInvites: () => call(client.post(`${base}/invites`, {}, { toast: false })),
+    defaultZone: () => call(client.post(`${base}/default-zone`, {}, { toast: false })),
   };
 };
 

@@ -1,5 +1,5 @@
 import client from '../client';
-import type { InvitePreview, MoveInvites, MoveListCommon, MoveProblem, MoveStartedBy, MoveStatus, MoveStep } from './storeMove';
+import type { InvitePreview, MoveHealthFields, MoveInvites, MoveListCommon, MoveProblem, MoveStartedBy, MoveStatus, MoveStep } from './storeMove';
 
 /** Move from WordPress (WooCommerce): seller Settings → Move from WordPress; Super Admin acts for a store with sales.manage. */
 export type WooStepId = 'products' | 'collections' | 'customers' | 'orders' | 'pages' | 'blogs' | 'redirects' | 'discounts' | 'shipping';
@@ -25,7 +25,7 @@ export interface WooUpload {
   warnings: string[];
   units?: { weight: string; dimension: string } | null;
 }
-export interface WooMove {
+export interface WooMove extends MoveHealthFields {
   connected: boolean;
   siteUrl?: string | null;
   /** Null when only export files were uploaded. Keys never come back: the consumer key only as ck_…last4. */
@@ -48,8 +48,8 @@ export interface WooMove {
   wooTotals?: { orders: number; sales: Record<string, number> } | null;
   invites?: MoveInvites | null;
   canCatchUp?: boolean;
-  sync?: { syncedUpTo: string | null; auto: boolean; switchedOver: boolean; sourceHost: string | null };
-  checkout?: { physicalProducts: number; shippingZones: number; ready: boolean };
+  /** The old shop's server address, saved so the sync can still reach it after the domain moved here. */
+  sourceAddress?: { saved: boolean; ips: string[]; from: 'dns' | 'manual' | null; at: string | null } | null;
   storeCurrency: string | null;
 }
 export interface WooMoveReport {
@@ -71,6 +71,8 @@ export interface WooMoveApi {
   report(): Promise<WooMoveReport>;
   invitePreview(): Promise<InvitePreview>;
   sendInvites(): Promise<WooMove>;
+  defaultZone(): Promise<WooMove>;
+  sourceAddress(ip: string): Promise<WooMove>;
 }
 
 // The API returns the object itself (no { data } wrapper); the client unwraps the HTTP response.
@@ -91,6 +93,8 @@ const wooMoveApi = (base: string): WooMoveApi => ({
   report: () => call(client.get(`${base}/report`)),
   invitePreview: () => call(client.get(`${base}/invites/preview`)),
   sendInvites: () => call(client.post(`${base}/invites`, {}, { toast: false })),
+  defaultZone: () => call(client.post(`${base}/default-zone`, {}, { toast: false })),
+  sourceAddress: ip => call(client.post(`${base}/source-address`, { ip }, { toast: false })),
 });
 
 export const sellerWooMoveApi = (storeId: string) => wooMoveApi(`/api/stores/${storeId}/woo-migration`);

@@ -22,7 +22,7 @@ const stepLabel = Object.fromEntries(WOO_MOVE_STEPS.map(s => [s.id, s.label]));
  * Super Admin acting for a store; only `api` differs. Built from the same parts as Move from Shopify.
  */
 /** `forSeller`: the seller's own words ("your store"); false on the admin page, where a Solvexo team member acts for them. */
-export function WordPressMovePanel({ api, forSeller = true }: { api: WooMoveApi; forSeller?: boolean }) {
+export function WordPressMovePanel({ api, forSeller = true, storeId }: { api: WooMoveApi; forSeller?: boolean; storeId?: string }) {
   const toast = useToast();
   const [move, setMove] = useState<WooMove | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -102,7 +102,16 @@ export function WordPressMovePanel({ api, forSeller = true }: { api: WooMoveApi;
         </SettingsCard>
       )}
 
-      {hasRun && <MoveHealthCard health={move} sourceName="WooCommerce" forSeller={forSeller} />}
+      {(hasRun || move.connected) && (
+        <MoveHealthCard
+          health={move} sourceName="WooCommerce" forSeller={forSeller} storeId={storeId}
+          actions={{
+            defaultZone: async () => { setMove(await api.defaultZone()); },
+            finalSync: move.canCatchUp ? async () => { setMove(await api.start(true)); } : undefined,
+            saveSourceAddress: move.api ? async (ip: string) => { setMove(await api.sourceAddress(ip)); } : undefined,
+          }}
+        />
+      )}
       {hasRun && <MoveProgressCard steps={WOO_MOVE_STEPS} move={move} running={running} stuck={stuck} forSeller={forSeller} pollFailed={pollFailed} />}
       {hasRun && !running && (
         <MoveReportCard

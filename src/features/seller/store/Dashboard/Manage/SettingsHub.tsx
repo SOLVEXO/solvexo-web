@@ -372,8 +372,8 @@ export default function SettingsHub() {
         {isVisited('custom-fields') && <div className={paneClassName('custom-fields') + ' px-4 lg:px-7 py-6'}><MetafieldDefinitionsPage embedded /></div>}
         {isVisited('content-types') && <div className={paneClassName('content-types') + ' px-4 lg:px-7 py-6'}><MetaobjectTypesPage embedded /></div>}
         {isVisited('activity-log')      && <div className={paneClassName('activity-log') + ' px-4 lg:px-7 py-6'}><ActivityLogTab /></div>}
-        {isVisited('move-from-shopify') && <div className={paneClassName('move-from-shopify') + ' px-4 lg:px-7 py-6'}><ShopifyMovePanel key={storeId} api={shopifyMoveApi} /></div>}
-        {isVisited('move-from-wordpress') && <div className={paneClassName('move-from-wordpress') + ' px-4 lg:px-7 py-6'}><WordPressMovePanel key={storeId} api={wooMoveApi} /></div>}
+        {isVisited('move-from-shopify') && <div className={paneClassName('move-from-shopify') + ' px-4 lg:px-7 py-6'}><ShopifyMovePanel key={storeId} api={shopifyMoveApi} storeId={storeId} /></div>}
+        {isVisited('move-from-wordpress') && <div className={paneClassName('move-from-wordpress') + ' px-4 lg:px-7 py-6'}><WordPressMovePanel key={storeId} api={wooMoveApi} storeId={storeId} /></div>}
       </SettingsShell>
     </>
   );

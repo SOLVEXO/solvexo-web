@@ -18,7 +18,7 @@ const toReportView = (r: MoveReport): MoveReportView => ({
  * over. Used by the seller (Settings → Move from Shopify) and by Super Admin acting for a store; only `api` differs.
  */
 /** `forSeller`: the seller's own words ("your store"); false on the admin page, where a Solvexo team member acts for them. */
-export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveApi; forSeller?: boolean }) {
+export function ShopifyMovePanel({ api, forSeller = true, storeId }: { api: ShopifyMoveApi; forSeller?: boolean; storeId?: string }) {
   const toast = useToast();
   const [move, setMove] = useState<ShopifyMove | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -102,7 +102,15 @@ export function ShopifyMovePanel({ api, forSeller = true }: { api: ShopifyMoveAp
         </div>
       </SettingsCard>
 
-      {hasRun && <MoveHealthCard health={move} sourceName="Shopify" forSeller={forSeller} />}
+      {(hasRun || move.connected) && (
+        <MoveHealthCard
+          health={move} sourceName="Shopify" forSeller={forSeller} storeId={storeId}
+          actions={{
+            defaultZone: async () => { setMove(await api.defaultZone()); },
+            finalSync: move.syncedFrom ? async () => { setMove(await api.start(true)); } : undefined,
+          }}
+        />
+      )}
       {hasRun && <MoveProgressCard steps={MOVE_STEPS} move={move} running={running} stuck={stuck} forSeller={forSeller} pollFailed={pollFailed} />}
       {hasRun && !running && (
         <MoveReportCard

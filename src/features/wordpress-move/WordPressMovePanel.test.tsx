@@ -37,7 +37,7 @@ const report = {
 };
 const fakeApi = (over: Partial<WooMoveApi> = {}): WooMoveApi => ({
   get: vi.fn(async () => notConnected), connect: vi.fn(), upload: vi.fn(), start: vi.fn(), disconnect: vi.fn(),
-  report: vi.fn(async () => report), invitePreview: vi.fn(), sendInvites: vi.fn(), ...over,
+  report: vi.fn(async () => report), invitePreview: vi.fn(), sendInvites: vi.fn(), defaultZone: vi.fn(), sourceAddress: vi.fn(), ...over,
 });
 
 describe('Move from WordPress', () => {

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertCircle, BarChart3, CheckCircle2, Download, Globe, ListChecks, Loader2, Mail, RefreshCw, TriangleAlert } from 'lucide-react';
 import { Badge, Button, Modal, Table, type TableColumn } from '@/components/comman/ui';
 import { SettingsCard } from '@/components/comman/settings';
 import { useToast } from '@/contexts/ToastContext';
 import { downloadBlob } from '@/utils/downloadBlob';
-import type { InvitePreview, MoveInvites, MoveProblem, MoveStartedBy, MoveStep } from '@/api/services/storeMove';
+import type { InvitePreview, MoveChecklistItem, MoveHealthFields, MoveInvites, MoveProblem, MoveStartedBy, MoveStep } from '@/api/services/storeMove';
 import type { BadgeColor } from '@/types';
 import { errMsg, money, when, type MoveReportView } from './moveUtils';
 
@@ -29,44 +30,144 @@ export function Note({ children }: { children: ReactNode }) {
   );
 }
 
-/** What the server reports next to a move: whether the automatic sync is on, and whether buyers can check out. */
-export interface MoveHealthView {
-  sync?: { syncedUpTo: string | null; auto: boolean; switchedOver: boolean; sourceHost: string | null };
-  checkout?: { physicalProducts: number; shippingZones: number; ready: boolean };
+/** What the server reports next to a move: sync state, checkout readiness and the go-live list. */
+export type MoveHealthView = MoveHealthFields;
+
+/** What a go-live line can do from the card; a screen passes only what its move can do. */
+export interface MoveHealthActions {
+  /** Makes the default shipping zone (the server also does this at the end of a full move). */
+  defaultZone?: () => Promise<unknown>;
+  /** Brings in the latest orders now. */
+  finalSync?: () => Promise<unknown>;
+  /** Saves the old shop's server address (WooCommerce). */
+  saveSourceAddress?: (ip: string) => Promise<unknown>;
+}
+
+const FIX_LABEL: Record<NonNullable<MoveChecklistItem['fix']>, string> = {
+  default_zone: 'Make a shipping zone for me', open_shipping: 'Open shipping', open_payments: 'Open payments',
+  open_settings: 'Open settings', final_sync: 'Bring in the latest orders', source_address: 'Enter server address',
+};
+
+function SourceAddressForm({ onSave }: { onSave: (ip: string) => Promise<unknown> }) {
+  const toast = useToast();
+  const [ip, setIp] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const submit = async () => {
+    setBusy(true); setErr('');
+    try { await onSave(ip.trim()); toast.success('Server address saved. Orders from your old shop will keep coming in.'); setIp(''); }
+    catch (e) { setErr(errMsg(e, 'That address did not work.')); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      <p className="m-0 text-[12px] text-slate leading-relaxed">Your hosting company shows it as the site’s “IP address” (in Hostinger: Websites → Dashboard). It is saved only after your old shop answers there.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <input value={ip} onChange={e => setIp(e.target.value)} placeholder="For example 203.0.113.10" aria-label="Old shop server address" inputMode="decimal"
+          className="h-9 w-56 rounded-lg border border-border bg-white px-3 text-[13px] outline-none focus:border-brand-orange" />
+        <Button size="sm" onClick={submit} loading={busy} disabled={!ip.trim() || busy}>Save address</Button>
+      </div>
+      {err && <ErrorText>{err}</ErrorText>}
+    </div>
+  );
 }
 
 /**
- * "Is this store really in step with the old shop?": when it was last brought up to date, whether new orders keep
- * coming over by themselves, and (the usual reason a moved store sells nothing) whether it has a shipping zone.
+ * "Is this store really ready to sell, and in step with the old shop?": the go-live list (a way to ship, a way to pay,
+ * what should have come across, whether the old shop's last orders are in) with a button for what can be fixed from
+ * here, and when new orders keep coming over by themselves. Warnings never block anything: the seller decides.
  */
-export function MoveHealthCard({ health, sourceName, forSeller }: { health: MoveHealthView; sourceName: string; forSeller: boolean }) {
-  const { sync, checkout } = health;
-  if (!sync && !checkout) return null;
+export function MoveHealthCard({ health, sourceName, forSeller, storeId, actions = {} }: { health: MoveHealthView; sourceName: string; forSeller: boolean; storeId?: string; actions?: MoveHealthActions }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [addressOpen, setAddressOpen] = useState(false);
+  const { sync, checkout, checklist } = health;
+  if (!sync && !checkout && !checklist) return null;
   const upTo = sync?.syncedUpTo ? when(sync.syncedUpTo) : null;
   const noCheckout = !!checkout && !checkout.ready;
+  const warnings = (checklist ?? []).filter(c => !c.ok && c.severity === 'warning').length;
+  const danger = checklist ? warnings > 0 : noCheckout || !!sync?.switchedOver;
+
+  const link = (fix: NonNullable<MoveChecklistItem['fix']>) => {
+    if (!forSeller || !storeId) return null;
+    if (fix === 'open_shipping') return `/store/${storeId}/settings/shipping`;
+    if (fix === 'open_payments') return `/store/${storeId}/integrations`;
+    if (fix === 'open_settings') return `/store/${storeId}/settings`;
+    return null;
+  };
+  const run = async (key: string, fn: () => Promise<unknown>, done: string) => {
+    setBusy(key);
+    try { await fn(); toast.success(done); } catch (e) { toast.error(errMsg(e, 'That did not work. Try again.')); } finally { setBusy(null); }
+  };
+
+  const renderFix = (item: MoveChecklistItem) => {
+    const fix = item.fix;
+    if (!fix) return null;
+    const to = link(fix);
+    if (to) return <Link to={to} className="text-[12.5px] font-semibold text-brand-orange hover:underline">{FIX_LABEL[fix]}</Link>;
+    if (fix === 'default_zone' && actions.defaultZone) {
+      return <Button size="sm" variant="secondary" loading={busy === 'zone'} disabled={busy !== null} onClick={() => run('zone', actions.defaultZone!, 'Shipping zone made. Check its rate in Settings → Shipping.')}>{FIX_LABEL[fix]}</Button>;
+    }
+    if (fix === 'final_sync' && actions.finalSync) {
+      return <Button size="sm" variant="secondary" loading={busy === 'sync'} disabled={busy !== null} onClick={() => run('sync', actions.finalSync!, 'Catch-up started.')}>{FIX_LABEL[fix]}</Button>;
+    }
+    if (fix === 'source_address' && actions.saveSourceAddress) {
+      return <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => setAddressOpen(o => !o)}>{FIX_LABEL[fix]}</Button>;
+    }
+    return null;
+  };
+
   return (
     <SettingsCard
-      title="Sync and checkout"
-      tone={noCheckout || sync?.switchedOver ? 'danger' : 'default'}
+      title={checklist ? 'Ready to sell?' : 'Sync and checkout'}
+      tone={danger ? 'danger' : 'default'}
       icon={<RefreshCw size={14} />}
       description={upTo ? `Orders and customers are up to date as of ${upTo}.` : undefined}
     >
       <div className="flex flex-col gap-3">
-        {noCheckout && (
-          <Note>
-            <strong>{forSeller ? 'Your buyers cannot check out yet.' : 'Buyers cannot check out yet.'}</strong> The store has {checkout!.physicalProducts.toLocaleString()} physical product(s) but no shipping zone, so checkout stops at “no shipping method available”.
-            Shipping zones are not brought over by the move: add one in Settings → Shipping (for example a flat rate for your country).
-          </Note>
-        )}
-        {sync?.switchedOver ? (
-          <Note>
-            {sync.sourceHost} now points to Solvexo, so new orders arrive here directly and the automatic sync is off.
-            Orders placed on the old {sourceName} site after {upTo ?? 'the move'} are not here: get them from the old site (connect again using its temporary address from the hosting company, then run “Catch up”), or add them by hand.
-          </Note>
-        ) : sync?.auto ? (
-          <p className="m-0 text-[12.5px] text-charcoal leading-relaxed">Automatic sync is on: new orders and customers from {sourceName} come over about every 30 minutes until {forSeller ? 'you disconnect or switch your address to Solvexo' : 'it is disconnected or the address is switched to Solvexo'}. Products are not changed by it.</p>
+        {checklist ? (
+          <>
+            <p className="m-0 text-[12.5px] leading-relaxed text-charcoal">
+              {warnings > 0
+                ? `${warnings} thing${warnings > 1 ? 's' : ''} to fix before ${forSeller ? 'your' : 'the'} store can take orders properly.`
+                : 'Nothing is blocking orders. A few notes below are worth a look.'}
+            </p>
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+              {checklist.map(item => (
+                <li key={item.id} className="flex items-start gap-2.5">
+                  {item.ok
+                    ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" aria-label="Done" />
+                    : <AlertCircle size={16} className={`mt-0.5 shrink-0 ${item.severity === 'warning' ? 'text-error' : 'text-brand-orange'}`} aria-label={item.severity === 'warning' ? 'Needs fixing' : 'Note'} />}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] font-semibold text-charcoal">{item.label}</div>
+                    <div className="text-[12.5px] leading-relaxed text-slate">{item.detail}</div>
+                    {!item.ok && <div className="mt-1.5">{renderFix(item)}</div>}
+                    {item.fix === 'source_address' && !item.ok && addressOpen && actions.saveSourceAddress && <SourceAddressForm onSave={actions.saveSourceAddress} />}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
-          <p className="m-0 text-[12.5px] text-slate leading-relaxed">Automatic sync is off: it needs a finished move with {sourceName} connected through its API.</p>
+          <>
+            {noCheckout && (
+              <Note>
+                <strong>{forSeller ? 'Your buyers cannot check out yet.' : 'Buyers cannot check out yet.'}</strong> The store has {checkout!.physicalProducts.toLocaleString()} physical product(s) but no shipping zone, so checkout stops at “no shipping method available”.
+                Add one in Settings → Shipping (for example a flat rate for your country).
+              </Note>
+            )}
+            {sync?.switchedOver && (
+              <Note>
+                {sync.sourceHost} now points to Solvexo, so new orders arrive here directly and the automatic sync is off.
+                Orders placed on the old {sourceName} site after {upTo ?? 'the move'} are not here.
+              </Note>
+            )}
+          </>
+        )}
+        {sync?.auto ? (
+          <p className="m-0 text-[12.5px] text-charcoal leading-relaxed">Automatic sync is on: new orders and customers from {sourceName} come over about every 30 minutes{sync.switchedOver ? ' for the first week after your address moved to Solvexo' : ` until ${forSeller ? 'you disconnect or switch your address to Solvexo' : 'it is disconnected or the address is switched to Solvexo'}`}. Products are not changed by it.</p>
+        ) : (
+          <p className="m-0 text-[12.5px] text-slate leading-relaxed">Automatic sync is off{sync?.switchedOver ? ': your address now points to Solvexo' : `: it needs a finished move with ${sourceName} connected through its API`}.</p>
         )}
       </div>
     </SettingsCard>
