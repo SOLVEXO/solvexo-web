@@ -14,7 +14,8 @@ export function SvcCollectionsPage() {
   const { store } = useStorefront();
   const localize = useLocalize();
   const { data, loading, error, retry } = useLoad(() => apiGetPublicCollections(store.storeId).then(r => r.data ?? []), [store.storeId], `collections:${store.storeId}`);
-  useStorefrontSeo({ title: ts('collections.title', 'Collections') });
+  // Same wording as the crawler document, so Google and the browser agree (the store's tagline is not a description of this page).
+  useStorefrontSeo({ title: ts('collections.title', 'Collections'), description: `Browse every collection at ${store.name}.` });
 
   if (loading) return <PageSkeleton />;
   if (error) return <ErrorBlock message={ts('pg.we_couldn_t_load_the_collections', 'We couldn\'t load the collections.')} onRetry={retry} />;

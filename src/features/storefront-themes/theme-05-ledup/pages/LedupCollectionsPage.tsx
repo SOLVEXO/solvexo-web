@@ -11,7 +11,8 @@ import { LedupBox, LedupError, LedupSkeleton } from '../ui/ledupUi';
 /** `/collections`: every collection of the store. */
 export function LedupCollectionsPage() {
   const { store } = useStorefront();
-  useStorefrontSeo({ title: ts('nav.collections', 'Collections') });
+  // Same wording as the crawler document, so Google and the browser agree (the store's tagline is not a description of this page).
+  useStorefrontSeo({ title: ts('nav.collections', 'Collections'), description: `Browse every collection at ${store.name}.` });
   const { data, loading, error, retry } = useLoad(() => apiGetPublicCollections(store.storeId).then(r => r.data ?? []), [store.storeId], `collections:${store.storeId}`);
 
   return (

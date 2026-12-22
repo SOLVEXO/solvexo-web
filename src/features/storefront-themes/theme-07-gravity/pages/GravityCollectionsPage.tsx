@@ -30,7 +30,8 @@ export function GravityPager({ page, pages, onPage }: { page: number; pages: num
 export function GravityCollectionsPage() {
   const { store } = useStorefront();
   const [page, setPage] = useState(1);
-  useStorefrontSeo({ title: ts('nav.collections', 'Collections') });
+  // Same wording as the crawler document, so Google and the browser agree (the store's tagline is not a description of this page).
+  useStorefrontSeo({ title: ts('nav.collections', 'Collections'), description: `Browse every collection at ${store.name}.` });
   useGravityPageTitle(ts('nav.collections', 'Collections'));
   const { data, loading, error, retry } = useLoad(() => apiGetPublicCollections(store.storeId).then(r => r.data ?? []), [store.storeId], `collections:${store.storeId}`);
   const pages = data ? Math.max(1, Math.ceil(data.length / PER_PAGE)) : 1;
