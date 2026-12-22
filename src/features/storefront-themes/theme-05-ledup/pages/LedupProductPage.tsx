@@ -53,6 +53,7 @@ import { SubscribeBox } from '../../core/subscriptions/SubscribeBox';
 import { BundleIncludes } from '../../core/merchandising/BundleIncludes';
 import { productPreorderNote } from '../../core/merchandising/purchaseNotes';
 import { useWholesaleGate, useWholesalePrice } from '../../core/b2b/useWholesale';
+import { imageAlt } from '../../core/product/imageAlt';
 
 /** `/product/:slug`. Gallery card on the left; title, price, a technical-characteristics table (reference, every option as pills) and the buy row on the right; related products below. */
 export function LedupProductPage() {
@@ -327,7 +328,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           <div className="flex flex-col gap-4 lg:col-span-6">
             <div className="relative flex aspect-[5/5.9] w-full items-center justify-center rounded-3xl bg-white p-8 sm:p-12 lg:max-w-[508px]">
               {videoOn && video ? <LedupVideoBox video={video} poster={images[0]} /> : mainImage
-                ? <img src={mainImage} alt={product.name} className="max-h-full max-w-full object-contain transition duration-300" />
+                ? <img src={mainImage} alt={imageAlt(product, mainImage)} className="max-h-full max-w-full object-contain transition duration-300" />
                 : <div className="text-sm text-stone-300">{ts('ld.noImage', 'No image')}</div>}
             </div>
             {(images.length > 1 || videos.length > 0) && (

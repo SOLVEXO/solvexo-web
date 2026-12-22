@@ -41,6 +41,7 @@ import { freshcartTheme as t } from '../theme.config';
 import { SubscribeBox } from '../../core/subscriptions/SubscribeBox';
 import { productPreorderNote } from '../../core/merchandising/purchaseNotes';
 import { useWholesaleGate, useWholesalePrice } from '../../core/b2b/useWholesale';
+import { imageAlt } from '../../core/product/imageAlt';
 
 /** `/product/:slug`. Theme-1 FreshCart ProductDetails: image (col-4) + title, description, green category, price + rating and a green Add to cart button (col-8); related products below. */
 export function FreshcartProductPage() {
@@ -178,7 +179,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           <div className="col-span-12 md:col-span-4">
             <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-white">
               {videoOn && video ? <FreshcartVideoBox video={video} poster={images[0]} /> : mainImage
-                ? <img src={mainImage} alt={product.name} className="max-h-full max-w-full object-contain" />
+                ? <img src={mainImage} alt={imageAlt(product, mainImage)} className="max-h-full max-w-full object-contain" />
                 : <div className="text-sm text-stone-300">{ts('ld.noImage', 'No image')}</div>}
             </div>
             {(images.length > 1 || videos.length > 0) && (

@@ -8,7 +8,7 @@ import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import '../gravity-product.css';
 
 /** The photos stacked one under the other, each a square with a magnify icon in the corner that opens it large. */
-export function GravityMediaStack({ images, alt, onPick, children }: { images: string[]; alt: string; onPick?: (i: number) => void; children?: ReactNode }) {
+export function GravityMediaStack({ images, alt, altFor, onPick, children }: { images: string[]; alt: string; altFor?: (src: string) => string; onPick?: (i: number) => void; children?: ReactNode }) {
   const [big, setBig] = useState<number | null>(null);
   if (images.length === 0) return <div className="gxp-media"><div className="gxp-photo gxp-photo-empty">{ts('ld.noImage', 'No image')}</div></div>;
   return (
@@ -16,7 +16,7 @@ export function GravityMediaStack({ images, alt, onPick, children }: { images: s
       {children}
       {images.map((src, i) => (
         <div key={src + i} className="gxp-photo">
-          <img src={src} alt={i === 0 ? alt : ''} loading={i === 0 ? 'eager' : 'lazy'} />
+          <img src={src} alt={altFor ? altFor(src) : i === 0 ? alt : ''} loading={i === 0 ? 'eager' : 'lazy'} />
           <button type="button" className="gxp-zoom" aria-label={ts('product.zoom', 'Zoom image')} onClick={() => { setBig(i); onPick?.(i); }}><Maximize2 size={16} aria-hidden /></button>
         </div>
       ))}

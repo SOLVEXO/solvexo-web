@@ -66,6 +66,7 @@ import { TechSectionRenderer } from '../sections';
 import { TechBox, TechBreadcrumbs, TechButton, TechError, TechSkeleton, TechStars } from '../ui/techUi';
 import { techTheme as t } from '../theme.config';
 import { baseTheme as b } from '../theme.base';
+import { imageAlt } from '../../core/product/imageAlt';
 
 /** `/product/:slug`: buy panel on the left, gallery on the right, a sticky price/add-to-cart bar, then the seller's template sections and reviews. */
 export function TechProductPage() {
@@ -328,13 +329,13 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             {layout.mediaOn && (
               <div className="lg:sticky lg:top-24">
                 {(layout.media.layout === 'grid' || layout.media.layout === 'stacked') && images.length > 0 ? (
-                  <PhotoStack images={images} columns={layout.media.layout === 'grid' ? 2 : 1} aspect={layout.media.aspect ?? '1 / 1'} radius={0} background={t.colors.bg} alt={product.name}
+                  <PhotoStack images={images} columns={layout.media.layout === 'grid' ? 2 : 1} aspect={layout.media.aspect ?? '1 / 1'} radius={0} background={t.colors.bg} alt={product.name} altFor={src => product.imageAlts?.find(a => a.url === src)?.alt || (src === images[0] ? product.name : '')}
                     imgAttrs={(src, i) => imgProps(src, [480, 768, 1024], i === 0 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, 50vw')} onZoom={layout.media.zoom ? i => { setImageIndex(i); setZoom(true); } : undefined} />
                 ) : images.length === 0 ? <div style={{ aspectRatio: layout.media.aspect === 'auto' ? undefined : (layout.media.aspect ?? '1 / 1'), background: t.colors.bg }} /> : (
                   <div className={galleryLeft ? 'lg:flex lg:flex-row-reverse lg:items-stretch lg:gap-3' : ''}>
                     {videoOn && video && <TechVideoBox video={video} poster={images[0]} aspect={layout.media.aspect === 'auto' ? undefined : (layout.media.aspect ?? '1 / 1')} />}
                     <button type="button" onClick={layout.media.zoom ? () => setZoom(true) : undefined} aria-label={layout.media.zoom ? ts('product.zoomImage', 'Zoom image') : product.name} className={`group relative ${videoOn && video ? 'hidden' : 'block'} w-full overflow-hidden border-0 p-4 ${layout.media.zoom ? 'cursor-zoom-in' : 'cursor-default'}`} style={{ aspectRatio: layout.media.aspect === 'auto' ? undefined : (layout.media.aspect ?? '1 / 1'), background: t.colors.bg }}>
-                      <img key={images[imageIndex]} {...imgProps(images[imageIndex], [480, 768, 1024], '(min-width: 1024px) 50vw, 100vw')} alt={product.name} className="size-full object-contain" fetchPriority="high" />
+                      <img key={images[imageIndex]} {...imgProps(images[imageIndex], [480, 768, 1024], '(min-width: 1024px) 50vw, 100vw')} alt={imageAlt(product, images[imageIndex])} className="size-full object-contain" fetchPriority="high" />
                       <span className="absolute bottom-3 end-3 grid size-9 place-items-center rounded-full opacity-0 transition-opacity group-hover:opacity-100" style={{ background: t.colors.bgAlt }}><ZoomIn size={16} /></span>
                     </button>
                     {(images.length > 1 || videos.length > 0) && (
@@ -406,7 +407,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
         <ReviewEditDialog review={myReviews.get(product._id)} target={{ productId: product._id, productName: product.name, variantId: variant._id }}
           onClose={() => setWritingReview(false)} onSaved={() => { setWritingReview(false); reloadMyReviews(); refetchReviews(); }} />
       )}
-      {zoom && <TechImageLightbox images={images} index={imageIndex} alt={product.name} onIndexChange={setImageIndex} onClose={() => setZoom(false)} />}
+      {zoom && <TechImageLightbox images={images} index={imageIndex} alt={imageAlt(product, images[imageIndex])} onIndexChange={setImageIndex} onClose={() => setZoom(false)} />}
     </ProductPageContext.Provider>
   );
 }

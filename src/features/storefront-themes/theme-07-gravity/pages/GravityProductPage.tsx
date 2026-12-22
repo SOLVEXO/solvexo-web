@@ -272,7 +272,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   return (
     <div className="gxp-page">
       <div className="gxp">
-        <GravityMediaStack images={images} alt={product.name} onPick={i => setGallery({ vid: variant._id, i })}>
+        <GravityMediaStack images={images} alt={product.name} altFor={src => product.imageAlts?.find(a => a.url === src)?.alt || (src === images[0] ? product.name : '')} onPick={i => setGallery({ vid: variant._id, i })}>
           {videoOn && video && <div className="gxp-photo"><GravityVideoBox video={video} poster={images[0]} /></div>}
         </GravityMediaStack>
         <div className="gxp-info">
