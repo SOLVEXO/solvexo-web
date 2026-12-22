@@ -1,4 +1,4 @@
-﻿import { useState, type ReactNode } from 'react';
+﻿import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { ImageUpload, Toggle, Select, ColorField as ColorPickerField } from '@/components/comman/ui';
 import type { StorefrontHeader, StorefrontFooter, LogoLink } from '@/api/services/storeTheme';
@@ -53,8 +53,45 @@ function SizeFieldInner({ label, value, min, max, onChange, hint }: {
   );
 }
 
-/** A collapsible settings group, like the setting groups in Shopify's theme editor. */
-export function Group({ title, children, defaultOpen = false }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
+// "Show advanced options": a seller starts with the basics (logo, layout, colours, icons, social...) and
+// opens the rest on purpose. Remembered per browser; shared by the header and the footer panel.
+const ADVANCED_KEY = 'sx:hf-advanced';
+const advancedListeners = new Set<() => void>();
+function readAdvanced(): boolean {
+  try { return localStorage.getItem(ADVANCED_KEY) === '1'; } catch { return false; }
+}
+function writeAdvanced(on: boolean) {
+  try { localStorage.setItem(ADVANCED_KEY, on ? '1' : '0'); } catch { /* private mode: lives only until reload */ }
+  advancedListeners.forEach(fn => fn());
+}
+function useAdvancedMode(): boolean {
+  return useSyncExternalStore(
+    cb => { advancedListeners.add(cb); return () => { advancedListeners.delete(cb); }; },
+    readAdvanced,
+    () => false,
+  );
+}
+
+/** Switch at the top of the header and footer panels. */
+function AdvancedToggle({ hiddenGroups }: { hiddenGroups: string[] }) {
+  const on = useAdvancedMode();
+  return (
+    <div className="flex items-start justify-between gap-3 border-b border-bone py-3">
+      <div className="min-w-0">
+        <p className="m-0 text-[12.5px] font-semibold text-charcoal">Show advanced options</p>
+        <p className="m-0 mt-0.5 text-[10.5px] leading-snug text-slate">
+          {on ? 'All settings are shown.' : `Hidden for now: ${hiddenGroups.join(', ')}. They keep working if you set them before.`}
+        </p>
+      </div>
+      <Toggle checked={on} onChange={writeAdvanced} ariaLabel="Show advanced options" />
+    </div>
+  );
+}
+
+/** A collapsible settings group, like the setting groups in Shopify's theme editor. `advanced` groups only show when the seller asks for them. */
+export function Group({ title, children, defaultOpen = false, advanced = false }: { title: string; children: ReactNode; defaultOpen?: boolean; advanced?: boolean }) {
+  const showAdvanced = useAdvancedMode();
+  if (advanced && !showAdvanced) return null;
   return (
     <details open={defaultOpen} className="group/acc border-b border-bone">
       <summary className="list-none flex items-center justify-between cursor-pointer py-3 text-[12.5px] font-semibold text-charcoal select-none [&::-webkit-details-marker]:hidden">
@@ -217,6 +254,7 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
     set({ logoPosition: eff.logoPosition, menuPosition: eff.menuPosition, navAlignment: eff.navAlignment, ...patch });
   return (
     <>
+      <AdvancedToggle hiddenGroups={['Menu style', 'Menu overflow', 'Top info strip', 'Dropdown menu', 'Automatic menu items']} />
       <Group title="Logo">
         {logoSlot}
         <div className="grid grid-cols-2 gap-3">
@@ -296,7 +334,7 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
         )}</>}
       </Group>
 
-      {can('menuStyle') && <Group title="Menu style">
+      {can('menuStyle') && <Group title="Menu style" advanced>
         <label className="flex flex-col gap-1">
           <span className="text-[11.5px] text-charcoal">Text size</span>
           <Select value={header.navFontSize ?? 'md'} onChange={e => set({ navFontSize: e.target.value as StorefrontHeader['navFontSize'] })}>
@@ -315,7 +353,7 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
         </label>
       </Group>}
 
-      {can('menuOverflow') && <Group title="Menu overflow">
+      {can('menuOverflow') && <Group title="Menu overflow" advanced>
         <label className="flex flex-col gap-1">
           <span className="text-[11.5px] text-charcoal">When the menu has more links than fit</span>
           <Select value={header.menuOverflow ?? 'more'} onChange={e => set({ menuOverflow: e.target.value as 'scroll' | 'wrap' | 'more' })}>
@@ -335,7 +373,7 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
         <p className="text-[10.5px] text-slate">Leave the text empty to hide it. Links start with https:// or /.</p>
       </Group>}
 
-      {can('topBar') && <Group title="Top info strip">
+      {can('topBar') && <Group title="Top info strip" advanced>
         <SwitchRow label="Show a thin strip above the header" checked={header.topBarEnabled === true} onChange={v => set({ topBarEnabled: v })} />
         {header.topBarEnabled && (
           <>
@@ -455,7 +493,7 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
           : <p className="text-[10.5px] text-slate">The cart icon always stays.</p>}
       </Group>
 
-      {can('dropdown') && <Group title="Dropdown menu">
+      {can('dropdown') && <Group title="Dropdown menu" advanced>
         <p className="m-0 text-[10.5px] text-slate">The small list that opens under a menu item. Big menus with photos keep their own design.</p>
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1">
@@ -485,7 +523,7 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
         </div>
       </Group>}
 
-      <Group title="Automatic menu items">
+      <Group title="Automatic menu items" advanced>
         <SwitchRow label="“Shop” dropdown" hint="Lists your categories and collections." checked={header.showShopMenu !== false} onChange={v => set({ showShopMenu: v })} />
         {header.showShopMenu !== false && <TextField label="Shop label" value={header.shopMenuLabel} maxLength={500} placeholder="Shop" onChange={v => set({ shopMenuLabel: v })} />}
         <SwitchRow label="Pages marked “show in navigation”" checked={header.includePagesInNav !== false} onChange={v => set({ includePagesInNav: v })} />
@@ -510,6 +548,7 @@ export function FooterSettingsPanel({ footer, onChange, storeId, pageOptions, su
   const wordmark = footer.wordmarkSource ?? 'none';
   return (
     <>
+      <AdvancedToggle hiddenGroups={['Bottom bar', 'Big logo at the bottom', 'Default Shop and Account columns']} />
       {anyLayout && (
       <Group title="Layout">
         {can('shape') && (
@@ -673,7 +712,7 @@ export function FooterSettingsPanel({ footer, onChange, storeId, pageOptions, su
       )}
 
       {anyBottom && (
-      <Group title="Bottom bar">
+      <Group title="Bottom bar" advanced>
         {can('policyLinks') && (
           <SwitchRow label="Policy links" hint="Links to your Privacy, Refund, Shipping and Terms pages." checked={footer.showPolicyLinks !== false} onChange={v => set({ showPolicyLinks: v })} />
         )}
@@ -702,7 +741,7 @@ export function FooterSettingsPanel({ footer, onChange, storeId, pageOptions, su
       )}
 
       {can('wordmark') && (
-      <Group title="Big logo at the bottom">
+      <Group title="Big logo at the bottom" advanced>
         <Select value={wordmark} aria-label="Big footer logo" onChange={e => set({ wordmarkSource: e.target.value as StorefrontFooter['wordmarkSource'] })}>
           <option value="none">Don't show</option>
           <option value="store">Use store logo</option>
@@ -741,7 +780,7 @@ export function FooterSettingsPanel({ footer, onChange, storeId, pageOptions, su
       )}
 
       {can('defaultColumns') && (
-      <Group title="Default Shop and Account columns">
+      <Group title="Default Shop and Account columns" advanced>
         <SwitchRow label="Show them" hint="Only while you have no Link column blocks of your own." checked={footer.showDefaultColumns !== false} onChange={v => set({ showDefaultColumns: v })} />
         {footer.showDefaultColumns !== false && (
           <>
