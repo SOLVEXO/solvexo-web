@@ -4,8 +4,15 @@ import { useStorefrontMarketOptional } from '@/features/storefront/storefrontMar
 import { DEFAULT_LOCALE } from '@/i18n/localeConfig';
 import { applyHreflangLinks, buildHreflangLinks } from '@/utils/storefrontSeoLinks';
 
+/** The one title rule (same as the server's `composeSeoTitle`): a title the seller wrote is used exactly as written, any other page name gets " – Store" behind it. */
+export function composeStorefrontTitle(title: string | undefined, storeName: string, exact?: boolean): string {
+  if (!title) return storeName;
+  if (exact || title === storeName) return title;
+  return `${title} – ${storeName}`;
+}
+
 /** Shopify-style tab title ("Page – Store", home = the store's own title) plus description / social tags / noindex. */
-export function useStorefrontSeo({ title, description, image, noindex, disabled }: { title?: string; description?: string | null; image?: string | null; noindex?: boolean; /** Draw nothing into the document head (editor preview). */ disabled?: boolean }) {
+export function useStorefrontSeo({ title, exact, description, image, noindex, disabled }: { title?: string; /** The title is the seller's own SEO title: show it exactly as written. */ exact?: boolean; description?: string | null; image?: string | null; noindex?: boolean; /** Draw nothing into the document head (editor preview). */ disabled?: boolean }) {
   const { store } = useStorefront();
   const market = useStorefrontMarketOptional();
   const languagesKey = (market?.languages ?? []).join(',');
@@ -17,7 +24,7 @@ export function useStorefrontSeo({ title, description, image, noindex, disabled 
   useEffect(() => {
     if (disabled) return;
     const previousTitle = document.title;
-    const full = title ? (title === storeName ? title : `${title} – ${storeName}`) : storeName;
+    const full = composeStorefrontTitle(title, storeName, exact);
     document.title = full;
     const desc = (description ?? fallbackDescription ?? '').trim();
     const restore: (() => void)[] = [];
@@ -55,5 +62,5 @@ export function useStorefrontSeo({ title, description, image, noindex, disabled 
     }
     meta('property', 'og:locale', contentLanguage);
     return () => { document.title = previousTitle; restore.forEach(fn => fn()); };
-  }, [disabled, title, description, image, noindex, storeName, fallbackDescription, store.logo, languagesKey, contentLanguage, sourceLanguage]);
+  }, [disabled, title, exact, description, image, noindex, storeName, fallbackDescription, store.logo, languagesKey, contentLanguage, sourceLanguage]);
 }

@@ -153,7 +153,7 @@ export function GravityBlogPostPage() {
   );
   const more = useLoad(() => apiListPublicBlogPosts(store.storeId, blogSlug, 1, 12).then(r => r.data?.posts ?? []).catch(() => []), [store.storeId, blogSlug], `posts:${store.storeId}:${blogSlug ?? ''}:related`);
 
-  useStorefrontSeo({ title: post ? (post.seoTitle || post.title) : ts('blog.label', 'Blog'), description: post ? (post.seoDescription || post.excerpt || undefined) : undefined, image: post?.coverImage ?? undefined });
+  useStorefrontSeo({ exact: !!post?.seoTitle, title: post ? (post.seoTitle || post.title) : ts('blog.label', 'Blog'), description: post ? (post.seoDescription || post.excerpt || undefined) : undefined, image: post?.coverImage ?? undefined });
   const origin = siteOrigin();
   const urlFor = pageUrlBuilder(origin, pathname);
   const url = `${origin}${pathname}`;

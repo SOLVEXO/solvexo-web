@@ -142,7 +142,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   const imageIndex = gallery.vid === (variant?._id ?? '') ? Math.min(gallery.i, Math.max(0, images.length - 1)) : 0;
   const setImageIndex = (i: number) => setGallery({ vid: variant?._id ?? '', i });
 
-  useStorefrontSeo({ disabled: embedded, title: product?.name, description: product?.description?.replace(/\s+/g, ' ').slice(0, 160), image: images[0] });
+  useStorefrontSeo({ disabled: embedded, exact: !!(product as any)?.seo?.metaTitle, title: (product as any)?.seo?.metaTitle || product?.name, description: (product as any)?.seo?.metaDescription || product?.description?.replace(/\s+/g, ' ').slice(0, 160), image: images[0] });
   const origin = siteOrigin(); const pathname = sitePathname();
   const pageUrl = `${origin}${pathname}`;
   useJsonLd('product', !embedded && product && variant ? productJsonLd({

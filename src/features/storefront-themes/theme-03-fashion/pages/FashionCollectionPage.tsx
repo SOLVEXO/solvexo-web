@@ -29,7 +29,7 @@ export function FashionCollectionPage() {
   );
   const sections = useTemplateSections(store.storeId, 'collection', data?.templateKey || 'default');
   const collection = data ? localize.collection(data) : null;
-  useStorefrontSeo({ title: collection?.seo?.metaTitle || collection?.name, description: collection?.seo?.metaDescription || collection?.description, image: collection?.image });
+  useStorefrontSeo({ exact: !!collection?.seo?.metaTitle, title: collection?.seo?.metaTitle || collection?.name, description: collection?.seo?.metaDescription || collection?.description, image: collection?.image });
 
   const [listed, setListed] = useState<{ key: string; items: ListProduct[] }>({ key: '', items: [] });
   const scope = useMemo(() => ({ collectionId: data?._id, onProducts: (items: ListProduct[]) => setListed({ key: slugOrId, items }) }), [data?._id, slugOrId]);

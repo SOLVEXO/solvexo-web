@@ -169,7 +169,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
   }, [images]);
   usePreloadVariantCovers(variants, detail?.product.images, src => imgProps(src, [480, 768, 1024, 1440], '(min-width: 1024px) 58vw, 100vw'));
 
-  useStorefrontSeo({ disabled: embedded, title: product?.name, description: product?.description?.replace(/\s+/g, ' ').slice(0, 160), image: images[0] });
+  useStorefrontSeo({ disabled: embedded, exact: !!(product as any)?.seo?.metaTitle, title: (product as any)?.seo?.metaTitle || product?.name, description: (product as any)?.seo?.metaDescription || product?.description?.replace(/\s+/g, ' ').slice(0, 160), image: images[0] });
   const origin = siteOrigin();
   const pathname = sitePathname();
   const pageUrl = `${origin}${pathname}`;

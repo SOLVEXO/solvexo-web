@@ -41,7 +41,7 @@ export function TechBlogPostPage() {
   const { before, after } = splitAround(useTemplateSections(store.storeId, 'page', 'blog-article'), 'article_content');
 
   const post = data?.post ?? null;
-  useStorefrontSeo({ title: post ? (post.seoTitle || post.title) : ts('blog.label', 'Blog'), description: post ? (post.seoDescription || post.excerpt || undefined) : undefined, image: post?.coverImage ?? undefined });
+  useStorefrontSeo({ exact: !!post?.seoTitle, title: post ? (post.seoTitle || post.title) : ts('blog.label', 'Blog'), description: post ? (post.seoDescription || post.excerpt || undefined) : undefined, image: post?.coverImage ?? undefined });
 
   const origin = siteOrigin();
   const urlFor = pageUrlBuilder(origin, pathname);

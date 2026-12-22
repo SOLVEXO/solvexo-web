@@ -23,7 +23,7 @@ export function FashionCustomPage({ slug }: { slug?: string } = {}) {
     [store.storeId, pageSlug], `page:${store.storeId}:${pageSlug}`,
   );
   const page = data ? localize.page(data) : null;
-  useStorefrontSeo({ title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription || page?.seo?.metaDesc, image: page?.seo?.ogImage, noindex: page?.seo?.noindex });
+  useStorefrontSeo({ exact: !!page?.seo?.metaTitle, title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription || page?.seo?.metaDesc, image: page?.seo?.ogImage, noindex: page?.seo?.noindex });
 
   if (loading) return <PageSkeleton />;
   if (error) return <ErrorBlock message={ts('pg.we_couldn_t_load_this_page', 'We couldn\'t load this page.')} onRetry={retry} />;

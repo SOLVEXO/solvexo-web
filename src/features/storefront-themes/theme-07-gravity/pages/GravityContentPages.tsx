@@ -61,7 +61,7 @@ export function GravityCustomPage({ slug }: { slug?: string } = {}) {
 
   const page = data ? localize.page(data) : null;
   useGravityPageTitle(page?.title);
-  useStorefrontSeo({ title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription, image: page?.seo?.ogImage });
+  useStorefrontSeo({ exact: !!page?.seo?.metaTitle, title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription, image: page?.seo?.ogImage });
 
   if (loading) return <GravityBox><GravitySkeleton h={240} rows={2} /></GravityBox>;
   if (error) return <GravityBox><GravityError message={ts('pg.we_couldn_t_load_this_page', "We couldn't load this page.")} onRetry={retry} /></GravityBox>;

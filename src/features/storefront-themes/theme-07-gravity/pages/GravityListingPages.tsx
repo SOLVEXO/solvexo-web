@@ -31,7 +31,7 @@ export function GravityCollectionPage() {
   );
   const collection = data ? localize.collection(data) : null;
   useGravityPageTitle(collection?.name);
-  useStorefrontSeo({ title: collection?.seo?.metaTitle || collection?.name, description: collection?.seo?.metaDescription || collection?.description, image: collection?.image });
+  useStorefrontSeo({ exact: !!collection?.seo?.metaTitle, title: collection?.seo?.metaTitle || collection?.name, description: collection?.seo?.metaDescription || collection?.description, image: collection?.image });
   const origin = siteOrigin(); const pathname = sitePathname();
   const urlFor = pageUrlBuilder(origin, pathname);
   useJsonLd('collection', collection ? collectionJsonLd({ name: collection.name, description: collection.description, image: collection.image, url: `${origin}${pathname}`, origin, urlFor, products: [] }) : null);

@@ -16,7 +16,7 @@ import { SvcBox, SvcError, SvcSkeleton } from '../ui/svcUi';
 export function SvcHomePage() {
   const { store } = useStorefront();
   const { data, loading, error, retry } = useLoad(() => apiGetPublicHomePage(store.storeId).then(r => r.data), [store.storeId], `home:${store.storeId}`);
-  useStorefrontSeo({ title: data?.seo?.metaTitle || store.name, description: data?.seo?.metaDescription || data?.seo?.metaDesc, image: data?.seo?.ogImage });
+  useStorefrontSeo({ exact: !!data?.seo?.metaTitle, title: data?.seo?.metaTitle || store.name, description: data?.seo?.metaDescription || data?.seo?.metaDesc, image: data?.seo?.ogImage });
   const origin = siteOrigin();
   useJsonLd('website', {
     '@context': 'https://schema.org', '@type': 'WebSite', name: store.name, url: origin,
@@ -41,7 +41,7 @@ export function SvcCustomPage({ slug }: { slug?: string } = {}) {
     [store.storeId, pageSlug], `page:${store.storeId}:${pageSlug}`,
   );
   const page = data ? localize.page(data) : null;
-  useStorefrontSeo({ title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription || page?.seo?.metaDesc, image: page?.seo?.ogImage, noindex: page?.seo?.noindex });
+  useStorefrontSeo({ exact: !!page?.seo?.metaTitle, title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription || page?.seo?.metaDesc, image: page?.seo?.ogImage, noindex: page?.seo?.noindex });
   if (loading) return <SvcBox><SvcSkeleton h={240} rows={2} /></SvcBox>;
   if (error) return <SvcError message={ts('pg.we_couldn_t_load_this_page', "We couldn't load this page.")} onRetry={retry} />;
   if (!page) return <SvcNotFoundPage />;

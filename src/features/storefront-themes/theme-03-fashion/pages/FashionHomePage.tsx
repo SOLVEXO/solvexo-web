@@ -12,7 +12,7 @@ import { siteOrigin } from '@/utils/siteOrigin';
 export function FashionHomePage() {
   const { store } = useStorefront();
   const { data, loading, error, retry } = useLoad(() => apiGetPublicHomePage(store.storeId).then(r => r.data), [store.storeId], `home:${store.storeId}`);
-  useStorefrontSeo({ title: data?.seo?.metaTitle || store.name, description: data?.seo?.metaDescription || data?.seo?.metaDesc, image: data?.seo?.ogImage });
+  useStorefrontSeo({ exact: !!data?.seo?.metaTitle, title: data?.seo?.metaTitle || store.name, description: data?.seo?.metaDescription || data?.seo?.metaDesc, image: data?.seo?.ogImage });
   const origin = siteOrigin();
   useJsonLd('website', {
     '@context': 'https://schema.org', '@type': 'WebSite', name: store.name, url: origin,

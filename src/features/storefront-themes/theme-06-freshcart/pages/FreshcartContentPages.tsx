@@ -59,7 +59,7 @@ export function FreshcartCustomPage({ slug }: { slug?: string } = {}) {
   );
 
   const page = data ? localize.page(data) : null;
-  useStorefrontSeo({ title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription, image: page?.seo?.ogImage });
+  useStorefrontSeo({ exact: !!page?.seo?.metaTitle, title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription, image: page?.seo?.ogImage });
 
   if (loading) return <FreshcartBox><FreshcartSkeleton h={240} rows={2} /></FreshcartBox>;
   if (error) return <FreshcartBox><FreshcartError message={ts('pg.we_couldn_t_load_this_page', "We couldn't load this page.")} onRetry={retry} /></FreshcartBox>;
