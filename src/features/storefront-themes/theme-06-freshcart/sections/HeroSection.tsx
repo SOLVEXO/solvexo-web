@@ -17,6 +17,8 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
   const hf = heroFrame(settings, { top: 0, side: '0px', radius: 8, maxWidth: null });
   const [i, setI] = useState(0);
   const [hover, setHover] = useState(false);
+  // A banner that is only a picture (its own text is baked in) must show whole on phones instead of being cropped to a fixed height.
+  const [ratio, setRatio] = useState<number | null>(null);
   const n = slides.length;
   const auto = settings.autoplay !== false && n > 1 && !hover;
   const seconds = Math.min(600, Math.max(1, Number(settings.autoplaySeconds) || 5));
@@ -34,6 +36,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
 
   if (n === 0) return null;
 
+  const pictureOnly = slides.every(b => !b.settings.heading && !b.settings.subheading && !b.settings.badge);
   const height = settings.heightPreset === 'large' ? 'h-[300px] sm:h-[420px] lg:h-[520px]' : settings.heightPreset === 'small' ? 'h-[220px] sm:h-[260px]' : 'h-[260px] sm:h-[340px] lg:h-[420px]';
 
   return (
@@ -42,7 +45,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       onTouchStart={e => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={e => { if (touch.current != null) { const d = e.changedTouches[0].clientX - touch.current; const s = swipeStep(d, rtl); if (s) go(s); touch.current = null; } }}>
-      <div className={`relative w-full overflow-hidden ${height}`} style={{ borderRadius: hf.radius, ...(hf.maxWidth ? { maxWidth: hf.maxWidth, marginInline: 'auto' } : null) }}>
+      <div className={`relative w-full overflow-hidden ${height}${pictureOnly && ratio ? ' max-sm:!h-auto max-sm:[aspect-ratio:var(--hero-ar)]' : ''}`} style={{ ...(pictureOnly && ratio ? { ['--hero-ar' as string]: String(ratio) } : null), borderRadius: hf.radius, ...(hf.maxWidth ? { maxWidth: hf.maxWidth, marginInline: 'auto' } : null) }}>
         {slides.map((b, k) => {
           const active = k === cur;
           const badge = b.settings.badge as string | undefined;
@@ -52,9 +55,9 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
           return (
             <div key={b._id ?? k} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: active ? 1 : 0, pointerEvents: active ? 'auto' : 'none' }} aria-hidden={!active}>
               <PreviewBlock blockId={b._id ?? String(k)}>
-                <img {...imgProps(b.settings.imageUrl as string, HERO_SRCSET_WIDTHS, '100vw')} alt={heading ?? ''} loading={k === 0 ? 'eager' : 'lazy'} fetchPriority={k === 0 ? 'high' : undefined} className="h-full w-full object-cover" />
+                <img {...imgProps(b.settings.imageUrl as string, HERO_SRCSET_WIDTHS, '100vw')} alt={heading ?? ''} loading={k === 0 ? 'eager' : 'lazy'} fetchPriority={k === 0 ? 'high' : undefined} onLoad={k === 0 ? (e) => { const im = e.currentTarget; if (im.naturalWidth && im.naturalHeight) setRatio(im.naturalWidth / im.naturalHeight); } : undefined} className="h-full w-full object-cover" />
               </PreviewBlock>
-              <div className="absolute inset-0 flex items-center">
+              <div className={`absolute inset-0 flex items-center${pictureOnly && ratio ? ' max-sm:items-end max-sm:pb-2 max-sm:origin-bottom-left max-sm:scale-[0.7]' : ''}`}>
                 <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12">
                   <div className="max-w-full sm:max-w-[58%] lg:max-w-[42%]">
                     {badge && <span className="inline-block p-2 text-sm align-baseline leading-none rounded-lg bg-yellow-500 text-gray-900 font-semibold">{badge}</span>}
