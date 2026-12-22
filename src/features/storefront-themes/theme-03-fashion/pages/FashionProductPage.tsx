@@ -64,6 +64,7 @@ import { fashionTheme as t } from '../theme.config';
 import { FashionNotFoundPage } from './FashionNotFoundPage';
 import { ErrorBlock, PageSkeleton } from './pageParts';
 import { useLoad, useTemplateSections } from '../../core/pageHooks';
+import { imageAlt } from '../../core/product/imageAlt';
 
 const stars = (n: number, size = 15) => (
   <span className="inline-flex" aria-hidden>{Array.from({ length: 5 }).map((_, i) => <Star key={i} size={size} fill={i < Math.round(n) ? t.colors.star : 'none'} stroke="#FB923C" />)}</span>
@@ -351,7 +352,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
           {layout.mediaOn && (
             <div className="lg:sticky lg:top-24 lg:col-span-7">
               {(layout.media.layout === 'grid' || layout.media.layout === 'stacked') && videos.length === 0 && images.length > 0 ? (
-                <PhotoStack images={images} columns={layout.media.layout === 'grid' ? 2 : 1} aspect={layout.media.aspect ?? '4 / 5'} radius={24} background={t.colors.bgAlt} alt={product.name}
+                <PhotoStack images={images} columns={layout.media.layout === 'grid' ? 2 : 1} aspect={layout.media.aspect ?? '4 / 5'} radius={24} background={t.colors.bgAlt} alt={product.name} altFor={src => product.imageAlts?.find(a => a.url === src)?.alt || (src === images[0] ? product.name : '')}
                   imgAttrs={(src, i) => imgProps(src, [480, 768, 1024], i === 0 ? '(min-width: 1024px) 58vw, 100vw' : '(min-width: 1024px) 29vw, 50vw')} onZoom={layout.media.zoom ? i => { setImageIndex(mediaOfPhoto(i)); setZoom(true); } : undefined} />
               ) : mediaCount === 0 ? <div style={{ aspectRatio: layout.media.aspect ?? '4 / 5', background: t.colors.bgAlt, borderRadius: 24 }} /> : (
                 <div className={layout.media.layout === 'thumbs_bottom' ? 'flex flex-col gap-4' : 'flex flex-col gap-4 md:flex-row-reverse'}>
@@ -371,7 +372,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
                   ) : (
                     <div className="relative flex-1">
                     <button type="button" onClick={layout.media.zoom ? () => setZoom(true) : undefined} aria-label={layout.media.zoom ? tr('product.zoomImage', 'Zoom image') : product.name} className={`group relative w-full overflow-hidden border-0 p-0 ${layout.media.zoom ? 'cursor-zoom-in' : 'cursor-default'}`} style={{ aspectRatio: layout.media.aspect === 'auto' ? undefined : (layout.media.aspect ?? '4 / 5'), background: t.colors.bgAlt, borderRadius: 24 }}>
-                      <img key={images[photoIndex] ?? images[0]} {...imgProps(images[photoIndex] ?? images[0], [480, 768, 1024, 1440], '(min-width: 1024px) 58vw, 100vw')} alt={product.name} className="fx-fade size-full object-cover" fetchPriority="high" />
+                      <img key={images[photoIndex] ?? images[0]} {...imgProps(images[photoIndex] ?? images[0], [480, 768, 1024, 1440], '(min-width: 1024px) 58vw, 100vw')} alt={imageAlt(product, images[photoIndex] ?? images[0])} className="fx-fade size-full object-cover" fetchPriority="high" />
                       <span className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full opacity-0 transition-opacity group-hover:opacity-100" style={{ background: t.colors.bg }}><ZoomIn size={18} /></span>
                     </button>
                     <ProductWishlistHeart productId={detail.product._id} variantId={variant?._id} />
@@ -457,7 +458,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
         <ReviewEditDialog review={myReviews.get(product._id)} target={{ productId: product._id, productName: product.name, variantId: variant._id }}
           onClose={() => setWritingReview(false)} onSaved={() => { setWritingReview(false); reloadMyReviews(); refetchReviews(); }} />
       )}
-      {zoom && <FashionImageLightbox images={images} index={photoIndex} alt={product.name} onIndexChange={i => setImageIndex(mediaOfPhoto(i))} onClose={() => setZoom(false)} />}
+      {zoom && <FashionImageLightbox images={images} index={photoIndex} alt={imageAlt(product, images[photoIndex])} onIndexChange={i => setImageIndex(mediaOfPhoto(i))} onClose={() => setZoom(false)} />}
     </ProductPageContext.Provider>
   );
 }

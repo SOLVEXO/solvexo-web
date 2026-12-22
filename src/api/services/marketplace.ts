@@ -85,6 +85,8 @@ export interface MarketplaceProduct {
   customLevel?:      string | null;
   normalizedCustomLevel?: string | null;
   images:            string[];
+  /** Seller's description per photo (by URL); missing = the product name. */
+  imageAlts?:        { url: string; alt: string }[];
   /** Optional gallery video (uploaded file or YouTube / Vimeo link). */
   videoUrl?:         string;
   videoFirst?:       boolean;

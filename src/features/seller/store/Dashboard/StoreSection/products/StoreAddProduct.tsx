@@ -19,6 +19,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { CustomLevelInput } from './CustomLevelInput';
 import { useStoreCategoryTree } from '@/hooks/store/useStoreCategoryTree';
 import { ImageUpload, DateTimePickerModal } from '@/components/comman/ui';
+import { ImageAltFields, altsPayload } from './ImageAltFields';
 import { TicketFields, ticketPayload, type SeatSectionForm } from './TicketFields';
 import { DigitalBundleFields } from './DigitalBundleFields';
 import { DigitalFilesEditor, DigitalDeliveryFields, DigitalLinksEditor, LicenseKeyFields } from './DigitalFilesEditor';
@@ -102,7 +103,7 @@ const initPhys = {
   name: '', description: '', shortDescription: '', tabs: [] as ProductTabInput[], price: '', compareAtPrice: '',
   stock: '', sku: '', barcode: '', shippingWeight: '', length: '', width: '', height: '', countryOfOrigin: '', hsCode: '', customsDescription: '', taxable: 'yes', categoryId: '', subCategoryId: '',
   status: 'active' as ProductStatus, isListedOnSolvexo: false,
-  scheduledAt: '', tagInput: '', tags: [] as string[], images: [] as string[],
+  scheduledAt: '', tagInput: '', tags: [] as string[], images: [] as string[], imageAlts: {} as Record<string, string>,
   videoUrl: '', videoFirst: false, moreVideos: [] as string[],
   shippingProfileId: '',
   supplierId: '',
@@ -118,7 +119,7 @@ const initPhys = {
 const initDig = {
   name: '', description: '', shortDescription: '', tabs: [] as ProductTabInput[], price: '', compareAtPrice: '', categoryId: '', subCategoryId: '',
   status: 'active' as ProductStatus, isListedOnSolvexo: false,
-  scheduledAt: '', tagInput: '', tags: [] as string[], images: [] as string[],
+  scheduledAt: '', tagInput: '', tags: [] as string[], images: [] as string[], imageAlts: {} as Record<string, string>,
   videoUrl: '', videoFirst: false, moreVideos: [] as string[],
   files: [] as DigitalFileRow[],
   links: [] as AccessLinkRow[],
@@ -246,7 +247,7 @@ export default function StoreAddProduct() {
         const res = await apiCreatePhysicalProduct({
           storeId, name: phys.name, description: phys.description, shortDescription: phys.shortDescription, tabs: phys.tabs, optionSwatches: pruneSwatches(phys.optionTypes, phys.optionSwatches),
           categoryId: phys.categoryId || null,
-          subCategoryId: phys.subCategoryId || null, images: phys.images, videoUrl: phys.videoUrl, videoFirst: phys.videoFirst, moreVideos: phys.moreVideos, tags: phys.tags,
+          subCategoryId: phys.subCategoryId || null, images: phys.images, imageAlts: altsPayload(phys.images, phys.imageAlts), videoUrl: phys.videoUrl, videoFirst: phys.videoFirst, moreVideos: phys.moreVideos, tags: phys.tags,
           isListedOnSolvexo: phys.isListedOnSolvexo, status: finalStatus,
           scheduledAt: finalStatus === 'scheduled' ? phys.scheduledAt || null : null,
           shippingProfileId: phys.shippingProfileId || null,
@@ -263,7 +264,7 @@ export default function StoreAddProduct() {
           storeId, name: dig.name, description: dig.description, shortDescription: dig.shortDescription, tabs: dig.tabs,
           productType: pType === 'educational' ? 'educational' : 'digital',
           categoryId: dig.categoryId || null,
-          subCategoryId: dig.subCategoryId || null, images: dig.images, videoUrl: dig.videoUrl, videoFirst: dig.videoFirst, moreVideos: dig.moreVideos, tags: dig.tags,
+          subCategoryId: dig.subCategoryId || null, images: dig.images, imageAlts: altsPayload(dig.images, dig.imageAlts), videoUrl: dig.videoUrl, videoFirst: dig.videoFirst, moreVideos: dig.moreVideos, tags: dig.tags,
           educationLevel: pType === 'educational' ? (dig.educationLevel || null) : null,
           customLevel: pType === 'educational' && dig.educationLevel === 'other' ? dig.customLevel : null,
           isListedOnSolvexo: dig.isListedOnSolvexo, status: finalStatus,
@@ -414,6 +415,7 @@ export default function StoreAddProduct() {
               storeId={storeId}
               tags={pType === 'physical' ? Object.fromEntries(Object.entries(photoLabels(phys.variantRows)).map(([u, l]) => [u, tagText(l)])) : undefined}
             />
+            <ImageAltFields images={cur.images} alts={cur.imageAlts} onChange={a => pType === 'physical' ? sp('imageAlts', a) : sd('imageAlts', a)} productName={cur.name} />
             <ProductVideoField
               value={{ videoUrl: cur.videoUrl, videoFirst: cur.videoFirst, moreVideos: cur.moreVideos }}
               onChange={v => {

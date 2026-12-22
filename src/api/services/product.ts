@@ -164,6 +164,8 @@ export interface StoreProduct extends ProductSellingOptions {
   customLevel:       string | null;
   normalizedCustomLevel: string | null;
   images:            string[];
+  /** Alt text per gallery image (by URL); missing = the product name. */
+  imageAlts?:        { url: string; alt: string }[];
   /** Optional gallery video (uploaded file or YouTube / Vimeo link). */
   videoUrl?:         string;
   videoFirst?:       boolean;
@@ -207,6 +209,8 @@ export interface CreatePhysicalPayload extends ProductSellingOptions {
   categoryId?:       string | null;
   subCategoryId:     string | null;
   images:            string[];
+  /** Alt text per gallery image (by URL); missing = the product name. */
+  imageAlts?:        { url: string; alt: string }[];
   /** Optional gallery video (uploaded file or YouTube / Vimeo link). */
   videoUrl?:         string;
   videoFirst?:       boolean;
@@ -241,6 +245,8 @@ export interface CreateDigitalPayload {
   educationLevel?:   EducationLevel | null;
   customLevel?:      string | null;
   images:            string[];
+  /** Alt text per gallery image (by URL); missing = the product name. */
+  imageAlts?:        { url: string; alt: string }[];
   /** Optional gallery video (uploaded file or YouTube / Vimeo link). */
   videoUrl?:         string;
   videoFirst?:       boolean;
@@ -265,6 +271,8 @@ export interface EditPhysicalPayload extends ProductSellingOptions {
   categoryId?:       string | null;
   subCategoryId:     string | null;
   images:            string[];
+  /** Alt text per gallery image (by URL); missing = the product name. */
+  imageAlts?:        { url: string; alt: string }[];
   /** Optional gallery video (uploaded file or YouTube / Vimeo link). */
   videoUrl?:         string;
   videoFirst?:       boolean;
