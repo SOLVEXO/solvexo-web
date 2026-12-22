@@ -28,7 +28,8 @@ function injectMetadata(html, meta) {
   const tags = [
     `<title>${escapeHtml(meta.title || 'Online Store')}</title>`,
     meta.description ? `<meta name="description" content="${escapeHtml(meta.description)}">` : '',
-    meta.canonicalUrl ? `<link rel="canonical" href="${escapeHtml(meta.canonicalUrl)}">` : '',
+    // data-sx-canonical: the browser keeps this address on the first page (it holds the seller's canonical rules), see useStorefrontSeo.
+    meta.canonicalUrl ? `<link rel="canonical" data-sx-canonical="server" href="${escapeHtml(meta.canonicalUrl)}">` : '',
     ...(Array.isArray(meta.alternates) ? meta.alternates.map((a) => `<link rel="alternate" data-seo-hreflang="1" hreflang="${escapeHtml(a.hreflang)}" href="${escapeHtml(a.href)}">`) : []),
     `<link rel="icon" href="${meta.favicon ? escapeHtml(sizedIcon(meta.favicon)) : BLANK_ICON}">`,
     // A page the seller hid from search is "noindex, follow": it stays out of results but still passes its links on (nofollow is only for locked stores, below).
