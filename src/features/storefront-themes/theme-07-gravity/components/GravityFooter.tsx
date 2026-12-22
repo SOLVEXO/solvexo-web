@@ -25,8 +25,8 @@ export function GravityFooter() {
   const pages = usePublicPages(store.storeId);
   const opts = readFooterOptions(theme?.footer, ts('blog.label', 'Blog'));
   const blocks = visibleFooterBlocks(theme?.footer);
-  const band = opts.bgColor ?? t.colors.footerBg;
-  const bandInk = opts.textColor ?? t.colors.footerInk;
+  const band = opts.bgColor ?? '#282828'; // Gravity's footer band is always charcoal unless the seller picks a colour in the footer editor
+  const bandInk = opts.textColor ?? '#FFFFFF';
   const bandMuted = `color-mix(in srgb, ${bandInk} 70%, transparent)`;
   const cardInk = t.colors.ink;
   const cardMuted = t.colors.inkMuted;

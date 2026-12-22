@@ -1,6 +1,6 @@
 import { logoSrc } from '@/utils/cloudinaryImage';
 import { Link } from 'react-router-dom';
-import { cased, textCaseOf } from '../../../textCase';
+import { cased } from '../../../textCase';
 import { EditableText, useInlineEditActive } from '../../../inlineEdit';
 import { useTranslation } from 'react-i18next';
 import { Fragment, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
@@ -82,7 +82,7 @@ export function FooterNewsletterStrip({ tokens: k, maxWidth, padX, line }: { tok
   const { theme } = useStorefront();
   const opts = readFooterOptions(theme?.footer, k.blogLabel);
   const block = visibleFooterBlocks(theme?.footer).find(b => b.type === 'footer_newsletter');
-  if (!opts.newsletterTop || !block) return null;
+  if (!block) return null;
   const s = block.settings;
   return (
     <div style={{ borderBottom: `1px solid ${line}` }}>
@@ -165,7 +165,7 @@ export function FooterColumns({ tokens: k }: { tokens: FooterColumnTokens }) {
   const editing = useInlineEditActive();
   const [openCols, setOpenCols] = useState<string[]>([]);
   const footer = theme?.footer;
-  const opts = readFooterOptions(footer, k.blogLabel);
+  const opts = { ...readFooterOptions(footer, k.blogLabel), mobileAccordion: false };
   const blocks = visibleFooterBlocks(footer);
   const socials = blocks.filter(b => b.type === 'social_link' && hasSocialTarget(b));
   const hasColumnBlocks = blocks.some(b => b.type === 'footer_column');
@@ -175,10 +175,10 @@ export function FooterColumns({ tokens: k }: { tokens: FooterColumnTokens }) {
   const link = { fontFamily: k.fontBody, fontSize: opts.linkSize ? `${opts.linkSize}px` : k.linkSize, color: k.fg } as const;
   const parts = { fontFamily: k.fontBody, color: k.fg, muted: k.muted, fontSize: '14px' };
   // the seller's "Text case → Footer headings" choice; unset = the old capital-letters switch
-  const hMode = textCaseOf('footerHeading') || (opts.headingUppercase ? 'uppercase' : 'none');
+  const hMode = 'none' as 'none' | 'uppercase'; // Gravity footer headings are always sentence case
   const heading0: CSSProperties = hMode === 'uppercase'
     ? { ...k.heading, textTransform: 'none', letterSpacing: '.08em', fontSize: '13px' }
-    : { ...k.heading, textTransform: 'none', letterSpacing: 'normal', fontSize: '14px' };
+    : { ...k.heading, textTransform: 'none', letterSpacing: 'normal' };
   const headingFs = footerHeadingFontSize(opts.headingSize, opts.headingSizeMobile);
   const heading: CSSProperties = { ...heading0, ...(headingFs ? { fontSize: headingFs } : {}), ...(opts.headingWeight ? { fontWeight: opts.headingWeight } : {}) };
 
@@ -220,6 +220,8 @@ export function FooterColumns({ tokens: k }: { tokens: FooterColumnTokens }) {
     const id = b._id ?? `${b.type}-${i}`;
     switch (b.type) {
       case 'footer_brand':
+        return null;
+      case 'footer_brand_unused':
         return (
           <>
             {footerLogo
@@ -253,7 +255,8 @@ export function FooterColumns({ tokens: k }: { tokens: FooterColumnTokens }) {
         );
       }
       case 'footer_newsletter':
-        if (opts.newsletterTop) return null;
+        return null;
+      case 'footer_newsletter_unused':
         return (
           <>
             <p style={heading}>{b._id && !opts.mobileAccordion ? <EditableText value={s.heading || k.newsletterHeading} settingKey="heading" blockId={b._id} /> : (s.heading || k.newsletterHeading)}</p>
