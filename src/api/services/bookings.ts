@@ -224,6 +224,17 @@ export const apiSellerSlots = (storeId: string, serviceId: string, date: string,
   (client.get(`${base(storeId)}/services/${serviceId}/slots`, { params: { date, ...(providerId ? { providerId } : {}) } }) as Promise<Wrapped<PublicSlot[]>>).then((r) => r.data ?? []);
 
 export const apiMarkBookingNoShow = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/no-show`, {}) as Promise<unknown>;
+export interface CheckInBooking {
+  id: string; serviceName: string | null; date: string; startTime: string; endTime: string; customerName: string | null;
+  partySize?: number; balanceDue?: number; currency?: string | null; checkedInAt?: string | null;
+}
+export type CheckInResult =
+  | { result: 'ok' | 'already_used'; booking: CheckInBooking }
+  | { result: 'void'; status: string; booking: CheckInBooking }
+  | { result: 'not_found' };
+export const apiCheckInBooking = (storeId: string, code: string) =>
+  (client.post(`${base(storeId)}/bookings/check-in`, { code }) as Promise<Wrapped<CheckInResult>>).then((r) => r.data);
+export const apiUndoBookingCheckIn = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/undo-check-in`, {}) as Promise<unknown>;
 export const apiMarkBookingBalancePaid = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/balance-paid`, {}) as Promise<unknown>;
 
 // ── Seller: staff (the people who take appointments) ─────────────────────────
@@ -245,6 +256,8 @@ export interface ManagedBooking {
   id: string; storeId: string; serviceId: string; departureId?: string | null; storeName: string; timeZone?: string; serviceName: string; durationMinutes: number | null; providerName: string | null;
   date: string; startTime: string; endTime: string; status: string; locationType: LocationType; meetingLink: string | null;
   price: number; currency: string; amountPaid: number; balanceDue: number; cancellationWindowHours: number; canChange: boolean;
+  /** What the customer shows at the door; only for a confirmed or completed booking. */
+  checkInCode?: string | null; checkedInAt?: string | null;
   /** Set while the booking waits for its advance: the seat is held until then. */
   holdExpiresAt?: string | null;
   /** What the store still has to give back after a cancellation. */

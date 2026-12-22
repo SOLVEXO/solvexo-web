@@ -35,6 +35,7 @@ import { BLANK_TOUR, tourFrom, tourInput, type TourContent } from './tourContent
 import { rowsToRules, rulesToRows, type PriceRuleRow } from './priceRules';
 import { BLANK_PAYMENT_FIELDS, paymentFieldsFrom, paymentFieldsInput, type PaymentFieldsValue } from './paymentFields';
 import { BookingPaymentsModal } from './BookingPaymentsModal';
+import { CheckInBox } from './CheckInBox';
 import { ServiceExtrasFields, BLANK_EXTRAS, extrasFrom, extrasInput, type Extras } from './ServiceExtrasFields';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
 import { useUrlTab } from '@/hooks/useUrlTab';
@@ -451,6 +452,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <CheckInBox storeId={storeId} onChanged={retry} />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter bookings by status">
         {STATUS_FILTERS.map((s) => (
           <Button key={s.id || 'all'} size="xs" variant={status === s.id ? 'primary' : 'outline'} onClick={() => { setStatus(s.id); setPage(1); }}>{s.label}</Button>
