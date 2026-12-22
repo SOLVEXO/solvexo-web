@@ -5,6 +5,7 @@ import { Input, Textarea, Select } from '@/components/comman/ui/Input';
 import { TagInput } from '@/components/comman/ui/TagInput';
 import { Toggle } from '@/components/comman/ui/Toggle';
 import { SkeletonBox } from '@/components/comman/ui/SkeletonBox';
+import { SEO_LIMITS, seoCounterTone } from '@/utils/seoLimits';
 
 export interface SeoMetaFormValue {
   metaTitle?:            string;
@@ -27,11 +28,9 @@ interface SeoMetaFormProps {
   className?:  string;
 }
 
-function counterTone(len: number, warn: number, max: number): string {
-  if (len === 0) return 'text-slate';
-  if (len <= warn) return 'text-success';
-  if (len <= max) return 'text-warning';
-  return 'text-error';
+function counterTone(len: number, ideal: number, max: number): string {
+  const tone = seoCounterTone(len, ideal, max);
+  return tone === 'empty' ? 'text-slate' : tone === 'ok' ? 'text-success' : tone === 'warn' ? 'text-warning' : 'text-error';
 }
 
 export function SeoMetaForm({ value, onChange, previewUrl, disabled, loading, className }: SeoMetaFormProps) {
@@ -68,13 +67,14 @@ export function SeoMetaForm({ value, onChange, previewUrl, disabled, loading, cl
       <div>
         <div className="flex justify-between items-center mb-[5px]">
           <label className="text-xs font-medium text-graphite">Meta Title</label>
-          <span className={clsx('text-[11px] font-medium flex items-center gap-[3px]', counterTone(titleLen, 60, 70))}>
-            {titleLen > 0 && titleLen <= 60 && <Check size={11} />}
-            {titleLen}/60 chars
+          <span className={clsx('text-[11px] font-medium flex items-center gap-[3px]', counterTone(titleLen, SEO_LIMITS.title.ideal, SEO_LIMITS.title.max))}>
+            {titleLen > 0 && titleLen <= SEO_LIMITS.title.ideal && <Check size={11} />}
+            {titleLen}/{SEO_LIMITS.title.max} chars{titleLen > SEO_LIMITS.title.ideal ? ` (${SEO_LIMITS.title.ideal} or less is ideal)` : ''}
           </span>
         </div>
         <Input
           value={value.metaTitle ?? ''}
+          maxLength={SEO_LIMITS.title.max}
           disabled={disabled}
           onChange={e => onChange({ metaTitle: e.target.value })}
           placeholder="Enter a descriptive, keyword-rich title"
@@ -84,14 +84,15 @@ export function SeoMetaForm({ value, onChange, previewUrl, disabled, loading, cl
       <div>
         <div className="flex justify-between items-center mb-[5px]">
           <label className="text-xs font-medium text-graphite">Meta Description</label>
-          <span className={clsx('text-[11px] font-medium flex items-center gap-[3px]', counterTone(descLen, 160, 180))}>
-            {descLen > 0 && descLen <= 160 && <Check size={11} />}
-            {descLen}/160 chars
+          <span className={clsx('text-[11px] font-medium flex items-center gap-[3px]', counterTone(descLen, SEO_LIMITS.description.ideal, SEO_LIMITS.description.max))}>
+            {descLen > 0 && descLen <= SEO_LIMITS.description.ideal && <Check size={11} />}
+            {descLen}/{SEO_LIMITS.description.max} chars{descLen > SEO_LIMITS.description.ideal ? ` (${SEO_LIMITS.description.ideal} or less is ideal)` : ''}
           </span>
         </div>
         <Textarea
           rows={3}
           value={value.metaDescription ?? ''}
+          maxLength={SEO_LIMITS.description.max}
           disabled={disabled}
           onChange={e => onChange({ metaDescription: e.target.value })}
           placeholder="Summarize the page in a way that encourages clicks from search results"

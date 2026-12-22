@@ -9,6 +9,7 @@ import { AnalyticsErrorState } from '@/components/comman/analytics/AnalyticsErro
 import { TableCardSkeleton } from '@/components/comman/analytics/AnalyticsSkeletons';
 import { useStoreCollectionsSeo } from '@/hooks/seller/seo/useSeoContent';
 import { apiUpdateCollectionSeo } from '@/api/services/seo/seller/content.service';
+import { SEO_LIMITS } from '@/utils/seoLimits';
 
 interface CollectionsTabProps {
   storeId: string;
@@ -92,11 +93,11 @@ export function CollectionsTab({ storeId }: CollectionsTabProps) {
             <Input value={urlHandle} maxLength={80} onChange={e => setUrlHandle(e.target.value)} />
           </div>
         </Field>
-        <Field label="Meta Title" hint={`${metaTitle.length}/70 — leave empty to use the collection name`}>
-          <Input value={metaTitle} maxLength={200} onChange={e => setMetaTitle(e.target.value)} />
+        <Field label="Meta Title" hint={`${metaTitle.length}/${SEO_LIMITS.title.max} (${SEO_LIMITS.title.ideal} or less is ideal) — leave empty to use the collection name`}>
+          <Input value={metaTitle} maxLength={SEO_LIMITS.title.max} onChange={e => setMetaTitle(e.target.value)} />
         </Field>
-        <Field label="Meta Description" hint={`${metaDescription.length}/160 — leave empty to use the collection description`}>
-          <Input value={metaDescription} maxLength={500} onChange={e => setMetaDescription(e.target.value)} />
+        <Field label="Meta Description" hint={`${metaDescription.length}/${SEO_LIMITS.description.max} (${SEO_LIMITS.description.ideal} or less is ideal) — leave empty to use the collection description`}>
+          <Input value={metaDescription} maxLength={SEO_LIMITS.description.max} onChange={e => setMetaDescription(e.target.value)} />
         </Field>
       </div>
     </Card>

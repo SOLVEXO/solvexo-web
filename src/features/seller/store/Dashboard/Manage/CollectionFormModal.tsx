@@ -14,6 +14,7 @@ import {
   apiCreateCollection, apiUpdateCollection, apiUpdateCollectionProducts, COLLECTION_SORT_OPTIONS,
   type CollectionData, type CollectionSort,
 } from '@/api/services/collections';
+import { SEO_LIMITS } from '@/utils/seoLimits';
 
 function slugify(name: string) {
   return name.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
@@ -230,9 +231,9 @@ export function CollectionFormModal({ storeId, collection, onClose, onSaved }: {
 
           <div className="flex flex-col gap-2 border-t border-bone pt-3">
             <p className="text-[12px] font-semibold text-charcoal">Search engine listing</p>
-            <input value={metaTitle} onChange={e => setMetaTitle(e.target.value)} maxLength={70} placeholder="Page title (defaults to the collection name)" aria-label="Page title"
+            <input value={metaTitle} onChange={e => setMetaTitle(e.target.value)} maxLength={SEO_LIMITS.title.max} placeholder="Page title (defaults to the collection name)" aria-label="Page title"
               className="w-full px-3 py-2 text-[13px] border border-bone rounded-lg outline-none text-charcoal bg-white focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange" />
-            <textarea value={metaDescription} onChange={e => setMetaDescription(e.target.value)} maxLength={160} rows={2} placeholder="Meta description (defaults to the description above)" aria-label="Meta description"
+            <textarea value={metaDescription} onChange={e => setMetaDescription(e.target.value)} maxLength={SEO_LIMITS.description.max} rows={2} placeholder="Meta description (defaults to the description above)" aria-label="Meta description"
               className="w-full px-3 py-2 text-[13px] border border-bone rounded-lg outline-none text-charcoal bg-white resize-none focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange" />
           </div>
 
