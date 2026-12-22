@@ -22,7 +22,7 @@ export function StoreTab({ storeId, storeSlug }: StoreTabProps) {
   const [robotsTxt, setRobotsTxt] = useState('');
   const [robotsInitialized, setRobotsInitialized] = useState(false);
   const [savingRobots, setSavingRobots] = useState(false);
-  const [robotsMsg, setRobotsMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [robotsMsg, setRobotsMsg] = useState<{ ok: boolean; text: string; warn?: boolean } | null>(null);
   const [googleCode, setGoogleCode] = useState('');
   const [googleInitialized, setGoogleInitialized] = useState(false);
   const [savingGoogle, setSavingGoogle] = useState(false);
@@ -53,9 +53,12 @@ export function StoreTab({ storeId, storeSlug }: StoreTabProps) {
   const handleSaveRobots = async () => {
     setSavingRobots(true); setRobotsMsg(null);
     try {
-      await apiUpdateStoreRobotsTxt(storeId, robotsTxt.trim() || null);
+      const res = await apiUpdateStoreRobotsTxt(storeId, robotsTxt.trim() || null);
       refetch();
-      setRobotsMsg({ ok: true, text: 'robots.txt saved.' });
+      const warnings = res?.data?.warnings ?? [];
+      setRobotsMsg(warnings.length
+        ? { ok: true, warn: true, text: `robots.txt saved. Check this: ${warnings.join(' ')}` }
+        : { ok: true, text: 'robots.txt saved.' });
     } catch (err) {
       setRobotsMsg({ ok: false, text: err instanceof Error ? err.message : 'Failed to save robots.txt.' });
     } finally {
@@ -125,7 +128,7 @@ export function StoreTab({ storeId, storeSlug }: StoreTabProps) {
         <p className="text-[12px] text-slate mb-3">
           Controls which parts of your storefront search engines are allowed to crawl. Leave blank to use the default below.
         </p>
-        {robotsMsg && <p className={`text-[12px] mb-2 ${robotsMsg.ok ? 'text-success' : 'text-error'}`}>{robotsMsg.text}</p>}
+        {robotsMsg && <p className={`text-[12px] mb-2 ${!robotsMsg.ok ? 'text-error' : robotsMsg.warn ? 'text-warning' : 'text-success'}`}>{robotsMsg.text}</p>}
         <textarea
           value={robotsTxt}
           onChange={e => setRobotsTxt(e.target.value)}

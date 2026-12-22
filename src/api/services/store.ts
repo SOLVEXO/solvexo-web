@@ -527,7 +527,7 @@ export function apiVerifyStorePassword(storeId: string, password: string) {
  *  editor (SEO → Store tab). `robotsTxtOverride: null` (or blank) resets to
  *  the generated default. */
 export function apiUpdateStoreRobotsTxt(storeId: string, robotsTxtOverride: string | null) {
-  return client.patch<never, ApiResponse<{ robotsTxtOverride: string | null }>>(ENDPOINTS.STORE.ROBOTS_TXT(storeId), { robotsTxtOverride });
+  return client.patch<never, ApiResponse<{ robotsTxtOverride: string | null; warnings?: string[] }>>(ENDPOINTS.STORE.ROBOTS_TXT(storeId), { robotsTxtOverride });
 }
 
 export interface PosAppInfo {
