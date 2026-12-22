@@ -39,7 +39,10 @@ export interface BulkApplyProductTemplateDto {
   titleTemplate?: string;
   descriptionTemplate?: string;
   categoryId?: string;
-  onlyMissing?: boolean;
+  /** Replace a title / description the seller already wrote. Default: only empty fields are filled. */
+  overwrite?: boolean;
+  /** Only report what would change; nothing is saved. */
+  dryRun?: boolean;
 }
 
 // ── Query params ──────────────────────────────────────────────────────────────
@@ -77,8 +80,26 @@ export interface SeoProductsListData {
   pagination: SeoProductsPagination;
 }
 
+export interface BulkTemplateSample {
+  _id: string;
+  name: string;
+  titleBefore: string;
+  titleAfter: string;
+  descriptionBefore: string;
+  descriptionAfter: string;
+}
+
 export interface BulkApplySeoTemplateResultData {
+  dryRun: boolean;
+  /** Products saved (0 on a dry run). */
   updated: number;
+  /** Products that would change (same as `updated` after a real run). */
+  willChange: number;
+  /** Products left alone because they already have the text. */
+  skipped: number;
+  total: number;
+  overwrite: boolean;
+  sample: BulkTemplateSample[];
 }
 
 interface ApiResponse<T> { success: boolean; message?: string; data: T }
