@@ -146,8 +146,8 @@ export function AnnouncementForm({ value, onChange }: { value: Value; onChange: 
   const marquee = value.animation === 'marquee';
   return (
     <div className="flex flex-col">
-      <div className="flex items-center justify-between bg-white border border-bone rounded-lg px-3 py-2.5 mb-2">
-        <div>
+      <div className="flex items-center justify-between gap-3 bg-white border border-bone rounded-lg px-3 py-2.5 mb-2">
+        <div className="min-w-0">
           <p className="text-[12.5px] font-semibold text-charcoal">Show announcement bar</p>
           <p className="text-[11px] text-slate">Shown on your store pages. Unlike the header and footer, there is no draft: Save puts changes live straight away.</p>
         </div>
