@@ -341,11 +341,11 @@ export function AddSectionModal({
               const kinds = l.presets.map(id => SECTION_PRESETS.find(p => p.id === id)).filter(p => p && typeOk(p.type));
               return (
                 <div key={l.id} className="relative">
-                <button type="button" onClick={() => pickLayout(l.presets)}
+                <button type="button" onClick={() => { if (l.build) { onPick(l.build() as PickedSection[]); onClose(); } else pickLayout(l.presets); }}
                   className="flex w-full flex-col gap-2 p-3 rounded-xl border border-bone bg-[#faf8f4] text-left cursor-pointer transition-colors hover:border-brand-orange/50">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="text-[13.5px] font-bold text-charcoal">{l.name}</span>
-                    <span className="text-[11px] text-slate shrink-0">{kinds.length} sections</span>
+                    <span className="text-[11px] text-slate shrink-0">{l.build ? l.build().length : kinds.length} sections</span>
                   </span>
                   <span className="text-[11.5px] text-slate leading-snug">{l.description}</span>
                   <span className="grid grid-cols-2 gap-2">{kinds.slice(0, 4).map((p, i) => <PresetPreview key={i} preset={p!} />)}</span>

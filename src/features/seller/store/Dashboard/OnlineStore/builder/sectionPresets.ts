@@ -1,4 +1,5 @@
 import type { SectionType } from '@/api/services/storefrontTypes';
+import { buildGravityHome } from '@/features/storefront-themes/theme-07-gravity/gravityHomeLayout';
 
 export type PresetCategory = 'banners' | 'products' | 'collections' | 'trust' | 'story' | 'reviews' | 'marketing' | 'forms';
 export type PresetMock =
@@ -33,7 +34,8 @@ const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString(
 const only = (settings: Record<string, unknown>) => () => ({ settings, blocks: [] });
 
 /** Whole-page starting points: a list of section designs added together, in order. */
-export const PAGE_LAYOUTS: { id: string; name: string; description: string; presets: string[]; /** Only offered on this theme (omitted = every theme). */ themeId?: string; /** 'product' = only on the product template; omitted = every other template. */ scope?: 'product' }[] = [
+export const PAGE_LAYOUTS: { id: string; name: string; description: string; presets: string[]; /** Only offered on this theme (omitted = every theme). */ themeId?: string; /** 'product' = only on the product template; omitted = every other template. */ scope?: 'product'; /** Builds the sections directly (theme-defined sections that have no shared preset). */ build?: () => { type: SectionType; settings: Record<string, unknown>; blocks: { type: string; settings: Record<string, unknown> }[] }[] }[] = [
+  { id: 'gravity-home', themeId: 'theme-07-gravity', name: 'Gravity · Home', description: 'Hero, categories, trending, stair slider, best sellers, banner, tabs, reviews, sign-up, gallery', presets: [], build: buildGravityHome },
   // ── Maison (theme-03-fashion) ──
   { id: 'maison-editorial', themeId: 'theme-03-fashion', name: 'Maison · Editorial', description: 'Slideshow, trust row, new arrivals, story, reviews, sign-up',
     presets: ['hero-slides', 'trust-4', 'products-new', 'story-rows', 'reviews-3', 'newsletter-offer'] },
