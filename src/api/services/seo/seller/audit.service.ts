@@ -53,6 +53,18 @@ function qs(query: Record<string, unknown> = {}) {
   return s ? `?${s}` : '';
 }
 
+/** idle = nothing waiting; running = a run is queued or in progress; failed = the last run crashed and no good run followed. */
+export interface SeoAuditStatus {
+  state: 'idle' | 'running' | 'failed';
+  failedAt?: string;
+  error?: string | null;
+  lastRunAt?: string | null;
+}
+
+export function apiGetSeoAuditStatus(storeId: string) {
+  return client.get<never, ApiResponse<SeoAuditStatus>>(ENDPOINTS.SEO.SELLER.AUDIT.STATUS(storeId));
+}
+
 export function apiRunSeoAudit(storeId: string) {
   return client.post<never, ApiResponse<RunAuditResultData>>(ENDPOINTS.SEO.SELLER.AUDIT.RUN(storeId));
 }

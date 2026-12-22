@@ -1468,6 +1468,7 @@ export const ENDPOINTS = {
       AUDIT: {
         RUN:     (storeId: string) => `/api/store/${storeId}/seo/audit/run`,
         LATEST:  (storeId: string) => `/api/store/${storeId}/seo/audit/latest`,
+        STATUS:  (storeId: string) => `/api/store/${storeId}/seo/audit/status`,
         HISTORY: (storeId: string) => `/api/store/${storeId}/seo/audit/history`,
       },
 
