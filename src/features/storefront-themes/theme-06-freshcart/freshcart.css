@@ -178,6 +178,19 @@
 
 /* ───────── freshcart.pt chrome: floating glass header, mega menu, search panel, preloader ───────── */
 .fc-root { --fc-accent-hover: color-mix(in srgb, var(--fc-accent) 82%, #000); --fc-glass: 0.64; }
+/* Every Tailwind "green" utility the theme uses follows the store's brand colour (Brand Kit / Theme settings). */
+.fc-root, :root {
+  --color-green-50: color-mix(in srgb, var(--fc-accent) 6%, #fff);
+  --color-green-100: color-mix(in srgb, var(--fc-accent) 12%, #fff);
+  --color-green-200: color-mix(in srgb, var(--fc-accent) 24%, #fff);
+  --color-green-300: color-mix(in srgb, var(--fc-accent) 45%, #fff);
+  --color-green-400: color-mix(in srgb, var(--fc-accent) 70%, #fff);
+  --color-green-500: color-mix(in srgb, var(--fc-accent) 90%, #fff);
+  --color-green-600: var(--fc-accent);
+  --color-green-700: color-mix(in srgb, var(--fc-accent) 84%, #000);
+  --color-green-800: color-mix(in srgb, var(--fc-accent) 68%, #000);
+  --color-green-900: color-mix(in srgb, var(--fc-accent) 52%, #000);
+}
 .fc-header { position: static; top: auto; z-index: auto; padding: 0; background: #FFFFFF; transition: none; }
 @media (min-width: 1024px) { .fc-header { padding: 0; } }
 .fc-header--menu { background: #FFFFFF; }
@@ -322,7 +335,7 @@
 .fc-sim-switch i { width: 20px; height: 20px; border-radius: 50%; background: #fff; display: block; transition: transform .3s ease; }
 .fc-sim-switch[aria-pressed="true"] i { transform: translateX(22px); }
 [dir="rtl"] .fc-sim-switch[aria-pressed="true"] i { transform: translateX(-22px); }
-.fc-stat-tile { background: linear-gradient(135deg, #16A34A 0%, #4ADE80 50%, #16A34A 100%); color: #fff; }
+.fc-stat-tile { background: linear-gradient(135deg, var(--fc-accent, #16A34A) 0%, color-mix(in srgb, var(--fc-accent, #16A34A) 70%, #fff) 50%, var(--fc-accent, #16A34A) 100%); color: #fff; }
 .fc-mega-feature { background: #fff; border-radius: 1.25rem; box-shadow: 0 6px 24px rgba(75,66,59,.08); overflow: hidden; }
 .fc-circ-text { animation: fc-spin 18s linear infinite; }
 @keyframes fc-spin { to { transform: rotate(360deg); } }

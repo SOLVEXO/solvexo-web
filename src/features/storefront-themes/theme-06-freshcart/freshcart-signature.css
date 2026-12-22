@@ -1,5 +1,5 @@
 /* freshcart.pt signature sections: measured from the live site (1440 / 820 / 390 px). Colours: ink #16A34A, muted #9CA3AF, page #FFFFFF. */
-.lds { --fcs-ink: #16A34A; --fcs-muted: #9CA3AF; --fcs-soft: #9CA3AF; font-family: 'Poppins', system-ui, sans-serif; color: var(--fcs-ink); }
+.lds { --fcs-ink: var(--fc-ink, #1F2937); --fcs-muted: #9CA3AF; --fcs-soft: #9CA3AF; font-family: 'Poppins', system-ui, sans-serif; color: var(--fcs-ink); }
 .fcs-wrap { max-width: 1440px; margin: 0 auto; padding: 0 80px; }
 @media (max-width: 1023px) { .fcs-wrap { padding: 0 40px; } }
 @media (max-width: 640px) { .fcs-wrap { padding: 0 20px; } }
@@ -43,7 +43,7 @@ a:hover > .fcs-circ--dark, .fcs-circ--dark:hover { background: var(--fcs-ink); c
 .fcs-tile--light img { max-width: 78%; max-height: 74%; object-fit: contain; transition: transform .6s ease; }
 .fcs-tile--light:hover img { transform: scale(1.05); }
 .fcs-tile--light .fcs-tile-title { padding: 0 20px 26px; font-size: 16px; font-weight: 500; color: var(--fcs-ink); }
-.fcs-tile--stat { color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; background: linear-gradient(135deg, #16A34A 0%, #e0a56f 48%, #b8794a 100%); }
+.fcs-tile--stat { color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; background: linear-gradient(135deg, var(--fc-accent, #16A34A) 0%, #e0a56f 48%, #b8794a 100%); }
 .fcs-tile--stat strong { font-size: 28px; font-weight: 300; line-height: 1.1; }
 .fcs-tile--stat span { margin-top: 6px; font-size: 11px; font-weight: 500; line-height: 1.3; }
 @media (max-width: 1023px) {
@@ -103,15 +103,15 @@ a:hover > .fcs-circ--dark, .fcs-circ--dark:hover { background: var(--fcs-ink); c
 .fcs-sim-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .fcs-switch { position: relative; width: 70px; height: 34px; padding: 0; border: 0; border-radius: 34px; background: #8d8079; cursor: pointer; transition: background-color .4s ease; box-shadow: inset 0 1px 3px rgba(0,0,0,.25); }
 .fcs-switch i { position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #5f5750; display: flex; align-items: center; justify-content: center; color: #fff; transition: transform .4s cubic-bezier(.22,.61,.36,1), background-color .4s ease; }
-.fcs-switch[aria-pressed="true"] { background: #16A34A; }
-.fcs-switch[aria-pressed="true"] i { transform: translateX(36px); background: #f6d9a4; color: #16A34A; }
+.fcs-switch[aria-pressed="true"] { background: var(--fc-accent, #16A34A); }
+.fcs-switch[aria-pressed="true"] i { transform: translateX(36px); background: #f6d9a4; color: var(--fc-accent, #16A34A); }
 [dir="rtl"] .fcs-switch i { left: auto; right: 3px; }
 [dir="rtl"] .fcs-switch[aria-pressed="true"] i { transform: translateX(-36px); }
 .fcs-sim-name { font-size: 14px; text-transform: uppercase; color: var(--fcs-muted); letter-spacing: .01em; }
 @media (max-width: 640px) { .fcs-sim-row { gap: 14px; } .fcs-switch { width: 58px; height: 30px; } .fcs-switch i { width: 24px; height: 24px; } .fcs-switch[aria-pressed="true"] i { transform: translateX(28px); } .fcs-sim-frame { border-radius: 0 0 32px 32px; } }
 
 /* ───── Stacked values card ───── */
-.fcs-stack { width: min(1182px, calc(100% - 40px)); margin: 0 auto; border-radius: 50px; overflow: hidden; color: #fff; background: #16A34A; }
+.fcs-stack { width: min(1182px, calc(100% - 40px)); margin: 0 auto; border-radius: 50px; overflow: hidden; color: #fff; background: var(--fc-accent, #16A34A); }
 .fcs-stack-item { position: relative; border-radius: 0 0 50px 50px; margin-top: -50px; padding-top: 50px; }
 .fcs-stack-item:first-child { margin-top: 0; padding-top: 0; border-radius: 50px; }
 .fcs-stack-bar { width: 100%; display: flex; align-items: center; gap: 20px; padding: 0 116px; height: 56px; border: 0; background: transparent; color: #fff; font: 500 15px/1 'Poppins', sans-serif; text-align: left; cursor: pointer; position: relative; }
@@ -242,7 +242,7 @@ a:hover > .fcs-circ--dark, .fcs-circ--dark:hover { background: var(--fcs-ink); c
 @media (max-width: 1023px) { .fc-hero-copy { padding: 24px 20px 130px; } }
 
 /* ───── Header values measured on freshcart.pt: pill links 14px/400 ink, CTA 36px, side padding 75px ───── */
-.fc-root .fc-navlink { font-size: 14px; font-weight: 400; color: #16A34A; padding: .5rem 1.25rem; }
+.fc-root .fc-navlink { font-size: 14px; font-weight: 400; color: var(--fc-accent, #16A34A); padding: .5rem 1.25rem; }
 .fc-root .fc-ctabtn { height: 36px; padding: 0 20px; font-size: 14px; font-weight: 400; background: rgba(95,73,58,.64); -webkit-backdrop-filter: blur(25px); backdrop-filter: blur(25px); }
 .fc-root .fc-ctabtn:hover { background: #5f493a; }
 .fc-root .fc-iconbtn { width: 36px; height: 36px; }
@@ -257,15 +257,15 @@ a:hover > .fcs-circ--dark, .fcs-circ--dark:hover { background: var(--fcs-ink); c
 @keyframes fc-drawer-in-rtl { from { transform: translateX(-100%); } to { transform: none; } }
 .fc-root .fc-parent { font-size: 1.25rem; line-height: 1.5; }
 .fc-root .fc-childtitle { font-size: .75rem; letter-spacing: .01em; }
-.fc-root .fc-grand { font-size: 1.0625rem; color: #16A34A; }
+.fc-root .fc-grand { font-size: 1.0625rem; color: var(--fc-accent, #16A34A); }
 .fc-root .fc-mega-feature { border-radius: 1.5rem; box-shadow: 0 8px 30px rgba(75,66,59,.08); }
 .fc-root .fc-mobile-item { font-size: 1.25rem; font-weight: 300; padding: .6rem 1rem; }
 .fc-root .fc-mobile-panel { border-radius: 0 0 1.5rem 1.5rem; padding: 1.25rem 1.25rem 1.75rem; }
-@media (max-width: 1023px) { .fc-root .fc-burger { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; color: #16A34A; } .fc-root .fc-burger:hover { background: rgba(75,66,59,.08); } }
+@media (max-width: 1023px) { .fc-root .fc-burger { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--fc-accent, #16A34A); } .fc-root .fc-burger:hover { background: rgba(75,66,59,.08); } }
 @media (prefers-reduced-motion: reduce) { .fc-drawer { animation: none; } }
 
 /* the signature variables must also exist outside .lds sections (cart drawer, popovers) */
-:root, .fc-root { --fcs-ink: #16A34A; --fcs-muted: #9CA3AF; --fcs-soft: #9CA3AF; }
+:root, .fc-root { --fcs-ink: var(--fc-ink, #1F2937); --fcs-muted: #9CA3AF; --fcs-soft: #9CA3AF; }
 
 /* phones: only the burger (and the cart) stay in the header, like freshcart.pt; search + account live in the menu panel */
 @media (max-width: 1023px) { .fc-root .fc-hide-md, .fc-root .fc-iconbtn.fc-hide-md { display: none; } }

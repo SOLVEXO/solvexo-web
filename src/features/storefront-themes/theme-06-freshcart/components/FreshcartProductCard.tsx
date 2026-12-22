@@ -77,8 +77,8 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
         {categoryLabel && (
           <h2 className="mt-3 truncate text-base font-medium" style={{ color: t.colors.accent }}>{cased('product', categoryLabel)}</h2>
         )}
-        <p data-sx-pname className="font-semibold" style={{ color: t.colors.ink }}>{cased('product', p.name.split(' ').slice(0, 2).join(' '))}</p>
-        <div className="mb-1 mt-3 flex items-center justify-between">
+        <p data-sx-pname className="line-clamp-2 min-h-[2.6em] font-semibold leading-snug" style={{ color: t.colors.ink }}>{cased('product', p.name)}</p>
+        <div className="mb-1 mt-2 flex min-h-10 items-center justify-between pe-12">
           <h5>
             {hasPrice ? (
               <>
@@ -114,9 +114,10 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
         onClick={quickAdd}
         disabled={!inStock || !product.variantId}
         aria-label={ts('ld.addToCart', 'Add to cart')}
-        className="absolute end-2 top-2 flex translate-x-[150%] items-center justify-center rounded-2xl bg-green-600 px-3 py-4 text-white transition duration-300 hover:bg-green-700 disabled:opacity-40 group-hover:translate-x-0"
+        className="absolute bottom-3 end-3 flex size-10 items-center justify-center rounded-full text-white shadow-md transition duration-200 hover:scale-110 disabled:opacity-40"
+        style={{ background: t.colors.accent, color: t.colors.accentInk }}
       >
-        <Plus size={18} />
+        <Plus size={20} />
       </button>
     </div>
   );

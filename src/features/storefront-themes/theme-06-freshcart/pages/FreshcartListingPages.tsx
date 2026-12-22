@@ -13,6 +13,7 @@ import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { useJsonLd } from '../../core/hooks/useJsonLd';
 import { breadcrumbJsonLd, collectionJsonLd, pageUrlBuilder } from '../../core/seo/jsonLd';
 import { FreshcartProductBrowser } from '../components/FreshcartProductBrowser';
+import { freshcartTheme } from '../theme.config';
 import { FreshcartHeroCategoryBanner } from '../components/FreshcartHeroCategoryBanner';
 import { FreshcartBox, FreshcartSkeleton, FreshcartError } from '../ui/freshcartUi';
 import { FreshcartNotFoundPage } from './FreshcartContentPages';
@@ -43,7 +44,7 @@ export function FreshcartCollectionPage() {
     <div className="w-full pb-20">
       <FreshcartHeroCategoryBanner />
       <FreshcartBox padY={false} className="mt-8">
-        <h1 className="sr-only">{collection.name}</h1>
+        <h1 className="mb-6 mt-2 text-center text-[32px] font-bold tracking-tight md:text-[40px]" style={{ color: freshcartTheme.colors.ink }}>{collection.name}</h1>
         {collection.description && <div className="mx-auto mb-8 max-w-[720px] text-center text-sm leading-relaxed text-[#6B7280]">{renderRichText(collection.description)}</div>}
         <FreshcartProductBrowser collectionId={data._id} syncUrl />
       </FreshcartBox>
@@ -69,7 +70,7 @@ export function FreshcartCategoryPage() {
       <FreshcartHeroCategoryBanner activeCategory={category._id} />
       {before.length > 0 && <FreshcartSectionRenderer sections={before} />}
       <FreshcartBox padY={false} className="mt-8">
-        <h1 className="sr-only">{category.name}</h1>
+        <h1 className="mb-6 mt-2 text-center text-[32px] font-bold tracking-tight md:text-[40px]" style={{ color: freshcartTheme.colors.ink }}>{category.name}</h1>
         {category.children?.length > 0 && (
           <ul className="m-0 mb-10 flex list-none flex-wrap justify-center gap-4 p-0">
             <li><span aria-current="page" className="inline-block rounded-full border border-[#9CA3AF] bg-[#9CA3AF] px-6 py-3 text-[16px] font-normal text-white">{category.name}</span></li>

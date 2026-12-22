@@ -130,6 +130,18 @@ export function applyMerchantThemeOverrides(colors: BaseMerchantColors | null | 
     freshcartTheme.colors.accent = colors.primaryColor;
     const lum = relativeLuminance(colors.primaryColor);
     freshcartTheme.colors.accentInk = lum > 0.55 ? '#0A0A0A' : '#FFFFFF';
+    // Follow the brand colour in every place the theme used its default green (gradients, footer, tags, selected states).
+    const p = colors.primaryColor;
+    const deep = mixHex(p, '#000000', 0.78);
+    const deeper = mixHex(p, '#000000', 0.58);
+    freshcartTheme.colors.banner = deep;
+    freshcartTheme.colors.selected = p;
+    freshcartTheme.colors.accentGradient = `linear-gradient(135deg, ${mixHex(p, '#FFFFFF', 0.82)} 0%, ${p} 55%, ${deep} 100%)`;
+    freshcartTheme.colors.footer = deeper;
+    freshcartTheme.colors.footerBg = `linear-gradient(180deg, ${deep} 0%, ${deeper} 100%)`;
+    freshcartTheme.colors.dark = deeper;
+    freshcartTheme.colors.tagBg = mixHex(p, '#FFFFFF', 0.12);
+    freshcartTheme.colors.tagInk = deeper;
   }
   if (colors?.bgColor) {
     freshcartTheme.colors.bg = colors.bgColor;
