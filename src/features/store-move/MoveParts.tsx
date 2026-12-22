@@ -61,7 +61,7 @@ function SourceAddressForm({ onSave }: { onSave: (ip: string) => Promise<unknown
   };
   return (
     <div className="mt-2 flex flex-col gap-2">
-      <p className="m-0 text-[12px] text-slate leading-relaxed">Your hosting company shows it as the site’s “IP address” (in Hostinger: Websites → Dashboard). It is saved only after your old shop answers there.</p>
+      <p className="m-0 text-[12px] text-slate leading-relaxed">Your hosting company shows it as the site’s “IP address” (in Hostinger: Websites → Dashboard). It is saved only after your old shop answers there. Once your domain points to Solvexo, new orders from the old shop come over by themselves for 7 days; after that, use “Bring in the latest orders”.</p>
       <div className="flex flex-wrap items-center gap-2">
         <input value={ip} onChange={e => setIp(e.target.value)} placeholder="For example 203.0.113.10" aria-label="Old shop server address" inputMode="decimal"
           className="h-9 w-56 rounded-lg border border-border bg-white px-3 text-[13px] outline-none focus:border-brand-orange" />
