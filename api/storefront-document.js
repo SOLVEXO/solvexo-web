@@ -31,7 +31,8 @@ function injectMetadata(html, meta) {
     meta.canonicalUrl ? `<link rel="canonical" href="${escapeHtml(meta.canonicalUrl)}">` : '',
     ...(Array.isArray(meta.alternates) ? meta.alternates.map((a) => `<link rel="alternate" data-seo-hreflang="1" hreflang="${escapeHtml(a.hreflang)}" href="${escapeHtml(a.href)}">`) : []),
     `<link rel="icon" href="${meta.favicon ? escapeHtml(sizedIcon(meta.favicon)) : BLANK_ICON}">`,
-    `<meta name="robots" content="${meta.noindex ? 'noindex, nofollow' : 'index, follow'}">`,
+    // A page the seller hid from search is "noindex, follow": it stays out of results but still passes its links on (nofollow is only for locked stores, below).
+    `<meta name="robots" content="${meta.noindex ? 'noindex, follow' : 'index, follow'}">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${escapeHtml(meta.ogTitle || meta.title || '')}">`,
     `<meta property="og:description" content="${escapeHtml(meta.ogDescription || meta.description || '')}">`,

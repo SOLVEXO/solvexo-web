@@ -11,6 +11,11 @@ export function composeStorefrontTitle(title: string | undefined, storeName: str
   return `${title} – ${storeName}`;
 }
 
+/** A page set to "noindex" stays out of search results but its links are still followed ("noindex, nofollow" would also cut the link value it passes to your products). */
+export function storefrontRobots(noindex: boolean | undefined): string | null {
+  return noindex ? 'noindex, follow' : null;
+}
+
 /** A meta description is one short line of plain text (search engines cut it near 160 characters); same cut as the server. */
 export function composeStorefrontDescription(text: string | null | undefined): string {
   const plain = String(text ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -47,7 +52,7 @@ export function useStorefrontSeo({ title, exact, description, image, noindex, di
     meta('property', 'og:title', full);
     meta('property', 'og:description', desc || null);
     meta('property', 'og:image', image ?? store.logo ?? null);
-    meta('name', 'robots', noindex ? 'noindex, nofollow' : null);
+    meta('name', 'robots', storefrontRobots(noindex));
     meta('property', 'og:site_name', storeName);
     meta('property', 'og:type', 'website');
     meta('property', 'og:url', `${window.location.origin}${window.location.pathname}`);

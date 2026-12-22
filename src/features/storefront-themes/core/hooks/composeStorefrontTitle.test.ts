@@ -27,3 +27,15 @@ describe('composeStorefrontDescription (same cut as the server)', () => {
     expect(composeStorefrontDescription(undefined)).toBe('');
   });
 });
+
+import { storefrontRobots } from './useStorefrontSeo';
+
+describe('storefrontRobots', () => {
+  it('hides the page but still follows its links', () => {
+    expect(storefrontRobots(true)).toBe('noindex, follow');
+  });
+  it('adds nothing for a normal page', () => {
+    expect(storefrontRobots(false)).toBe(null);
+    expect(storefrontRobots(undefined)).toBe(null);
+  });
+});
