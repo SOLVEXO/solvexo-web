@@ -342,7 +342,7 @@ export const GRAVITY_CUSTOM_SECTIONS: CustomSection[] = [
       { key: 'spacingTop', kind: 'number', label: 'Space above (px)', min: 0, max: 300 },
       { key: 'spacingBottom', kind: 'number', label: 'Space below (px)', min: 0, max: 300 },
     ],
-    defaults: { layout: 'inline', heading: 'Get the Latest Trends, Tips and Exclusive Offers Delivered to Inbox', headingWeight: 'light', width: 1720, spacingTop: 100, spacingBottom: 100 },
+    defaults: { layout: 'inline', heading: 'Get the Latest Trends, Tips and Exclusive Offers Delivered to Inbox', headingWeight: 'light', width: 1720, spacingTop: 122, spacingBottom: 122 },
   },
   {
     key: 'gravity.countdown', label: 'Countdown timer', color: COLOR,

@@ -74,7 +74,7 @@ export function GravityNewsletter({ settings }: { settings: Record<string, any> 
   };
   const stack = settings.layout === 'stack';
   return (
-    <section className="gxh-sec gxn" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 100, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 100, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)', ['--gxn-w' as string]: `${num(settings.width, 1720, 500, 1720)}px` }}>
+    <section className="gxh-sec gxn" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 122, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 122, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)', ['--gxn-w' as string]: `${num(settings.width, 1720, 500, 1720)}px` }}>
       <div className={`gxn-in ${stack ? 'is-stack' : ''}`}>
         <div className="gxn-copy">
           {text(settings.subheading) && <p className="gxn-sub">{text(settings.subheading)}</p>}
