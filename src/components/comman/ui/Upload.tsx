@@ -156,7 +156,11 @@ function ImageUploadInner({
     // Single-image widgets (logo, cover, …) keep the original one-file behaviour.
     if (maxFiles === 1) {
       if (storeId) setLibraryUploading(true);
-      uploadOne(picked[0]).then(addUrl).catch(() => {}).finally(() => setLibraryUploading(false));
+      // The plain (no store) path already shows its error through useUpload; the
+      // media-library path has no such state, so say what happened here.
+      uploadOne(picked[0]).then(addUrl)
+        .catch((err: unknown) => { if (storeId) setNotice(friendlyUploadError(err, 'Upload failed. Please try again.')); })
+        .finally(() => setLibraryUploading(false));
       return;
     }
 
