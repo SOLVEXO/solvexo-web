@@ -1,10 +1,10 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   apiGetStoreTheme, apiUpdateStoreHeader, apiUpdateStoreFooter, apiPublishStoreTheme, apiRevertStoreThemeDraft,
   apiListStoreThemeVersions, apiRestoreStoreThemeVersion,
   type StoreThemeData, type StorefrontHeader, type StorefrontFooter,
 } from '@/api/services/storeTheme';
-import { apiUpdateAnnouncementBar, type StoreAnnouncementBar as StoreAnnouncementBarValue } from '@/api/services/store';
+import { apiGetAnnouncementDraft, apiSaveAnnouncementDraft, apiPublishAnnouncementDraft, apiDiscardAnnouncementDraft, type StoreAnnouncementBar as StoreAnnouncementBarValue } from '@/api/services/store';
 import { apiListStorePages } from '@/api/services/storePages';
 import { apiListMenus, type Menu } from '@/api/services/menus';
 import type { PageOption } from '../builder/BlockFields';
@@ -138,37 +138,69 @@ export function useHeaderFooterDraft({ storeId, installedThemeId, ready, store, 
     }
   }, [editor, storeId, installedThemeId]);
 
-  // ── Announcement bar (Store field, goes live on save) ──
+  // ── Announcement bar: a draft like the header and footer; it goes live when the seller publishes ──
   const [announcementForm, setAnnouncementForm] = useState<StoreAnnouncementBarValue | null>(null);
+  /** What the server holds as the editable copy (the draft when there is one, else the live bar). */
   const [savedAnnouncement, setSavedAnnouncement] = useState<StoreAnnouncementBarValue | null>(null);
+  /** The server has an unpublished announcement draft. */
+  const [announcementDraftSaved, setAnnouncementDraftSaved] = useState(false);
   const [savingAnnouncement, setSavingAnnouncement] = useState(false);
   const storeAnnouncement = store?.announcementBar;
+  const mountedRef = useRef(true);
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
   useEffect(() => {
-    if (store && announcementForm === null) {
-      const initial = storeAnnouncement ?? DEFAULT_ANNOUNCEMENT;
-      setAnnouncementForm(initial);
-      setSavedAnnouncement(initial);
-    }
+    if (!store || announcementForm !== null) return;
+    const live = storeAnnouncement ?? DEFAULT_ANNOUNCEMENT;
+    // Show the live bar at once; swap to an unpublished draft as soon as we know there is one.
+    setAnnouncementForm(live);
+    setSavedAnnouncement(live);
+    apiGetAnnouncementDraft(storeId).then(res => {
+      // Not tied to this effect's cleanup: the store object is refetched while the draft request is in flight.
+      if (!mountedRef.current || !res.data) return;
+      setAnnouncementForm(res.data);
+      setSavedAnnouncement(res.data);
+      setAnnouncementDraftSaved(true);
+    }).catch(() => { /* no draft readable: keep showing the live bar */ });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
+  /** Edited here but not saved yet. */
   const announcementDirty = !!announcementForm && !!savedAnnouncement
     && JSON.stringify(announcementForm) !== JSON.stringify(savedAnnouncement);
-
-  const resetAnnouncement = useCallback(() => { if (savedAnnouncement) setAnnouncementForm(savedAnnouncement); }, [savedAnnouncement]);
+  /** Saved as a draft (or edited) but not live yet: Publish makes it live. */
+  const announcementUnpublished = announcementDraftSaved || announcementDirty;
 
   const saveAnnouncement = useCallback(async () => {
     if (!announcementForm) return null;
     setSavingAnnouncement(true);
     try {
-      const res = await apiUpdateAnnouncementBar(storeId, announcementForm);
+      const res = await apiSaveAnnouncementDraft(storeId, announcementForm);
       setAnnouncementForm(res.data);
       setSavedAnnouncement(res.data);
-      refetchStore?.();
+      setAnnouncementDraftSaved(true);
       return res.data;
     } finally {
       setSavingAnnouncement(false);
     }
-  }, [announcementForm, storeId, refetchStore]);
+  }, [announcementForm, storeId]);
+
+  /** Saves any edit as a draft, then makes the draft live. */
+  const publishAnnouncement = useCallback(async () => {
+    if (!announcementUnpublished) return;
+    if (announcementDirty) await saveAnnouncement();
+    const res = await apiPublishAnnouncementDraft(storeId);
+    setAnnouncementDraftSaved(false);
+    if (res.data) { setAnnouncementForm(res.data); setSavedAnnouncement(res.data); }
+    refetchStore?.();
+  }, [announcementUnpublished, announcementDirty, saveAnnouncement, storeId, refetchStore]);
+
+  /** Throws the unpublished announcement away and goes back to the live bar. */
+  const discardAnnouncement = useCallback(async () => {
+    if (announcementDraftSaved) await apiDiscardAnnouncementDraft(storeId);
+    const live = storeAnnouncement ?? DEFAULT_ANNOUNCEMENT;
+    setAnnouncementForm(live);
+    setSavedAnnouncement(live);
+    setAnnouncementDraftSaved(false);
+  }, [announcementDraftSaved, storeId, storeAnnouncement]);
 
   /** The theme doc with the CURRENT (possibly unsaved) header/footer laid over its draft. */
   const previewTheme: StoreThemeData | null = useMemo(() => {
@@ -181,7 +213,7 @@ export function useHeaderFooterDraft({ storeId, installedThemeId, ready, store, 
     editor, headerDraft, footerDraft, menus, pageOptions, previewTheme,
     save, persistRemoval, publish, discard,
     versions, versionsLoading, restoringVersionId, loadVersions, restoreVersion,
-    announcementForm, setAnnouncementForm, announcementDirty, savingAnnouncement, saveAnnouncement, resetAnnouncement,
+    announcementForm, setAnnouncementForm, announcementDirty, announcementUnpublished, savingAnnouncement, saveAnnouncement, publishAnnouncement, discardAnnouncement,
   };
 }
 

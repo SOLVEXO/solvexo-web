@@ -600,6 +600,25 @@ export function apiUpdateAnnouncementBar(storeId: string, payload: Partial<Store
   return client.patch<never, ApiResponse<StoreAnnouncementBar>>(ENDPOINTS.STORE.ANNOUNCEMENT(storeId), payload);
 }
 
+/** The unpublished announcement bar (null = none, the live bar is current). */
+export function apiGetAnnouncementDraft(storeId: string) {
+  return client.get<never, ApiResponse<StoreAnnouncementBar | null>>(ENDPOINTS.STORE.ANNOUNCEMENT_DRAFT(storeId));
+}
+
+/** Saves the announcement bar as a draft: the storefront does not change until it is published. */
+export function apiSaveAnnouncementDraft(storeId: string, payload: Partial<StoreAnnouncementBar>) {
+  return client.put<never, ApiResponse<StoreAnnouncementBar>>(ENDPOINTS.STORE.ANNOUNCEMENT_DRAFT(storeId), payload);
+}
+
+/** Makes the saved draft the live announcement bar. */
+export function apiPublishAnnouncementDraft(storeId: string) {
+  return client.post<never, ApiResponse<StoreAnnouncementBar | null>>(ENDPOINTS.STORE.ANNOUNCEMENT_PUBLISH(storeId));
+}
+
+export function apiDiscardAnnouncementDraft(storeId: string) {
+  return client.delete<never, ApiResponse<null>>(ENDPOINTS.STORE.ANNOUNCEMENT_DRAFT(storeId));
+}
+
 /** GET /api/store/my-stores */
 export function apiGetMyStores() {
   return client.get<never, MyStoresResponse>(ENDPOINTS.STORE.MY_STORES);

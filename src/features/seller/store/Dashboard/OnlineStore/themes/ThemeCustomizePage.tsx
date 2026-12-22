@@ -847,9 +847,13 @@ export function ThemeCustomizePage() {
     if (hf.editor.dirty) {
       try { await hf.save(); } catch (err) { flash(false, err instanceof Error ? err.message : 'Failed to save the header/footer.', () => selectChrome('header')); return; }
     }
+    // The announcement bar is a draft too: saved with the rest, live only on Publish.
+    if (hf.announcementDirty) {
+      try { await hf.saveAnnouncement(); } catch (err) { flash(false, err instanceof Error ? err.message : 'Failed to save the announcement bar.', () => selectChrome('announcement')); return; }
+    }
     if (!editor.dirty) {
       if (silent) return;
-      flash(true, hf.announcementDirty ? 'Draft saved. Your announcement bar changes go live when you Publish.' : 'Draft saved — Publish to make it live.');
+      flash(true, 'Draft saved — Publish to make it live.');
       return;
     }
     const sentCopy = editor.workingCopy;
@@ -865,9 +869,7 @@ export function ThemeCustomizePage() {
         setActiveTemplate(res.data);
         editor.markSaved(res.data.draft.sections, sentCopy);
       }
-      if (!silent) flash(true, hf.announcementDirty
-        ? 'Draft saved. Your announcement bar changes go live when you Publish.'
-        : 'Draft saved — Publish to make it live.');
+      if (!silent) flash(true, 'Draft saved — Publish to make it live.');
     } catch (err) {
       editor.markSaveError(err instanceof Error ? err.message : 'Failed to save.');
       if (isDraftConflict(err)) { flashConflict(); return; }
@@ -943,7 +945,7 @@ export function ThemeCustomizePage() {
       // One Publish, like Shopify: header/footer (theme draft) and the
       // announcement bar go live together with the template.
       if (hf.editor.dirty || hf.editor.hasUnpublishedChanges) await hf.publish();
-      if (hf.announcementDirty) await hf.saveAnnouncement();
+      if (hf.announcementUnpublished) await hf.publishAnnouncement();
       flash(true, 'Published — your storefront is now live with these changes.');
     } catch (err) {
       editor.markPublishError(err instanceof Error ? err.message : 'Failed to publish.');
@@ -966,7 +968,7 @@ export function ThemeCustomizePage() {
         editor.discardDraft(res.data.draft.sections);
       }
       if (hf.editor.hasUnpublishedChanges || hf.editor.dirty) await hf.discard();
-      hf.resetAnnouncement();
+      await hf.discardAnnouncement();
       flash(true, 'Draft discarded — reverted to your published version.');
     } catch (err) {
       flash(false, err instanceof Error ? err.message : 'Failed to discard draft.');
@@ -1192,7 +1194,7 @@ export function ThemeCustomizePage() {
   const homeDraftSections: Section[] = homeSource?.draft?.sections ?? homeSource?.sections ?? [];
   const chromeError = (msg: string) => flash(false, msg);
   const anyDirty = editor.dirty || chromeDirty;
-  const anyUnpublished = editor.hasUnpublishedChanges || hf.editor.hasUnpublishedChanges || hf.announcementDirty;
+  const anyUnpublished = editor.hasUnpublishedChanges || hf.editor.hasUnpublishedChanges || hf.announcementUnpublished;
   const toggleChrome = (part: PreviewChromePart) => selectChrome(selectedChrome === part ? null : part);
   const chromeGroup = (part: PreviewChromePart) => {
     if (part === 'announcement') {

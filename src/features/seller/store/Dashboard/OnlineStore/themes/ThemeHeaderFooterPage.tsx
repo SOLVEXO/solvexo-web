@@ -67,27 +67,30 @@ export function ThemeHeaderFooterPage() {
   const hf = useHeaderFooterDraft({ storeId, installedThemeId, ready: themeInstance.status === 'ready', store, refetchStore });
   const { editor, headerDraft, footerDraft, themeDoc } = hf;
   useThemeEditorUnsavedChanges(editor.dirty || hf.announcementDirty);
+  const anyUnpublished = editor.hasUnpublishedChanges || hf.announcementUnpublished;
   useUndoRedoShortcuts(editor.undo, editor.redo, true);
 
   const handleSave = async () => {
-    try { await hf.save(); flash(true, 'Draft saved — Publish to make it live.'); }
-    catch (err) { flash(false, err instanceof Error ? err.message : 'Failed to save.'); }
+    try {
+      if (editor.dirty) await hf.save();
+      if (hf.announcementDirty) await hf.saveAnnouncement();
+      flash(true, 'Draft saved — Publish to make it live.');
+    } catch (err) { flash(false, err instanceof Error ? err.message : 'Failed to save.'); }
   };
   const handlePublish = async () => {
-    try { await hf.publish(); flash(true, 'Published — your storefront is now live with these changes.'); }
+    try {
+      await hf.publish();
+      if (hf.announcementUnpublished) await hf.publishAnnouncement();
+      flash(true, 'Published — your storefront is now live with these changes.');
+    }
     catch (err) { flash(false, err instanceof Error ? err.message : 'Failed to publish.'); }
   };
   const handleDiscard = async () => {
-    try { await hf.discard(); flash(true, 'Draft discarded — reverted to your published header/footer.'); }
-    catch (err) { flash(false, err instanceof Error ? err.message : 'Failed to discard draft.'); }
-  };
-  const handleSaveAnnouncement = async () => {
     try {
-      const saved = await hf.saveAnnouncement();
-      if (saved) flash(true, saved.isActive ? 'Announcement bar saved — live on your storefront now.' : 'Announcement bar saved (currently off).');
-    } catch (err) {
-      flash(false, err instanceof Error ? err.message : 'Failed to save announcement bar.');
-    }
+      if (editor.hasUnpublishedChanges || editor.dirty) await hf.discard();
+      await hf.discardAnnouncement();
+      flash(true, 'Draft discarded — reverted to your published header/footer.'); }
+    catch (err) { flash(false, err instanceof Error ? err.message : 'Failed to discard draft.'); }
   };
   const openVersions = () => { setVersionsOpen(true); hf.loadVersions(); };
   const restoreVersion = async (versionId: string) => {
@@ -136,7 +139,7 @@ export function ThemeHeaderFooterPage() {
         exitTo={`/store/${storeId}/online-store/themes`}
         title={`Header & Footer — ${manifest.name}`}
         subtitle={tab === 'announcement'
-          ? 'A message strip shown across your whole storefront. Saving here takes effect immediately — there is no separate Publish step.'
+          ? 'A message strip shown across your whole storefront. Edits save to a draft — nothing goes live until you Publish.'
           : 'Navigation links, footer columns, social links, and copyright text. Edits save to a draft — nothing goes live until you Publish.'}
       >
         <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -163,18 +166,14 @@ export function ThemeHeaderFooterPage() {
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            {tab === 'announcement' ? (
-              <button onClick={handleSaveAnnouncement} disabled={hf.savingAnnouncement || !hf.announcementForm} className="flex items-center gap-1.5 px-5 py-[9px] rounded-[10px] text-[13px] font-bold text-white border-none cursor-pointer disabled:opacity-60" style={{ background: ADMIN_ACCENT }}>
-                {hf.savingAnnouncement ? <Loader2 size={13} className="animate-spin" /> : null} Save — goes live immediately
-              </button>
-            ) : (
+            {(
               <>
-                {editor.hasUnpublishedChanges && (
+                {anyUnpublished && (
                   <button onClick={handleDiscard} disabled={busy} className="flex items-center gap-1.5 px-3.5 py-[9px] rounded-[10px] text-[12.5px] font-semibold border border-bone bg-white text-charcoal cursor-pointer disabled:opacity-60">
                     <RotateCcw size={13} /> Discard Draft
                   </button>
                 )}
-                <button onClick={handleSave} disabled={editor.phase === 'saving'} className="flex items-center gap-1.5 px-5 py-[9px] rounded-[10px] text-[13px] font-bold text-white border-none cursor-pointer disabled:opacity-60" style={{ background: ADMIN_ACCENT }}>
+                <button onClick={handleSave} disabled={editor.phase === 'saving' || hf.savingAnnouncement} className="flex items-center gap-1.5 px-5 py-[9px] rounded-[10px] text-[13px] font-bold text-white border-none cursor-pointer disabled:opacity-60" style={{ background: ADMIN_ACCENT }}>
                   {editor.phase === 'saving' ? <Loader2 size={13} className="animate-spin" /> : null} Save Draft
                 </button>
                 <button onClick={handlePublish} disabled={editor.phase === 'publishing'} className="flex items-center gap-1.5 px-5 py-[9px] rounded-[10px] text-[13px] font-bold text-white border-none cursor-pointer disabled:opacity-60" style={{ background: ADMIN_ACCENT }}>

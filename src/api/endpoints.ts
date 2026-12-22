@@ -246,6 +246,8 @@ export const ENDPOINTS = {
     POS_APP_INFO: '/api/store/pos-app-info',
     PINNED_PRODUCTS: (storeId: string) => `/api/store/${storeId}/pinned-products`,
     ANNOUNCEMENT:    (storeId: string) => `/api/store/${storeId}/announcement`,
+    ANNOUNCEMENT_DRAFT:   (storeId: string) => `/api/store/${storeId}/announcement/draft`,
+    ANNOUNCEMENT_PUBLISH: (storeId: string) => `/api/store/${storeId}/announcement/publish`,
     VERIFICATION:              (storeId: string) => `/api/store/${storeId}/verification`,
     VERIFICATION_REQUIREMENTS: (storeId: string) => `/api/store/${storeId}/verification/requirements`,
     VERIFICATION_DOCUMENTS:    (storeId: string) => `/api/store/${storeId}/verification/documents`,

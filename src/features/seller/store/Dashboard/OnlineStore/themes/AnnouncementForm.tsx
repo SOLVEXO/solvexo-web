@@ -149,7 +149,7 @@ export function AnnouncementForm({ value, onChange }: { value: Value; onChange: 
       <div className="flex items-center justify-between gap-3 bg-white border border-bone rounded-lg px-3 py-2.5 mb-2">
         <div className="min-w-0">
           <p className="text-[12.5px] font-semibold text-charcoal">Show announcement bar</p>
-          <p className="text-[11px] text-slate">Shown on your store pages. Unlike the header and footer, there is no draft: Save puts changes live straight away.</p>
+          <p className="text-[11px] text-slate">Shown on your store pages. Changes save to a draft with the header and footer and go live when you Publish.</p>
         </div>
         <Toggle checked={value.isActive} onChange={isActive => set({ isActive })} ariaLabel="Show announcement bar" />
       </div>
