@@ -16,6 +16,7 @@ import { ConfirmDialog } from '../builder/ConfirmDialog';
 import { listNewThemeEntries, type ThemeInstallColorDefaults } from '@/features/storefront-themes/registry';
 import { getStoreLiveUrl } from '@/utils/storefrontUrl';
 import { ThemeThumbnail } from './ThemeDemoPreview';
+import { ThemeCatalogSection } from './ThemeCatalogSection';
 import { ThemeSourcePackageDialog } from '@/features/themes/liquid/ThemeSourcePackageDialog';
 
 /**
@@ -170,6 +171,8 @@ export function ThemeLibraryPage() {
       const byDefinition = new Map<string, StoreThemeData>();
       for (const row of installed) {
         if (!row.themeDefinitionId) continue;
+        // Rows installed from the theme store share the code theme id of Maison; they must not make Maison look installed.
+        if (row.catalogDefinitionId) continue;
         if (!byDefinition.has(row.themeDefinitionId) || row.status === 'active') byDefinition.set(row.themeDefinitionId, row);
       }
       return byDefinition;
@@ -586,6 +589,14 @@ export function ThemeLibraryPage() {
             })}
           </div>
         </section>
+        <ThemeCatalogSection
+          storeId={storeId}
+          installed={installed}
+          activeRow={activeRow}
+          onChanged={load}
+          onOpenPackage={setZipForThemeId}
+          onActivate={setPendingActivate}
+        />
       </div>
 
       {sharePreviewRow && (

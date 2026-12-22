@@ -388,6 +388,9 @@ export interface StoreThemeData {
   // See the Theme Definition ⟷ Installed Theme Instance split.
   themeDefinitionId: string | null;
   sourcePackageVersion?: number | null;
+  /** Set when this row was installed from the theme store (admin catalog). */
+  catalogDefinitionId?: string | null;
+  catalogVersion?: number | null;
   status:         InstalledThemeStatus;
   installedAt:    string;
   /** Merchant override for this row's display name (e.g. "Copy of Maison") — null means "just show the theme package's own name". */
