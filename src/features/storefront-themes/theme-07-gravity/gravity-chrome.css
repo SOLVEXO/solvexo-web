@@ -248,7 +248,7 @@
 .gv-root .gx-ft-legal a:hover { opacity: 1; text-decoration: underline; }
 .gv-root .gx-ft-mark {
   text-align: center; white-space: nowrap; user-select: none; line-height: .85; margin-top: 8px; padding: 0 0 .06em;
-  font-size: clamp(64px, 17vw, 300px); font-weight: 700; letter-spacing: -.045em; color: rgba(255,255,255,.1);
+  font-size: clamp(64px, 17vw, 300px); font-weight: 700; letter-spacing: -.045em; color: currentColor;
 }
 @media (max-width: 1150px) { .gv-root .gx-ft-grid { grid-template-columns: 1fr; } }
 @media (max-width: 768px) {
