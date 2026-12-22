@@ -1461,6 +1461,8 @@ export const ENDPOINTS = {
       PREVIEW: {
         SCHEMA: (storeId: string, entityType: string, entityId: string) => `/api/store/${storeId}/seo/preview/schema/${entityType}/${entityId}`,
         SOCIAL: (storeId: string, entityType: string, entityId: string) => `/api/store/${storeId}/seo/preview/social/${entityType}/${entityId}`,
+        /** One page of the real storefront, as a search engine receives it (`?path=/collections/shoes`). */
+        PAGE: (storeId: string) => `/api/store/${storeId}/seo/preview/page`,
       },
 
       AUDIT: {
