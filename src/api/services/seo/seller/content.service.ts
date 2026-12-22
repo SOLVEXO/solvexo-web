@@ -53,6 +53,6 @@ export function apiListStoreCollectionsSeo(storeId: string) {
   return client.get<never, ApiResponse<CollectionSeoRow[]>>(ENDPOINTS.SEO.SELLER.CONTENT.COLLECTIONS(storeId));
 }
 
-export function apiUpdateCollectionSeo(storeId: string, collectionId: string, payload: { metaTitle?: string; metaDescription?: string }) {
+export function apiUpdateCollectionSeo(storeId: string, collectionId: string, payload: { metaTitle?: string; metaDescription?: string; urlHandle?: string }) {
   return client.patch<never, ApiResponse<CollectionSeoRow>>(ENDPOINTS.SEO.SELLER.CONTENT.UPDATE_COLLECTION(storeId, collectionId), payload);
 }

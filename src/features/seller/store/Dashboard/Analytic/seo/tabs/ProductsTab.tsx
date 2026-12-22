@@ -158,7 +158,7 @@ function ProductSeoEditModal({ storeId, productId, storeSlug, onClose, onSaved }
 }) {
   const { data, loading } = useSeoProduct(storeId, productId);
   const { updateProduct, submitting, error } = useUpdateSeoProduct();
-  const [form, setForm] = useState<SeoMetaFormValue>({});
+  const [form, setForm] = useState<SeoMetaFormValue & { urlHandle?: string }>({});
   const [initialized, setInitialized] = useState(false);
 
   if (data && !initialized) {
@@ -188,6 +188,16 @@ function ProductSeoEditModal({ storeId, productId, storeSlug, onClose, onSaved }
       }
     >
       {error && <p className="text-[12px] text-error mb-3">{error}</p>}
+      {!loading && (
+        <div className="mb-4">
+          <label htmlFor="seo-url-handle" className="block text-[12px] font-semibold text-carbon mb-1">URL handle</label>
+          <div className="flex items-center gap-1">
+            <span className="text-[12px] text-slate shrink-0">/product/</span>
+            <input id="seo-url-handle" value={form.urlHandle ?? ''} maxLength={80} onChange={e => setForm(f => ({ ...f, urlHandle: e.target.value }))} className="w-full rounded-lg border border-border px-3 py-2 text-[13px]" />
+          </div>
+          <p className="text-[11px] text-slate mt-1">Letters, numbers and hyphens. The old link keeps working and redirects here.</p>
+        </div>
+      )}
       <SeoMetaForm
         value={form}
         onChange={patch => setForm(f => ({ ...f, ...patch }))}

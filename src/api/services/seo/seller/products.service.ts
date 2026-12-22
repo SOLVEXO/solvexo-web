@@ -17,6 +17,8 @@ export interface ProductSeoMeta {
   canonicalUrlOverride?: string;
   noindex?: boolean;
   keywords?: string[];
+  /** The page address part (/product/<handle>). */
+  urlHandle?: string;
   aiGenerated?: boolean;
   updatedAt?: string;
 }
@@ -33,6 +35,8 @@ export interface UpdateSeoMetaDto {
   canonicalUrlOverride?: string;
   noindex?: boolean;
   keywords?: string[];
+  /** Changing it keeps the old link working (301). */
+  urlHandle?: string;
 }
 
 export interface BulkApplyProductTemplateDto {

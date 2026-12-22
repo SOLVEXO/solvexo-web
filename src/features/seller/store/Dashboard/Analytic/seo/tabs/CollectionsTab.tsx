@@ -21,6 +21,7 @@ export function CollectionsTab({ storeId }: CollectionsTabProps) {
   const [collectionId, setCollectionId] = useState('');
   const [metaTitle, setMetaTitle] = useState('');
   const [metaDescription, setMetaDescription] = useState('');
+  const [urlHandle, setUrlHandle] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [saved, setSaved] = useState(false);
@@ -34,6 +35,7 @@ export function CollectionsTab({ storeId }: CollectionsTabProps) {
   useEffect(() => {
     setMetaTitle(current?.seo?.metaTitle ?? '');
     setMetaDescription(current?.seo?.metaDescription ?? '');
+    setUrlHandle(current?.slug ?? '');
   }, [current]);
 
   // The "Saved." / error note belongs to one collection: clear it only when another is picked (a refetch after save must not wipe it).
@@ -58,7 +60,7 @@ export function CollectionsTab({ storeId }: CollectionsTabProps) {
     setSaveError('');
     setSaved(false);
     try {
-      await apiUpdateCollectionSeo(storeId, collectionId, { metaTitle, metaDescription });
+      await apiUpdateCollectionSeo(storeId, collectionId, { metaTitle, metaDescription, urlHandle });
       setSaved(true);
       await refetch();
     } catch (err) {
@@ -84,6 +86,12 @@ export function CollectionsTab({ storeId }: CollectionsTabProps) {
       </Field>
 
       <div className="flex flex-col gap-4">
+        <Field label="URL handle" hint="Letters, numbers and hyphens. The old link keeps working and redirects here.">
+          <div className="flex items-center gap-1">
+            <span className="text-[12px] text-slate shrink-0">/collections/</span>
+            <Input value={urlHandle} maxLength={80} onChange={e => setUrlHandle(e.target.value)} />
+          </div>
+        </Field>
         <Field label="Meta Title" hint={`${metaTitle.length}/70 — leave empty to use the collection name`}>
           <Input value={metaTitle} maxLength={200} onChange={e => setMetaTitle(e.target.value)} />
         </Field>
