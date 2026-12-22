@@ -175,7 +175,7 @@ export function SvcNavbar() {
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
   const hd = useHeaderDrag();
   const { pathname: navPath } = useLocation();
-  const transparent = o.transparentOnHome && navPath === '/';
+  const transparent = o.transparentOnHome && (o.transparentOnAllPages || navPath === '/');
   const scroll = useHeaderScroll(o.stickyMode !== 'off' ? o.stickyMode : (t.stickyHeader ? 'always' : 'off'), transparent);
   const clearNow = transparent && scroll.clear;
   const variant = t.header;

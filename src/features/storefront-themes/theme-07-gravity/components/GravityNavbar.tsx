@@ -61,7 +61,7 @@ export function GravityNavbar() {
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
   const hd = useHeaderDrag({ below: false, centerIcons: false });
-  const clearNow = o.transparentOnHome && pathname === '/' && !stuck;
+  const clearNow = o.transparentOnHome && (o.transparentOnAllPages || pathname === '/') && !stuck;
   const lc = headerLogoChoice(header, store.logo, o, clearNow);
   const logoUrl = logoSrc(lc.raw, logoDeliveryWidth(o));
   const logo = withLogoFilter(logoImageProps(o), lc.filter);

@@ -322,10 +322,11 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
           </Select>
         </label>}
         {can('transparent') && <><label className="flex flex-col gap-1">
-          <span className="text-[11.5px] text-charcoal">Header on the home page</span>
-          <Select value={header.transparentOnHome ? 'over' : 'solid'} onChange={e => set({ transparentOnHome: e.target.value === 'over' })}>
+          <span className="text-[11.5px] text-charcoal">Transparent header</span>
+          <Select value={!header.transparentOnHome ? 'solid' : header.transparentOnAllPages ? 'overAll' : 'over'} onChange={e => set({ transparentOnHome: e.target.value !== 'solid', transparentOnAllPages: e.target.value === 'overAll' })}>
             <option value="solid">Solid: the banner starts below the header</option>
-            <option value="over">Over the banner: transparent, turns solid on scroll</option>
+            <option value="over">Over the banner on the home page: transparent, turns solid on scroll</option>
+            <option value="overAll">Over the banner on every page (use only if every page starts with a banner)</option>
           </Select>
           <span className="text-[11px] text-slate-500">Pair it with a banner width of "Full width" or "Full screen" in the banner's own settings.</span>
         </label>
@@ -592,7 +593,7 @@ export function FooterSettingsPanel({ footer, onChange, storeId, pageOptions, su
           </div>
         )}
         <div className="grid grid-cols-2 gap-3">
-          {([['headingSize', 'Heading size', [12, 13, 14, 16, 18, 20, 24, 28, 32]], ['linkSize', 'Link size', [12, 13, 14, 15, 16, 18]], ['linkGap', 'Space between links', [2, 4, 8, 12, 16, 24]]] as const).map(([key, label, sizes]) => (
+          {([['headingSize', 'Heading size', [12, 13, 14, 16, 18, 20, 24, 28, 32]], ['headingSizeMobile', 'Heading size on phones', [10, 11, 12, 13, 14, 16, 18, 20, 24]], ['linkSize', 'Link size', [12, 13, 14, 15, 16, 18]], ['linkGap', 'Space between links', [2, 4, 8, 12, 16, 24]]] as const).map(([key, label, sizes]) => (
             <label key={key} className="flex flex-col gap-1">
               <span className="text-[11.5px] text-charcoal">{label}</span>
               <Select value={footer[key] == null ? '' : String(footer[key])} onChange={e => set({ [key]: e.target.value === '' ? null : Number(e.target.value) })}>

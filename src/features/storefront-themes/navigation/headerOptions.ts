@@ -41,6 +41,8 @@ export interface HeaderOptions {
   showDivider: boolean;
   stickyMode: 'off' | 'always' | 'scroll-up';
   transparentOnHome: boolean;
+  /** Transparent over the banner on every page (not only the home page). */
+  transparentOnAllPages: boolean;
   transparentTextColor: string;
   navFontSize: 'sm' | 'md' | 'lg';
   navUppercase: boolean;
@@ -152,6 +154,7 @@ export function readHeaderOptions(header: Partial<StorefrontHeader> | null | und
     showDivider: h.showDivider !== false,
     stickyMode: h.stickyMode === 'off' || h.stickyMode === 'always' || h.stickyMode === 'scroll-up' ? h.stickyMode : h.sticky === true ? 'always' : 'off',
     transparentOnHome: h.transparentOnHome === true,
+    transparentOnAllPages: h.transparentOnAllPages === true,
     transparentTextColor: hex(h.transparentTextColor) ?? '#ffffff',
     navFontSize: h.navFontSize === 'sm' || h.navFontSize === 'lg' ? h.navFontSize : 'md',
     navUppercase: h.navUppercase === true,
@@ -278,6 +281,7 @@ export interface FooterOptions {
   justify: string | null;
   valign: string | null;
   headingSize: number | null;
+  headingSizeMobile: number | null;
   headingWeight: number | null;
   linkSize: number | null;
   linkGap: number | null;
@@ -319,6 +323,14 @@ export function footerColumnFlex(width: unknown, gap = 40): string {
   return `0 0 calc(${(f * 100).toFixed(3)}% - ${(gap * (1 - f)).toFixed(2)}px)`;
 }
 
+/** Footer column heading size: one fixed size, or a size that glides from the phone value (375px wide) to the desktop value (1024px+). */
+export function footerHeadingFontSize(desktop: number | null, mobile: number | null): string | null {
+  if (!desktop && !mobile) return null;
+  const d = desktop ?? 14;
+  if (!mobile) return `clamp(${Math.max(11, Math.round(d * 0.8))}px, calc(${(d * 0.8).toFixed(1)}px + 0.35vw), ${d}px)`;
+  return `clamp(${Math.min(d, mobile)}px, calc(${mobile}px + ${d - mobile} * (100vw - 375px) / 649), ${Math.max(d, mobile)}px)`;
+}
+
 export function readFooterOptions(footer: Partial<StorefrontFooter> | null | undefined, defaultBlogLabel: string): FooterOptions {
   const f = footer ?? {};
   const optional = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
@@ -341,6 +353,7 @@ export function readFooterOptions(footer: Partial<StorefrontFooter> | null | und
     align: f.align === 'center' ? 'center' : 'left',
     headingUppercase: f.headingUppercase !== false,
     headingSize: width(f.headingSize, 10, 32),
+    headingSizeMobile: width(f.headingSizeMobile, 10, 32),
     headingWeight: typeof f.headingWeight === 'number' && [400, 500, 600, 700, 800].includes(f.headingWeight) ? f.headingWeight : null,
     linkSize: width(f.linkSize, 11, 24),
     linkGap: width(f.linkGap, 0, 40),

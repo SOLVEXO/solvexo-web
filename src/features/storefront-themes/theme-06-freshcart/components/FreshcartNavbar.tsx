@@ -43,7 +43,7 @@ export function FreshcartNavbar() {
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
   const hd = useHeaderDrag({ below: false, centerIcons: false });
-  const transparent = o.transparentOnHome && pathname === '/';
+  const transparent = o.transparentOnHome && (o.transparentOnAllPages || pathname === '/');
   const scroll = useHeaderScroll(o.stickyMode, transparent);
   const clearNow = transparent && scroll.clear;
   const paint = headerPaint(o, { bg: '#ffffff', ink: '#111827' }, clearNow);

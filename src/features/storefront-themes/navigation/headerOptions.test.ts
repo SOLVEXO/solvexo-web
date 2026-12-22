@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readHeaderOptions, headerPaint, headerLogoChoice, logoImageProps, logoDeliveryWidth, readFooterOptions, expandCopyright, footerLayoutBlocks, headerNavCss, footerColumnFlex } from './headerOptions';
+import { readHeaderOptions, headerPaint, headerLogoChoice, logoImageProps, logoDeliveryWidth, readFooterOptions, expandCopyright, footerLayoutBlocks, headerNavCss, footerColumnFlex, footerHeadingFontSize } from './headerOptions';
 import { resolveStorefrontLink } from '@/features/storefront/StorefrontContext';
 import type { StorefrontHeader, StorefrontFooter } from '@/api/services/storeTheme';
 
@@ -9,7 +9,7 @@ describe('readHeaderOptions', () => {
       logoWidth: null, mobileLogoWidth: null, sticky: false, showSearch: true, showAccount: true, showWishlist: true,
       showShopMenu: true, shopLabel: 'Shop', includePagesInNav: true, showDefaultBlogLink: true, blogLabel: 'Journal',
       headerStyle: 'standard', navAlignment: 'left', logoPosition: 'left', menuPosition: 'beside', bgColor: null, textColor: null, transparentLogoUrl: null, logoTone: 'original', transparentLogoTone: 'original', paddingDelta: 0, showDivider: true,
-      stickyMode: 'off', transparentOnHome: false, transparentTextColor: '#ffffff', navFontSize: 'md', navUppercase: false,
+      stickyMode: 'off', transparentOnHome: false, transparentOnAllPages: false, transparentTextColor: '#ffffff', navFontSize: 'md', navUppercase: false,
       navHoverStyle: 'none', searchStyle: 'icon', searchPosition: 'icons', iconsPosition: null, ctaPosition: null, cta: null, topBar: null,
       menuOverflow: 'more', showCart: true, iconSet: null, iconSize: 'md', iconStroke: 'regular', iconTooltips: true, iconLabels: 'none',
       iconTipStyle: 'theme', iconTipPosition: 'below', iconTips: {}, dropdownBg: 'theme', dropdownRadius: 'theme', dropdownShadow: 'theme', dropdownHover: 'theme',
@@ -75,6 +75,8 @@ describe('readFooterOptions / expandCopyright', () => {
       newsletterTop: false, mobileAccordion: true, showPolicyLinks: true,
       showCurrency: false, showBackToTop: false, showPoweredBy: true, poweredByText: null, poweredByUrl: null,
       footerShape: null, wordmarkSource: 'none', wordmarkUrl: null, wordmarkWidth: 60, bottomLayout: 'classic',
+      headingSize: null, headingSizeMobile: null, headingWeight: null, linkSize: null, linkGap: null, linkHover: 'fade',
+      colGap: 40, rowGap: 40, justify: null, valign: null,
     });
   });
   it('reads the footer shape, the big bottom logo and the bottom bar layout', () => {
@@ -100,7 +102,7 @@ describe('readFooterOptions / expandCopyright', () => {
   it('reads the premium footer settings and ignores unsafe images', () => {
     const o = readFooterOptions({ paddingY: 'spacious', bgImageUrl: 'http://x/y.png', bgOverlay: 200, align: 'center', socialStyle: 'square' } as Partial<StorefrontFooter>, 'Journal');
     expect(o).toMatchObject({ padding: { columns: 80, compact: 48 }, bgImageUrl: null, bgOverlay: 85, align: 'center', socialStyle: 'square' });
-    expect(footerColumnFlex('half')).toBe('0 0 calc(50% - 20px)');
+    expect(footerColumnFlex('half')).toBe('0 0 calc(50.000% - 20.00px)');
     expect(footerColumnFlex(undefined)).toBe('1 1 180px');
   });
   it('reads retailer choices', () => {
@@ -193,5 +195,20 @@ describe('header paint and logo choice (same in every theme)', () => {
     expect(headerLogoChoice(null, 'https://x/store.png', o, true)).toEqual({ raw: 'https://x/white.png', filter: undefined });
     expect(headerLogoChoice(null, 'https://x/store.png', o, false)).toEqual({ raw: 'https://x/store.png', filter: 'brightness(0)' });
     expect(headerLogoChoice(null, 'https://x/store.png', { ...o, transparentLogoUrl: null, transparentLogoTone: 'light' }, true)).toEqual({ raw: 'https://x/store.png', filter: 'brightness(0) invert(1)' });
+  });
+});
+
+describe('footerHeadingFontSize', () => {
+  it('is empty when the seller set nothing', () => {
+    expect(footerHeadingFontSize(null, null)).toBeNull();
+  });
+  it('keeps the old responsive clamp when only the desktop size is set', () => {
+    expect(footerHeadingFontSize(32, null)).toBe('clamp(26px, calc(25.6px + 0.35vw), 32px)');
+  });
+  it('glides between the phone and desktop size when both are set', () => {
+    expect(footerHeadingFontSize(24, 14)).toBe('clamp(14px, calc(14px + 10 * (100vw - 375px) / 649), 24px)');
+  });
+  it('works when the phone size is larger than the desktop one', () => {
+    expect(footerHeadingFontSize(14, 20)).toBe('clamp(14px, calc(20px + -6 * (100vw - 375px) / 649), 20px)');
   });
 });

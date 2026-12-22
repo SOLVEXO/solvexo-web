@@ -232,6 +232,7 @@ export interface StorefrontHeader {
   headerBgMobile?:      string | null;
   stickyMode?:          'off' | 'always' | 'scroll-up' | null;
   transparentOnHome?:   boolean;
+  transparentOnAllPages?: boolean;
   transparentTextColor?: string | null;
   navFontSize?:         'sm' | 'md' | 'lg';
   navUppercase?:        boolean;
@@ -325,6 +326,7 @@ export interface StorefrontFooter {
   columnsJustify?:       'start' | 'center' | 'end' | 'between' | null;
   columnsAlign?:         'start' | 'center' | 'end' | 'stretch' | null;
   headingSize?:          number | null;
+  headingSizeMobile?:    number | null;
   headingWeight?:        number | null;
   linkSize?:             number | null;
   linkGap?:              number | null;
@@ -361,7 +363,7 @@ export interface StorefrontFooter {
 /** The footer settings the editor can save alongside its blocks. */
 export type FooterSettingsPatch = Partial<Pick<StorefrontFooter,
   'logoSource' | 'logoUrl' | 'logoLink' | 'logoWidth' | 'showNewsletter' | 'newsletterHeading' | 'newsletterText' |
-  'showDefaultColumns' | 'shopColumnHeading' | 'accountColumnHeading' | 'blogLinkLabel' | 'bgColor' | 'textColor' | 'blockLayout' | 'paddingY' | 'bgImageUrl' | 'bgOverlay' | 'align' | 'headingUppercase' | 'columnGap' | 'rowGap' | 'columnsJustify' | 'columnsAlign' | 'headingSize' | 'headingWeight' | 'linkSize' | 'linkGap' | 'linkHover' | 'socialStyle' | 'socialColor' | 'socialCustomColor' | 'socialFilled' | 'socialSize' |
+  'showDefaultColumns' | 'shopColumnHeading' | 'accountColumnHeading' | 'blogLinkLabel' | 'bgColor' | 'textColor' | 'blockLayout' | 'paddingY' | 'bgImageUrl' | 'bgOverlay' | 'align' | 'headingUppercase' | 'columnGap' | 'rowGap' | 'columnsJustify' | 'columnsAlign' | 'headingSize' | 'headingSizeMobile' | 'headingWeight' | 'linkSize' | 'linkGap' | 'linkHover' | 'socialStyle' | 'socialColor' | 'socialCustomColor' | 'socialFilled' | 'socialSize' |
   'newsletterTop' | 'mobileAccordion' | 'showPolicyLinks' | 'showCurrency' | 'showBackToTop' | 'showPoweredBy' | 'poweredByText' | 'poweredByUrl' | 'footerShape' | 'wordmarkSource' | 'wordmarkUrl' | 'wordmarkWidth' | 'bottomLayout' | 'preset' | 'sections'>>;
 
 export type IdentityBannerLayout = 'standard' | 'compact' | 'immersive';

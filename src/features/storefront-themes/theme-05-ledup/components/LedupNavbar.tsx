@@ -42,7 +42,7 @@ export function LedupNavbar() {
 
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.label', 'Blog'));
-  const transparent = o.transparentOnHome && pathname === '/';
+  const transparent = o.transparentOnHome && (o.transparentOnAllPages || pathname === '/');
   const scroll = useHeaderScroll('always', transparent);
   const clearNow = transparent && scroll.clear;
   const lc = headerLogoChoice(header, store.logo, o, clearNow);

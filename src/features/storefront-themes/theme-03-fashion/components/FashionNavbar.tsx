@@ -103,7 +103,7 @@ export function FashionNavbar() {
 
   const header = theme?.header;
   const o = readHeaderOptions(header, ts('blog.journal', 'Journal'));
-  const transparent = o.transparentOnHome && pathname === '/';
+  const transparent = o.transparentOnHome && (o.transparentOnAllPages || pathname === '/');
   const scroll = useHeaderScroll(o.stickyMode, transparent);
 
 
