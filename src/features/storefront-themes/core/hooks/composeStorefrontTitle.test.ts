@@ -13,3 +13,17 @@ describe('composeStorefrontTitle (matches the server rule)', () => {
     expect(composeStorefrontTitle(undefined, 'Acme')).toBe('Acme');
   });
 });
+
+import { composeStorefrontDescription } from './useStorefrontSeo';
+
+describe('composeStorefrontDescription (same cut as the server)', () => {
+  it('strips tags and keeps one line', () => {
+    expect(composeStorefrontDescription('<p>Fast  <b>shipping</b></p>\n worldwide')).toBe('Fast shipping worldwide');
+  });
+  it('cuts a long text to 160 characters', () => {
+    expect(composeStorefrontDescription('word '.repeat(80)).length).toBeLessThanOrEqual(160);
+  });
+  it('is empty for nothing', () => {
+    expect(composeStorefrontDescription(undefined)).toBe('');
+  });
+});

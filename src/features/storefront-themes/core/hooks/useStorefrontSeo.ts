@@ -11,6 +11,12 @@ export function composeStorefrontTitle(title: string | undefined, storeName: str
   return `${title} – ${storeName}`;
 }
 
+/** A meta description is one short line of plain text (search engines cut it near 160 characters); same cut as the server. */
+export function composeStorefrontDescription(text: string | null | undefined): string {
+  const plain = String(text ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  return plain.length <= 160 ? plain : `${plain.slice(0, 159).trimEnd()}…`;
+}
+
 /** Shopify-style tab title ("Page – Store", home = the store's own title) plus description / social tags / noindex. */
 export function useStorefrontSeo({ title, exact, description, image, noindex, disabled }: { title?: string; /** The title is the seller's own SEO title: show it exactly as written. */ exact?: boolean; description?: string | null; image?: string | null; noindex?: boolean; /** Draw nothing into the document head (editor preview). */ disabled?: boolean }) {
   const { store } = useStorefront();
@@ -26,7 +32,7 @@ export function useStorefrontSeo({ title, exact, description, image, noindex, di
     const previousTitle = document.title;
     const full = composeStorefrontTitle(title, storeName, exact);
     document.title = full;
-    const desc = (description ?? fallbackDescription ?? '').trim();
+    const desc = composeStorefrontDescription(description ?? fallbackDescription);
     const restore: (() => void)[] = [];
     const meta = (attr: 'name' | 'property', key: string, content: string | null) => {
       if (!content) return;

@@ -217,7 +217,8 @@ export function GravityFaqsPage() {
 /** The questions the seller manages under Online Store > FAQs, as an accordion. */
 function GravityBuiltInFaqs() {
   const { store } = useStorefront();
-  useStorefrontSeo({ title: ts('faq.title', 'Frequently asked questions') });
+  const { store: faqStore } = useStorefront();
+  useStorefrontSeo({ title: ts('faq.title', 'Frequently asked questions'), description: ts('pg.answers_to_common_questions_about', 'Answers to common questions about shopping at {{store}}.', { store: faqStore.name }) });
   const { data: source, loading, error, retry } = useLoad(() => apiListPublicStoreFaqs(store.storeId).then(r => r.data ?? []), [store.storeId], `faqs:${store.storeId}`);
   const textIndex = useStoreTextIndex();
   const data = useMemo(() => (source ? source.map(f => localizeFields(f, `faq:${f._id}`, textIndex)) : source), [source, textIndex]);
