@@ -55,7 +55,11 @@ function injectMetadata(html, meta) {
     .replace(/<meta\s+(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/ig, '')
     .replace(/<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/ig, '');
   const withLang = /^[a-z]{2,3}$/i.test(String(meta.lang ?? '')) ? withoutOldSeo.replace(/<html([^>]*?)\slang="[^"]*"/i, `<html$1 lang="${meta.lang}"`) : withoutOldSeo;
-  return withLang.replace('</head>', `    ${tags}\n  </head>`);
+  // Right-to-left languages (Urdu, Arabic...) already read right to left in the first HTML, before the app loads.
+  const withDir = meta.dir === 'rtl' || meta.dir === 'ltr'
+    ? withLang.replace(/<html([^>]*)>/i, (_all, attrs) => `<html${String(attrs).replace(/\sdir="[^"]*"/i, '')} dir="${meta.dir}">`)
+    : withLang;
+  return withDir.replace('</head>', `    ${tags}\n  </head>`);
 }
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
