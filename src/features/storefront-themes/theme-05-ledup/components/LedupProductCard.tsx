@@ -125,9 +125,9 @@ export function LedupProductCard({ product, currency, className = '' }: LedupPro
           <h3 className="m-0 line-clamp-2 break-words text-[17px] font-medium leading-snug text-[#4b423b]" title={p.name}>
             <Link to={to} className="text-inherit no-underline">{cased('product', p.name)}</Link>
           </h3>
-          {b.cardTag && infoText && <p className="mt-1 truncate text-[11px] text-[#a1948c]">{b.cardInfoLine === 'vendor' ? <VendorLink name={product.vendor ?? ''} plain /> : infoText}</p>}
+          {b.cardTag && infoText && <p className="mt-1 truncate text-[11px] text-[#766b63]">{b.cardInfoLine === 'vendor' ? <VendorLink name={product.vendor ?? ''} plain /> : infoText}</p>}
           {(ov.rating ?? b.cardRating) && rating > 0 && (
-            <p className="m-0 mt-1.5 flex items-center gap-1 text-[12px] text-[#4b423b]" aria-label={ts('reviews.outOf5', '{{value}} out of 5 stars', { value: rating })} style={center ? { justifyContent: 'center' } : undefined}>
+            <p className="m-0 mt-1.5 flex items-center gap-1 text-[12px] text-[#4b423b]" role="img" aria-label={ts('reviews.outOf5', '{{value}} out of 5 stars', { value: rating })} style={center ? { justifyContent: 'center' } : undefined}>
               <Star size={12} fill="#FB923C" stroke="#FB923C" aria-hidden /> <bdi>{(product.averageRating ?? 0).toFixed(1)}</bdi>
             </p>
           )}
@@ -143,7 +143,7 @@ export function LedupProductCard({ product, currency, className = '' }: LedupPro
             <span className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-[#4b423b]">
               <span>{displayMoney({ currency: shown, convert, canConvert }, price, base, ref)}</span>
               <OfferSaveChip product={product} />
-              {sale.onSale && <s className="text-xs font-normal text-[#a1948c]">{displayMoney({ currency: shown, convert, canConvert }, sale.compareAmount, base, { ...ref, compare: true })}</s>}
+              {sale.onSale && <s className="text-xs font-normal text-[#766b63]">{displayMoney({ currency: shown, convert, canConvert }, sale.compareAmount, base, { ...ref, compare: true })}</s>}
             </span>
           ) : (
             <span className="text-xs font-medium text-stone-500">{ts('ld.datasheet', 'Datasheet')}</span>

@@ -44,7 +44,7 @@ export function LedupCollectionPage() {
       <LedupHeroCategoryBanner />
       <LedupBox padY={false} className="mt-8">
         <h1 className="sr-only">{collection.name}</h1>
-        {collection.description && <div className="mx-auto mb-8 max-w-[720px] text-center text-sm leading-relaxed text-[#8c847e]">{renderRichText(collection.description)}</div>}
+        {collection.description && <div className="mx-auto mb-8 max-w-[720px] text-center text-sm leading-relaxed text-[#6a625c]">{renderRichText(collection.description)}</div>}
         <LedupProductBrowser collectionId={data._id} syncUrl />
       </LedupBox>
     </div>

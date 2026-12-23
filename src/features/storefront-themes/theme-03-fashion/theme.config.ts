@@ -6,6 +6,7 @@
 import { setTextCases, textCaseOf, caseCss, buttonCaseCss } from '../textCase';
 import { ensureGoogleFont, fontFallback } from '@/utils/googleFonts';
 import { setVendorPrefix } from '../core/VendorLink';
+import { readableOn } from '../core/readableColor';
 import { readProductsPerPage } from '../themeManifest';
 import { DEFAULT_SPECS_LOOK, readSpecsLook, type SpecsLook } from '../specsLook';
 import { readCardBorder, readPageBg, pageBackgroundCss, DEFAULT_PAGE_BG, type PageBg } from '../pageBackground';
@@ -182,12 +183,13 @@ function inkOn(fill: string): string {
 
 function derive(bg: string, ink: string, accent: string): Pick<FashionColors, 'bg' | 'ink' | 'accent' | 'bgAlt' | 'inkMuted' | 'border' | 'accentInk' | 'selected' | 'selectedInk' | 'price' | 'cardBg'> {
   const dark = relativeLuminance(bg) < 0.5;
+  const bgAlt = mixHex(bg, dark ? 'white' : 'black', 0.05);
   return {
     bg, ink, accent,
     selected: accent,
     selectedInk: inkOn(accent),
-    bgAlt: mixHex(bg, dark ? 'white' : 'black', 0.05),
-    inkMuted: mixHex(ink, dark ? 'black' : 'white', 0.42),
+    bgAlt,
+    inkMuted: readableOn(mixHex(ink, dark ? 'black' : 'white', 0.42), [bg, bgAlt]),
     border: mixHex(bg, dark ? 'white' : 'black', 0.12),
     accentInk: relativeLuminance(accent) < 0.5 ? '#FFFFFF' : '#09090B',
     price: ink,

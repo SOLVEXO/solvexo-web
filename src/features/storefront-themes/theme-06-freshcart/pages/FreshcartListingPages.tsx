@@ -45,7 +45,7 @@ export function FreshcartCollectionPage() {
       <FreshcartHeroCategoryBanner />
       <FreshcartBox padY={false} className="mt-8">
         <h1 className="mb-6 mt-2 text-center text-[32px] font-bold tracking-tight md:text-[40px]" style={{ color: freshcartTheme.colors.ink }}>{collection.name}</h1>
-        {collection.description && <div className="mx-auto mb-8 max-w-[720px] text-center text-sm leading-relaxed text-[#6B7280]">{renderRichText(collection.description)}</div>}
+        {collection.description && <div className="mx-auto mb-8 max-w-[720px] text-center text-sm leading-relaxed text-[#4B5563]">{renderRichText(collection.description)}</div>}
         <FreshcartProductBrowser collectionId={data._id} syncUrl />
       </FreshcartBox>
     </div>

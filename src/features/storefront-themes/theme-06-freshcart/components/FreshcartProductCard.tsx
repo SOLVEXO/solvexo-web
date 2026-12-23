@@ -82,7 +82,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
           <h5>
             {hasPrice ? (
               <>
-                {sale.onSale && <span className="me-2 text-red-600 line-through">{displayMoney({ currency: shown, convert, canConvert }, sale.compareAmount, base, { ...ref, compare: true })}</span>}
+                {sale.onSale && <span className="me-2 text-red-700 line-through">{displayMoney({ currency: shown, convert, canConvert }, sale.compareAmount, base, { ...ref, compare: true })}</span>}
                 <span style={{ color: t.colors.ink }}>{displayMoney({ currency: shown, convert, canConvert }, price, base, ref)}</span>
                 <OfferSaveChip product={product} />
               </>

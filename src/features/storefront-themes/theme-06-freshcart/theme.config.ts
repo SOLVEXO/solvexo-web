@@ -5,6 +5,7 @@
 
 import { readProductsPerPage } from '../themeManifest';
 import { setVendorPrefix } from '../core/VendorLink';
+import { readableOn } from '../core/readableColor';
 import { applyMerchantThemeOverrides as applyBase, baseTheme,  relativeLuminance, type BaseMerchantColors } from './theme.base';
 
 export const FRESHCART_SHAPES = {
@@ -149,7 +150,7 @@ export function applyMerchantThemeOverrides(colors: BaseMerchantColors | null | 
   }
   if (colors?.textColor) {
     freshcartTheme.colors.ink = colors.textColor;
-    freshcartTheme.colors.inkMuted = mixHex(colors.textColor, freshcartTheme.colors.bg, 0.6);
+    freshcartTheme.colors.inkMuted = readableOn(mixHex(colors.textColor, freshcartTheme.colors.bg, 0.6), [freshcartTheme.colors.bg, freshcartTheme.colors.bgAlt]);
   }
   if (colors?.mutedColor) freshcartTheme.colors.inkMuted = colors.mutedColor;
   if (colors?.saleColor) freshcartTheme.colors.danger = colors.saleColor;

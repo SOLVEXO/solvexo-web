@@ -8,6 +8,7 @@ import { ExtraServicesPicker } from '@/components/comman/bookings/ExtraServicesP
 import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType, PublicBookableService } from '@/api/services/bookings';
 import { ManageBookingPanel, AddToCalendar } from '@/components/comman/bookings/ManageBookingPanel';
+import { RentalsSection } from '@/components/comman/bookings/RentalsSection';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
 import { DepartureList } from '../../core/booking/DepartureList';
 import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from '../../core/booking/bookingUi';
@@ -39,6 +40,7 @@ export function FreshcartBookingsPage() {
         <h1 className="m-0 mb-1 text-2xl font-semibold">{ts('fc.book.title', 'Book an appointment')}</h1>
         <p className="m-0 mb-6 text-base text-gray-500">{ts('fc.book.sub', 'Choose a service, a day and a free time.')}</p>
 
+        <RentalsSection flow={f} />
         {manageToken && <div className={`${CARD} mb-6 p-4`}><ManageBookingPanel token={manageToken} /></div>}
         <div aria-live="polite" className="mb-6 flex flex-col gap-3">
           {message && <Notice tone={message.ok ? 'success' : 'error'}>{message.text}</Notice>}

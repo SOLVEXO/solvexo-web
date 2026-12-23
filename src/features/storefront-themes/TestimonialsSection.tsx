@@ -55,7 +55,7 @@ function Stars({ rating, color, label }: { rating: unknown; color: string; label
   const r = Math.min(5, Math.max(0, Number(rating) || 0));
   if (r === 0) return null;
   return (
-    <div className="flex gap-0.5" aria-label={label}>
+    <div className="flex gap-0.5" role="img" aria-label={label}>
       {Array.from({ length: 5 }).map((_, k) => (
         <Star key={k} size={15} fill={k < r ? color : 'none'} stroke={color} aria-hidden />
       ))}

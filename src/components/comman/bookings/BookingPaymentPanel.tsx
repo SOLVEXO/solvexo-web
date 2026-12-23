@@ -12,32 +12,35 @@ const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : '')
  * The advance (and later the balance) a customer sends to the store by bank / wallet transfer: how much, where to, by when, and a box
  * to upload the receipt. The store checks the receipt and confirms; nothing is charged here. Theme-neutral (inherits colours).
  */
-export function BookingPaymentPanel({ token, payments, currency, holdExpiresAt, onChanged }: {
+export function BookingPaymentPanel({ token, payments, currency, holdExpiresAt, onChanged, submit }: {
   token: string; payments: PublicPaymentRequest[]; currency: string; holdExpiresAt?: string | null; onChanged: () => void;
+  /** Another way to send the receipt (a group member's own link); the booking's manage link is used when missing. */
+  submit?: (paymentId: string, body: { file?: File | null; reference?: string; senderName?: string }) => Promise<unknown>;
 }) {
   const open = payments.filter((p) => p.status !== 'void');
   if (open.length === 0) return null;
   return (
     <div className="mt-3 flex flex-col gap-3" aria-label={ts('bkp.title', 'Payment')}>
-      {open.map((p) => <Request key={p.id} p={p} token={token} currency={currency} holdExpiresAt={p.kind === 'advance' ? holdExpiresAt : null} onChanged={onChanged} />)}
+      {open.filter((p) => !(p.kind === 'share' && !submit)).map((p) => <Request key={p.id} p={p} token={token} currency={currency} holdExpiresAt={p.kind === 'advance' ? holdExpiresAt : null} onChanged={onChanged} submit={submit} />)}
     </div>
   );
 }
 
-function Request({ p, token, currency, holdExpiresAt, onChanged }: { p: PublicPaymentRequest; token: string; currency: string; holdExpiresAt?: string | null; onChanged: () => void }) {
+function Request({ p, token, currency, holdExpiresAt, onChanged, submit }: { p: PublicPaymentRequest; token: string; currency: string; holdExpiresAt?: string | null; onChanged: () => void; submit?: (paymentId: string, body: { file?: File | null; reference?: string; senderName?: string }) => Promise<unknown> }) {
   const [file, setFile] = useState<File | null>(null);
   const [reference, setReference] = useState('');
   const [sender, setSender] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const amount = money(p.amount, currency);
-  const heading = p.kind === 'advance' ? ts('bkp.advance_title', 'Advance: {{amount}}', { amount }) : ts('bkp.balance_title', 'Balance: {{amount}}', { amount });
+  const heading = p.kind === 'advance' ? ts('bkp.advance_title', 'Advance: {{amount}}', { amount }) : p.kind === 'share' ? ts('bks.share_title', 'Your share: {{amount}}', { amount }) : ts('bkp.balance_title', 'Balance: {{amount}}', { amount });
 
   async function send() {
     if (!file && !reference.trim()) { setError(ts('bkp.need_proof', 'Add a photo of the receipt or the transaction reference.')); return; }
     setBusy(true); setError('');
     try {
-      await apiManageSubmitPaymentProof(token, p.id, { file, reference: reference.trim(), senderName: sender.trim() });
+      const body = { file, reference: reference.trim(), senderName: sender.trim() };
+      if (submit) await submit(p.id, body); else await apiManageSubmitPaymentProof(token, p.id, body);
       setFile(null); setReference(''); setSender('');
       onChanged();
     } catch (e) { setError(errorMessage(e, ts('bkp.err_send', 'We could not send your receipt. Please try again.'))); } finally { setBusy(false); }

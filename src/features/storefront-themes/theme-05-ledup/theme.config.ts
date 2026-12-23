@@ -5,6 +5,7 @@
 
 import { readProductsPerPage } from '../themeManifest';
 import { setVendorPrefix } from '../core/VendorLink';
+import { readableOn } from '../core/readableColor';
 import { applyMerchantThemeOverrides as applyBase, baseTheme,  relativeLuminance, type BaseMerchantColors } from './theme.base';
 
 export const LEDUP_SHAPES = {
@@ -137,7 +138,7 @@ export function applyMerchantThemeOverrides(colors: BaseMerchantColors | null | 
   }
   if (colors?.textColor) {
     ledupTheme.colors.ink = colors.textColor;
-    ledupTheme.colors.inkMuted = mixHex(colors.textColor, ledupTheme.colors.bg, 0.6);
+    ledupTheme.colors.inkMuted = readableOn(mixHex(colors.textColor, ledupTheme.colors.bg, 0.6), [ledupTheme.colors.bg, ledupTheme.colors.bgAlt]);
   }
   if (colors?.mutedColor) ledupTheme.colors.inkMuted = colors.mutedColor;
   if (colors?.saleColor) ledupTheme.colors.danger = colors.saleColor;

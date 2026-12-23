@@ -9,6 +9,7 @@ import { ExtraServicesPicker } from '@/components/comman/bookings/ExtraServicesP
 import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType } from '@/api/services/bookings';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
+import { RentalsSection } from '@/components/comman/bookings/RentalsSection';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
 import { DepartureList } from '../../core/booking/DepartureList';
 import { LOCATION_LABEL, money, pkgBuyLabel } from '../../core/booking/bookingUi';
@@ -42,6 +43,7 @@ export function LedupBookingsPage() {
   return (
     <Page wide>
       <PageTitle>{ts('book.title', 'Book an appointment')}</PageTitle>
+      <RentalsSection flow={f} />
       {manageToken && <div className={`${card} mb-6`} style={{ ...cardShadow, color: INK }}><ManageBookingPanel token={manageToken} /></div>}
       <div aria-live="polite">
         {message && <div className="mb-6"><Notice tone={message.ok ? 'success' : 'error'}>{message.text}</Notice></div>}

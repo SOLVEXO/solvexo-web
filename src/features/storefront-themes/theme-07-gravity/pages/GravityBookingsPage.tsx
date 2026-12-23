@@ -8,6 +8,7 @@ import { ExtraServicesPicker } from '@/components/comman/bookings/ExtraServicesP
 import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
+import { RentalsSection } from '@/components/comman/bookings/RentalsSection';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
 import { DepartureList } from '../../core/booking/DepartureList';
 import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from '../../core/booking/bookingUi';
@@ -45,6 +46,7 @@ export function GravityBookingsPage() {
     <main className="gxb-page mx-auto w-full max-w-[1320px] px-4 py-10 sm:px-8">
       <p className="m-0 mb-8 max-w-xl text-sm" style={gxbMuted}>{ts('bk.intro', 'Choose a service, a day and a free time.')}</p>
 
+      <RentalsSection flow={f} />
       {manageToken && <div className="mb-6 p-5" style={gxbGlass}><ManageBookingPanel token={manageToken} /></div>}
       <div aria-live="polite">
         {message && <p role={message.ok ? 'status' : 'alert'} className="m-0 mb-6 p-4 text-sm" style={{ ...gxbGlass, borderColor: message.ok ? t.colors.borderStrong : t.colors.danger }}>{message.text}</p>}
