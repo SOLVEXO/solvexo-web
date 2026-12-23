@@ -1,0 +1,21 @@
+# Phase 3: Liquid parity on real themes (started 2026-12-23)
+
+Tool: `solvexo-api/scripts/liquid-parity-report.ts` renders real Shopify themes through Solvexo's engine with a richer sample set (24 products with 4 variants and photos, blog, article, page) and reports, per page, whether it renders, its size, "Liquid error" text, and missing shopper markers. Pure render, no browser, no database. Only three free Shopify themes are public on GitHub (Dawn, Horizon, Skeleton); others (Craft, Sense...) need their ZIPs from the Shopify theme store.
+
+## Bugs found and fixed (api commit "Liquid: real image_tag ...")
+1. `image_tag` took its first argument as alt text, so every named argument (`class`, `loading`, `width`, `sizes`, `widths`...) turned into the alt text (`alt="loading,lazy"` in Horizon) and every theme image lost its class, size and srcset. Now a real implementation: named arguments become attributes, `widths` builds a srcset where the host can resize (Cloudinary, Pexels), event handlers and odd attribute names are refused.
+2. A snippet rendered with `{% render %}` could not see `section`, `settings`, `shop`, `product`... (liquidjs isolates render scope). Shopify shows those to snippets. Dawn's product media gallery uses `section.id` and `product.media` without being passed them, so the gallery was empty. The global objects and the current section/block are now handed to snippets as liquid globals. Dawn's product page now renders its photos.
+3. Regression tests added (3) in `theme-package.compat.spec.ts`; all `themes/liquid` specs pass on the mini runner (12 in that file, 32 in the folder).
+
+## Result after the fixes (sample data)
+| Theme | Pages that render | Open problems |
+|---|---|---|
+| Dawn | 10 of 10 | list-collections shows no collection title; 5 unsupported filters (`applicable_disclosures`, `format_code`, `money_amount`, `standard_event_data`, `unit_price_with_measurement`) |
+| Horizon | 10 of 10 | collection page is 11 MB of HTML (the filters block is rendered once per product card: 25 times); product page has no add-to-cart form or option picker; blog page lacks the article title; list-collections lacks the title; unsupported filter `section` |
+| Skeleton | 10 of 10 | tags `partial`, `endpartial`, `endblock` and filter `format_code` unsupported; list-collections lacks the title |
+
+## Next
+- Horizon: find why `content_for 'block'` renders the filters block per card (suspect: static block lookup / `block` scope in `_product-card`), and why the product buy-buttons block renders no form (custom-element theme).
+- Collection list pages (all three): check how `collections` is iterated.
+- Implement or stub the unsupported filters/tags; side-by-side screenshots against the real Shopify demo stores once the pages are not empty.
+- Real products from a live store instead of sample data; theme JavaScript behaviour in a browser.
