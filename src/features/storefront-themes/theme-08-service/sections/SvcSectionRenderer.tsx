@@ -1,4 +1,5 @@
 import type { Section, CoreSectionPreviewContext } from '@/api/services/storefrontTypes';
+import { withBuiltInSchemes } from '../../themeSchemes';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useStoreTextIndex } from '@/features/storefront/storeTextContext';
 import { useExperimentSections } from '../../core/experiments/useExperimentSections';
@@ -49,7 +50,7 @@ export function SvcSectionRenderer({ sections: authored, selectable, selectedSec
   const textIndex = useStoreTextIndex();
   // A/B tests: the visitor's variant of an experiment section (never in the editor).
   const sections = useExperimentSections(selectable ? authoredResolved : localizeSections(authoredResolved, textIndex), !selectable);
-  const schemes = theme?.theme?.colorSchemes;
+  const schemes = withBuiltInSchemes('theme-08-service', theme?.theme?.colorSchemes);
   const dynamic = dynamicSourceValues ?? {};
   useSectionReveal(!selectable, sections.map(sec => String(sec._id ?? '')).join(','));
 

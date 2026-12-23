@@ -1,4 +1,5 @@
 import { registerThemeManifest, type ThemeManifest, type ThemeSettingsFieldDef, type ThemeStylePreset } from '../themeManifest';
+import { BUILT_IN_SCHEMES } from '../themeSchemes';
 import { brandListFields } from '../brandListFields';
 import { baseManifest } from './manifestBase';
 import { SVC_ICON_SETS } from './headerIconSets';
@@ -87,6 +88,7 @@ export const svcThemeManifest: ThemeManifest = {
   supportedHeaderOptions: ['logoPosition', 'iconsPosition', 'ctaPosition', 'menuPosition', 'menuAlignment', 'searchBar', 'sticky', 'transparent', 'button', 'topBar', 'colours', 'menuStyle', 'menuOverflow', 'icons', 'dropdown'],
   supportedFooterOptions: ['spacing', 'newsletterTop', 'mobileAccordion', 'colours', 'headings', 'socialStyle', 'socialColour', 'socialSize', 'policyLinks', 'currency', 'logo', 'defaultColumns', 'wordmark', 'bottomLayout', 'poweredBy'],
   defaultSettings: DEFAULTS,
+  builtInColorSchemes: BUILT_IN_SCHEMES['theme-08-service'],
   styles: STYLES,
 
   // Sections only Svc has: stored as theme_section, rendered by sections/svcSections.tsx. Nothing here is real data: the seller types or uploads every value.

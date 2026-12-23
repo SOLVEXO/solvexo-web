@@ -1,4 +1,5 @@
 import { registerThemeManifest, type ThemeManifest, type ThemeStylePreset } from '../themeManifest';
+import { BUILT_IN_SCHEMES } from '../themeSchemes';
 import { TEXT_CASE_FIELDS } from '../textCaseFields';
 import { GLOBAL_TYPOGRAPHY_FIELDS } from '../globalTypography';
 import { CARD_BORDER_FIELDS, PAGE_BG_FIELDS } from '../pageBackground';
@@ -55,6 +56,7 @@ export const fashionThemeManifest: ThemeManifest = {
   // Maison's footer is a dark rounded panel: it has no background photo and no "compact" layout, so those two are not offered.
   supportedFooterOptions: ['spacing', 'alignment', 'newsletterTop', 'mobileAccordion', 'colours', 'headings', 'socialStyle', 'socialColour', 'socialSize', 'policyLinks', 'currency', 'backToTop', 'logo', 'defaultColumns', 'shape', 'wordmark', 'bottomLayout', 'poweredBy'],
   defaultSettings: DEFAULTS,
+  builtInColorSchemes: BUILT_IN_SCHEMES['theme-03-fashion'],
   styles: STYLES,
 
   // Sections only Maison has: stored as theme_section, rendered by sections/ThemeSections.tsx.

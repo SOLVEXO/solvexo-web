@@ -1,4 +1,5 @@
 import type { Section, CoreSectionPreviewContext } from '@/api/services/storefrontTypes';
+import { withBuiltInSchemes } from '../../themeSchemes';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { resolveSectionColors, fashionTypographyCss, fashionTheme } from '../theme.config';
 import { BLOCK_STYLE_CSS } from '../../blockStyle';
@@ -50,7 +51,7 @@ export function FashionSectionRenderer({ sections: authored, selectable, selecte
   const textIndex = useStoreTextIndex();
   // A/B tests: the visitor's variant of an experiment section (never in the editor).
   const sections = useExperimentSections(selectable ? authoredResolved : localizeSections(authoredResolved, textIndex), !selectable);
-  const schemes = theme?.theme?.colorSchemes;
+  const schemes = withBuiltInSchemes('theme-03-fashion', theme?.theme?.colorSchemes);
   const dynamic = dynamicSourceValues ?? {};
   useSectionReveal(!selectable, sections.map(sec => String(sec._id ?? '')).join(','));
 
