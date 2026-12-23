@@ -36,8 +36,9 @@ function CountUp({ value }: { value: string }) {
   if (!parsed) return <bdi>{value}</bdi>;
   // The final value is the accessible text; the animated number is decoration.
   return (
-    <span ref={ref} dir="ltr" aria-label={value}>
+    <span ref={ref} dir="ltr">
       <span aria-hidden>{parsed.prefix}{formatStat(shown ?? 0, parsed)}{parsed.suffix}</span>
+      <span className="sr-only">{value}</span>
     </span>
   );
 }

@@ -58,7 +58,7 @@ export function BookingPaymentsModal({ storeId, booking, onClose, onChanged }: {
           return (
             <div key={p.id} className="flex flex-col gap-2 rounded-lg border border-bone p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-medium text-carbon">{p.kind === 'advance' ? 'Advance' : 'Balance'}: {money(p.amount, booking.currency)}</span>
+                <span className="font-medium text-carbon">{p.kind === 'advance' ? 'Advance' : p.kind === 'share' ? `Share (${p.payerName || 'group member'})` : 'Balance'}: {money(p.amount, booking.currency)}</span>
                 <Badge color={st.color} size="sm">{st.label}</Badge>
               </div>
               {p.dueAt && p.status !== 'paid' && <span className="text-[12px] text-slate">Due {when(p.dueAt)}</span>}

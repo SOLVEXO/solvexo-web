@@ -3,13 +3,13 @@ import { Button, Input, Select } from '@/components/comman/ui';
 import type { ServiceQuestion } from '@/api/services/bookings';
 
 type PersonType = 'text' | 'longtext' | 'choice' | 'yesno';
-export interface PersonQuestionRow { id?: string; label: string; type: PersonType; required: boolean; optionsText: string }
+export interface PersonQuestionRow { id?: string; label: string; type: PersonType; required: boolean; optionsText: string; sensitive?: boolean }
 
 const MAX = 8;
 const PLAIN: PersonType[] = ['text', 'longtext', 'choice', 'yesno'];
 
 export const personRowsFrom = (q: ServiceQuestion[] | undefined): PersonQuestionRow[] =>
-  (q ?? []).map((x) => ({ ...(x.id ? { id: x.id } : {}), label: x.label, type: (PLAIN as string[]).includes(x.type) ? (x.type as PersonType) : 'text', required: x.required, optionsText: (x.options ?? []).join(', ') }));
+  (q ?? []).map((x) => ({ ...(x.id ? { id: x.id } : {}), label: x.label, type: (PLAIN as string[]).includes(x.type) ? (x.type as PersonType) : 'text', required: x.required, optionsText: (x.options ?? []).join(', '), ...(x.sensitive ? { sensitive: true } : {}) }));
 
 /** The API questions, or an error message when a row is half filled in. Rows with no label are dropped. */
 export function personQuestionsFrom(rows: PersonQuestionRow[]): { error: string } | { questions: ServiceQuestion[] } {
@@ -19,7 +19,7 @@ export function personQuestionsFrom(rows: PersonQuestionRow[]): { error: string 
     if (!label) continue;
     const options = r.type === 'choice' ? r.optionsText.split(',').map((o) => o.trim()).filter(Boolean) : [];
     if (r.type === 'choice' && options.length < 2) return { error: `"${label}" needs at least 2 choices, separated by commas.` };
-    questions.push({ ...(r.id ? { id: r.id } : {}), label, type: r.type, required: r.required, options });
+    questions.push({ ...(r.id ? { id: r.id } : {}), label, type: r.type, required: r.required, options, ...(r.sensitive && r.type !== 'yesno' ? { sensitive: true } : {}) });
   }
   return { questions };
 }
@@ -46,6 +46,12 @@ export function PersonQuestionsField({ rows, onChange }: { rows: PersonQuestionR
             </Select>
             <label className="flex items-center gap-2"><input type="checkbox" checked={r.required} onChange={(e) => set(i, { required: e.target.checked })} /> Required</label>
           </div>
+          {r.type !== 'yesno' && (
+            <label className="flex items-start gap-2">
+              <input type="checkbox" className="mt-0.5" checked={!!r.sensitive} onChange={(e) => set(i, { sensitive: e.target.checked })} />
+              <span><b>Private (ID number)</b><span className="block text-[12px] text-slate">For a CNIC or passport number. Only you and staff who manage bookings can see it, and it is deleted a few days after the booking ends (set the days in Settings).</span></span>
+            </label>
+          )}
           {r.type === 'choice' && <Input label="Choices (separated by commas)" value={r.optionsText} onChange={(e) => set(i, { optionsText: e.target.value })} />}
           <div><Button type="button" size="xs" variant="outline" onClick={() => onChange(rows.filter((_, j) => j !== i))}><Trash2 size={12} /> Remove</Button></div>
         </div>

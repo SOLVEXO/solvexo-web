@@ -45,7 +45,7 @@ export function GravityCollectionPage() {
     <div className="w-full pb-20">
       <GravityBox padY={false}>
         <h1 className="sr-only">{collection.name}</h1>
-        {collection.description && <div className="mx-auto mb-8 max-w-[720px] text-center text-sm leading-relaxed text-[#6B7280]">{renderRichText(collection.description)}</div>}
+        {collection.description && <div className="mx-auto mb-8 max-w-[720px] text-center text-sm leading-relaxed text-[#4B5563]">{renderRichText(collection.description)}</div>}
         <GravityProductBrowser collectionId={data._id} syncUrl />
       </GravityBox>
     </div>

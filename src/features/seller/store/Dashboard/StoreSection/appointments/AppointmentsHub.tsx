@@ -28,6 +28,12 @@ import { DeparturesModal } from './DeparturesModal';
 import { ServiceImagesField } from './ServiceImagesField';
 import { PersonQuestionsField, personRowsFrom, personQuestionsFrom, type PersonQuestionRow } from './PersonQuestionsField';
 import { PriceOptionsField, rowsFromOptions, optionsFromRows, type PriceOptionRow } from './PriceOptionsField';
+import { RoomTypesField, roomRowsFrom, roomTypesFrom, type RoomRow } from './RoomTypesField';
+import { ServiceAreasField, areaRowsFrom, areasFrom, type AreaRow } from './ServiceAreasField';
+import { JobModal } from './JobModal';
+import { apiSetRentalDeposit } from '@/api/services/bookings';
+import { QuotesTab } from './QuotesTab';
+import { StaffAssignFields, BLANK_STAFF_ASSIGN, staffAssignFrom, staffAssignInput, type StaffAssignValue } from './StaffAssignFields';
 import { ServicePaymentFields } from './ServicePaymentFields';
 import { PriceRulesField } from './PriceRulesField';
 import { TourContentFields } from './TourContentFields';
@@ -115,7 +121,12 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
   const [extras, setExtras] = useState<Extras>(service ? extrasFrom(service) : BLANK_EXTRAS);
   const [optRows, setOptRows] = useState<PriceOptionRow[]>(service ? rowsFromOptions(service.priceOptions) : []);
   const [personRows, setPersonRows] = useState<PersonQuestionRow[]>(service ? personRowsFrom(service.personQuestions) : []);
+  const [roomRows, setRoomRows] = useState<RoomRow[]>(service ? roomRowsFrom(service.roomTypes) : []);
+  const [areaRows, setAreaRows] = useState<AreaRow[]>(areaRowsFrom(service?.serviceAreas));
+  const [windowText, setWindowText] = useState(String(service?.arrivalWindowMinutes ?? 0));
+  const [staffAssign, setStaffAssign] = useState<StaffAssignValue>(service ? staffAssignFrom(service) : BLANK_STAFF_ASSIGN);
   const [mode, setMode] = useState<BookingMode>(service?.bookingMode ?? 'slots');
+  const [rent, setRent] = useState({ units: String(service?.rentalUnits ?? 1), min: String(service?.rentalMinDays ?? 1), max: String(service?.rentalMaxDays ?? 30), deposit: String(service?.rentalDeposit ?? 0) });
   const [payFields, setPayFields] = useState<PaymentFieldsValue>(service ? paymentFieldsFrom(service) : BLANK_PAYMENT_FIELDS);
   const [tour, setTour] = useState<TourContent>(service ? tourFrom(service) : BLANK_TOUR);
   const [ruleRows, setRuleRows] = useState<PriceRuleRow[]>(service ? rulesToRows(service.priceRules) : []);
@@ -147,7 +158,23 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
     if ('error' in pr) { setErr(pr.error); return; }
     const tc = tourInput(tour);
     if ('error' in tc) { setErr(tc.error); return; }
-    const payload = { ...r.input, priceRules: pr.rules, ...tc.input, ...x.input, ...base, ...pf.input, priceOptions: o.options, personQuestions: pq.questions, bookingMode: mode };
+    const rt = roomTypesFrom(roomRows);
+    if ('error' in rt) { setErr(rt.error); return; }
+    const sa = staffAssignInput(staffAssign);
+    if ('error' in sa) { setErr(sa.error); return; }
+    let rentalFields: Partial<ServiceInput> = {};
+    if (mode === 'rental') {
+      const u = Math.floor(Number(rent.units)); const mn = Math.floor(Number(rent.min)); const mx = Math.floor(Number(rent.max)); const dep = Number(rent.deposit || 0);
+      if (!(u >= 1 && u <= 1000)) { setErr('Items to rent out: 1 to 1000.'); return; }
+      if (!(mn >= 1) || !(mx >= mn) || mx > 365) { setErr('Days: the minimum is at least 1 and the maximum is at least the minimum (365 at most).'); return; }
+      if (!Number.isFinite(dep) || dep < 0) { setErr('The deposit must be 0 or more.'); return; }
+      rentalFields = { rentalUnits: u, rentalMinDays: mn, rentalMaxDays: mx, rentalDeposit: dep };
+    }
+    const ar = areasFrom(areaRows);
+    if ('error' in ar) { setErr(ar.error); return; }
+    const win = Math.floor(Number(windowText || 0));
+    if (!Number.isFinite(win) || win < 0 || win > 480) { setErr('Arrival window: 0 to 480 minutes.'); return; }
+    const payload = { ...r.input, ...sa.input, serviceAreas: ar.areas, arrivalWindowMinutes: win, roomTypes: rt.rooms, priceRules: pr.rules, ...tc.input, ...x.input, ...base, ...pf.input, priceOptions: o.options, personQuestions: pq.questions, bookingMode: mode, ...rentalFields };
     setBusy(true); setErr('');
     try {
       if (service) await apiUpdateBookableService(storeId, service._id, payload);
@@ -169,9 +196,19 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
           <select value={mode} onChange={(e) => setMode(e.target.value as BookingMode)} className="h-9 rounded-lg border border-bone bg-white px-2 text-[13px]">
             <option value="slots">Pick a free time (appointments, visits, sessions)</option>
             <option value="departures">Book seats on a fixed date (trips, classes, events, stays)</option>
+            <option value="rental">Rent an item for several days (cameras, cars, dresses, tools)</option>
           </select>
           {mode === 'departures' && <span className="text-slate">After saving, press "Dates and seats" on the service to add the dates. Weekly hours are not used.</span>}
         </label>
+        {mode === 'rental' && (
+          <div className="grid grid-cols-2 gap-3 rounded-lg border border-bone p-3 text-[12px]">
+            <p className="col-span-2 m-0 text-slate">The price below is the price per day. Customers pay you directly; you record the deposit on the Bookings tab.</p>
+            <Input label="Items you can rent out at once" type="number" min={1} max={1000} value={rent.units} onChange={(e) => setRent({ ...rent, units: e.target.value })} />
+            <Input label={`Deposit per item (${service?.currency ?? currency}, refundable)`} type="number" min={0} step="0.01" value={rent.deposit} onChange={(e) => setRent({ ...rent, deposit: e.target.value })} />
+            <Input label="Shortest rental (days)" type="number" min={1} value={rent.min} onChange={(e) => setRent({ ...rent, min: e.target.value })} />
+            <Input label="Longest rental (days)" type="number" min={1} max={365} value={rent.max} onChange={(e) => setRent({ ...rent, max: e.target.value })} />
+          </div>
+        )}
         <ServiceImagesField storeId={storeId} value={extras.images} onChange={(images) => setExtras({ ...extras, images })} />
         <div className="grid grid-cols-2 gap-3">
           <Input label="Duration (minutes)" type="number" min={5} step={5} value={f.durationMinutes} onChange={set('durationMinutes')} />
@@ -180,6 +217,9 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
           <Input label="Free cancellation until (hours before)" type="number" min={0} value={f.cancellationWindowHours} onChange={set('cancellationWindowHours')} />
         </div>
         <PriceOptionsField rows={optRows} onChange={setOptRows} currency={service?.currency ?? currency} />
+        <StaffAssignFields value={staffAssign} onChange={setStaffAssign} />
+        {f.locationTypes.includes('customer_address') && <ServiceAreasField rows={areaRows} onChange={setAreaRows} windowText={windowText} onWindow={setWindowText} currency={service?.currency ?? currency} />}
+        <RoomTypesField rows={roomRows} onChange={setRoomRows} currency={service?.currency ?? currency} />
         <PersonQuestionsField rows={personRows} onChange={setPersonRows} />
         <fieldset className="flex flex-col gap-1.5 text-[12px]">
           <legend className="mb-1 font-medium">Where does it happen?</legend>
@@ -421,6 +461,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
   const [tipText, setTipText] = useState('');
   const [move, setMove] = useState<BookingRow | null>(null);
   const [payFor, setPayFor] = useState<BookingRow | null>(null);
+  const [jobFor, setJobFor] = useState<BookingRow | null>(null);
   const [pick, setPick] = useState<{ date: string; startTime: string } | null>(null);
   const [depPick, setDepPick] = useState<string | null>(null);
 
@@ -436,6 +477,8 @@ function BookingsTab({ storeId }: { storeId: string }) {
     { key: 'status', header: 'Status', render: (b) => <StatusBadge status={b.status} size="sm" /> },
     { key: 'a', header: 'Actions', align: 'right', render: (b) => (
       <div className="flex flex-wrap justify-end gap-1.5">
+        {(b.deposit ?? 0) > 0 && b.depositStatus && b.depositStatus !== 'none' && <Button size="xs" variant="outline" onClick={() => void run(() => apiSetRentalDeposit(storeId, b._id, b.depositStatus === 'due' ? 'held' : b.depositStatus === 'held' ? 'returned' : 'held'), 'Deposit updated')}>{b.depositStatus === 'due' ? 'Deposit taken' : b.depositStatus === 'held' ? 'Deposit returned' : 'Deposit: ' + b.depositStatus}</Button>}
+        {b.locationType === 'customer_address' && ['confirmed', 'completed'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => setJobFor(b)}>Job</Button>}
         {(b.payments ?? []).length > 0 && <Button size="xs" variant={(b.payments ?? []).some((p) => p.status === 'submitted') ? 'primary' : 'outline'} onClick={() => setPayFor(b)}>Payments</Button>}
         {(b.refundDue ?? 0) > 0 && <Button size="xs" variant="outline" onClick={() => void run(() => apiBookingRefundReturned(storeId, b._id), 'Refund recorded')}>Refund sent</Button>}
         {b.status === 'pending_payment' && <Button size="xs" variant="outline" onClick={() => void run(() => apiConfirmBooking(storeId, b._id), 'Booking confirmed')}>Confirm without receipt</Button>}
@@ -463,6 +506,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
           pagination={{ page, total: data?.pagination.total ?? 0, perPage: PAGE_SIZE, onChange: setPage, label: 'bookings' }}
           emptyState={{ title: 'No bookings yet', description: 'Bookings show up here as soon as a client books a time.' }} />
       )}
+      {jobFor && <JobModal storeId={storeId} booking={jobFor} onClose={() => setJobFor(null)} onChanged={retry} />}
       {payFor && <BookingPaymentsModal storeId={storeId} booking={payFor} onClose={() => setPayFor(null)} onChanged={retry} />}
       {cancel && (
         <Modal title="Cancel this booking?" onClose={() => setCancel(null)} width={440} mobileSheet={false}
@@ -506,9 +550,9 @@ function BookingsTab({ storeId }: { storeId: string }) {
 export default function AppointmentsHub() {
   const { storeId, store } = useStoreWorkspace();
   // The tab is in the URL (?tab=settings). Coming back from Google's sign-in (?google=...) lands on Settings.
-  const [tab, setTab] = useUrlTab<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'packages' | 'reports' | 'team' | 'reviews' | 'settings'>(
+  const [tab, setTab] = useUrlTab<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'quotes' | 'packages' | 'reports' | 'team' | 'reviews' | 'settings'>(
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('google') ? 'settings' : 'services',
-    { allowed: ['services', 'calendar', 'bookings', 'clients', 'waitlist', 'packages', 'reports', 'team', 'reviews', 'settings'] },
+    { allowed: ['services', 'calendar', 'bookings', 'clients', 'waitlist', 'quotes', 'packages', 'reports', 'team', 'reviews', 'settings'] },
   );
   const currency = store?.baseCurrency ?? 'USD';
   const toast = useToast();
@@ -523,10 +567,10 @@ export default function AppointmentsHub() {
       <StorePageHeader title="Appointments" subtitle="Services clients can book: consultations, coaching, visits"
         actions={<><Button size="sm" variant="outline" onClick={() => void copyFeed()}>Sync to my calendar</Button><Button size="sm" disabled={!lists.data} onClick={() => setCreating(true)}>New appointment</Button></>} />
       <div className="flex flex-col gap-4 px-4 pt-5 pb-10 lg:px-7">
-        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'packages', label: 'Packages' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }, { id: 'reviews', label: 'Reviews' }, { id: 'settings', label: 'Settings' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
+        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'quotes', label: 'Quotes' }, { id: 'packages', label: 'Packages' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }, { id: 'reviews', label: 'Reviews' }, { id: 'settings', label: 'Settings' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
         {creating && lists.data && <NewBookingModal storeId={storeId} services={lists.data.services} providers={lists.data.providers} onClose={() => setCreating(false)} onCreated={() => setRefresh((n) => n + 1)} />}
         <div key={refresh} className="contents">
-        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'reviews' ? <ReviewsTab storeId={storeId} /> : tab === 'settings' ? <SettingsTab storeId={storeId} /> : tab === 'clients' ? <ClientsTab storeId={storeId} currency={currency} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'packages' ? <PackagePurchasesTab storeId={storeId} currency={currency} /> : tab === 'reports' ? <ReportsTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
+        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'reviews' ? <ReviewsTab storeId={storeId} /> : tab === 'settings' ? <SettingsTab storeId={storeId} currency={currency} /> : tab === 'clients' ? <ClientsTab storeId={storeId} currency={currency} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'quotes' ? <QuotesTab storeId={storeId} /> : tab === 'packages' ? <PackagePurchasesTab storeId={storeId} currency={currency} /> : tab === 'reports' ? <ReportsTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
         </div>
       </div>
     </>

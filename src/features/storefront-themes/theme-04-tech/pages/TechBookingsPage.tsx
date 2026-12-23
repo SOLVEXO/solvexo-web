@@ -3,6 +3,7 @@ import { CalendarClock, Check } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
+import { RentalsSection } from '@/components/comman/bookings/RentalsSection';
 import { techTheme as t } from '../theme.config';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
@@ -28,6 +29,7 @@ export function TechBookingsPage() {
       <PageTitle subtitle={ts('bk.intro', 'Choose a service, a day and a free time.')}>{ts('bk.title', 'Book an appointment')}</PageTitle>
 
       <div className="mb-6 flex flex-col gap-3" aria-live="polite">
+        <RentalsSection flow={flow} />
         {manageToken && <TechPanel title={ts('bk.manage', 'Manage your booking')}><ManageBookingPanel token={manageToken} /></TechPanel>}
         {message && <Notice tone={message.ok ? 'success' : 'error'}>{message.text}</Notice>}
         {booked && (

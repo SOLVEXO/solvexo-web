@@ -6,16 +6,34 @@ export type ServiceStatus = 'active' | 'inactive' | 'draft';
 
 export interface InPersonAddress { addressLine1: string; city: string; phone: string }
 
-export interface ServiceQuestion { id?: string; label: string; type: 'text' | 'longtext' | 'choice' | 'yesno' | 'consent' | 'file'; required: boolean; options: string[] }
+export interface ServiceQuestion { id?: string; label: string; type: 'text' | 'longtext' | 'choice' | 'yesno' | 'consent' | 'file'; required: boolean; options: string[]; /** An ID number: hidden from limited staff and deleted after the trip. */ sensitive?: boolean }
 export interface ServiceAddon { id?: string; name: string; price: number }
 export interface BookingAnswer { questionId: string; label: string; answer: string; signedAt?: string }
 
 export interface ServicePriceOption { id?: string; name: string; price: number; min: number; max: number }
-export type BookingMode = 'slots' | 'departures';
+export type BookingMode = 'slots' | 'departures' | 'rental';
+export type RepeatEvery = 'week' | 'biweek' | 'month';
+/** A kind of room (Single / Double ...): the extra is added once for each such room. */
+export interface RoomType { id?: string; name: string; capacity: number; extra: number }
+/** A place the team visits, and what the trip costs. */
+export interface ServiceArea { id?: string; name: string; places: string[]; travelFee: number }
+export interface JobPhoto { id: string; kind: string; at: string; url: string | null }
+export interface JobView { jobStatus: string; jobLog: { status: string; at: string; by: string }[]; signOff: { name: string; at: string } | null; photos: JobPhoto[] }
+export interface PublicJobView { jobStatus: string; steps: { status: string; at: string }[]; signOff: { name: string; at: string } | null; photos: JobPhoto[]; canSignOff: boolean }
 export interface BookableService {
   _id: string;
   bookingMode?: BookingMode;
+  rentalUnits?: number;
+  rentalMinDays?: number;
+  rentalMaxDays?: number;
+  rentalDeposit?: number;
   priceOptions?: ServicePriceOption[];
+  roomTypes?: RoomType[];
+  assignment?: 'first' | 'round_robin';
+  providersPerBooking?: number;
+  meetingUrl?: string | null;
+  serviceAreas?: ServiceArea[];
+  arrivalWindowMinutes?: number;
   personQuestions?: ServiceQuestion[];
   name: string;
   description: string;
@@ -66,7 +84,15 @@ export interface CancellationTier { withinHours: number; chargePercent: number }
 export interface ServiceInput {
   name: string;
   bookingMode?: BookingMode;
+  rentalUnits?: number;
+  rentalMinDays?: number;
+  rentalMaxDays?: number;
+  rentalDeposit?: number;
   priceOptions?: ServicePriceOption[];
+  roomTypes?: RoomType[];
+  assignment?: 'first' | 'round_robin';
+  providersPerBooking?: number;
+  meetingUrl?: string;
   personQuestions?: ServiceQuestion[];
   images?: string[];
   description?: string;
@@ -104,6 +130,7 @@ export interface ServiceInput {
 export interface WeeklyRule { dayOfWeek: number; startTime: string; endTime: string }
 
 export interface BookingRow {
+  rentalEnd?: string | null; rentalDays?: number; rentalUnits?: number; deposit?: number; depositStatus?: string;
   _id: string;
   serviceId?: string;
   serviceName: string;
@@ -143,7 +170,7 @@ export interface BookingRow {
 }
 
 export interface SellerPayment {
-  id: string; kind: 'advance' | 'balance'; amount: number; dueAt: string | null;
+  id: string; kind: 'advance' | 'balance' | 'share'; payerName?: string | null; amount: number; dueAt: string | null;
   status: 'awaiting' | 'submitted' | 'paid' | 'rejected' | 'void';
   reference: string | null; senderName: string | null; submissionCount: number; rejectionReason: string | null;
   hasProof: boolean; proofIsImage: boolean; paidAt: string | null; paidVia: 'proof' | 'seller' | null;
@@ -181,6 +208,7 @@ export const apiSetBookingMeetingLink = (storeId: string, id: string, meetingLin
 export interface SellerBookingInput {
   serviceId: string; date: string; startTime: string; customerName: string; customerEmail?: string; customerPhone?: string; providerId?: string;
   locationType?: LocationType; serviceAddress?: InPersonAddress; note?: string; partySize?: number; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; answers?: Record<string, string>; paid?: boolean; repeatWeeks?: number;
+  repeatEvery?: RepeatEvery; couponCode?: string; agentCode?: string; rooms?: { id: string; qty: number }[];
 }
 export const apiSellerCreateBooking = (storeId: string, body: SellerBookingInput) =>
   (client.post(`${base(storeId)}/bookings`, body) as Promise<Wrapped<{ booking: { _id: string }; repeats?: { booked: string[]; skipped: string[] } }>>).then((r) => r.data);
@@ -234,6 +262,37 @@ export type CheckInResult =
   | { result: 'not_found' };
 export const apiCheckInBooking = (storeId: string, code: string) =>
   (client.post(`${base(storeId)}/bookings/check-in`, { code }) as Promise<Wrapped<CheckInResult>>).then((r) => r.data);
+export const apiBookingJob = (storeId: string, id: string) => (client.get(`${base(storeId)}/bookings/${id}/job`) as Promise<Wrapped<JobView>>).then((r) => r.data);
+export const apiBookingJobStatus = (storeId: string, id: string, status: string) => client.patch(`${base(storeId)}/bookings/${id}/job-status`, { status }) as Promise<unknown>;
+export const apiBookingJobPhotoUpload = (storeId: string, id: string, file: File, kind: string) => {
+  const fd = new FormData(); fd.append('file', file); fd.append('kind', kind);
+  return client.post(`${base(storeId)}/bookings/${id}/job-photos`, fd) as Promise<unknown>;
+};
+export const apiBookingJobPhotoRemove = (storeId: string, id: string, photoId: string) => client.delete(`${base(storeId)}/bookings/${id}/job-photos/${photoId}`) as Promise<unknown>;
+export const apiManageJob = (token: string) => (client.get(`/api/bookings/manage/${encodeURIComponent(token)}/job`) as Promise<Wrapped<PublicJobView>>).then((r) => r.data);
+export const apiManageSignOff = (token: string, name: string) => client.post(`/api/bookings/manage/${encodeURIComponent(token)}/sign-off`, { name }) as Promise<unknown>;
+export interface QuoteLine { id?: string; label: string; amount: number; paid?: boolean }
+export interface QuoteRow {
+  _id: string; serviceName: string; customerName: string; customerEmail: string; customerPhone: string; details: string; budget: string; preferredWhen: string; address: string;
+  status: string; state: string; lines: QuoteLine[]; total: number; currency: string; message: string; validUntil: string | null; createdAt: string; declineReason: string; bookingId: string | null;
+}
+export interface PublicQuote { storeName: string; serviceName: string; details: string; status: string; lines: QuoteLine[]; total: number; currency: string; message: string; validUntil: string | null; declineReason: string }
+export const apiListQuotes = (storeId: string, status?: string) => (client.get(`${base(storeId)}/quotes`, { params: status ? { status } : {} }) as Promise<Wrapped<QuoteRow[]>>).then((r) => r.data);
+export const apiSendQuote = (storeId: string, id: string, body: { lines: QuoteLine[]; message: string; validDays: number }) => client.post(`${base(storeId)}/quotes/${id}/send`, body) as Promise<unknown>;
+export const apiMarkQuoteLine = (storeId: string, id: string, lineId: string, paid: boolean) => client.patch(`${base(storeId)}/quotes/${id}/lines/${lineId}`, { paid }) as Promise<unknown>;
+export const apiCloseQuote = (storeId: string, id: string) => client.patch(`${base(storeId)}/quotes/${id}/close`, {}) as Promise<unknown>;
+export const apiLinkQuoteBooking = (storeId: string, id: string, bookingId: string) => client.patch(`${base(storeId)}/quotes/${id}/booking`, { bookingId }) as Promise<unknown>;
+export const apiRequestQuote = (storeId: string, body: { serviceId?: string; customerName: string; customerEmail: string; customerPhone?: string; details: string; budget?: string; preferredWhen?: string; address?: string }) =>
+  client.post(`/api/bookings/public/${storeId}/quotes`, body) as Promise<unknown>;
+export const apiViewQuote = (token: string) => (client.get(`/api/bookings/quotes/view/${encodeURIComponent(token)}`) as Promise<Wrapped<PublicQuote>>).then((r) => r.data);
+export const apiAcceptQuote = (token: string) => client.post(`/api/bookings/quotes/view/${encodeURIComponent(token)}/accept`, {}) as Promise<unknown>;
+export const apiDeclineQuote = (token: string, reason: string) => client.post(`/api/bookings/quotes/view/${encodeURIComponent(token)}/decline`, { reason }) as Promise<unknown>;
+export interface RentalQuote { days: number; quantity: number; free: number; subtotal: number; deposit: number; currency: string }
+export const apiRentalQuote = (storeId: string, serviceId: string, from: string, to: string, quantity: number) =>
+  (client.get(`/api/bookings/public/${storeId}/services/${serviceId}/rental-quote`, { params: { from, to, quantity }, toast: false } as any) as Promise<Wrapped<RentalQuote>>).then((r) => r.data);
+export const apiRent = (storeId: string, serviceId: string, body: { from: string; to: string; quantity: number; customerName: string; customerEmail: string; customerPhone: string; note?: string }) =>
+  (client.post(`/api/bookings/public/${storeId}/services/${serviceId}/rent`, body) as Promise<Wrapped<{ bookingId: string; manageToken: string; days: number; subtotal: number; deposit: number; currency: string }>>).then((r) => r.data);
+export const apiSetRentalDeposit = (storeId: string, id: string, status: string) => client.patch(`${base(storeId)}/bookings/${id}/deposit`, { status }) as Promise<unknown>;
 export const apiUndoBookingCheckIn = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/undo-check-in`, {}) as Promise<unknown>;
 export const apiMarkBookingBalancePaid = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/balance-paid`, {}) as Promise<unknown>;
 
@@ -251,13 +310,34 @@ export const apiUpdateProvider = (storeId: string, id: string, body: ProviderInp
 export const apiRemoveProvider = (storeId: string, id: string) =>
   (client.delete(`${base(storeId)}/providers/${id}`) as Promise<Wrapped<{ upcomingBookings: number }>>).then((r) => r.data?.upcomingBookings ?? 0);
 
+// ── Seller: agents (partners who bring customers, paid a commission) ─────────
+export interface BookingAgent { _id: string; name: string; code: string; commissionPercent: number; email: string | null; phone: string | null; note: string | null; status: 'active' | 'inactive' }
+export interface AgentInput { name?: string; code?: string; commissionPercent?: number; email?: string; phone?: string; note?: string; status?: 'active' | 'inactive' }
+export interface AgentReportRow { agentId: string; name: string; code: string; bookings: number; completedValue: number; commission: number; paid: number; owed: number }
+export const apiListAgents = (storeId: string) => (client.get(`${base(storeId)}/agents`) as Promise<Wrapped<BookingAgent[]>>).then((r) => r.data ?? []);
+export const apiCreateAgent = (storeId: string, body: AgentInput) => client.post(`${base(storeId)}/agents`, body) as Promise<unknown>;
+export const apiUpdateAgent = (storeId: string, id: string, body: AgentInput) => client.patch(`${base(storeId)}/agents/${id}`, body) as Promise<unknown>;
+export const apiRemoveAgent = (storeId: string, id: string) => client.delete(`${base(storeId)}/agents/${id}`) as Promise<unknown>;
+export const apiAgentsReport = (storeId: string, params: { from?: string; to?: string }) =>
+  (client.get(`${base(storeId)}/agents-report`, { params }) as Promise<Wrapped<{ from: string; to: string; agents: AgentReportRow[] }>>).then((r) => r.data);
+export const apiMarkAgentPaid = (storeId: string, id: string, to?: string) => client.patch(`${base(storeId)}/agents/${id}/mark-paid`, { ...(to ? { to } : {}) }) as Promise<unknown>;
+
+// ── Seller: discount codes and gift certificates ─────────────────────────────
+export type CouponKind = 'percent' | 'fixed' | 'certificate';
+export interface BookingCoupon { _id: string; code: string; kind: CouponKind; value: number; balance: number; minPrice: number; maxUses: number; usedCount: number; status: 'active' | 'inactive'; endsAt: string | null; note: string | null }
+export interface CouponInput { kind?: CouponKind; code?: string; value?: number; minPrice?: number; serviceIds?: string[]; maxUses?: number; startsAt?: string | null; endsAt?: string | null; note?: string; recipientEmail?: string; status?: 'active' | 'inactive' }
+export const apiListCoupons = (storeId: string) => (client.get(`${base(storeId)}/coupons`) as Promise<Wrapped<BookingCoupon[]>>).then((r) => r.data ?? []);
+export const apiCreateCoupon = (storeId: string, body: CouponInput) => client.post(`${base(storeId)}/coupons`, body) as Promise<unknown>;
+export const apiUpdateCoupon = (storeId: string, id: string, body: CouponInput) => client.patch(`${base(storeId)}/coupons/${id}`, body) as Promise<unknown>;
+export const apiRemoveCoupon = (storeId: string, id: string) => client.delete(`${base(storeId)}/coupons/${id}`) as Promise<unknown>;
+
 // ── Customer: manage one booking through the link in the email (no login) ────
 export interface ManagedBooking {
   id: string; storeId: string; serviceId: string; departureId?: string | null; storeName: string; timeZone?: string; serviceName: string; durationMinutes: number | null; providerName: string | null;
   date: string; startTime: string; endTime: string; status: string; locationType: LocationType; meetingLink: string | null;
   price: number; currency: string; amountPaid: number; balanceDue: number; cancellationWindowHours: number; canChange: boolean;
   /** What the customer shows at the door; only for a confirmed or completed booking. */
-  checkInCode?: string | null; checkedInAt?: string | null;
+  checkInCode?: string | null; arrivalWindowEnd?: string | null; travelFee?: number; jobStatus?: string | null; checkedInAt?: string | null;
   /** Set while the booking waits for its advance: the seat is held until then. */
   holdExpiresAt?: string | null;
   /** What the store still has to give back after a cancellation. */
@@ -267,7 +347,9 @@ export interface ManagedBooking {
 
 /** What the customer sees of an advance / balance request (never the seller's notes or the receipt file). */
 export interface PublicPaymentRequest {
-  id: string; kind: 'advance' | 'balance'; amount: number; dueAt: string | null;
+  id: string; kind: 'advance' | 'balance' | 'share'; amount: number; dueAt: string | null;
+  /** Only for a group member's share. */
+  payerName?: string | null; shareToken?: string | null;
   status: 'awaiting' | 'submitted' | 'paid' | 'rejected' | 'void';
   instructions: { label: string; details: string }[];
   reference: string | null; senderName: string | null; submissionsLeft: number; rejectionReason: string | null; hasProof: boolean; paidAt: string | null;
@@ -279,6 +361,18 @@ export const apiManageSubmitPaymentProof = (token: string, paymentId: string, bo
   if (body.senderName) fd.append('senderName', body.senderName);
   return (client.post(`/api/bookings/manage/${encodeURIComponent(token)}/payments/${paymentId}/proof`, fd) as Promise<Wrapped<PublicPaymentRequest[]>>).then((r) => r.data);
 };
+export interface SharePublicView { storeName: string; serviceName: string; date: string; startTime: string; currency: string; bookingStatus: string; leaderName: string | null; payment: PublicPaymentRequest }
+export const apiShareGet = (shareToken: string) => (client.get(`/api/bookings/share/${encodeURIComponent(shareToken)}`) as Promise<Wrapped<SharePublicView>>).then((r) => r.data);
+export const apiShareSubmitProof = (shareToken: string, body: { file?: File | null; reference?: string; senderName?: string }) => {
+  const fd = new FormData();
+  if (body.file) fd.append('file', body.file);
+  if (body.reference) fd.append('reference', body.reference);
+  if (body.senderName) fd.append('senderName', body.senderName);
+  return client.post(`/api/bookings/share/${encodeURIComponent(shareToken)}/proof`, fd) as Promise<unknown>;
+};
+export const apiManageCreateShares = (token: string, shares: { name?: string; email?: string; amount?: number }[]) =>
+  client.post(`/api/bookings/manage/${encodeURIComponent(token)}/shares`, { shares }) as Promise<unknown>;
+export const apiManageVoidShare = (token: string, paymentId: string) => client.delete(`/api/bookings/manage/${encodeURIComponent(token)}/shares/${paymentId}`) as Promise<unknown>;
 export const apiManageGetBooking = (token: string) =>
   (client.get(`/api/bookings/manage/${encodeURIComponent(token)}`) as Promise<Wrapped<ManagedBooking>>).then((r) => r.data);
 export const apiManageCancelBooking = (token: string, reason?: string) =>
@@ -319,7 +413,7 @@ export const apiBookAppointment = (
   storeId: string,
   body: {
     serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string; packagePurchaseId?: string; providerId?: string;
-    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; departureId?: string; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[];
+    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; departureId?: string; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[]; agentCode?: string; rooms?: { id: string; qty: number }[]; couponCode?: string; repeatEvery?: RepeatEvery;
   },
 ) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string }; repeats?: { booked: string[]; skipped: string[] }; extras?: { booked: string[]; skipped: string[] }; awaitingAdvance?: boolean; manageToken?: string }>>;
 export interface MyBooking extends Omit<BookingRow, 'serviceName' | 'buyer'> { service?: { name: string } | null }
@@ -388,6 +482,8 @@ export const apiPurchasePackage = (storeId: string, packageId: string) =>
 export type GuestRule = 'required' | 'optional' | 'hidden';
 export interface BookingSettings {
   smsReminders?: boolean;
+  /** Days after a booking ends before private answers (ID numbers) are deleted. */
+  sensitiveRetentionDays?: number;
   allowGuest: boolean;
   guestName: GuestRule;
   guestPhone: GuestRule;
@@ -399,6 +495,8 @@ export interface PublicBookingSettings {
   allowGuest: boolean;
   fields: { name: GuestRule; phone: GuestRule; email: GuestRule; note: GuestRule };
   closedDays: string[];
+  /** The store has agents, so the booking page asks for an optional agent code. */
+  hasAgents?: boolean;
 }
 export const apiPublicBookingSettings = (storeId: string) =>
   (client.get(`/api/bookings/public/${storeId}/settings`) as Promise<PublicBookingSettings>);
@@ -484,8 +582,8 @@ export const apiBookingRefundReturned = (storeId: string, id: string) => client.
 
 // ── Customer: the exact price of a choice (rules applied by the server) ──────
 export interface BookingQuote {
-  currency: string; party: number; subtotal: number; total: number; advance: number; balance: number;
+  currency: string; party: number; roomExtra?: number; couponDiscount?: number; couponError?: string | null; subtotal: number; total: number; advance: number; balance: number;
   adjustments: { id: string; label: string; amount: number }[];
 }
-export const apiQuoteBooking = (storeId: string, serviceId: string, body: { date?: string; startTime?: string; options?: { id: string; qty: number }[]; partySize?: number; addonIds?: string[]; departureId?: string }) =>
+export const apiQuoteBooking = (storeId: string, serviceId: string, body: { date?: string; startTime?: string; options?: { id: string; qty: number }[]; partySize?: number; addonIds?: string[]; departureId?: string; rooms?: { id: string; qty: number }[]; couponCode?: string }) =>
   (client.post(`/api/bookings/public/${storeId}/services/${serviceId}/quote`, body) as Promise<Wrapped<BookingQuote>>).then((r) => r.data);

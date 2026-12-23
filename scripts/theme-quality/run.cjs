@@ -127,7 +127,10 @@ async function measure(page, width, key, themeId, shotsDir) {
     const docW = document.documentElement.clientWidth;
     let max = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
     for (const el of document.querySelectorAll('body *')) {
-      if (el.clientWidth >= docW * 0.9 && el.scrollWidth > el.clientWidth + 2) {
+      // A product row or carousel that scrolls sideways on purpose is wide but short: only a scroll area that also fills the screen height counts.
+      // Only the app's own root scroller counts (a table or carousel inside a card scrolls sideways on purpose): at most 3 levels below <body>.
+      let depth = 0; for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) depth++;
+      if (depth <= 3 && el.clientWidth >= docW * 0.9 && el.clientHeight >= window.innerHeight * 0.9 && el.scrollWidth > el.clientWidth + 2) {
         const ox = getComputedStyle(el).overflowX;
         if (ox === 'auto' || ox === 'scroll') max = Math.max(max, docW + (el.scrollWidth - el.clientWidth));
       }

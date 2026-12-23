@@ -7,11 +7,12 @@ import { Button, Card, DateField, Input, Select } from '@/components/comman/ui';
 import { BookingWidgetCard } from './BookingWidgetCard';
 import { SmsReminderCard } from './SmsReminderCard';
 import { GoogleCalendarCard } from './GoogleCalendarCard';
+import { CouponsPanel } from './CouponsPanel';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /** Store-wide booking rules the seller controls: booking without an account, and holidays that close every service at once. */
-export function SettingsTab({ storeId }: { storeId: string }) {
+export function SettingsTab({ storeId, currency = 'USD' }: { storeId: string; currency?: string }) {
   const load = useKeyedLoad<BookingSettings>(() => apiGetBookingSettings(storeId), `booking-settings:${storeId}`);
   if (load.error) return <p role="alert" className="m-0 text-[13px] text-error">{load.error} <button className="underline" onClick={load.retry}>Retry</button></p>;
   if (!load.data) return <p className="m-0 text-[13px] text-slate">Loading…</p>;
@@ -21,8 +22,33 @@ export function SettingsTab({ storeId }: { storeId: string }) {
       <HolidaysCard storeId={storeId} initial={load.data} />
       <GoogleCalendarCard storeId={storeId} />
       <SmsReminderCard storeId={storeId} initial={!!load.data.smsReminders} />
+      <PrivacyCard storeId={storeId} initial={load.data.sensitiveRetentionDays ?? 30} />
+      <CouponsPanel storeId={storeId} currency={currency} />
       <BookingWidgetCard />
     </div>
+  );
+}
+
+function PrivacyCard({ storeId, initial }: { storeId: string; initial: number }) {
+  const toast = useToast();
+  const [days, setDays] = useState(String(initial));
+  const [busy, setBusy] = useState(false);
+  const n = Number(days);
+  const valid = Number.isInteger(n) && n >= 1 && n <= 365;
+  async function save() {
+    setBusy(true);
+    try { await apiSaveBookingSettings(storeId, { sensitiveRetentionDays: n }); toast.success('Saved'); } catch (e) { toast.error(errorMessage(e)); } finally { setBusy(false); }
+  }
+  return (
+    <Card className="flex flex-col gap-3 p-4">
+      <div>
+        <h3 className="m-0 text-[15px] font-semibold text-carbon">Private details (ID numbers)</h3>
+        <p className="m-0 mt-1 text-[12px] text-slate">Questions marked Private (CNIC, passport) are hidden from staff who cannot manage bookings, and the answers are deleted this many days after the booking ends. Everything else on the booking stays.</p>
+      </div>
+      <Input label="Delete ID numbers after (days)" type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} />
+      {!valid && <p role="alert" className="m-0 text-[12px] text-error">Enter a whole number from 1 to 365.</p>}
+      <div><Button size="sm" loading={busy} disabled={!valid || n === initial} onClick={() => void save()}>Save</Button></div>
+    </Card>
   );
 }
 
