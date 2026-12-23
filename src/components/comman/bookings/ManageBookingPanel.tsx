@@ -6,6 +6,7 @@ import { ReschedulePicker } from './ReschedulePicker';
 import { DepartureReschedulePicker } from './DepartureReschedulePicker';
 import { ReviewForm } from './ReviewForm';
 import { BookingPaymentPanel } from './BookingPaymentPanel';
+import { JobTracker } from './JobTracker';
 import { SharePaymentsPanel, SharePayerPanel, isShareToken } from './SharePayments';
 import { ts, tsNodes } from '@/utils/tStatic';
 import { money, statusLabel } from '@/features/storefront-themes/core/booking/bookingUi';
@@ -86,6 +87,8 @@ function ManageBookingInner({ token }: { token: string }) {
           {b.checkedInAt && <span className="ms-2 opacity-70">({ts('bkx.checked_in', 'checked in')})</span>}
         </p>
       )}
+      {b.locationType === 'customer_address' && b.arrivalWindowEnd && live && <p className="m-0 mt-1 text-sm">{ts('bkj.window', 'Arrival: between {{from}} and {{to}}', { from: b.startTime, to: b.arrivalWindowEnd })}</p>}
+      {b.locationType === 'customer_address' && b.status !== 'cancelled' && b.status !== 'cancelled_by_seller' && <JobTracker token={token} />}
       {b.meetingLink && live && <p className="m-0 mt-1 text-sm"><a href={b.meetingLink} target="_blank" rel="noopener noreferrer nofollow">{ts('bkx.join_call', 'Join the video call')}</a></p>}
       {live && b.payments && b.payments.length > 0 && <BookingPaymentPanel token={token} payments={b.payments} currency={b.currency} holdExpiresAt={b.holdExpiresAt} onChanged={load} />}
       {['confirmed', 'completed'].includes(b.status) && b.balanceDue > 0 && <SharePaymentsPanel token={token} payments={b.payments ?? []} balanceDue={b.balanceDue} currency={b.currency} onChanged={load} />}

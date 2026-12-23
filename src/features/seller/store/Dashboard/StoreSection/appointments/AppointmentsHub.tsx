@@ -29,6 +29,9 @@ import { ServiceImagesField } from './ServiceImagesField';
 import { PersonQuestionsField, personRowsFrom, personQuestionsFrom, type PersonQuestionRow } from './PersonQuestionsField';
 import { PriceOptionsField, rowsFromOptions, optionsFromRows, type PriceOptionRow } from './PriceOptionsField';
 import { RoomTypesField, roomRowsFrom, roomTypesFrom, type RoomRow } from './RoomTypesField';
+import { ServiceAreasField, areaRowsFrom, areasFrom, type AreaRow } from './ServiceAreasField';
+import { JobModal } from './JobModal';
+import { StaffAssignFields, BLANK_STAFF_ASSIGN, staffAssignFrom, staffAssignInput, type StaffAssignValue } from './StaffAssignFields';
 import { ServicePaymentFields } from './ServicePaymentFields';
 import { PriceRulesField } from './PriceRulesField';
 import { TourContentFields } from './TourContentFields';
@@ -117,6 +120,9 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
   const [optRows, setOptRows] = useState<PriceOptionRow[]>(service ? rowsFromOptions(service.priceOptions) : []);
   const [personRows, setPersonRows] = useState<PersonQuestionRow[]>(service ? personRowsFrom(service.personQuestions) : []);
   const [roomRows, setRoomRows] = useState<RoomRow[]>(service ? roomRowsFrom(service.roomTypes) : []);
+  const [areaRows, setAreaRows] = useState<AreaRow[]>(areaRowsFrom(service?.serviceAreas));
+  const [windowText, setWindowText] = useState(String(service?.arrivalWindowMinutes ?? 0));
+  const [staffAssign, setStaffAssign] = useState<StaffAssignValue>(service ? staffAssignFrom(service) : BLANK_STAFF_ASSIGN);
   const [mode, setMode] = useState<BookingMode>(service?.bookingMode ?? 'slots');
   const [payFields, setPayFields] = useState<PaymentFieldsValue>(service ? paymentFieldsFrom(service) : BLANK_PAYMENT_FIELDS);
   const [tour, setTour] = useState<TourContent>(service ? tourFrom(service) : BLANK_TOUR);
@@ -151,7 +157,13 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
     if ('error' in tc) { setErr(tc.error); return; }
     const rt = roomTypesFrom(roomRows);
     if ('error' in rt) { setErr(rt.error); return; }
-    const payload = { ...r.input, roomTypes: rt.rooms, priceRules: pr.rules, ...tc.input, ...x.input, ...base, ...pf.input, priceOptions: o.options, personQuestions: pq.questions, bookingMode: mode };
+    const sa = staffAssignInput(staffAssign);
+    if ('error' in sa) { setErr(sa.error); return; }
+    const ar = areasFrom(areaRows);
+    if ('error' in ar) { setErr(ar.error); return; }
+    const win = Math.floor(Number(windowText || 0));
+    if (!Number.isFinite(win) || win < 0 || win > 480) { setErr('Arrival window: 0 to 480 minutes.'); return; }
+    const payload = { ...r.input, ...sa.input, serviceAreas: ar.areas, arrivalWindowMinutes: win, roomTypes: rt.rooms, priceRules: pr.rules, ...tc.input, ...x.input, ...base, ...pf.input, priceOptions: o.options, personQuestions: pq.questions, bookingMode: mode };
     setBusy(true); setErr('');
     try {
       if (service) await apiUpdateBookableService(storeId, service._id, payload);
@@ -184,6 +196,8 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
           <Input label="Free cancellation until (hours before)" type="number" min={0} value={f.cancellationWindowHours} onChange={set('cancellationWindowHours')} />
         </div>
         <PriceOptionsField rows={optRows} onChange={setOptRows} currency={service?.currency ?? currency} />
+        <StaffAssignFields value={staffAssign} onChange={setStaffAssign} />
+        {f.locationTypes.includes('customer_address') && <ServiceAreasField rows={areaRows} onChange={setAreaRows} windowText={windowText} onWindow={setWindowText} currency={service?.currency ?? currency} />}
         <RoomTypesField rows={roomRows} onChange={setRoomRows} currency={service?.currency ?? currency} />
         <PersonQuestionsField rows={personRows} onChange={setPersonRows} />
         <fieldset className="flex flex-col gap-1.5 text-[12px]">
@@ -426,6 +440,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
   const [tipText, setTipText] = useState('');
   const [move, setMove] = useState<BookingRow | null>(null);
   const [payFor, setPayFor] = useState<BookingRow | null>(null);
+  const [jobFor, setJobFor] = useState<BookingRow | null>(null);
   const [pick, setPick] = useState<{ date: string; startTime: string } | null>(null);
   const [depPick, setDepPick] = useState<string | null>(null);
 
@@ -441,6 +456,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
     { key: 'status', header: 'Status', render: (b) => <StatusBadge status={b.status} size="sm" /> },
     { key: 'a', header: 'Actions', align: 'right', render: (b) => (
       <div className="flex flex-wrap justify-end gap-1.5">
+        {b.locationType === 'customer_address' && ['confirmed', 'completed'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => setJobFor(b)}>Job</Button>}
         {(b.payments ?? []).length > 0 && <Button size="xs" variant={(b.payments ?? []).some((p) => p.status === 'submitted') ? 'primary' : 'outline'} onClick={() => setPayFor(b)}>Payments</Button>}
         {(b.refundDue ?? 0) > 0 && <Button size="xs" variant="outline" onClick={() => void run(() => apiBookingRefundReturned(storeId, b._id), 'Refund recorded')}>Refund sent</Button>}
         {b.status === 'pending_payment' && <Button size="xs" variant="outline" onClick={() => void run(() => apiConfirmBooking(storeId, b._id), 'Booking confirmed')}>Confirm without receipt</Button>}
@@ -468,6 +484,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
           pagination={{ page, total: data?.pagination.total ?? 0, perPage: PAGE_SIZE, onChange: setPage, label: 'bookings' }}
           emptyState={{ title: 'No bookings yet', description: 'Bookings show up here as soon as a client books a time.' }} />
       )}
+      {jobFor && <JobModal storeId={storeId} booking={jobFor} onClose={() => setJobFor(null)} onChanged={retry} />}
       {payFor && <BookingPaymentsModal storeId={storeId} booking={payFor} onClose={() => setPayFor(null)} onChanged={retry} />}
       {cancel && (
         <Modal title="Cancel this booking?" onClose={() => setCancel(null)} width={440} mobileSheet={false}

@@ -15,11 +15,21 @@ export type BookingMode = 'slots' | 'departures';
 export type RepeatEvery = 'week' | 'biweek' | 'month';
 /** A kind of room (Single / Double ...): the extra is added once for each such room. */
 export interface RoomType { id?: string; name: string; capacity: number; extra: number }
+/** A place the team visits, and what the trip costs. */
+export interface ServiceArea { id?: string; name: string; places: string[]; travelFee: number }
+export interface JobPhoto { id: string; kind: string; at: string; url: string | null }
+export interface JobView { jobStatus: string; jobLog: { status: string; at: string; by: string }[]; signOff: { name: string; at: string } | null; photos: JobPhoto[] }
+export interface PublicJobView { jobStatus: string; steps: { status: string; at: string }[]; signOff: { name: string; at: string } | null; photos: JobPhoto[]; canSignOff: boolean }
 export interface BookableService {
   _id: string;
   bookingMode?: BookingMode;
   priceOptions?: ServicePriceOption[];
   roomTypes?: RoomType[];
+  assignment?: 'first' | 'round_robin';
+  providersPerBooking?: number;
+  meetingUrl?: string | null;
+  serviceAreas?: ServiceArea[];
+  arrivalWindowMinutes?: number;
   personQuestions?: ServiceQuestion[];
   name: string;
   description: string;
@@ -72,6 +82,9 @@ export interface ServiceInput {
   bookingMode?: BookingMode;
   priceOptions?: ServicePriceOption[];
   roomTypes?: RoomType[];
+  assignment?: 'first' | 'round_robin';
+  providersPerBooking?: number;
+  meetingUrl?: string;
   personQuestions?: ServiceQuestion[];
   images?: string[];
   description?: string;
@@ -240,6 +253,15 @@ export type CheckInResult =
   | { result: 'not_found' };
 export const apiCheckInBooking = (storeId: string, code: string) =>
   (client.post(`${base(storeId)}/bookings/check-in`, { code }) as Promise<Wrapped<CheckInResult>>).then((r) => r.data);
+export const apiBookingJob = (storeId: string, id: string) => (client.get(`${base(storeId)}/bookings/${id}/job`) as Promise<Wrapped<JobView>>).then((r) => r.data);
+export const apiBookingJobStatus = (storeId: string, id: string, status: string) => client.patch(`${base(storeId)}/bookings/${id}/job-status`, { status }) as Promise<unknown>;
+export const apiBookingJobPhotoUpload = (storeId: string, id: string, file: File, kind: string) => {
+  const fd = new FormData(); fd.append('file', file); fd.append('kind', kind);
+  return client.post(`${base(storeId)}/bookings/${id}/job-photos`, fd) as Promise<unknown>;
+};
+export const apiBookingJobPhotoRemove = (storeId: string, id: string, photoId: string) => client.delete(`${base(storeId)}/bookings/${id}/job-photos/${photoId}`) as Promise<unknown>;
+export const apiManageJob = (token: string) => (client.get(`/api/bookings/manage/${encodeURIComponent(token)}/job`) as Promise<Wrapped<PublicJobView>>).then((r) => r.data);
+export const apiManageSignOff = (token: string, name: string) => client.post(`/api/bookings/manage/${encodeURIComponent(token)}/sign-off`, { name }) as Promise<unknown>;
 export const apiUndoBookingCheckIn = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/undo-check-in`, {}) as Promise<unknown>;
 export const apiMarkBookingBalancePaid = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/balance-paid`, {}) as Promise<unknown>;
 
@@ -284,7 +306,7 @@ export interface ManagedBooking {
   date: string; startTime: string; endTime: string; status: string; locationType: LocationType; meetingLink: string | null;
   price: number; currency: string; amountPaid: number; balanceDue: number; cancellationWindowHours: number; canChange: boolean;
   /** What the customer shows at the door; only for a confirmed or completed booking. */
-  checkInCode?: string | null; checkedInAt?: string | null;
+  checkInCode?: string | null; arrivalWindowEnd?: string | null; travelFee?: number; jobStatus?: string | null; checkedInAt?: string | null;
   /** Set while the booking waits for its advance: the seat is held until then. */
   holdExpiresAt?: string | null;
   /** What the store still has to give back after a cancellation. */
