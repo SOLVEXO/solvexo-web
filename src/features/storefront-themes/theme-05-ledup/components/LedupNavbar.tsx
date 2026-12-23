@@ -24,6 +24,7 @@ import { LedupMegaMenu } from './LedupMegaMenu';
 import { LedupSearchPanel } from './LedupSearchPanel';
 import { LedupAuthPopover } from './LedupAuthPopover';
 import { useLedupNav } from './useLedupNav';
+import { LedupSectionRenderer } from '../sections';
 
 /** Floating header like ledup.pt: logo, a frosted-glass menu pill, then search / account / cart circles. Opening the mega menu or the search turns the header into a panel over a dimmed, blurred page. */
 export function LedupNavbar() {
@@ -178,6 +179,7 @@ export function LedupNavbar() {
           </div>
         )}
       </header>
+      {(header?.sections?.length ?? 0) > 0 && <div style={{ paddingTop: 96 }}><LedupSectionRenderer sections={header?.sections ?? []} /></div>}
     </>
   );
 }

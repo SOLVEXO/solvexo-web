@@ -20,6 +20,7 @@ import { GravityAnnouncement } from './GravityAnnouncement';
 import { useGravityNav } from './useGravityNav';
 import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import '../gravity-chrome.css';
+import { GravitySectionRenderer } from '../sections';
 
 const accordionLook = {
   label: (it: ResolvedStorefrontNavItem) => <span>{cased('menu', it.label)}</span>,
@@ -136,6 +137,7 @@ export function GravityNavbar() {
           </div>
         </header>
       </div>
+      {(header?.sections?.length ?? 0) > 0 && <div style={{ paddingTop: 96 }}><GravitySectionRenderer sections={header?.sections ?? []} /></div>}
 
       <GravitySearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} suggestions={items.filter(i => i.link.to || i.link.href)} />
       <GravityMobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} items={items} loggedIn={loggedIn} />

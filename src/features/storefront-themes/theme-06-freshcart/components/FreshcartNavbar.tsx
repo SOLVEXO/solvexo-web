@@ -23,6 +23,7 @@ import { FreshcartAuthPopover } from './FreshcartAuthPopover';
 import { FreshcartLanguageSwitcher } from './FreshcartLocaleControls';
 import { FreshcartMegaMenu } from './FreshcartMegaMenu';
 import { useFreshcartNav } from './useFreshcartNav';
+import { FreshcartSectionRenderer } from '../sections';
 
 /** theme-1 FreshCart navbar: white bar, logo, plain menu links, then search / wishlist / cart / account on the right. */
 export function FreshcartNavbar() {
@@ -192,6 +193,7 @@ export function FreshcartNavbar() {
         <style>{headerPopupCss(o, { bg: '#16A34A', ink: '#ffffff' })}</style>
         <HeaderIconStyles />
       </header>
+      {(header?.sections?.length ?? 0) > 0 && <FreshcartSectionRenderer sections={header?.sections ?? []} />}
     </>
   );
 }
