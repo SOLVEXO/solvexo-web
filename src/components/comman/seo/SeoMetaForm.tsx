@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { clsx } from 'clsx';
 import { Check, ChevronDown, ChevronRight } from 'lucide-react';
 import { Input, Textarea, Select } from '@/components/comman/ui/Input';
@@ -35,6 +35,7 @@ function counterTone(len: number, ideal: number, max: number): string {
 
 export function SeoMetaForm({ value, onChange, previewUrl, disabled, loading, className }: SeoMetaFormProps) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const uid = useId();
 
   if (loading) {
     return (
@@ -66,13 +67,14 @@ export function SeoMetaForm({ value, onChange, previewUrl, disabled, loading, cl
 
       <div>
         <div className="flex justify-between items-center mb-[5px]">
-          <label className="text-xs font-medium text-graphite">Meta Title</label>
+          <label htmlFor={`${uid}-title`} className="text-xs font-medium text-graphite">Meta Title</label>
           <span className={clsx('text-[11px] font-medium flex items-center gap-[3px]', counterTone(titleLen, SEO_LIMITS.title.ideal, SEO_LIMITS.title.max))}>
             {titleLen > 0 && titleLen <= SEO_LIMITS.title.ideal && <Check size={11} />}
             {titleLen}/{SEO_LIMITS.title.max} chars{titleLen > SEO_LIMITS.title.ideal ? ` (${SEO_LIMITS.title.ideal} or less is ideal)` : ''}
           </span>
         </div>
         <Input
+          id={`${uid}-title`}
           value={value.metaTitle ?? ''}
           maxLength={SEO_LIMITS.title.max}
           disabled={disabled}
@@ -83,13 +85,14 @@ export function SeoMetaForm({ value, onChange, previewUrl, disabled, loading, cl
 
       <div>
         <div className="flex justify-between items-center mb-[5px]">
-          <label className="text-xs font-medium text-graphite">Meta Description</label>
+          <label htmlFor={`${uid}-desc`} className="text-xs font-medium text-graphite">Meta Description</label>
           <span className={clsx('text-[11px] font-medium flex items-center gap-[3px]', counterTone(descLen, SEO_LIMITS.description.ideal, SEO_LIMITS.description.max))}>
             {descLen > 0 && descLen <= SEO_LIMITS.description.ideal && <Check size={11} />}
             {descLen}/{SEO_LIMITS.description.max} chars{descLen > SEO_LIMITS.description.ideal ? ` (${SEO_LIMITS.description.ideal} or less is ideal)` : ''}
           </span>
         </div>
         <Textarea
+          id={`${uid}-desc`}
           rows={3}
           value={value.metaDescription ?? ''}
           maxLength={SEO_LIMITS.description.max}
@@ -109,9 +112,10 @@ export function SeoMetaForm({ value, onChange, previewUrl, disabled, loading, cl
       </div>
 
       <div>
-        <label className="text-xs font-medium text-graphite mb-[5px] block">OG Image URL</label>
+        <label htmlFor={`${uid}-og`} className="text-xs font-medium text-graphite mb-[5px] block">OG Image URL</label>
         <div className="flex items-center gap-3">
           <Input
+            id={`${uid}-og`}
             value={value.ogImage ?? ''}
             disabled={disabled}
             onChange={e => onChange({ ogImage: e.target.value })}
@@ -130,8 +134,9 @@ export function SeoMetaForm({ value, onChange, previewUrl, disabled, loading, cl
       </div>
 
       <div>
-        <label className="text-xs font-medium text-graphite mb-[5px] block">Canonical URL Override</label>
+        <label htmlFor={`${uid}-canon`} className="text-xs font-medium text-graphite mb-[5px] block">Canonical URL Override</label>
         <Input
+          id={`${uid}-canon`}
           value={value.canonicalUrlOverride ?? ''}
           disabled={disabled}
           onChange={e => onChange({ canonicalUrlOverride: e.target.value })}

@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { clsx } from 'clsx';
 import { motion } from 'motion/react';
 
@@ -23,16 +23,24 @@ export function TabBar({ tabs, active, onChange, className, dense = false }: Tab
   // the same page at once never try to slide one shared indicator between
   // each other's tabs.
   const indicatorId = useId();
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  // A row wider than its box scrolls sideways with a hidden scrollbar: bring the chosen tab into view so a tab off the edge is never lost.
+  useEffect(() => {
+    const el = rowRef.current?.querySelector<HTMLElement>('[data-active="true"]');
+    el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [active]);
 
   return (
     <div className={clsx('border-b border-bone overflow-x-auto scrollbar-hide', className)}>
-      <div className="flex items-center min-w-max">
+      <div ref={rowRef} className="flex items-center min-w-max">
         {tabs.map(tab => {
           const isActive = tab.id === active;
           return (
             <button
               key={tab.id}
               type="button"
+              data-active={isActive ? 'true' : undefined}
               onClick={() => onChange(tab.id)}
               className={clsx(
                 'relative flex items-center font-medium shrink-0',
