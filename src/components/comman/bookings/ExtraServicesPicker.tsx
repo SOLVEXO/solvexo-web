@@ -10,7 +10,20 @@ const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)
  * so every theme can drop it into its booking form. Only services paid at the appointment can be chained (no card involved).
  */
 export function ExtraServicesPicker({ flow, s }: { flow: BookingFlow; s: PublicBookableService }) {
-  return (<><PriceQuoteNote flow={flow} s={s} /><ExtraServicesList flow={flow} s={s} /><ServiceDetailsNote s={s} /></>);
+  return (<><PriceQuoteNote flow={flow} s={s} /><ExtraServicesList flow={flow} s={s} /><AgentCodeBox flow={flow} /><ServiceDetailsNote s={s} /></>);
+}
+
+/** "Booked through an agent?" Only shown when the store has agents; a wrong code is refused by the server with a clear message. */
+export function AgentCodeBox({ flow }: { flow: BookingFlow }) {
+  if (!flow.rules?.hasAgents) return null;
+  const label = ts('bkx.agent_code', 'Agent code (optional)');
+  return (
+    <label className="col-span-full flex flex-col gap-1 text-sm md:col-span-1">
+      <span className="font-medium">{label}</span>
+      <input value={flow.agentCode} onChange={(e) => flow.setAgentCode(e.target.value.slice(0, 30))} maxLength={30} autoComplete="off" autoCapitalize="characters" spellCheck={false}
+        className="rounded-xl border bg-transparent px-3 py-2 text-sm uppercase" style={border} />
+    </label>
+  );
 }
 
 /** The plan day by day and what the price covers (trips, classes, stays). Shows nothing for a service without them. */

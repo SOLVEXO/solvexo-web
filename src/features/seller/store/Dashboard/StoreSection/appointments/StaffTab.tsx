@@ -11,6 +11,7 @@ import { Badge, Button, Card, Input, Table } from '@/components/comman/ui';
 import { Modal } from '@/components/comman/ui/Modal';
 import { HoursEditor } from './HoursEditor';
 import { ResourcesPanel } from './ResourcesPanel';
+import { AgentsPanel } from './AgentsPanel';
 import { DAYS, rowsFromRules, rulesFromRows, validateRows, type DayRow } from './hoursRows';
 import type { TableColumn } from '@/components/comman/ui/Table';
 
@@ -137,6 +138,7 @@ export function StaffTab({ storeId }: { storeId: string }) {
           emptyState={{ title: 'No team members yet', description: 'Optional. Add people if more than one person takes appointments.' }} />
       )}
       <ResourcesPanel storeId={storeId} />
+      <AgentsPanel storeId={storeId} currency={svc.data?.[0]?.currency ?? 'USD'} />
       {editing && <ProviderModal storeId={storeId} provider={editing === 'new' ? null : editing} services={services} onClose={() => setEditing(null)} onSaved={list.retry} />}
       {remove && (
         <Modal title="Remove this team member?" onClose={() => setRemove(null)} width={420} mobileSheet={false}

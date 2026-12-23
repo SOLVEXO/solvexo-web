@@ -251,6 +251,18 @@ export const apiUpdateProvider = (storeId: string, id: string, body: ProviderInp
 export const apiRemoveProvider = (storeId: string, id: string) =>
   (client.delete(`${base(storeId)}/providers/${id}`) as Promise<Wrapped<{ upcomingBookings: number }>>).then((r) => r.data?.upcomingBookings ?? 0);
 
+// ── Seller: agents (partners who bring customers, paid a commission) ─────────
+export interface BookingAgent { _id: string; name: string; code: string; commissionPercent: number; email: string | null; phone: string | null; note: string | null; status: 'active' | 'inactive' }
+export interface AgentInput { name?: string; code?: string; commissionPercent?: number; email?: string; phone?: string; note?: string; status?: 'active' | 'inactive' }
+export interface AgentReportRow { agentId: string; name: string; code: string; bookings: number; completedValue: number; commission: number; paid: number; owed: number }
+export const apiListAgents = (storeId: string) => (client.get(`${base(storeId)}/agents`) as Promise<Wrapped<BookingAgent[]>>).then((r) => r.data ?? []);
+export const apiCreateAgent = (storeId: string, body: AgentInput) => client.post(`${base(storeId)}/agents`, body) as Promise<unknown>;
+export const apiUpdateAgent = (storeId: string, id: string, body: AgentInput) => client.patch(`${base(storeId)}/agents/${id}`, body) as Promise<unknown>;
+export const apiRemoveAgent = (storeId: string, id: string) => client.delete(`${base(storeId)}/agents/${id}`) as Promise<unknown>;
+export const apiAgentsReport = (storeId: string, params: { from?: string; to?: string }) =>
+  (client.get(`${base(storeId)}/agents-report`, { params }) as Promise<Wrapped<{ from: string; to: string; agents: AgentReportRow[] }>>).then((r) => r.data);
+export const apiMarkAgentPaid = (storeId: string, id: string, to?: string) => client.patch(`${base(storeId)}/agents/${id}/mark-paid`, { ...(to ? { to } : {}) }) as Promise<unknown>;
+
 // ── Customer: manage one booking through the link in the email (no login) ────
 export interface ManagedBooking {
   id: string; storeId: string; serviceId: string; departureId?: string | null; storeName: string; timeZone?: string; serviceName: string; durationMinutes: number | null; providerName: string | null;
@@ -319,7 +331,7 @@ export const apiBookAppointment = (
   storeId: string,
   body: {
     serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string; packagePurchaseId?: string; providerId?: string;
-    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; departureId?: string; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[];
+    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; departureId?: string; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[]; agentCode?: string;
   },
 ) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string }; repeats?: { booked: string[]; skipped: string[] }; extras?: { booked: string[]; skipped: string[] }; awaitingAdvance?: boolean; manageToken?: string }>>;
 export interface MyBooking extends Omit<BookingRow, 'serviceName' | 'buyer'> { service?: { name: string } | null }
@@ -399,6 +411,8 @@ export interface PublicBookingSettings {
   allowGuest: boolean;
   fields: { name: GuestRule; phone: GuestRule; email: GuestRule; note: GuestRule };
   closedDays: string[];
+  /** The store has agents, so the booking page asks for an optional agent code. */
+  hasAgents?: boolean;
 }
 export const apiPublicBookingSettings = (storeId: string) =>
   (client.get(`/api/bookings/public/${storeId}/settings`) as Promise<PublicBookingSettings>);
