@@ -888,7 +888,7 @@ export const SECTION_META: SectionMeta[] = [
     type: 'layout_grid', label: 'Free Layout (columns)', description: 'Build any layout: pick the number of columns, then drop headings, text, buttons, photos and spacers into the column you want.',
     Icon: Images, color: '#0EA5E9',
     defaultSettings: { columns: 2, template: 'equal', gap: 24, verticalAlign: 'center', stackOnMobile: true },
-    allowedBlockTypes: ['layout_item'], blockLabel: 'Item',
+    allowedBlockTypes: ['layout_item', 'group'], blockLabel: 'Item',
     defaultBlockSettings: { kind: 'text', column: 1, text: 'Write something here' },
     settingsSchema: [
       { key: 'columns', kind: 'number', label: 'Columns', min: 1, max: 6, hint: '1 to 6 columns.' },
@@ -1356,6 +1356,14 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
     { key: 'alt', kind: 'text', label: 'Alt text', maxLength: 150, hint: 'Describe the photo for screen readers.' },
     { key: 'caption', kind: 'text', label: 'Text below the photo (optional)', maxLength: 200 },
     { key: 'link', kind: 'link', label: 'Link (optional)' },
+  ],
+  group: [
+    { key: 'column', kind: 'number', label: 'Which column (1, 2, 3...)', min: 1, max: 8, hint: 'Only used by a group placed directly in the section (not inside another group).' },
+    { key: 'direction', kind: 'select', label: 'Items go', options: [{ value: 'column', label: 'Top to bottom' }, { value: 'row', label: 'Side by side' }] },
+    { key: 'gap', kind: 'number', label: 'Space between items (px)', min: 0, max: 120 },
+    { key: 'align', kind: 'select', label: 'Line up items', options: [{ value: 'start', label: 'Start' }, { value: 'center', label: 'Centre' }, { value: 'end', label: 'End' }, { value: 'stretch', label: 'Stretch' }] },
+    { key: 'justify', kind: 'select', label: 'Spread items', options: [{ value: 'start', label: 'Start' }, { value: 'center', label: 'Centre' }, { value: 'end', label: 'End' }, { value: 'between', label: 'Space between' }] },
+    { key: 'wrap', kind: 'checkbox', defaultOff: true, label: 'Wrap to the next line when there is no room' },
   ],
   layout_item: [
     { key: 'kind', kind: 'select', label: 'Item type', options: [{ value: 'heading', label: 'Heading' }, { value: 'text', label: 'Text' }, { value: 'button', label: 'Button' }, { value: 'image', label: 'Image' }, { value: 'video', label: 'Video' }, { value: 'badge', label: 'Badge / label (pill, sticker, tag)' }, { value: 'spacer', label: 'Empty space' }, { value: 'divider', label: 'Divider line' }] },

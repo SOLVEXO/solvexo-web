@@ -16,7 +16,32 @@ const TEMPLATES: Record<string, number[]> = {
 };
 const CSS = '.lg-grid{display:grid;grid-template-columns:var(--lg-cols);gap:var(--lg-gap)}.lg-col{display:flex;flex-direction:column;gap:var(--lg-gap);min-width:0}@media (max-width:749px){.lg-stack{grid-template-columns:1fr!important}}';
 
-function Item({ block, colors, displayFont }: { block: Block; colors: Colors; displayFont?: string }) {
+/** A group (nested blocks): its children laid out in a row or a column; groups inside groups work the same way. */
+function GroupItem({ block, colors, displayFont }: { block: Block; colors: Colors; displayFont?: string }) {
+  const s = block.settings as Record<string, any>;
+  const row = s.direction === 'row';
+  const alignMap: Record<string, string> = { start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch' };
+  const justifyMap: Record<string, string> = { start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' };
+  const widthMap: Record<string, string> = { full: '100%', half: '50%', third: '33.333%', twothirds: '66.666%', quarter: '25%' };
+  const kids = (block.blocks ?? []).filter(b => b.enabled !== false);
+  if (kids.length === 0) return null;
+  return (
+    <div className={row ? 'lg-group lg-group-row' : 'lg-group'}
+      style={{ display: 'flex', flexDirection: row ? 'row' : 'column', flexWrap: s.wrap === true ? 'wrap' : 'nowrap', gap: typeof s.gap === 'number' ? s.gap : 12, alignItems: alignMap[s.align] ?? 'stretch', justifyContent: justifyMap[s.justify] ?? 'flex-start', width: widthMap[s.width] ?? 'auto', minWidth: 0 }}>
+      {kids.map((child, i) => (
+        <PreviewBlock key={child._id ?? i} blockId={String(child._id ?? i)}>
+          <Item block={child} colors={colors} displayFont={displayFont} />
+        </PreviewBlock>
+      ))}
+    </div>
+  );
+}
+
+function Item(props: { block: Block; colors: Colors; displayFont?: string }) {
+  return props.block.type === 'group' ? <GroupItem {...props} /> : <LeafItem {...props} />;
+}
+
+function LeafItem({ block, colors, displayFont }: { block: Block; colors: Colors; displayFont?: string }) {
   const { resolveLink } = useStorefront();
   const s = block.settings as Record<string, any>;
   const text = typeof s.text === 'string' ? s.text : '';
