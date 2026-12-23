@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ONBOARDING_CHECKOUT_TEXT } from '@/features/auth/pages/onboard/OnboardingCheckout.text';
-import { currencyCodeForCountry, formatLocal, localCurrencyCode, localizeCheckoutText, localPriceNote, pickLocalCurrency, pickLocalCurrencyForCountry, priceOnly } from './localPrice';
+import { currencyCodeForCountry, formatLocal, localCurrencyCode, localizeCheckoutText, localPriceNote, pickLocalCurrency, pickLocalCurrencyForCountry, planLocalCurrency, priceOnly } from './localPrice';
 
 const rates = { USD: { ratePerUSD: 1, effectiveFrom: '', source: 'admin' as const }, PKR: { ratePerUSD: 276.541346, effectiveFrom: '', source: 'provider' as const } };
 
@@ -65,5 +65,30 @@ describe('dashboard / gate / checkout (a visitor in Pakistan sees Rs, nothing el
     expect(t.amountPerMonth(29)).toBe('Rs 8,020/mo');
     expect(t.trialSubline(3)).toBe(en.trialSubline(3));
     for (const s of [t.money(29), t.payLabel(29), t.amountPerYear(290), t.introThen(3, 29), t.startFor('Grow', 1)]) expect(s).not.toMatch(/\$|USD/);
+  });
+});
+
+describe('planLocalCurrency (fixed PKR plan prices)', () => {
+  const pk = { code: 'PKR', ratePerUSD: 276.53 };
+  const grow = { _id: 'grow', monthlyPriceUSD: 21.5 };
+
+  it('shows the fixed monthly price exactly, and scales the plan\'s other amounts with it', () => {
+    const l = planLocalCurrency(grow, pk, { grow: 5950 })!;
+    expect(l.fixed).toBe(true);
+    expect(formatLocal(21.5, l)).toBe('Rs 5,950');
+    expect(formatLocal(220, l)).toBe('Rs 60,884'); // yearly total, whole rupees
+  });
+
+  it('keeps the converted price without a fixed one, and for other currencies', () => {
+    expect(planLocalCurrency(grow, pk, {})).toBe(pk);
+    expect(planLocalCurrency(grow, pk, null)).toBe(pk);
+    expect(planLocalCurrency(grow, pk, { grow: 0 })).toBe(pk);
+    const aed = { code: 'AED', ratePerUSD: 3.67 };
+    expect(planLocalCurrency(grow, aed, { grow: 5950 })).toBe(aed);
+    expect(planLocalCurrency(grow, null, { grow: 5950 })).toBeNull();
+  });
+
+  it('a fixed price that is not a round ten is shown as set', () => {
+    expect(formatLocal(21.5, planLocalCurrency(grow, pk, { grow: 5999 })!)).toBe('Rs 5,999');
   });
 });

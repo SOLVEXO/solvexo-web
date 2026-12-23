@@ -121,6 +121,7 @@ export const PRICING_TEXT = siteText({
     codAndPayments: 'COD & Solvexo Payments: ',
     codAndBank: 'COD & bank transfer: ',
     localNote: (code: string, rate: string) => `Prices in ${code === 'PKR' ? 'Rs' : code} are approximate, at today's rate of US$1 = ${rate} ${code}. Plans are billed in US dollars; your bank converts at its own rate. `,
+    localFixedNote: 'Prices in Pakistani rupees (PKR). Bank transfer payments are these exact amounts; card payments are billed in US dollars, shown under each price. ',
     usdNote: 'Prices in US dollars. ',
     compareAll: 'Compare all features',
     // Included in every plan
@@ -250,6 +251,7 @@ export const PRICING_TEXT = siteText({
     codAndPayments: 'الدفع عند الاستلام وSolvexo Payments: ',
     codAndBank: 'الدفع عند الاستلام والتحويل البنكي: ',
     localNote: (code: string, rate: string) => `الأسعار بـ${code} تقريبية، بسعر اليوم: ${ltr(`US$1 = ${rate} ${code}`)}. تُحتسب الباقات بالدولار الأمريكي، ويحوّل بنكك المبلغ بسعره الخاص. `,
+    localFixedNote: 'الأسعار بالروبية الباكستانية. يُدفع بالتحويل البنكي هذا المبلغ نفسه، أما الدفع بالبطاقة فيُحتسب بالدولار الأمريكي كما هو موضّح تحت كل سعر. ',
     usdNote: 'الأسعار بالدولار الأمريكي. ',
     compareAll: 'قارن كل المزايا',
     everyKicker: 'مشمول في كل الباقات',

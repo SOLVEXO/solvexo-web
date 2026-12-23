@@ -5,7 +5,7 @@
 
 /** Top-level paths of the public site (PublicLayout) and the sign-up flow. */
 const TRACKED_EXACT = new Set([
-  '/', '/pricing', '/sellers', '/faq', '/privacy-policy', '/terms-of-service', '/cookie-policy', '/contact-us',
+  '/', '/pricing', '/sellers', '/faq', '/privacy-policy', '/terms-of-service', '/cookie-policy', '/refund-policy', '/return-policy', '/shipping-policy', '/contact-us',
   '/book-demo', '/about', '/security', '/products', '/solutions',
   '/register', '/signup', '/verify-otp', '/onboard', '/login', '/start', '/online-store-pakistan', '/partners', '/manuals', '/blog',
 ]);

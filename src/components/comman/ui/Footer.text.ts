@@ -13,7 +13,7 @@ export const FOOTER_TEXT = siteText({
       { heading: 'Compare', links: ['Shopify alternative', 'Webx alternative', 'Solvexo vs Shopify', 'Solvexo vs WooCommerce', 'Solvexo vs Daraz', 'Ecommerce platforms in Pakistan', 'Ecommerce website cost'] },
       { heading: 'Learn & Support', links: ['Blog', 'User manuals', 'Developers', 'FAQ', 'Contact Us'] },
       { heading: 'Company', links: ['About Solvexo', 'Security', 'For Sellers', 'Become a partner', 'Pricing', 'Themes'] },
-      { heading: 'Legal', links: ['Privacy Policy', 'Terms of Service', 'Cookie Policy'] },
+      { heading: 'Legal', links: ['Privacy Policy', 'Terms of Service', 'Refund Policy', 'Return Policy', 'Shipping & Delivery', 'Cookie Policy'] },
     ],
     subscribeError: 'Something went wrong. Please try again.',
     subscribed: "You're subscribed — welcome aboard!",
@@ -29,6 +29,7 @@ export const FOOTER_TEXT = siteText({
     country: 'Country',
     countryAuto: 'Auto',
     backToTop: 'Back to top',
+    hours: 'Mon to Fri, 10am to 7pm (Pakistan time)',
   },
   ar: {
     columns: [
@@ -39,7 +40,7 @@ export const FOOTER_TEXT = siteText({
       { heading: 'التعلّم والدعم', links: ['المدونة', 'أدلة المستخدم', 'المطوّرون', 'الأسئلة الشائعة', 'تواصل معنا'] },
       { heading: 'الشركة', links: ['عن Solvexo', 'الأمان', 'للتجّار', 'كن شريكاً', 'الأسعار'] },
       // The legal pages themselves stay in English (they need a reviewed translation); only the link names are Arabic.
-      { heading: 'قانوني', links: ['سياسة الخصوصية', 'شروط الخدمة', 'سياسة ملفات تعريف الارتباط'] },
+      { heading: 'قانوني', links: ['سياسة الخصوصية', 'شروط الخدمة', 'سياسة الاسترداد', 'سياسة الإرجاع', 'الشحن والتسليم', 'سياسة ملفات تعريف الارتباط'] },
     ],
     subscribeError: 'حدث خطأ. يُرجى المحاولة مرة أخرى.',
     subscribed: 'تم اشتراكك — أهلًا بك!',
@@ -55,5 +56,6 @@ export const FOOTER_TEXT = siteText({
     country: 'الدولة',
     countryAuto: 'تلقائي',
     backToTop: 'العودة إلى الأعلى',
+    hours: 'من الاثنين إلى الجمعة، 10 صباحًا حتى 7 مساءً (بتوقيت باكستان)',
   },
 });

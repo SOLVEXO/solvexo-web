@@ -4,7 +4,7 @@ import { Check, Minus, Plus, ArrowRight, Store, ScanBarcode, Banknote, Truck, Ta
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useFaqs } from '@/hooks/useFaqs';
 import { useSellEntry } from '@/hooks/auth/useSellEntry';
-import { apiBrowsePlatformPlans, apiGetPublicTrialSettings, type PlatformPlan } from '@/api/services/platformPlans';
+import { apiBrowsePlatformPlans, apiGetPublicPlanPricesPkr, apiGetPublicTrialSettings, type PlatformPlan } from '@/api/services/platformPlans';
 import { Reveal } from '@/components/comman/motion/Reveal';
 import { Footer } from '@/components/comman/ui/Footer';
 import { formatUsd, yearlyMonthlyEquivalent, yearlyTotal, maxYearlySavingsPercent } from '@/utils/planPricing';
@@ -13,7 +13,7 @@ import { displayPrice, gatewayFeeRange, money, planCopy, planFeatures } from './
 import { jsonLdScript, pricingJsonLd } from './pricing/structuredData';
 import { PLAN_FEATURES_TEXT } from './pricing/planFeatures.text';
 import { FeatureHelp } from './pricing/FeatureHelp';
-import { formatLocal, useLocalCurrency } from './pricing/localPrice';
+import { formatLocal, planLocalCurrency, useLocalCurrency } from './pricing/localPrice';
 import { WEBX_CHECKED, rupees, webxComparison } from './pricing/competitor';
 import { countryFromPathname } from '@/utils/countryPrefix';
 import { trialDaysForPlan } from '@/utils/planTrial';
@@ -151,6 +151,12 @@ export function PricingPage() {
 
   // Country sites: the Solvexo Payments card rail is not available to Pakistani stores, so don't advertise it there.
   const isPk = typeof window !== 'undefined' && countryFromPathname(window.location.pathname) === 'pk';
+  // Pakistan: the fixed PKR price of each plan (the bank transfer amount), shown instead of the converted estimate.
+  const [pricesPKR, setPricesPKR] = useState<Record<string, number> | null>(null);
+  useEffect(() => {
+    if (!isPk) return;
+    apiGetPublicPlanPricesPkr().then(res => setPricesPKR(res?.pricesPKR ?? null)).catch(() => {});
+  }, [isPk]);
   const { faqs: liveFaqs } = useFaqs('pricing');
   // Page-level wording (hero, perks, FAQ, closing line) speaks about the standard entry trial = Basic's.
   const trialDays = trialDaysForPlan(null, plans, trialDurationDays) ?? 7;
@@ -161,17 +167,23 @@ export function PricingPage() {
   const offs = priced.map(p => displayPrice(p, 'monthly').percentOff);
   const minOff = offs.length && offs.every(o => o > 0) ? Math.min(...offs) : 0;
   const maxOff = offs.length ? Math.max(...offs) : 0;
-  // Country sites (/pk/pricing) show prices in the local currency; billing stays in US$.
+  // Country sites (/pk/pricing) show prices in the local currency; card billing stays in US$.
   const local = useLocalCurrency();
+  // A plan's own currency: its fixed PKR price on the Pakistan page when one is set, else the converted rate.
+  const localFor = (p?: PlatformPlan) => (p ? planLocalCurrency(p, local, pricesPKR) : local);
+  const fixedPkr = !!local && plans.some(p => localFor(p)?.fixed);
   // US$ only: English "US$6", Arabic "$6" (the note under the cards says the prices are in US dollars).
-  const price = (usd: number) => (local ? formatLocal(usd, local, pageLang) : pageLang === 'ar' ? ltr(money(usd)) : `US${money(usd)}`);
-  // Pakistan page: each plan next to its Webx match (only while we are really cheaper at today's rate).
-  const vsWebx = (p: PlatformPlan) => webxComparison(p, local);
+  const price = (usd: number, p?: PlatformPlan) => {
+    const l = localFor(p);
+    return l ? formatLocal(usd, l, pageLang) : pageLang === 'ar' ? ltr(money(usd)) : `US${money(usd)}`;
+  };
+  // Pakistan page: each plan next to its Webx match (only while we are really cheaper).
+  const vsWebx = (p: PlatformPlan) => webxComparison(p, localFor(p));
   const webxMatches = priced.map(vsWebx).filter(c => c != null);
   const webxMin = webxMatches.length ? Math.min(...webxMatches.map(c => Math.min(c.percentLess.monthly, c.percentLess.yearly))) : 0;
   const webxDate = new Date(`${WEBX_CHECKED}T00:00:00Z`).toLocaleDateString(pageLang === 'ar' ? 'ar' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const introPlan = plans.find(p => p.introOfferEnabled && p.introPriceUSD != null && p.introDurationCycles != null);
-  const introText = introPlan ? t.introText(price(introPlan.introPriceUSD!), introPlan.introDurationCycles!) : null;
+  const introText = introPlan ? t.introText(price(introPlan.introPriceUSD!, introPlan), introPlan.introDurationCycles!) : null;
   const feeRangeRaw = gatewayFeeRange(plans);
   const feeRange = feeRangeRaw && pageLang === 'ar' ? ltr(feeRangeRaw) : feeRangeRaw;
   // Each plan shows ITS OWN trial length (admin sets it per plan); a plan without one shows Basic's.
@@ -272,14 +284,14 @@ export function PricingPage() {
                       <>
                         <div className={clsx('min-h-[24px] flex flex-wrap items-center gap-x-2 gap-y-1 text-[#9a988f]', vs ? 'text-[13px]' : 'text-[14px]')}>
                           {vs && <><s className="whitespace-nowrap">{t.webxWas(vs.webxName, rupees(billing === 'annual' ? vs.webx.yearly : vs.webx.monthly))}</s><span className="whitespace-nowrap rounded-md px-2 py-[2px] text-[11.5px] font-bold" style={{ background: '#eaf6ec', color: GREEN }}>{t.webxLess(billing === 'annual' ? vs.percentLess.yearly : vs.percentLess.monthly)}</span></>}
-                          {was != null && <><s>{price(was)}</s><span className="rounded-md px-2 py-[2px] text-[11.5px] font-bold" style={{ background: '#eaf6ec', color: GREEN }}>{t.percentOff(percentOff)}</span></>}
+                          {was != null && <><s>{price(was, plan)}</s><span className="rounded-md px-2 py-[2px] text-[11.5px] font-bold" style={{ background: '#eaf6ec', color: GREEN }}>{t.percentOff(percentOff)}</span></>}
                         </div>
                         <p className="mt-1 flex items-baseline gap-1">
-                          <span className="text-[38px] font-bold tracking-[-0.03em] tabular-nums">{price(now)}</span>
+                          <span className="text-[38px] font-bold tracking-[-0.03em] tabular-nums">{price(now, plan)}</span>
                           <span className="text-[14px]" style={{ color: MUTED }}>{t.perMonth}</span>
                         </p>
                         <p className="min-h-[19px] text-[12.5px] font-semibold" style={{ color: GREEN }}>
-                          {billing === 'annual' ? t.billedYearly(price(yearlyTotal(plan))) : was != null ? t.youSave(price(Math.round((was - now) * 100) / 100)) : ''}
+                          {billing === 'annual' ? t.billedYearly(price(yearlyTotal(plan), plan)) : was != null ? t.youSave(price(Math.round((was - now) * 100) / 100, plan)) : ''}
                         </p>
                         {local && (
                           <p className="mt-0.5 text-[11.5px]" style={{ color: MUTED }}>
@@ -291,8 +303,8 @@ export function PricingPage() {
 
                     {intro && (
                       <div className="mt-3.5 rounded-[10px] px-3 py-2.5 text-[12.5px] leading-[1.5]" style={{ background: '#fdf0ea', color: '#7a3f2a' }}>
-                        <span className="inline-flex items-center gap-1.5 font-bold"><Gift size={13} aria-hidden /> {t.introFirst(plan.introDurationCycles!, price(plan.introPriceUSD!))}</span>
-                        <br />{t.introThen(price(plan.monthlyPriceUSD ?? 0))}
+                        <span className="inline-flex items-center gap-1.5 font-bold"><Gift size={13} aria-hidden /> {t.introFirst(plan.introDurationCycles!, price(plan.introPriceUSD!, plan))}</span>
+                        <br />{t.introThen(price(plan.monthlyPriceUSD ?? 0, plan))}
                       </div>
                     )}
 
@@ -331,9 +343,11 @@ export function PricingPage() {
         </div>
         <p className="mt-6 text-center text-[13px]" style={{ color: MUTED }}>
           {webxMatches.length > 0 && t.webxNote(webxDate)}
-          {local
-            ? t.localNote(local.code, local.ratePerUSD.toFixed(2))
-            : t.usdNote}
+          {fixedPkr
+            ? t.localFixedNote
+            : local
+              ? t.localNote(local.code, local.ratePerUSD.toFixed(2))
+              : t.usdNote}
           <a href="#compare" className="underline underline-offset-4" style={{ color: INK }}>{t.compareAll}</a>
         </p>
       </section>
@@ -398,7 +412,7 @@ export function PricingPage() {
                   <p className="text-[16px] font-semibold leading-[1.4]">{t.quoteOpen}{k.quote}{t.quoteClose}</p>
                   <p className="mt-2 mb-4 flex-1 text-[13px] leading-[1.6]" style={{ color: MUTED }}>{k.body(plan.limits)}</p>
                   <button type="button" onClick={() => onCta(plan)} className="self-start inline-flex items-center gap-1 bg-transparent border-0 p-0 text-[14px] font-semibold cursor-pointer" style={{ color: ACCENT }}>
-                    {t.pickCta(copy(plan).name, price(displayPrice(plan, 'monthly').now))} <ArrowRight size={14} className="rtl:-scale-x-100" aria-hidden />
+                    {t.pickCta(copy(plan).name, price(displayPrice(plan, 'monthly').now, plan))} <ArrowRight size={14} className="rtl:-scale-x-100" aria-hidden />
                   </button>
                 </div>
               );

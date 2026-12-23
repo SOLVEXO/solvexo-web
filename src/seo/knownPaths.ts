@@ -13,7 +13,7 @@ export const APP_ROOTS = new Set([
   'forgot-password', 'help',
   'invoice', 'login', 'maintenance', 'manuals', 'new-password', 'oauth', 'onboard', 'online-store-pakistan',
   'partners', 'pay-invoice', 'pos-for-retail-shops-pakistan', 'pos-software-pakistan', 'pricing', 'privacy-policy',
-  'products', 'register', 'security', 'seller', 'sellers', 'shopify-alternative-pakistan', 'signup', 'solutions',
+  'products', 'refund-policy', 'register', 'return-policy', 'security', 'seller', 'sellers', 'shipping-policy', 'shopify-alternative-pakistan', 'signup', 'solutions',
   'staff-forgot-password', 'staff-invite', 'staff-login', 'staff-reset-password', 'start', 'store', 'terms-of-service',
   'theme-preview', 'themes', 'verify-otp', 'webx-alternative',
 ]);
