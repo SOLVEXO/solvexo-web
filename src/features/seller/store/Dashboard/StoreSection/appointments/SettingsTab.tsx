@@ -7,11 +7,12 @@ import { Button, Card, DateField, Input, Select } from '@/components/comman/ui';
 import { BookingWidgetCard } from './BookingWidgetCard';
 import { SmsReminderCard } from './SmsReminderCard';
 import { GoogleCalendarCard } from './GoogleCalendarCard';
+import { CouponsPanel } from './CouponsPanel';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /** Store-wide booking rules the seller controls: booking without an account, and holidays that close every service at once. */
-export function SettingsTab({ storeId }: { storeId: string }) {
+export function SettingsTab({ storeId, currency = 'USD' }: { storeId: string; currency?: string }) {
   const load = useKeyedLoad<BookingSettings>(() => apiGetBookingSettings(storeId), `booking-settings:${storeId}`);
   if (load.error) return <p role="alert" className="m-0 text-[13px] text-error">{load.error} <button className="underline" onClick={load.retry}>Retry</button></p>;
   if (!load.data) return <p className="m-0 text-[13px] text-slate">Loading…</p>;
@@ -22,6 +23,7 @@ export function SettingsTab({ storeId }: { storeId: string }) {
       <GoogleCalendarCard storeId={storeId} />
       <SmsReminderCard storeId={storeId} initial={!!load.data.smsReminders} />
       <PrivacyCard storeId={storeId} initial={load.data.sensitiveRetentionDays ?? 30} />
+      <CouponsPanel storeId={storeId} currency={currency} />
       <BookingWidgetCard />
     </div>
   );

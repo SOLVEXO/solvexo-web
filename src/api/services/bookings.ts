@@ -12,6 +12,7 @@ export interface BookingAnswer { questionId: string; label: string; answer: stri
 
 export interface ServicePriceOption { id?: string; name: string; price: number; min: number; max: number }
 export type BookingMode = 'slots' | 'departures';
+export type RepeatEvery = 'week' | 'biweek' | 'month';
 /** A kind of room (Single / Double ...): the extra is added once for each such room. */
 export interface RoomType { id?: string; name: string; capacity: number; extra: number }
 export interface BookableService {
@@ -185,6 +186,7 @@ export const apiSetBookingMeetingLink = (storeId: string, id: string, meetingLin
 export interface SellerBookingInput {
   serviceId: string; date: string; startTime: string; customerName: string; customerEmail?: string; customerPhone?: string; providerId?: string;
   locationType?: LocationType; serviceAddress?: InPersonAddress; note?: string; partySize?: number; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; answers?: Record<string, string>; paid?: boolean; repeatWeeks?: number;
+  repeatEvery?: RepeatEvery; couponCode?: string; agentCode?: string; rooms?: { id: string; qty: number }[];
 }
 export const apiSellerCreateBooking = (storeId: string, body: SellerBookingInput) =>
   (client.post(`${base(storeId)}/bookings`, body) as Promise<Wrapped<{ booking: { _id: string }; repeats?: { booked: string[]; skipped: string[] } }>>).then((r) => r.data);
@@ -266,6 +268,15 @@ export const apiRemoveAgent = (storeId: string, id: string) => client.delete(`${
 export const apiAgentsReport = (storeId: string, params: { from?: string; to?: string }) =>
   (client.get(`${base(storeId)}/agents-report`, { params }) as Promise<Wrapped<{ from: string; to: string; agents: AgentReportRow[] }>>).then((r) => r.data);
 export const apiMarkAgentPaid = (storeId: string, id: string, to?: string) => client.patch(`${base(storeId)}/agents/${id}/mark-paid`, { ...(to ? { to } : {}) }) as Promise<unknown>;
+
+// ── Seller: discount codes and gift certificates ─────────────────────────────
+export type CouponKind = 'percent' | 'fixed' | 'certificate';
+export interface BookingCoupon { _id: string; code: string; kind: CouponKind; value: number; balance: number; minPrice: number; maxUses: number; usedCount: number; status: 'active' | 'inactive'; endsAt: string | null; note: string | null }
+export interface CouponInput { kind?: CouponKind; code?: string; value?: number; minPrice?: number; serviceIds?: string[]; maxUses?: number; startsAt?: string | null; endsAt?: string | null; note?: string; recipientEmail?: string; status?: 'active' | 'inactive' }
+export const apiListCoupons = (storeId: string) => (client.get(`${base(storeId)}/coupons`) as Promise<Wrapped<BookingCoupon[]>>).then((r) => r.data ?? []);
+export const apiCreateCoupon = (storeId: string, body: CouponInput) => client.post(`${base(storeId)}/coupons`, body) as Promise<unknown>;
+export const apiUpdateCoupon = (storeId: string, id: string, body: CouponInput) => client.patch(`${base(storeId)}/coupons/${id}`, body) as Promise<unknown>;
+export const apiRemoveCoupon = (storeId: string, id: string) => client.delete(`${base(storeId)}/coupons/${id}`) as Promise<unknown>;
 
 // ── Customer: manage one booking through the link in the email (no login) ────
 export interface ManagedBooking {
@@ -349,7 +360,7 @@ export const apiBookAppointment = (
   storeId: string,
   body: {
     serviceId: string; date: string; startTime: string; locationType?: LocationType; serviceAddress?: InPersonAddress; buyerNote?: string; packagePurchaseId?: string; providerId?: string;
-    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; departureId?: string; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[]; agentCode?: string; rooms?: { id: string; qty: number }[];
+    answers?: Record<string, string>; acceptPolicy?: boolean; partySize?: number; departureId?: string; options?: { id: string; qty: number }[]; people?: Record<string, string>[]; addonIds?: string[]; phone?: string; repeatWeeks?: number; extraServiceIds?: string[]; agentCode?: string; rooms?: { id: string; qty: number }[]; couponCode?: string; repeatEvery?: RepeatEvery;
   },
 ) => client.post('/api/bookings/book', { ...body, storeId }) as Promise<Wrapped<{ booking: { _id: string; status: string }; repeats?: { booked: string[]; skipped: string[] }; extras?: { booked: string[]; skipped: string[] }; awaitingAdvance?: boolean; manageToken?: string }>>;
 export interface MyBooking extends Omit<BookingRow, 'serviceName' | 'buyer'> { service?: { name: string } | null }
@@ -518,8 +529,8 @@ export const apiBookingRefundReturned = (storeId: string, id: string) => client.
 
 // ── Customer: the exact price of a choice (rules applied by the server) ──────
 export interface BookingQuote {
-  currency: string; party: number; roomExtra?: number; subtotal: number; total: number; advance: number; balance: number;
+  currency: string; party: number; roomExtra?: number; couponDiscount?: number; couponError?: string | null; subtotal: number; total: number; advance: number; balance: number;
   adjustments: { id: string; label: string; amount: number }[];
 }
-export const apiQuoteBooking = (storeId: string, serviceId: string, body: { date?: string; startTime?: string; options?: { id: string; qty: number }[]; partySize?: number; addonIds?: string[]; departureId?: string; rooms?: { id: string; qty: number }[] }) =>
+export const apiQuoteBooking = (storeId: string, serviceId: string, body: { date?: string; startTime?: string; options?: { id: string; qty: number }[]; partySize?: number; addonIds?: string[]; departureId?: string; rooms?: { id: string; qty: number }[]; couponCode?: string }) =>
   (client.post(`/api/bookings/public/${storeId}/services/${serviceId}/quote`, body) as Promise<Wrapped<BookingQuote>>).then((r) => r.data);

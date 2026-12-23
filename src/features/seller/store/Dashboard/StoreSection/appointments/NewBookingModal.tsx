@@ -31,6 +31,9 @@ export function NewBookingModal({ storeId, services, providers, onClose, onCreat
   const [location, setLocation] = useState<LocationType | ''>('');
   const [address, setAddress] = useState({ addressLine1: '', city: '', phone: '' });
   const [repeat, setRepeat] = useState('0');
+  const [repeatEvery, setRepeatEvery] = useState<'week' | 'biweek' | 'month'>('week');
+  const [couponCode, setCouponCode] = useState('');
+  const [agentCode, setAgentCode] = useState('');
   const [paid, setPaid] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,7 +53,8 @@ export function NewBookingModal({ storeId, services, providers, onClose, onCreat
         serviceId, date: pick.date, startTime: pick.startTime, customerName: name.trim(), ...(email.trim() ? { customerEmail: email.trim() } : {}), ...(phone.trim() ? { customerPhone: phone.trim() } : {}),
         ...(providerId ? { providerId } : {}), locationType: loc, ...(loc === 'customer_address' ? { serviceAddress: { addressLine1: address.addressLine1.trim(), city: address.city.trim(), phone: address.phone.trim() } } : {}),
         ...(note.trim() ? { note: note.trim() } : {}), ...(service.priceOptions?.length ? { options: service.priceOptions.map((o) => ({ id: o.id ?? '', qty: qtyOf(o) })) } : { partySize: Math.max(1, Number(party) || 1) }), ...(addonIds.length ? { addonIds } : {}),
-        paid, ...(Number(repeat) > 1 ? { repeatWeeks: Number(repeat) } : {}),
+        paid, ...(Number(repeat) > 1 ? { repeatWeeks: Number(repeat), repeatEvery } : {}),
+        ...(couponCode.trim() ? { couponCode: couponCode.trim() } : {}), ...(agentCode.trim() ? { agentCode: agentCode.trim() } : {}),
       });
       const skipped = r.repeats?.skipped.length ?? 0;
       toast.success(skipped ? `Booked. ${skipped} repeat week(s) skipped because the time was taken: ${r.repeats?.skipped.join(', ')}` : 'Appointment booked');
@@ -109,9 +113,18 @@ export function NewBookingModal({ storeId, services, providers, onClose, onCreat
           <label className="flex flex-col gap-1 text-[12px]">Repeat
             <Select value={repeat} onChange={(e) => setRepeat(e.target.value)}>
               <option value="0">Just this once</option>
-              {[2, 3, 4, 6, 8, 12].map((n) => <option key={n} value={n}>Every week for {n} weeks</option>)}
+              {[2, 3, 4, 6, 8, 12].map((n) => <option key={n} value={n}>{n} times</option>)}
             </Select>
           </label>
+          {Number(repeat) > 1 && (
+            <label className="flex flex-col gap-1 text-[12px]">Repeat how often
+              <Select value={repeatEvery} onChange={(e) => setRepeatEvery(e.target.value as 'week' | 'biweek' | 'month')}>
+                <option value="week">Every week</option><option value="biweek">Every 2 weeks</option><option value="month">Every month</option>
+              </Select>
+            </label>
+          )}
+          <Input label="Discount code or gift certificate (optional)" value={couponCode} maxLength={30} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} />
+          <Input label="Agent code (optional)" value={agentCode} maxLength={30} onChange={(e) => setAgentCode(e.target.value.toUpperCase())} />
           <label className="flex items-center gap-2"><input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} /> The client has already paid in full</label>
           <Input label="Note (optional)" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
           {err && <p role="alert" className="m-0 text-error">{err}</p>}
