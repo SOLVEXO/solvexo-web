@@ -1,5 +1,5 @@
 ﻿import '@/features/storefront-themes/editorThemes';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { Modal } from '@/components/comman/ui';
 import { SECTION_META, SECTION_META_BY_TYPE } from './sectionRegistry';
@@ -140,13 +140,20 @@ const blocksOrSample = (type: string, blocks: { type: string; settings: Record<s
 /** Shown while a preview is being drawn (no wireframe drawings: the picture is always the real section). */
 function LoadingNote() { return <span className="block w-full text-center text-[11.5px] text-slate">Loading preview…</span>; }
 
+/** Every card in the picker shows its preview in a box of the same size (a tall section is cut off, a short one sits at the top). */
+const CARD_PREVIEW_HEIGHT = 210;
+function PreviewFrame({ children }: { children: ReactNode }) {
+  return <div className="w-full shrink-0 overflow-hidden rounded-md bg-white" style={{ height: CARD_PREVIEW_HEIGHT }}>{children}</div>;
+}
+
 /** Real preview of a preset in the store's theme. */
-function PresetPreview({ preset }: { preset: (typeof SECTION_PRESETS)[number] }) {
+function PresetPreview({ preset, frame = true }: { preset: (typeof SECTION_PRESETS)[number]; frame?: boolean }) {
   const sections = useMemo(() => {
     const built = preset.build();
     return [{ type: preset.type, settings: { ...SECTION_META_BY_TYPE[preset.type].defaultSettings, ...built.settings }, blocks: blocksOrSample(preset.type, built.blocks) }];
   }, [preset]);
-  return <SectionPreviewCard sections={sections} fallback={<LoadingNote />} />;
+  const card = <SectionPreviewCard sections={sections} fallback={<LoadingNote />} />;
+  return frame ? <PreviewFrame>{card}</PreviewFrame> : card;
 }
 
 export function AddSectionModal({
@@ -315,9 +322,9 @@ export function AddSectionModal({
           {category === 'all' && recentRow}
           {presets.length === 0 && <p role="status" className="text-[13px] text-slate py-6 text-center">No designs match.</p>}
           <PreviewHost theme={previewTheme} themeId={layoutThemeId} height="max(340px, min(760px, calc(100vh - 330px)))">
-          <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', alignItems: 'start' }}>
+          <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))' }}>
             {presets.map(p => (
-              <div key={p.id} className="relative">
+              <div key={p.id} className="relative h-full">
               <button type="button" onClick={() => pickPreset(p.id)}
                 className="flex h-full w-full flex-col gap-2 p-2 rounded-xl border border-bone bg-[#faf8f4] text-left cursor-pointer transition-colors hover:border-brand-orange/50">
                 <PresetPreview preset={p} />
@@ -348,7 +355,7 @@ export function AddSectionModal({
                     <span className="text-[11px] text-slate shrink-0">{l.build ? l.build().length : kinds.length} sections</span>
                   </span>
                   <span className="text-[11.5px] text-slate leading-snug">{l.description}</span>
-                  <span className="grid grid-cols-2 gap-2">{kinds.slice(0, 4).map((p, i) => <PresetPreview key={i} preset={p!} />)}</span>
+                  <span className="grid grid-cols-2 gap-2">{kinds.slice(0, 4).map((p, i) => <PresetPreview key={i} preset={p!} frame={false} />)}</span>
                 </button>
                 </div>
               );
@@ -370,7 +377,7 @@ export function AddSectionModal({
           {allGroup === 'all' && <>{recentRow}{suggestedRow}</>}
           {pickable.length === 0 && customDefs.length === 0 && <p role="status" className="text-[13px] text-slate py-6 text-center">No sections match &ldquo;{query}&rdquo;.</p>}
           <PreviewHost theme={previewTheme} themeId={layoutThemeId} height="max(340px, min(760px, calc(100vh - 330px)))">
-          <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', alignItems: 'start' }}>
+          <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))' }}>
             {(allGroup === 'all' || allGroup === 'theme') && customDefs.flatMap(def => [
               // a section that ships ready-made designs is offered through them: the bare version would start as a blank box
               ...((def.presets?.length ? [] : [{ def, preset: undefined as ThemeCustomSectionPreset | undefined }])),
@@ -382,12 +389,12 @@ export function AddSectionModal({
               const input: PreviewSectionInput[] = [{ type: built.type, settings: built.settings, blocks: built.blocks as PreviewSectionInput['blocks'] }];
               const add = () => { onPick([newCustomSection(def, preset)]); onClose(); };
               return (
-                <div key={preset ? `${def.key}:${preset.id}` : def.key} className="relative">
+                <div key={preset ? `${def.key}:${preset.id}` : def.key} className="relative h-full">
                   <button type="button" onClick={add}
                     className="flex h-full w-full flex-col gap-2 p-2 rounded-xl border border-bone bg-[#faf8f4] text-left cursor-pointer transition-colors hover:border-brand-orange/50">
                     {previewTheme
-                      ? <SectionPreviewCard sections={input} fallback={<LoadingNote />} />
-                      : <span className="flex items-center gap-2 rounded-md border border-bone bg-white px-3" style={{ minHeight: 78 }}><meta.Icon size={18} style={{ color: meta.color }} /><span className="text-[11px] text-slate">{title}</span></span>}
+                      ? <PreviewFrame><SectionPreviewCard sections={input} fallback={<LoadingNote />} /></PreviewFrame>
+                      : <span className="flex items-center gap-2 rounded-md border border-bone bg-white px-3" style={{ height: CARD_PREVIEW_HEIGHT }}><meta.Icon size={18} style={{ color: meta.color }} /><span className="text-[11px] text-slate">{title}</span></span>}
                     <span className="px-0.5">
                       <span className="block text-[13px] font-bold text-charcoal">{title}</span>
                       <span className="block text-[11.5px] text-slate leading-snug">{preset ? preset.description : meta.description}</span>
@@ -403,16 +410,16 @@ export function AddSectionModal({
               const noLive = NO_LIVE_PREVIEW[meta.type];
               const input: PreviewSectionInput[] = [{ type: meta.type, settings: { ...meta.defaultSettings, ...typeStart(meta.type) }, blocks: sampleBlocks(meta.type) }];
               return (
-                <div key={meta.type} className="relative">
+                <div key={meta.type} className="relative h-full">
                 <button
                   type="button"
                   onClick={() => pickType(meta.type)}
-                  className="flex w-full flex-col gap-2 p-2 rounded-xl border border-bone bg-[#faf8f4] text-left cursor-pointer transition-colors hover:border-brand-orange/50"
+                  className="flex h-full w-full flex-col gap-2 p-2 rounded-xl border border-bone bg-[#faf8f4] text-left cursor-pointer transition-colors hover:border-brand-orange/50"
                 >
-                  {noLive ? <span className="flex items-center gap-2 rounded-md border border-bone bg-white px-3 text-[11.5px] text-slate leading-snug" style={{ minHeight: 78 }}><meta.Icon size={18} style={{ color: meta.color }} className="shrink-0" />{noLive}</span>
+                  {noLive ? <span className="flex items-center gap-2 rounded-md border border-bone bg-white px-3 text-[11.5px] text-slate leading-snug" style={{ height: CARD_PREVIEW_HEIGHT }}><meta.Icon size={18} style={{ color: meta.color }} className="shrink-0" />{noLive}</span>
                     : previewTheme
-                    ? <SectionPreviewCard sections={input} fallback={mini} />
-                    : <span className="flex items-center bg-white rounded-md border border-bone" style={{ minHeight: 78 }}>{mini}</span>}
+                    ? <PreviewFrame><SectionPreviewCard sections={input} fallback={mini} /></PreviewFrame>
+                    : <span className="flex items-center bg-white rounded-md border border-bone" style={{ height: CARD_PREVIEW_HEIGHT }}>{mini}</span>}
                   <span className="px-0.5">
                     <span className="block text-[13px] font-bold text-charcoal">{cat?.name ?? meta.label}</span>
                     <span className="block text-[11.5px] text-slate leading-snug">{cat?.when ?? meta.description}</span>
