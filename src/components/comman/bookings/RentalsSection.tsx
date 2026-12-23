@@ -20,6 +20,7 @@ function RentalCard({ storeId, s }: { storeId: string; s: PublicBookableService 
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [done, setDone] = useState<string | null>(null);
+  const [pay, setPay] = useState<'card' | 'pickup'>('pickup');
   const units = s.rentalUnits ?? 1;
 
   useEffect(() => {
@@ -35,7 +36,9 @@ function RentalCard({ storeId, s }: { storeId: string; s: PublicBookableService 
   async function rent() {
     setBusy(true); setErr('');
     try {
-      const r = await apiRent(storeId, s._id, { from, to, quantity: Math.max(1, Number(qty) || 1), ...f });
+      const card = pay === 'card' && !!quote?.cardAvailable;
+      const r = await apiRent(storeId, s._id, { from, to, quantity: Math.max(1, Number(qty) || 1), ...f, payment: card ? 'card' : 'pickup' });
+      if (card && r.checkoutUrl) { window.location.assign(r.checkoutUrl); return; }
       setDone(window.location.pathname + '?manage=' + r.manageToken);
     } catch (e) { setErr(errorMessage(e, ts('bkr2.err_rent', 'Could not book this rental.'))); } finally { setBusy(false); }
   }
@@ -62,8 +65,15 @@ function RentalCard({ storeId, s }: { storeId: string; s: PublicBookableService 
           <label className="flex flex-col gap-1 text-xs">{ts('bkq2.email', 'Email')}<input className={field} style={border} type="email" maxLength={200} value={f.customerEmail} onChange={(e) => setF({ ...f, customerEmail: e.target.value })} /></label>
           <label className="flex flex-col gap-1 text-xs">{ts('bkr2.phone', 'Phone')}<input className={field} style={border} maxLength={30} value={f.customerPhone} onChange={(e) => setF({ ...f, customerPhone: e.target.value })} /></label>
           <label className="flex flex-col gap-1 text-xs">{ts('bkr2.note', 'Note (optional)')}<input className={field} style={border} maxLength={500} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
+          {quote?.cardAvailable && (
+            <fieldset className="col-span-full m-0 flex flex-col gap-1 border-0 p-0 text-sm">
+              <legend className="mb-1 text-xs">{ts('bkr3.pay', 'How do you want to pay?')}</legend>
+              <label className="flex items-center gap-2"><input type="radio" name={'pay-' + s._id} checked={pay === 'card'} onChange={() => setPay('card')} />{ts('bkr3.card', 'Pay by card now')}</label>
+              <label className="flex items-center gap-2"><input type="radio" name={'pay-' + s._id} checked={pay === 'pickup'} onChange={() => setPay('pickup')} />{ts('bkr3.pickup', 'Pay at pickup')}</label>
+            </fieldset>
+          )}
           {err && <p role="alert" className="col-span-full m-0 text-sm">{err}</p>}
-          <button type="button" className="col-span-full rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-50" style={border} disabled={busy || !quote} onClick={() => void rent()}>{ts('bkr2.confirm', 'Confirm rental (you pay the store directly)')}</button>
+          <button type="button" className="col-span-full rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-50" style={border} disabled={busy || !quote} onClick={() => void rent()}>{pay === 'card' && quote?.cardAvailable ? ts('bkr3.go_pay', 'Continue to payment') : ts('bkr2.confirm', 'Confirm rental (you pay the store directly)')}</button>
         </div>
       )}
     </li>
