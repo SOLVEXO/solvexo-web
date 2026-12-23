@@ -49,7 +49,7 @@ export function SvcFooter() {
 
   return (
     <>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && <SvcSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition !== 'below' && <SvcSectionRenderer sections={theme?.footer?.sections ?? []} />}
       <footer className="sv-footer" style={{ fontFamily: t.fonts.body }}>
       <div className="sv-foot-card" style={{ background: bg, color: fg, maxWidth: t.layout.maxWidth }}>
         {t.bookButton && t.footerCta && (
@@ -98,6 +98,7 @@ export function SvcFooter() {
         )}
       </div>
       </footer>
+      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition === 'below' && <SvcSectionRenderer sections={theme?.footer?.sections ?? []} />}
     </>
   );
 }

@@ -40,7 +40,7 @@ export function LedupFooter() {
 
   return (
     <>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && <LedupSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition !== 'below' && <LedupSectionRenderer sections={theme?.footer?.sections ?? []} />}
       <footer className="w-full pt-16" style={{ fontFamily: t.fonts.body }}>
         <div className="ld-footer-wrapper" data-ld-dark style={{ color: fg, ...(opts.bgColor ? { background: opts.bgColor } : {}) }}>
           {t.footerVideo && <video src={t.footerVideo} autoPlay muted loop playsInline aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-70" />}
@@ -63,6 +63,7 @@ export function LedupFooter() {
           </div>
         </div>
       </footer>
+      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition === 'below' && <LedupSectionRenderer sections={theme?.footer?.sections ?? []} />}
     </>
   );
 }

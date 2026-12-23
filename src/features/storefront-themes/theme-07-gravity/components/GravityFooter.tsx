@@ -54,7 +54,7 @@ export function GravityFooter() {
 
   return (
     <>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && <GravitySectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition !== 'below' && <GravitySectionRenderer sections={theme?.footer?.sections ?? []} />}
       <footer className="gx-ft" style={{ background: fc.bgImage ? `linear-gradient(rgba(0,0,0,${fc.overlay / 100}),rgba(0,0,0,${fc.overlay / 100})), url(${fc.bgImage}) center / cover, ${band}` : band, color: bandInk, fontFamily: t.fonts.body }}>
         <div className="gx-ft-in">
           {(topLinks.length > 0 || socials.length > 0) && (
@@ -97,6 +97,7 @@ export function GravityFooter() {
         </div>
         <div className="gx-ft-mark" aria-hidden>{fc.bottomLogo ? <img src={fc.bottomLogo} alt="" style={{ width: '100%', maxWidth: 1600, display: 'block', margin: '0 auto' }} /> : <bdi>{store.name}</bdi>}</div>
       </footer>
+      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition === 'below' && <GravitySectionRenderer sections={theme?.footer?.sections ?? []} />}
     </>
   );
 }

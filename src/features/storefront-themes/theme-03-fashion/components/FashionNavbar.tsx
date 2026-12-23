@@ -178,6 +178,7 @@ export function FashionNavbar() {
 
   return (
     <>
+      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition === 'above' && <FashionSectionRenderer sections={header?.sections ?? []} />}
       {o.topBar && <HeaderTopBar bar={o.topBar} fallbackBg={t.colors.ink} fallbackColor={t.colors.bg} fontFamily={t.fonts.body} maxWidth={t.layout.maxWidth} padX={t.layout.containerPadX} />}
       <header className="relative" ref={el => scroll.attach(el)} data-sx-header={scope} style={{ ...scroll.style, background: headerBg, color: fg, borderBottom: o.showDivider && !(transparent && scroll.clear) ? `1px solid ${t.colors.border}` : '1px solid transparent', fontFamily: t.fonts.body, backdropFilter: o.stickyMode !== 'off' ? 'saturate(1.4) blur(10px)' : undefined }}>
         <style>{headerNavCss(scope, { ...o, navHoverStyle: o.navHoverStyle === 'pill' ? 'none' : o.navHoverStyle }) + maisonNoLinkNavCss(scope, o) + headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk }) + BLOCK_STYLE_CSS}</style>
@@ -308,7 +309,7 @@ export function FashionNavbar() {
           </div>
         )}
       </header>
-      {(header?.sections?.length ?? 0) > 0 && <FashionSectionRenderer sections={header?.sections ?? []} />}
+      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition !== 'above' && <FashionSectionRenderer sections={header?.sections ?? []} />}
 
       <FashionMobileNav
         open={mobileOpen} onClose={() => setMobileOpen(false)} storeName={store.name} brand={solidUrl ? <img src={solidUrl} alt={store.name} className={solidLogo.className} style={solidLogo.style} /> : wordmark}

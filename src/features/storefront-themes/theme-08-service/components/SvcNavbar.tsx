@@ -337,12 +337,13 @@ export function SvcNavbar() {
 
   return (
     <>
+      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition === 'above' && <SvcSectionRenderer sections={header?.sections ?? []} />}
       {t.topBar && bar && <TopBar bar={bar} />}
       <header ref={el => scroll.attach(el)} className="sv-header" data-clear={clearNow ? '1' : undefined} style={{ ...scroll.style, color: paint.fg, fontFamily: t.fonts.body, ...(o.bgColor && !clearNow ? { background: o.bgColor } : null) }}>
       <style>{headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk })}</style>
         <div className={tall ? 'sv-dock sv-dock-tall' : 'sv-dock'} style={{ maxWidth: t.layout.maxWidth, position: 'relative', ...(o.bgColor && !clearNow ? { background: o.bgColor } : null) }}>{rows}{hd.zones}</div>
       </header>
-      {(header?.sections?.length ?? 0) > 0 && <SvcSectionRenderer sections={header?.sections ?? []} />}
+      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition !== 'above' && <SvcSectionRenderer sections={header?.sections ?? []} />}
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} items={items} logo={solidUrl ? <img src={solidUrl} alt={store.name} className={solidLogo.className} style={solidLogo.style} /> : wordmark} accountTo={accountTo} wishlistCount={wishlistCount} />
     </>
   );

@@ -56,7 +56,7 @@ export function FashionFooter() {
 
   return (
     <>
-    {(theme?.footer?.sections?.length ?? 0) > 0 && <FashionSectionRenderer sections={theme?.footer?.sections ?? []} />}
+    {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition !== 'below' && <FashionSectionRenderer sections={theme?.footer?.sections ?? []} />}
     <footer style={{ padding: full ? 0 : `0 ${t.layout.containerPadX} 24px`, fontFamily: t.fonts.body, background: full ? bg : t.colors.bg }}>
       <div className="mx-auto overflow-hidden" style={{ maxWidth: full ? undefined : t.layout.maxWidth, background: bg, color: fg, borderRadius: full ? 0 : t.sectionRadiusPx }}>
         <div className="mx-auto" style={{ maxWidth: full ? t.layout.maxWidth : undefined }}>
@@ -101,6 +101,7 @@ export function FashionFooter() {
         </div>
       </div>
     </footer>
+      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition === 'below' && <FashionSectionRenderer sections={theme?.footer?.sections ?? []} />}
     </>
   );
 }

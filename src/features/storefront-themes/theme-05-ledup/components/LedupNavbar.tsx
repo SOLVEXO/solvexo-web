@@ -87,6 +87,7 @@ export function LedupNavbar() {
 
   return (
     <>
+      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition === 'above' && <div style={{ paddingTop: 0 }}><LedupSectionRenderer sections={header?.sections ?? []} /></div>}
       {o.topBar && (
         <ChromeTopStrip bar={o.topBar} fallbackBg={ledupTheme.colors.dark} fallbackColor={ledupTheme.colors.darkInk}
           fontFamily={ledupTheme.fonts.body} maxWidth={ledupTheme.layout.maxWidth} padX={ledupTheme.layout.containerPadX} radius="20px"
@@ -179,7 +180,7 @@ export function LedupNavbar() {
           </div>
         )}
       </header>
-      {(header?.sections?.length ?? 0) > 0 && <div style={{ paddingTop: 96 }}><LedupSectionRenderer sections={header?.sections ?? []} /></div>}
+      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition !== 'above' && <div style={{ paddingTop: 96 }}><LedupSectionRenderer sections={header?.sections ?? []} /></div>}
     </>
   );
 }

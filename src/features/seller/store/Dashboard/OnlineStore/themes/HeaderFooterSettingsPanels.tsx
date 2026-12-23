@@ -294,6 +294,14 @@ export function HeaderSettingsPanel({ header, onChange, logoSlot, supports = [],
             </Select>
           </label>
         )}
+        <label className="flex flex-col gap-1">
+          <span className="text-[11.5px] text-charcoal">Header sections</span>
+          <Select value={header.sectionsPosition ?? 'below'} onChange={e => set({ sectionsPosition: e.target.value as 'above' | 'below' })}>
+            <option value="below">Below the header bar</option>
+            <option value="above">Above the header bar</option>
+          </Select>
+          <span className="text-[11px] text-slate">Where the sections you add to the header are shown.</span>
+        </label>
         {can('iconsPosition') && (
           <label className="flex flex-col gap-1">
             <span className="text-[11.5px] text-charcoal">Icons position</span>
@@ -718,6 +726,14 @@ export function FooterSettingsPanel({ footer, onChange, storeId, pageOptions, su
           <SwitchRow label="Policy links" hint="Links to your Privacy, Refund, Shipping and Terms pages." checked={footer.showPolicyLinks !== false} onChange={v => set({ showPolicyLinks: v })} />
         )}
         {can('currency') && <SwitchRow label="Country / currency selector" hint="Shows only when you have 2 or more countries in Markets. The currency follows the country." checked={footer.showCurrency === true} onChange={v => set({ showCurrency: v })} />}
+        <label className="flex flex-col gap-1">
+          <span className="text-[11.5px] text-charcoal">Footer sections</span>
+          <Select value={footer.sectionsPosition ?? 'above'} onChange={e => set({ sectionsPosition: e.target.value as 'above' | 'below' })}>
+            <option value="above">Above the footer</option>
+            <option value="below">Below the footer</option>
+          </Select>
+          <span className="text-[11px] text-slate">Where the sections you add to the footer are shown.</span>
+        </label>
         {can('backToTop') && <SwitchRow label="“Back to top” link" checked={footer.showBackToTop === true} onChange={v => set({ showBackToTop: v })} />}
         {can('poweredBy') && <SwitchRow label="“Powered by Solvexo” link" hint="Shown in the bottom bar. Turn it off to hide it — on every plan." checked={footer.showPoweredBy !== false} onChange={v => set({ showPoweredBy: v })} />}
         {can('poweredBy') && footer.showPoweredBy !== false && (
