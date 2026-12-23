@@ -6,6 +6,8 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicHomePage, apiGetPublicStorePage, apiPublicPageMayExist } from '@/api/services/storePages';
 import { useLocalize } from '@/hooks/useLocalize';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
+import { descriptionFromSections } from '../../core/seo/pageText';
+import { PageTitleH1 } from '../../core/seo/PageTitleH1';
 import { useJsonLd } from '../../core/hooks/useJsonLd';
 import { useLoad } from '../../core/pageHooks';
 import { siteOrigin } from '@/utils/siteOrigin';
@@ -59,14 +61,19 @@ export function FreshcartCustomPage({ slug }: { slug?: string } = {}) {
   );
 
   const page = data ? localize.page(data) : null;
-  useStorefrontSeo({ exact: !!page?.seo?.metaTitle, title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription, image: page?.seo?.ogImage });
+  useStorefrontSeo({ exact: !!page?.seo?.metaTitle, title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription || page?.seo?.metaDesc || descriptionFromSections(page?.sections), image: page?.seo?.ogImage, noindex: page?.seo?.noindex });
 
   if (loading) return <FreshcartBox><FreshcartSkeleton h={240} rows={2} /></FreshcartBox>;
   if (error) return <FreshcartBox><FreshcartError message={ts('pg.we_couldn_t_load_this_page', "We couldn't load this page.")} onRetry={retry} /></FreshcartBox>;
   if (!page) return <FreshcartNotFoundPage />;
 
   // Same as the other themes: the page is made only of the seller's sections (no automatic title above them).
-  return <FreshcartSectionRenderer sections={page.sections ?? []} />;
+  return (
+    <>
+      <PageTitleH1 title={page.title} sections={page.sections} />
+      <FreshcartSectionRenderer sections={page.sections ?? []} />
+    </>
+  );
 }
 
 export function FreshcartNotFoundPage() {

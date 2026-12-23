@@ -108,7 +108,7 @@ export function TechSearchPage() {
   const vendor = (params.get('filter.p.vendor') ?? '').trim();
   const { store } = useStorefront();
   const { before, after } = splitAround(useTemplateSections(store.storeId, 'page', 'search'), 'search_results');
-  useStorefrontSeo({ title: vendor && !q ? vendor : q ? ts('pg.search_q', 'Search: {{q}}', { q }) : ts('nav.allProducts', 'All products'), noindex: !!q });
+  useStorefrontSeo({ title: vendor && !q ? vendor : q ? ts('pg.search_q', 'Search: {{q}}', { q }) : ts('nav.allProducts', 'All products'), noindex: true });
   return (
     <>
       {before.length > 0 && <TechSectionRenderer sections={before} />}
