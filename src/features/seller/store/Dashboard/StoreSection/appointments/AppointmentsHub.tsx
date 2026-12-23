@@ -31,6 +31,7 @@ import { PriceOptionsField, rowsFromOptions, optionsFromRows, type PriceOptionRo
 import { RoomTypesField, roomRowsFrom, roomTypesFrom, type RoomRow } from './RoomTypesField';
 import { ServiceAreasField, areaRowsFrom, areasFrom, type AreaRow } from './ServiceAreasField';
 import { JobModal } from './JobModal';
+import { TodayTab } from './TodayTab';
 import { apiSetRentalDeposit } from '@/api/services/bookings';
 import { QuotesTab } from './QuotesTab';
 import { StaffAssignFields, BLANK_STAFF_ASSIGN, staffAssignFrom, staffAssignInput, type StaffAssignValue } from './StaffAssignFields';
@@ -550,9 +551,9 @@ function BookingsTab({ storeId }: { storeId: string }) {
 export default function AppointmentsHub() {
   const { storeId, store } = useStoreWorkspace();
   // The tab is in the URL (?tab=settings). Coming back from Google's sign-in (?google=...) lands on Settings.
-  const [tab, setTab] = useUrlTab<'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'quotes' | 'packages' | 'reports' | 'team' | 'reviews' | 'settings'>(
+  const [tab, setTab] = useUrlTab<'today' | 'services' | 'calendar' | 'bookings' | 'clients' | 'waitlist' | 'quotes' | 'packages' | 'reports' | 'team' | 'reviews' | 'settings'>(
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('google') ? 'settings' : 'services',
-    { allowed: ['services', 'calendar', 'bookings', 'clients', 'waitlist', 'quotes', 'packages', 'reports', 'team', 'reviews', 'settings'] },
+    { allowed: ['today', 'services', 'calendar', 'bookings', 'clients', 'waitlist', 'quotes', 'packages', 'reports', 'team', 'reviews', 'settings'] },
   );
   const currency = store?.baseCurrency ?? 'USD';
   const toast = useToast();
@@ -567,10 +568,10 @@ export default function AppointmentsHub() {
       <StorePageHeader title="Appointments" subtitle="Services clients can book: consultations, coaching, visits"
         actions={<><Button size="sm" variant="outline" onClick={() => void copyFeed()}>Sync to my calendar</Button><Button size="sm" disabled={!lists.data} onClick={() => setCreating(true)}>New appointment</Button></>} />
       <div className="flex flex-col gap-4 px-4 pt-5 pb-10 lg:px-7">
-        <TabBar tabs={[{ id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'quotes', label: 'Quotes' }, { id: 'packages', label: 'Packages' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }, { id: 'reviews', label: 'Reviews' }, { id: 'settings', label: 'Settings' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
+        <TabBar tabs={[{ id: 'today', label: 'Today' }, { id: 'services', label: 'Services' }, { id: 'calendar', label: 'Calendar' }, { id: 'bookings', label: 'Bookings' }, { id: 'clients', label: 'Clients' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'quotes', label: 'Quotes' }, { id: 'packages', label: 'Packages' }, { id: 'reports', label: 'Reports' }, { id: 'team', label: 'Team' }, { id: 'reviews', label: 'Reviews' }, { id: 'settings', label: 'Settings' }]} active={tab} onChange={(id) => setTab(id as typeof tab)} />
         {creating && lists.data && <NewBookingModal storeId={storeId} services={lists.data.services} providers={lists.data.providers} onClose={() => setCreating(false)} onCreated={() => setRefresh((n) => n + 1)} />}
         <div key={refresh} className="contents">
-        {tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'reviews' ? <ReviewsTab storeId={storeId} /> : tab === 'settings' ? <SettingsTab storeId={storeId} currency={currency} /> : tab === 'clients' ? <ClientsTab storeId={storeId} currency={currency} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'quotes' ? <QuotesTab storeId={storeId} /> : tab === 'packages' ? <PackagePurchasesTab storeId={storeId} currency={currency} /> : tab === 'reports' ? <ReportsTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
+        {tab === 'today' ? <TodayTab storeId={storeId} /> : tab === 'services' ? <ServicesTab storeId={storeId} currency={currency} /> : tab === 'calendar' ? <CalendarTab storeId={storeId} /> : tab === 'team' ? <StaffTab storeId={storeId} /> : tab === 'reviews' ? <ReviewsTab storeId={storeId} /> : tab === 'settings' ? <SettingsTab storeId={storeId} currency={currency} /> : tab === 'clients' ? <ClientsTab storeId={storeId} currency={currency} /> : tab === 'waitlist' ? <WaitlistTab storeId={storeId} /> : tab === 'quotes' ? <QuotesTab storeId={storeId} /> : tab === 'packages' ? <PackagePurchasesTab storeId={storeId} currency={currency} /> : tab === 'reports' ? <ReportsTab storeId={storeId} currency={currency} /> : <BookingsTab storeId={storeId} />}
         </div>
       </div>
     </>
