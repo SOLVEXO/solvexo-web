@@ -448,6 +448,11 @@ export function apiExportProductsCsv(storeId: string) {
   });
 }
 
+/** GET /api/products/store-products/:storeId/digital-export — the digital products in the same columns the digital import reads. */
+export function apiExportDigitalProductsCsv(storeId: string) {
+  return client.get<never, Blob>(`/api/products/store-products/${storeId}/digital-export`, { responseType: 'blob' });
+}
+
 // ── Variant CRUD (physical products only, seller-owned) ────────────────────────
 // Add/edit/remove a variant after the product already exists — used by the
 // "Manage Variants" section on the Edit Product page. Creation of the first
