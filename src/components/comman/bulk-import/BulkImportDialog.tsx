@@ -7,6 +7,7 @@ import {
   apiGetImportTemplateXlsx,
   apiPreviewBulkImport,
   apiRunBulkImport,
+  apiGetBulkImportJob,
   type BulkImportData,
   type BulkTemplate,
 } from '@/api/services/bulkImport';
@@ -55,6 +56,8 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
   const [simpleTemplate, setSimpleTemplate] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  /** Set while a big file is imported in the background. */
+  const [background, setBackground] = useState<{ total: number; seconds: number } | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [preview, setPreview] = useState<BulkImportData | null>(null);
   const [error, setError] = useState('');
@@ -121,18 +124,40 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
     }
   };
 
+  /** A big file runs as a background job on the server: ask every 2 s until it is finished, then show the normal result. */
+  const waitForBackgroundImport = async (jobId: string, total: number): Promise<BulkImportData> => {
+    const started = Date.now();
+    setBackground({ total, seconds: 0 });
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 2000));
+      setBackground({ total, seconds: Math.round((Date.now() - started) / 1000) });
+      let job;
+      try { job = (await apiGetBulkImportJob(basePath, jobId)).data; } catch { continue; } // a short network blip: keep asking
+      if (job.status === 'failed') throw new Error(job.error || 'The import could not be completed. Please try again.');
+      if (job.status !== 'done') continue;
+      const failed = (job.failedRows ?? []).map((f) => ({ row: f.row, error: f.error, values: f.values ?? {} }));
+      return {
+        total: job.total, created: job.created, updated: job.updated, skipped: job.skipped, failedCount: job.failedCount,
+        failed, skippedRows: [], columns: Object.keys(failed[0]?.values ?? {}), warnings: job.warnings ?? undefined,
+      };
+    }
+  };
+
   const runImport = async () => {
     if (!file || consentBlocks) return;
     setUploading(true);
     setError('');
     try {
       const res = await apiRunBulkImport(basePath, file, consent && consentChecked ? { consentConfirmed: 'true' } : undefined, importPath);
-      setResult(res.data);
-      if (res.data.created + res.data.updated > 0) onImported?.(res.data);
+      let data = res.data;
+      if (data.queued && data.jobId) data = await waitForBackgroundImport(data.jobId, data.total);
+      setResult(data);
+      if (data.created + data.updated > 0) onImported?.(data);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Import failed. Please try again.');
     } finally {
       setUploading(false);
+      setBackground(null);
     }
   };
 
@@ -242,12 +267,17 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
             {previewing ? 'Checking…' : 'Preview'}
           </Button>
           <Button variant="primary" icon={<Upload size={14} />} onClick={runImport} disabled={!file || uploading || previewing || consentBlocks} loading={uploading}>
-            {uploading ? 'Importing…' : preview ? `Import ${preview.created + preview.updated}` : 'Import'}
+            {uploading ? (background ? `Importing ${background.total} rows…` : 'Importing…') : preview ? `Import ${preview.created + preview.updated}` : 'Import'}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
+        {background && (
+          <p role="status" aria-live="polite" className="text-[13px] text-charcoal bg-cream border border-bone rounded-lg px-3 py-2">
+            Importing {background.total} rows in the background ({background.seconds}s). Large files can take a few minutes — keep this window open to see the result.
+          </p>
+        )}
         <ol className="text-[13px] text-charcoal flex flex-col gap-1.5 list-decimal pl-5">
           <li>Download the template (Simple is enough for most stores) and fill in your {entityLabel}.</li>
           <li>Choose the CSV file, then click <b>Preview</b> to see new / update / errors before anything is saved.</li>
