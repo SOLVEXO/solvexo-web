@@ -5,6 +5,8 @@ import { apiGetPublicHomePage } from '@/api/services/storePages';
 import { apiGetPublicStorePage, apiPublicPageMayExist } from '@/api/services/storePages';
 import { useLocalize } from '@/hooks/useLocalize';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
+import { descriptionFromSections } from '../../core/seo/pageText';
+import { PageTitleH1 } from '../../core/seo/PageTitleH1';
 import { useJsonLd } from '../../core/hooks/useJsonLd';
 import { useLoad } from '../../core/pageHooks';
 import { siteOrigin } from '@/utils/siteOrigin';
@@ -41,9 +43,14 @@ export function SvcCustomPage({ slug }: { slug?: string } = {}) {
     [store.storeId, pageSlug], `page:${store.storeId}:${pageSlug}`,
   );
   const page = data ? localize.page(data) : null;
-  useStorefrontSeo({ exact: !!page?.seo?.metaTitle, title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription || page?.seo?.metaDesc, image: page?.seo?.ogImage, noindex: page?.seo?.noindex });
+  useStorefrontSeo({ exact: !!page?.seo?.metaTitle, title: page?.seo?.metaTitle || page?.title, description: page?.seo?.metaDescription || page?.seo?.metaDesc || descriptionFromSections(page?.sections), image: page?.seo?.ogImage, noindex: page?.seo?.noindex });
   if (loading) return <SvcBox><SvcSkeleton h={240} rows={2} /></SvcBox>;
   if (error) return <SvcError message={ts('pg.we_couldn_t_load_this_page', "We couldn't load this page.")} onRetry={retry} />;
   if (!page) return <SvcNotFoundPage />;
-  return <SvcSectionRenderer sections={page.sections ?? []} />;
+  return (
+    <>
+      <PageTitleH1 title={page.title} sections={page.sections} />
+      <SvcSectionRenderer sections={page.sections ?? []} />
+    </>
+  );
 }

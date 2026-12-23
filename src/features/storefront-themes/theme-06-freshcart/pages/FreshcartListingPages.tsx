@@ -90,7 +90,7 @@ export function FreshcartCategoryPage() {
 export function FreshcartSearchPage() {
   const [params] = useSearchParams();
   const q = (params.get('q') ?? '').trim();
-  useStorefrontSeo({ title: q ? ts('pg.search_q', 'Search: {{q}}', { q }) : ts('nav.allProducts', 'All products'), noindex: !!q });
+  useStorefrontSeo({ title: q ? ts('pg.search_q', 'Search: {{q}}', { q }) : ts('nav.allProducts', 'All products'), noindex: true });
   return (
     <div className="w-full pb-20">
       <FreshcartHeroCategoryBanner />
