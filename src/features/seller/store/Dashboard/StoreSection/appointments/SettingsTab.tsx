@@ -21,8 +21,32 @@ export function SettingsTab({ storeId }: { storeId: string }) {
       <HolidaysCard storeId={storeId} initial={load.data} />
       <GoogleCalendarCard storeId={storeId} />
       <SmsReminderCard storeId={storeId} initial={!!load.data.smsReminders} />
+      <PrivacyCard storeId={storeId} initial={load.data.sensitiveRetentionDays ?? 30} />
       <BookingWidgetCard />
     </div>
+  );
+}
+
+function PrivacyCard({ storeId, initial }: { storeId: string; initial: number }) {
+  const toast = useToast();
+  const [days, setDays] = useState(String(initial));
+  const [busy, setBusy] = useState(false);
+  const n = Number(days);
+  const valid = Number.isInteger(n) && n >= 1 && n <= 365;
+  async function save() {
+    setBusy(true);
+    try { await apiSaveBookingSettings(storeId, { sensitiveRetentionDays: n }); toast.success('Saved'); } catch (e) { toast.error(errorMessage(e)); } finally { setBusy(false); }
+  }
+  return (
+    <Card className="flex flex-col gap-3 p-4">
+      <div>
+        <h3 className="m-0 text-[15px] font-semibold text-carbon">Private details (ID numbers)</h3>
+        <p className="m-0 mt-1 text-[12px] text-slate">Questions marked Private (CNIC, passport) are hidden from staff who cannot manage bookings, and the answers are deleted this many days after the booking ends. Everything else on the booking stays.</p>
+      </div>
+      <Input label="Delete ID numbers after (days)" type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} />
+      {!valid && <p role="alert" className="m-0 text-[12px] text-error">Enter a whole number from 1 to 365.</p>}
+      <div><Button size="sm" loading={busy} disabled={!valid || n === initial} onClick={() => void save()}>Save</Button></div>
+    </Card>
   );
 }
 

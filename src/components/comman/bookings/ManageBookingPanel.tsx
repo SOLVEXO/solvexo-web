@@ -6,6 +6,7 @@ import { ReschedulePicker } from './ReschedulePicker';
 import { DepartureReschedulePicker } from './DepartureReschedulePicker';
 import { ReviewForm } from './ReviewForm';
 import { BookingPaymentPanel } from './BookingPaymentPanel';
+import { SharePaymentsPanel, SharePayerPanel, isShareToken } from './SharePayments';
 import { ts, tsNodes } from '@/utils/tStatic';
 import { money, statusLabel } from '@/features/storefront-themes/core/booking/bookingUi';
 
@@ -37,6 +38,10 @@ export function AddToCalendar({ event, uid }: { event: CalendarEvent; uid: strin
 
 /** The page behind the "Manage my appointment" link in the booking email: works without logging in. */
 export function ManageBookingPanel({ token }: { token: string }) {
+  return isShareToken(token) ? <SharePayerPanel shareToken={token} /> : <ManageBookingInner token={token} />;
+}
+
+function ManageBookingInner({ token }: { token: string }) {
   const [b, setB] = useState<ManagedBooking | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -83,6 +88,7 @@ export function ManageBookingPanel({ token }: { token: string }) {
       )}
       {b.meetingLink && live && <p className="m-0 mt-1 text-sm"><a href={b.meetingLink} target="_blank" rel="noopener noreferrer nofollow">{ts('bkx.join_call', 'Join the video call')}</a></p>}
       {live && b.payments && b.payments.length > 0 && <BookingPaymentPanel token={token} payments={b.payments} currency={b.currency} holdExpiresAt={b.holdExpiresAt} onChanged={load} />}
+      {['confirmed', 'completed'].includes(b.status) && b.balanceDue > 0 && <SharePaymentsPanel token={token} payments={b.payments ?? []} balanceDue={b.balanceDue} currency={b.currency} onChanged={load} />}
       {(b.refundDue ?? 0) > 0 && <p role="status" className="mt-3 mb-0 rounded-lg border px-3 py-2 text-sm" style={border}>{ts('bkp.refund_due', 'The store owes you a refund of {{amount}} and will send it to you.', { amount: money(b.refundDue ?? 0, b.currency) })}</p>}
       {message && <p role={message.ok ? 'status' : 'alert'} className="mt-3 mb-0 rounded-lg border px-3 py-2 text-sm" style={border}>{message.text}</p>}
 

@@ -10,7 +10,36 @@ const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)
  * so every theme can drop it into its booking form. Only services paid at the appointment can be chained (no card involved).
  */
 export function ExtraServicesPicker({ flow, s }: { flow: BookingFlow; s: PublicBookableService }) {
-  return (<><PriceQuoteNote flow={flow} s={s} /><ExtraServicesList flow={flow} s={s} /><AgentCodeBox flow={flow} /><ServiceDetailsNote s={s} /></>);
+  return (<><PriceQuoteNote flow={flow} s={s} /><RoomPicker flow={flow} s={s} /><ExtraServicesList flow={flow} s={s} /><AgentCodeBox flow={flow} /><ServiceDetailsNote s={s} /></>);
+}
+
+/** Rooms for a stay or trip: how many of each type. Shows nothing for a service without room types. */
+export function RoomPicker({ flow, s }: { flow: BookingFlow; s: PublicBookableService }) {
+  const types = s.roomTypes ?? [];
+  if (!types.length || flow.picked?._id !== s._id) return null;
+  const people = flow.peopleFor(s);
+  const beds = types.reduce((n, t) => n + t.capacity * (flow.roomQty[t.id ?? ''] ?? 0), 0);
+  return (
+    <fieldset className="col-span-full m-0 flex flex-col gap-2 rounded-xl border p-3 text-sm md:col-span-2" style={border}>
+      <legend className="px-1 font-semibold">{ts('bkr.title', 'Rooms')}</legend>
+      <p className="m-0 opacity-80">{ts('bkr.hint', 'Choose rooms for {{n}} traveller(s).', { n: people })}</p>
+      {types.map((t) => {
+        const id = t.id ?? '';
+        const qty = flow.roomQty[id] ?? 0;
+        return (
+          <div key={id} className="flex items-center justify-between gap-3">
+            <span><b><bdi>{t.name}</bdi></b> · {ts('bkr.sleeps', 'sleeps {{n}}', { n: t.capacity })}{t.extra > 0 && <> · +{money(t.extra, s.currency)}</>}</span>
+            <span className="flex items-center gap-2">
+              <button type="button" className="rounded-lg border px-3 py-1" style={border} aria-label={ts('bkr.less', 'Fewer {{name}} rooms', { name: t.name })} disabled={qty <= 0} onClick={() => flow.setRoomQty(id, qty - 1)}>−</button>
+              <span aria-live="polite" className="min-w-6 text-center">{qty}</span>
+              <button type="button" className="rounded-lg border px-3 py-1" style={border} aria-label={ts('bkr.more', 'More {{name}} rooms', { name: t.name })} onClick={() => flow.setRoomQty(id, qty + 1)}>+</button>
+            </span>
+          </div>
+        );
+      })}
+      {beds > 0 && beds < people && <p role="alert" className="m-0">{ts('bkr.need_more', 'These rooms hold {{beds}} people. Add a room for the rest.', { beds })}</p>}
+    </fieldset>
+  );
 }
 
 /** "Booked through an agent?" Only shown when the store has agents; a wrong code is refused by the server with a clear message. */

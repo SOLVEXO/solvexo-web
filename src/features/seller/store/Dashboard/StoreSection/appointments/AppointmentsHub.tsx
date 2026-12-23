@@ -28,6 +28,7 @@ import { DeparturesModal } from './DeparturesModal';
 import { ServiceImagesField } from './ServiceImagesField';
 import { PersonQuestionsField, personRowsFrom, personQuestionsFrom, type PersonQuestionRow } from './PersonQuestionsField';
 import { PriceOptionsField, rowsFromOptions, optionsFromRows, type PriceOptionRow } from './PriceOptionsField';
+import { RoomTypesField, roomRowsFrom, roomTypesFrom, type RoomRow } from './RoomTypesField';
 import { ServicePaymentFields } from './ServicePaymentFields';
 import { PriceRulesField } from './PriceRulesField';
 import { TourContentFields } from './TourContentFields';
@@ -115,6 +116,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
   const [extras, setExtras] = useState<Extras>(service ? extrasFrom(service) : BLANK_EXTRAS);
   const [optRows, setOptRows] = useState<PriceOptionRow[]>(service ? rowsFromOptions(service.priceOptions) : []);
   const [personRows, setPersonRows] = useState<PersonQuestionRow[]>(service ? personRowsFrom(service.personQuestions) : []);
+  const [roomRows, setRoomRows] = useState<RoomRow[]>(service ? roomRowsFrom(service.roomTypes) : []);
   const [mode, setMode] = useState<BookingMode>(service?.bookingMode ?? 'slots');
   const [payFields, setPayFields] = useState<PaymentFieldsValue>(service ? paymentFieldsFrom(service) : BLANK_PAYMENT_FIELDS);
   const [tour, setTour] = useState<TourContent>(service ? tourFrom(service) : BLANK_TOUR);
@@ -147,7 +149,9 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
     if ('error' in pr) { setErr(pr.error); return; }
     const tc = tourInput(tour);
     if ('error' in tc) { setErr(tc.error); return; }
-    const payload = { ...r.input, priceRules: pr.rules, ...tc.input, ...x.input, ...base, ...pf.input, priceOptions: o.options, personQuestions: pq.questions, bookingMode: mode };
+    const rt = roomTypesFrom(roomRows);
+    if ('error' in rt) { setErr(rt.error); return; }
+    const payload = { ...r.input, roomTypes: rt.rooms, priceRules: pr.rules, ...tc.input, ...x.input, ...base, ...pf.input, priceOptions: o.options, personQuestions: pq.questions, bookingMode: mode };
     setBusy(true); setErr('');
     try {
       if (service) await apiUpdateBookableService(storeId, service._id, payload);
@@ -180,6 +184,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
           <Input label="Free cancellation until (hours before)" type="number" min={0} value={f.cancellationWindowHours} onChange={set('cancellationWindowHours')} />
         </div>
         <PriceOptionsField rows={optRows} onChange={setOptRows} currency={service?.currency ?? currency} />
+        <RoomTypesField rows={roomRows} onChange={setRoomRows} currency={service?.currency ?? currency} />
         <PersonQuestionsField rows={personRows} onChange={setPersonRows} />
         <fieldset className="flex flex-col gap-1.5 text-[12px]">
           <legend className="mb-1 font-medium">Where does it happen?</legend>
