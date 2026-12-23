@@ -70,7 +70,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
     <div className={`sx-pcard group relative overflow-hidden ${className}`}>
       <Link to={to} className="no-underline">
         {image ? (
-          <img src={image} alt={p.name} loading="lazy" className="w-full" />
+          <img src={image} alt={p.name} loading="lazy" className="aspect-square w-full object-cover" />
         ) : (
           <div className="flex aspect-square w-full items-center justify-center bg-gray-50 text-gray-300"><span className="text-xs">{ts('ld.noImage', 'No image')}</span></div>
         )}

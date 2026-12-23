@@ -113,6 +113,10 @@ async function findPaths() {
         try {
           const run = await lighthouse(url, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'] });
           const lhr = run.lhr;
+          if (argv.includes('--dump')) {
+            const pick = (id) => lhr.audits[id] && lhr.audits[id].details && lhr.audits[id].details.items;
+            fs.writeFileSync(path.join(OUT, `shifts-${themeId}-${key}.json`), JSON.stringify({ shifts: pick('layout-shifts'), elements: pick('layout-shift-elements') }, null, 2));
+          }
           const score = (c) => Math.round((lhr.categories[c].score || 0) * 100);
           const a = (id) => lhr.audits[id] && lhr.audits[id].numericValue;
           row = { ...row, performance: score('performance'), accessibility: score('accessibility'), bestPractices: score('best-practices'), seo: score('seo'), lcpMs: Math.round(a('largest-contentful-paint') || 0), cls: Number((a('cumulative-layout-shift') || 0).toFixed(3)), tbtMs: Math.round(a('total-blocking-time') || 0), fcpMs: Math.round(a('first-contentful-paint') || 0), transferKb: Math.round((a('total-byte-weight') || 0) / 1024) };

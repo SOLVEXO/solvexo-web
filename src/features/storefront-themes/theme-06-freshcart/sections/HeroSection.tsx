@@ -12,12 +12,23 @@ import { registerFreshcartSection } from './freshcartSectionRegistry';
 import { HeroSlideLink } from '../../HeroSlideLink';
 
 /** FreshCart Home Default hero: a full-width image slider (fade, autoplay, dot pagination) with a yellow badge, big heading, light sub-text and a dark "Shop Now" button over each image. */
+const DEFAULT_HERO_RATIO = 1.6;
+const heroKey = (u: string) => `sx:hero-ar:${u}`;
+function readHeroRatio(u: string | undefined): number | null {
+  if (!u || typeof localStorage === 'undefined') return null;
+  try { const v = Number(localStorage.getItem(heroKey(u))); return v > 0.2 && v < 8 ? v : null; } catch { return null; }
+}
+function saveHeroRatio(u: string, r: number) {
+  try { localStorage.setItem(heroKey(u), String(Math.round(r * 1000) / 1000)); } catch { /* storage full or blocked */ }
+}
+
 function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Block[] }) {
   const slides = blocks.filter(b => b.type === 'hero_slide' && b.settings.imageUrl);
   const hf = heroFrame(settings, { top: 0, side: '0px', radius: 8, maxWidth: null });
   const [i, setI] = useState(0);
   const [hover, setHover] = useState(false);
   // A banner that is only a picture (its own text is baked in) must show whole on phones instead of being cropped to a fixed height.
+  // The real ratio is remembered per picture, and until it is known a typical banner ratio is reserved, so the page below does not jump when the picture arrives.
   const [ratio, setRatio] = useState<number | null>(null);
   const n = slides.length;
   const auto = settings.autoplay !== false && n > 1 && !hover;
@@ -37,6 +48,8 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
   if (n === 0) return null;
 
   const pictureOnly = slides.every(b => !b.settings.heading && !b.settings.subheading && !b.settings.badge);
+  const firstUrl = slides[0]?.settings.imageUrl as string;
+  const knownRatio = ratio ?? readHeroRatio(firstUrl) ?? DEFAULT_HERO_RATIO;
   const height = settings.heightPreset === 'large' ? 'h-[300px] sm:h-[420px] lg:h-[520px]' : settings.heightPreset === 'small' ? 'h-[220px] sm:h-[260px]' : 'h-[260px] sm:h-[340px] lg:h-[420px]';
 
   return (
@@ -45,7 +58,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       onTouchStart={e => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={e => { if (touch.current != null) { const d = e.changedTouches[0].clientX - touch.current; const s = swipeStep(d, rtl); if (s) go(s); touch.current = null; } }}>
-      <div className={`relative w-full overflow-hidden ${height}${pictureOnly && ratio ? ' max-sm:!h-auto max-sm:[aspect-ratio:var(--hero-ar)]' : ''}`} style={{ ...(pictureOnly && ratio ? { ['--hero-ar' as string]: String(ratio) } : null), borderRadius: hf.radius, ...(hf.maxWidth ? { maxWidth: hf.maxWidth, marginInline: 'auto' } : null) }}>
+      <div className={`relative w-full overflow-hidden ${height}${pictureOnly ? ' max-sm:!h-auto max-sm:[aspect-ratio:var(--hero-ar)]' : ''}`} style={{ ...(pictureOnly ? { ['--hero-ar' as string]: String(knownRatio) } : null), borderRadius: hf.radius, ...(hf.maxWidth ? { maxWidth: hf.maxWidth, marginInline: 'auto' } : null) }}>
         {slides.map((b, k) => {
           const active = k === cur;
           const badge = b.settings.badge as string | undefined;
@@ -55,7 +68,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
           return (
             <div key={b._id ?? k} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: active ? 1 : 0, pointerEvents: active ? 'auto' : 'none' }} aria-hidden={!active}>
               <PreviewBlock blockId={b._id ?? String(k)}>
-                <img {...imgProps(b.settings.imageUrl as string, HERO_SRCSET_WIDTHS, '100vw')} alt={heading ?? ''} loading={k === 0 ? 'eager' : 'lazy'} fetchPriority={k === 0 ? 'high' : undefined} onLoad={k === 0 ? (e) => { const im = e.currentTarget; if (im.naturalWidth && im.naturalHeight) setRatio(im.naturalWidth / im.naturalHeight); } : undefined} className="h-full w-full object-cover" />
+                <img {...imgProps(b.settings.imageUrl as string, HERO_SRCSET_WIDTHS, '100vw')} alt={heading ?? ''} loading={k === 0 ? 'eager' : 'lazy'} fetchPriority={k === 0 ? 'high' : undefined} onLoad={k === 0 ? (e) => { const im = e.currentTarget; if (im.naturalWidth && im.naturalHeight) { const r = im.naturalWidth / im.naturalHeight; setRatio(r); saveHeroRatio(b.settings.imageUrl as string, r); } } : undefined} className="h-full w-full object-cover" />
               </PreviewBlock>
               <div className={`absolute inset-0 flex items-center${pictureOnly && ratio ? ' max-sm:items-end max-sm:pb-2 max-sm:origin-bottom-left max-sm:scale-[0.7]' : ''}`}>
                 <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12">
