@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useStoreWorkspaceOptional } from '@/components/layouts/StoreLayout';
+import { savePendingSeoConnect } from '@/utils/seoConnectPending';
 import { AnalyticsErrorState } from '@/components/comman/analytics/AnalyticsErrorState';
 import { IntegrationCard, type IntegrationProvider } from '@/components/comman/seo';
 import { useSeoIntegrations, useSeoIntegrationMutations } from '@/hooks/seller/seo/useSeoIntegrations';
@@ -14,6 +17,9 @@ export function SearchConsoleTab({ storeId }: SearchConsoleTabProps) {
   const { data, loading, error, refetch } = useSeoIntegrations(storeId);
   const { getAuthUrl, disconnect, submitting } = useSeoIntegrationMutations();
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const workspaceStore = useStoreWorkspaceOptional()?.store;
+  const defaultSite = workspaceStore?.slug ? `https://${workspaceStore.slug}.solvexo.store/` : '';
 
   if (error) return <AnalyticsErrorState message={error} onRetry={refetch} />;
 
@@ -23,7 +29,12 @@ export function SearchConsoleTab({ storeId }: SearchConsoleTabProps) {
     setBusyProvider(provider);
     const url = await getAuthUrl(storeId, provider, REDIRECT_URI);
     setBusyProvider(null);
-    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    if (!url) return;
+    // Google answers with only a one-time code: remember which store and service this was for (see utils/seoConnectPending).
+    savePendingSeoConnect({ scope: 'store', storeId, provider, redirectUri: REDIRECT_URI, defaultSite });
+    window.open(url, '_blank', 'noopener,noreferrer');
+    // Bing has no sign-in step: the person pastes its API key on the same page Google would have returned to.
+    if (provider === 'bing') navigate('/seo/integrations/callback');
   };
 
   const handleDisconnect = async (provider: IntegrationProvider) => {

@@ -118,6 +118,7 @@ const MaintenancePage = lazy(() => import('@/features/buyer/pages/MaintenancePag
 // (only ever used by the now-removed `/seller/store` route) are no longer
 // reachable from anywhere and so aren't imported here any more — left on
 // disk, not deleted, in case anything else still needs them.
+const SeoIntegrationCallbackPage = lazy(() => import('@/features/seller/store/Dashboard/Analytic/seo/SeoIntegrationCallbackPage').then(m => ({ default: m.SeoIntegrationCallbackPage })));
 const SellerAreaRedirect = lazy(() => import('@/features/seller/SellerAreaRedirect').then(m => ({ default: m.SellerAreaRedirect })));
 const OAuthAuthorizePage = lazy(() => import('@/features/seller/OAuthAuthorizePage'));
 const PagesPage = lazy(() => import('@/features/seller/store/Dashboard/OnlineStore/pages/PagesPage').then(m => ({ default: m.PagesPage })));
@@ -434,6 +435,9 @@ const mainRouter = createBrowserRouter([
 
       // ── Maintenance mode (backend 503 redirects here — see client.ts) ──
       { path: '/maintenance',     element: <MaintenancePage /> },
+
+      // ── Where Google sends the person back after "Allow" when connecting Search Console / GA4 / Merchant Center (seller and admin) ──
+      { path: '/seo/integrations/callback', element: <SeoIntegrationCallbackPage /> },
 
       // ── Draft Orders "Pay Invoice" — public, token-secured, no auth ────
       { path: '/pay-invoice/:token', element: <PayInvoicePage /> },
