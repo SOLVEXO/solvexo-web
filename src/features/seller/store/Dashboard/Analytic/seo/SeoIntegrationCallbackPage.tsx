@@ -139,6 +139,11 @@ export function SeoIntegrationCallbackPage() {
         <p className="m-0 mt-1.5 text-xs text-slate">{field.help}</p>
       </div>
       {error && <p role="alert" className="m-0 rounded-lg bg-error/10 px-3 py-2 text-sm text-error">{error}</p>}
+      {error && /verified access|verif/i.test(error) && pending?.scope === 'store' && (
+        <p className="m-0 rounded-lg bg-cream px-3 py-2 text-xs text-slate">
+          Google only shares a site it knows you own. Add this store as a site in Google Search Console first: open <Link to={`/store/${pending.storeId}/seo/store`} className="underline">SEO &rsaquo; Store</Link>, copy the Google verification code from Search Console into "Google site verification", save, then press Verify in Search Console. After that, come back and press Connect.
+        </p>
+      )}
       <div className="flex items-center gap-3">
         <Button type="submit" loading={saving} disabled={saving}>Connect</Button>
         <Link to={back} className="text-sm text-slate">Cancel</Link>
