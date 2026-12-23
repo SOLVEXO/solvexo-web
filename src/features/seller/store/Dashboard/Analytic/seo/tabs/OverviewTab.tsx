@@ -63,13 +63,13 @@ export function OverviewTab({ storeId, onNavigateTab }: OverviewTabProps) {
         <Card className="w-full lg:w-[280px] shrink-0 flex flex-col items-center text-center gap-3">
           <ScoreCircle score={data?.storeCompleteness ?? 0} size={96} />
           <div>
-            <p className="text-[15px] font-bold text-carbon mb-1">Store SEO Health</p>
+            <p className="text-[15px] font-bold text-carbon mb-1">SEO Setup Completeness</p>
             <p className="text-[12px] text-slate leading-[1.6]">
-              Based on store meta, product completeness, and your technical checklist.
+              How much of your store SEO is filled in (store meta, products, checklist). The Audit tab has a separate score that checks your live pages.
             </p>
           </div>
           <Button variant="outline" size="sm" fullWidth onClick={() => onNavigateTab('audit')}>
-            Run Full SEO Audit
+            Open SEO Audit
           </Button>
         </Card>
 

@@ -26,9 +26,11 @@ interface SeoIssueListProps {
   issues:    SeoIssueItem[];
   loading?:  boolean;
   className?: string;
+  /** When given, an issue that points at a product, collection, page or the store becomes a button. */
+  onOpen?:   (issue: SeoIssueItem) => void;
 }
 
-export function SeoIssueList({ issues, loading, className }: SeoIssueListProps) {
+export function SeoIssueList({ issues, loading, className, onOpen }: SeoIssueListProps) {
   if (loading) {
     return (
       <div className={clsx('flex flex-col gap-2', className)}>
@@ -56,14 +58,16 @@ export function SeoIssueList({ issues, loading, className }: SeoIssueListProps) 
     <div className={clsx('flex flex-col gap-2', className)}>
       {sorted.map((issue, i) => {
         const { icon: Icon, color } = SEVERITY_STYLE[issue.severity] ?? SEVERITY_STYLE.info;
+        const open = onOpen && issue.entityType ? () => onOpen(issue) : undefined;
+        const Wrap = open ? 'button' : 'div';
         return (
-          <div key={`${issue.code}-${issue.entityId ?? i}`} className="flex items-start gap-2 py-2 border-b border-[#f0eee6] last:border-b-0">
+          <Wrap key={`${issue.code}-${issue.entityId ?? i}`} {...(open ? { type: 'button' as const, onClick: open } : {})} className={clsx('flex items-start gap-2 py-2 border-b border-[#f0eee6] last:border-b-0 text-left w-full', open && 'hover:bg-[#faf8f2] cursor-pointer')}>
             <Icon size={14} className={clsx('shrink-0 mt-[1px]', color)} />
             <div className="min-w-0">
               <p className="text-[13px] text-carbon leading-[1.5]">{issue.message}</p>
-              <p className="text-[11px] text-slate mt-[2px]">{issue.code}{issue.entityType ? ` · ${issue.entityType}` : ''}</p>
+              <p className="text-[11px] text-slate mt-[2px]">{issue.code}{issue.entityType ? ` · ${issue.entityType}` : ''}{open ? ' · click to fix' : ''}</p>
             </div>
-          </div>
+          </Wrap>
         );
       })}
     </div>

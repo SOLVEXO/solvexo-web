@@ -7,7 +7,10 @@ import { useLatestSeoAudit, useSeoAuditHistory, useRunSeoAudit, useSeoAuditStatu
 
 interface AuditTabProps {
   storeId: string;
+  onNavigateTab?: (tabId: string) => void;
 }
+
+const ISSUE_TAB: Record<string, string> = { product: 'products', collection: 'collections', page: 'pages', store: 'store' };
 
 /** What the last run did: still going, crashed (with the reason), or taking longer than expected. */
 function RunNote({ phase, failure, startError }: { phase: AuditRunPhase; failure: string | null; startError: string }) {
@@ -18,7 +21,7 @@ function RunNote({ phase, failure, startError }: { phase: AuditRunPhase; failure
   return null;
 }
 
-export function AuditTab({ storeId }: AuditTabProps) {
+export function AuditTab({ storeId, onNavigateTab }: AuditTabProps) {
   const { data: latest, loading, error, refetch } = useLatestSeoAudit(storeId);
   const { data: history, loading: historyLoading, refetch: refetchHistory } = useSeoAuditHistory(storeId, { page: 1, limit: 10 });
   const { data: status, refetch: refetchStatus } = useSeoAuditStatus(storeId);
@@ -75,7 +78,11 @@ export function AuditTab({ storeId }: AuditTabProps) {
 
       <Card>
         <p className="text-[13px] font-semibold text-carbon mb-3">Issues Found</p>
-        <SeoIssueList issues={latest?.issues ?? []} loading={loading} />
+        <SeoIssueList
+          issues={latest?.issues ?? []}
+          loading={loading}
+          onOpen={onNavigateTab ? (i => { const t = ISSUE_TAB[i.entityType ?? '']; if (t) onNavigateTab(t); }) : undefined}
+        />
       </Card>
 
       <Card>
