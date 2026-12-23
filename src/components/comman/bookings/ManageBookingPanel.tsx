@@ -7,6 +7,7 @@ import { DepartureReschedulePicker } from './DepartureReschedulePicker';
 import { ReviewForm } from './ReviewForm';
 import { BookingPaymentPanel } from './BookingPaymentPanel';
 import { JobTracker } from './JobTracker';
+import { QuoteViewPanel, isQuoteToken } from './QuotePanels';
 import { SharePaymentsPanel, SharePayerPanel, isShareToken } from './SharePayments';
 import { ts, tsNodes } from '@/utils/tStatic';
 import { money, statusLabel } from '@/features/storefront-themes/core/booking/bookingUi';
@@ -39,6 +40,7 @@ export function AddToCalendar({ event, uid }: { event: CalendarEvent; uid: strin
 
 /** The page behind the "Manage my appointment" link in the booking email: works without logging in. */
 export function ManageBookingPanel({ token }: { token: string }) {
+  if (isQuoteToken(token)) return <QuoteViewPanel token={token} />;
   return isShareToken(token) ? <SharePayerPanel shareToken={token} /> : <ManageBookingInner token={token} />;
 }
 

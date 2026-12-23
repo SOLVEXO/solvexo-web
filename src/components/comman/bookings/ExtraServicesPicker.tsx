@@ -2,6 +2,7 @@ import type { BookingFlow } from '@/features/storefront-themes/core/booking/useB
 import type { PublicBookableService } from '@/api/services/bookings';
 import { money } from '@/features/storefront-themes/core/booking/bookingUi';
 import { ts } from '@/utils/tStatic';
+import { QuoteRequestBox } from './QuotePanels';
 
 const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)' };
 
@@ -10,7 +11,7 @@ const border = { borderColor: 'color-mix(in srgb, currentColor 22%, transparent)
  * so every theme can drop it into its booking form. Only services paid at the appointment can be chained (no card involved).
  */
 export function ExtraServicesPicker({ flow, s }: { flow: BookingFlow; s: PublicBookableService }) {
-  return (<><PriceQuoteNote flow={flow} s={s} /><RoomPicker flow={flow} s={s} /><ExtraServicesList flow={flow} s={s} /><RepeatEveryBox flow={flow} s={s} /><CouponBox flow={flow} s={s} /><AgentCodeBox flow={flow} /><ServiceDetailsNote s={s} /></>);
+  return (<><PriceQuoteNote flow={flow} s={s} /><RoomPicker flow={flow} s={s} /><ExtraServicesList flow={flow} s={s} /><RepeatEveryBox flow={flow} s={s} /><CouponBox flow={flow} s={s} /><AgentCodeBox flow={flow} /><ServiceDetailsNote s={s} /><QuoteRequestBox storeId={flow.storeId} serviceId={s._id} /></>);
 }
 
 /** How often a repeating booking comes back. Shown only once the customer chose to repeat. */
