@@ -106,7 +106,7 @@ export function GravityTestimonials({ settings, blocks }: { settings: Record<str
         {text(settings.heading) && <GxHead heading={text(settings.heading)} align={String(settings.headingAlign || 'center')} />}
         <PreviewBlock blockId={String(items[idx]._id ?? idx)}>
           <figure className="gxts-card" key={idx}>
-            <div className="gxts-stars" aria-label={`${stars} / 5`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} size={18} fill={i < stars ? 'currentColor' : 'none'} aria-hidden />)}</div>
+            <div className="gxts-stars" role="img" aria-label={`${stars} / 5`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} size={18} fill={i < stars ? 'currentColor' : 'none'} aria-hidden />)}</div>
             <blockquote>{text(s.text)}</blockquote>
             <figcaption><b>{text(s.author)}</b>{text(s.location) && <span>{text(s.location)}</span>}</figcaption>
           </figure>

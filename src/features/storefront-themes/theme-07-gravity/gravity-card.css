@@ -30,7 +30,7 @@
 .gv-root .gxc-name { display: block; font-size: 16px; line-height: 25.6px; font-weight: 400; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .gv-root .gxc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
 .gv-root .gxc-price { font-size: 18px; line-height: 1; font-weight: 400; display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.gv-root .gxc-price s { opacity: .6; font-size: .85em; }
+.gv-root .gxc-price s { opacity: .75; font-size: .85em; }
 .gv-root .gxc-dots { display: inline-flex; align-items: center; gap: 4px; }
 .gv-root .gxc-dots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,.7); display: block; }
 .gv-root .gxc-dots b { font-size: 12px; font-weight: 400; }

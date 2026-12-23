@@ -5,6 +5,7 @@
 
 import { readProductsPerPage } from '../themeManifest';
 import { setVendorPrefix } from '../core/VendorLink';
+import { readableOn } from '../core/readableColor';
 import { applyGravitySettings } from './gravitySettings';
 import { applyMerchantThemeOverrides as applyBase, baseTheme,  relativeLuminance, type BaseMerchantColors } from './theme.base';
 
@@ -153,7 +154,7 @@ export function applyMerchantThemeOverrides(colors: BaseMerchantColors | null | 
   }
   if (colors?.textColor) {
     gravityTheme.colors.ink = colors.textColor;
-    gravityTheme.colors.inkMuted = mixHex(colors.textColor, gravityTheme.colors.bg, 0.6);
+    gravityTheme.colors.inkMuted = readableOn(mixHex(colors.textColor, gravityTheme.colors.bg, 0.6), [gravityTheme.colors.bg, gravityTheme.colors.bgAlt]);
   }
   if (colors?.mutedColor) gravityTheme.colors.inkMuted = colors.mutedColor;
   if (colors?.saleColor) gravityTheme.colors.danger = colors.saleColor;

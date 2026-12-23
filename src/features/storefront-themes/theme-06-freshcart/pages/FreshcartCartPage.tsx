@@ -40,7 +40,7 @@ export function FreshcartCartPage() {
         <FreshcartSkeleton h={200} rows={4} />
       ) : (
         <div className="flex min-h-screen flex-col justify-between">
-          <div className="relative flex-grow overflow-x-auto shadow-md sm:rounded-lg">
+          <div className="relative flex-grow overflow-x-auto shadow-md sm:rounded-lg" role="region" aria-label={ts('nav.cart', 'Cart')} tabIndex={0}>
             <div className="flex items-center justify-between">
               <h3 className="mb-3 text-center text-lg font-bold text-gray-500 md:text-2xl">
                 {ts('cart.includes', 'Your cart includes')}{' '}

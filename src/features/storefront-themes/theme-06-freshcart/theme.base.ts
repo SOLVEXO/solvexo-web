@@ -1,6 +1,7 @@
 // Settings engine of the Freshcart theme: every shared setting (typography, buttons, cards, grid...) is applied into `baseTheme`.
 // Copy of the shared engine with Freshcart's own defaults (Poppins, fresh green accents, rounded grocery cards).
 import { setTextCases, textCaseOf, caseCss, buttonCaseCss } from '../textCase';
+import { readableOn } from '../core/readableColor';
 import { ensureGoogleFont, fontFallback } from '@/utils/googleFonts';
 import { readProductsPerPage } from '../themeManifest';
 import { DEFAULT_SPECS_LOOK, readSpecsLook, type SpecsLook } from '../specsLook';
@@ -173,12 +174,13 @@ function inkOn(fill: string): string {
 
 function derive(bg: string, ink: string, accent: string): Pick<BaseColors, 'bg' | 'ink' | 'accent' | 'bgAlt' | 'inkMuted' | 'border' | 'accentInk' | 'selected' | 'selectedInk' | 'price' | 'cardBg'> {
   const dark = relativeLuminance(bg) < 0.5;
+  const bgAlt = mixHex(bg, dark ? 'white' : 'black', 0.05);
   return {
     bg, ink, accent,
     selected: accent,
     selectedInk: inkOn(accent),
-    bgAlt: mixHex(bg, dark ? 'white' : 'black', 0.05),
-    inkMuted: mixHex(ink, dark ? 'black' : 'white', 0.42),
+    bgAlt,
+    inkMuted: readableOn(mixHex(ink, dark ? 'black' : 'white', 0.42), [bg, bgAlt]),
     border: mixHex(bg, dark ? 'white' : 'black', 0.12),
     accentInk: relativeLuminance(accent) < 0.5 ? '#FFFFFF' : '#1F2937',
     price: ink,
