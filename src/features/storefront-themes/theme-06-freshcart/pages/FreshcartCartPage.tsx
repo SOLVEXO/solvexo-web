@@ -42,7 +42,7 @@ export function FreshcartCartPage() {
         <div className="flex min-h-screen flex-col justify-between">
           <div className="relative flex-grow overflow-x-auto shadow-md sm:rounded-lg" role="region" aria-label={ts('nav.cart', 'Cart')} tabIndex={0}>
             <div className="flex items-center justify-between">
-              <h3 className="mb-3 text-center text-lg font-bold text-gray-500 md:text-2xl">
+              <h3 className="mb-3 text-center text-lg font-bold text-gray-600 md:text-2xl">
                 {ts('cart.includes', 'Your cart includes')}{' '}
                 <span className="text-green-600">{ts('cart.nItems', '{{n}} different items', { n: items.length })}</span>
               </h3>
@@ -56,7 +56,7 @@ export function FreshcartCartPage() {
               </button>
             </div>
 
-            <table className="min-h-[200px] w-full text-left text-sm text-gray-500">
+            <table className="min-h-[200px] w-full text-left text-sm text-gray-600">
               <thead className="bg-gray-50 text-xs uppercase text-gray-700">
                 <tr>
                   <th scope="col" className="px-16 py-3"><span className="sr-only">{ts('cart.image', 'Image')}</span></th>
@@ -69,7 +69,7 @@ export function FreshcartCartPage() {
               <tbody>
                 {items.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-gray-500">{ts('cart.currentlyEmpty', 'Your cart is currently empty.')}</td>
+                    <td colSpan={5} className="py-10 text-center text-gray-600">{ts('cart.currentlyEmpty', 'Your cart is currently empty.')}</td>
                   </tr>
                 ) : (
                   items.map(item => {
@@ -91,7 +91,7 @@ export function FreshcartCartPage() {
                           <Link to={`/product/${item.productId}`} className="no-underline hover:underline">{item.name}</Link>
                           <CartOfferNote item={item} />
                           {item.options && item.options.length > 0 && (
-                            <p className="mt-0.5 text-xs font-normal text-gray-500">{item.options.map(o => `${o.name}: ${o.value}`).join(' · ')}</p>
+                            <p className="mt-0.5 text-xs font-normal text-gray-600">{item.options.map(o => `${o.name}: ${o.value}`).join(' · ')}</p>
                           )}
                           {hint && <p className="mt-1 text-[11px] font-normal text-stone-400">{hint}</p>}
                           {item.unavailable && <p role="alert" className="mt-1 text-xs font-medium text-red-600">{ts('cart.itemUnavailable', 'No longer available')}</p>}
@@ -122,7 +122,7 @@ export function FreshcartCartPage() {
           </div>
 
           <div className="flex items-center justify-between">
-            <h3 className="py-5 text-center text-2xl text-gray-500">
+            <h3 className="py-5 text-center text-2xl text-gray-600">
               {ts('cart.totalPrice', 'Total Price')}{' '}
               <span className="text-green-600">{subtotal}</span>
             </h3>
