@@ -1,7 +1,7 @@
 import type { SectionType } from '@/api/services/storefrontTypes';
 import { buildGravityHome } from '@/features/storefront-themes/theme-07-gravity/gravityHomeLayout';
 
-export type PresetCategory = 'banners' | 'products' | 'collections' | 'trust' | 'story' | 'reviews' | 'marketing' | 'forms';
+export type PresetCategory = 'banners' | 'products' | 'collections' | 'trust' | 'story' | 'reviews' | 'marketing' | 'forms' | 'booking';
 export type PresetMock =
   | 'banner' | 'banner-left' | 'strip' | 'slides' | 'countdown' | 'products' | 'products-3' | 'spotlight' | 'tiles'
   | 'products-banner' | 'products-banner-right' | 'products-banner-top'
@@ -27,6 +27,7 @@ export const PRESET_CATEGORIES: { id: PresetCategory; label: string }[] = [
   { id: 'reviews', label: 'Reviews & social' },
   { id: 'marketing', label: 'Marketing' },
   { id: 'forms', label: 'Forms' },
+  { id: 'booking', label: 'Appointments' },
 ];
 
 const shopLink = { linkType: 'home' };
@@ -57,10 +58,16 @@ export const PAGE_LAYOUTS: { id: string; name: string; description: string; pres
   { id: 'tech-product-classic', themeId: 'theme-04-tech', scope: 'product', name: 'Tech Store · Product page', description: 'Related products, benefits, reviews',
     presets: ['related-also-like', 'benefits-3', 'reviews-3'] },
   // ── Service (theme-08-service): shared designs only; its own Services, Process, Pricing, Portfolio... sections are added from "Add section". ──
-  { id: 'service-home', themeId: 'theme-08-service', name: 'Service · Home', description: 'Big banner, benefits, reviews, common questions',
-    presets: ['banner-hero', 'benefits-3', 'reviews-3', 'faq-basics'] },
-  { id: 'service-clinic', themeId: 'theme-08-service', name: 'Service · Clinic', description: 'Big banner, benefits, the team, numbers, reviews, common questions, contact form',
-    presets: ['banner-hero', 'benefits-3', 'team-3', 'stats-4', 'reviews-3', 'faq-basics', 'form-contact'] },
+  { id: 'service-home', themeId: 'theme-08-service', name: 'Service · Home', description: 'Big banner, service cards, benefits, reviews, common questions',
+    presets: ['banner-hero', 'booking-cards', 'benefits-3', 'reviews-3', 'faq-basics'] },
+  { id: 'service-clinic', themeId: 'theme-08-service', name: 'Service · Clinic', description: 'Big banner, service cards, benefits, the team, numbers, reviews, common questions, contact form',
+    presets: ['banner-hero', 'booking-cards', 'benefits-3', 'team-3', 'stats-4', 'reviews-3', 'faq-basics', 'form-contact'] },
+  { id: 'appointments-home', name: 'Appointments · Home', description: 'Big banner, service cards, benefits, reviews, common questions',
+    presets: ['banner-hero', 'booking-cards', 'benefits-3', 'reviews-3', 'faq-basics'] },
+  { id: 'appointments-clinic', name: 'Appointments · Clinic or salon', description: 'Banner, price list, benefits, reviews, contact form',
+    presets: ['banner-hero', 'booking-list', 'benefits-3', 'reviews-3', 'form-contact'] },
+  { id: 'appointments-quick', name: 'Appointments · Simple', description: 'Quick booking bar, service cards, common questions',
+    presets: ['booking-quick', 'booking-cards', 'faq-basics'] },
   { id: 'service-landing', themeId: 'theme-08-service', name: 'Service · Landing page', description: 'Banner, benefits, reviews, sign-up',
     presets: ['banner-hero', 'benefits-3', 'reviews-3', 'newsletter-offer'] },
   // ── Ledup (theme-05-ledup): only designs its renderers draw (banner, product row, collections, benefit cards, statement). ──
@@ -266,6 +273,16 @@ export const SECTION_PRESETS: SectionPreset[] = [
       { type: 'faq_item', settings: { question: 'Can I pay cash on delivery?', answer: 'Yes, cash on delivery is available across the country.' } },
       { type: 'faq_item', settings: { question: 'What is your return policy?', answer: 'You can return unused items within 7 days of delivery.' } },
     ] }) },
+
+  // ── Appointments: the four looks of the Book an appointment section (each theme draws them in its own style; the services come from Appointments) ──
+  { id: 'booking-cards', type: 'booking', category: 'booking', name: 'Service cards', description: 'Your services as cards, each with a Book now button', mock: 'tiles',
+    build: only({ heading: 'Book an appointment', intro: 'Pick a service and choose a time that suits you.', layout: 'grid', limit: 6, buttonLabel: 'Book now', showPrice: true, showDuration: true, serviceIds: [] }) },
+  { id: 'booking-list', type: 'booking', category: 'booking', name: 'Service list', description: 'A clean price list, one service per row', mock: 'rows',
+    build: only({ heading: 'Our services', intro: 'Prices and times at a glance.', layout: 'list', limit: 8, buttonLabel: 'Book', showPrice: true, showDuration: true, serviceIds: [] }) },
+  { id: 'booking-banner', type: 'booking', category: 'booking', name: 'Featured service banner', description: 'One service in a big banner (pick which one)', mock: 'banner-left',
+    build: only({ heading: 'Our most booked service', intro: 'Reserve your spot in a minute.', layout: 'banner', limit: 1, buttonLabel: 'Book now', showPrice: true, showDuration: true, serviceIds: [] }) },
+  { id: 'booking-quick', type: 'booking', category: 'booking', name: 'Quick booking bar', description: 'A slim bar: choose a service and start booking', mock: 'strip',
+    build: only({ heading: 'Book in a minute', intro: '', layout: 'quick', limit: 6, buttonLabel: 'Book now', showPrice: false, showDuration: false, serviceIds: [] }) },
 
   // ── Forms (a ready form the seller can edit field by field) ──
   { id: 'form-blank', type: 'contact_form', category: 'forms', name: 'Blank form', description: 'Start from nothing and add only the fields you want', mock: 'form',
