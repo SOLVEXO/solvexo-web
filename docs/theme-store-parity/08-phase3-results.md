@@ -9,15 +9,18 @@ Tool: `solvexo-api/scripts/liquid-parity-report.ts` renders real Shopify themes 
 4. Shopify prints a section's `{% stylesheet %}`/`{% javascript %}` once per page; here every block copy printed its own (1,176 style tags). Identical inline style/script blocks of 300+ characters are now printed once. Horizon collection page: 11.4 MB -> 2.0 MB of HTML.
 5. Regression tests added (5 in total) in `theme-package.compat.spec.ts`; all `themes/liquid` specs pass on the mini runner (12 in that file, 32 in the folder).
 
-## Result after the fixes (sample data)
-| Theme | Pages that render | Open problems |
+6. Horizon product page: static blocks outside the section's block order (product-details and its children) now take their children from the template map, so the variant picker and the add-to-cart form render. Render limits raised (8 s, 32 MB) because real product cards are heavy.
+7. `{% content_for 'block', id:, type:, text: article.title %}`: extra named arguments are now variables inside the block, and a block setting that reads `closest.*` is worked out per use. Horizon blog cards show their titles.
+8. `/collections` is the list-collections page and `collections` is a real collections object (iterates every collection, `collections.handle`, `collections.all`). Before, the collection list page used the page template and looped over nothing.
+
+## Result after the fixes (sample data, 39 liquid specs pass)
+| Theme | Pages that render with all shopper markers | Open |
 |---|---|---|
-| Dawn | 10 of 10 | list-collections shows no collection title; 5 unsupported filters (`applicable_disclosures`, `format_code`, `money_amount`, `standard_event_data`, `unit_price_with_measurement`) |
-| Horizon | 10 of 10 | product page has no add-to-cart form or option picker; blog page lacks the article title; list-collections lacks the title; unsupported filter `section` |
-| Skeleton | 10 of 10 | tags `partial`, `endpartial`, `endblock` and filter `format_code` unsupported; list-collections lacks the title |
+| Dawn | 10 of 10 | 5 unsupported filters: applicable_disclosures, format_code, money_amount, standard_event_data, unit_price_with_measurement |
+| Horizon | 10 of 10 (collection page 2 MB, product form and variant picker present) | unsupported filters: applicable_disclosures, format_code, section, standard_event_data, unit_price_with_measurement |
+| Skeleton | 10 of 10 | tags partial / endpartial / endblock and filter format_code |
 
 ## Next
-- Horizon: why the product buy-buttons block renders no form / option picker (custom-element theme).
-- Collection list pages (all three): check how `collections` is iterated.
-- Implement or stub the unsupported filters/tags; side-by-side screenshots against the real Shopify demo stores once the pages are not empty.
-- Real products from a live store instead of sample data; theme JavaScript behaviour in a browser.
+- Implement or stub the unsupported filters/tags.
+- Side-by-side screenshots against the real Shopify demo stores (render the saved HTML in a browser).
+- Real products from a live store instead of sample data; theme JavaScript behaviour in a browser; `/collections` on a Liquid storefront must also be routed by the web app (check liquidStorefrontRouting).
