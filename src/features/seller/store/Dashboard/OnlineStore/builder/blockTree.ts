@@ -45,3 +45,67 @@ export function stripBlockIds<T extends Block>(block: T): T {
   if (Array.isArray(blocks)) copy.blocks = blocks.map((b) => stripBlockIds(b));
   return copy as T;
 }
+
+export interface MoveDestination { id: string | null; label: string }
+
+function findBlock(blocks: readonly Block[], id: string): Block | null {
+  for (const b of blocks) {
+    if (b._id === id) return b;
+    const inner = findBlock(b.blocks ?? [], id);
+    if (inner) return inner;
+  }
+  return null;
+}
+
+function withoutBlock(blocks: readonly Block[], id: string): Block[] {
+  return blocks.filter((b) => b._id !== id).map((b) => (b.blocks ? { ...b, blocks: withoutBlock(b.blocks, id) } : b));
+}
+
+function groupLabel(_b: Block, n: number): string {
+  return `Group ${n}`;
+}
+
+/** Where a block may be moved: the section's top level, or any group it is not part of, within the depth / child-count / type rules. */
+export function moveDestinations(blocks: readonly Block[], blockId: string, sectionType: string, topLevelAllowed: boolean): MoveDestination[] {
+  const moving = findBlock(blocks, blockId);
+  if (!moving) return [];
+  const movingDepth = blockDepth([moving]);
+  const out: MoveDestination[] = [];
+  const parentOf = (id: string, list: readonly Block[], parent: Block | null): Block | null | undefined => {
+    for (const b of list) {
+      if (b._id === id) return parent;
+      const r = parentOf(id, b.blocks ?? [], b);
+      if (r !== undefined) return r;
+    }
+    return undefined;
+  };
+  const currentParent = parentOf(blockId, blocks, null);
+  if (topLevelAllowed && currentParent !== null) out.push({ id: null, label: 'Top level of the section' });
+  let n = 0;
+  const visit = (list: readonly Block[], depth: number) => {
+    for (const g of list) {
+      if (g.type !== 'group') continue;
+      n += 1;
+      const gid = g._id;
+      if (g._id !== blockId && gid) {
+        const allowed = addableChildTypes('group', sectionType, depth).includes(moving.type);
+        const fits = depth + movingDepth <= MAX_BLOCK_DEPTH && (g.blocks?.length ?? 0) < MAX_CHILD_BLOCKS;
+        if (allowed && fits && currentParent?._id !== gid) out.push({ id: gid, label: `Into ${groupLabel(g, n)}` });
+      }
+      if (g._id !== blockId) visit(g.blocks ?? [], depth + 1);
+    }
+  };
+  visit(blocks, 1);
+  return out;
+}
+
+/** Moves a block (with its children) to the end of the destination group, or to the end of the top level when `destId` is null. */
+export function moveBlockInTree(blocks: readonly Block[], blockId: string, destId: string | null): Block[] {
+  const moving = findBlock(blocks, blockId);
+  if (!moving) return [...blocks];
+  const rest = withoutBlock(blocks, blockId);
+  if (destId === null) return [...rest, moving];
+  const insert = (list: readonly Block[]): Block[] =>
+    list.map((b) => (b._id === destId ? { ...b, blocks: [...(b.blocks ?? []), moving] } : b.blocks ? { ...b, blocks: insert(b.blocks) } : b));
+  return insert(rest);
+}

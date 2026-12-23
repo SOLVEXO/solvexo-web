@@ -1,7 +1,7 @@
 import type { StoreThemeData } from '@/api/services/storeTheme';
 import '@/features/storefront-themes/editorThemes';
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Trash2, Plus, LayoutTemplate, GripVertical, Eye, EyeOff, Copy, Lock, Info, MoreHorizontal, ClipboardPaste, Bookmark } from 'lucide-react';
+import { createContext, useContext, useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Trash2, Plus, LayoutTemplate, GripVertical, Eye, EyeOff, Copy, Lock, Info, MoreHorizontal, ClipboardPaste, Bookmark, ArrowRightLeft } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import type { SavedSectionEntry } from '@/api/services/savedSections';
 import { useSavedSectionLibrary, type SavedSectionLibrary } from './useSavedSectionLibrary';
@@ -20,7 +20,10 @@ import { BlockStylePanel, styleSupported, layoutItemLabel } from './BlockStylePa
 import { BadgeStylePanel } from './BadgeStylePanel';
 import { SortableList } from './Sortable';
 import { MAX_BLOCKS_PER_SECTION, MAX_SECTIONS_PER_PAGE } from './editorLimits';
-import { MAX_CHILD_BLOCKS, addableChildTypes, countBlocks, stripBlockIds } from './blockTree';
+import { MAX_CHILD_BLOCKS, addableChildTypes, countBlocks, moveBlockInTree, moveDestinations, stripBlockIds } from './blockTree';
+
+/** Lets any block row (at any depth) of one section move itself to another level of that section's block tree. */
+const BlockTreeContext = createContext<{ blocks: Block[]; sectionType: string; topLevelAllowed: boolean; apply: (next: Block[]) => void } | null>(null);
 import { AddSectionModal } from './AddSectionModal';
 import { ConfirmDialog } from './ConfirmDialog';
 import { buildAppBlockType, findInstalledAppBlock, type AppCatalogEntry } from '@/api/services/apps';
@@ -112,6 +115,8 @@ function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onCh
   const [open, setOpen] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const rowRef = useRef<HTMLDivElement>(null);
+  const tree = useContext(BlockTreeContext);
+  const moveOptions = tree && block._id ? moveDestinations(tree.blocks, block._id, tree.sectionType, tree.topLevelAllowed) : [];
   // An app block's own real label (e.g. "Rating Badge") stands in for the
   // parent section's generic child-block placeholder ("Block") once every
   // settings-derived fallback comes up empty — showing the raw `app:...`
@@ -156,6 +161,14 @@ function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onCh
           className="text-slate p-1 hover:bg-cream rounded-md bg-transparent border-none cursor-pointer shrink-0 transition-colors">
           {hidden ? <EyeOff size={13} /> : <Eye size={13} />}
         </button>
+        {!locked && moveOptions.length > 0 && (
+          <ActionMenu
+            align="right"
+            trigger={<span className="text-slate p-1 hover:bg-cream rounded-md flex items-center cursor-pointer" title="Move to another level"><ArrowRightLeft size={13} /></span>}
+            triggerClassName="bg-transparent border-none p-0 cursor-pointer shrink-0"
+            items={moveOptions.map(d => ({ label: d.label, onClick: () => tree && block._id && tree.apply(moveBlockInTree(tree.blocks, block._id, d.id)) }))}
+          />
+        )}
         {!locked && (
           <button type="button" onClick={onDuplicate} aria-label="Duplicate" title="Duplicate"
             className="text-slate p-1 hover:bg-cream rounded-md bg-transparent border-none cursor-pointer shrink-0 transition-colors">
@@ -476,6 +489,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
                   No slides added — this section is showing your Store Banners (Online Store → Banners) here. Add a slide to use your own slides instead.
                 </p>
               )}
+              <BlockTreeContext.Provider value={{ blocks: section.blocks, sectionType: section.type, topLevelAllowed: meta.allowedBlockTypes.length > 0, apply: blocks => onChange({ ...section, blocks }) }}>
               <SortableList
                 items={section.blocks}
                 keyFor={(b, i) => b._id ?? `new-${i}`}
@@ -516,6 +530,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
                   />
                 )}
               </SortableList>
+              </BlockTreeContext.Provider>
               {/* A locked section's blocks are a fixed, required set (see
                  `sectionRegistry.ts`'s `SectionMeta.locked`) — reorder/hide
                  only, never add another (app blocks never apply to a
