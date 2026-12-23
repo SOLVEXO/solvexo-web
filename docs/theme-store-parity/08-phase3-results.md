@@ -13,14 +13,17 @@ Tool: `solvexo-api/scripts/liquid-parity-report.ts` renders real Shopify themes 
 7. `{% content_for 'block', id:, type:, text: article.title %}`: extra named arguments are now variables inside the block, and a block setting that reads `closest.*` is worked out per use. Horizon blog cards show their titles.
 8. `/collections` is the list-collections page and `collections` is a real collections object (iterates every collection, `collections.handle`, `collections.all`). Before, the collection list page used the page template and looped over nothing.
 
-## Result after the fixes (sample data, 39 liquid specs pass)
-| Theme | Pages that render with all shopper markers | Open |
+9. `{% block 'name', arg: value %}...{% endblock %}` (Skeleton composes every page this way; liquidjs's own layout `block` tag silently did something else, so Skeleton pages were empty shells) renders blocks/name.liquid with the arguments and the enclosed markup as `content`. `{% partial %}` prints its body. Skeleton home page: 15 KB -> 52 KB.
+10. Filters added: format_code, money_amount, unit_price_with_measurement, standard_event_data (small honest object, not Shopify's private format), applicable_disclosures (empty list). The compatibility report no longer lists endblock/endpartial.
+
+## Result after the fixes (sample data, 41 liquid specs pass)
+| Theme | Pages that render with all shopper markers | Unsupported filters / tags |
 |---|---|---|
-| Dawn | 10 of 10 | 5 unsupported filters: applicable_disclosures, format_code, money_amount, standard_event_data, unit_price_with_measurement |
-| Horizon | 10 of 10 (collection page 2 MB, product form and variant picker present) | unsupported filters: applicable_disclosures, format_code, section, standard_event_data, unit_price_with_measurement |
-| Skeleton | 10 of 10 | tags partial / endpartial / endblock and filter format_code |
+| Dawn | 10 of 10 | none |
+| Horizon | 10 of 10 (collection 2 MB, product form and variant picker present) | none apart from a report false positive on a `||` in a comment-like block (`section`) |
+| Skeleton | 10 of 10 | none |
 
 ## Next
-- Implement or stub the unsupported filters/tags.
-- Side-by-side screenshots against the real Shopify demo stores (render the saved HTML in a browser).
+- Side-by-side screenshots: render the saved HTML (scripts/liquid-parity-report.ts --out) in a browser next to the real Shopify demo stores and list visual differences.
 - Real products from a live store instead of sample data; theme JavaScript behaviour in a browser; `/collections` on a Liquid storefront must also be routed by the web app (check liquidStorefrontRouting).
+- More themes need their ZIPs from the Shopify theme store (Craft, Sense, Refresh...).
