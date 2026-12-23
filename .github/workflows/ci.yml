@@ -79,3 +79,32 @@ jobs:
         with:
           name: theme-quality-report
           path: theme-quality-out/REPORT.md
+
+  theme-lighthouse:
+    runs-on: ubuntu-latest
+    # Lighthouse (mobile) on every native theme: performance, accessibility, best practices, SEO, LCP, CLS.
+    # scripts/theme-quality/lighthouse.cjs starts a small local proxy (port 4411) that reads the public API of the demo
+    # store `pawsy` and switches the theme, so the app is built against that proxy. Report only (never blocks):
+    # runner speed makes performance numbers noisy, so read CLS/LCP trends, not single scores.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx vite build --outDir dist-lh
+        env:
+          VITE_API_URL: http://localhost:4411
+      - name: Start preview server
+        run: |
+          nohup npx vite preview --outDir dist-lh --port 5211 --host > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://pawsy.localhost:5211/ > /dev/null && break; sleep 2; done
+      - name: Run Lighthouse
+        run: node scripts/theme-quality/lighthouse.cjs --base http://pawsy.localhost:5211 --pages home,collection --out lighthouse-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: theme-lighthouse-report
+          path: lighthouse-out/LIGHTHOUSE.md
