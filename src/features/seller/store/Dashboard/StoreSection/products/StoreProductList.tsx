@@ -332,6 +332,8 @@ export default function StoreProductList() {
                   entityLabel="products"
                   basePath={`/api/products/store-products/${storeId}`}
                   allowSimpleTemplate
+                  maxMb={10}
+                  backgroundFromRows={500}
                   onImported={() => setRefreshKey(k => k + 1)}
                   notes={[
                     'Single CSV (Shopify format): group rows by Handle — first row = product data, all rows = variants with Option1-6 Name/Value.',
