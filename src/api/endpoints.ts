@@ -336,6 +336,7 @@ export const ENDPOINTS = {
     UNINSTALL:      (storeId: string, installedThemeId: string) => `/api/store-theme/${storeId}/installed/${installedThemeId}`,
     APPLY:          (storeId: string, themeDefinitionId: string) => `/api/store-theme/${storeId}/apply/${themeDefinitionId}`,
     INSTALL_CATALOG: (storeId: string, definitionId: string) => `/api/store-theme/${storeId}/catalog/${definitionId}/install`,
+    UPDATE_CATALOG: (storeId: string, installedThemeId: string) => `/api/store-theme/${storeId}/installed/${installedThemeId}/catalog-update`,
     DUPLICATE:      (storeId: string, installedThemeId: string) => `/api/store-theme/${storeId}/installed/${installedThemeId}/duplicate`,
     RENAME:         (storeId: string, installedThemeId: string) => `/api/store-theme/${storeId}/installed/${installedThemeId}/name`,
     PREVIEW_LINK:      (storeId: string) => `/api/store-theme/${storeId}/preview-link`,
