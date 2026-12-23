@@ -45,3 +45,37 @@ jobs:
       - run: npm run build
       - run: npx @lhci/cli autorun
 
+
+  theme-quality:
+    runs-on: ubuntu-latest
+    # Runs the theme quality gate (scripts/theme-quality/run.cjs: console errors,
+    # failed requests, sideways scroll, axe contrast/a11y, broken links) on all six
+    # native themes against a production build served by `vite preview`. It reads
+    # the public API of the demo store `pawsy`. Report is uploaded as an artifact.
+    # continue-on-error: Tech still flags the seller-chosen "in stock" green on
+    # pawsy; flip to blocking once that store colour (or the rule) is settled.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+        env:
+          VITE_API_URL: https://api.solvexo.store
+      - name: Start preview server
+        run: |
+          nohup npx vite preview --port 5210 --host > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://pawsy.localhost:5210/ > /dev/null && break; sleep 2; done
+        env:
+          VITE_API_URL: https://api.solvexo.store
+      - name: Run gate
+        run: node scripts/theme-quality/run.cjs --base http://pawsy.localhost:5210 --pages home,collection,cart --widths 820,390 --no-shots --out theme-quality-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: theme-quality-report
+          path: theme-quality-out/REPORT.md
