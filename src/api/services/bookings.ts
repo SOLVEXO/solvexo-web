@@ -282,6 +282,7 @@ export const apiSendQuote = (storeId: string, id: string, body: { lines: QuoteLi
 export const apiMarkQuoteLine = (storeId: string, id: string, lineId: string, paid: boolean) => client.patch(`${base(storeId)}/quotes/${id}/lines/${lineId}`, { paid }) as Promise<unknown>;
 export const apiCloseQuote = (storeId: string, id: string) => client.patch(`${base(storeId)}/quotes/${id}/close`, {}) as Promise<unknown>;
 export const apiLinkQuoteBooking = (storeId: string, id: string, bookingId: string) => client.patch(`${base(storeId)}/quotes/${id}/booking`, { bookingId }) as Promise<unknown>;
+export const apiCreateQuoteBooking = (storeId: string, id: string, body: { date: string; startTime: string }) => client.post(`${base(storeId)}/quotes/${id}/create-booking`, body) as Promise<unknown>;
 export const apiRequestQuote = (storeId: string, body: { serviceId?: string; customerName: string; customerEmail: string; customerPhone?: string; details: string; budget?: string; preferredWhen?: string; address?: string }) =>
   client.post(`/api/bookings/public/${storeId}/quotes`, body) as Promise<unknown>;
 export const apiViewQuote = (token: string) => (client.get(`/api/bookings/quotes/view/${encodeURIComponent(token)}`) as Promise<Wrapped<PublicQuote>>).then((r) => r.data);

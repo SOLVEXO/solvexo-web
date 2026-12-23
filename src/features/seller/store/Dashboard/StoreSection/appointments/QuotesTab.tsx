@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { errorMessage } from '@/api/errorMessage';
-import { apiCloseQuote, apiListQuotes, apiMarkQuoteLine, apiSendQuote, type QuoteLine, type QuoteRow } from '@/api/services/bookings';
+import { apiCloseQuote, apiCreateQuoteBooking, apiListQuotes, apiMarkQuoteLine, apiSendQuote, type QuoteLine, type QuoteRow } from '@/api/services/bookings';
 import { Badge, Button, Input, Modal } from '@/components/comman/ui';
 import { useToast } from '@/contexts/ToastContext';
 import { money } from './money';
@@ -57,6 +57,30 @@ function SendModal({ storeId, quote, onClose, onDone }: { storeId: string; quote
   );
 }
 
+function BookModal({ storeId, quote, onClose, onDone }: { storeId: string; quote: QuoteRow; onClose: () => void; onDone: () => void }) {
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('10:00');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  async function go() {
+    if (!date || !time) { setErr('Pick the day and the time.'); return; }
+    setBusy(true); setErr('');
+    try { await apiCreateQuoteBooking(storeId, quote._id, { date, startTime: time }); onDone(); onClose(); } catch (e) { setErr(errorMessage(e)); } finally { setBusy(false); }
+  }
+  return (
+    <Modal title={'Book ' + quote.customerName} onClose={onClose} width={420}
+      footer={<><Button variant="outline" size="sm" onClick={onClose}>Cancel</Button><Button size="sm" loading={busy} onClick={() => void go()}>Create booking</Button></>}>
+      <div className="flex flex-col gap-3 text-[13px]">
+        <p className="m-0 text-slate">The booking uses the accepted price ({money(quote.total, quote.currency)}) and the customer's details.</p>
+        {quote.preferredWhen && <p className="m-0 rounded-lg bg-bone/50 p-2">Customer asked for: {quote.preferredWhen}</p>}
+        <Input label="Day" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <Input label="Start time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+        {err && <p role="alert" className="m-0 text-red-600">{err}</p>}
+      </div>
+    </Modal>
+  );
+}
+
 /** Price requests from customers: answer them, follow what was accepted, tick each payment as it arrives. */
 export function QuotesTab({ storeId }: { storeId: string }) {
   const toast = useToast();
@@ -64,6 +88,7 @@ export function QuotesTab({ storeId }: { storeId: string }) {
   const [rows, setRows] = useState<QuoteRow[] | null>(null);
   const [err, setErr] = useState('');
   const [send, setSend] = useState<QuoteRow | null>(null);
+  const [book, setBook] = useState<QuoteRow | null>(null);
   const load = useCallback(() => { apiListQuotes(storeId, status || undefined).then((r) => { setRows(r); setErr(''); }).catch((e) => { setErr(errorMessage(e)); setRows([]); }); }, [storeId, status]);
   useEffect(() => { setRows(null); load(); }, [load]);
 
@@ -100,13 +125,15 @@ export function QuotesTab({ storeId }: { storeId: string }) {
             </ul>
           )}
           {q.state === 'declined' && q.declineReason && <p className="m-0 text-[12px] text-slate">Reason: {q.declineReason}</p>}
-          {q.state === 'accepted' && <p className="m-0 text-[12px] text-slate">Accepted. Arrange the work with the customer; use the Bookings tab "New booking" for a dated visit.</p>}
+          {q.state === 'accepted' && <p className="m-0 text-[12px] text-slate">{q.bookingId ? 'A booking was made for this quote. See the Bookings tab.' : 'Accepted. Pick a day to turn it into a booking.'}</p>}
+          {q.state === 'accepted' && !q.bookingId && <div><Button size="xs" onClick={() => setBook(q)}>Create booking</Button></div>}
           <div className="flex flex-wrap gap-2">
             {['requested', 'quoted', 'expired'].includes(q.state) && <Button size="xs" onClick={() => setSend(q)}>{q.state === 'requested' ? 'Send price' : 'Send a new price'}</Button>}
             {['requested', 'quoted', 'expired'].includes(q.state) && <Button size="xs" variant="outline" onClick={() => void run(() => apiCloseQuote(storeId, q._id), 'Request closed')}>Close</Button>}
           </div>
         </div>
       ))}
+      {book && <BookModal storeId={storeId} quote={book} onClose={() => setBook(null)} onDone={() => { toast.success('Booking created'); load(); }} />}
       {send && <SendModal storeId={storeId} quote={send} onClose={() => setSend(null)} onDone={load} />}
     </div>
   );
