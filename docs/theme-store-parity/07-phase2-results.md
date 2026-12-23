@@ -28,3 +28,23 @@ Result on collection + cart at 820/390: Fashion, Ledup, Freshcart, Gravity, Serv
 
 ## Not done
 - Lighthouse performance run per theme (dependency OK given by owner, not added yet), production-build LCP/CLS values, Liquid-theme variant of the gate, blocking mode.
+
+## Lighthouse per theme (2026-12-23)
+Script: `scripts/theme-quality/lighthouse.cjs` (new devDependency `lighthouse`, owner approved). A local proxy rewrites `themeDefinitionId` between the built app and the public API, so every theme is measured on the same store (`pawsy`). Build with `VITE_API_URL=http://localhost:4411 vite build --outDir dist-lh`, serve with `vite preview`, run the script. Mobile emulation, default throttling, home + collection.
+
+| Theme | Page | Perf | A11y | BP | SEO | LCP ms | CLS | TBT ms |
+|---|---|---|---|---|---|---|---|---|
+| fashion | home | 45 | 100 | 96 | 100 | 6375 | 0.001 | 2908 |
+| fashion | collection | 56 | 98 | 96 | 100 | 6180 | 0 | 889 |
+| tech | home | 48 | 100 | 96 | 100 | 7132 | 0.001 | 1240 |
+| tech | collection | 47 | 100 | 96 | 100 | 6393 | 0.015 | 2362 |
+| ledup | home | 38 | 100 | 96 | 100 | 7755 | 0 | 3214 |
+| ledup | collection | 39 | 98 | 96 | 100 | 6290 | 0.117 | 2320 |
+| freshcart | home | 26 | 95 | 96 | 100 | 8210 | 0.213 | 3000 |
+| freshcart | collection | 33 | 98 | 96 | 100 | 6395 | 0.213 | 2157 |
+| gravity | home | 39 | 99 | 96 | 100 | 7565 | 0 | 3704 |
+| gravity | collection | 45 | 100 | 96 | 100 | 6404 | 0.033 | 2460 |
+| service | home | 40 | 100 | 96 | 100 | 7966 | 0.001 | 3869 |
+| service | collection | 47 | 100 | 96 | 100 | 6334 | 0.003 | 2124 |
+
+Reading: accessibility, best practices and SEO are good everywhere. Performance is weak (26-56) with LCP 6-8 s and TBT 1-4 s. Numbers come from a low-RAM Windows laptop with Lighthouse mobile throttling and a live API in another region, so treat them as a RELATIVE comparison, not absolute truth. Freshcart is the worst (layout shift 0.21 on both pages, LCP 8.2 s). Home pages transfer ~6.6 MB (images from the demo store). Next: find the biggest JS/images per theme, fix Freshcart CLS, rerun in CI (Linux runner) for stable numbers.
