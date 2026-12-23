@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Play } from 'lucide-react';
 import { VideoEmbed, isDirectVideo } from './VideoEmbed';
 import { useInlineEditActive } from './inlineEdit';
@@ -22,6 +22,21 @@ export function resolveVideo(s: S): { embed: ReturnType<typeof videoEmbedUrl>; f
   return { embed, file };
 }
 
+/** True once the box is within `margin` px of the screen (or at once when the browser cannot tell). A big video file must not
+ *  start downloading while the visitor is still at the top of the page; it makes the first paint and the cache wait for megabytes. */
+function useNearViewport(margin = 500): [React.RefObject<HTMLDivElement | null>, boolean] {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    const el = ref.current;
+    if (near || !el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: `${margin}px` });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near, margin]);
+  return [ref, near];
+}
+
 const WIDTH_PX: Record<string, number | null> = { narrow: 720, standard: 960, wide: 1200, full: null };
 const RATIO: Record<string, string> = { '16:9': '16 / 9', '4:3': '4 / 3', '1:1': '1 / 1', '21:9': '21 / 9', '9:16': '9 / 16' };
 const RADIUS: Record<string, number> = { none: 0, small: 8, medium: 16, large: 28 };
@@ -32,6 +47,7 @@ export function VideoBody({ settings: s, radius, background, captionColor }: { s
   const editing = useInlineEditActive();
   const { embed, file } = resolveVideo(s);
   const [started, setStarted] = useState(false);
+  const [boxRef, near] = useNearViewport();
   if (!embed && !file) return null;
 
   const widthKey = s.fullWidth === true ? 'full' : String(s.width ?? 'standard');
@@ -80,7 +96,9 @@ export function VideoBody({ settings: s, radius, background, captionColor }: { s
       player = <VideoEmbed src={embed.src + (qs ? `?${qs}` : '') + hash} title={title} poster={cover || undefined} />;
     }
   } else {
-    player = (
+    player = !near && !editing ? (
+      <div className="size-full" style={{ background: '#000', ...(cover ? { backgroundImage: `url(${cover})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}) }} aria-hidden />
+    ) : (
       <TrimVideo
         src={String(file) + (/#/.test(String(file)) ? '' : `#t=${trim.start || 0.1}`)}
         trim={trim}
@@ -98,7 +116,7 @@ export function VideoBody({ settings: s, radius, background, captionColor }: { s
 
   return (
     <figure className="m-0">
-      <div className="mx-auto overflow-hidden" style={{ ...(maxWidth ? { maxWidth } : {}), aspectRatio: RATIO[ratioKey], borderRadius: corner, background }}>
+      <div ref={boxRef} className="mx-auto overflow-hidden" style={{ ...(maxWidth ? { maxWidth } : {}), aspectRatio: RATIO[ratioKey], borderRadius: corner, background }}>
         {player}
       </div>
       {caption && <figcaption className="mx-auto mt-3 text-center text-sm" style={{ ...(maxWidth ? { maxWidth } : {}), color: captionColor }}>{caption}</figcaption>}
