@@ -1,7 +1,7 @@
 import type { StoreThemeData } from '@/api/services/storeTheme';
 import '@/features/storefront-themes/editorThemes';
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Trash2, Plus, LayoutTemplate, GripVertical, Eye, EyeOff, Copy, Lock, Info, MoreHorizontal, ClipboardPaste, Bookmark } from 'lucide-react';
+import { createContext, useContext, useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Trash2, Plus, LayoutTemplate, GripVertical, Eye, EyeOff, Copy, Lock, Info, MoreHorizontal, ClipboardPaste, Bookmark, ArrowRightLeft } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import type { SavedSectionEntry } from '@/api/services/savedSections';
 import { useSavedSectionLibrary, type SavedSectionLibrary } from './useSavedSectionLibrary';
@@ -20,6 +20,10 @@ import { BlockStylePanel, styleSupported, layoutItemLabel } from './BlockStylePa
 import { BadgeStylePanel } from './BadgeStylePanel';
 import { SortableList } from './Sortable';
 import { MAX_BLOCKS_PER_SECTION, MAX_SECTIONS_PER_PAGE } from './editorLimits';
+import { MAX_CHILD_BLOCKS, addableChildTypes, countBlocks, moveBlockInTree, moveDestinations, stripBlockIds } from './blockTree';
+
+/** Lets any block row (at any depth) of one section move itself to another level of that section's block tree. */
+const BlockTreeContext = createContext<{ blocks: Block[]; sectionType: string; topLevelAllowed: boolean; apply: (next: Block[]) => void } | null>(null);
 import { AddSectionModal } from './AddSectionModal';
 import { ConfirmDialog } from './ConfirmDialog';
 import { buildAppBlockType, findInstalledAppBlock, type AppCatalogEntry } from '@/api/services/apps';
@@ -31,13 +35,15 @@ import { DEFAULT_TRUST_ITEMS } from '@/features/storefront-themes/core/product/t
 function cloneWithoutId<T extends { _id?: string }>(item: T): T {
   const { _id, ...rest } = item;
   void _id;
-  // Deep copy: settings and blocks must not be shared with the original, and nested blocks get fresh ids too.
-  const copy = JSON.parse(JSON.stringify(rest)) as { blocks?: { _id?: string }[] };
-  if (Array.isArray(copy.blocks)) copy.blocks = copy.blocks.map(b => { const { _id: blockId, ...others } = b; void blockId; return others; });
+  // Deep copy: settings and blocks must not be shared with the original, and every nested block (to any depth) gets a fresh id too.
+  const copy = JSON.parse(JSON.stringify(rest)) as { blocks?: Block[] };
+  if (Array.isArray(copy.blocks)) copy.blocks = copy.blocks.map(b => stripBlockIds(b));
   return copy as unknown as T;
 }
 
 const ADDABLE_BLOCK_LABELS: Record<string, string> = {
+  layout_item: 'Item (heading, text, button, photo...)',
+  group: 'Group (holds other items)',
   product_buy_now: 'Buy it now button',
   product_collapsible_tab: 'Collapsible tab',
   product_size_chart: 'Size chart',
@@ -64,10 +70,16 @@ const ADDABLE_BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
   product_questions: { heading: '', showForm: true },
   product_frequently_bought: { heading: '', maxItems: 2, buttonLabel: '' },
   info_item: { kind: 'address', label: '', value: 'Your address here' },
+  layout_item: { kind: 'text', column: 1, text: 'Write something here' },
+  group: { direction: 'column', gap: 12, align: 'stretch', justify: 'start', wrap: false },
   social_link: { platform: 'facebook', url: '' },
 };
 
-function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onChange, onRemove, onDuplicate, pageOptions, storeId, locked, installedApps, ownerResource, canMove, isMoveSource, onMoveStart, onMoveEnd, onDropBefore, onDragOverRow, dropTarget }: {
+function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onChange, onRemove, onDuplicate, pageOptions, storeId, locked, installedApps, ownerResource, canMove, isMoveSource, onMoveStart, onMoveEnd, onDropBefore, onDragOverRow, dropTarget, depth = 1, treeCount = 0 }: {
+  /** Nested blocks: 1 = a section's own block, 2 = inside a group, ... */
+  depth?: number;
+  /** Blocks in the whole section tree (children included), for the 50-block limit. */
+  treeCount?: number;
   block: Block;
   blockId: string;
   isSelected?: boolean;
@@ -103,6 +115,8 @@ function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onCh
   const [open, setOpen] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const rowRef = useRef<HTMLDivElement>(null);
+  const tree = useContext(BlockTreeContext);
+  const moveOptions = tree && block._id ? moveDestinations(tree.blocks, block._id, tree.sectionType, tree.topLevelAllowed) : [];
   // An app block's own real label (e.g. "Rating Badge") stands in for the
   // parent section's generic child-block placeholder ("Block") once every
   // settings-derived fallback comes up empty — showing the raw `app:...`
@@ -147,6 +161,14 @@ function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onCh
           className="text-slate p-1 hover:bg-cream rounded-md bg-transparent border-none cursor-pointer shrink-0 transition-colors">
           {hidden ? <EyeOff size={13} /> : <Eye size={13} />}
         </button>
+        {!locked && moveOptions.length > 0 && (
+          <ActionMenu
+            align="right"
+            trigger={<span className="text-slate p-1 hover:bg-cream rounded-md flex items-center cursor-pointer" title="Move to another level"><ArrowRightLeft size={13} /></span>}
+            triggerClassName="bg-transparent border-none p-0 cursor-pointer shrink-0"
+            items={moveOptions.map(d => ({ label: d.label, onClick: () => tree && block._id && tree.apply(moveBlockInTree(tree.blocks, block._id, d.id)) }))}
+          />
+        )}
         {!locked && (
           <button type="button" onClick={onDuplicate} aria-label="Duplicate" title="Duplicate"
             className="text-slate p-1 hover:bg-cream rounded-md bg-transparent border-none cursor-pointer shrink-0 transition-colors">
@@ -159,6 +181,9 @@ function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onCh
       </div>
       {open && (
         <div className="px-3 pb-3 pt-1 border-t border-bone/70">
+          {block.type === 'group' && (
+            <GroupChildren block={block} depth={depth} treeCount={treeCount} sectionType={sectionType} onChange={onChange} pageOptions={pageOptions} storeId={storeId} />
+          )}
           <><BlockFields type={block.type} settings={block.settings} onChange={settings => onChange({ ...block, settings })} pageOptions={pageOptions} storeId={storeId} installedApps={installedApps} ownerResource={ownerResource} />{block.type === 'layout_item' && block.settings.kind === 'badge' && <BadgeStylePanel title="Badge look (colour, shape, tilt, icon, text)" startOpen value={block.settings.badge} onChange={badge => { const next = { ...block.settings }; if (badge) next.badge = badge; else delete next.badge; onChange({ ...block, settings: next }); }} />}{styleSupported(block.type) && <BlockStylePanel settings={block.settings} onChange={settings => onChange({ ...block, settings })} />}</>
         </div>
       )}
@@ -171,6 +196,50 @@ function BlockRow({ block, blockId, isSelected, onSelectBlock, sectionType, onCh
           onConfirm={() => { setConfirmingRemove(false); onRemove(); }}
         />
       )}
+    </div>
+  );
+}
+
+/** The children list of a container block ("group"): reorder, hide, duplicate, remove, and add inside it. Rows are BlockRow again, so groups nest. */
+function GroupChildren({ block, depth, treeCount, sectionType, onChange, pageOptions, storeId }: {
+  block: Block; depth: number; treeCount: number; sectionType: string; onChange: (next: Block) => void; pageOptions: PageOption[]; storeId: string;
+}) {
+  const kids = block.blocks ?? [];
+  const types = addableChildTypes(block.type, sectionType, depth);
+  const room = kids.length < MAX_CHILD_BLOCKS && treeCount < MAX_BLOCKS_PER_SECTION;
+  const set = (blocks: Block[]) => onChange({ ...block, blocks });
+  return (
+    <div className="mb-3 rounded-md border border-dashed border-brand-orange/40 bg-cream/40 p-2 flex flex-col gap-1.5" role="group" aria-label="Items inside this group">
+      <p className="text-[11px] font-semibold text-slate px-0.5">Inside this group ({kids.length})</p>
+      {kids.length === 0 && <p className="text-[11.5px] text-slate px-0.5">Nothing here yet. Add an item below.</p>}
+      <SortableList items={kids} keyFor={(b, i) => b._id ?? `new-${depth}-${i}`} onReorder={set}>
+        {(child, i) => (
+          <BlockRow
+            block={child}
+            blockId={String(child._id ?? i)}
+            sectionType={sectionType}
+            depth={depth + 1}
+            treeCount={treeCount}
+            onChange={next => set(kids.map((b, j) => (j === i ? next : b)))}
+            onRemove={() => set(kids.filter((_, j) => j !== i))}
+            onDuplicate={() => { const copy = cloneWithoutId(child); const next = [...kids]; next.splice(i + 1, 0, copy); set(next); }}
+            pageOptions={pageOptions}
+            storeId={storeId}
+          />
+        )}
+      </SortableList>
+      {types.length > 0 && room && (
+        <ActionMenu
+          align="left"
+          trigger={<span className="text-[12px] font-semibold text-brand-orange cursor-pointer flex items-center gap-1"><Plus size={13} /> Add inside this group</span>}
+          triggerClassName="self-start px-1 py-0.5 bg-transparent border-none cursor-pointer"
+          items={types.map(bt => ({
+            label: ADDABLE_BLOCK_LABELS[bt] ?? bt.replace(/_/g, ' '),
+            onClick: () => set([...kids, { type: bt, settings: { ...(ADDABLE_BLOCK_DEFAULTS[bt] ?? {}), ...(bt === 'layout_item' ? { column: undefined } : {}) } }]),
+          }))}
+        />
+      )}
+      {!room && <p className="text-[11.5px] text-slate px-0.5">Limit reached ({kids.length >= MAX_CHILD_BLOCKS ? `${MAX_CHILD_BLOCKS} items in a group` : `${MAX_BLOCKS_PER_SECTION} blocks in a section`}).</p>}
     </div>
   );
 }
@@ -271,7 +340,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
   const acceptsMove = !!moveSource
     && !locked && !userLocked && !isSaved && !embedded
     && section.type !== 'theme_section' && moveSource.type !== 'theme_block'
-    && section.blocks.length < MAX_BLOCKS_PER_SECTION
+    && countBlocks(section.blocks) < MAX_BLOCKS_PER_SECTION
     && (meta?.allowedBlockTypes.includes(moveSource.type) ?? false);
   useEffect(() => { if (!moveBlock) setDropAt(null); }, [moveBlock]);
 
@@ -420,6 +489,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
                   No slides added — this section is showing your Store Banners (Online Store → Banners) here. Add a slide to use your own slides instead.
                 </p>
               )}
+              <BlockTreeContext.Provider value={{ blocks: section.blocks, sectionType: section.type, topLevelAllowed: meta.allowedBlockTypes.length > 0, apply: blocks => onChange({ ...section, blocks }) }}>
               <SortableList
                 items={section.blocks}
                 keyFor={(b, i) => b._id ?? `new-${i}`}
@@ -432,6 +502,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
                     isSelected={isSelected && selectedBlockId === String(block._id ?? i)}
                     onSelectBlock={blockId => onSelectBlock?.(sectionId, blockId)}
                     sectionType={section.type}
+                    treeCount={countBlocks(section.blocks)}
                     onChange={next => onChange({ ...section, blocks: section.blocks.map((b, j) => j === i ? next : b) })}
                     onRemove={() => {
                       const next = { ...section, blocks: section.blocks.filter((_, j) => j !== i) };
@@ -459,15 +530,16 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
                   />
                 )}
               </SortableList>
+              </BlockTreeContext.Provider>
               {/* A locked section's blocks are a fixed, required set (see
                  `sectionRegistry.ts`'s `SectionMeta.locked`) — reorder/hide
                  only, never add another (app blocks never apply to a
                  locked core section either — none of `APP_BLOCK_CAPABLE_
                  SECTION_TYPES` overlaps with `CORE_SECTION_TYPES`). */}
-              {section.blocks.length >= MAX_BLOCKS_PER_SECTION && (
+              {countBlocks(section.blocks) >= MAX_BLOCKS_PER_SECTION && (
                 <p className="text-[11.5px] text-slate px-1">Limit reached: {MAX_BLOCKS_PER_SECTION} blocks</p>
               )}
-              {section.blocks.length < MAX_BLOCKS_PER_SECTION && locked && (meta.addableBlockTypes?.length ?? 0) > 0 && (
+              {countBlocks(section.blocks) < MAX_BLOCKS_PER_SECTION && locked && (meta.addableBlockTypes?.length ?? 0) > 0 && (
                 <ActionMenu
                   align="left"
                   trigger={<span className="text-[12px] font-semibold text-brand-orange cursor-pointer flex items-center gap-1"><Plus size={13} /> Add block</span>}
@@ -481,7 +553,7 @@ function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, o
                     }))}
                 />
               )}
-              {!locked && section.blocks.length < MAX_BLOCKS_PER_SECTION && (meta.allowedBlockTypes.length === 1 && appBlockOptions.length === 0 ? (
+              {!locked && countBlocks(section.blocks) < MAX_BLOCKS_PER_SECTION && (meta.allowedBlockTypes.length === 1 && appBlockOptions.length === 0 ? (
                 <button type="button" onClick={() => onChange({ ...section, blocks: [...section.blocks, { type: meta.allowedBlockTypes[0], settings: { ...meta.defaultBlockSettings } }] })}
                   className="text-[12px] font-semibold text-brand-orange bg-transparent border-none cursor-pointer text-left flex items-center gap-1 px-1 hover:underline">
                   <Plus size={13} /> Add {meta.blockLabel.toLowerCase()}

@@ -65,3 +65,28 @@ describe('Image banner: small label and a second button', () => {
     expect(queryByText('See all')).toBeNull();
   });
 });
+
+describe('Free Layout: nested groups', () => {
+  const grp = (id: string, settings: Record<string, unknown>, blocks: Block[], enabled = true) => ({ _id: id, type: 'group', settings: { column: 1, ...settings }, blocks, enabled } as unknown as Block);
+  it('draws a group inside a group, in order, direction and gap', () => {
+    const inner = grp('g2', { direction: 'row', gap: 4 }, [item({ kind: 'text', text: 'Inner A' }, 3), item({ kind: 'text', text: 'Inner B' }, 4)]);
+    const outer = grp('g1', { direction: 'column', gap: 20 }, [item({ kind: 'text', text: 'Top' }, 1), inner]);
+    const { getByText } = wrap(<LayoutGridSection section={sec({ columns: 1 })} blocks={[outer]} colors={colors} />);
+    const outerEl = getByText('Top').closest('.lg-group') as HTMLElement;
+    expect(outerEl.style.flexDirection).toBe('column');
+    expect(outerEl.style.gap).toBe('20px');
+    const innerEl = getByText('Inner A').closest('.lg-group') as HTMLElement;
+    expect(innerEl.style.flexDirection).toBe('row');
+    expect(innerEl.style.gap).toBe('4px');
+    expect(innerEl).not.toBe(outerEl);
+    expect(innerEl.textContent).toBe('Inner AInner B');
+  });
+  it('skips hidden children and draws nothing for an empty group', () => {
+    const g = grp('g1', {}, [{ ...item({ kind: 'text', text: 'Hidden' }, 1), enabled: false } as Block, item({ kind: 'text', text: 'Shown' }, 2)]);
+    const empty = grp('g3', {}, []);
+    const { queryByText, container } = wrap(<LayoutGridSection section={sec({ columns: 1 })} blocks={[g, empty]} colors={colors} />);
+    expect(queryByText('Hidden')).toBeNull();
+    expect(queryByText('Shown')).not.toBeNull();
+    expect(container.querySelectorAll('.lg-group').length).toBe(1);
+  });
+});

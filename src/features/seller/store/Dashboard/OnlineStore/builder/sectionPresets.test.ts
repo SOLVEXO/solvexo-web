@@ -59,3 +59,15 @@ describe('theme-specific whole-page layouts', () => {
     expect(PAGE_LAYOUTS.filter(l => !l.themeId).length).toBeGreaterThanOrEqual(5);
   });
 });
+
+describe('appointment designs', () => {
+  const booking = SECTION_PRESETS.filter(p => p.type === 'booking');
+  it('offers the four looks of the booking section, each with its own layout', () => {
+    expect(booking.map(p => p.build().settings.layout).sort()).toEqual(['banner', 'grid', 'list', 'quick']);
+  });
+  it('ships three whole-page layouts for every theme', () => {
+    const layouts = PAGE_LAYOUTS.filter(l => l.id.startsWith('appointments-'));
+    expect(layouts).toHaveLength(3);
+    for (const l of layouts) { expect(l.themeId).toBeUndefined(); expect(l.presets.some(id => id.startsWith('booking-'))).toBe(true); }
+  });
+});

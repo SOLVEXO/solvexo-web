@@ -282,16 +282,17 @@ export const apiSendQuote = (storeId: string, id: string, body: { lines: QuoteLi
 export const apiMarkQuoteLine = (storeId: string, id: string, lineId: string, paid: boolean) => client.patch(`${base(storeId)}/quotes/${id}/lines/${lineId}`, { paid }) as Promise<unknown>;
 export const apiCloseQuote = (storeId: string, id: string) => client.patch(`${base(storeId)}/quotes/${id}/close`, {}) as Promise<unknown>;
 export const apiLinkQuoteBooking = (storeId: string, id: string, bookingId: string) => client.patch(`${base(storeId)}/quotes/${id}/booking`, { bookingId }) as Promise<unknown>;
+export const apiCreateQuoteBooking = (storeId: string, id: string, body: { date: string; startTime: string }) => client.post(`${base(storeId)}/quotes/${id}/create-booking`, body) as Promise<unknown>;
 export const apiRequestQuote = (storeId: string, body: { serviceId?: string; customerName: string; customerEmail: string; customerPhone?: string; details: string; budget?: string; preferredWhen?: string; address?: string }) =>
   client.post(`/api/bookings/public/${storeId}/quotes`, body) as Promise<unknown>;
 export const apiViewQuote = (token: string) => (client.get(`/api/bookings/quotes/view/${encodeURIComponent(token)}`) as Promise<Wrapped<PublicQuote>>).then((r) => r.data);
 export const apiAcceptQuote = (token: string) => client.post(`/api/bookings/quotes/view/${encodeURIComponent(token)}/accept`, {}) as Promise<unknown>;
 export const apiDeclineQuote = (token: string, reason: string) => client.post(`/api/bookings/quotes/view/${encodeURIComponent(token)}/decline`, { reason }) as Promise<unknown>;
-export interface RentalQuote { days: number; quantity: number; free: number; subtotal: number; deposit: number; currency: string }
+export interface RentalQuote { cardAvailable?: boolean; days: number; quantity: number; free: number; subtotal: number; deposit: number; currency: string }
 export const apiRentalQuote = (storeId: string, serviceId: string, from: string, to: string, quantity: number) =>
   (client.get(`/api/bookings/public/${storeId}/services/${serviceId}/rental-quote`, { params: { from, to, quantity }, toast: false } as any) as Promise<Wrapped<RentalQuote>>).then((r) => r.data);
-export const apiRent = (storeId: string, serviceId: string, body: { from: string; to: string; quantity: number; customerName: string; customerEmail: string; customerPhone: string; note?: string }) =>
-  (client.post(`/api/bookings/public/${storeId}/services/${serviceId}/rent`, body) as Promise<Wrapped<{ bookingId: string; manageToken: string; days: number; subtotal: number; deposit: number; currency: string }>>).then((r) => r.data);
+export const apiRent = (storeId: string, serviceId: string, body: { from: string; to: string; quantity: number; customerName: string; customerEmail: string; customerPhone: string; note?: string; payment?: 'card' | 'pickup' }) =>
+  (client.post(`/api/bookings/public/${storeId}/services/${serviceId}/rent`, body) as Promise<Wrapped<{ bookingId: string; manageToken: string; days: number; subtotal: number; deposit: number; currency: string; checkoutUrl?: string }>>).then((r) => r.data);
 export const apiSetRentalDeposit = (storeId: string, id: string, status: string) => client.patch(`${base(storeId)}/bookings/${id}/deposit`, { status }) as Promise<unknown>;
 export const apiUndoBookingCheckIn = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/undo-check-in`, {}) as Promise<unknown>;
 export const apiMarkBookingBalancePaid = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/balance-paid`, {}) as Promise<unknown>;

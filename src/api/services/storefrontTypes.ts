@@ -12,6 +12,8 @@ export interface Block {
   settings:  Record<string, any>;
   /** Missing/undefined behaves exactly like `true` — see SectionRenderer.tsx. */
   enabled?:  boolean;
+  /** Nested blocks: the children of a container block ("group"). Absent on every leaf block. */
+  blocks?:   Block[];
 }
 
 export const SECTION_TYPES = [

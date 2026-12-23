@@ -1,4 +1,5 @@
 import type { ThemeManifest, ThemeStylePreset } from '../themeManifest';
+import { BUILT_IN_SCHEMES } from '../themeSchemes';
 import { LEDUP_ICON_SETS } from './headerIconSets';
 import { TEXT_CASE_FIELDS } from '../textCaseFields';
 import { GLOBAL_TYPOGRAPHY_FIELDS } from '../globalTypography';
@@ -97,6 +98,7 @@ export const baseManifest: ThemeManifest = {
     { id: 'password', label: 'Password page', group: 'other', showChrome: false, resource: { kind: 'collection-template', resourceType: 'page', templateKey: 'password', allowAltTemplates: false } },
   ],
   defaultSettings: DEFAULTS,
+  builtInColorSchemes: BUILT_IN_SCHEMES['theme-05-ledup'],
   styles: STYLES,
   customSections: [
     APP_DOWNLOAD_DEF,

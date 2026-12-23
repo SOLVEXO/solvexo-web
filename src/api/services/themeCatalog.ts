@@ -149,3 +149,10 @@ export function apiAdminUploadCatalogLiquid(id: string, file: File) {
 export function apiInstallCatalogLiquid(storeId: string, definitionId: string) {
   return client.post<never, ApiResponse<StoreThemeData>>(ENDPOINTS.STORE_THEME.INSTALL_CATALOG(storeId, definitionId), undefined, { timeout: 120_000 });
 }
+
+export interface CatalogUpdateResult { updated: boolean; catalogVersion: number; revision?: number; keptEdited?: string[]; added?: string[]; removed?: string[]; updatedFiles?: number }
+
+/** Brings a theme-store Liquid theme up to the newest version as a new, unpublished revision; the seller's own edits are kept. */
+export function apiUpdateCatalogLiquid(storeId: string, installedThemeId: string) {
+  return client.post<never, ApiResponse<CatalogUpdateResult>>(ENDPOINTS.STORE_THEME.UPDATE_CATALOG(storeId, installedThemeId), undefined, { timeout: 120_000 });
+}

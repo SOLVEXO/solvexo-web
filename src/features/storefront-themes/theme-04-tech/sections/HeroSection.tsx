@@ -54,7 +54,7 @@ function Slide({ block, height, active, eager, below, whole }: { block: Block; h
           {whole && !adapt && <img src={s.imageUrl} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl" />}
           <img {...imgProps(s.imageUrl, HERO_SRCSET_WIDTHS, '100vw')} alt={s.heading ?? ''} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined}
             className={adapt ? 'block h-auto w-full' : `absolute inset-0 h-full w-full ${whole ? 'object-contain' : 'object-cover'}`}
-            style={adapt ? { aspectRatio: 'auto 2 / 1' } : whole ? undefined : { objectPosition: focalOf(s.focalPoint) }} />
+            style={adapt ? { aspectRatio: `auto ${Number(s.imageRatio) > 0.2 && Number(s.imageRatio) < 8 ? Number(s.imageRatio) : 2}` } : whole ? undefined : { objectPosition: focalOf(s.focalPoint) }} />
         </>
       )}
       <HeroSlideVideo settings={s} active={active} reserveSpace={adapt && !s.imageUrl} />

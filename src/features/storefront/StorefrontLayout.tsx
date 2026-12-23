@@ -46,6 +46,16 @@ import { readBootSnapshot, writeBootSnapshot, clearBootSnapshot } from '@/utils/
 import { preloadThemeShell } from '@/features/storefront-themes/preloadThemeShell';
 import { SsrSnapshot } from '@/components/comman/SsrSnapshot';
 import { startLinkPrefetch } from './linkPrefetch';
+import { THEME_MANIFESTS } from '../storefront-themes/themeManifest';
+import { migrateThemeSettings } from '../storefront-themes/settingsMigrations';
+
+/** Older saved theme settings are brought up to the theme's settings version (a copy; nothing is written until the seller saves). */
+function migrateStoredTheme<T extends { themeDefinitionId?: string | null; theme?: { themeSettings?: Record<string, string | number | boolean> } | null } | null | undefined>(theme: T): T {
+  const manifest = theme?.themeDefinitionId ? THEME_MANIFESTS[theme.themeDefinitionId] : undefined;
+  if (!theme || !theme.theme || !manifest?.settingsMigrations?.length) return theme;
+  const r = migrateThemeSettings(theme.theme.themeSettings, manifest.settingsVersion, manifest.settingsMigrations);
+  return r.changed ? { ...theme, theme: { ...theme.theme, themeSettings: r.settings } } : theme;
+}
 
 function cookieConsentKey(storeId: string) { return `solvexo:cookie-consent:${storeId}`; }
 
@@ -368,7 +378,7 @@ export function StorefrontLayout() {
   setActiveStoreText(wantsTexts ? language : '', textIndex);
   const localizedStore = useMemo(() => (store ? localizeStoreText(store, textIndex) : store), [store, textIndex]);
   const localizedTheme = useMemo(() => {
-    const base = localizeThemeText(theme, textIndex);
+    const base = migrateStoredTheme(localizeThemeText(theme, textIndex));
     // Theme-settings tests: variant B (or an applied winner) overrides the matching `custom.*` settings.
     const patch: Record<string, string | number | boolean> = {};
     for (const a of experimentItems) {

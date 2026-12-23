@@ -25,6 +25,7 @@ import {
   apiDuplicateProduct,
 
   apiExportProductsCsv,
+  apiExportDigitalProductsCsv,
   type InventoryProduct,
 } from '@/api/services/product';
 import { currencySymbol } from '@/utils/currency';
@@ -162,15 +163,15 @@ export default function StoreProductList() {
   };
 
   const [exporting, setExporting] = useState(false);
-  const handleExportCsv = () => {
+  const handleExportCsv = (kind: 'physical' | 'digital' = 'physical') => {
     setExporting(true);
     setError('');
-    apiExportProductsCsv(storeId)
+    (kind === 'digital' ? apiExportDigitalProductsCsv(storeId) : apiExportProductsCsv(storeId))
       .then(blob => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `products-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = `${kind === 'digital' ? 'digital-products' : 'products'}-${new Date().toISOString().slice(0, 10)}.csv`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -322,7 +323,7 @@ export default function StoreProductList() {
                   notes={[
                     'For files, ebooks, templates, license-key and pay-what-you-want products. One row = one product.',
                     'File URL: public https link(s) to the file(s). Each is downloaded now and stored privately (max 100 MB; larger files: use the product form). Access Links: Drive / Notion / Zoom links, optional Label|https://link.',
-                    'A product with the same name already in your store is skipped, so you can upload the same file again safely. Game keys / voucher codes: use Import keys in Digital > Licenses. Courses: Digital > Courses > Import.',
+                    'The Export digital button downloads your digital products in this same format (file links stay empty because files are private; a product that already exists is updated, its files are never touched). A product with the same name already in your store is updated from the non-blank cells, so you can upload the same file again safely. Game keys / voucher codes: use Import keys in Digital > Licenses. Courses: Digital > Courses > Import.',
                   ]}
                 />
               )}
@@ -331,17 +332,29 @@ export default function StoreProductList() {
                   entityLabel="products"
                   basePath={`/api/products/store-products/${storeId}`}
                   allowSimpleTemplate
+                  maxMb={10}
+                  backgroundFromRows={500}
                   onImported={() => setRefreshKey(k => k + 1)}
                   notes={[
                     'Single CSV (Shopify format): group rows by Handle — first row = product data, all rows = variants with Option1-6 Name/Value.',
-                    'SKU is the key: a row whose SKU already exists updates that variant (blank cells are left unchanged; stock is never changed here).',
+                    'Up to 5000 rows and 10 MB per file; files above 500 rows are imported in the background. The Export button downloads your products in this same format, so you can edit the file and import it again.',
+                    'SKU is the key: a row whose SKU already exists updates that variant (blank cells are left unchanged; stock is never changed here). Barcode, Cost per item, SEO Title / Description and Image Alt Text are optional columns.',
                     'Category must match one of your store categories. Status is active or draft.',
                     'To change stock use Inventory > Import. Option names in a row must match the product\'s existing option names (case-insensitive).',
                   ]}
                 />
               )}
             {canExport && <button
-              onClick={handleExportCsv}
+              onClick={() => handleExportCsv('digital')}
+              disabled={exporting}
+              title="Download your digital products in the same columns as Import digital"
+              className="flex items-center gap-1.5 bg-white text-graphite border border-bone rounded-[9px] px-2.5 sm:px-4 py-[9px] text-[13px] font-medium cursor-pointer transition-colors duration-150 hover:bg-cream disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50"
+            >
+              <Download size={14} />
+              <span className="hidden sm:inline">Export digital</span>
+            </button>}
+            {canExport && <button
+              onClick={() => handleExportCsv('physical')}
               disabled={exporting}
               className="flex items-center gap-1.5 bg-white text-graphite border border-bone rounded-[9px] px-2.5 sm:px-4 py-[9px] text-[13px] font-medium cursor-pointer transition-colors duration-150 hover:bg-cream disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50"
             >

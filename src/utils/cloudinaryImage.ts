@@ -16,6 +16,15 @@ function isCloudinaryUrl(url: string): boolean {
   return url.includes('res.cloudinary.com') && url.includes(UPLOAD_MARKER);
 }
 
+/** Pexels (stock pictures sellers paste in) sizes by a `w=` query value; the same width ladder works there. */
+function isPexelsUrl(url: string): boolean {
+  return /^https:\/\/images\.pexels\.com\//.test(url) && /[?&]w=\d+/.test(url);
+}
+
+function pexelsUrl(url: string, width: number): string {
+  return url.replace(/([?&]w=)\d+/, `$1${width}`);
+}
+
 function withTransform(url: string, transform: string): string {
   const idx = url.indexOf(UPLOAD_MARKER);
   if (idx === -1) return url;
@@ -31,6 +40,7 @@ export const HERO_SRCSET_WIDTHS = [480, 768, 1024, 1440, 1920, 2560];
 
 /** A single sized + format/quality-optimized delivery URL (the `src` fallback for browsers without `srcset` support). */
 export function cloudinaryUrl(url: string, width: number): string {
+  if (isPexelsUrl(url)) return pexelsUrl(url, width);
   if (!isCloudinaryUrl(url)) return url;
   return withTransform(url, `w_${width},c_limit,q_auto,f_auto`);
 }
@@ -46,6 +56,7 @@ export function logoSrc<T extends string | null | undefined>(url: T, width = 800
 
 /** `srcset` string across `widths` — `undefined` for non-Cloudinary URLs, in which case the caller should omit `srcSet`/`sizes` entirely and fall back to a plain `src`. */
 export function cloudinarySrcSet(url: string, widths: number[] = HERO_SRCSET_WIDTHS): string | undefined {
+  if (isPexelsUrl(url)) return widths.map((w) => `${pexelsUrl(url, w)} ${w}w`).join(', ');
   if (!isCloudinaryUrl(url)) return undefined;
   return widths.map((w) => `${withTransform(url, `w_${w},c_limit,q_auto,f_auto`)} ${w}w`).join(', ');
 }

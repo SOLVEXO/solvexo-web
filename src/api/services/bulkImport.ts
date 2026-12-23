@@ -43,6 +43,27 @@ export interface BulkImportData {
   notices?: string[];
   /** Non-blocking problems the seller should review (e.g. "Row 4 — image link broken"). */
   warnings?: string[];
+  /** A big file is imported in the background: poll `apiGetBulkImportJob(basePath, jobId)` until it is done. */
+  queued?: boolean;
+  jobId?: string;
+}
+
+export interface BulkImportJob {
+  jobId: string;
+  status: 'queued' | 'processing' | 'done' | 'failed';
+  total: number;
+  created: number;
+  updated: number;
+  skipped: number;
+  failedCount: number;
+  failedRows: { row: number; error: string; values?: Record<string, string> }[] | null;
+  warnings: string[] | null;
+  error: string | null;
+}
+
+/** GET <base>/import-jobs/:jobId — progress of a background import. */
+export function apiGetBulkImportJob(basePath: string, jobId: string) {
+  return client.get<never, { success: boolean; data: BulkImportJob }>(`${basePath}/import-jobs/${jobId}`);
 }
 
 export function apiGetImportTemplate(basePath: string, simple = false, path = 'import-template') {

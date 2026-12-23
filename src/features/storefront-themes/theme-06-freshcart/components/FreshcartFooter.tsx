@@ -63,7 +63,7 @@ export function FreshcartFooter() {
 
   return (
     <>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && <FreshcartSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition !== 'below' && <FreshcartSectionRenderer sections={theme?.footer?.sections ?? []} />}
       <footer className="w-full pt-16" style={{ fontFamily: t.fonts.body }}>
         <div className="bg-gray-200" data-fc-dark style={{ color: fg, ...(opts.bgColor ? { background: opts.bgColor } : {}) }}>
           {t.footerVideo && <video src={t.footerVideo} autoPlay muted loop playsInline aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-70" />}
@@ -86,6 +86,7 @@ export function FreshcartFooter() {
           </div>
         </div>
       </footer>
+      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition === 'below' && <FreshcartSectionRenderer sections={theme?.footer?.sections ?? []} />}
     </>
   );
 }

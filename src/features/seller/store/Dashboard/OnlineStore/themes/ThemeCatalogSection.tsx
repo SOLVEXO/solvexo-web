@@ -3,7 +3,7 @@ import { Loader2, Store as StoreIcon } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { Button } from '@/components/comman/ui';
 import {
-  apiListThemeCatalog, apiApplyThemeDefinition, apiInstallCatalogLiquid,
+  apiListThemeCatalog, apiApplyThemeDefinition, apiInstallCatalogLiquid, apiUpdateCatalogLiquid,
   THEME_CATALOG_CATEGORY_LABELS, type ThemeDefinition,
 } from '@/api/services/themeCatalog';
 import type { StoreThemeData } from '@/api/services/storeTheme';
@@ -64,6 +64,23 @@ export function ThemeCatalogSection({ storeId, installed, activeRow, onChanged, 
     }
   };
 
+  const update = async (entry: ThemeDefinition, row: StoreThemeData) => {
+    setBusyId(entry._id);
+    try {
+      const res = await apiUpdateCatalogLiquid(storeId, row._id);
+      const kept = res.data.keptEdited?.length ?? 0;
+      toast.success(kept
+        ? `${entry.name} updated. ${kept} file${kept === 1 ? '' : 's'} you edited were kept as they were. Preview it, then publish.`
+        : `${entry.name} updated. Preview it, then publish.`);
+      onChanged();
+      onOpenPackage(row._id);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not update this theme.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const apply = async () => {
     const entry = pendingApply;
     if (!entry) return;
@@ -105,7 +122,7 @@ export function ThemeCatalogSection({ storeId, installed, activeRow, onChanged, 
             const isLiquid = entry.kind === 'liquid';
             const row = fromStore.get(entry._id);
             const isActive = row?.status === 'active';
-            const outdated = !!row && (row.catalogVersion ?? 0) < entry.version;
+            const outdated = !!row && !!entry.liquid?.packageVersion && (row.catalogVersion ?? 0) < entry.liquid.packageVersion;
             return (
               <div key={entry._id} className="flex flex-col rounded-2xl overflow-hidden border border-bone bg-white">
                 <div className="aspect-[16/10] bg-cream">
@@ -132,7 +149,11 @@ export function ThemeCatalogSection({ storeId, installed, activeRow, onChanged, 
                           {isActive
                             ? <span className="text-[12px] font-bold text-emerald-700">Live</span>
                             : <Button onClick={() => onActivate(row)}>Make live</Button>}
-                          {outdated && <span className="text-[11px] text-slate">A newer version exists.</span>}
+                          {outdated && (
+                            <Button onClick={() => update(entry, row)} disabled={busyId === entry._id}>
+                              {busyId === entry._id ? <Loader2 size={13} className="animate-spin" /> : null} Update to the newest version
+                            </Button>
+                          )}
                         </>
                       ) : (
                         <Button onClick={() => install(entry)} disabled={busyId === entry._id}>

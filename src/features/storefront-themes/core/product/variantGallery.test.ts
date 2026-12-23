@@ -17,6 +17,13 @@ describe('variantGallery', () => {
     expect(variantGallery(null, [], product)).toEqual(product);
   });
 
+  it('the hidden default variant of a simple product never changes the gallery (even with a stray photo)', () => {
+    const hidden = { options: [] as unknown[], images: ['stray'] };
+    expect(variantGallery(hidden, [hidden], product)).toEqual(product);
+    const real = { options: [{ name: 'Color' }], images: ['p1'] };
+    expect(variantGallery(real, [real], product)).toEqual(['p1', 'common', 'b1', 'b2', 'p2']);
+  });
+
   it('a photo linked to several variants shows for each of them (every size of one colour)', () => {
     const pinkS = { images: ['p1', 'p2'] };
     const pinkM = { images: ['p1', 'p2'] };

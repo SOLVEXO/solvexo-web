@@ -331,12 +331,13 @@ export function TechNavbar() {
 
   return (
     <>
+      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition === 'above' && <TechSectionRenderer sections={header?.sections ?? []} />}
       {t.topBar && bar && <TopBar bar={bar} />}
       <header ref={el => scroll.attach(el)} className="relative" style={{ ...scroll.style, background: paint.bg, color: paint.fg, borderBottom: clearNow ? '1px solid transparent' : `1px solid ${t.colors.border}`, fontFamily: t.fonts.body }}>
       <style>{headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk })}</style>
         <div className="relative">{rows}{hd.zones}</div>
       </header>
-      {(header?.sections?.length ?? 0) > 0 && <TechSectionRenderer sections={header?.sections ?? []} />}
+      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition !== 'above' && <TechSectionRenderer sections={header?.sections ?? []} />}
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} items={items} logo={solidUrl ? <img src={solidUrl} alt={store.name} className={solidLogo.className} style={solidLogo.style} /> : wordmark} accountTo={accountTo} wishlistCount={wishlistCount} />
     </>
   );

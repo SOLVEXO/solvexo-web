@@ -7,6 +7,7 @@ import {
   apiGetImportTemplateXlsx,
   apiPreviewBulkImport,
   apiRunBulkImport,
+  apiGetBulkImportJob,
   type BulkImportData,
   type BulkTemplate,
 } from '@/api/services/bulkImport';
@@ -35,6 +36,10 @@ export interface BulkImportDialogProps {
   /** When set, a required checkbox gates the Import button and `consentConfirmed=true` is sent as an extra form field.
    *  `optional`: the box does not gate the import — `consentConfirmed=true` is sent only when it is ticked. */
   consent?: { label: string; optional?: boolean };
+  /** Largest file the server accepts, in MB (default 5). */
+  maxMb?: number;
+  /** A real import above this many rows runs in the background on the server: the preview says so and gives a rough time. */
+  backgroundFromRows?: number;
 }
 
 const MAX_SHOWN_FAILURES = 100;
@@ -45,7 +50,7 @@ const MAX_SHOWN_FAILURES = 100;
  * downloaded as a corrected-ready file (only the failed rows + an Error column)
  * so the seller fixes just those and uploads the same file again.
  */
-export function BulkImportDialog({ title, entityLabel, basePath, templatePath, importPath, allowXlsx = false, xlsxTemplatePath, onClose, onImported, notes, consent, allowSimpleTemplate = false }: BulkImportDialogProps) {
+export function BulkImportDialog({ title, entityLabel, basePath, templatePath, importPath, allowXlsx = false, xlsxTemplatePath, onClose, onImported, notes, consent, allowSimpleTemplate = false, maxMb = 5, backgroundFromRows }: BulkImportDialogProps) {
   const xlsxOn = allowSimpleTemplate || allowXlsx;
   const [consentChecked, setConsentChecked] = useState(false);
   const consentBlocks = !!consent && !consent.optional && !consentChecked;
@@ -55,6 +60,8 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
   const [simpleTemplate, setSimpleTemplate] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  /** Set while a big file is imported in the background. */
+  const [background, setBackground] = useState<{ total: number; seconds: number } | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [preview, setPreview] = useState<BulkImportData | null>(null);
   const [error, setError] = useState('');
@@ -103,6 +110,11 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
       setError(xlsxOn ? 'Please choose a .csv or .xlsx file.' : 'Please choose a .csv file. In Excel use "Save as → CSV UTF-8".');
       return;
     }
+    if (f.size > maxMb * 1024 * 1024) {
+      setFile(null);
+      setError(`This file is ${(f.size / 1048576).toFixed(1)} MB — the limit is ${maxMb} MB. Split it into smaller files.`);
+      return;
+    }
     setFile(f);
   };
 
@@ -121,25 +133,48 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
     }
   };
 
+  /** A big file runs as a background job on the server: ask every 2 s until it is finished, then show the normal result. */
+  const waitForBackgroundImport = async (jobId: string, total: number): Promise<BulkImportData> => {
+    const started = Date.now();
+    setBackground({ total, seconds: 0 });
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 2000));
+      setBackground({ total, seconds: Math.round((Date.now() - started) / 1000) });
+      let job;
+      try { job = (await apiGetBulkImportJob(basePath, jobId)).data; } catch { continue; } // a short network blip: keep asking
+      if (job.status === 'failed') throw new Error(job.error || 'The import could not be completed. Please try again.');
+      if (job.status !== 'done') continue;
+      const failed = (job.failedRows ?? []).map((f) => ({ row: f.row, error: f.error, values: f.values ?? {} }));
+      return {
+        total: job.total, created: job.created, updated: job.updated, skipped: job.skipped, failedCount: job.failedCount,
+        failed, skippedRows: [], columns: Object.keys(failed[0]?.values ?? {}), warnings: job.warnings ?? undefined,
+      };
+    }
+  };
+
   const runImport = async () => {
     if (!file || consentBlocks) return;
     setUploading(true);
     setError('');
     try {
       const res = await apiRunBulkImport(basePath, file, consent && consentChecked ? { consentConfirmed: 'true' } : undefined, importPath);
-      setResult(res.data);
-      if (res.data.created + res.data.updated > 0) onImported?.(res.data);
+      let data = res.data;
+      if (data.queued && data.jobId) data = await waitForBackgroundImport(data.jobId, data.total);
+      setResult(data);
+      if (data.created + data.updated > 0) onImported?.(data);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Import failed. Please try again.');
     } finally {
       setUploading(false);
+      setBackground(null);
     }
   };
 
-  const downloadFailedRows = () => {
-    if (!result) return;
-    const headers = [...result.columns, 'Error'];
-    const rows = result.failed.map(f => [...result.columns.map(c => f.values[c] ?? ''), f.error]);
+  /** Rows with problems as a file (same columns + an Error column): fix only these and upload again. Works from the preview too. */
+  const downloadFailedRows = (data: BulkImportData | null = result) => {
+    if (!data) return;
+    const headers = [...data.columns, 'Error'];
+    const rows = data.failed.map(f => [...data.columns.map(c => f.values[c] ?? ''), f.error]);
     const base = (template?.filename ?? 'import.csv').replace(/\.csv$/i, '');
     downloadTextFile(`${base}-failed-rows.csv`, buildCsv(headers, rows));
   };
@@ -161,7 +196,7 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
         footer={
           <>
             {result.failedCount > 0 && (
-              <Button variant="outline" icon={<Download size={14} />} onClick={downloadFailedRows}>
+              <Button variant="outline" icon={<Download size={14} />} onClick={() => downloadFailedRows()}>
                 Download failed rows
               </Button>
             )}
@@ -242,12 +277,22 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
             {previewing ? 'Checking…' : 'Preview'}
           </Button>
           <Button variant="primary" icon={<Upload size={14} />} onClick={runImport} disabled={!file || uploading || previewing || consentBlocks} loading={uploading}>
-            {uploading ? 'Importing…' : preview ? `Import ${preview.created + preview.updated}` : 'Import'}
+            {uploading ? (background ? `Importing ${background.total} rows…` : 'Importing…') : preview ? `Import ${preview.created + preview.updated}` : 'Import'}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
+        {previewing && file && file.size > 512 * 1024 && (
+          <p role="status" aria-live="polite" className="text-[13px] text-charcoal bg-cream border border-bone rounded-lg px-3 py-2">
+            Checking {file.name} ({(file.size / 1048576).toFixed(1)} MB). A big file can take up to a minute — nothing is saved yet.
+          </p>
+        )}
+        {background && (
+          <p role="status" aria-live="polite" className="text-[13px] text-charcoal bg-cream border border-bone rounded-lg px-3 py-2">
+            Importing {background.total} rows in the background ({background.seconds}s). Large files can take a few minutes — keep this window open to see the result.
+          </p>
+        )}
         <ol className="text-[13px] text-charcoal flex flex-col gap-1.5 list-decimal pl-5">
           <li>Download the template (Simple is enough for most stores) and fill in your {entityLabel}.</li>
           <li>Choose the CSV file, then click <b>Preview</b> to see new / update / errors before anything is saved.</li>
@@ -337,7 +382,7 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
           <span className="text-[13px] text-charcoal font-medium">
             {file ? file.name : xlsxOn ? 'Choose a CSV or Excel file or drop it here' : 'Choose a CSV file or drop it here'}
           </span>
-          <span className="text-[11px] text-slate">{xlsxOn ? '.csv or .xlsx' : '.csv'}, up to 5 MB</span>
+          <span className="text-[11px] text-slate">{xlsxOn ? '.csv or .xlsx' : '.csv'}, up to {maxMb} MB</span>
           <input
             ref={inputRef}
             type="file"
@@ -362,18 +407,30 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
                   ? `No ${entityLabel} found — the template's example row is ignored.`
                   : `No ${entityLabel} will be saved.`}
             </p>
+            {backgroundFromRows !== undefined && preview.total > backgroundFromRows && preview.created + preview.updated > 0 && (
+              <p className="text-[12px] text-charcoal bg-cream border border-bone rounded-lg px-2.5 py-1.5">
+                This file has {preview.total} rows, so it is imported in the background — about {Math.max(1, Math.round((preview.created + preview.updated) * 0.12 / 60))} minute(s). You will see the result here; keep this window open.
+              </p>
+            )}
             {preview.failedCount > 0 && (
-              <div className="flex flex-col gap-1 max-h-[140px] overflow-y-auto" aria-label="Errors to fix">
-                {preview.failed.slice(0, 50).map(f => (
-                  <div key={f.row} className="flex items-start gap-2 text-[12px]">
-                    <XCircle size={13} className="text-error shrink-0 mt-[1px]" />
-                    <span className="text-slate">Row {f.row} — {f.error}</span>
-                  </div>
-                ))}
-                {preview.failedCount > 50 && (
-                  <p className="text-[12px] text-slate">…and {preview.failedCount - 50} more.</p>
-                )}
-              </div>
+              <>
+                <div className="flex flex-col gap-1 max-h-[140px] overflow-y-auto" aria-label="Errors to fix">
+                  {preview.failed.slice(0, 50).map(f => (
+                    <div key={f.row} className="flex items-start gap-2 text-[12px]">
+                      <XCircle size={13} className="text-error shrink-0 mt-[1px]" />
+                      <span className="text-slate">Row {f.row} — {f.error}</span>
+                    </div>
+                  ))}
+                  {preview.failedCount > Math.min(50, preview.failed.length) && (
+                    <p className="text-[12px] text-slate">…and {preview.failedCount - Math.min(50, preview.failed.length)} more{preview.failedCount > preview.failed.length ? ` (only the first ${preview.failed.length} are listed)` : ''}.</p>
+                  )}
+                </div>
+                <div>
+                  <Button variant="outline" size="sm" icon={<Download size={14} />} onClick={() => downloadFailedRows(preview)}>
+                    Download the rows with errors
+                  </Button>
+                </div>
+              </>
             )}
             {preview.warnings && preview.warnings.length > 0 && (
               <div className="flex flex-col gap-1 max-h-[120px] overflow-y-auto" aria-label="Warnings">

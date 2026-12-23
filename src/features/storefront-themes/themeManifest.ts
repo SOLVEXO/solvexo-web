@@ -233,6 +233,9 @@ export interface ThemeManifest {
   supportedHeaderOptions?: HeaderOptionKey[];
   /** Which optional footer controls this theme renders. Missing = all of them. */
   supportedFooterOptions?: FooterOptionKey[];
+  /** Version of this theme's saved settings and the steps that bring older saved settings up to it (see settingsMigrations.ts). */
+  settingsVersion?: number;
+  settingsMigrations?: import('./settingsMigrations').SettingsMigration[];
   /** The values this theme offers for options that vary per theme. The first one is the default. */
   headerOptionChoices?: { searchPosition?: HeaderChoice[]; iconSets?: HeaderIconSetDef[] };
   /** Sections only this theme offers (shown in Add section, edited with the generic form). */
