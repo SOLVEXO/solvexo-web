@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { savePendingSeoConnect } from '@/utils/seoConnectPending';
 import { AnalyticsErrorState } from '@/components/comman/analytics/AnalyticsErrorState';
 import { IntegrationCard, type IntegrationProvider } from '@/components/comman/seo';
 import { useSeoIntegrations, useSeoIntegrationMutations } from '@/hooks/admin/seo/useSeoIntegrations';
@@ -10,6 +12,7 @@ export function IntegrationsTab() {
   const { data, loading, error, refetch } = useSeoIntegrations();
   const { getAuthUrl, connect: _connect, disconnect, sync, submitting } = useSeoIntegrationMutations();
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   if (error) return <AnalyticsErrorState message={error} onRetry={refetch} />;
 
@@ -19,7 +22,10 @@ export function IntegrationsTab() {
     setBusyProvider(provider);
     const url = await getAuthUrl(provider, REDIRECT_URI);
     setBusyProvider(null);
-    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    if (!url) return;
+    savePendingSeoConnect({ scope: 'admin', provider, redirectUri: REDIRECT_URI });
+    window.open(url, '_blank', 'noopener,noreferrer');
+    if (provider === 'bing') navigate('/seo/integrations/callback');
   };
 
   const handleDisconnect = async (provider: IntegrationProvider) => {

@@ -18,7 +18,7 @@ export function hostMode(): HostMode {
   return isPlatformApexHost() ? 'apex' : 'any';
 }
 
-const SELLER_PATHS = /^\/(login|register|signup|onboard|forgot-password|verify-otp|new-password|staff-login|staff-invite|staff-forgot-password|staff-reset-password|seller|store)(\/|$)/;
+const SELLER_PATHS = /^\/(login|register|signup|onboard|forgot-password|verify-otp|new-password|staff-login|staff-invite|staff-forgot-password|staff-reset-password|seller|store)(\/|$)|^\/seo\/integrations\/callback(\/|$)/;
 const ADMIN_PATHS = /^\/(admin|admin-invite|admin-reset-password)(\/|$)/;
 const SHARED_PATHS = /^\/(maintenance|pay-invoice|invoice|theme-preview|access-denied)(\/|$)/;
 // Seller-only paths that must not be served on the superadmin host (`/login` and `/forgot-password` are the admin's own there).
