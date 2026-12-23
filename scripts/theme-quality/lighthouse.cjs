@@ -115,7 +115,7 @@ async function findPaths() {
           const lhr = run.lhr;
           if (argv.includes('--dump')) {
             const pick = (id) => lhr.audits[id] && lhr.audits[id].details && lhr.audits[id].details.items;
-            fs.writeFileSync(path.join(OUT, `shifts-${themeId}-${key}.json`), JSON.stringify({ shifts: pick('layout-shifts'), elements: pick('layout-shift-elements') }, null, 2));
+            fs.writeFileSync(path.join(OUT, `shifts-${themeId}-${key}.json`), JSON.stringify({ shifts: pick('layout-shifts'), elements: pick('layout-shift-elements'), lcp: pick('largest-contentful-paint-element'), lcpPhases: pick('lcp-breakdown-insight') || (lhr.audits['lcp-breakdown-insight']&&lhr.audits['lcp-breakdown-insight'].details), big: pick('total-byte-weight'), blocking: pick('render-blocking-resources') || pick('render-blocking-insight'), unused: pick('unused-javascript') }, null, 2));
           }
           const score = (c) => Math.round((lhr.categories[c].score || 0) * 100);
           const a = (id) => lhr.audits[id] && lhr.audits[id].numericValue;

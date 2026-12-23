@@ -129,6 +129,11 @@ function heroPreloadTag(home) {
     const first = (home?.sections ?? []).find((s) => s && s.enabled !== false && s.isActive !== false && s.visible !== false);
     if (!first || !/hero|banner|slideshow/i.test(String(first.type))) return '';
     const raw = first.blocks?.find((b) => typeof b?.settings?.imageUrl === 'string')?.settings.imageUrl ?? first.settings?.imageUrl;
+    if (typeof raw === 'string' && /^https:\/\/images\.pexels\.com\/[^"<>\s]*[?&]w=\d+/.test(raw)) {
+      const px = (w) => raw.replace(/([?&]w=)\d+/, '$1' + w).replace(/&/g, '&amp;');
+      const pset = HERO_WIDTHS.map((w) => `${px(w)} ${w}w`).join(', ');
+      return `\n    <link rel="preconnect" href="https://images.pexels.com">\n    <link rel="preload" as="image" href="${px(1440)}" imagesrcset="${pset}" imagesizes="100vw" fetchpriority="high">`;
+    }
     if (typeof raw !== 'string' || !raw.includes('res.cloudinary.com') || !raw.includes('/upload/') || /["<>\s]/.test(raw)) return '';
     const cut = raw.indexOf('/upload/') + 8;
     const rest = raw.slice(cut).replace(/^w_\d+,c_limit,q_auto,f_auto\//, '');
