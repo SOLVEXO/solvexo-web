@@ -4,7 +4,7 @@ type Built = { type: 'theme_section'; settings: Record<string, unknown>; blocks:
 
 const DEFS = new Map(GRAVITY_CUSTOM_SECTIONS.map(d => [d.key, d]));
 
-function sec(key: string, settings: Record<string, unknown> = {}, blocks: Record<string, unknown>[] = []): Built {
+export function sec(key: string, settings: Record<string, unknown> = {}, blocks: Record<string, unknown>[] = []): Built {
   const def = DEFS.get(key);
   return {
     type: 'theme_section',
@@ -13,7 +13,7 @@ function sec(key: string, settings: Record<string, unknown> = {}, blocks: Record
   };
 }
 
-const items = (n: number, extra: Record<string, unknown> = {}) => Array.from({ length: n }, () => ({ ...extra }));
+export const items = (n: number, extra: Record<string, unknown> = {}) => Array.from({ length: n }, () => ({ ...extra }));
 
 /**
  * The home page of the Gravity theme, in the same order as the original: hero, category list, trending, collection
