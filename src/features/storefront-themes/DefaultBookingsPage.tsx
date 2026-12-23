@@ -8,6 +8,7 @@ import { ServiceReviews } from '@/components/comman/bookings/ServiceReviews';
 import type { LocationType } from '@/api/services/bookings';
 import { ReschedulePicker } from '@/components/comman/bookings/ReschedulePicker';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
+import { RentalsSection } from '@/components/comman/bookings/RentalsSection';
 import { useBookingFlow } from './core/booking/useBookingFlow';
 import { DepartureList } from './core/booking/DepartureList';
 import { LOCATION_LABEL, money, todayIso, pkgBuyLabel } from './core/booking/bookingUi';
@@ -34,6 +35,7 @@ export function DefaultBookingsPage() {
       <h1 className="m-0 mb-2 text-2xl font-semibold">{ts('bk.seo', 'Book an appointment')}</h1>
       <p className="m-0 mb-6 text-sm opacity-70">{ts('bk.intro', 'Choose a service, a day and a free time.')}</p>
 
+      <RentalsSection flow={flow} />
       {manageToken && <ManageBookingPanel token={manageToken} />}
       {message && <p role={message.ok ? 'status' : 'alert'} className="mb-4 rounded-lg border px-4 py-3 text-sm" style={border}>{message.text}</p>}
       {booked && <div className="mb-4 flex flex-col gap-2 text-sm"><span>{ts('bk.add_calendar', 'Add it to your calendar')}:</span><AddToCalendar event={booked.event} uid={booked.id} /></div>}

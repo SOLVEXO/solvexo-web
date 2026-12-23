@@ -12,6 +12,9 @@ import { calendarEventOf } from '@/components/comman/bookings/ManageBookingPanel
 import type { CalendarEvent } from '@/utils/calendarLinks';
 import { todayIso } from './bookingUi';
 import { ts } from '@/utils/tStatic';
+import { useJsonLd } from '../hooks/useJsonLd';
+import { servicesJsonLd } from '../seo/jsonLd';
+import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
 
 /**
  * The whole "book an appointment" flow without any design: services, free times, questions, add-ons, guest sign-in, packages,
@@ -29,7 +32,13 @@ export function useBookingFlow() {
   const [usePkg, setUsePkg] = useState('');
   const [moving, setMoving] = useState<MyBooking | null>(null);
   const [movePick, setMovePick] = useState<{ date: string; startTime: string } | null>(null);
-  const [services, setServices] = useState<PublicBookableService[] | null>(null);
+  const [allServices, setServices] = useState<PublicBookableService[] | null>(null);
+  const services = allServices ? allServices.filter((x) => x.bookingMode !== 'rental') : allServices;
+  const rentals = (allServices ?? []).filter((x) => x.bookingMode === 'rental');
+  // Structured data for search engines: the services and their prices (only on the real page, never inside the editor preview or an embed).
+  useJsonLd('booking-services', allServices && allServices.length && !new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search).get('embed')
+    ? servicesJsonLd({ storeName: (store as any)?.name ?? '', url: siteOrigin() + sitePathname(), origin: siteOrigin(), services: allServices.map((x) => ({ id: x._id, name: x.name, description: x.description, images: (x as any).images, price: x.price, currency: x.currency })) })
+    : null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [picked, setPicked] = useState<PublicBookableService | null>(null);
   const [date, setDate] = useState(todayIso());
@@ -293,7 +302,7 @@ export function useBookingFlow() {
     return (s.price + extras) * Math.max(1, party);
   };
 
-  return { quote: liveQuote, departures, departureId, pickDeparture, people, setPersonAnswer, qtyOf, setOptionQty, peopleFor, rules, guestOk, mustSignIn, showGuestForm, guestPhoneRequired, guestNameRule, storeId, store, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, agentCode, setAgentCode, couponCode, setCouponCode, repeatEvery, setRepeatEvery, roomQty, setRoomQty, repeatWeeks, setRepeatWeeks, extraIds, setExtraIds, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
+  return { quote: liveQuote, departures, departureId, pickDeparture, people, setPersonAnswer, qtyOf, setOptionQty, peopleFor, rules, guestOk, mustSignIn, showGuestForm, guestPhoneRequired, guestNameRule, storeId, store, rentals, signedIn, guest, guestForm, setGuestForm, pkgs, myPkgs, usePkg, setUsePkg, moving, setMoving, movePick, setMovePick, services, loadError, picked, date, setDate, slots, setSlots, manageToken, providers, providerId, setProviderId, booked, slotError, startTime, setStartTime, locationType, setLocationType, address, setAddress, note, setNote, answers, setAnswers, accept, setAccept, party, setParty, addonIds, setAddonIds, phone, setPhone, agentCode, setAgentCode, couponCode, setCouponCode, repeatEvery, setRepeatEvery, roomQty, setRoomQty, repeatWeeks, setRepeatWeeks, extraIds, setExtraIds, waitMsg, busy, message, mine, choose, buyPackage, doMove, joinWaitlist, book, cancel, totalFor };
 }
 
 export type BookingFlow = ReturnType<typeof useBookingFlow>;

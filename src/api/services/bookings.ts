@@ -11,7 +11,7 @@ export interface ServiceAddon { id?: string; name: string; price: number }
 export interface BookingAnswer { questionId: string; label: string; answer: string; signedAt?: string }
 
 export interface ServicePriceOption { id?: string; name: string; price: number; min: number; max: number }
-export type BookingMode = 'slots' | 'departures';
+export type BookingMode = 'slots' | 'departures' | 'rental';
 export type RepeatEvery = 'week' | 'biweek' | 'month';
 /** A kind of room (Single / Double ...): the extra is added once for each such room. */
 export interface RoomType { id?: string; name: string; capacity: number; extra: number }
@@ -23,6 +23,10 @@ export interface PublicJobView { jobStatus: string; steps: { status: string; at:
 export interface BookableService {
   _id: string;
   bookingMode?: BookingMode;
+  rentalUnits?: number;
+  rentalMinDays?: number;
+  rentalMaxDays?: number;
+  rentalDeposit?: number;
   priceOptions?: ServicePriceOption[];
   roomTypes?: RoomType[];
   assignment?: 'first' | 'round_robin';
@@ -80,6 +84,10 @@ export interface CancellationTier { withinHours: number; chargePercent: number }
 export interface ServiceInput {
   name: string;
   bookingMode?: BookingMode;
+  rentalUnits?: number;
+  rentalMinDays?: number;
+  rentalMaxDays?: number;
+  rentalDeposit?: number;
   priceOptions?: ServicePriceOption[];
   roomTypes?: RoomType[];
   assignment?: 'first' | 'round_robin';
@@ -122,6 +130,7 @@ export interface ServiceInput {
 export interface WeeklyRule { dayOfWeek: number; startTime: string; endTime: string }
 
 export interface BookingRow {
+  rentalEnd?: string | null; rentalDays?: number; rentalUnits?: number; deposit?: number; depositStatus?: string;
   _id: string;
   serviceId?: string;
   serviceName: string;
@@ -278,6 +287,12 @@ export const apiRequestQuote = (storeId: string, body: { serviceId?: string; cus
 export const apiViewQuote = (token: string) => (client.get(`/api/bookings/quotes/view/${encodeURIComponent(token)}`) as Promise<Wrapped<PublicQuote>>).then((r) => r.data);
 export const apiAcceptQuote = (token: string) => client.post(`/api/bookings/quotes/view/${encodeURIComponent(token)}/accept`, {}) as Promise<unknown>;
 export const apiDeclineQuote = (token: string, reason: string) => client.post(`/api/bookings/quotes/view/${encodeURIComponent(token)}/decline`, { reason }) as Promise<unknown>;
+export interface RentalQuote { days: number; quantity: number; free: number; subtotal: number; deposit: number; currency: string }
+export const apiRentalQuote = (storeId: string, serviceId: string, from: string, to: string, quantity: number) =>
+  (client.get(`/api/bookings/public/${storeId}/services/${serviceId}/rental-quote`, { params: { from, to, quantity }, toast: false } as any) as Promise<Wrapped<RentalQuote>>).then((r) => r.data);
+export const apiRent = (storeId: string, serviceId: string, body: { from: string; to: string; quantity: number; customerName: string; customerEmail: string; customerPhone: string; note?: string }) =>
+  (client.post(`/api/bookings/public/${storeId}/services/${serviceId}/rent`, body) as Promise<Wrapped<{ bookingId: string; manageToken: string; days: number; subtotal: number; deposit: number; currency: string }>>).then((r) => r.data);
+export const apiSetRentalDeposit = (storeId: string, id: string, status: string) => client.patch(`${base(storeId)}/bookings/${id}/deposit`, { status }) as Promise<unknown>;
 export const apiUndoBookingCheckIn = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/undo-check-in`, {}) as Promise<unknown>;
 export const apiMarkBookingBalancePaid = (storeId: string, id: string) => client.patch(`${base(storeId)}/bookings/${id}/balance-paid`, {}) as Promise<unknown>;
 

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ts } from '@/utils/tStatic';
 import { CalendarDays } from 'lucide-react';
 import { AddToCalendar, ManageBookingPanel } from '@/components/comman/bookings/ManageBookingPanel';
+import { RentalsSection } from '@/components/comman/bookings/RentalsSection';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { useBookingFlow } from '../../core/booking/useBookingFlow';
 import { DepartureList } from '../../core/booking/DepartureList';
@@ -34,6 +35,7 @@ export function FashionBookingsPage() {
       <PageTitle subtitle={ts('bk.subtitle', 'Choose a service, a day and a free time. It takes a minute.')}>{ts('bk.title', 'Book an appointment')}</PageTitle>
 
       <div aria-live="polite" className="mb-6 flex flex-col gap-3">
+        <RentalsSection flow={flow} />
         {manageToken && <ManageBookingPanel token={manageToken} />}
         {message && <Notice tone={message.ok ? 'success' : 'error'}>{message.text}</Notice>}
         {booked && (

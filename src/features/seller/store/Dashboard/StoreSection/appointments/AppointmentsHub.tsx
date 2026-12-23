@@ -31,6 +31,7 @@ import { PriceOptionsField, rowsFromOptions, optionsFromRows, type PriceOptionRo
 import { RoomTypesField, roomRowsFrom, roomTypesFrom, type RoomRow } from './RoomTypesField';
 import { ServiceAreasField, areaRowsFrom, areasFrom, type AreaRow } from './ServiceAreasField';
 import { JobModal } from './JobModal';
+import { apiSetRentalDeposit } from '@/api/services/bookings';
 import { QuotesTab } from './QuotesTab';
 import { StaffAssignFields, BLANK_STAFF_ASSIGN, staffAssignFrom, staffAssignInput, type StaffAssignValue } from './StaffAssignFields';
 import { ServicePaymentFields } from './ServicePaymentFields';
@@ -125,6 +126,7 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
   const [windowText, setWindowText] = useState(String(service?.arrivalWindowMinutes ?? 0));
   const [staffAssign, setStaffAssign] = useState<StaffAssignValue>(service ? staffAssignFrom(service) : BLANK_STAFF_ASSIGN);
   const [mode, setMode] = useState<BookingMode>(service?.bookingMode ?? 'slots');
+  const [rent, setRent] = useState({ units: String(service?.rentalUnits ?? 1), min: String(service?.rentalMinDays ?? 1), max: String(service?.rentalMaxDays ?? 30), deposit: String(service?.rentalDeposit ?? 0) });
   const [payFields, setPayFields] = useState<PaymentFieldsValue>(service ? paymentFieldsFrom(service) : BLANK_PAYMENT_FIELDS);
   const [tour, setTour] = useState<TourContent>(service ? tourFrom(service) : BLANK_TOUR);
   const [ruleRows, setRuleRows] = useState<PriceRuleRow[]>(service ? rulesToRows(service.priceRules) : []);
@@ -160,11 +162,19 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
     if ('error' in rt) { setErr(rt.error); return; }
     const sa = staffAssignInput(staffAssign);
     if ('error' in sa) { setErr(sa.error); return; }
+    let rentalFields: Partial<ServiceInput> = {};
+    if (mode === 'rental') {
+      const u = Math.floor(Number(rent.units)); const mn = Math.floor(Number(rent.min)); const mx = Math.floor(Number(rent.max)); const dep = Number(rent.deposit || 0);
+      if (!(u >= 1 && u <= 1000)) { setErr('Items to rent out: 1 to 1000.'); return; }
+      if (!(mn >= 1) || !(mx >= mn) || mx > 365) { setErr('Days: the minimum is at least 1 and the maximum is at least the minimum (365 at most).'); return; }
+      if (!Number.isFinite(dep) || dep < 0) { setErr('The deposit must be 0 or more.'); return; }
+      rentalFields = { rentalUnits: u, rentalMinDays: mn, rentalMaxDays: mx, rentalDeposit: dep };
+    }
     const ar = areasFrom(areaRows);
     if ('error' in ar) { setErr(ar.error); return; }
     const win = Math.floor(Number(windowText || 0));
     if (!Number.isFinite(win) || win < 0 || win > 480) { setErr('Arrival window: 0 to 480 minutes.'); return; }
-    const payload = { ...r.input, ...sa.input, serviceAreas: ar.areas, arrivalWindowMinutes: win, roomTypes: rt.rooms, priceRules: pr.rules, ...tc.input, ...x.input, ...base, ...pf.input, priceOptions: o.options, personQuestions: pq.questions, bookingMode: mode };
+    const payload = { ...r.input, ...sa.input, serviceAreas: ar.areas, arrivalWindowMinutes: win, roomTypes: rt.rooms, priceRules: pr.rules, ...tc.input, ...x.input, ...base, ...pf.input, priceOptions: o.options, personQuestions: pq.questions, bookingMode: mode, ...rentalFields };
     setBusy(true); setErr('');
     try {
       if (service) await apiUpdateBookableService(storeId, service._id, payload);
@@ -186,9 +196,19 @@ function ServiceModal({ storeId, currency, service, onClose, onSaved }: { storeI
           <select value={mode} onChange={(e) => setMode(e.target.value as BookingMode)} className="h-9 rounded-lg border border-bone bg-white px-2 text-[13px]">
             <option value="slots">Pick a free time (appointments, visits, sessions)</option>
             <option value="departures">Book seats on a fixed date (trips, classes, events, stays)</option>
+            <option value="rental">Rent an item for several days (cameras, cars, dresses, tools)</option>
           </select>
           {mode === 'departures' && <span className="text-slate">After saving, press "Dates and seats" on the service to add the dates. Weekly hours are not used.</span>}
         </label>
+        {mode === 'rental' && (
+          <div className="grid grid-cols-2 gap-3 rounded-lg border border-bone p-3 text-[12px]">
+            <p className="col-span-2 m-0 text-slate">The price below is the price per day. Customers pay you directly; you record the deposit on the Bookings tab.</p>
+            <Input label="Items you can rent out at once" type="number" min={1} max={1000} value={rent.units} onChange={(e) => setRent({ ...rent, units: e.target.value })} />
+            <Input label={`Deposit per item (${service?.currency ?? currency}, refundable)`} type="number" min={0} step="0.01" value={rent.deposit} onChange={(e) => setRent({ ...rent, deposit: e.target.value })} />
+            <Input label="Shortest rental (days)" type="number" min={1} value={rent.min} onChange={(e) => setRent({ ...rent, min: e.target.value })} />
+            <Input label="Longest rental (days)" type="number" min={1} max={365} value={rent.max} onChange={(e) => setRent({ ...rent, max: e.target.value })} />
+          </div>
+        )}
         <ServiceImagesField storeId={storeId} value={extras.images} onChange={(images) => setExtras({ ...extras, images })} />
         <div className="grid grid-cols-2 gap-3">
           <Input label="Duration (minutes)" type="number" min={5} step={5} value={f.durationMinutes} onChange={set('durationMinutes')} />
@@ -457,6 +477,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
     { key: 'status', header: 'Status', render: (b) => <StatusBadge status={b.status} size="sm" /> },
     { key: 'a', header: 'Actions', align: 'right', render: (b) => (
       <div className="flex flex-wrap justify-end gap-1.5">
+        {(b.deposit ?? 0) > 0 && b.depositStatus && b.depositStatus !== 'none' && <Button size="xs" variant="outline" onClick={() => void run(() => apiSetRentalDeposit(storeId, b._id, b.depositStatus === 'due' ? 'held' : b.depositStatus === 'held' ? 'returned' : 'held'), 'Deposit updated')}>{b.depositStatus === 'due' ? 'Deposit taken' : b.depositStatus === 'held' ? 'Deposit returned' : 'Deposit: ' + b.depositStatus}</Button>}
         {b.locationType === 'customer_address' && ['confirmed', 'completed'].includes(b.status) && <Button size="xs" variant="outline" onClick={() => setJobFor(b)}>Job</Button>}
         {(b.payments ?? []).length > 0 && <Button size="xs" variant={(b.payments ?? []).some((p) => p.status === 'submitted') ? 'primary' : 'outline'} onClick={() => setPayFor(b)}>Payments</Button>}
         {(b.refundDue ?? 0) > 0 && <Button size="xs" variant="outline" onClick={() => void run(() => apiBookingRefundReturned(storeId, b._id), 'Refund recorded')}>Refund sent</Button>}

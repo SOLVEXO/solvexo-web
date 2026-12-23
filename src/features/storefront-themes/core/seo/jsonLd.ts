@@ -89,6 +89,23 @@ export interface ProductLdInput {
   rating?: { value: number; count: number } | null;
 }
 
+export interface ServiceLdInput { id: string; name: string; description?: string | null; images?: string[]; price: number; currency?: string | null }
+
+/** The services a store books out (schema.org Service, with a price when there is one): one list on the booking page. */
+export function servicesJsonLd(o: { storeName: string; url: string; origin: string; services: ServiceLdInput[] }): Json | null {
+  const items = o.services.slice(0, ITEM_LIST_CAP).map((s) => {
+    const currency = (s.currency ?? '').toString().trim().toUpperCase();
+    return clean({
+      '@type': 'Service', name: s.name, description: plainText(s.description), url: o.url, serviceType: s.name,
+      image: (s.images ?? []).map((i) => absImage(i, o.origin)).filter(Boolean).slice(0, 3),
+      provider: { '@type': 'Organization', name: o.storeName },
+      offers: currency && Number.isFinite(s.price) && s.price > 0 ? { '@type': 'Offer', price: Math.round(s.price * 100) / 100, priceCurrency: currency, url: o.url } : undefined,
+    });
+  }).filter(Boolean);
+  if (!items.length) return null;
+  return clean({ [ctx]: SCHEMA, '@type': 'ItemList', name: o.storeName, url: o.url, itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, item })) }) as Json;
+}
+
 export function productJsonLd(o: ProductLdInput): Json {
   const currency = (o.currency ?? '').toString().trim().toUpperCase();
   return clean({
