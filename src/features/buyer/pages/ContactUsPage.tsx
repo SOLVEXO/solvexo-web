@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mail, LifeBuoy, Clock, Send, Check, ArrowRight } from 'lucide-react';
+import { Mail, Phone, Clock, MapPin, Send, Check, ArrowRight } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { Button, Input, Textarea, Select, Footer } from '@/components/comman/ui';
 import { apiSubmitContact } from '@/api/services/contact';
@@ -9,7 +9,7 @@ import { MagneticButton } from '@/components/comman/motion/MagneticButton';
 import { SectionHeading } from '@/components/comman/motion/SectionHeading';
 import { PremiumCard } from '@/components/comman/motion/PremiumCard';
 import { motion } from 'motion/react';
-import { SALES_EMAIL } from '@/utils/contact';
+import { OFFICE_ADDRESS, SALES_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_TEL } from '@/utils/contact';
 import { useSiteText } from '@/i18n/site/useSiteText';
 import { useSiteLang } from '@/i18n/site/siteLangContext';
 import { CONTACT_TOPICS, CONTACT_US_TEXT, type ContactTopic } from './ContactUsPage.text';
@@ -20,10 +20,12 @@ export function ContactUsPage() {
   usePageTitle(t.pageTitle);
   const navigate = useNavigate();
 
-  const contactCards = [
-    { Icon: Mail,     label: t.emailUs,      value: SALES_EMAIL },
-    { Icon: LifeBuoy, label: t.helpCenter,   value: t.helpCenterValue },
-    { Icon: Clock,    label: t.responseTime, value: t.responseTimeValue },
+  // Phone, hours and permanent address are shown in full (payment providers check them).
+  const contactCards: { Icon: typeof Mail; label: string; value: string; href?: string; ltr?: boolean }[] = [
+    { Icon: Phone,  label: t.callUs,      value: SUPPORT_PHONE, href: SUPPORT_PHONE_TEL, ltr: true },
+    { Icon: Mail,   label: t.emailUs,     value: SALES_EMAIL,   href: `mailto:${SALES_EMAIL}`, ltr: true },
+    { Icon: Clock,  label: t.hours,       value: t.hoursValue },
+    { Icon: MapPin, label: t.officeAddress, value: OFFICE_ADDRESS, ltr: true },
   ];
 
   const [name, setName]       = useState('');
@@ -63,17 +65,17 @@ export function ContactUsPage() {
       </div>
 
       {/* ── Contact info cards ── */}
-      <RevealStagger className="max-w-[840px] mx-auto px-4 md:px-8 lg:px-12 pb-10 grid grid-cols-1 sm:grid-cols-3 gap-3" step={0.06} y={14}>
-        {contactCards.map(({ Icon, label, value }) => (
+      <RevealStagger className="max-w-[840px] mx-auto px-4 md:px-8 lg:px-12 pb-10 grid grid-cols-1 sm:grid-cols-2 gap-3" step={0.06} y={14}>
+        {contactCards.map(({ Icon, label, value, href, ltr }) => (
           <PremiumCard key={label} className="p-5 flex items-start gap-3">
             <div className="w-9 h-9 rounded-lg bg-brand-pale-orange flex items-center justify-center shrink-0">
               <Icon size={16} className="text-brand-orange" />
             </div>
             <div className="min-w-0">
               <p className="text-[12px] font-semibold text-carbon">{label}</p>
-              {value === SALES_EMAIL
-                ? <a href={`mailto:${SALES_EMAIL}`} className="block text-[12px] text-brand-orange hover:underline mt-0.5 truncate">{value}</a>
-                : <p className="text-[12px] text-slate mt-0.5 truncate">{value}</p>}
+              {href
+                ? <a href={href} dir={ltr ? 'ltr' : undefined} className="block text-[12px] text-brand-orange hover:underline mt-0.5 truncate">{value}</a>
+                : <p dir={ltr ? 'ltr' : undefined} className="text-[12px] text-slate mt-0.5 leading-relaxed">{value}</p>}
             </div>
           </PremiumCard>
         ))}

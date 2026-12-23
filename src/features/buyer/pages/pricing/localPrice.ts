@@ -15,7 +15,8 @@ const COUNTRY_CURRENCY: Record<string, string> = {
   de: 'EUR', fr: 'EUR', it: 'EUR', es: 'EUR', nl: 'EUR', ie: 'EUR', be: 'EUR', at: 'EUR', pt: 'EUR', fi: 'EUR',
 };
 
-export interface LocalCurrency { code: string; ratePerUSD: number }
+/** `fixed`: the rate comes from a plan's own fixed price (see planLocalCurrency), so amounts show in whole units, unrounded. */
+export interface LocalCurrency { code: string; ratePerUSD: number; fixed?: boolean }
 
 export function localCurrencyCode(pathname: string): string | null {
   const country = countryFromPathname(pathname);
@@ -136,12 +137,28 @@ export function useLocalCurrency(): LocalCurrency | null {
 const ARABIC_SYMBOL: Record<string, string> = { AED: 'د.إ', SAR: 'ر.س', QAR: 'ر.ق', KWD: 'د.ك', BHD: 'د.ب', OMR: 'ر.ع', USD: 'دولار' };
 
 /**
+ * Pakistan: a plan with a fixed PKR monthly price (Super Admin → bank transfer prices) shows exactly that price, and the
+ * other amounts on its card (yearly, intro, list price) scale with it, as the bank transfer amounts do. Other plans, and
+ * every other currency, keep the exchange-rate conversion.
+ */
+export function planLocalCurrency(
+  plan: { _id: string; monthlyPriceUSD?: number | null },
+  local: LocalCurrency | null,
+  pricesPKR: Record<string, number> | null,
+): LocalCurrency | null {
+  if (!local || local.code !== 'PKR') return local;
+  const pkr = pricesPKR?.[plan._id];
+  const usd = plan.monthlyPriceUSD ?? 0;
+  return typeof pkr === 'number' && pkr > 0 && usd > 0 ? { code: 'PKR', ratePerUSD: pkr / usd, fixed: true } : local;
+}
+
+/**
  * "Rs 8,020" / "AED 107" (Arabic site: "107 د.إ"): a US$ amount in the local currency, rounded to a friendly figure
- * (nearest 10 above 100; whole units below).
+ * (nearest 10 above 100; whole units below, and always whole units for a plan's fixed price).
  */
 export function formatLocal(usd: number, local: LocalCurrency, lang: 'en' | 'ar' = 'en'): string {
   const raw = usd * local.ratePerUSD;
-  const rounded = raw >= 100 ? Math.round(raw / 10) * 10 : Math.round(raw);
+  const rounded = local.fixed || raw < 100 ? Math.round(raw) : Math.round(raw / 10) * 10;
   const n = rounded.toLocaleString('en-US');
   if (lang === 'ar') return `${n} ${ARABIC_SYMBOL[local.code] ?? local.code}`;
   const label = local.code === 'PKR' ? 'Rs' : local.code;

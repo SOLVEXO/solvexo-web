@@ -73,6 +73,9 @@ const ForSellersPage       = lazy(() => import('@/features/buyer/pages/ForSeller
 const FaqPage              = lazy(() => import('@/features/buyer/pages/FaqPage').then(m => ({ default: m.FaqPage })));
 const PrivacyPolicyPage    = lazy(() => import('@/features/buyer/pages/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage })));
 const TermsOfServicePage   = lazy(() => import('@/features/buyer/pages/TermsOfServicePage').then(m => ({ default: m.TermsOfServicePage })));
+const RefundPolicyPage     = lazy(() => import('@/features/buyer/pages/RefundPolicyPage').then(m => ({ default: m.RefundPolicyPage })));
+const ReturnPolicyPage     = lazy(() => import('@/features/buyer/pages/ReturnPolicyPage').then(m => ({ default: m.ReturnPolicyPage })));
+const ShippingPolicyPage   = lazy(() => import('@/features/buyer/pages/ShippingPolicyPage').then(m => ({ default: m.ShippingPolicyPage })));
 const CookiePolicyPage     = lazy(() => import('@/features/buyer/pages/CookiePolicyPage').then(m => ({ default: m.CookiePolicyPage })));
 const ContactUsPage        = lazy(() => import('@/features/buyer/pages/ContactUsPage').then(m => ({ default: m.ContactUsPage })));
 const EmailPreferencesConfirmedPage = lazy(() => import('@/features/buyer/pages/EmailPreferencesConfirmedPage').then(m => ({ default: m.EmailPreferencesConfirmedPage })));
@@ -375,6 +378,9 @@ const mainRouter = createBrowserRouter([
               { path: 'help',            element: <Navigate to="/faq" replace /> },
               { path: 'privacy-policy',  element: <PrivacyPolicyPage /> },
               { path: 'terms-of-service', element: <TermsOfServicePage /> },
+              { path: 'refund-policy',   element: <RefundPolicyPage /> },
+              { path: 'return-policy',   element: <ReturnPolicyPage /> },
+              { path: 'shipping-policy', element: <ShippingPolicyPage /> },
               { path: 'cookie-policy',   element: <CookiePolicyPage /> },
               { path: 'contact-us',      element: <ContactUsPage /> },
               { path: 'book-demo',       element: <BookDemoPage /> },

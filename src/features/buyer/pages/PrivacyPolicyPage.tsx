@@ -1,5 +1,6 @@
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { LegalPageLayout, type LegalSection } from '@/components/comman/ui';
+import { CONTACT_LINE } from '@/utils/contact';
 
 // Placeholder content — not reviewed legal copy. Replace with the real
 // policy (and keep "Last updated" accurate) before this page is treated as
@@ -96,7 +97,7 @@ const SECTIONS: LegalSection[] = [
     id: 'contact',
     title: 'Contact Us',
     body: [
-      'If you have questions about this Privacy Policy or how your data is handled, email us at sales@solvexo.store or reach out through the Help Center or Contact Us page.',
+      `If you have questions about this Privacy Policy or how your data is handled, contact us at: ${CONTACT_LINE}`,
     ],
   },
 ];
@@ -107,7 +108,7 @@ export function PrivacyPolicyPage() {
     <LegalPageLayout
       title="Privacy Policy"
       subtitle="How Solvexo collects, uses, and protects your information."
-      lastUpdated="July 24, 2026"
+      lastUpdated="December 23, 2026"
       sections={SECTIONS}
       relatedPages={[
         { title: 'Terms of Service', description: 'The rules and guidelines for using Solvexo as a buyer or seller.', path: '/terms-of-service' },

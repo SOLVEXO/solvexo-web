@@ -7,7 +7,7 @@ import { Send, Check, ChevronDown, ChevronRight, ArrowUp, Mail } from 'lucide-re
 import { SolvexoLogo, SolvexoIcon } from './SolvexoLogo';
 import { apiSubscribeNewsletter } from '../../../api/services/newsletter';
 import { scrollRootToTop } from '@/utils/scrollRoot';
-import { SALES_EMAIL } from '@/utils/contact';
+import { OFFICE_ADDRESS, SALES_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_TEL } from '@/utils/contact';
 import { useSellEntry } from '@/hooks/auth/useSellEntry';
 import { Reveal } from '@/components/comman/motion/Reveal';
 import { MagneticButton } from '@/components/comman/motion/MagneticButton';
@@ -89,6 +89,9 @@ const FOOTER_COLUMNS: { heading: string; links: FooterLink[] }[] = [
     links: [
       { label: 'Privacy Policy', path: '/privacy-policy' },
       { label: 'Terms of Service', path: '/terms-of-service' },
+      { label: 'Refund Policy', path: '/refund-policy' },
+      { label: 'Return Policy', path: '/return-policy' },
+      { label: 'Shipping & Delivery', path: '/shipping-policy' },
       { label: 'Cookie Policy', path: '/cookie-policy' },
     ],
   },
@@ -286,11 +289,13 @@ export function Footer({ showNewsletter = true }: { showNewsletter?: boolean }) 
           <div className="sm:col-span-2 lg:col-span-1 pb-2 sm:pb-0">
             <SolvexoLogo size={34} variant="light" textWordmark />
             <p className="text-[12.5px] mt-4 leading-relaxed max-w-[260px] text-[#9a9894]">
-              The commerce OS for sellers, creators and educators — your own storefront, POS and inventory in one platform.
               {t.tagline}
             </p>
 
             <a href={`mailto:${SALES_EMAIL}`} className="inline-block mt-4 text-[13px] text-[#b0aea8] hover:text-white transition-colors">{SALES_EMAIL}</a>
+            <a href={SUPPORT_PHONE_TEL} dir="ltr" className="block mt-1.5 text-[13px] text-[#b0aea8] hover:text-white transition-colors">{SUPPORT_PHONE}</a>
+            <p className="text-[12px] mt-1.5 text-[#9a9894]">{t.hours}</p>
+            <address dir="ltr" className="not-italic text-[12px] mt-1.5 leading-relaxed max-w-[260px] text-[#9a9894]">{OFFICE_ADDRESS}</address>
             <div className="flex items-center gap-2.5 mt-4">
               {SOCIALS.map(({ label, href, Glyph }) => (
                 <a

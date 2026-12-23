@@ -136,6 +136,14 @@ export function apiBrowsePlatformPlans() {
   return client.get<never, ApiResponse<PlatformPlan[]>>(`${BASE}/public`);
 }
 
+/**
+ * Fixed PKR monthly price per plan id (the amount a Pakistan store pays by bank transfer, set in Super Admin). Empty
+ * while bank transfer is off. The API returns the object itself (no { data } wrapper).
+ */
+export function apiGetPublicPlanPricesPkr() {
+  return client.get<never, { pricesPKR: Record<string, number> }>('/api/public/plan-bank-transfer/prices');
+}
+
 export interface PublicTrialSettings {
   enabled: boolean;
   durationDays: number;

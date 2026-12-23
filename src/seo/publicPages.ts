@@ -62,7 +62,7 @@ const STATIC_PAGES: PublicPageSeo[] = [
     description: 'Connect your app to Solvexo stores. A REST API for orders, products, stock and customers, signed webhooks, and an OpenAPI file to get started fast.' },
   { path: '/contact-us', index: true, priority: 0.5, changefreq: 'yearly',
     title: 'Contact Solvexo: Sales & Support',
-    description: 'Questions about plans, setup or selling on Solvexo? Email sales@solvexo.store or send a message. We usually reply within 24 hours.' },
+    description: 'Questions about plans, setup or selling on Solvexo? Call 0321 1167555 (Mon to Fri, 10am to 7pm), email sales@solvexo.store or send a message.' },
   { path: '/book-demo', index: true, priority: 0.7, changefreq: 'yearly',
     title: 'Book a Free Solvexo Demo: See Store & POS Live',
     description: 'Book a free 30-minute walkthrough. See your online store, POS, stock and payments working together, and get your questions answered.' },
@@ -78,6 +78,15 @@ const STATIC_PAGES: PublicPageSeo[] = [
   { path: '/cookie-policy', index: true, priority: 0.3, changefreq: 'yearly',
     title: t('Cookie Policy'),
     description: 'Which cookies Solvexo uses, what they are for, and how you can manage your cookie choices.' },
+  { path: '/refund-policy', index: true, priority: 0.3, changefreq: 'yearly',
+    title: t('Refund & Cancellation Policy'),
+    description: 'How cancelling a Solvexo plan works: free trial, cancel any time, and full refunds on yearly plans within 14 days of payment.' },
+  { path: '/return-policy', index: true, priority: 0.3, changefreq: 'yearly',
+    title: t('Return Policy'),
+    description: 'Solvexo plans are online software with nothing to return. Orders from stores on Solvexo follow each store\'s own returns policy.' },
+  { path: '/shipping-policy', index: true, priority: 0.3, changefreq: 'yearly',
+    title: t('Shipping & Delivery Policy'),
+    description: 'Solvexo plans are delivered online with no shipping charges. Your plan is active as soon as your payment goes through.' },
 ];
 
 /** Sign-in and sign-up steps: useful pages, but never a search result. */

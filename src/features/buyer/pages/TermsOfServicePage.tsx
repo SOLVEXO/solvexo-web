@@ -1,5 +1,6 @@
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { LegalPageLayout, type LegalSection } from '@/components/comman/ui';
+import { CONTACT_LINE } from '@/utils/contact';
 
 // Placeholder content — not reviewed legal copy. Replace with the real
 // terms (and keep "Last updated" accurate) before this page is treated as
@@ -10,6 +11,7 @@ const SECTIONS: LegalSection[] = [
     title: 'Acceptance of Terms',
     body: [
       'These Terms of Service ("Terms") govern your access to and use of Solvexo. By creating an account, browsing a store on Solvexo, or making a purchase, you agree to be bound by these Terms.',
+      'Solvexo is a business based in Pakistan. Our office address and contact details are in the "Contact Us" section at the end of these Terms.',
       'If you do not agree to these Terms, please do not use Solvexo.',
     ],
   },
@@ -47,11 +49,21 @@ const SECTIONS: LegalSection[] = [
     callout: { type: 'info', text: 'Payments are processed through our third-party payment providers; by making a purchase you agree to their applicable terms as well.' },
   },
   {
+    id: 'plans-billing',
+    title: 'Solvexo Plans & Billing',
+    body: [
+      'Sellers pay Solvexo for a plan, monthly or yearly. Plan prices are listed on our Pricing page, in Pakistani rupees (PKR) on our Pakistan site.',
+      'Card payments renew automatically at the end of each monthly or yearly period until you cancel. Bank transfer payments are made each period.',
+      'You can cancel at any time from Settings → Plan & billing. Cancelling and refunds follow our Refund & Cancellation Policy (solvexo.store/refund-policy).',
+    ],
+  },
+  {
     id: 'returns',
     title: 'Returns, Refunds & Cancellations',
     body: [
       'Return and refund eligibility depends on the specific store\'s policy and the product type (physical, digital, or educational) — check the listing or store page for details.',
       'Digital products are generally non-refundable once accessed or downloaded, except where required by law or expressly stated otherwise.',
+      'For Solvexo plans, see our Refund & Cancellation Policy (solvexo.store/refund-policy), Return Policy (solvexo.store/return-policy) and Shipping & Delivery Policy (solvexo.store/shipping-policy).',
     ],
     callout: { type: 'warning', text: 'Digital products are generally non-refundable once accessed or downloaded, except where required by law or expressly stated otherwise.' },
   },
@@ -90,14 +102,14 @@ const SECTIONS: LegalSection[] = [
     id: 'governing-law',
     title: 'Governing Law',
     body: [
-      'These Terms are governed by the laws of the jurisdiction in which Solvexo is registered, without regard to conflict-of-law principles, unless otherwise required by applicable local consumer-protection law.',
+      'These Terms are governed by the laws of Pakistan. Any dispute that cannot be settled with us directly will be decided by the courts of Pakistan, unless the consumer-protection law of your own country says otherwise.',
     ],
   },
   {
     id: 'contact',
     title: 'Contact Us',
     body: [
-      'Questions about these Terms can be sent to sales@solvexo.store, or through the Help Center or Contact Us page.',
+      `Questions about these Terms can be sent to us at: ${CONTACT_LINE}`,
     ],
   },
 ];
@@ -108,10 +120,11 @@ export function TermsOfServicePage() {
     <LegalPageLayout
       title="Terms of Service"
       subtitle="The rules and guidelines for using Solvexo as a buyer or seller."
-      lastUpdated="July 24, 2026"
+      lastUpdated="December 23, 2026"
       sections={SECTIONS}
       relatedPages={[
         { title: 'Privacy Policy', description: 'How Solvexo collects, uses, and protects your information.', path: '/privacy-policy' },
+        { title: 'Refund & Cancellation Policy', description: 'How cancelling a Solvexo plan works, and when you can get your money back.', path: '/refund-policy' },
       ]}
     />
   );

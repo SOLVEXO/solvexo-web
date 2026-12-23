@@ -12,6 +12,7 @@ import { BLOG_AUTHOR, SORTED_BLOG_POSTS, getBlogPost, type BlogBlock } from '../
 import { SITEMAP_PAGES, SITE_ORIGIN, canonicalUrl, normalizePath, type PublicPageSeo } from './publicPages';
 import { unsplashUrl } from '../assets/stockPhotos';
 import { homeHeroShellHtml } from './homeHeroShell';
+import { BUSINESS_NAME, OFFICE_ADDRESS, SALES_EMAIL, SUPPORT_HOURS, SUPPORT_PHONE, SUPPORT_PHONE_TEL } from '../utils/contact';
 
 export const PRERENDER_DIR = '_pages';
 
@@ -266,7 +267,8 @@ export function buildPrerenderedHtml(template: string, page: PublicPageSeo): str
     `<p>${esc(page.description)}</p>`,
     contentFor(page),
     `<nav aria-label="Solvexo">${links(NAV.filter(n => n.path !== page.path))}</nav>`,
-    '<p><a href="/privacy-policy">Privacy Policy</a> &middot; <a href="/terms-of-service">Terms of Service</a> &middot; <a href="/cookie-policy">Cookie Policy</a> &middot; <a href="mailto:sales@solvexo.store">sales@solvexo.store</a></p>',
+    '<p><a href="/privacy-policy">Privacy Policy</a> &middot; <a href="/terms-of-service">Terms of Service</a> &middot; <a href="/refund-policy">Refund Policy</a> &middot; <a href="/return-policy">Return Policy</a> &middot; <a href="/shipping-policy">Shipping &amp; Delivery</a> &middot; <a href="/cookie-policy">Cookie Policy</a></p>',
+    `<p>${esc(BUSINESS_NAME)} &middot; <a href="mailto:${SALES_EMAIL}">${SALES_EMAIL}</a> &middot; <a href="${SUPPORT_PHONE_TEL}">${esc(SUPPORT_PHONE)}</a> (${esc(SUPPORT_HOURS)}) &middot; ${esc(OFFICE_ADDRESS)}</p>`,
     '</main>',
   ].join('\n      ');
   html = html.replace(/<!--solvexo-platform-body-->[\s\S]*?<!--\/solvexo-platform-body-->/, `<!--solvexo-platform-body-->\n      ${body}\n    <!--/solvexo-platform-body-->`);
