@@ -49,7 +49,8 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
 
   const pictureOnly = slides.every(b => !b.settings.heading && !b.settings.subheading && !b.settings.badge);
   const firstUrl = slides[0]?.settings.imageUrl as string;
-  const knownRatio = ratio ?? readHeroRatio(firstUrl) ?? DEFAULT_HERO_RATIO;
+  const savedRatio = Number(slides[0]?.settings.imageRatio);
+  const knownRatio = ratio ?? (savedRatio > 0.2 && savedRatio < 8 ? savedRatio : null) ?? readHeroRatio(firstUrl) ?? DEFAULT_HERO_RATIO;
   const height = settings.heightPreset === 'large' ? 'h-[300px] sm:h-[420px] lg:h-[520px]' : settings.heightPreset === 'small' ? 'h-[220px] sm:h-[260px]' : 'h-[260px] sm:h-[340px] lg:h-[420px]';
 
   return (

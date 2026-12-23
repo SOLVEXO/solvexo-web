@@ -546,7 +546,17 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
       );
 
     case 'image':
-      return <ImageUpload value={value ? [value] : []} onChange={urls => set({ [field.key]: urls[0] ?? '' })} maxFiles={1} storeId={storeId} />;
+      return <ImageUpload value={value ? [value] : []} onChange={urls => {
+        const url = urls[0] ?? '';
+        // Remember the picture's shape next to it so a storefront can reserve its height before it loads (no layout jump).
+        if (field.key !== 'imageUrl') { set({ [field.key]: url }); return; }
+        set({ [field.key]: url, imageRatio: null });
+        if (!url) return;
+        const probe = new Image();
+        // One patch with both values: `set` spreads the settings it was rendered with, so a later partial patch would undo the picture.
+        probe.onload = () => { if (probe.naturalWidth && probe.naturalHeight) set({ [field.key]: url, imageRatio: Math.round((probe.naturalWidth / probe.naturalHeight) * 1000) / 1000 }); };
+        probe.src = url;
+      }} maxFiles={1} storeId={storeId} />;
 
     case 'images':
       return <ImageUpload value={Array.isArray(value) ? value : []} onChange={urls => set({ [field.key]: urls.slice(0, field.max ?? 6) })} maxFiles={field.max ?? 6} storeId={storeId} />;
