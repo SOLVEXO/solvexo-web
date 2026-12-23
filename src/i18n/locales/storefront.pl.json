@@ -2208,5 +2208,11 @@
     "to": "Zwrot dnia",
     "total": "Dni: {{days}}, kwota: {{price}}",
     "view": "Zobacz rezerwację"
+  },
+  "bkr3": {
+    "card": "Zapłać teraz kartą",
+    "go_pay": "Przejdź do płatności",
+    "pay": "Jak chcesz zapłacić?",
+    "pickup": "Zapłać przy odbiorze"
   }
 }

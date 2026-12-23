@@ -2193,5 +2193,11 @@
     "to": "Devolución el",
     "total": "{{days}} día(s): {{price}}",
     "view": "Ver tu reserva"
+  },
+  "bkr3": {
+    "card": "Pagar ahora con tarjeta",
+    "go_pay": "Continuar al pago",
+    "pay": "¿Cómo quieres pagar?",
+    "pickup": "Pagar al recoger"
   }
 }

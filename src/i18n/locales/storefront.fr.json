@@ -2193,5 +2193,11 @@
     "to": "Retour le",
     "total": "{{days}} jour(s) : {{price}}",
     "view": "Voir votre réservation"
+  },
+  "bkr3": {
+    "card": "Payer maintenant par carte",
+    "go_pay": "Continuer vers le paiement",
+    "pay": "Comment souhaitez-vous payer ?",
+    "pickup": "Payer au retrait"
   }
 }

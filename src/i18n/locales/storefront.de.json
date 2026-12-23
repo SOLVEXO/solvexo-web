@@ -2178,5 +2178,11 @@
     "to": "Rückgabe am",
     "total": "{{days}} Tag(e): {{price}}",
     "view": "Buchung ansehen"
+  },
+  "bkr3": {
+    "card": "Jetzt mit Karte bezahlen",
+    "go_pay": "Weiter zur Zahlung",
+    "pay": "Wie möchten Sie bezahlen?",
+    "pickup": "Bei Abholung bezahlen"
   }
 }

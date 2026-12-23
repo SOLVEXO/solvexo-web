@@ -2178,5 +2178,11 @@
     "to": "Lämnas tillbaka den",
     "total": "{{days}} dag(ar): {{price}}",
     "view": "Se din bokning"
+  },
+  "bkr3": {
+    "card": "Betala med kort nu",
+    "go_pay": "Fortsätt till betalning",
+    "pay": "Hur vill du betala?",
+    "pickup": "Betala vid upphämtning"
   }
 }

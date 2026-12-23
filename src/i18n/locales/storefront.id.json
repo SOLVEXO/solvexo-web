@@ -2163,5 +2163,11 @@
     "to": "Kembalikan pada",
     "total": "{{days}} hari: {{price}}",
     "view": "Lihat pemesanan Anda"
+  },
+  "bkr3": {
+    "card": "Bayar dengan kartu sekarang",
+    "go_pay": "Lanjut ke pembayaran",
+    "pay": "Bagaimana Anda ingin membayar?",
+    "pickup": "Bayar saat pengambilan"
   }
 }

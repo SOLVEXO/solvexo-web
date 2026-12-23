@@ -2178,5 +2178,11 @@
     "to": "Geri getirme tarihi",
     "total": "{{days}} gün: {{price}}",
     "view": "Rezervasyonunuzu görün"
+  },
+  "bkr3": {
+    "card": "Şimdi kartla öde",
+    "go_pay": "Ödemeye devam et",
+    "pay": "Nasıl ödemek istersiniz?",
+    "pickup": "Teslim alırken öde"
   }
 }

@@ -2163,5 +2163,11 @@
     "to": "Ngày trả",
     "total": "{{days}} ngày: {{price}}",
     "view": "Xem đơn đặt của bạn"
+  },
+  "bkr3": {
+    "card": "Thanh toán bằng thẻ ngay",
+    "go_pay": "Tiếp tục thanh toán",
+    "pay": "Bạn muốn thanh toán như thế nào?",
+    "pickup": "Thanh toán khi nhận hàng"
   }
 }

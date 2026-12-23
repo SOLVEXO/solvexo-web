@@ -2178,5 +2178,11 @@
     "to": "Terugbrengen op",
     "total": "{{days}} dag(en): {{price}}",
     "view": "Bekijk je boeking"
+  },
+  "bkr3": {
+    "card": "Nu met kaart betalen",
+    "go_pay": "Verder naar betalen",
+    "pay": "Hoe wilt u betalen?",
+    "pickup": "Betalen bij ophalen"
   }
 }
