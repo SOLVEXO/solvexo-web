@@ -17,20 +17,22 @@ interface RedirectsTabProps {
 export function RedirectsTab({ storeId }: RedirectsTabProps) {
   const [page, setPage] = useState(1);
   const { data, loading, error, refetch } = useSeoRedirects(storeId, { page, limit: 20 });
-  const { createRedirect, updateRedirect, deleteRedirect, submitting } = useSeoRedirectMutations();
+  const { createRedirect, updateRedirect, deleteRedirect, submitting, error: saveError } = useSeoRedirectMutations();
   const [editing, setEditing] = useState<RedirectRowData | 'new' | null>(null);
   const [source, setSource] = useState('');
   const [destination, setDestination] = useState('');
   const [statusCode, setStatusCode] = useState<301 | 302>(301);
+  const [showErr, setShowErr] = useState(false);
 
   if (error) return <AnalyticsErrorState message={error} onRetry={refetch} />;
 
-  const openNew = () => { setSource(''); setDestination(''); setStatusCode(301); setEditing('new'); };
+  const openNew = () => { setSource(''); setDestination(''); setStatusCode(301); setShowErr(false); setEditing('new'); };
   const openEdit = (row: RedirectRowData) => {
-    setSource(row.source); setDestination(row.destination); setStatusCode(row.statusCode as 301 | 302); setEditing(row);
+    setSource(row.source); setDestination(row.destination); setStatusCode(row.statusCode as 301 | 302); setShowErr(false); setEditing(row);
   };
 
   const handleSave = async () => {
+    setShowErr(true);
     const ok = editing === 'new'
       ? await createRedirect(storeId, { source, destination, statusCode })
       : await updateRedirect(storeId, (editing as RedirectRowData)._id, { source, destination, statusCode });
@@ -98,6 +100,7 @@ export function RedirectsTab({ storeId }: RedirectsTabProps) {
           <Field label="Destination Path" className="mb-3">
             <Input value={destination} onChange={e => setDestination(e.target.value)} placeholder="/new-product-slug" />
           </Field>
+          {showErr && saveError && <p role="alert" className="text-[12px] text-red-600 mb-3">{saveError}</p>}
           <Field label="Status Code">
             <Select value={statusCode} onChange={e => setStatusCode(Number(e.target.value) as 301 | 302)}>
               <option value={301}>301 — Permanent</option>

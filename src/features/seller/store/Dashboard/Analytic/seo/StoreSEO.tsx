@@ -91,7 +91,7 @@ export function StoreSEO() {
           <div className={paneClassName('audit')}>
             {auditFeature && !auditFeature.allowed
               ? <PlanFeatureLock label="Advanced SEO Tools" description="Run a full SEO audit with a real health score and a prioritized fix checklist across your whole store." requiredPlan={auditFeature.requiredPlan} />
-              : <AuditTab storeId={storeId} />}
+              : <AuditTab storeId={storeId} onNavigateTab={setActiveTab} />}
           </div>
         )}
         {isVisited('products')   && <div className={paneClassName('products')}><ProductsTab storeId={storeId} storeSlug={store?.slug} /></div>}
