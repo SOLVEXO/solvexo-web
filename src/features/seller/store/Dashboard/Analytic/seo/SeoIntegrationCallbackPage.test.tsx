@@ -5,7 +5,11 @@ import { savePendingSeoConnect, readPendingSeoConnect } from '@/utils/seoConnect
 
 const storeConnect = vi.fn();
 const adminConnect = vi.fn();
-vi.mock('@/api/services/seo/seller/integrations.service', () => ({ apiConnectSeoIntegration: (...a: unknown[]) => storeConnect(...a) }));
+const storeOptions = vi.fn();
+vi.mock('@/api/services/seo/seller/integrations.service', () => ({
+  apiConnectSeoIntegration: (...a: unknown[]) => storeConnect(...a),
+  apiGetSeoIntegrationOptions: (...a: unknown[]) => storeOptions(...a),
+}));
 vi.mock('@/api/services/seo/admin/integrations.service', () => ({ apiConnectSeoIntegration: (...a: unknown[]) => adminConnect(...a) }));
 
 import { SeoIntegrationCallbackPage } from './SeoIntegrationCallbackPage';
@@ -21,7 +25,10 @@ const open = (search: string) => render(
 );
 
 describe('SeoIntegrationCallbackPage', () => {
-  beforeEach(() => { localStorage.clear(); storeConnect.mockReset(); adminConnect.mockReset(); });
+  beforeEach(() => {
+    localStorage.clear(); storeConnect.mockReset(); adminConnect.mockReset(); storeOptions.mockReset();
+    storeOptions.mockResolvedValue({ data: { handle: 'h1', options: [] } }); // no list from Google: the typed field is used
+  });
   afterEach(() => cleanup());
 
   it('says the link expired when nothing was saved before leaving for Google', () => {
@@ -40,9 +47,11 @@ describe('SeoIntegrationCallbackPage', () => {
     savePendingSeoConnect({ scope: 'store', storeId: 's1', provider: 'gsc', redirectUri: REDIRECT, defaultSite: 'https://shop.solvexo.store/' });
     storeConnect.mockResolvedValue({ data: { success: true } });
     open('?code=the-code&state=s1');
-    expect((screen.getByLabelText('Your site in Search Console') as HTMLInputElement).value).toBe('https://shop.solvexo.store/');
+    expect(((await screen.findByLabelText('Your site in Search Console')) as HTMLInputElement).value).toBe('https://shop.solvexo.store/');
+    expect(storeOptions).toHaveBeenCalledWith('s1', 'gsc', { code: 'the-code', redirectUri: REDIRECT });
     fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
-    await waitFor(() => expect(storeConnect).toHaveBeenCalledWith('s1', 'gsc', { code: 'the-code', redirectUri: REDIRECT, siteIdentifier: 'https://shop.solvexo.store/' }));
+    // the one-time Google code was already used for the list, so connect sends the handle instead
+    await waitFor(() => expect(storeConnect).toHaveBeenCalledWith('s1', 'gsc', { handle: 'h1', redirectUri: REDIRECT, siteIdentifier: 'https://shop.solvexo.store/' }));
     expect(await screen.findByText('Google Search Console is connected')).toBeTruthy();
     expect(readPendingSeoConnect()).toBeNull(); // the one-time note is removed
   });
@@ -51,10 +60,33 @@ describe('SeoIntegrationCallbackPage', () => {
     savePendingSeoConnect({ scope: 'store', storeId: 's1', provider: 'ga4', redirectUri: REDIRECT });
     storeConnect.mockRejectedValue(new Error('This account does not have verified access to "properties/1" on ga4.'));
     open('?code=c&state=s1');
-    fireEvent.change(screen.getByLabelText('GA4 property'), { target: { value: 'properties/1' } });
+    fireEvent.change(await screen.findByLabelText('GA4 property'), { target: { value: 'properties/1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/does not have verified access/);
     expect(readPendingSeoConnect()).not.toBeNull(); // still there, so it can be tried again
+  });
+
+  it('lets the person pick a GA4 property from the list Google returned', async () => {
+    savePendingSeoConnect({ scope: 'store', storeId: 's1', provider: 'ga4', redirectUri: REDIRECT });
+    storeOptions.mockResolvedValue({ data: { handle: 'h9', options: [
+      { id: 'properties/111', label: 'My Shop', hint: 'Acme account' },
+      { id: 'properties/222', label: 'Other site' },
+    ] } });
+    storeConnect.mockResolvedValue({ data: { success: true } });
+    open('?code=c&state=s1');
+    const select = (await screen.findByLabelText('GA4 property')) as HTMLSelectElement;
+    expect(select.tagName).toBe('SELECT');
+    expect(screen.getByRole('option', { name: 'My Shop (Acme account)' })).toBeTruthy();
+    fireEvent.change(select, { target: { value: 'properties/222' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+    await waitFor(() => expect(storeConnect).toHaveBeenCalledWith('s1', 'ga4', { handle: 'h9', redirectUri: REDIRECT, siteIdentifier: 'properties/222' }));
+  });
+
+  it('asks Google for the list only once even if the page renders twice', async () => {
+    savePendingSeoConnect({ scope: 'store', storeId: 's1', provider: 'gsc', redirectUri: REDIRECT });
+    open('?code=c&state=s1');
+    await screen.findByLabelText('Your site in Search Console');
+    expect(storeOptions).toHaveBeenCalledTimes(1);
   });
 
   it('refuses an empty site before calling the server', () => {

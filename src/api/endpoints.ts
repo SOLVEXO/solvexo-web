@@ -1504,6 +1504,7 @@ export const ENDPOINTS = {
         LIST:          (storeId: string) => `/api/store/${storeId}/seo/integrations`,
         AUTHORIZE_URL: (storeId: string, provider: string) => `/api/store/${storeId}/seo/integrations/${provider}/authorize-url`,
         CONNECT:       (storeId: string, provider: string) => `/api/store/${storeId}/seo/integrations/${provider}/connect`,
+        OPTIONS:       (storeId: string, provider: string) => `/api/store/${storeId}/seo/integrations/${provider}/options`,
         DISCONNECT:    (storeId: string, provider: string) => `/api/store/${storeId}/seo/integrations/${provider}`,
       },
 

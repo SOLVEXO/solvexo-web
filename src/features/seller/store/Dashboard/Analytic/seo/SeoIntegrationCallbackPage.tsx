@@ -1,9 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/comman/ui/Button';
 import { Input } from '@/components/comman/ui/Input';
-import { apiConnectSeoIntegration as apiConnectStoreIntegration } from '@/api/services/seo/seller/integrations.service';
+import { apiConnectSeoIntegration as apiConnectStoreIntegration, apiGetSeoIntegrationOptions, type SeoConnectChoice } from '@/api/services/seo/seller/integrations.service';
 import { apiConnectSeoIntegration as apiConnectAdminIntegration } from '@/api/services/seo/admin/integrations.service';
 import { clearPendingSeoConnect, readPendingSeoConnect, type PendingSeoConnect } from '@/utils/seoConnectPending';
 
@@ -62,6 +62,27 @@ export function SeoIntegrationCallbackPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  // Store connections of Search Console / GA4 first ask Google which sites or properties the account has, so the seller picks one.
+  const wantsList = pending?.scope === 'store' && (provider === 'gsc' || provider === 'ga4') && !!code && !googleError;
+  const [preparing, setPreparing] = useState(wantsList);
+  const [handle, setHandle] = useState('');
+  const [choices, setChoices] = useState<SeoConnectChoice[]>([]);
+  const preparedOnce = useRef(false);
+
+  useEffect(() => {
+    // The Google code works once: guard against a second run (React strict mode, a re-render).
+    if (!wantsList || preparedOnce.current || !pending?.storeId) return;
+    preparedOnce.current = true;
+    apiGetSeoIntegrationOptions(pending.storeId, provider, { code, redirectUri: pending.redirectUri })
+      .then((res) => {
+        const data = res.data;
+        setHandle(data.handle);
+        setChoices(data.options ?? []);
+        if (data.options?.length === 1) setSite(data.options[0].id);
+      })
+      .catch((e) => setError(e instanceof Error && e.message ? e.message : 'We could not read your Google account. Please press Connect again.'))
+      .finally(() => setPreparing(false));
+  }, [wantsList, pending, provider, code]);
 
   const field = SITE_FIELD[provider] ?? SITE_FIELD.gsc;
   const name = NAMES[provider] ?? 'Google';
@@ -71,13 +92,15 @@ export function SeoIntegrationCallbackPage() {
     event.preventDefault();
     if (!pending) return;
     const credential = isBing ? key.trim() : code;
-    if (!credential) { setError(isBing ? 'Paste your Bing API key.' : 'Google did not send a code. Please start again.'); return; }
+    if (!credential && !handle) { setError(isBing ? 'Paste your Bing API key.' : 'Google did not send a code. Please start again.'); return; }
     if (!site.trim()) { setError(`Enter ${field.label.toLowerCase()}.`); return; }
     setSaving(true);
     setError('');
     try {
-      const payload = { code: credential, redirectUri: pending.redirectUri, siteIdentifier: site.trim() };
-      if (pending.scope === 'admin') await apiConnectAdminIntegration(provider, payload);
+      const payload = handle
+        ? { handle, redirectUri: pending.redirectUri, siteIdentifier: site.trim() }
+        : { code: credential, redirectUri: pending.redirectUri, siteIdentifier: site.trim() };
+      if (pending.scope === 'admin') await apiConnectAdminIntegration(provider, { code: credential, redirectUri: pending.redirectUri, siteIdentifier: site.trim() });
       else await apiConnectStoreIntegration(pending.storeId as string, provider, payload);
       clearPendingSeoConnect();
       setDone(true);
@@ -127,6 +150,15 @@ export function SeoIntegrationCallbackPage() {
     );
   }
 
+  if (preparing) {
+    return shell(
+      <div role="status" className="flex flex-col items-center gap-3 text-center">
+        <h1 className="m-0 text-xl font-semibold">Reading your Google account…</h1>
+        <p className="m-0 text-sm text-slate">Please wait a moment.</p>
+      </div>,
+    );
+  }
+
   return shell(
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <div>
@@ -134,10 +166,28 @@ export function SeoIntegrationCallbackPage() {
         <p className="m-0 mt-1 text-sm text-slate">{isBing ? 'Paste your Bing API key and the site it belongs to.' : 'Google has allowed access. Tell us which site or property to link.'}</p>
       </div>
       {isBing && <Input label="Bing API key" value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" spellCheck={false} />}
-      <div>
-        <Input label={field.label} value={site} onChange={(e) => setSite(e.target.value)} placeholder={field.placeholder} autoComplete="off" spellCheck={false} />
-        <p className="m-0 mt-1.5 text-xs text-slate">{field.help}</p>
-      </div>
+      {choices.length > 0 ? (
+        <div>
+          <label htmlFor="seo-site-choice" className="mb-1.5 block text-sm font-medium text-charcoal">{field.label}</label>
+          <select
+            id="seo-site-choice"
+            value={site}
+            onChange={(e) => setSite(e.target.value)}
+            className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-charcoal"
+          >
+            <option value="">Choose one…</option>
+            {choices.map((c) => (
+              <option key={c.id} value={c.id}>{c.hint ? `${c.label} (${c.hint})` : c.label}</option>
+            ))}
+          </select>
+          <p className="m-0 mt-1.5 text-xs text-slate">These are the ones your Google account can use. Not in the list? Check that you signed in with the right Google account.</p>
+        </div>
+      ) : (
+        <div>
+          <Input label={field.label} value={site} onChange={(e) => setSite(e.target.value)} placeholder={field.placeholder} autoComplete="off" spellCheck={false} />
+          <p className="m-0 mt-1.5 text-xs text-slate">{field.help}</p>
+        </div>
+      )}
       {error && <p role="alert" className="m-0 rounded-lg bg-error/10 px-3 py-2 text-sm text-error">{error}</p>}
       {error && /verified access|verif/i.test(error) && pending?.scope === 'store' && (
         <p className="m-0 rounded-lg bg-cream px-3 py-2 text-xs text-slate">

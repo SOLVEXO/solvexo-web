@@ -27,10 +27,15 @@ export interface SeoIntegrationRow {
 export interface AuthorizeUrlData { url: string }
 
 export interface ConnectIntegrationPayload {
-  code: string;
+  /** The Google sign-in code (or the Bing key). Not sent when a "handle" from apiGetSeoIntegrationOptions is used. */
+  code?: string;
+  handle?: string;
   redirectUri: string;
   siteIdentifier: string;
 }
+
+export interface SeoConnectChoice { id: string; label: string; hint?: string }
+export interface SeoIntegrationOptionsData { handle: string; options: SeoConnectChoice[] }
 
 export interface ConnectResultData {
   success: boolean;
@@ -56,6 +61,11 @@ export function apiGetSeoIntegrationAuthUrl(storeId: string, provider: SeoIntegr
   return client.get<never, ApiResponse<AuthorizeUrlData>>(
     `${ENDPOINTS.SEO.SELLER.INTEGRATIONS.AUTHORIZE_URL(storeId, provider)}${qs({ redirectUri })}`,
   );
+}
+
+/** Exchanges Google's one-time code once and returns the sites / properties this account can use. */
+export function apiGetSeoIntegrationOptions(storeId: string, provider: SeoIntegrationProvider | string, payload: { code: string; redirectUri: string }) {
+  return client.post<never, ApiResponse<SeoIntegrationOptionsData>>(ENDPOINTS.SEO.SELLER.INTEGRATIONS.OPTIONS(storeId, provider), payload);
 }
 
 export function apiConnectSeoIntegration(storeId: string, provider: SeoIntegrationProvider | string, payload: ConnectIntegrationPayload) {
