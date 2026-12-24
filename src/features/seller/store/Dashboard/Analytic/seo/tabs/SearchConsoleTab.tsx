@@ -31,7 +31,7 @@ export function SearchConsoleTab({ storeId }: SearchConsoleTabProps) {
     setBusyProvider(null);
     if (!url) return;
     // Google answers with only a one-time code: remember which store and service this was for (see utils/seoConnectPending).
-    savePendingSeoConnect({ scope: 'store', storeId, provider, redirectUri: REDIRECT_URI, defaultSite });
+    savePendingSeoConnect({ scope: 'store', storeId, provider, redirectUri: REDIRECT_URI, defaultSite: provider === 'gsc' || provider === 'bing' ? defaultSite : undefined });
     window.open(url, '_blank', 'noopener,noreferrer');
     // Bing has no sign-in step: the person pastes its API key on the same page Google would have returned to.
     if (provider === 'bing') navigate('/seo/integrations/callback');

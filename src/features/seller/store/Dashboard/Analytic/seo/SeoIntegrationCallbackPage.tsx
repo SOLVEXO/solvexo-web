@@ -189,7 +189,12 @@ export function SeoIntegrationCallbackPage() {
         </div>
       )}
       {error && <p role="alert" className="m-0 rounded-lg bg-error/10 px-3 py-2 text-sm text-error">{error}</p>}
-      {error && /verified access|verif/i.test(error) && pending?.scope === 'store' && (
+      {error && provider === 'ga4' && /verified access/i.test(error) && (
+        <p className="m-0 rounded-lg bg-cream px-3 py-2 text-xs text-slate">
+          Your Google account must have access to that Google Analytics property. Choose a property from the list, or sign in with the Google account that owns your Analytics.
+        </p>
+      )}
+      {error && provider === 'gsc' && /verified access|verif/i.test(error) && pending?.scope === 'store' && (
         <p className="m-0 rounded-lg bg-cream px-3 py-2 text-xs text-slate">
           Google only shares a site it knows you own. Add this store as a site in Google Search Console first: open <Link to={`/store/${pending.storeId}/seo/store`} className="underline">SEO &rsaquo; Store</Link>, copy the Google verification code from Search Console into "Google site verification", save, then press Verify in Search Console. After that, come back and press Connect.
         </p>
