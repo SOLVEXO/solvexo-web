@@ -31,3 +31,8 @@ Each theme draws its bar differently (floating pill in Ledup/Gravity, grid in Ma
 ## Risks
 - Floating headers (Ledup, Gravity) overlay the page: a section ABOVE the bar must push the bar down (the announcement bar already does this).
 - A header with sections above the bar and `transparent` enabled: transparent applies to the bar only.
+
+## Built (2026-12-24)
+- API (`c17d69a3`): section type `chrome_bar`, accepted only in header/footer (`assertChromeSections`), one per group, not counted in the limit of 6; refused in pages/templates; spec added.
+- Web: `storefront-themes/navigation/splitAtBar.ts` (+ test) used by all six navbars and footers; editor: the marker is a locked, draggable row ("Your theme's bar"), added by the button "Put sections on both sides of the header bar / footer" (placed so the storefront looks exactly as before until the seller drags it). Carry between themes copies it with the rest of `sections`.
+- Not browser-checked: dragging the marker in the Customize editor, the six themes with sections on both sides at 1440 / 820 / 390, floating headers (Ledup, Gravity) with a section above the bar (they already pad for the announcement bar).
