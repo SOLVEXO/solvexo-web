@@ -22,6 +22,7 @@ import { blogIndexPath, blogPostPath, formatPostDate } from '../../core/content/
 import { safeUrl } from '../../core/community/communityFormat';
 import { useLoad } from '../../core/pageHooks';
 import { GravityBox, GravityError, GravitySkeleton } from '../ui/gravityUi';
+import { BlogComments } from './BlogComments';
 import { GravityCustomPage, GravityNotFoundPage } from './GravityContentPages';
 import { useGravityPageTitle } from '../ui/gravityPageTitle';
 import '../gravity-content.css';
@@ -194,6 +195,7 @@ export function GravityBlogPostPage() {
           {prev ? <Link to={blogPostPath(blogSlug, handleOf(prev))}>{ts('pg.previous_article', 'Previous Article')}</Link> : <span className="is-off">{ts('pg.previous_article', 'Previous Article')}</span>}
           {next ? <Link to={blogPostPath(blogSlug, handleOf(next))}>{ts('pg.next_article', 'Next Article')}</Link> : <span className="is-off">{ts('pg.next_article', 'Next Article')}</span>}
         </div>
+        {post.commentsEnabled && <BlogComments storeId={store.storeId} postId={post._id} />}
       </GravityBox>
     </article>
   );

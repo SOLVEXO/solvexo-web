@@ -24,6 +24,7 @@ import { safeUrl } from '../../core/community/communityFormat';
 import { useLoad } from '../../core/pageHooks';
 import { LedupBox, LedupError, LedupSkeleton } from '../ui/ledupUi';
 import { LedupCustomPage, LedupNotFoundPage } from './LedupContentPages';
+import { BlogComments } from './BlogComments';
 
 function PostCard({ post, blogSlug }: { post: BlogPostSummary; blogSlug?: string }) {
   const href = blogPostPath(blogSlug, handleOf(post));
@@ -180,6 +181,7 @@ export function LedupBlogPostPage() {
         </p>
         {cover && <img src={cover} alt="" decoding="async" className="mt-8 block w-full rounded-3xl object-cover" style={{ maxHeight: 520 }} />}
         <div className="mt-8 flex flex-col gap-6"><ArticleBlocks blocks={post.content ?? []} /></div>
+        {post.commentsEnabled && <BlogComments storeId={store.storeId} postId={post._id} />}
       </LedupBox>
       {next.length > 0 && (
         <LedupBox>

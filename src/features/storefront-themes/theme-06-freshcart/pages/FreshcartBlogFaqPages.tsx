@@ -23,6 +23,7 @@ import { blogIndexPath, blogPostPath, formatPostDate, readingMinutes, relatedPos
 import { safeUrl } from '../../core/community/communityFormat';
 import { useLoad } from '../../core/pageHooks';
 import { FreshcartBox, FreshcartError, FreshcartSkeleton } from '../ui/freshcartUi';
+import { BlogComments } from './BlogComments';
 import { FreshcartCustomPage, FreshcartNotFoundPage } from './FreshcartContentPages';
 
 function PostCard({ post, blogSlug }: { post: BlogPostSummary; blogSlug?: string }) {
@@ -180,6 +181,7 @@ export function FreshcartBlogPostPage() {
         </p>
         {cover && <img src={cover} alt="" decoding="async" className="mt-8 block w-full rounded-3xl object-cover" style={{ maxHeight: 520 }} />}
         <div className="mt-8 flex flex-col gap-6"><ArticleBlocks blocks={post.content ?? []} /></div>
+        {post.commentsEnabled && <BlogComments storeId={store.storeId} postId={post._id} />}
       </FreshcartBox>
       {next.length > 0 && (
         <FreshcartBox>
