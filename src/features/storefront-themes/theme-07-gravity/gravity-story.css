@@ -31,7 +31,9 @@
 .gv-root .gxii-copy.pos-top_left { align-items: flex-start; justify-content: flex-start; } .gv-root .gxii-copy.pos-top_center { align-items: flex-start; justify-content: center; } .gv-root .gxii-copy.pos-top_right { align-items: flex-start; justify-content: flex-end; }
 .gv-root .gxii-copy.pos-middle_left { align-items: center; justify-content: flex-start; } .gv-root .gxii-copy.pos-middle_center { align-items: center; justify-content: center; } .gv-root .gxii-copy.pos-middle_right { align-items: center; justify-content: flex-end; }
 .gv-root .gxii-copy.pos-bottom_left { align-items: flex-end; justify-content: flex-start; } .gv-root .gxii-copy.pos-bottom_center { align-items: flex-end; justify-content: center; } .gv-root .gxii-copy.pos-bottom_right { align-items: flex-end; justify-content: flex-end; }
-.gv-root .gxii-copy > div { max-width: 520px; display: flex; flex-direction: column; gap: 14px; align-items: inherit; }
+.gv-root .gxii-copy > div { max-width: 520px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; text-align: left; }
+.gv-root .gxii-copy[class*="_center"] > div { align-items: center; text-align: center; }
+.gv-root .gxii-copy[class*="_right"] > div { align-items: flex-end; text-align: right; }
 .gv-root .gxii-sub { font-size: 14px; text-transform: uppercase; letter-spacing: .02em; }
 .gv-root .gxii-copy h3 { margin: 0; font-size: clamp(26px, 3vw, 44px); line-height: 1.15; color: inherit; }
 @media (max-width: 989px) { .gv-root .gxii-grid { grid-template-columns: 1fr; } .gv-root .gxii-card.is-small { margin-top: 0; } .gv-root .gxii-copy { padding: 24px; } }
