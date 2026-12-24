@@ -103,7 +103,7 @@ export function useCheckoutCreation(input: CreationInput) {
           trackPixelEvent('InitiateCheckout', {
             value: checkout.totalAmount,
             currency: checkout.currency,
-            items: (checkout.items ?? []).map(i => ({ id: i.productId, name: i.name, quantity: i.quantity })),
+            items: (checkout.items ?? []).map(i => ({ id: i.productId, variantId: i.variantId, name: i.name, quantity: i.quantity })),
             numItems: (checkout.items ?? []).reduce((s, i) => s + i.quantity, 0),
           });
         }

@@ -23,8 +23,10 @@ export type PixelEventName = 'PageView' | 'ViewContent' | 'AddToCart' | 'Initiat
 
 /** One product line of an event — what the ad platforms need to match it to your product catalog. */
 export interface PixelItem {
-  /** The PRODUCT id (never an order id): this is what Meta / TikTok / Google match against the catalog feed. */
+  /** The PRODUCT id (never an order id). */
   id:        string;
+  /** The VARIANT id: our Meta / TikTok feeds use it as the catalog item `id`, so Meta and TikTok get this one (as Shopify does). */
+  variantId?: string | null;
   name?:     string;
   price?:    number;
   quantity?: number;
@@ -235,17 +237,19 @@ export function trackPixelEvent(eventName: PixelEventName, params: PixelEventPar
   if (typeof window === 'undefined') return;
 
   const ids = params.items?.map(i => i.id) ?? params.contentIds;
+  // Meta and TikTok match events to the catalog by the feed item id = the variant id. Google Analytics keeps the product id.
+  const catalogIds = params.items?.map(i => i.variantId || i.id) ?? params.contentIds;
 
   if (window.fbq) {
     // The event id is what lets Meta count a purchase once when our server reports the same sale (Conversions API).
     const fbParams = {
       value: params.value,
       currency: params.currency,
-      content_ids: ids,
-      content_type: ids ? 'product' : undefined,
+      content_ids: catalogIds,
+      content_type: catalogIds ? 'product' : undefined,
       content_name: params.contentName,
       num_items: params.numItems,
-      contents: params.items?.map(i => ({ id: i.id, quantity: i.quantity ?? 1, item_price: i.price })),
+      contents: params.items?.map(i => ({ id: i.variantId || i.id, quantity: i.quantity ?? 1, item_price: i.price })),
     };
     if (eventName === 'Purchase' && params.transactionId) window.fbq('track', FB_EVENT[eventName], fbParams, { eventID: params.transactionId });
     else window.fbq('track', FB_EVENT[eventName], fbParams);
@@ -280,10 +284,10 @@ export function trackPixelEvent(eventName: PixelEventName, params: PixelEventPar
       window.ttq.track(TT_EVENT[eventName], {
         value: params.value,
         currency: params.currency,
-        content_type: ids ? 'product' : undefined,
+        content_type: catalogIds ? 'product' : undefined,
         contents: params.items
-          ? params.items.map(i => ({ content_id: i.id, content_name: i.name, price: i.price, quantity: i.quantity ?? 1 }))
-          : ids?.map(id => ({ content_id: id })),
+          ? params.items.map(i => ({ content_id: i.variantId || i.id, content_name: i.name, price: i.price, quantity: i.quantity ?? 1 }))
+          : catalogIds?.map(id => ({ content_id: id })),
       });
     }
   }

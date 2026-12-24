@@ -22,6 +22,8 @@ export interface OrderItem {
   image:        string | null;
   sku:          string;
   productId?:   string;
+  /** The catalog item id (our product feeds use the variant id as `id`). */
+  variantId?:   string | null;
   quantity:     number;
   price:        number;
   totalPrice:   number;

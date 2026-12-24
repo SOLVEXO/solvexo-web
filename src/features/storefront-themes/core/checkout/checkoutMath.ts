@@ -90,15 +90,16 @@ export function validateAddress(a: AddressPayload, cfg?: CheckoutFormConfig): Ad
 }
 
 /**
- * The Purchase event for placed orders. Ad platforms match a purchase to your product catalog by PRODUCT id, so those are sent
- * (not order ids); the order number goes along only so a reloaded confirmation page is not counted twice.
+ * The Purchase event for placed orders. Meta and TikTok match a purchase to your product catalog by the feed item id, which is the
+ * VARIANT id (as on Shopify), so that is sent along with the product id (never order ids); the order number goes along only so a
+ * reloaded confirmation page is not counted twice.
  */
 export function placedPixelParams(orders: {
   orderId: string; orderNumber?: string; currency: string; summary: { total: number };
-  items?: { productId?: string; name: string; price: number; quantity: number }[];
+  items?: { productId?: string; variantId?: string | null; name: string; price: number; quantity: number }[];
 }[]): PixelEventParams {
   const tot = placedTotal(orders);
-  const items = orders.flatMap(o => (o.items ?? []).filter(i => !!i.productId).map(i => ({ id: i.productId as string, name: i.name, price: i.price, quantity: i.quantity })));
+  const items = orders.flatMap(o => (o.items ?? []).filter(i => !!i.productId).map(i => ({ id: i.productId as string, variantId: i.variantId ?? null, name: i.name, price: i.price, quantity: i.quantity })));
   const numItems = items.reduce((s, i) => s + i.quantity, 0);
   return {
     value: tot.amount,

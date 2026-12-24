@@ -91,12 +91,14 @@ describe('placedTotal', () => {
 describe('placedPixelParams (the Purchase event sent to ad pixels)', () => {
   it('sends PRODUCT ids (never order ids), the total, the item count and the order numbers', () => {
     const p = placedPixelParams([
-      { orderId: 'o1', orderNumber: 'N1', currency: 'PKR', summary: { total: 300 }, items: [{ productId: 'p1', name: 'A', price: 100, quantity: 2 }, { name: 'no id', price: 1, quantity: 1 }] },
+      { orderId: 'o1', orderNumber: 'N1', currency: 'PKR', summary: { total: 300 }, items: [{ productId: 'p1', variantId: 'v1', name: 'A', price: 100, quantity: 2 }, { name: 'no id', price: 1, quantity: 1 }] },
       { orderId: 'o2', currency: 'PKR', summary: { total: 50 }, items: [{ productId: 'p2', name: 'B', price: 50, quantity: 1 }] },
     ]);
     expect(p.value).toBe(350);
     expect(p.currency).toBe('PKR');
     expect(p.items?.map(i => i.id)).toEqual(['p1', 'p2']);
+    // the variant id rides along (it is the catalog item id in our feeds); a line without one still works
+    expect(p.items?.map(i => i.variantId)).toEqual(['v1', null]);
     expect(p.numItems).toBe(3);
     expect(p.transactionId).toBe('N1,o2');
     expect(p.orderIds).toEqual(['o1', 'o2']); // our server looks the orders up by id to report the same sale to Meta
