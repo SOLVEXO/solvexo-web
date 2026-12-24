@@ -212,7 +212,7 @@ export function PublishedLiquidStorefront({ storeId }: { storeId: string }) {
         void (async () => {
           const added = await addToCart(event.data.productId, event.data.variantId, type, quantity);
           if (!added) return;
-          navigate('/cart');
+          navigate(event.data.buyNow === true ? '/checkout' : '/cart');
         })();
       }
     };
