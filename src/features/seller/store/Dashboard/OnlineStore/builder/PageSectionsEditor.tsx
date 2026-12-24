@@ -245,7 +245,7 @@ function GroupChildren({ block, depth, treeCount, sectionType, onChange, pageOpt
 }
 
 /** Fixed parts of a page: the server refuses to put these in the library (keep in step with NOT_SAVEABLE in solvexo-api saved-sections.service.ts). */
-const NOT_LIBRARY_SAVEABLE: readonly string[] = ['saved_section', 'product_main', 'search_results', 'cart_items', 'cart_summary', 'blog_post_list', 'article_content', 'page_content'];
+const NOT_LIBRARY_SAVEABLE: readonly string[] = ['saved_section', 'product_main', 'search_results', 'cart_items', 'cart_summary', 'blog_post_list', 'article_content', 'page_content', 'chrome_bar'];
 
 function SectionCard({ drill, section, sectionId, isSelected, selectedBlockId, onSelectSection, onSelectBlock, onChange, onRemove, onDuplicate, onPersistBlockRemove, pageOptions, storeId, colorSchemes, installedApps, ownerResource, savedEntry, library, embedded, canPaste, onCopy, onPasteBelow, onSaveToLibrary, onDetach, moveBlock, onMoveStartBlock, onMoveEndBlock, onDropBlock }: {
   /** Saved (global) sections: the library entry this card points at, and the library itself. */
@@ -775,7 +775,7 @@ export function PageSectionsEditor({ onDrillChange, sections, onChange, onPersis
             items={drilled ? [drilled] : sections}
             keyFor={(s, i) => s._id ?? `new-${i}`}
             onReorder={drilled ? () => {} : onChange}
-            isLocked={s => !!drilled || !!SECTION_META_BY_TYPE[s.type]?.locked || !!s.locked}
+            isLocked={s => !!drilled || (!!SECTION_META_BY_TYPE[s.type]?.locked && !SECTION_META_BY_TYPE[s.type]?.pinned) || !!s.locked}
             renderInsertion={index => false && index < sections.length ? (
               <button
                 type="button"

@@ -14,6 +14,7 @@ import { BackToTop } from '../../navigation/HeaderExtras';
 import { hasSocialTarget } from '../../navigation/socialLinks';
 import { techTheme as t } from '../theme.config';
 import { TechSectionRenderer } from '../sections';
+import { splitAtBar } from '../../navigation/splitAtBar';
 
 /** Tech footer: full-width near-black band (newsletter on top, the seller's columns, legal row). The trust strip above it is the seller's own "Feature strip" section in Footer sections. */
 export function TechFooter() {
@@ -48,7 +49,7 @@ export function TechFooter() {
 
   return (
     <>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition !== 'below' && <TechSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').above.length > 0 && <TechSectionRenderer sections={splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').above} />}
       <footer style={{ background: bg, color: fg, fontFamily: t.fonts.body }}>
         <FooterNewsletterStrip tokens={tokens} maxWidth={t.layout.maxWidth} padX={t.layout.containerPadX} line={line} />
         <div className={`mx-auto gap-x-12 gap-y-10 ${t.footerColumns ? 'tx-footer-grid' : 'flex flex-wrap'}`} style={{ maxWidth: t.layout.maxWidth, padding: `${opts.padding.columns}px ${t.layout.containerPadX}`, ...(t.footerColumns ? { ['--tx-fcols' as string]: t.footerColumns } : null) }}>
@@ -89,7 +90,7 @@ export function TechFooter() {
           </div>
         )}
       </footer>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition === 'below' && <TechSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below.length > 0 && <TechSectionRenderer sections={splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below} />}
     </>
   );
 }

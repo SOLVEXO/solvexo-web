@@ -12,15 +12,15 @@ describe('header and footer section positions in every theme', () => {
   for (const n of NAVS) {
     it(`${n} draws header sections above or below the bar`, () => {
       const s = read(n);
-      expect(s).toContain("header?.sectionsPosition === 'above'");
-      expect(s).toContain("header?.sectionsPosition !== 'above'");
+      expect(s).toContain("splitAtBar(header?.sections, header?.sectionsPosition, 'header').above");
+      expect(s).toContain("splitAtBar(header?.sections, header?.sectionsPosition, 'header').below");
     });
   }
   for (const n of FOOTS) {
     it(`${n} draws footer sections above or below the footer`, () => {
       const s = read(n);
-      expect(s).toContain("theme?.footer?.sectionsPosition !== 'below'");
-      expect(s).toContain("theme?.footer?.sectionsPosition === 'below'");
+      expect(s).toContain("splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').above");
+      expect(s).toContain("splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below");
     });
   }
 });

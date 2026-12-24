@@ -52,12 +52,29 @@ const BLOCK_LABEL: Record<string, string> = { nav_link: 'Menu link', ...Object.f
 /** Content strips that make sense under the header / above the footer (the server enforces the same list). */
 const CHROME_SECTION_TYPES: SectionType[] = ['newsletter', 'trust_badges', 'image_banner', 'rich_text', 'testimonials', 'marquee', 'logo_list', 'multicolumn', 'custom_html', 'divider', 'image_with_text', 'multirow', 'gallery_grid', 'faq'];
 
-function ChromeSections({ sections, onChange, onPersist, pageOptions, storeId, helperText }: {
+function ChromeSections({ sections, onChange, onPersist, pageOptions, storeId, helperText, group, position }: {
   sections: Section[]; onChange: (next: Section[]) => void; onPersist: (next: Section[]) => void; pageOptions: PageOption[]; storeId: string; helperText: string;
+  /** Which group this list belongs to, and its saved `sectionsPosition`: decide where the bar marker goes when the seller first asks for it. */
+  group: 'header' | 'footer'; position?: string | null;
 }) {
+  const hasBar = sections.some(s => s.type === 'chrome_bar');
+  const what = group === 'header' ? 'header bar' : 'footer';
+  // Same order the storefront already uses without a marker: header sections sit below the bar unless 'above', footer sections above the panel unless 'below'.
+  const addBar = () => {
+    const barAfterAll = group === 'header' ? position === 'above' : position !== 'below';
+    const bar = { type: 'chrome_bar', settings: {}, blocks: [] } as unknown as Section;
+    onChange(barAfterAll ? [...sections, bar] : [bar, ...sections]);
+  };
   return (
-    <PageSectionsEditor sections={sections} onChange={onChange} onPersist={onPersist} pageOptions={pageOptions} storeId={storeId}
-      supportedSectionTypes={CHROME_SECTION_TYPES} helperText={helperText} />
+    <>
+      {!hasBar && sections.length > 0 && (
+        <button type="button" onClick={addBar} className="mb-2 self-start rounded-md border border-bone bg-white px-2.5 py-1.5 text-[12px] font-semibold text-charcoal hover:bg-cream">
+          Put sections on both sides of the {what}
+        </button>
+      )}
+      <PageSectionsEditor sections={sections} onChange={onChange} onPersist={onPersist} pageOptions={pageOptions} storeId={storeId}
+        supportedSectionTypes={CHROME_SECTION_TYPES} helperText={hasBar ? `Drag "Your theme's bar" to choose which sections show above the ${what} and which below.` : helperText} />
+    </>
   );
 }
 
@@ -179,7 +196,7 @@ export function HeaderEditor({ hf, storeId, onError, supports, choices }: { hf: 
         )}
       </Group>
       <Group title="Extra strips under the header">
-        <ChromeSections sections={headerDraft.sections ?? []} pageOptions={pageOptions} storeId={storeId}
+        <ChromeSections group="header" position={headerDraft.sectionsPosition} sections={headerDraft.sections ?? []} pageOptions={pageOptions} storeId={storeId}
           helperText="Extra full-width sections shown right under the header bar, like a promo strip or a trust row."
           onChange={next => setHeader({ ...headerDraft, sections: next })}
           onPersist={next => void hf.persistRemoval({ header: { ...headerDraft, sections: next }, footer: footerDraft }, onError)} />
@@ -247,7 +264,7 @@ export function FooterEditor({ hf, storeId, onError, supports }: { hf: HeaderFoo
         <p className="text-[11px] text-slate">A menu from Online Store → Menus replaces your Link column blocks, in the place of the first one.</p>
       </Group>
       <Group title="Extra strips above the footer">
-        <ChromeSections sections={footerDraft.sections ?? []} pageOptions={pageOptions} storeId={storeId}
+        <ChromeSections group="footer" position={footerDraft.sectionsPosition} sections={footerDraft.sections ?? []} pageOptions={pageOptions} storeId={storeId}
           helperText="Extra full-width sections shown above the footer, like an email sign-up, reviews or brand logos."
           onChange={next => setFooter({ ...footerDraft, sections: next })}
           onPersist={next => void hf.persistRemoval({ header: headerDraft, footer: { ...footerDraft, sections: next } }, onError)} />

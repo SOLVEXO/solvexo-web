@@ -12,6 +12,7 @@ import { FooterColumns, FooterNewsletterStrip, SocialRow, type FooterColumnToken
 import { PaymentBadges } from './nav/FooterParts';
 import { ledupTheme as t } from '../theme.config';
 import { LedupSectionRenderer } from '../sections/LedupSectionRenderer';
+import { splitAtBar } from '../../navigation/splitAtBar';
 
 /** Curved espresso footer. Everything in it is the seller's: footer blocks (columns, contact, newsletter, social, payment icons), legal pages and copyright. */
 export function LedupFooter() {
@@ -40,7 +41,7 @@ export function LedupFooter() {
 
   return (
     <>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition !== 'below' && <LedupSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').above.length > 0 && <LedupSectionRenderer sections={splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').above} />}
       <footer className="w-full pt-16" style={{ fontFamily: t.fonts.body }}>
         <div className="ld-footer-wrapper" data-ld-dark style={{ color: fg, ...(opts.bgColor ? { background: opts.bgColor } : {}) }}>
           {t.footerVideo && <video src={t.footerVideo} autoPlay muted loop playsInline aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-70" />}
@@ -63,7 +64,7 @@ export function LedupFooter() {
           </div>
         </div>
       </footer>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition === 'below' && <LedupSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below.length > 0 && <LedupSectionRenderer sections={splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below} />}
     </>
   );
 }

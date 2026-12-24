@@ -34,6 +34,7 @@ import { SvcSectionRenderer } from '../sections/SvcSectionRenderer';
 import { ChromeTopStrip } from '@/features/storefront/chrome/ChromeTopStrip';
 import type { ChromeItem } from '@/features/storefront/chrome/chromeTypes';
 import { SvcPredictiveSearch } from './SvcPredictiveSearch';
+import { splitAtBar } from '../../navigation/splitAtBar';
 
 type TopBarData = NonNullable<ReturnType<typeof readHeaderOptions>['topBar']>;
 
@@ -337,13 +338,13 @@ export function SvcNavbar() {
 
   return (
     <>
-      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition === 'above' && <SvcSectionRenderer sections={header?.sections ?? []} />}
+      {splitAtBar(header?.sections, header?.sectionsPosition, 'header').above.length > 0 && <SvcSectionRenderer sections={splitAtBar(header?.sections, header?.sectionsPosition, 'header').above} />}
       {t.topBar && bar && <TopBar bar={bar} />}
       <header ref={el => scroll.attach(el)} className="sv-header" data-clear={clearNow ? '1' : undefined} style={{ ...scroll.style, color: paint.fg, fontFamily: t.fonts.body, ...(o.bgColor && !clearNow ? { background: o.bgColor } : null) }}>
       <style>{headerPopupCss(o, { bg: t.colors.accent, ink: t.colors.accentInk })}</style>
         <div className={tall ? 'sv-dock sv-dock-tall' : 'sv-dock'} style={{ maxWidth: t.layout.maxWidth, position: 'relative', ...(o.bgColor && !clearNow ? { background: o.bgColor } : null) }}>{rows}{hd.zones}</div>
       </header>
-      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition !== 'above' && <SvcSectionRenderer sections={header?.sections ?? []} />}
+      {splitAtBar(header?.sections, header?.sectionsPosition, 'header').below.length > 0 && <SvcSectionRenderer sections={splitAtBar(header?.sections, header?.sectionsPosition, 'header').below} />}
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} items={items} logo={solidUrl ? <img src={solidUrl} alt={store.name} className={solidLogo.className} style={solidLogo.style} /> : wordmark} accountTo={accountTo} wishlistCount={wishlistCount} />
     </>
   );

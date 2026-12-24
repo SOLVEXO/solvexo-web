@@ -22,6 +22,7 @@ import { useGravityNav } from './useGravityNav';
 import { useHeaderDrag } from '../../navigation/HeaderDragZones';
 import '../gravity-chrome.css';
 import { GravitySectionRenderer } from '../sections';
+import { splitAtBar } from '../../navigation/splitAtBar';
 
 const accordionLook = {
   label: (it: ResolvedStorefrontNavItem) => <span>{cased('menu', it.label)}</span>,
@@ -87,7 +88,7 @@ export function GravityNavbar() {
 
   return (
     <>
-      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition === 'above' && <div style={{ paddingTop: 0 }}><GravitySectionRenderer sections={header?.sections ?? []} /></div>}
+      {splitAtBar(header?.sections, header?.sectionsPosition, 'header').above.length > 0 && <div style={{ paddingTop: 0 }}><GravitySectionRenderer sections={splitAtBar(header?.sections, header?.sectionsPosition, 'header').above} /></div>}
       <GravityAnnouncement bar={o.topBar} storeBar={store.announcementBar} home={pathname === '/' || pathname === ''} full={stuck} />
       <div className="gx-hwrap">
         <header className={`gx-header ${stuck ? 'is-stuck' : ''}`} data-clear={clearNow ? '1' : undefined} style={clearNow ? { color: o.transparentTextColor } : (o.bgColor || o.textColor) ? ({ ...(o.bgColor ? { '--gv-chrome-bg': o.bgColor } : null), '--gv-chrome-ink': o.textColor ?? readableInk(o.bgColor ?? '#ffffff') } as CSSProperties) : undefined}>
@@ -140,7 +141,7 @@ export function GravityNavbar() {
           </div>
         </header>
       </div>
-      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition !== 'above' && <div style={{ paddingTop: 96 }}><GravitySectionRenderer sections={header?.sections ?? []} /></div>}
+      {splitAtBar(header?.sections, header?.sectionsPosition, 'header').below.length > 0 && <div style={{ paddingTop: 96 }}><GravitySectionRenderer sections={splitAtBar(header?.sections, header?.sectionsPosition, 'header').below} /></div>}
 
       <GravitySearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} suggestions={items.filter(i => i.link.to || i.link.href)} />
       <GravityMobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} items={items} loggedIn={loggedIn} />

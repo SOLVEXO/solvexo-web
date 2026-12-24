@@ -15,6 +15,7 @@ import { BackToTop } from '../../navigation/HeaderExtras';
 import { hasSocialTarget } from '../../navigation/socialLinks';
 import { svcTheme as t } from '../theme.config';
 import { SvcSectionRenderer } from '../sections';
+import { splitAtBar } from '../../navigation/splitAtBar';
 
 /** Svc footer: full-width near-black band (newsletter on top, the seller's columns, legal row). The trust strip above it is the seller's own "Feature strip" section in Footer sections. */
 export function SvcFooter() {
@@ -49,7 +50,7 @@ export function SvcFooter() {
 
   return (
     <>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition !== 'below' && <SvcSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').above.length > 0 && <SvcSectionRenderer sections={splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').above} />}
       <footer className="sv-footer" style={{ fontFamily: t.fonts.body }}>
       <div className="sv-foot-card" style={{ background: bg, color: fg, maxWidth: t.layout.maxWidth }}>
         {t.bookButton && t.footerCta && (
@@ -98,7 +99,7 @@ export function SvcFooter() {
         )}
       </div>
       </footer>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition === 'below' && <SvcSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below.length > 0 && <SvcSectionRenderer sections={splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below} />}
     </>
   );
 }

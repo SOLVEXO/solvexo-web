@@ -12,6 +12,7 @@ import { FooterColumns, FooterNewsletterStrip, SocialRow, type FooterColumnToken
 import { PaymentBadges } from './nav/FooterParts';
 import { freshcartTheme as t } from '../theme.config';
 import { FreshcartSectionRenderer } from '../sections/FreshcartSectionRenderer';
+import { splitAtBar } from '../../navigation/splitAtBar';
 
 /** Deep green footer. Everything in it is the seller's: footer blocks (columns, contact, newsletter, social, payment icons), legal pages and copyright. */
 export function FreshcartFooter() {
@@ -63,7 +64,7 @@ export function FreshcartFooter() {
 
   return (
     <>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition !== 'below' && <FreshcartSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').above.length > 0 && <FreshcartSectionRenderer sections={splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').above} />}
       <footer className="w-full pt-16" style={{ fontFamily: t.fonts.body }}>
         <div className="bg-gray-200" data-fc-dark style={{ color: fg, ...(opts.bgColor ? { background: opts.bgColor } : {}) }}>
           {t.footerVideo && <video src={t.footerVideo} autoPlay muted loop playsInline aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-70" />}
@@ -86,7 +87,7 @@ export function FreshcartFooter() {
           </div>
         </div>
       </footer>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition === 'below' && <FreshcartSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below.length > 0 && <FreshcartSectionRenderer sections={splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below} />}
     </>
   );
 }

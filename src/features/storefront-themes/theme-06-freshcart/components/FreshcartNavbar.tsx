@@ -24,6 +24,7 @@ import { FreshcartLanguageSwitcher } from './FreshcartLocaleControls';
 import { FreshcartMegaMenu } from './FreshcartMegaMenu';
 import { useFreshcartNav } from './useFreshcartNav';
 import { FreshcartSectionRenderer } from '../sections';
+import { splitAtBar } from '../../navigation/splitAtBar';
 
 /** theme-1 FreshCart navbar: white bar, logo, plain menu links, then search / wishlist / cart / account on the right. */
 export function FreshcartNavbar() {
@@ -76,7 +77,7 @@ export function FreshcartNavbar() {
 
   return (
     <>
-      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition === 'above' && <FreshcartSectionRenderer sections={header?.sections ?? []} />}
+      {splitAtBar(header?.sections, header?.sectionsPosition, 'header').above.length > 0 && <FreshcartSectionRenderer sections={splitAtBar(header?.sections, header?.sectionsPosition, 'header').above} />}
       {o.topBar ? (
         <ChromeTopStrip bar={o.topBar} fallbackBg={freshcartTheme.colors.dark} fallbackColor={freshcartTheme.colors.darkInk}
           fontFamily={freshcartTheme.fonts.body} maxWidth={freshcartTheme.layout.maxWidth} padX={freshcartTheme.layout.containerPadX} radius="20px"
@@ -194,7 +195,7 @@ export function FreshcartNavbar() {
         <style>{headerPopupCss(o, { bg: '#16A34A', ink: '#ffffff' })}</style>
         <HeaderIconStyles />
       </header>
-      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition !== 'above' && <FreshcartSectionRenderer sections={header?.sections ?? []} />}
+      {splitAtBar(header?.sections, header?.sectionsPosition, 'header').below.length > 0 && <FreshcartSectionRenderer sections={splitAtBar(header?.sections, header?.sectionsPosition, 'header').below} />}
     </>
   );
 }

@@ -23,6 +23,8 @@ export interface SectionMeta {
   hidden?: boolean;
   /** Core/locked section (Phase 4, see `CORE_SECTION_TYPES`) — `PageSectionsEditor` renders it without a Remove/Duplicate/Hide/Drag control, and never offers it as an addable block-donor either (implies `hidden: true`, which every entry below still sets explicitly for clarity). */
   locked?: boolean;
+  /** With `locked`: cannot be removed, hidden, duplicated or edited, but CAN be dragged (the header/footer bar marker: it only chooses where the theme's bar sits among the group's sections). */
+  pinned?: boolean;
   /** Blocks a seller may ADD to this (otherwise locked) section, e.g. Main Product's
    *  Buy it now / Collapsible tab / Size chart. These stay removable and duplicable. */
   addableBlockTypes?: string[];
@@ -1036,6 +1038,13 @@ export const SECTION_META: SectionMeta[] = [
     Icon: FileText, color: '#475569',
     defaultSettings: {}, allowedBlockTypes: [], blockLabel: '',
     defaultBlockSettings: {}, hidden: true, locked: true,
+    settingsSchema: [],
+  },
+  {
+    type: 'chrome_bar', label: 'Your theme\'s bar', description: 'Where your theme\'s own header bar (or footer panel) sits. Drag it to put sections above or below it.',
+    Icon: FileText, color: '#475569',
+    defaultSettings: {}, allowedBlockTypes: [], blockLabel: '',
+    defaultBlockSettings: {}, hidden: true, locked: true, pinned: true,
     settingsSchema: [],
   },
 ];

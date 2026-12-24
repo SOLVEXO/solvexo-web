@@ -15,6 +15,7 @@ import { BackToTop } from './nav/HeaderExtras';
 import { PaymentBadges } from './nav/FooterParts';
 import { FashionSectionRenderer } from '../sections';
 import { EditableText, useInlineEditActive } from '../../inlineEdit';
+import { splitAtBar } from '../../navigation/splitAtBar';
 
 /** Footer: a dark rounded panel with the retailer's columns, newsletter and socials, plus a legal row. */
 export function FashionFooter() {
@@ -56,7 +57,7 @@ export function FashionFooter() {
 
   return (
     <>
-    {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition !== 'below' && <FashionSectionRenderer sections={theme?.footer?.sections ?? []} />}
+    {splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').above.length > 0 && <FashionSectionRenderer sections={splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').above} />}
     <footer style={{ padding: full ? 0 : `0 ${t.layout.containerPadX} 24px`, fontFamily: t.fonts.body, background: full ? bg : t.colors.bg }}>
       <div className="mx-auto overflow-hidden" style={{ maxWidth: full ? undefined : t.layout.maxWidth, background: bg, color: fg, borderRadius: full ? 0 : t.sectionRadiusPx }}>
         <div className="mx-auto" style={{ maxWidth: full ? t.layout.maxWidth : undefined }}>
@@ -101,7 +102,7 @@ export function FashionFooter() {
         </div>
       </div>
     </footer>
-      {(theme?.footer?.sections?.length ?? 0) > 0 && theme?.footer?.sectionsPosition === 'below' && <FashionSectionRenderer sections={theme?.footer?.sections ?? []} />}
+      {splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below.length > 0 && <FashionSectionRenderer sections={splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below} />}
     </>
   );
 }

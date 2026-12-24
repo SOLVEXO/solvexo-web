@@ -97,6 +97,8 @@ export const SECTION_TYPES = [
   'article_content',
   // The fixed form/list of a customer page (login, account, orders, checkout ...); sellers add sections above/below it.
   'page_content',
+  // Header/footer only: marks where the theme's own bar/panel sits among the group's sections (above/below).
+  'chrome_bar',
   // Carrier for a section the active theme declares in its own manifest (settings.sectionKey picks which).
   'theme_section',
   // A pointer to one entry of the store's saved-sections library (see `savedSectionsResolve.ts`).
@@ -152,6 +154,7 @@ export const CORE_SECTION_TYPES: readonly SectionType[] = [
   'blog_post_list',
   'article_content',
   'page_content',
+  'chrome_bar',
 ];
 
 export interface Section {

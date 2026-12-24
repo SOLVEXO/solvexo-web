@@ -26,6 +26,7 @@ import { LedupAuthPopover } from './LedupAuthPopover';
 import { LedupLanguageSwitcher } from './LedupLocaleControls';
 import { useLedupNav } from './useLedupNav';
 import { LedupSectionRenderer } from '../sections';
+import { splitAtBar } from '../../navigation/splitAtBar';
 
 /** Floating header like ledup.pt: logo, a frosted-glass menu pill, then search / account / cart circles. Opening the mega menu or the search turns the header into a panel over a dimmed, blurred page. */
 export function LedupNavbar() {
@@ -88,7 +89,7 @@ export function LedupNavbar() {
 
   return (
     <>
-      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition === 'above' && <div style={{ paddingTop: 0 }}><LedupSectionRenderer sections={header?.sections ?? []} /></div>}
+      {splitAtBar(header?.sections, header?.sectionsPosition, 'header').above.length > 0 && <div style={{ paddingTop: 0 }}><LedupSectionRenderer sections={splitAtBar(header?.sections, header?.sectionsPosition, 'header').above} /></div>}
       {o.topBar && (
         <ChromeTopStrip bar={o.topBar} fallbackBg={ledupTheme.colors.dark} fallbackColor={ledupTheme.colors.darkInk}
           fontFamily={ledupTheme.fonts.body} maxWidth={ledupTheme.layout.maxWidth} padX={ledupTheme.layout.containerPadX} radius="20px"
@@ -182,7 +183,7 @@ export function LedupNavbar() {
           </div>
         )}
       </header>
-      {(header?.sections?.length ?? 0) > 0 && header?.sectionsPosition !== 'above' && <div style={{ paddingTop: 96 }}><LedupSectionRenderer sections={header?.sections ?? []} /></div>}
+      {splitAtBar(header?.sections, header?.sectionsPosition, 'header').below.length > 0 && <div style={{ paddingTop: 96 }}><LedupSectionRenderer sections={splitAtBar(header?.sections, header?.sectionsPosition, 'header').below} /></div>}
     </>
   );
 }
