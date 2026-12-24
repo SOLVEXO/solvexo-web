@@ -3,6 +3,8 @@ import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useArchiveGuard } from './useArchiveGuard';
 import { SupplierField } from './SupplierField';
 import { ProductRichEditor, ProductTabsEditor, type ProductTabInput } from './ProductContentFields';
+import { ProductSizeChartEditor } from './ProductSizeChartEditor';
+import type { SizeChart } from '@/api/services/product';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { Package, Download, GraduationCap, Loader2, CalendarClock } from 'lucide-react';
@@ -105,7 +107,7 @@ function TagInput({ tags, input, onInput, onAdd, onRemove }: {
 }
 
 const blankPhys = {
-  name: '', description: '', shortDescription: '', tabs: [] as ProductTabInput[], price: '', compareAtPrice: '',
+  name: '', description: '', shortDescription: '', tabs: [] as ProductTabInput[], sizeChart: null as SizeChart | null, price: '', compareAtPrice: '',
   stock: '', sku: '', barcode: '', shippingWeight: '', length: '', width: '', height: '', countryOfOrigin: '', hsCode: '', customsDescription: '', taxable: 'yes', categoryId: '', subCategoryId: '',
   status: 'draft' as ProductStatus, isListedOnSolvexo: false,
   scheduledAt: '', tagInput: '', tags: [] as string[], images: [] as string[], imageAlts: {} as Record<string, string>,
@@ -149,7 +151,7 @@ type DigForm  = typeof blankDig;
  */
 function physFromEntry(p: StoreProduct, v: ProductVariant): PhysForm {
   return {
-    name: p.name, description: p.description, shortDescription: p.shortDescription ?? '', tabs: p.tabs ?? [],
+    name: p.name, description: p.description, shortDescription: p.shortDescription ?? '', tabs: p.tabs ?? [], sizeChart: p.sizeChart ?? null,
     price: String(v.price), compareAtPrice: v.compareAtPrice != null ? String(v.compareAtPrice) : '',
     stock: String(v.stock), sku: v.sku ?? '', barcode: v.barcode ?? '', shippingWeight: v.shippingWeight ?? '',
     length: dimensionText(v.length), width: dimensionText(v.width), height: dimensionText(v.height),
@@ -374,7 +376,7 @@ export default function StoreEditProduct() {
       const finalStatus = statusOverride ?? (pType === 'physical' ? phys.status : dig.status);
       if (pType === 'physical') {
         const res = await apiEditPhysicalProduct(productId, {
-          productId, name: phys.name, description: phys.description, shortDescription: phys.shortDescription, tabs: phys.tabs, optionSwatches: pruneSwatches(phys.optionTypes, phys.optionSwatches),
+          productId, name: phys.name, description: phys.description, shortDescription: phys.shortDescription, tabs: phys.tabs, sizeChart: phys.sizeChart, optionSwatches: pruneSwatches(phys.optionTypes, phys.optionSwatches),
           categoryId: phys.categoryId || null,
           subCategoryId: phys.subCategoryId || null, images: phys.images, imageAlts: altsPayload(phys.images, phys.imageAlts), videoUrl: phys.videoUrl, videoFirst: phys.videoFirst, moreVideos: phys.moreVideos, tags: phys.tags,
           isListedOnSolvexo: phys.isListedOnSolvexo, status: finalStatus,
@@ -592,6 +594,11 @@ export default function StoreEditProduct() {
               <F label="Extra tabs">
                 <ProductTabsEditor tabs={cur.tabs} onChange={v => pType === 'physical' ? sp('tabs', v) : sd('tabs', v)} />
               </F>
+              {pType === 'physical' && (
+                <F label="Size chart">
+                  <ProductSizeChartEditor value={phys.sizeChart} onChange={v => sp('sizeChart', v)} />
+                </F>
+              )}
             </div>
           </Card>
 

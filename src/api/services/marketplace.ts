@@ -1,6 +1,6 @@
 import client from '../client';
 import { ENDPOINTS } from '../endpoints';
-import type { VariantOption } from './product';
+import type { VariantOption, SizeChart } from './product';
 
 export type { VariantOption };
 
@@ -79,6 +79,8 @@ export interface MarketplaceProduct {
   complementaryProductIds?: string[];
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
+  /** Size chart of a physical product (opened from a "Size chart" button on the product page). */
+  sizeChart?: SizeChart | null;
   /** Seller-chosen swatch colours of option values (Shopify: the colour entry behind a Color value). */
   optionSwatches?: { option: string; value: string; color: string }[];
   educationLevel?:   string | null;

@@ -33,6 +33,8 @@ import { resolveProductMainLayout } from '../../productPageLayout';
 import { SpecsTable } from '../../ProductPageParts';
 import { specRows } from '../../specsLook';
 import { baseTheme } from '../theme.base';
+import { SizeChartButton } from '../../core/product/SizeChart';
+import { hasSizeChart } from '../../core/product/sizeChartUtil';
 import { useRecordProductView } from '@/hooks/marketplace/useRecordProductView';
 import { usePixelViewContent } from '@/hooks/marketplace/usePixelViewContent';
 import { useLocalize } from '@/hooks/useLocalize';
@@ -199,6 +201,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             {baseTheme.showVendor && detail.product.vendor && <p className="m-0 mb-1 text-xs font-medium uppercase tracking-wider text-stone-400"><VendorLink name={detail.product.vendor} /></p>}
             <h1 className="m-0 text-[clamp(28px,3.4vw,40px)] font-medium leading-tight tracking-normal" style={{ fontFamily: t.fonts.display, color: '#4b423b' }}>{cased('product', product.name, 'uppercase')}</h1>
             {short && <p className="mt-2 text-base font-normal leading-relaxed text-[#4b423b]">{short}</p>}
+            {hasSizeChart(product.sizeChart) && <div className="mt-3"><SizeChartButton chart={product.sizeChart} tone={t.colors} radius={20} /></div>}
 </>
 ),
     product_description: () => (

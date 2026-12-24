@@ -3,6 +3,8 @@ import { SupplierField } from './SupplierField';
 import { ProductSpecsEditor } from './ProductSpecsEditor';
 import { saveProductSpecs } from './productSpecs';
 import { ProductRichEditor, ProductTabsEditor, type ProductTabInput } from './ProductContentFields';
+import { ProductSizeChartEditor } from './ProductSizeChartEditor';
+import type { SizeChart } from '@/api/services/product';
 import { Link, useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { Package, Download, Loader2, CalendarClock } from 'lucide-react';
@@ -100,7 +102,7 @@ function TagInput({ tags, input, onInput, onAdd, onRemove }: {
 }
 
 const initPhys = {
-  name: '', description: '', shortDescription: '', tabs: [] as ProductTabInput[], price: '', compareAtPrice: '',
+  name: '', description: '', shortDescription: '', tabs: [] as ProductTabInput[], sizeChart: null as SizeChart | null, price: '', compareAtPrice: '',
   stock: '', sku: '', barcode: '', shippingWeight: '', length: '', width: '', height: '', countryOfOrigin: '', hsCode: '', customsDescription: '', taxable: 'yes', categoryId: '', subCategoryId: '',
   status: 'active' as ProductStatus, isListedOnSolvexo: false,
   scheduledAt: '', tagInput: '', tags: [] as string[], images: [] as string[], imageAlts: {} as Record<string, string>,
@@ -245,7 +247,7 @@ export default function StoreAddProduct() {
               barcode: phys.barcode.trim() || undefined,
             }];
         const res = await apiCreatePhysicalProduct({
-          storeId, name: phys.name, description: phys.description, shortDescription: phys.shortDescription, tabs: phys.tabs, optionSwatches: pruneSwatches(phys.optionTypes, phys.optionSwatches),
+          storeId, name: phys.name, description: phys.description, shortDescription: phys.shortDescription, tabs: phys.tabs, sizeChart: phys.sizeChart, optionSwatches: pruneSwatches(phys.optionTypes, phys.optionSwatches),
           categoryId: phys.categoryId || null,
           subCategoryId: phys.subCategoryId || null, images: phys.images, imageAlts: altsPayload(phys.images, phys.imageAlts), videoUrl: phys.videoUrl, videoFirst: phys.videoFirst, moreVideos: phys.moreVideos, tags: phys.tags,
           isListedOnSolvexo: phys.isListedOnSolvexo, status: finalStatus,
@@ -375,6 +377,11 @@ export default function StoreAddProduct() {
               <F label="Extra tabs">
                 <ProductTabsEditor tabs={cur.tabs} onChange={v => pType === 'physical' ? sp('tabs', v) : sd('tabs', v)} />
               </F>
+              {pType === 'physical' && (
+                <F label="Size chart">
+                  <ProductSizeChartEditor value={phys.sizeChart} onChange={v => sp('sizeChart', v)} />
+                </F>
+              )}
             </div>
           </Card>
 

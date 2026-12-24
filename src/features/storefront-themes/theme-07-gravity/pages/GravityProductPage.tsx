@@ -27,6 +27,8 @@ import { useProductById } from '@/hooks/marketplace/useProductById';
 import { useTemplateSections } from '../../core/pageHooks';
 import { resolveProductMainLayout } from '../../productPageLayout';
 import { baseTheme } from '../theme.base';
+import { SizeChartButton } from '../../core/product/SizeChart';
+import { hasSizeChart } from '../../core/product/sizeChartUtil';
 import { useRecordProductView } from '@/hooks/marketplace/useRecordProductView';
 import { usePixelViewContent } from '@/hooks/marketplace/usePixelViewContent';
 import { useLocalize } from '@/hooks/useLocalize';
@@ -199,7 +201,12 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             <h1 className="gxp-title">{cased('product', product.name)}</h1>
 </>
 ),
-    product_description: () => <GravityShortText plain={short} html={product.description ?? ''} />,
+    product_description: () => (
+      <>
+        <GravityShortText plain={short} html={product.description ?? ''} />
+        {hasSizeChart(product.sizeChart) && <div className="mt-3"><SizeChartButton chart={product.sizeChart} tone={t.colors} radius={0} /></div>}
+      </>
+    ),
     product_price: () => (
 <>
             {!wholesale.locked && (

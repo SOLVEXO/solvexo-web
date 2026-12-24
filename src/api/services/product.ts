@@ -193,7 +193,17 @@ export interface StoreProduct extends ProductSellingOptions {
   complementaryProductIds?: string[];
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
+  /** Size chart of a physical product (shown in a pop-up on the product page). `null` clears it when saving. */
+  sizeChart?: SizeChart | null;
   optionSwatches?: { option: string; value: string; color: string }[];
+}
+
+export interface SizeChart {
+  title: string;
+  unit?: 'cm' | 'in' | 'mixed';
+  columns: string[];
+  rows: { label: string; values: string[] }[];
+  note?: string;
 }
 
 // ── Request payloads ──────────────────────────────────────────────────────────
@@ -201,6 +211,8 @@ export interface StoreProduct extends ProductSellingOptions {
 export interface CreatePhysicalPayload extends ProductSellingOptions {
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
+  /** Size chart of a physical product (shown in a pop-up on the product page). `null` clears it when saving. */
+  sizeChart?: SizeChart | null;
   optionSwatches?: { option: string; value: string; color: string }[];
   storeId:           string;
   name:              string;
@@ -235,6 +247,8 @@ export interface CreateDigitalPayload {
   payWhatYouWant?: { enabled: boolean; minPrice: number };
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
+  /** Size chart of a physical product (shown in a pop-up on the product page). `null` clears it when saving. */
+  sizeChart?: SizeChart | null;
   storeId:           string;
   name:              string;
   description:       string;
@@ -286,6 +300,8 @@ export interface EditPhysicalPayload extends ProductSellingOptions {
   complementaryProductIds?: string[];
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
+  /** Size chart of a physical product (shown in a pop-up on the product page). `null` clears it when saving. */
+  sizeChart?: SizeChart | null;
   optionSwatches?: { option: string; value: string; color: string }[];
   /** Shipping profile id; null = General profile. */
   shippingProfileId?: string | null;
@@ -317,6 +333,8 @@ export interface EditDigitalPayload {
   complementaryProductIds?: string[];
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
+  /** Size chart of a physical product (shown in a pop-up on the product page). `null` clears it when saving. */
+  sizeChart?: SizeChart | null;
 }
 
 // ── Response shapes ───────────────────────────────────────────────────────────

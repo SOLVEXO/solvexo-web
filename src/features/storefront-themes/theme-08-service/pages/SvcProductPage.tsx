@@ -51,6 +51,8 @@ import { useReviewedProducts } from '../../useReviewedProducts';
 import { imgProps } from '../components/imgProps';
 import { SvcNotFoundPage } from './SvcNotFoundPage';
 import { ReviewEditDialog } from './account/ReviewEditDialog';
+import { SizeChartButton } from '../../core/product/SizeChart';
+import { hasSizeChart } from '../../core/product/sizeChartUtil';
 import { ReviewMediaTiles } from '../../core/reviews/ReviewMediaTiles';
 // Small, token-driven product widgets reused as they are (they read the bridged Svc palette): share, wishlist, SKU, specs,
 // delivery estimate, description tabs, text/pickup/size-chart blocks and the image zoom.
@@ -228,6 +230,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           {sale.onSale && <><s className="text-lg" style={{ color: t.colors.inkMuted }}>{show(sale.compareAmount, true)}</s><span className="text-xs font-semibold" style={{ color: t.colors.danger }}>{ts('product.savePercent', 'Save {{percent}}%', { percent: sale.percentOff })}</span></>}
         </div>
         {product.shortDescription?.trim() && <p className="m-0 mt-3 text-sm leading-relaxed" style={{ color: t.colors.inkMuted }}>{product.shortDescription}</p>}
+        {hasSizeChart(product.sizeChart) && <div className="mt-3"><SizeChartButton chart={product.sizeChart} tone={t.colors} radius={18} /></div>}
       </>
     ),
     product_description: s => descriptionTabs.length > 0 ? <ProductDescriptionTabs tabs={descriptionTabs} heading={typeof s.heading === 'string' ? s.heading : undefined} /> : null,

@@ -19,6 +19,8 @@ import { useCartContext } from '@/contexts/CartContext';
 import { TokenStorage, isGuestUser } from '@/api/services/auth';
 import { useReviewedProducts } from '../../useReviewedProducts';
 import { ReviewEditDialog } from './account/ReviewEditDialog';
+import { SizeChartButton } from '../../core/product/SizeChart';
+import { hasSizeChart } from '../../core/product/sizeChartUtil';
 import { ReviewMediaTiles } from '../../core/reviews/ReviewMediaTiles';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useProductById } from '@/hooks/marketplace/useProductById';
@@ -253,6 +255,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
         {onSale && <><span className="text-xl line-through opacity-50">{show(sale.compareAmount, true)}</span><span className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ background: `color-mix(in srgb, ${t.colors.danger} 12%, transparent)`, color: t.colors.danger }}>{tr('product.savePercent', 'Save {{percent}}%', { percent: percentOff })}</span></>}
       </div>
       {product.shortDescription?.trim() && <p className="m-0 mt-3 text-[15px] leading-[1.7]" style={{ color: t.colors.inkMuted }}>{product.shortDescription}</p>}
+      {hasSizeChart(product.sizeChart) && <div className="mt-3"><SizeChartButton chart={product.sizeChart} tone={t.colors} radius={12} /></div>}
       </>
     ),
     product_description: s => descriptionTabs.length > 0 ? <ProductDescriptionTabs tabs={descriptionTabs} heading={typeof s.heading === 'string' ? s.heading : undefined} /> : null,
