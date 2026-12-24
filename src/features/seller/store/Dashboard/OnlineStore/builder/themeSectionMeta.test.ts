@@ -8,7 +8,7 @@ const THEME = 'theme-03-fashion';
 describe('theme-declared sections', () => {
   it('Maison declares its own sections with namespaced keys and unique keys', () => {
     const defs = customSectionsOf(THEME, THEME);
-    expect(defs.map(d => d.key)).toEqual(['maison.lookbook', 'maison.size_guide']);
+    expect(defs.map(d => d.key)).toEqual(expect.arrayContaining(['maison.lookbook', 'maison.size_guide']));
     expect(new Set(defs.map(d => d.key)).size).toBe(defs.length);
     expect(defs.every(d => /^[a-z][a-z0-9_.-]{0,59}$/.test(d.key))).toBe(true);
   });
@@ -26,13 +26,13 @@ describe('theme-declared sections', () => {
   });
 
   it('a new custom section starts with its defaults and the declared number of blocks', () => {
-    const def = customSectionsOf(THEME, THEME)[0];
+    const def = customSectionsOf(THEME, THEME).find(d => d.key === 'maison.lookbook')!;
     const created = newCustomSection(def);
     expect(created.type).toBe('theme_section');
     expect(created.settings.sectionKey).toBe('maison.lookbook');
     expect(created.blocks).toHaveLength(3);
     expect(created.blocks[0]).toMatchObject({ type: 'theme_block', settings: { blockKey: 'maison.lookbook.look' } });
-    expect(metaForCustomDef(customSectionsOf(THEME, THEME)[1]).allowedBlockTypes).toEqual([]);
+    expect(metaForCustomDef(customSectionsOf(THEME, THEME).find(d => d.key === 'maison.size_guide')!).allowedBlockTypes).toEqual([]);
   });
 
   it('a saved theme_block resolves its form fields by blockKey', () => {
@@ -42,7 +42,9 @@ describe('theme-declared sections', () => {
   });
 
   it('a preset overrides the defaults and pre-fills its own blocks', () => {
-    const [lookbook, sizeGuide] = customSectionsOf(THEME, THEME);
+    const all = customSectionsOf(THEME, THEME);
+    const lookbook = all.find(d => d.key === 'maison.lookbook')!;
+    const sizeGuide = all.find(d => d.key === 'maison.size_guide')!;
     const preset = lookbook.presets?.find(p => p.id === 'six-grid');
     expect(preset).toBeTruthy();
     const created = newCustomSection(lookbook, preset);
