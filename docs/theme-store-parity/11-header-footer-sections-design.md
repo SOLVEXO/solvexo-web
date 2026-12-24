@@ -1,0 +1,33 @@
+# Header and footer as sections (A7) - design
+
+Status: design, nothing built yet (2026-12-24).
+
+## Today
+- `StoreTheme.header` and `StoreTheme.footer` are special documents. The header BAR (logo, menu, icons) and the footer PANEL (columns, newsletter, wordmark) are drawn by each theme's own component and configured through the Header / Footer settings panels.
+- Both documents already carry a normal `sections: Section[]` list (rendered by every theme) and `sectionsPosition` (`below`/`above` for the header, `above`/`below` for the footer): the seller can add any section next to the bar, but only on ONE side of it.
+- Shopify: header and footer are section groups. The bar itself is one section among others, so a seller can put an announcement strip, a promo block, the bar and a second strip in any order.
+
+## Goal
+The seller can place sections on BOTH sides of the bar/panel and move the bar itself, in the same list and with the same drag and drop as page sections. No data migration, no change for stores that never touch it.
+
+## Approach (recommended): a locked placeholder section
+- New section type `header_bar` (and `footer_panel`), allowed only in `header.sections` (`footer.sections`), exactly one per list, cannot be deleted or duplicated, can be moved.
+- Sections before the placeholder render above the bar, sections after it render below. `sectionsPosition` stays as the fallback: when a list has NO placeholder (every existing store) the old rule applies, so nothing changes until the seller reorders.
+- The placeholder holds no settings; the bar is still configured in the Header panel. It is only a position marker (like `page_content` is for customer pages, see section 46).
+- Server: `SECTION_TYPES` + validator accept the placeholder only in header/footer, require at most one, refuse it in pages/templates. Carry between themes copies it like any section.
+- Themes: each of the six navbars/footers renders `sections` split at the placeholder through one shared helper `splitAtBar(sections)` -> `{ above, below, hasBar }`.
+- Editor: the Header / Footer panels show the section list with the placeholder as a locked row ("Header bar"); drag moves it. The live preview needs no change.
+
+## Why not make the bar a real section with its own blocks
+Each theme draws its bar differently (floating pill in Ledup/Gravity, grid in Maison, slots in Tech/Service). Turning the bar into generic blocks would force one structure on all of them or six editors. The placeholder gives the ordering freedom without that.
+
+## Steps
+1. API: section type + validator rules + spec; header/footer DTO accepts it.
+2. Web: `splitAtBar` helper + tests; use it in the six navbars and six footers.
+3. Editor: locked row + move; "Add section" works on both sides.
+4. Carry/export: copy the placeholder, tests.
+5. Browser check on all six themes at 1440 / 820 / 390.
+
+## Risks
+- Floating headers (Ledup, Gravity) overlay the page: a section ABOVE the bar must push the bar down (the announcement bar already does this).
+- A header with sections above the bar and `transparent` enabled: transparent applies to the bar only.
