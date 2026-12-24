@@ -987,6 +987,7 @@ export interface SellerOrderDetailBuyer {
   name:  string;
   email: string;
   phone: string;
+  isGuest?: boolean;
 }
 
 export interface SellerOrderDetail {

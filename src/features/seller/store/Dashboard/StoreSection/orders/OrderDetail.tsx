@@ -721,7 +721,7 @@ export function StoreOrderDetail() {
           <div className="flex flex-col gap-4">
             <Card title="Customer" icon={User}>
               <InfoRow label="Name" value={detail.buyer.name} />
-              <InfoRow label="Email" value={detail.buyer.email} />
+              <InfoRow label="Email" value={detail.buyer.email || (detail.buyer.isGuest ? "Guest did not give an email" : "-")} />
               {detail.buyer.phone && <InfoRow label="Phone" value={detail.buyer.phone} />}
             </Card>
             <DigitalAccessCard storeId={storeId} orderId={orderId} />
