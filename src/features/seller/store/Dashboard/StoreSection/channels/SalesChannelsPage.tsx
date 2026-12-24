@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Lock } from 'lucide-react';
 import client from '@/api/client';
 import { errorMessage } from '@/api/errorMessage';
@@ -9,6 +9,7 @@ import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLa
 import { Badge, Button, Card, CopyIconButton, EmptyState, Table } from '@/components/comman/ui';
 import type { TableColumn } from '@/components/comman/ui/Table';
 import { ErrorLine } from '../wholesale/ErrorLine';
+import { ChannelCards } from './ChannelCards';
 import { useApi } from '../wholesale/wholesaleUtils';
 
 interface Settings { enabled: boolean; currencies: string[]; lastFetchedAt: string | null; fetchCount: number; urls: { googleXml: string; metaCsv: string } }
@@ -20,7 +21,7 @@ export default function SalesChannelsPage() {
   const { storeId } = useStoreWorkspace();
   return (
     <>
-      <StorePageHeader title="Sales channels" subtitle="Product feeds for Google and Meta" />
+      <StorePageHeader title="Sales channels" subtitle="Connect Google, Facebook, Instagram and TikTok" />
       <div className="flex w-full flex-col gap-4 px-4 pb-8 pt-5 lg:px-7">
         {can('products.view' as StaffPermission) ? <Body storeId={storeId} /> : <EmptyState icon={<Lock size={22} />} title="No access" description="Your role cannot view product feeds." />}
       </div>
@@ -34,6 +35,8 @@ function Body({ storeId }: { storeId: string }) {
   const s = useApi<Settings>(`/api/feeds/${storeId}`);
   const h = useApi<Health>(`/api/feeds/${storeId}/health`);
   const [busy, setBusy] = useState<string | null>(null);
+  const feedRef = useRef<HTMLDivElement>(null);
+  const openFeed = () => feedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   async function act(key: string, fn: () => Promise<unknown>, ok: string) {
     setBusy(key);
     try { await fn(); toast.success(ok); s.reload(); } catch (e) { toast.error(errorMessage(e)); } finally { setBusy(null); }
@@ -42,12 +45,16 @@ function Body({ storeId }: { storeId: string }) {
     { key: 'n', header: 'Product', render: (i) => <div><div className="font-semibold text-carbon">{i.name}</div><div className="text-xs text-slate">{i.sku}</div></div> },
     { key: 'm', header: 'Missing', render: (i) => <div className="flex flex-wrap gap-1">{i.missing.map((m) => <Badge key={m} color="red" size="sm">{m}</Badge>)}</div> },
   ];
-  if (s.error) return <ErrorLine message={errorMessage(s.error)} onRetry={s.reload} />;
   const d = s.data;
+  const channels = <ChannelCards storeId={storeId} feedOn={d ? d.enabled : null} onOpenFeed={openFeed} />;
+  if (s.error) return <>{channels}<ErrorLine message={errorMessage(s.error)} onRetry={s.reload} /></>;
   return (
     <>
+      {channels}
+      <div ref={feedRef} id="feed" className="scroll-mt-4" />
       <Card padding="md">
         <div className="flex flex-wrap items-center gap-3">
+          <h3 className="m-0 w-full text-[14px] font-semibold text-carbon">Product feeds</h3>
           <div className="flex-1 text-[13px] text-slate">Feeds list your active physical products, one item per variant. Anyone with the address can read it, so keep it private. It works only while the feed is on.</div>
           {d && <Badge color={d.enabled ? 'green' : 'gray'} size="sm">{d.enabled ? 'On' : 'Off'}</Badge>}
           {manage && d && <Button size="sm" variant={d.enabled ? 'outline' : 'primary'} loading={busy === 'toggle'} onClick={() => void act('toggle', () => client.patch(`/api/feeds/${storeId}`, { enabled: !d.enabled }), d.enabled ? 'Feed switched off' : 'Feed switched on')}>{d.enabled ? 'Switch off' : 'Switch on'}</Button>}
