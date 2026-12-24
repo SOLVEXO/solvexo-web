@@ -27,7 +27,10 @@ import { CollectionListSection } from './shared/CollectionListSection';
 import { StoreLocationsSection } from './shared/StoreLocationsSection';
 import { ContactFormSection } from './shared/ContactFormSection';
 import { ContactFormLayout, ContactInfoSection } from '../../core/contact/ContactSections';
-import { ReviewFormSection, LiveReviewsSection } from '../../core/reviews/ReviewSections';
+import { makeReviewSections } from '../../core/reviews/ReviewSections';
+import { freshcartReviewSkin } from './reviewSkin';
+
+const { ReviewFormSection, LiveReviewsSection } = makeReviewSections(freshcartReviewSkin);
 import { RelatedProductsSection } from './shared/RelatedProductsSection';
 import { CollectionColumnsSection } from './shared/CollectionColumnsSection';
 import { ImageMosaicSection } from './shared/ImageMosaicSection';

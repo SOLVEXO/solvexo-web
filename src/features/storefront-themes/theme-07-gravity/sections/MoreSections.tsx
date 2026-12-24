@@ -25,7 +25,10 @@ import { GalleryGridSection } from './shared/GalleryGridSection';
 import { StoreLocationsSection } from './shared/StoreLocationsSection';
 import { ContactFormSection } from './shared/ContactFormSection';
 import { ContactFormLayout, ContactInfoSection } from '../../core/contact/ContactSections';
-import { ReviewFormSection, LiveReviewsSection } from '../../core/reviews/ReviewSections';
+import { makeReviewSections } from '../../core/reviews/ReviewSections';
+import { gravityReviewSkin } from './reviewSkin';
+
+const { ReviewFormSection, LiveReviewsSection } = makeReviewSections(gravityReviewSkin);
 import { RelatedProductsSection } from './shared/RelatedProductsSection';
 import { FeatureListSection } from './shared/FeatureListSection';
 import { PromoCardsSection } from './shared/PromoCardsSection';
