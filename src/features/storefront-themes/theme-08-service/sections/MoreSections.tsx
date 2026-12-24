@@ -25,6 +25,7 @@ import { GalleryGridSection } from './shared/GalleryGridSection';
 import { StoreLocationsSection } from './shared/StoreLocationsSection';
 import { ContactFormSection } from './shared/ContactFormSection';
 import { ContactFormLayout, ContactInfoSection } from '../../core/contact/ContactSections';
+import { ReviewFormSection, LiveReviewsSection } from '../../core/reviews/ReviewSections';
 import { RelatedProductsSection } from './shared/RelatedProductsSection';
 import { FeatureListSection } from './shared/FeatureListSection';
 import { PromoCardsSection } from './shared/PromoCardsSection';
@@ -57,6 +58,8 @@ registerSvcSection('contact_form', (section, blocks, colors) => (
     renderForm={bare => <ContactFormSection section={bare ? { ...section, settings: { ...section.settings, __bare: true } } : section} blocks={blocks} colors={colors} />} />
 ));
 registerSvcSection('contact_info', (section, blocks, colors) => <ContactInfoSection section={section} blocks={blocks} colors={colors} Shell={SectionShell} displayFont={t.fonts.display} />);
+registerSvcSection('review_form', (section, _blocks, colors) => <ReviewFormSection section={section} colors={colors} Shell={SectionShell} displayFont={t.fonts.display} />);
+registerSvcSection('customer_reviews', (section, _blocks, colors) => <LiveReviewsSection section={section} colors={colors} Shell={SectionShell} displayFont={t.fonts.display} />);
 registerSvcSection('booking', (section, blocks, colors) => <SvcBookingSection section={section} blocks={blocks} colors={colors} />);
 registerSvcSection('related_products', (section, blocks, colors) => <CardOverridesProvider settings={section.settings}><RelatedProductsSection section={section} blocks={blocks} colors={colors} /></CardOverridesProvider>);
 registerSvcSection('feature_list', (section, blocks, colors) => <FeatureListSection section={section} blocks={blocks} colors={colors} />);

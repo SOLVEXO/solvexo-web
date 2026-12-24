@@ -27,6 +27,7 @@ import { CollectionListSection } from './shared/CollectionListSection';
 import { StoreLocationsSection } from './shared/StoreLocationsSection';
 import { ContactFormSection } from './shared/ContactFormSection';
 import { ContactFormLayout, ContactInfoSection } from '../../core/contact/ContactSections';
+import { ReviewFormSection, LiveReviewsSection } from '../../core/reviews/ReviewSections';
 import { RelatedProductsSection } from './shared/RelatedProductsSection';
 import { CollectionColumnsSection } from './shared/CollectionColumnsSection';
 import { ImageMosaicSection } from './shared/ImageMosaicSection';
@@ -57,6 +58,8 @@ registerFreshcartSection('contact_form', (section, blocks, colors) => (
     renderForm={bare => <ContactFormSection section={bare ? { ...section, settings: { ...section.settings, __bare: true } } : section} blocks={blocks} colors={colors} />} />
 ));
 registerFreshcartSection('contact_info', (section, blocks, colors) => <ContactInfoSection section={section} blocks={blocks} colors={colors} Shell={SectionShell} displayFont={t.fonts.display} />);
+registerFreshcartSection('review_form', (section, _blocks, colors) => <ReviewFormSection section={section} colors={colors} Shell={SectionShell} displayFont={t.fonts.display} />);
+registerFreshcartSection('customer_reviews', (section, _blocks, colors) => <LiveReviewsSection section={section} colors={colors} Shell={SectionShell} displayFont={t.fonts.display} />);
 registerFreshcartSection('booking', (section, blocks, colors) => <FreshcartBookingSection section={section} blocks={blocks} colors={colors} />);
 registerFreshcartSection('related_products', (section, blocks, colors) => <CardOverridesProvider settings={section.settings}><RelatedProductsSection section={section} blocks={blocks} colors={colors} /></CardOverridesProvider>);
 registerFreshcartSection('feature_list', (section, blocks, colors) => <FreshcartFeatureListSection section={section} blocks={blocks} colors={colors} />);

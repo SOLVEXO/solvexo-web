@@ -22,11 +22,26 @@ export interface ReviewFormSettings {
 
 export const MAX_REVIEW_EXTRA_QUESTIONS = 5;
 
+/** The page the common link opens: an ordinary store page (address /review) with a Review form section. */
+export interface ReviewPageInfo { exists: boolean; published: boolean; pageId: string | null }
+
 interface ApiResponse<T> { success: boolean; message?: string; data: T }
 
 /** GET /api/store-reviews/:storeId/settings — the form settings plus the common link the seller shares. */
 export function apiGetReviewLinkSettings(storeId: string) {
-  return client.get<never, ApiResponse<{ form: ReviewFormSettings; link: { url: string } }>>(ENDPOINTS.REVIEW_LINK.SETTINGS(storeId));
+  return client.get<never, ApiResponse<{ form: ReviewFormSettings; link: { url: string }; page: ReviewPageInfo }>>(ENDPOINTS.REVIEW_LINK.SETTINGS(storeId));
+}
+
+/** POST /api/store-reviews/:storeId/page — makes the review page once (an existing page with that address is left alone). */
+export function apiEnsureReviewPage(storeId: string) {
+  return client.post<never, ApiResponse<{ pageId: string; published: boolean; url: string }> & { created: boolean }>(ENDPOINTS.REVIEW_LINK.PAGE(storeId));
+}
+
+export type ReviewSiteStatus = 'live' | 'draft_only' | 'missing';
+
+/** GET /api/store-reviews/:storeId/site-check — is a Live customer reviews section on the site visitors see? */
+export function apiReviewSiteCheck(storeId: string) {
+  return client.get<never, ApiResponse<{ status: ReviewSiteStatus; pages: { title: string; state: 'live' | 'draft' }[] }>>(ENDPOINTS.REVIEW_LINK.SITE_CHECK(storeId));
 }
 
 /** PUT /api/store-reviews/:storeId/settings — only the fields sent are changed. */

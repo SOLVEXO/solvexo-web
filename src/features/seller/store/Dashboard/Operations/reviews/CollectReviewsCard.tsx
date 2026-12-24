@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
+import { Link } from 'react-router-dom';
 import { Download, ExternalLink, Printer } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { Button, Card, CopyIconButton, SkeletonBox, Toggle } from '@/components/comman/ui';
-import { apiGetReviewLinkSettings, apiSaveReviewLinkSettings, reviewWhatsappUrl, type ReviewFormSettings } from '@/api/services/reviewLink';
+import { apiEnsureReviewPage, apiGetReviewLinkSettings, apiSaveReviewLinkSettings, reviewWhatsappUrl, type ReviewFormSettings, type ReviewPageInfo } from '@/api/services/reviewLink';
 import { ReviewFormSettingsModal } from './ReviewFormSettingsModal';
 import { printReviewQr } from './printReviewQr';
 
@@ -13,7 +14,10 @@ export function CollectReviewsCard() {
   const storeName = (store as { name?: string } | null)?.name ?? '';
   const storeSlug = (store as { slug?: string } | null)?.slug ?? 'store';
 
-  const [data, setData] = useState<{ form: ReviewFormSettings; link: { url: string } } | null>(null);
+  const [data, setData] = useState<{ form: ReviewFormSettings; link: { url: string }; page: ReviewPageInfo } | null>(null);
+  const [pageError, setPageError] = useState('');
+  const [pageTries, setPageTries] = useState(0);
+  const askedPage = useRef(0);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const [qr, setQr] = useState<string | null>(null);
@@ -30,6 +34,18 @@ export function CollectReviewsCard() {
       .catch(err => { if (!cancelled) setError(err instanceof Error ? err.message : 'Could not load the review link.'); });
     return () => { cancelled = true; };
   }, [storeId, reloadKey]);
+
+  // The common link opens an ordinary store page. The first time (or if it was deleted) it is made here, once.
+  const needsPage = !!data && !data.page.exists;
+  useEffect(() => {
+    if (!needsPage || askedPage.current === pageTries + 1) return;
+    askedPage.current = pageTries + 1;
+    let cancelled = false;
+    apiEnsureReviewPage(storeId)
+      .then(res => { if (!cancelled) { setPageError(''); setData(d => (d ? { ...d, page: { exists: true, published: res.data.published, pageId: res.data.pageId } } : d)); } })
+      .catch(err => { if (!cancelled) setPageError(err instanceof Error ? err.message : 'Could not make your review page.'); });
+    return () => { cancelled = true; };
+  }, [needsPage, storeId, pageTries]);
 
   const url = data?.link.url ?? '';
   useEffect(() => {
@@ -83,7 +99,16 @@ export function CollectReviewsCard() {
         </div>
       )}
 
-      {data && (
+      {data && !data.page.exists && (
+        pageError ? (
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-error-border bg-error-bg px-3 py-2 text-[13px] text-error">
+            <span>{pageError}</span>
+            <button type="button" onClick={() => { setPageError(''); setPageTries(n => n + 1); }} className="shrink-0 cursor-pointer border-none bg-transparent text-[12px] font-semibold text-error underline">Try again</button>
+          </div>
+        ) : <div className="mt-4"><SkeletonBox height={96} rounded="10px" /><p className="m-0 mt-2 text-[12px] text-slate">Making your review page…</p></div>
+      )}
+
+      {data && data.page.exists && (
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto]">
           <div className="min-w-0">
             <div className="flex items-center gap-2 rounded-lg border border-bone bg-cream px-3 py-2">
@@ -103,8 +128,12 @@ export function CollectReviewsCard() {
               </a>
               <Button size="sm" variant="outline" onClick={() => setEditing(true)}>Customize questions</Button>
             </div>
+            {!data.page.published && (
+              <p className="m-0 mt-2 text-[12px] text-warning">Your review page is not published, so the link does not open yet. Publish it under Online Store → Pages.</p>
+            )}
             <p className="m-0 mt-3 text-[11.5px] text-slate">
-              Want it to look like your store? Open Customize and choose the “Review” page.
+              The form is an ordinary page of your store, so you can change how it looks.{' '}
+              {data.page.pageId && <Link to={`/store/${storeId}/online-store/pages?page=${data.page.pageId}`} className="font-semibold text-brand-orange">Edit the review page</Link>}
             </p>
           </div>
 

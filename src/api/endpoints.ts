@@ -1537,6 +1537,8 @@ export const ENDPOINTS = {
   REVIEW_LINK: {
     SETTINGS:   (storeId: string) => `/api/store-reviews/${storeId}/settings`,
     ORDER_LINK: (storeId: string, orderId: string) => `/api/store-reviews/${storeId}/order-link/${orderId}`,
+    PAGE:       (storeId: string) => `/api/store-reviews/${storeId}/page`,
+    SITE_CHECK: (storeId: string) => `/api/store-reviews/${storeId}/site-check`,
   },
 
   MENUS: {

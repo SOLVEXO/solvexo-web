@@ -73,6 +73,8 @@ export const SECTION_TYPES = [
   'contact_info',
   'booking',
   'related_products',
+  'review_form',
+  'customer_reviews',
   'gallery_grid',
   'layout_grid',
   'spotlight_product',

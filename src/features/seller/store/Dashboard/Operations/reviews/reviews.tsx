@@ -13,6 +13,7 @@ import {
   type StoreReviewEntry, type StoreReviewStats, type StoreReviewsQuery,
 } from '@/api/services/rating';
 import { CollectReviewsCard } from './CollectReviewsCard';
+import { ReviewsSiteCheck } from './ReviewsSiteCheck';
 
 const AVATAR_PALETTE = ['#FDECEA:#C0392B', '#EAF3FB:#2156A8', '#EAF7EF:#1E7A3C', '#FFF4E5:#B36200', '#E5F4FB:#1A6A8A'];
 function avatarStyle(name: string) {
@@ -39,6 +40,7 @@ export function StoreReviews() {
   const [sourceFilter, setSourceFilter] = useState('');
   const [onSiteOnly, setOnSiteOnly] = useState(false);
   const [onSiteBusyId, setOnSiteBusyId] = useState<string | null>(null);
+  const [siteCheckKey, setSiteCheckKey] = useState(0);
   const [statusTab, setStatusTab] = useUrlTab<'all' | 'pending'>('all', { param: 'status', allowed: ['all', 'pending'] });
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState('');
@@ -123,7 +125,7 @@ export function StoreReviews() {
     setActionError('');
     setOnSiteBusyId(r.reviewId);
     setReviews(list => list.map(x => (x.reviewId === r.reviewId ? { ...x, showOnSite: next } : x)));
-    try { await apiSetReviewShowOnSite(r.reviewId, next); }
+    try { await apiSetReviewShowOnSite(r.reviewId, next); if (next) setSiteCheckKey(k => k + 1); }
     catch (err) {
       setReviews(list => list.map(x => (x.reviewId === r.reviewId ? { ...x, showOnSite: !next } : x)));
       setActionError(err instanceof Error ? err.message : 'Could not change this review. Please try again.');
@@ -339,6 +341,7 @@ export function StoreReviews() {
         </div>
 
         {canManage && <CollectReviewsCard />}
+        {canManage && <ReviewsSiteCheck storeId={storeId} reloadKey={siteCheckKey} />}
 
         {/* ── Reviews table ── */}
         <Card padding="none">
