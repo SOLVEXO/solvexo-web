@@ -105,6 +105,14 @@ export function apiGetSellerPersonalization(storeId: string) {
   return client.get<never, { success: boolean; data: SellerPersonalization }>(ENDPOINTS.STORE.PERSONALIZATION(storeId));
 }
 
+export type TrafficStepId = 'seo_basics' | 'search_console' | 'pixel' | 'signup_form' | 'first_subscribers' | 'first_campaign' | 'first_discount' | 'review_emails';
+export interface TrafficSetup { steps: { id: TrafficStepId; done: boolean; count?: number }[]; doneCount: number; total: number }
+
+/** GET /api/store/:storeId/traffic-setup — the "Get traffic" steps; every done-state is read from the store's own data. */
+export function apiGetTrafficSetup(storeId: string) {
+  return client.get<never, { success: boolean; data: TrafficSetup }>(ENDPOINTS.STORE.TRAFFIC_SETUP(storeId));
+}
+
 /** GET /api/store/public/:storeId/suggest-location — public/no-auth. Same
  *  IP-detected suggestion as `apiSuggestLocation`, but scoped to what THIS
  *  store actually accepts (its own "Markets" restriction) — a real buyer

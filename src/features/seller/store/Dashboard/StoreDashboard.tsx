@@ -39,6 +39,7 @@ import { getStoreLiveUrl } from '@/utils/storefrontUrl';
 import { formatNumber, formatBucketLabel } from '@/components/comman/analytics/format';
 import { formatMoneyCompact, currencySymbol } from '@/utils/currency';
 import { SetupGuideCard } from './SetupGuideCard';
+import { TrafficSetupCard } from './TrafficSetupCard';
 import { DashboardVerificationBanner } from './verification/VerificationBanner';
 import { storeLiveStatus } from './storeLiveStatus';
 import { useTestimonialPrompt } from '@/hooks/seller/useTestimonialPrompt';
@@ -1075,7 +1076,12 @@ export default function StoreDashboard() {
       case 'insights':
         return metrics?.overview ? <InsightsStrip overview={metrics.overview} forecast={metrics.salesForecast} currency={currency} /> : null;
       case 'setup_guide':
-        return metrics ? <SetupGuideCard storeId={storeId} totalProducts={metrics.totalProducts} store={store} /> : null;
+        return metrics ? (
+          <div className="flex flex-col gap-4">
+            <SetupGuideCard storeId={storeId} totalProducts={metrics.totalProducts} store={store} />
+            <TrafficSetupCard storeId={storeId} />
+          </div>
+        ) : null;
       case 'recent_activity': return <RecentActivityCard storeId={storeId} limit={limit} />;
       case 'recent_orders':   return <RecentOrdersCard storeId={storeId} currency={currency} limit={limit} />;
       case 'top_products':    return <TopProductsCard storeId={storeId} currency={currency} limit={limit} />;
