@@ -166,7 +166,7 @@ describe('Tech Store registration', () => {
   });
 
   it('every storefront route key has a native Tech page', () => {
-    const KEYS = ['home', 'product', 'category', 'collection', 'collections', 'faqs', 'search', 'cart', 'checkout', 'checkoutReturn', 'login', 'register', 'verifyOtp', 'account', 'wishlist', 'loyalty', 'messages', 'notifications', 'returns', 'giftCards', 'giftCardView', 'storeCredit', 'orders', 'orderDetail', 'library', 'memberships', 'licenses', 'learn', 'orderStatus', 'addresses', 'myReviews', 'blogIndex', 'blogPost', 'customPage', 'forgotPassword', 'newPassword', 'notFound'];
+    const KEYS = ['home', 'product', 'category', 'collection', 'collections', 'faqs', 'search', 'cart', 'checkout', 'checkoutReturn', 'login', 'register', 'verifyOtp', 'account', 'wishlist', 'loyalty', 'messages', 'notifications', 'returns', 'giftCards', 'giftCardView', 'storeCredit', 'orders', 'orderDetail', 'library', 'bookings', 'memberships', 'licenses', 'tickets', 'learn', 'orderStatus', 'addresses', 'myReviews', 'blogIndex', 'blogPost', 'customPage', 'forgotPassword', 'newPassword', 'notFound'];
     const pages = NEW_THEME_REGISTRY['theme-04-tech'].pages as Record<string, unknown>;
     for (const k of KEYS) expect(pages[k], k).toBeTruthy();
     expect(Object.keys(pages).sort()).toEqual([...KEYS].sort());
@@ -177,7 +177,7 @@ describe('Tech Store registration', () => {
     const impl = NEW_THEME_REGISTRY['theme-04-tech'];
     expect(entry?.builtRouteCount).toBe(Object.keys(impl.pages).length);
     expect(entry!.builtRouteCount).toBeLessThanOrEqual(entry!.totalRouteCount);
-    expect(entry!.builtRouteCount).toBe(37);
+    expect(entry!.builtRouteCount).toBe(39);
   });
 
   it('installs with the Tech look, not the backend defaults', () => {

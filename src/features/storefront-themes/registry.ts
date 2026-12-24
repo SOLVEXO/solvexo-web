@@ -47,6 +47,7 @@ const FashionMessagesPage = lazy(() => import('./theme-03-fashion/pages/FashionM
 const FashionFaqsPage = lazy(() => import('./theme-03-fashion/pages/FashionFaqsPage').then(m => ({ default: m.FashionFaqsPage })));
 const FashionBookingsPage = lazy(() => import('./theme-03-fashion/pages/FashionBookingsPage').then(m => ({ default: m.FashionBookingsPage })));
 const FashionLibraryPage = lazy(() => import('./theme-03-fashion/pages/FashionDigitalPages').then(m => ({ default: m.FashionLibraryPage })));
+const FashionTicketsPage = lazy(() => import('./theme-03-fashion/pages/FashionTicketsPage').then(m => ({ default: m.FashionTicketsPage })));
 const FashionMembershipsPage = lazy(() => import('./theme-03-fashion/pages/FashionDigitalPages').then(m => ({ default: m.FashionMembershipsPage })));
 const FashionLicensesPage = lazy(() => import('./theme-03-fashion/pages/FashionDigitalPages').then(m => ({ default: m.FashionLicensesPage })));
 const FashionLearnPage = lazy(() => import('./theme-03-fashion/pages/FashionDigitalPages').then(m => ({ default: m.FashionLearnPage })));
@@ -95,6 +96,7 @@ const TechCollectionsPage = lazy(() => import('./theme-04-tech/pages/TechCollect
 const TechNotFoundPage = lazy(() => import('./theme-04-tech/pages/TechNotFoundPage').then(m => ({ default: m.TechNotFoundPage })));
 const TechBookingsPage = lazy(() => import('./theme-04-tech/pages/TechBookingsPage').then(m => ({ default: m.TechBookingsPage })));
 const TechLibraryPage = lazy(() => import('./theme-04-tech/pages/TechDigitalPages').then(m => ({ default: m.TechLibraryPage })));
+const TechTicketsPage = lazy(() => import('./theme-04-tech/pages/TechTicketsPage').then(m => ({ default: m.TechTicketsPage })));
 const TechMembershipsPage = lazy(() => import('./theme-04-tech/pages/TechDigitalPages').then(m => ({ default: m.TechMembershipsPage })));
 const TechLicensesPage = lazy(() => import('./theme-04-tech/pages/TechDigitalPages').then(m => ({ default: m.TechLicensesPage })));
 const TechLearnPage = lazy(() => import('./theme-04-tech/pages/TechDigitalPages').then(m => ({ default: m.TechLearnPage })));
@@ -143,6 +145,7 @@ const SvcCollectionsPage = lazy(() => import('./theme-08-service/pages/SvcCollec
 const SvcNotFoundPage = lazy(() => import('./theme-08-service/pages/SvcNotFoundPage').then(m => ({ default: m.SvcNotFoundPage })));
 const SvcBookingsPage = lazy(() => import('./theme-08-service/pages/SvcBookingsPage').then(m => ({ default: m.SvcBookingsPage })));
 const SvcLibraryPage = lazy(() => import('./theme-08-service/pages/SvcDigitalPages').then(m => ({ default: m.SvcLibraryPage })));
+const SvcTicketsPage = lazy(() => import('./theme-08-service/pages/SvcTicketsPage').then(m => ({ default: m.SvcTicketsPage })));
 const SvcMembershipsPage = lazy(() => import('./theme-08-service/pages/SvcDigitalPages').then(m => ({ default: m.SvcMembershipsPage })));
 const SvcLicensesPage = lazy(() => import('./theme-08-service/pages/SvcDigitalPages').then(m => ({ default: m.SvcLicensesPage })));
 const SvcLearnPage = lazy(() => import('./theme-08-service/pages/SvcDigitalPages').then(m => ({ default: m.SvcLearnPage })));
@@ -191,6 +194,7 @@ const LedupCollectionsPage = lazy(() => import('./theme-05-ledup/pages/LedupColl
 const LedupNotFoundPage = lazy(() => import('./theme-05-ledup/pages/LedupContentPages').then(m => ({ default: m.LedupNotFoundPage })));
 const LedupBookingsPage = lazy(() => import('./theme-05-ledup/pages/LedupBookingsPage').then(m => ({ default: m.LedupBookingsPage })));
 const LedupLibraryPage = lazy(() => import('./theme-05-ledup/pages/LedupDigitalPages').then(m => ({ default: m.LedupLibraryPage })));
+const LedupTicketsPage = lazy(() => import('./theme-05-ledup/pages/LedupTicketsPage').then(m => ({ default: m.LedupTicketsPage })));
 const LedupMembershipsPage = lazy(() => import('./theme-05-ledup/pages/LedupDigitalPages').then(m => ({ default: m.LedupMembershipsPage })));
 const LedupLicensesPage = lazy(() => import('./theme-05-ledup/pages/LedupDigitalPages').then(m => ({ default: m.LedupLicensesPage })));
 const LedupLearnPage = lazy(() => import('./theme-05-ledup/pages/LedupDigitalPages').then(m => ({ default: m.LedupLearnPage })));
@@ -238,6 +242,7 @@ const FreshcartCollectionsPage = lazy(() => import('./theme-06-freshcart/pages/F
 const FreshcartNotFoundPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartContentPages').then(m => ({ default: m.FreshcartNotFoundPage })));
 const FreshcartBookingsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartBookingsPage').then(m => ({ default: m.FreshcartBookingsPage })));
 const FreshcartLibraryPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartDigitalPages').then(m => ({ default: m.FreshcartLibraryPage })));
+const FreshcartTicketsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartTicketsPage').then(m => ({ default: m.FreshcartTicketsPage })));
 const FreshcartMembershipsPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartDigitalPages').then(m => ({ default: m.FreshcartMembershipsPage })));
 const FreshcartLicensesPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartDigitalPages').then(m => ({ default: m.FreshcartLicensesPage })));
 const FreshcartLearnPage = lazy(() => import('./theme-06-freshcart/pages/FreshcartDigitalPages').then(m => ({ default: m.FreshcartLearnPage })));
@@ -286,6 +291,7 @@ const GravityCollectionsPage = lazy(() => import('./theme-07-gravity/pages/Gravi
 const GravityNotFoundPage = lazy(() => import('./theme-07-gravity/pages/GravityContentPages').then(m => ({ default: m.GravityNotFoundPage })));
 const GravityBookingsPage = lazy(() => import('./theme-07-gravity/pages/GravityBookingsPage').then(m => ({ default: m.GravityBookingsPage })));
 const GravityLibraryPage = lazy(() => import('./theme-07-gravity/pages/GravityDigitalPages').then(m => ({ default: m.GravityLibraryPage })));
+const GravityTicketsPage = lazy(() => import('./theme-07-gravity/pages/GravityTicketsPage').then(m => ({ default: m.GravityTicketsPage })));
 const GravityMembershipsPage = lazy(() => import('./theme-07-gravity/pages/GravityDigitalPages').then(m => ({ default: m.GravityMembershipsPage })));
 const GravityLicensesPage = lazy(() => import('./theme-07-gravity/pages/GravityDigitalPages').then(m => ({ default: m.GravityLicensesPage })));
 const GravityLearnPage = lazy(() => import('./theme-07-gravity/pages/GravityDigitalPages').then(m => ({ default: m.GravityLearnPage })));
@@ -367,6 +373,7 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
       orders: FashionOrdersPage,
       orderDetail: FashionOrderDetailPage,
       library: FashionLibraryPage,
+      tickets: FashionTicketsPage,
       bookings: FashionBookingsPage,
       memberships: FashionMembershipsPage,
       licenses: FashionLicensesPage,
@@ -443,6 +450,7 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
       collections: TechCollectionsPage,
       notFound: TechNotFoundPage,
       library: TechLibraryPage,
+      tickets: TechTicketsPage,
       bookings: TechBookingsPage,
       memberships: TechMembershipsPage,
       licenses: TechLicensesPage,
@@ -451,8 +459,8 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
     display: {
       name: 'Tech Store',
       description: 'Electronics and computers: bright blue accents, dark feature bands, a filter sidebar and compact product cards.',
-      builtRouteCount: 37,
-      totalRouteCount: 37,
+      builtRouteCount: 39,
+      totalRouteCount: 39,
       categories: ['electronics'],
     },
     installDefaults: { primaryColor: '#0156FF', bgColor: '#FFFFFF', textColor: '#020203', font: 'Poppins', buttonStyle: 'solid', buttonRadius: 'full' },
@@ -498,6 +506,7 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
       collections: SvcCollectionsPage,
       notFound: SvcNotFoundPage,
       library: SvcLibraryPage,
+      tickets: SvcTicketsPage,
       bookings: SvcBookingsPage,
       memberships: SvcMembershipsPage,
       licenses: SvcLicensesPage,
@@ -553,6 +562,7 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
       collections: LedupCollectionsPage,
       notFound: LedupNotFoundPage,
       library: LedupLibraryPage,
+      tickets: LedupTicketsPage,
       bookings: LedupBookingsPage,
       memberships: LedupMembershipsPage,
       licenses: LedupLicensesPage,
@@ -616,6 +626,7 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
       collections: FreshcartCollectionsPage,
       notFound: FreshcartNotFoundPage,
       library: FreshcartLibraryPage,
+      tickets: FreshcartTicketsPage,
       bookings: FreshcartBookingsPage,
       memberships: FreshcartMembershipsPage,
       licenses: FreshcartLicensesPage,
@@ -679,6 +690,7 @@ export const NEW_THEME_REGISTRY: Record<string, NewThemeImpl> = {
       collections: GravityCollectionsPage,
       notFound: GravityNotFoundPage,
       library: GravityLibraryPage,
+      tickets: GravityTicketsPage,
       bookings: GravityBookingsPage,
       memberships: GravityMembershipsPage,
       licenses: GravityLicensesPage,
