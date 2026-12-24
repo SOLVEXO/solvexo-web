@@ -52,7 +52,7 @@ const BLOCK_LABEL: Record<string, string> = { nav_link: 'Menu link', ...Object.f
 /** Content strips that make sense under the header / above the footer (the server enforces the same list). */
 const CHROME_SECTION_TYPES: SectionType[] = ['newsletter', 'trust_badges', 'image_banner', 'rich_text', 'testimonials', 'marquee', 'logo_list', 'multicolumn', 'custom_html', 'divider', 'image_with_text', 'multirow', 'gallery_grid', 'faq'];
 
-function ChromeSections({ sections, onChange, onPersist, pageOptions, storeId, helperText, group, position }: {
+export function ChromeSections({ sections, onChange, onPersist, pageOptions, storeId, helperText, group, position }: {
   sections: Section[]; onChange: (next: Section[]) => void; onPersist: (next: Section[]) => void; pageOptions: PageOption[]; storeId: string; helperText: string;
   /** Which group this list belongs to, and its saved `sectionsPosition`: decide where the bar marker goes when the seller first asks for it. */
   group: 'header' | 'footer'; position?: string | null;

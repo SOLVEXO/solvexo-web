@@ -39,3 +39,9 @@ Each theme draws its bar differently (floating pill in Ledup/Gravity, grid in Ma
 
 ## Browser check (2026-12-24, local vite against the public API, header/footer patched with a marker)
 All six themes, `/faqs`, at 1440 and 390 px: the strip placed before the marker is above the header bar and above-footer strip above the footer; the strip after it is below the bar / below the footer. Ledup and Gravity (floating headers) look right with a strip above the bar. Not done: dragging the marker in the Customize editor with a real mouse (only the row is covered by a component test: shown, not removable).
+
+## Editor check (2026-12-24, real Chrome, harness page mounting the real editor components)
+- Real mouse drag of the "Your theme's bar" row past a strip in the section list: order `[strip, bar, strip]` became `[strip, strip, bar]`; only the two content strips have a Remove button; no console errors.
+- The button "Put sections on both sides of the ...": header with no position puts the marker first (strips stay below the bar, as before), header "above" puts it last, footer with no position puts it last (strips stay above), footer "below" puts it first.
+- Both sides with other section types (custom HTML, marquee, newsletter, trust badges) in all six themes at 1440 px (Service also at 390 px): correct order.
+- Known limit: a marker that was just added has no `_id` until the first save, like any new section; dragging it before saving relies on the list index.
