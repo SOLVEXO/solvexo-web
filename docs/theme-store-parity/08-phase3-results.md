@@ -27,3 +27,10 @@ Tool: `solvexo-api/scripts/liquid-parity-report.ts` renders real Shopify themes 
 - Side-by-side screenshots: render the saved HTML (scripts/liquid-parity-report.ts --out) in a browser next to the real Shopify demo stores and list visual differences.
 - Real products from a live store instead of sample data; theme JavaScript behaviour in a browser; `/collections` on a Liquid storefront must also be routed by the web app (check liquidStorefrontRouting).
 - More themes need their ZIPs from the Shopify theme store (Craft, Sense, Refresh...).
+
+## Dawn side-by-side with the real demo store (2026-12-24)
+Rendered Dawn through the engine and compared product, collection and cart at 1440 px with `theme-dawn-demo.myshopify.com` (same fonts, header, grid, spacing: structure is identical). Differences found and fixed:
+1. Variant picker: Dawn reads `product.options_with_values[].values` as option-value objects (`.available`, `.selected`, `.product_url`, printed as the name). We gave plain strings, so every option looked sold out and none was selected. `liquid-shopify-objects.util.ts` now builds Shopify `product_option` objects (`selected_value` too).
+2. `{{ form | payment_button }}` printed nothing, so no "Buy it now". It now prints a full-width button (`name="buy-now"`); the bridge sends `buyNow` and the storefront goes straight to checkout after adding.
+3. `cart == empty` was never true (liquidjs only calls an object empty when it has no own keys), so an empty cart showed the table layout. An empty cart now hides its keys (still readable), so Dawn shows "Your cart is empty".
+Still different (data, not engine): the real demo has menus, a logo, real photos, Price/Color filters and "You may also like"; the sample store has none of these. Collection filters (`collection.filters`) are still only Availability: real Price and Color filters need the engine to build them from products.
