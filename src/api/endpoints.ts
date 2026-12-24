@@ -1530,6 +1530,13 @@ export const ENDPOINTS = {
     UNFLAG:          (reviewId: string) => `/api/rating/unflag/${reviewId}`,
     MODERATE_DELETE: (reviewId: string) => `/api/rating/admin/${reviewId}`,
     TOGGLE_HELPFUL:  (reviewId: string) => `/api/rating/${reviewId}/helpful`,
+    SHOW_ON_SITE:    (reviewId: string) => `/api/rating/show-on-site/${reviewId}`,
+  },
+
+  /** The review link: a form customers use without an account (seller side). */
+  REVIEW_LINK: {
+    SETTINGS:   (storeId: string) => `/api/store-reviews/${storeId}/settings`,
+    ORDER_LINK: (storeId: string, orderId: string) => `/api/store-reviews/${storeId}/order-link/${orderId}`,
   },
 
   MENUS: {

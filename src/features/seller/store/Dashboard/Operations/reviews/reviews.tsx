@@ -4,14 +4,15 @@ import { useUrlTab } from '@/hooks/useUrlTab';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import { StarRating, EmptyState, SkeletonBox, Card, Badge,
   Table, type TableColumn, ActionMenu, type ActionMenuItem,
-  Modal, Button, FilterDropdown, TabBar, Select } from '@/components/comman/ui';
+  Modal, Button, FilterDropdown, TabBar, Select, Toggle } from '@/components/comman/ui';
 import { Star, Flag, MessageSquare, Trash2, ImageIcon, Check, X as XIcon } from 'lucide-react';
 import { reviewMediaSummary } from '@/features/storefront-themes/core/reviews/reviewMedia';
 import {
   apiGetStoreReviews, apiReplyToReview, apiEditReply, apiFlagReview, apiUnflagReview, apiModerateDeleteReview,
-  apiApproveReview, apiRejectReview,
-  type StoreReviewEntry, type StoreReviewStats,
+  apiApproveReview, apiRejectReview, apiSetReviewShowOnSite,
+  type StoreReviewEntry, type StoreReviewStats, type StoreReviewsQuery,
 } from '@/api/services/rating';
+import { CollectReviewsCard } from './CollectReviewsCard';
 
 const AVATAR_PALETTE = ['#FDECEA:#C0392B', '#EAF3FB:#2156A8', '#EAF7EF:#1E7A3C', '#FFF4E5:#B36200', '#E5F4FB:#1A6A8A'];
 function avatarStyle(name: string) {
@@ -34,6 +35,10 @@ export function StoreReviews() {
   const canManage = can('reviews.manage');
   const [replyStatusFilter, setReplyStatusFilter] = useState('');
   const [productIdFilter, setProductIdFilter] = useState('');
+  const [kindFilter, setKindFilter] = useState('');
+  const [sourceFilter, setSourceFilter] = useState('');
+  const [onSiteOnly, setOnSiteOnly] = useState(false);
+  const [onSiteBusyId, setOnSiteBusyId] = useState<string | null>(null);
   const [statusTab, setStatusTab] = useUrlTab<'all' | 'pending'>('all', { param: 'status', allowed: ['all', 'pending'] });
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState('');
@@ -58,6 +63,9 @@ export function StoreReviews() {
       productId: productIdFilter || undefined,
       replyStatus: (replyStatusFilter || undefined) as any,
       status: statusTab === 'pending' ? 'pending' : undefined,
+      kind: (kindFilter || undefined) as StoreReviewsQuery['kind'],
+      source: (sourceFilter || undefined) as StoreReviewsQuery['source'],
+      showOnSite: onSiteOnly || undefined,
     })
       .then(res => {
         if (cancelled) return;
@@ -68,9 +76,14 @@ export function StoreReviews() {
       .catch(err => { if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load reviews.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [storeId, page, ratingFilter, replyStatusFilter, productIdFilter, statusTab, refreshKey]);
+  }, [storeId, page, ratingFilter, replyStatusFilter, productIdFilter, kindFilter, sourceFilter, onSiteOnly, statusTab, refreshKey]);
 
-  useEffect(() => { setSelectedKeys(new Set()); }, [page, ratingFilter, replyStatusFilter, productIdFilter, statusTab]);
+  useEffect(() => { setSelectedKeys(new Set()); }, [page, ratingFilter, replyStatusFilter, productIdFilter, kindFilter, sourceFilter, onSiteOnly, statusTab]);
+
+  // Reviews that come through the review link always wait for approval, even when the store never turned moderation on,
+  // so the Pending tab and its bulk actions must show up whenever something is waiting.
+  const showPendingTab = moderationEnabled || (stats?.pendingReviews ?? 0) > 0 || statusTab === 'pending';
+  const productNames = new Map((stats?.reviewedProducts ?? []).map(p => [p.productId, p.name]));
 
   function reload() { setRefreshKey(k => k + 1); }
 
@@ -104,6 +117,18 @@ export function StoreReviews() {
     } finally {
       setBulkBusy(false);
     }
+  }
+
+  async function handleShowOnSite(r: StoreReviewEntry, next: boolean) {
+    setActionError('');
+    setOnSiteBusyId(r.reviewId);
+    setReviews(list => list.map(x => (x.reviewId === r.reviewId ? { ...x, showOnSite: next } : x)));
+    try { await apiSetReviewShowOnSite(r.reviewId, next); }
+    catch (err) {
+      setReviews(list => list.map(x => (x.reviewId === r.reviewId ? { ...x, showOnSite: !next } : x)));
+      setActionError(err instanceof Error ? err.message : 'Could not change this review. Please try again.');
+    }
+    finally { setOnSiteBusyId(null); }
   }
 
   async function handleFlag(r: StoreReviewEntry) {
@@ -151,6 +176,8 @@ export function StoreReviews() {
             <div className="min-w-0">
               <p className="text-[13px] font-semibold text-charcoal truncate">{r.customer.name}</p>
               {r.isVerifiedPurchase && <p className="text-[10px] text-success font-medium">Verified Purchase</p>}
+              {r.source === 'link' && <p className="text-[10px] text-slate font-medium">Via review link</p>}
+              {r.source !== 'product_page' && r.customer.email && <p className="text-[11px] text-slate truncate">{r.customer.email}</p>}
             </div>
           </div>
         );
@@ -164,11 +191,17 @@ export function StoreReviews() {
       key: 'review', header: 'Review',
       render: r => (
         <div className="max-w-[360px]">
+          <p className="m-0 mb-0.5 text-[11px] font-medium text-slate truncate">
+            {r.kind === 'store' ? 'About your store' : (productNames.get(r.productId ?? '') ?? 'Product review')}
+          </p>
           {(r.comments ?? []).length > 0 ? (
             <p className="text-[13px] text-charcoal leading-[1.5] line-clamp-2">{r.comments[0].text}</p>
           ) : (
             <span className="text-[12px] text-slate italic">No comment</span>
           )}
+          {(r.extraAnswers ?? []).map(a => (
+            <p key={a.question} className="m-0 mt-1 text-[11.5px] text-slate"><span className="font-medium">{a.question}</span> {a.answer}</p>
+          ))}
           {(r.media ?? []).length > 0 && (
             <span className="inline-flex items-center gap-1 text-[11px] text-slate mt-1">
               <ImageIcon size={11} /> {reviewMediaSummary(r.media)}
@@ -187,6 +220,14 @@ export function StoreReviews() {
           {r.status === 'published' && (r.sellerReply ? <Badge color="green">Replied</Badge> : <Badge color="gray">Awaiting reply</Badge>)}
         </div>
       ),
+    },
+    {
+      key: 'onsite', header: 'On website', width: '110px',
+      render: r => r.status !== 'published'
+        ? <span className="text-[11px] text-slate">After approval</span>
+        : canManage
+          ? <Toggle size="sm" checked={r.showOnSite} disabled={onSiteBusyId === r.reviewId} ariaLabel={`Show the review of ${r.customer.name} on your website`} onChange={v => handleShowOnSite(r, v)} />
+          : <span className="text-[11px] text-slate">{r.showOnSite ? 'Shown' : 'Hidden'}</span>,
     },
     {
       key: 'createdAt', header: 'Date', width: '110px',
@@ -281,7 +322,7 @@ export function StoreReviews() {
                   { value: stats?.fiveStarRate ?? '0%',    label: '5-Star Rate',       sub: '',                      color: '#2D8A4E' },
                   { value: String(stats?.reviewsThisMonth ?? 0), label: 'Reviews This Month', sub: '', color: '#141413' },
                   { value: String(stats?.flaggedReviews ?? 0),   label: 'Flagged Reviews',    sub: 'Under moderation', color: '#C08B1E' },
-                  ...(moderationEnabled
+                  ...(showPendingTab
                     ? [{ value: String(stats?.pendingReviews ?? 0), label: 'Pending Approval', sub: 'Awaiting your review', color: '#C08B1E' }]
                     : []),
                   { value: String(stats?.totalReviews ?? 0),     label: 'Total Reviews',      sub: '',                 color: '#141413' },
@@ -297,9 +338,11 @@ export function StoreReviews() {
           </Card>
         </div>
 
+        {canManage && <CollectReviewsCard />}
+
         {/* ── Reviews table ── */}
         <Card padding="none">
-          {moderationEnabled && (
+          {showPendingTab && (
             <TabBar
               tabs={[
                 { id: 'all', label: 'All' },
@@ -327,6 +370,19 @@ export function StoreReviews() {
               <option value="unreplied">Unreplied</option>
               <option value="flagged">Flagged</option>
             </Select>
+            <Select value={kindFilter} onChange={e => { setKindFilter(e.target.value); setPage(1); }} wrapperClassName="w-full sm:w-[160px]" aria-label="Type of review">
+              <option value="">All types</option>
+              <option value="product">Product reviews</option>
+              <option value="store">Store reviews</option>
+            </Select>
+            <Select value={sourceFilter} onChange={e => { setSourceFilter(e.target.value); setPage(1); }} wrapperClassName="w-full sm:w-[170px]" aria-label="Where the review came from">
+              <option value="">Any source</option>
+              <option value="link">From a review link</option>
+              <option value="product_page">From the store</option>
+            </Select>
+            <label className="flex items-center gap-2 text-[12.5px] text-graphite">
+              <input type="checkbox" checked={onSiteOnly} onChange={e => { setOnSiteOnly(e.target.checked); setPage(1); }} /> Shown on website
+            </label>
             {(stats?.reviewedProducts?.length ?? 0) > 0 && (
               <FilterDropdown
                 placeholder="All Products"
@@ -352,7 +408,7 @@ export function StoreReviews() {
               data={reviews}
               keyExtractor={r => r.reviewId}
               pagination={{ page, total, perPage: PER_PAGE, onChange: setPage, label: 'reviews' }}
-              selectable={moderationEnabled && canManage}
+              selectable={showPendingTab && canManage}
               selectedKeys={selectedKeys}
               onSelectionChange={setSelectedKeys}
               bulkActions={keys => (

@@ -4,7 +4,7 @@ import FulfillmentSendCard from './FulfillmentSendCard';
 import { clsx } from 'clsx';
 import {
   ArrowLeft, Package, MapPin, User, CreditCard, Truck, AlertCircle,
-  CheckCheck, RefreshCw, XCircle, Undo2, Store as StoreIcon, Printer, Pencil, RotateCcw, StickyNote, MoreHorizontal,
+  CheckCheck, RefreshCw, XCircle, Undo2, Store as StoreIcon, Printer, Pencil, RotateCcw, StickyNote, MoreHorizontal, Star,
 } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import {
@@ -28,6 +28,7 @@ import { OrderNotesCard } from './OrderNotesCard';
 import { CodRiskCard } from './CodRiskCard';
 import { DigitalAccessCard } from './DigitalAccessCard';
 import { EditOrderModal } from './EditOrderModal';
+import { ReviewLinkModal } from './ReviewLinkModal';
 import { ExchangeModal } from './ExchangeModal';
 import { EditShippingAddressModal } from './EditShippingAddressModal';
 import { BuyShippingLabelModal } from './BuyShippingLabelModal';
@@ -114,6 +115,7 @@ export function StoreOrderDetail() {
   // failure there never blocks the always-available "Fulfil items" tracking entry.
   const [showLabelModal, setShowLabelModal] = useState(false);
   const [showEditOrder, setShowEditOrder] = useState(false);
+  const [showReviewLink, setShowReviewLink] = useState(false);
   const [showExchange, setShowExchange] = useState(false);
   const [exchangeIds, setExchangeIds] = useState<string[]>([]);
   const [showEditTracking, setShowEditTracking] = useState(false);
@@ -125,6 +127,7 @@ export function StoreOrderDetail() {
   const currentUser = TokenStorage.getUser<{ _id?: string; id?: string }>();
   const currentUserId = currentUser?._id ?? currentUser?.id ?? null;
   const canEditOrder = hasNavPermission(currentUser as Parameters<typeof hasNavPermission>[0], 'orders.edit');
+  const canAskReview = hasNavPermission(currentUser as Parameters<typeof hasNavPermission>[0], 'reviews.manage');
   const canFulfilPerm = hasNavPermission(currentUser as Parameters<typeof hasNavPermission>[0], 'orders.fulfill');
   const canBuyLabelPerm = hasNavPermission(currentUser as Parameters<typeof hasNavPermission>[0], 'orders.buy_shipping_label');
   const canReturnPerm = hasNavPermission(currentUser as Parameters<typeof hasNavPermission>[0], 'orders.return');
@@ -347,6 +350,7 @@ export function StoreOrderDetail() {
   const actions: DetailAction[] = ([
     { key: 'print-slip', label: 'Print packing slip', icon: <Printer size={13} />, onClick: () => void handlePrint('slip'), disabled: busy },
     { key: 'print-invoice', label: 'Print invoice', icon: <Printer size={13} />, onClick: () => void handlePrint('invoice'), disabled: busy },
+    canAskReview && so.status !== 'cancelled' && so.status !== 'refunded' && { key: 'review-link', label: 'Ask for a review', icon: <Star size={13} />, onClick: () => setShowReviewLink(true), disabled: busy, rare: true },
     canEditOrder && isEditWindow && { key: 'edit-order', label: 'Edit order', icon: <Pencil size={13} />, onClick: () => setShowEditOrder(true), disabled: busy },
     detail.paymentStatus === 'authorized' && { key: 'capture', label: 'Capture Payment', icon: <CreditCard size={13} />, onClick: openCaptureModal, disabled: busy, solid: true },
     !detail.isPaid && detail.paymentStatus !== 'authorized' && { key: 'mark-paid', label: 'Mark as Paid (full amount)', icon: <CheckCheck size={13} />, onClick: handleMarkPaid, loading: busyAction === 'paid', disabled: busy && busyAction !== 'paid' },
@@ -977,6 +981,10 @@ export function StoreOrderDetail() {
             <Input value={paymentNote} onChange={e => setPaymentNote(e.target.value)} disabled={busy} />
           </Field>
         </Modal>
+      )}
+
+      {showReviewLink && (
+        <ReviewLinkModal storeId={storeId} orderId={orderId} storeName={(store as { name?: string } | null)?.name ?? ''} onClose={() => setShowReviewLink(false)} />
       )}
 
       {showEditOrder && (

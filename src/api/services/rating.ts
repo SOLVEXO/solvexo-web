@@ -92,10 +92,20 @@ export interface ProductReviewStats {
   ratingBreakdown: Record<'1' | '2' | '3' | '4' | '5', number>;
 }
 
+export type ReviewKind = 'product' | 'store';
+export type ReviewSource = 'product_page' | 'link' | 'order_link';
+
 export interface StoreReviewEntry {
   reviewId:           string;
+  /** A review of one product, or of the whole store (sent through the review link). */
+  kind:               ReviewKind;
+  source:             ReviewSource;
+  /** The seller's own switch: show it in the site's "Customer reviews" section. */
+  showOnSite:         boolean;
+  extraAnswers:       { question: string; answer: string }[];
+  /** For a review that came through a link, `email` holds the contact the person typed (an email or a phone). */
   customer:           { name: string; email: string | null };
-  productId:          string;
+  productId:          string | null;
   productVariantId:   string | null;
   rating:             number | null;
   comments:           ReviewComment[];
@@ -128,6 +138,10 @@ export interface StoreReviewsQuery {
   productId?:   string;
   status?:      ReviewStatus | 'all';
   replyStatus?: StoreReviewReplyStatus;
+  kind?:        ReviewKind;
+  source?:      'link' | 'product_page';
+  showOnSite?:  boolean;
+  verified?:    boolean;
 }
 
 interface ApiResponse<T> { success: boolean; message?: string; data: T }
@@ -195,6 +209,10 @@ export function apiGetStoreReviews(storeId: string, query: StoreReviewsQuery = {
   if (query.productId) params.set('productId', query.productId);
   if (query.status && query.status !== 'all') params.set('status', query.status);
   if (query.replyStatus) params.set('replyStatus', query.replyStatus);
+  if (query.kind) params.set('kind', query.kind);
+  if (query.source) params.set('source', query.source);
+  if (query.showOnSite) params.set('showOnSite', 'yes');
+  if (query.verified) params.set('verified', 'yes');
   const qs = params.toString();
   return client.get<never, ApiResponse<{ stats: StoreReviewStats; pagination: Pagination; reviews: StoreReviewEntry[] }>>(
     `${ENDPOINTS.RATING.STORE_REVIEWS(storeId)}${qs ? `?${qs}` : ''}`,
@@ -214,6 +232,11 @@ export function apiRejectReview(reviewId: string) {
 /** Reports a review for moderation — routes through the shared messaging report queue (Admin → Moderation), same as reporting a user/message/conversation. */
 export function apiReportReview(reviewId: string, reason: string, details?: string) {
   return apiReportEntity({ targetType: 'review', targetId: reviewId, reason, details });
+}
+
+/** PATCH /api/rating/show-on-site/:reviewId — shows or hides one review in the site's "Customer reviews" section (approval is separate). */
+export function apiSetReviewShowOnSite(reviewId: string, showOnSite: boolean) {
+  return client.patch<never, ApiResponse<{ showOnSite: boolean; status: ReviewStatus }> & MessageResponse>(ENDPOINTS.RATING.SHOW_ON_SITE(reviewId), { showOnSite });
 }
 
 /** POST /api/rating/reply/:reviewId */
