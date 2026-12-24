@@ -61,7 +61,7 @@ function FreshcartCheckoutPageContent() {
     return (
       <div style={{ background: t.colors.bgAlt }}>
         <Page>
-          <div className="mx-auto w-full max-w-[1100px] rounded-[28px] bg-white px-5 py-10 text-center sm:rounded-[50px] sm:px-11 sm:py-14">
+          <div className="mx-auto w-full max-w-[1100px] rounded-2xl bg-white px-5 py-10 text-center sm:px-11 sm:py-14">
             <h1 className="m-0 mb-4 text-[28px] font-semibold" style={{ color: t.colors.accent }}>{ts('checkout.title', 'Checkout')}</h1>
             <p className="m-0 mb-6 text-[15px]" style={{ color: t.colors.inkMuted }}>{ts('checkout.cartEmptyBefore', 'Add something to your cart before checking out.')}</p>
             <Link to="/search" className="inline-block no-underline" style={{ background: t.colors.accent, color: t.colors.accentInk, borderRadius: 12, padding: '10px 24px', fontSize: 13, fontWeight: 500 }}>{ts('cart.startShopping', 'Start shopping')}</Link>

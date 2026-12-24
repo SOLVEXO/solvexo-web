@@ -28,6 +28,8 @@ export interface StoreNotificationSettings {
   replyToEmail: string | null;
   staffOrderEmails: string[];
   accentColor: string | null;
+  /** Days after delivery for the review-request email; null = default (3). */
+  reviewRequestDelayDays?: number | null;
   footerText: string | null;
   showLogo: boolean;
   storeLogo: string | null;
@@ -47,6 +49,7 @@ export interface UpdateStoreNotificationSettingsPayload {
   replyToEmail?: string | null;
   staffOrderEmails?: string[];
   accentColor?: string | null;
+  reviewRequestDelayDays?: number | null;
   footerText?: string | null;
   showLogo?: boolean;
   events?: Record<string, { enabled?: boolean; subject?: string | null; body?: string | null; reset?: boolean }>;

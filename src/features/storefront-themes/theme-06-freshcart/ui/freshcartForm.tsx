@@ -22,7 +22,7 @@ export function Page({ children, narrow, wide, padY = true }: { children: ReactN
 export function PageTitle({ children, subtitle, actions }: { children: ReactNode; accent?: string; subtitle?: ReactNode; actions?: ReactNode }) {
   // Freshcart look: every customer page opens with the bronze banner, white title on it.
   return (
-    <header className="fc-copper-gradient mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[28px] px-6 py-8 text-white sm:rounded-[50px] sm:px-12 sm:py-12">
+    <header className="fc-copper-gradient mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-6 py-8 text-white sm:px-12 sm:py-12">
       <div className="min-w-0">
         <h1 className="m-0 text-[clamp(26px,4vw,48px)] font-light leading-tight tracking-normal text-white" style={{ fontFamily: t.fonts.display }}>{typeof children === 'string' ? children.replace(/\*/g, '') : children}</h1>
         {subtitle && <p className="m-0 mt-2 max-w-[620px] text-sm text-white/85">{subtitle}</p>}

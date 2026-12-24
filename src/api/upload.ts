@@ -37,5 +37,5 @@ export function apiUploadPrivateFile(file: File, purpose?: string) {
   const fd = new FormData();
   fd.append('file', file);
   if (purpose) fd.append('purpose', purpose);
-  return client.post<never, UploadApiResponse<PrivateUploadData>>(ENDPOINTS.UPLOAD.PRIVATE_FILE, fd);
+  return client.post<never, UploadApiResponse<PrivateUploadData>>(ENDPOINTS.UPLOAD.PRIVATE_FILE, fd, purpose ? { params: { purpose } } : undefined);
 }

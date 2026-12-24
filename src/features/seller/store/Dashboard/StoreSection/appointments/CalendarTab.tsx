@@ -185,6 +185,7 @@ export function CalendarTab({ storeId }: { storeId: string }) {
                     className={`absolute overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-left text-[11px] leading-tight ${TONE[b.status] ?? TONE.confirmed}`}
                     style={{ top, height, left: `calc(${(lane.index / lane.count) * 100}% + 2px)`, width: `calc(${100 / lane.count}% - 4px)` }} title={`${b.serviceName} · ${b.buyer?.name ?? ''}`}>
                     <b>{b.startTime}</b> {b.serviceName}
+                    {(b.payments ?? []).some((p) => p.status === 'submitted') && <span className="ml-1 rounded bg-amber-500 px-1 text-[9px] font-semibold text-white" title="A receipt is waiting for your review">Receipt</span>}
                     <span className="block truncate opacity-80">{b.buyer?.name || b.buyer?.email}{b.providerName ? ` · ${b.providerName}` : ''}</span>
                   </button>
                 );

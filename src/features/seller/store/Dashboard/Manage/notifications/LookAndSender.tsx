@@ -26,6 +26,7 @@ export function LookAndSender({ settings, onSave }: Props) {
   const [accent, setAccent] = useState(settings.accentColor ?? '');
   const [footer, setFooter] = useState(settings.footerText ?? '');
   const [staff, setStaff] = useState<string[]>(settings.staffOrderEmails ?? []);
+  const [reviewDelay, setReviewDelay] = useState(settings.reviewRequestDelayDays ? String(settings.reviewRequestDelayDays) : '');
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -38,7 +39,8 @@ export function LookAndSender({ settings, onSave }: Props) {
     || accent.trim().toLowerCase() !== (settings.accentColor ?? '')
     || footer.trim() !== (settings.footerText ?? '')
     || staff.join('|') !== (settings.staffOrderEmails ?? []).join('|')
-  ), [senderName, replyTo, showLogo, accent, footer, staff, settings]);
+    || reviewDelay !== (settings.reviewRequestDelayDays ? String(settings.reviewRequestDelayDays) : '')
+  ), [senderName, replyTo, showLogo, accent, footer, staff, reviewDelay, settings]);
 
   const effectiveAccent = HEX_RE.test(accent.trim()) ? accent.trim() : DEFAULT_ACCENT;
   const displayName = senderName.trim() || settings.storeName || 'Your store';
@@ -50,6 +52,7 @@ export function LookAndSender({ settings, onSave }: Props) {
     setAccent(settings.accentColor ?? '');
     setFooter(settings.footerText ?? '');
     setStaff(settings.staffOrderEmails ?? []);
+    setReviewDelay(settings.reviewRequestDelayDays ? String(settings.reviewRequestDelayDays) : '');
     setErrors({});
     setSaveError('');
   };
@@ -78,6 +81,9 @@ export function LookAndSender({ settings, onSave }: Props) {
         accentColor: accent.trim() ? accent.trim().toLowerCase() : null,
         footerText: footer.trim() || null,
         staffOrderEmails: staff,
+        ...(reviewDelay !== (settings.reviewRequestDelayDays ? String(settings.reviewRequestDelayDays) : '')
+          ? { reviewRequestDelayDays: reviewDelay ? Number(reviewDelay) : null }
+          : {}),
       });
       setJustSaved(true);
       setTimeout(() => setJustSaved(false), 3000);
@@ -110,6 +116,14 @@ export function LookAndSender({ settings, onSave }: Props) {
           {settings.storeContactEmail && (
             <p className="mt-3 text-[11.5px] text-slate">Default reply-to for your store is {settings.storeContactEmail}.</p>
           )}
+        </SettingsCard>
+
+        <SettingsCard title="Review request timing" icon={<AtSign size={14} />} description="If you switch on the review-request email, it is sent this many days after an order is delivered.">
+          <label htmlFor="review-delay" className="block text-[12px] font-medium text-charcoal mb-1.5">Days after delivery</label>
+          <select id="review-delay" value={reviewDelay} onChange={e => setReviewDelay(e.target.value)} className="h-10 w-full max-w-[260px] rounded-lg border border-fog bg-white px-3 text-[13px]">
+            <option value="">Default (3 days)</option>
+            {Array.from({ length: 14 }, (_, i) => i + 1).map(n => <option key={n} value={String(n)}>{n} {n === 1 ? 'day' : 'days'}</option>)}
+          </select>
         </SettingsCard>
 
         <SettingsCard title="Appearance" icon={<Palette size={14} />} description="How your emails read on the buyer's side.">

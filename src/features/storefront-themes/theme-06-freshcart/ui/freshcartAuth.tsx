@@ -30,7 +30,7 @@ export function FreshcartPageFrame({ crumb, title, children, narrow }: { crumb: 
   }
   return (
     <FreshcartBox narrow={narrow}>
-      <div className="fc-copper-gradient mb-8 rounded-[28px] px-6 py-9 md:rounded-[50px] md:px-12 md:py-12">
+      <div className="fc-copper-gradient mb-8 rounded-2xl px-6 py-9 md:px-12 md:py-12">
         <FreshcartBreadcrumbs onDark items={[{ label: ts('pg.home', 'Home'), to: '/' }, { label: crumb }]} />
         <h1 className="m-0 text-[clamp(28px,4vw,48px)] font-light leading-tight text-white" style={{ fontFamily: t.fonts.display }}>{title}</h1>
       </div>

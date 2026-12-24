@@ -284,7 +284,7 @@ a:hover > .fcs-circ--dark, .fcs-circ--dark:hover { background: var(--fcs-ink); c
 .fc-root .fc-footer-wrapper { background-image: linear-gradient(105deg, rgba(255,255,255,0) 28%, rgba(255,255,255,.13) 46%, rgba(255,255,255,0) 64%), linear-gradient(180deg, color-mix(in srgb, var(--fc-footer, #166534) 82%, #000) 0%, var(--fc-footer, #166534) 100%); }
 
 /* freshcart.pt banner: dark copper top-left, warm middle, light tan lower-right (still follows the seller banner colour) */
-.fc-root .fc-copper-gradient { background: linear-gradient(115deg, color-mix(in srgb, var(--fc-banner, #22C55E) 74%, #5e2e12) 0%, color-mix(in srgb, var(--fc-banner, #22C55E) 88%, #7a4020) 24%, var(--fc-banner, #22C55E) 52%, color-mix(in srgb, var(--fc-banner, #22C55E) 70%, #fff) 82%, color-mix(in srgb, var(--fc-banner, #22C55E) 84%, #fff) 100%); }
+.fc-root .fc-copper-gradient { background: var(--fc-banner, #22C55E); }
 
 /* ---- freshcart.pt motion + hover values, read from the live stylesheet (Button_*, ProductCard_*, Footer_*) ---- */
 .fc-root .fc-product-card.fc-product-card, .fc-drawer .fc-product-card.fc-product-card { box-shadow: 0 .1px 20px 0 #efefef; border-radius: 1.25rem; transition: transform .28s cubic-bezier(.22,.61,.36,1), box-shadow .28s ease; }
