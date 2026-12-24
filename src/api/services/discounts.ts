@@ -25,6 +25,8 @@ export interface AutomaticDiscount {
   minOrderAmount: number | null;
   /** Saved customer segment: only its members get this discount (null = everyone). */
   customerSegmentId?: string | null;
+  /** A discount code may also be used on the items this discount covers (default true). */
+  combinesWithCoupons?: boolean;
   startsAt: string | null;
   endsAt: string | null;
   isActive: boolean;
@@ -43,6 +45,7 @@ export interface CreateDiscountPayload {
   productIds?: string[];
   minOrderAmount?: number;
   customerSegmentId?: string | null;
+  combinesWithCoupons?: boolean;
   startsAt?: string;
   endsAt?: string;
 }

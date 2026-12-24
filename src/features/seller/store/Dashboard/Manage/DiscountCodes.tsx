@@ -48,6 +48,7 @@ function CouponFormModal({ storeId, storeCurrency, initial, onClose, onSaved }: 
   const [limitTotal, setLimitTotal] = useState(initial?.usageLimit != null);
   const [usageLimit, setUsageLimit] = useState(initial?.usageLimit != null ? String(initial.usageLimit) : '');
   const [oncePerCustomer, setOncePerCustomer] = useState(initial?.oncePerCustomer === true);
+  const [combinesWithAutomatic, setCombinesWithAutomatic] = useState(initial?.combinesWithAutomatic !== false);
   const [posEnabled, setPosEnabled] = useState(initial?.posEnabled === true);
   const [startDate, setStartDate] = useState(initial?.startsAt ? initial.startsAt.slice(0, 10) : '');
   const [endDate, setEndDate] = useState(initial?.expiresAt ? initial.expiresAt.slice(0, 10) : '');
@@ -90,6 +91,7 @@ function CouponFormModal({ storeId, storeCurrency, initial, onClose, onSaved }: 
       minQuantity: minReq === 'quantity' ? Number(minQty) : blank,
       usageLimit: limitTotal ? Number(usageLimit) : blank,
       oncePerCustomer,
+      combinesWithAutomatic,
       posEnabled,
       customerSegmentId: segmentId,
       startsAt: startDate || blank,
@@ -174,6 +176,13 @@ function CouponFormModal({ storeId, storeCurrency, initial, onClose, onSaved }: 
         <label className="flex items-center gap-2 text-[13px] text-carbon cursor-pointer mt-2">
           <input type="checkbox" className="accent-brand-orange" checked={oncePerCustomer} onChange={e => setOncePerCustomer(e.target.checked)} />
           Limit to one use per customer
+        </label>
+      </Field>
+
+      <Field label="Combinations" hint="Tick this to let customers use the code on products that already have an automatic discount. Untick it and the code only discounts products without one.">
+        <label className="flex items-center gap-2 text-[13px] text-carbon cursor-pointer">
+          <input type="checkbox" className="accent-brand-orange" checked={combinesWithAutomatic} onChange={e => setCombinesWithAutomatic(e.target.checked)} />
+          Can be used together with automatic discounts
         </label>
       </Field>
 
@@ -316,6 +325,7 @@ export function DiscountCodes({ storeId, storeCurrency, storeUrl, createOpen, on
         if (c.minQuantity != null) parts.push(`Min ${c.minQuantity} item${c.minQuantity === 1 ? '' : 's'}`);
         if (c.customerSegmentId) parts.push('Segment only');
         if (c.oncePerCustomer) parts.push('One per customer');
+        if (c.combinesWithAutomatic === false) parts.push('Not with automatic discounts');
         return <span className="text-[12px] text-slate">{parts.length ? parts.join(' · ') : 'None'}</span>;
       },
     },

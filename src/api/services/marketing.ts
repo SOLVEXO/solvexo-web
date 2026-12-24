@@ -16,6 +16,8 @@ export interface Coupon {
   usageCount:     number;
   minQuantity?:   number | null;
   oncePerCustomer?: boolean;
+  /** Can be used on items that already have an automatic discount (default true). */
+  combinesWithAutomatic?: boolean;
   posEnabled?:    boolean;
   /** Coupon is inactive until this date — null means active immediately. */
   startsAt:       string | null;
@@ -33,6 +35,7 @@ export interface CreateCouponPayload {
   usageLimit?:     number | null;
   minQuantity?:    number | null;
   oncePerCustomer?: boolean;
+  combinesWithAutomatic?: boolean;
   posEnabled?:     boolean;
   startsAt?:       string | null;
   expiresAt?:      string | null;

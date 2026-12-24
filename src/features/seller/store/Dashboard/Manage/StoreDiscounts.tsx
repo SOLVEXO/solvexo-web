@@ -106,6 +106,7 @@ function DiscountFormModal({
     () => new Map((initial?.productIds ?? []).map(id => [id, `Product …${id.slice(-6)}`])),
   );
   const [customerSegmentId, setCustomerSegmentId] = useState<string | null>(initial?.customerSegmentId ?? null);
+  const [combinesWithCoupons, setCombinesWithCoupons] = useState(initial?.combinesWithCoupons !== false);
   const [minOrderAmount, setMinOrderAmount] = useState<string>(initial?.minOrderAmount != null ? String(initial.minOrderAmount) : '');
   const [startsAt, setStartsAt] = useState(initial?.startsAt ? initial.startsAt.slice(0, 10) : '');
   const [endsAt, setEndsAt] = useState(initial?.endsAt ? initial.endsAt.slice(0, 10) : '');
@@ -182,6 +183,7 @@ function DiscountFormModal({
       ...(target === 'products' ? { productIds } : {}),
       ...(minOrderAmount ? { minOrderAmount: Number(minOrderAmount) } : {}),
       customerSegmentId,
+      combinesWithCoupons,
       ...(startsAt ? { startsAt } : {}),
       ...(endsAt ? { endsAt } : {}),
     };
@@ -316,6 +318,13 @@ function DiscountFormModal({
       )}
 
       <SegmentSelect storeId={storeId} value={customerSegmentId} onChange={setCustomerSegmentId} label="Customer eligibility" />
+
+      <Field label="Combinations" hint="Untick this and discount codes will not work on the products this discount covers.">
+        <label className="flex items-center gap-2 text-[13px] text-carbon cursor-pointer">
+          <input type="checkbox" className="accent-brand-orange" checked={combinesWithCoupons} onChange={e => setCombinesWithCoupons(e.target.checked)} />
+          Can be used together with discount codes
+        </label>
+      </Field>
 
       <Field label="Minimum order amount" hint="Optional — leave blank for no minimum">
         <Input type="number" min={0} value={minOrderAmount} onChange={e => setMinOrderAmount(e.target.value)} leftAddon={currencySymbol(storeCurrency)} />
