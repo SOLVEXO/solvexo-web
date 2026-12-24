@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ShoppingBag, Plus, Download,
+  ShoppingBag, Plus, Percent,
   AlertCircle, RefreshCw, TrendingUp,
   Eye, Pencil, Trash2, Copy,
 } from 'lucide-react';
@@ -29,7 +29,7 @@ import {
   type InventoryProduct,
 } from '@/api/services/product';
 import { currencySymbol } from '@/utils/currency';
-import { BulkImportButton } from '@/components/comman/bulk-import/BulkImportButton';
+import { ProductImportButton, ProductExportButton } from './ProductImportExport';
 import { can } from '@/hooks/auth/useCan';
 import { BulkActionsBar } from './BulkActionsBar';
 import { useArchiveGuard } from './useArchiveGuard';
@@ -309,64 +309,20 @@ export default function StoreProductList() {
         subtitle={loading ? 'Loading…' : `${totalProducts} product${totalProducts !== 1 ? 's' : ''}`}
         actions={
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={() => navigate(`/store/${storeId}/discounts?type=offers`)}>Quantity offers</Button>
-{canImport && (
-                <BulkImportButton
-                  entityLabel="digital products"
-                  label="Import digital"
-                  basePath={`/api/products/store-products/${storeId}`}
-                  templatePath="digital-import-template"
-                  importPath="digital-import"
-                  allowXlsx
-                  xlsxTemplatePath="digital-import-template-xlsx"
-                  onImported={() => setRefreshKey(k => k + 1)}
-                  notes={[
-                    'For files, ebooks, templates, license-key and pay-what-you-want products. One row = one product.',
-                    'File URL: public https link(s) to the file(s). Each is downloaded now and stored privately (max 100 MB; larger files: use the product form). Access Links: Drive / Notion / Zoom links, optional Label|https://link.',
-                    'The Export digital button downloads your digital products in this same format (file links stay empty because files are private; a product that already exists is updated, its files are never touched). A product with the same name already in your store is updated from the non-blank cells, so you can upload the same file again safely. Game keys / voucher codes: use Import keys in Digital > Licenses. Courses: Digital > Courses > Import.',
-                  ]}
-                />
-              )}
-{canImport && (
-                <BulkImportButton
-                  entityLabel="products"
-                  basePath={`/api/products/store-products/${storeId}`}
-                  allowSimpleTemplate
-                  maxMb={10}
-                  backgroundFromRows={500}
-                  onImported={() => setRefreshKey(k => k + 1)}
-                  notes={[
-                    'Single CSV (Shopify format): group rows by Handle — first row = product data, all rows = variants with Option1-6 Name/Value.',
-                    'Up to 5000 rows and 10 MB per file; files above 500 rows are imported in the background. The Export button downloads your products in this same format, so you can edit the file and import it again.',
-                    'SKU is the key: a row whose SKU already exists updates that variant (blank cells are left unchanged; stock is never changed here). Barcode, Cost per item, SEO Title / Description and Image Alt Text are optional columns.',
-                    'Category must match one of your store categories. Status is active or draft.',
-                    'To change stock use Inventory > Import. Option names in a row must match the product\'s existing option names (case-insensitive).',
-                  ]}
-                />
-              )}
-            {canExport && <button
-              onClick={() => handleExportCsv('digital')}
-              disabled={exporting}
-              title="Download your digital products in the same columns as Import digital"
-              className="flex items-center gap-1.5 bg-white text-graphite border border-bone rounded-[9px] px-2.5 sm:px-4 py-[9px] text-[13px] font-medium cursor-pointer transition-colors duration-150 hover:bg-cream disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50"
-            >
-              <Download size={14} />
-              <span className="hidden sm:inline">Export digital</span>
-            </button>}
-            {canExport && <button
-              onClick={() => handleExportCsv('physical')}
-              disabled={exporting}
-              className="flex items-center gap-1.5 bg-white text-graphite border border-bone rounded-[9px] px-2.5 sm:px-4 py-[9px] text-[13px] font-medium cursor-pointer transition-colors duration-150 hover:bg-cream disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50"
-            >
-              <Download size={14} />
-              <span className="hidden sm:inline">{exporting ? 'Exporting…' : 'Export'}</span>
-            </button>}
             {canCreate && <button
               onClick={goBulk}
               className="flex items-center gap-1.5 bg-white text-graphite border border-bone rounded-[9px] px-2.5 sm:px-4 py-[9px] text-[13px] font-medium cursor-pointer transition-colors duration-150 hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50"
             >
               <Copy size={14} /> <span className="hidden sm:inline">Bulk add</span>
             </button>}
+            {canImport && <ProductImportButton storeId={storeId} onImported={() => setRefreshKey(k => k + 1)} />}
+            {canExport && <ProductExportButton exporting={exporting} onExport={handleExportCsv} />}
+            <ActionMenu
+              align="right"
+              items={[
+                { label: 'Quantity offers', onClick: () => navigate(`/store/${storeId}/discounts?type=offers`), icon: <Percent size={13} /> },
+              ]}
+            />
             {canCreate && <button
               onClick={goAdd}
               className="flex items-center gap-1.5 bg-brand-orange text-white border-none rounded-[9px] px-4 py-[9px] text-[13px] font-semibold cursor-pointer transition-colors duration-150 hover:bg-brand-deep-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50 focus-visible:ring-offset-2"
