@@ -2,6 +2,7 @@ import { logoSrc } from '@/utils/cloudinaryImage';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, Menu, Search, ShoppingBag, User } from 'lucide-react';
+import { GravityLanguageSwitcher } from './GravityLocaleControls';
 import { cased, textCaseOf } from '../../textCase';
 import { ts } from '@/utils/tStatic';
 import { TokenStorage } from '@/api/services/auth';
@@ -122,6 +123,7 @@ export function GravityNavbar() {
             </nav>
 
             <div className="gx-actions" {...hd.iconsProps}>
+              <GravityLanguageSwitcher />
               {o.showSearch && (
                 <button type="button" className="gx-iconbtn" aria-label={ts('nav.search', 'Search')} onClick={() => { setMenuOpen(false); setSearchOpen(true); }}><Search aria-hidden /></button>
               )}

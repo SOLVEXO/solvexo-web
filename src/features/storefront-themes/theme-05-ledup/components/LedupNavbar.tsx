@@ -23,6 +23,7 @@ import { ledupTheme } from '../theme.config';
 import { LedupMegaMenu } from './LedupMegaMenu';
 import { LedupSearchPanel } from './LedupSearchPanel';
 import { LedupAuthPopover } from './LedupAuthPopover';
+import { LedupLanguageSwitcher } from './LedupLocaleControls';
 import { useLedupNav } from './useLedupNav';
 import { LedupSectionRenderer } from '../sections';
 
@@ -129,6 +130,7 @@ export function LedupNavbar() {
             )}
             <HeaderIconStyles />
             <style>{headerPopupCss(o, { bg: '#4b423b', ink: '#ffffff' })}</style>
+            <span className="ld-hide-md"><LedupLanguageSwitcher /></span>
             {o.showSearch && <HeaderIconButton kind="search" prefs={iconPrefs} skin={LEDUP_ICON_SKIN} base={16} label={ts('nav.search', 'Search')} wrapClassName="ld-hide-md" className="ld-iconbtn" expanded={searchOpen} onClick={() => { setMegaId(null); setSearchOpen(v => !v); }} glyph={searchOpen ? <X size={16} aria-hidden /> : undefined} />}
             {o.showAccount && (
               <div className="relative ld-hide-md">
