@@ -16,6 +16,7 @@ import { captureSsrSnapshot } from '@/utils/ssrSnapshot';
 import { registerServiceWorker } from '@/utils/registerServiceWorker';
 import { applyLightDataClass } from '@/utils/netStatus';
 import '@/utils/offlineQueue';
+import '@/hooks/useInstallPrompt'; // starts listening for the browser's install event right away
 import { setPwaManifest } from '@/utils/pwaManifest';
 import { hostMode } from '@/utils/platformHost';
 import './index.css';

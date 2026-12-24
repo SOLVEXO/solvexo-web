@@ -39,6 +39,7 @@ import { ShopifyMovePanel } from '@/features/shopify-move/ShopifyMovePanel';
 import { sellerShopifyMoveApi } from '@/api/services/shopifyMigration';
 import { WordPressMovePanel } from '@/features/wordpress-move/WordPressMovePanel';
 import { sellerWooMoveApi } from '@/api/services/wooMigration';
+import { InstallAppButton } from '@/components/comman/InstallAppButton';
 
 // Old `?tab=` ids (dashboard links, notification bell, bookmarks) → URL slugs.
 const LEGACY_TAB_IDS: Record<string, string> = { 'store-profile': 'profile', brand: 'profile', activity: 'activity-log' };
@@ -310,7 +311,7 @@ export default function SettingsHub() {
         drilledIn={mobileDrilledIn}
         onBack={() => navigate(`/store/${storeId}/settings`)}
         mobileHero={<MobileStoreHero storeId={storeId} name={store?.name} logo={store?.logo} status={store?.status} plan={store?.plan} />}
-        mobileFooter={<StoreNavMenu storeId={storeId} excludeItemIds={['settings']} />}
+        mobileFooter={<><InstallAppButton /><StoreNavMenu storeId={storeId} excludeItemIds={['settings']} /></>}
       >
         {/* Each tab stays mounted (hidden via CSS) once visited, instead of
             unmounting on switch — a repeat visit is instant, no refetch/skeleton.

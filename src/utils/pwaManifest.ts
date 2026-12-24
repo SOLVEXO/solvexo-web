@@ -38,7 +38,10 @@ export function setPwaManifest(input: PwaManifestInput): void {
         { src: sized(input.iconUrl, 192), sizes: '192x192', type: 'image/png', purpose: 'any' },
         { src: sized(input.iconUrl, 512), sizes: '512x512', type: 'image/png', purpose: 'any' },
       ]
-    : [{ src: `${window.location.origin}/brand/solvexo-icon.png`, sizes: '285x285', type: 'image/png', purpose: 'any' }];
+    : [
+        { src: `${window.location.origin}/brand/solvexo-icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: `${window.location.origin}/brand/solvexo-icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
+      ];
 
   const manifest = {
     name,
