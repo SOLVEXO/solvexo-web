@@ -55,7 +55,7 @@ export function MetaCapiCard({ storeId, hasPixelId }: { storeId: string; hasPixe
 
       {status && (
         <>
-          <ol className="m-0 pl-4 text-[12px] text-slate leading-[1.6]">
+          <ol className="m-0 list-decimal pl-5 text-[12px] text-slate leading-[1.6]">
             <li>In Meta Events Manager, open your pixel, then Settings → Conversions API → Generate access token.</li>
             <li>Paste the token below and save it.</li>
             <li>Optional: paste the Test events code first, place a test order, and check it shows in the Test events tab. Then clear the code and switch it on for real.</li>
@@ -68,9 +68,10 @@ export function MetaCapiCard({ storeId, hasPixelId }: { storeId: string; hasPixe
               value={token}
               onChange={e => setToken(e.target.value)}
               autoComplete="off"
-              placeholder={status.hasToken ? `Saved (ends in ${status.tokenLast4 ?? '····'}). Paste a new one to replace it.` : 'Paste the access token from Events Manager'}
+              placeholder={status.hasToken ? `Saved, ends in ${status.tokenLast4 ?? '····'}` : 'Paste the access token'}
               className="w-full px-3 py-2 text-[13px] border border-bone rounded-lg outline-none text-charcoal bg-white"
             />
+            {status.hasToken && <p className="m-0 mt-1 text-[11.5px] text-slate">A token is saved. Paste a new one only if you want to replace it.</p>}
           </div>
           <Input label="Test events code (optional)" value={testCode} onChange={e => setTestCode(e.target.value)} placeholder="TEST12345" maxLength={40} />
 

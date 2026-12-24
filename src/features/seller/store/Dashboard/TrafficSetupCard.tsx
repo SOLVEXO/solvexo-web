@@ -141,10 +141,11 @@ export function TrafficSetupCard({ storeId }: { storeId: string }) {
                   <li
                     key={step.id}
                     className={clsx(
-                      'flex items-start gap-3 rounded-xl border p-3 transition-colors duration-150',
+                      'flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-3 rounded-xl border p-3 transition-colors duration-150',
                       step.done ? 'border-[#eae8de] bg-[#fafaf6]' : 'border-bone bg-white hover:border-brand-orange/30',
                     )}
                   >
+                    <div className="flex items-start gap-3 sm:contents">
                     <div className={clsx('w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0', step.done ? 'bg-success-bg text-success' : 'bg-brand-pale-orange text-brand-orange')}>
                       {step.done ? <Check size={14} aria-hidden /> : <c.Icon size={14} aria-hidden />}
                     </div>
@@ -158,10 +159,11 @@ export function TrafficSetupCard({ storeId }: { storeId: string }) {
                       </p>
                       {!step.done && <p className="text-[12.5px] sm:text-[11px] text-slate mt-0.5 leading-[1.4]">{c.desc}</p>}
                     </div>
+                    </div>
                     <button
                       type="button"
                       onClick={() => navigate(`/store/${storeId}/${c.path}`)}
-                      className="shrink-0 flex items-center gap-1.5 px-2.5 py-[5px] pointer-coarse:px-3.5 pointer-coarse:py-2.5 rounded-lg text-[12px] sm:text-[11px] font-semibold bg-cream border border-bone text-charcoal cursor-pointer transition-colors duration-150 hover:border-brand-orange/40 hover:bg-brand-pale-orange"
+                      className="self-start sm:self-auto shrink-0 flex items-center gap-1.5 px-2.5 py-[5px] pointer-coarse:px-3.5 pointer-coarse:py-2.5 rounded-lg text-[12px] sm:text-[11px] font-semibold bg-cream border border-bone text-charcoal cursor-pointer transition-colors duration-150 hover:border-brand-orange/40 hover:bg-brand-pale-orange"
                     >
                       {step.done ? 'View' : c.cta}
                       <ArrowRight size={10} aria-hidden />
