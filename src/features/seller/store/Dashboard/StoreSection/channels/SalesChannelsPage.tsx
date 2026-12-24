@@ -10,9 +10,10 @@ import { Badge, Button, Card, CopyIconButton, EmptyState, Table } from '@/compon
 import type { TableColumn } from '@/components/comman/ui/Table';
 import { ErrorLine } from '../wholesale/ErrorLine';
 import { ChannelCards } from './ChannelCards';
+import { ShareStoreCard } from './ShareStoreCard';
 import { useApi } from '../wholesale/wholesaleUtils';
 
-interface Settings { enabled: boolean; currencies: string[]; lastFetchedAt: string | null; fetchCount: number; urls: { googleXml: string; metaCsv: string } }
+interface Settings { enabled: boolean; currencies: string[]; lastFetchedAt: string | null; fetchCount: number; urls: { googleXml: string; metaCsv: string; tiktokCsv?: string } }
 interface Issue { productId: string; variantId: string; name: string; sku: string; missing: string[] }
 interface Health { ready: number; withProblems: number; truncated: boolean; issues: Issue[] }
 
@@ -47,9 +48,10 @@ function Body({ storeId }: { storeId: string }) {
   ];
   const d = s.data;
   const channels = <ChannelCards storeId={storeId} feedOn={d ? d.enabled : null} onOpenFeed={openFeed} />;
-  if (s.error) return <>{channels}<ErrorLine message={errorMessage(s.error)} onRetry={s.reload} /></>;
+  if (s.error) return <><ShareStoreCard />{channels}<ErrorLine message={errorMessage(s.error)} onRetry={s.reload} /></>;
   return (
     <>
+      <ShareStoreCard />
       {channels}
       <div ref={feedRef} id="feed" className="scroll-mt-4" />
       <Card padding="md">
@@ -61,11 +63,11 @@ function Body({ storeId }: { storeId: string }) {
         </div>
         {d && (
           <dl className="m-0 mt-4 flex flex-col gap-3 text-[13px]">
-            {([['Google Merchant Center (XML)', d.urls.googleXml], ['Meta catalog (CSV)', d.urls.metaCsv]] as const).map(([label, url]) => (
+            {([['Google Merchant Center (XML)', d.urls.googleXml], ['Meta catalog (CSV)', d.urls.metaCsv], ['TikTok catalog (CSV)', d.urls.tiktokCsv]] as [string, string | undefined][]).filter((e): e is [string, string] => !!e[1]).map(([label, url]) => (
               <div key={label}><dt className="font-semibold text-carbon">{label}</dt><dd className="m-0 flex items-center gap-2 break-all font-mono text-xs">{url}<CopyIconButton value={url} /></dd></div>
             ))}
             <div className="text-xs text-slate">{d.fetchCount > 0 ? `Read ${d.fetchCount} time(s), last ${new Date(d.lastFetchedAt ?? '').toLocaleString()}` : 'Not read yet'}</div>
-            {manage && <div><Button size="xs" variant="outline" loading={busy === 'rotate'} onClick={() => void act('rotate', () => client.post(`/api/feeds/${storeId}/rotate`, {}), 'New address created. Update it in Google / Meta.')}>Create a new address</Button></div>}
+            {manage && <div><Button size="xs" variant="outline" loading={busy === 'rotate'} onClick={() => void act('rotate', () => client.post(`/api/feeds/${storeId}/rotate`, {}), 'New address created. Update it in Google, Meta and TikTok.')}>Create a new address</Button></div>}
           </dl>
         )}
       </Card>

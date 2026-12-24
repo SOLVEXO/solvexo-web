@@ -54,8 +54,9 @@ describe('buildChannels', () => {
     expect(channelStatus(ch[1])).toEqual({ label: '1 of 2 set up', color: 'yellow' });
   });
 
-  it('says plainly that the TikTok feed does not exist yet', () => {
-    expect(buildChannels({ feedOn: false, pixels: noPixels, integrations: [] })[2].note).toMatch(/not available yet/);
+  it('TikTok has its own feed row that follows the same switch as the other feeds', () => {
+    expect(row('tiktok', 'feed', buildChannels({ feedOn: true, pixels: noPixels, integrations: [] })).state).toBe('done');
+    expect(row('tiktok', 'feed').state).toBe('todo');
   });
 });
 

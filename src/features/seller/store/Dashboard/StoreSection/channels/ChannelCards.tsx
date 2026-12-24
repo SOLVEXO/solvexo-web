@@ -56,11 +56,11 @@ export function buildChannels({ feedOn, pixels, integrations }: Facts): Channel[
       ],
     },
     {
-      id: 'tiktok', name: 'TikTok', blurb: 'Measure sales that come from TikTok ads.',
+      id: 'tiktok', name: 'TikTok', blurb: 'Show your products in a TikTok catalog and measure ads.',
       rows: [
+        { id: 'feed', label: 'Product catalog feed (CSV)', state: fact(feedOn !== null, feedOn === true), path: '#feed', cta: 'Open feed' },
         { id: 'pixel', label: 'TikTok pixel', state: fact(pixels !== null, has(pixels?.tiktokPixelId)), path: 'marketing/pixels', cta: 'Add pixel' },
       ],
-      note: 'A TikTok product feed is not available yet.',
     },
   ];
 }
