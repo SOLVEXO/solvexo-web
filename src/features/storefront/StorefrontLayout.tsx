@@ -267,7 +267,7 @@ export function StorefrontLayout() {
       apiGetPublicTrackingPixelSettings(store.storeId)
         .then(res => {
           if (cancelled) return;
-          loadPixelScripts(res.data, cookieConsent);
+          loadPixelScripts(res.data, cookieConsent, store.storeId);
           trackPixelEvent('PageView');
         })
         .catch(() => {});

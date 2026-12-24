@@ -1,0 +1,107 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Badge, Button, Input } from '@/components/comman/ui';
+import { PasswordField } from '@/components/comman/ui/PasswordField';
+import { errorMessage } from '@/api/errorMessage';
+import { apiClearMetaCapi, apiGetMetaCapi, apiSaveMetaCapi, type MetaCapiStatus } from '@/api/services/trackingPixels';
+
+/** Meta Conversions API: the store's server also reports each purchase, so a sale is counted even when an ad blocker stops the
+ *  pixel. Same idea as Shopify's Facebook channel: only for visitors who accepted marketing cookies, customer details are
+ *  hashed before they are sent, and Meta counts the sale once (browser and server share one event id). */
+export function MetaCapiCard({ storeId, hasPixelId }: { storeId: string; hasPixelId: boolean }) {
+  const [status, setStatus] = useState<MetaCapiStatus | null>(null);
+  const [loadError, setLoadError] = useState('');
+  const [token, setToken] = useState('');
+  const [testCode, setTestCode] = useState('');
+  const [busy, setBusy] = useState<'save' | 'toggle' | 'clear' | null>(null);
+  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  const apply = useCallback((s: MetaCapiStatus) => { setStatus(s); setTestCode(s.testEventCode ?? ''); setToken(''); }, []);
+
+  const load = useCallback(() => {
+    setLoadError('');
+    apiGetMetaCapi(storeId).then(r => apply(r.data)).catch(e => setLoadError(errorMessage(e)));
+  }, [storeId, apply]);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- same fetch-on-mount pattern as the rest of this page
+  useEffect(() => { load(); }, [load]);
+
+  async function run(kind: 'save' | 'toggle' | 'clear', fn: () => Promise<{ data: MetaCapiStatus }>, ok: string) {
+    setBusy(kind); setMessage(null);
+    try { const r = await fn(); apply(r.data); setMessage({ kind: 'ok', text: ok }); } catch (e) { setMessage({ kind: 'error', text: errorMessage(e) }); } finally { setBusy(null); }
+  }
+
+  const testing = !!status?.testEventCode;
+
+  return (
+    <div className="bg-white border border-bone rounded-[10px] px-[22px] py-5 flex flex-col gap-3.5 max-w-[560px]">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[14px] font-bold text-carbon">Facebook & Instagram: count sales from our server too</p>
+          <p className="text-[12.5px] text-slate mt-0.5">
+            Meta's Conversions API. Your store also tells Meta about each sale, so it is still counted when an ad blocker stops the pixel. It only runs for visitors who accepted marketing cookies, customer details are hashed before they are sent, and Meta counts each sale once.
+          </p>
+        </div>
+        {status && <Badge color={status.enabled ? 'green' : 'gray'} size="sm">{status.enabled ? (testing ? 'On (test mode)' : 'On') : 'Off'}</Badge>}
+      </div>
+
+      {loadError && (
+        <div role="alert" className="flex items-center justify-between gap-3 bg-error-bg border border-bone rounded-[10px] px-4 py-3">
+          <p className="text-[12px] text-error">{loadError}</p>
+          <Button variant="outline" onClick={load}>Retry</Button>
+        </div>
+      )}
+
+      {!hasPixelId && <p className="text-[12px] text-error">Add and save your Facebook Pixel ID above first. This needs the same pixel.</p>}
+
+      {status && (
+        <>
+          <ol className="m-0 pl-4 text-[12px] text-slate leading-[1.6]">
+            <li>In Meta Events Manager, open your pixel, then Settings → Conversions API → Generate access token.</li>
+            <li>Paste the token below and save it.</li>
+            <li>Optional: paste the Test events code first, place a test order, and check it shows in the Test events tab. Then clear the code and switch it on for real.</li>
+          </ol>
+
+          <div>
+            <label htmlFor="capi-token" className="text-xs font-medium text-graphite mb-[5px] block">Access token</label>
+            <PasswordField
+              id="capi-token"
+              value={token}
+              onChange={e => setToken(e.target.value)}
+              autoComplete="off"
+              placeholder={status.hasToken ? `Saved (ends in ${status.tokenLast4 ?? '····'}). Paste a new one to replace it.` : 'Paste the access token from Events Manager'}
+              className="w-full px-3 py-2 text-[13px] border border-bone rounded-lg outline-none text-charcoal bg-white"
+            />
+          </div>
+          <Input label="Test events code (optional)" value={testCode} onChange={e => setTestCode(e.target.value)} placeholder="TEST12345" maxLength={40} />
+
+          {message && <p role={message.kind === 'error' ? 'alert' : 'status'} className={`text-[12px] ${message.kind === 'error' ? 'text-error' : 'text-success'}`}>{message.text}</p>}
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              loading={busy === 'save'}
+              disabled={busy !== null || (!token.trim() && testCode.trim() === (status.testEventCode ?? ''))}
+              onClick={() => void run('save', () => apiSaveMetaCapi(storeId, { ...(token.trim() ? { accessToken: token.trim() } : {}), testEventCode: testCode.trim() }), 'Saved.')}
+            >Save</Button>
+            <Button
+              variant="outline"
+              loading={busy === 'toggle'}
+              disabled={busy !== null || (!status.enabled && (!status.hasToken || !hasPixelId))}
+              onClick={() => void run('toggle', () => apiSaveMetaCapi(storeId, { enabled: !status.enabled }), status.enabled ? 'Switched off.' : 'Switched on.')}
+            >{status.enabled ? 'Switch off' : 'Switch on'}</Button>
+            {status.hasToken && (
+              <Button variant="outline" loading={busy === 'clear'} disabled={busy !== null} onClick={() => void run('clear', () => apiClearMetaCapi(storeId), 'Token removed and switched off.')}>Remove token</Button>
+            )}
+          </div>
+
+          {status.enabled && (
+            <p className="text-[12px] text-slate">
+              Last 7 days: {status.last7Days.sent} sent{status.last7Days.failed > 0 ? `, ${status.last7Days.failed} failed` : ''}.
+              {status.lastError ? ` Last error: ${status.lastError}` : ''}
+              {testing ? ' Test mode is on: these sales only show in the Test events tab until you clear the code.' : ''}
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

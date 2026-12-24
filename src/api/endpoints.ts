@@ -594,6 +594,8 @@ export const ENDPOINTS = {
   TRACKING_PIXELS: {
     SETTINGS: (storeId: string) => `/api/tracking-pixels/${storeId}`,
     PUBLIC:   (storeId: string) => `/api/tracking-pixels/${storeId}/public`,
+    META_CAPI: (storeId: string) => `/api/tracking-pixels/${storeId}/meta-capi`,
+    META_CAPI_PURCHASE: (storeId: string) => `/api/tracking-pixels/${storeId}/meta-capi/purchase`,
   },
 
   // ── AUTOMATIC DISCOUNTS ───────────────────────────────────────────────────

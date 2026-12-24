@@ -105,6 +105,7 @@ export function placedPixelParams(orders: {
     currency: tot.currency,
     ...(items.length ? { items, numItems } : {}),
     transactionId: orders.map(o => o.orderNumber || o.orderId).join(','),
+    orderIds: orders.map(o => o.orderId),
   };
 }
 

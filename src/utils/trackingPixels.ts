@@ -15,6 +15,8 @@ export interface TrackingPixelIds {
   googleAdsId:               string | null;
   googleAdsConversionLabel: string | null;
   tiktokPixelId:             string | null;
+  /** The seller also reports purchases from our server (Meta Conversions API). Just a switch: no secret is in it. */
+  metaCapi?:                 boolean;
 }
 
 export type PixelEventName = 'PageView' | 'ViewContent' | 'AddToCart' | 'InitiateCheckout' | 'Purchase';
@@ -37,6 +39,8 @@ export interface PixelEventParams {
   items?:       PixelItem[];
   /** Purchase: the order number(s), so Google Analytics can de-duplicate a reloaded confirmation page. */
   transactionId?: string;
+  /** Purchase: the placed order ids, so our server can report the same sale to Meta (Conversions API). */
+  orderIds?: string[];
 }
 
 declare global {
@@ -91,6 +95,8 @@ export function sanitizePixelIds(settings: TrackingPixelIds): TrackingPixelIds {
 }
 
 let activeSettings: TrackingPixelIds | null = null;
+let activeStoreId: string | null = null;
+let activeMetaCapi = false;
 let activeConsent: CookieConsentCategories = { analytics: true, marketing: true };
 // Which Google ids have been configured on the loaded gtag.js (it can be loaded for analytics first, ads later).
 const gtagConfigured = { analytics: false, ads: false };
@@ -104,11 +110,13 @@ const gtagConfigured = { analytics: false, ads: false };
  *  was not allowed yet (visitor first accepted analytics only) is loaded the
  *  moment its category is accepted later. Does not itself fire PageView;
  *  call `trackPixelEvent('PageView')` right after this returns. */
-export function loadPixelScripts(rawSettings: TrackingPixelIds, consent: CookieConsentCategories = { analytics: true, marketing: true }): void {
+export function loadPixelScripts(rawSettings: TrackingPixelIds, consent: CookieConsentCategories = { analytics: true, marketing: true }, storeId?: string): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const settings = sanitizePixelIds(rawSettings);
   activeSettings = settings;
   activeConsent = consent;
+  activeStoreId = storeId ?? activeStoreId;
+  activeMetaCapi = rawSettings.metaCapi === true;
 
   if (consent.marketing && settings.facebookPixelId) {
     injectFacebookPixel(settings.facebookPixelId);
@@ -200,6 +208,26 @@ const FB_EVENT: Record<PixelEventName, string> = { PageView: 'PageView', ViewCon
 const GA_EVENT: Record<PixelEventName, string> = { PageView: 'page_view', ViewContent: 'view_item', AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout', Purchase: 'purchase' };
 const TT_EVENT: Record<Exclude<PixelEventName, 'PageView'>, string> = { ViewContent: 'ViewContent', AddToCart: 'AddToCart', InitiateCheckout: 'InitiateCheckout', Purchase: 'CompletePayment' };
 
+function readCookie(name: string): string | undefined {
+  try { return document.cookie.split('; ').find(c => c.startsWith(name + '='))?.slice(name.length + 1); } catch { return undefined; }
+}
+
+/** Meta Conversions API: tell our server about this purchase too, so it is still counted when an ad blocker stops the pixel.
+ *  Runs only where the browser pixel itself ran (the visitor accepted marketing cookies) and the seller switched it on;
+ *  once per order on this device. The server reads amounts and customer details from the order, never from here. */
+function reportServerPurchase(params: PixelEventParams): void {
+  if (!activeMetaCapi || !activeStoreId || !activeConsent.marketing || !params.transactionId || !params.orderIds?.length) return;
+  const key = 'sx:capi:' + params.transactionId;
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* storage blocked: the server still accepts each order only once */ }
+  const storeId = activeStoreId;
+  void import('@/api/services/trackingPixels')
+    .then(m => m.apiReportMetaPurchase(storeId, {
+      orderIds: params.orderIds ?? [], eventId: params.transactionId ?? '', sourceUrl: window.location.href,
+      fbp: readCookie('_fbp'), fbc: readCookie('_fbc'),
+    }))
+    .catch(() => { /* reporting must never disturb the order confirmation page */ });
+}
+
 /** Fires a real event on every ad platform the seller has connected an id
  *  for; a no-op on any platform whose script never loaded (id not set, or
  *  `loadPixelScripts` hasn't run yet on this page). */
@@ -209,7 +237,8 @@ export function trackPixelEvent(eventName: PixelEventName, params: PixelEventPar
   const ids = params.items?.map(i => i.id) ?? params.contentIds;
 
   if (window.fbq) {
-    window.fbq('track', FB_EVENT[eventName], {
+    // The event id is what lets Meta count a purchase once when our server reports the same sale (Conversions API).
+    const fbParams = {
       value: params.value,
       currency: params.currency,
       content_ids: ids,
@@ -217,7 +246,10 @@ export function trackPixelEvent(eventName: PixelEventName, params: PixelEventPar
       content_name: params.contentName,
       num_items: params.numItems,
       contents: params.items?.map(i => ({ id: i.id, quantity: i.quantity ?? 1, item_price: i.price })),
-    });
+    };
+    if (eventName === 'Purchase' && params.transactionId) window.fbq('track', FB_EVENT[eventName], fbParams, { eventID: params.transactionId });
+    else window.fbq('track', FB_EVENT[eventName], fbParams);
+    if (eventName === 'Purchase') reportServerPurchase(params);
   }
 
   if (window.gtag) {

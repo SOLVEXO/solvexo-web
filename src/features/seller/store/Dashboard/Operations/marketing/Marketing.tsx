@@ -17,6 +17,7 @@ import {
   type EmailCampaign, type EmailCampaignAudience, type EmailCampaignStatus,
 } from '@/api/services/emailCampaigns';
 import { EmailCampaignTestModal } from './EmailCampaignTestModal';
+import { MetaCapiCard } from './MetaCapiCard';
 import { EmailCampaignReportModal } from './EmailCampaignReportModal';
 import { EmailCampaignEditor } from './EmailCampaignEditor';
 import { MarketingAutomations } from './MarketingAutomations';
@@ -1040,6 +1041,8 @@ export function StoreMarketing() {
                 </div>
               </div>
             )}
+
+            {pixelSettings && <MetaCapiCard storeId={storeId} hasPixelId={!!pixelSettings.facebookPixelId?.trim()} />}
           </div>
         )}
 

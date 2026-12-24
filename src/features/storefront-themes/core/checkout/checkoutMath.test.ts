@@ -99,6 +99,7 @@ describe('placedPixelParams (the Purchase event sent to ad pixels)', () => {
     expect(p.items?.map(i => i.id)).toEqual(['p1', 'p2']);
     expect(p.numItems).toBe(3);
     expect(p.transactionId).toBe('N1,o2');
+    expect(p.orderIds).toEqual(['o1', 'o2']); // our server looks the orders up by id to report the same sale to Meta
   });
   it('still reports the value when the items are not known', () => {
     const p = placedPixelParams([{ orderId: 'o9', currency: 'USD', summary: { total: 10 } }]);
