@@ -1560,6 +1560,12 @@ export const ENDPOINTS = {
     LIST: (storeId: string) => `/api/stores/${storeId}/markets`,
     ONE:  (storeId: string, marketId: string) => `/api/stores/${storeId}/markets/${marketId}`,
   },
+  /** Fixed per-product prices of a market (Shopify "Products & prices" of a market). */
+  MARKET_PRICING_SELLER: {
+    FOR_MARKET: (storeId: string, marketId: string) => `/api/stores/${storeId}/market-pricing/markets/${marketId}`,
+    SET:        (storeId: string, marketId: string) => `/api/stores/${storeId}/market-pricing/markets/${marketId}/prices`,
+    REMOVE:     (storeId: string, marketId: string, priceId: string) => `/api/stores/${storeId}/market-pricing/markets/${marketId}/prices/${priceId}`,
+  },
   STORE_TEXT_TRANSLATIONS: {
     SOURCES: (storeId: string) => `/api/store-text-translations/${storeId}/sources`,
     LOCALE:  (storeId: string, locale: string) => `/api/store-text-translations/${storeId}/${locale}`,

@@ -11,6 +11,7 @@ import {
 } from '@/utils/marketPricing';
 import type { SellerMarket, SellerMarketPayload } from '@/api/services/marketsSeller';
 import { SearchableMultiSelect } from './SearchableMultiSelect';
+import { MarketProductPrices } from './MarketProductPrices';
 
 const COUNTRY_MULTI = COUNTRY_OPTIONS.map(c => ({ value: c.code, label: c.name }));
 const LANGUAGE_MULTI = LANGUAGE_OPTIONS.map(l => ({ value: l.code, label: l.name }));
@@ -29,6 +30,7 @@ const ROUNDING_RULES: { value: MarketRoundingRule; label: string }[] = [
 ];
 
 interface Props {
+  storeId: string;
   market: SellerMarket | null; // null = create
   currencies: string[];
   storeCurrency: string;
@@ -41,7 +43,7 @@ interface Props {
 
 const numOrEmpty = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v));
 
-export function MarketEditorModal({ market, currencies, storeCurrency, storeLanguage = 'en', onClose, onSave }: Props) {
+export function MarketEditorModal({ storeId, market, currencies, storeCurrency, storeLanguage = 'en', onClose, onSave }: Props) {
   const [name, setName] = useState(market?.name ?? '');
   const [countries, setCountries] = useState<string[]>(market?.countries ?? []);
   const [currency, setCurrency] = useState(market?.currency ?? currencies.find(c => c !== storeCurrency) ?? currencies[0] ?? 'USD');
@@ -188,9 +190,6 @@ export function MarketEditorModal({ market, currencies, storeCurrency, storeLang
           <Select label="Pricing rule" value={ruleType} onChange={e => setRuleType(e.target.value as MarketPricingType)}>
             {PRICING_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
           </Select>
-          {(ruleType === 'manual' || ruleType === 'fixed') && (
-            <p className="text-[11.5px] text-slate">Per-product market prices are not available yet, so this behaves like Automatic for now.</p>
-          )}
           <div className="grid gap-4 sm:grid-cols-2">
             {ruleType === 'percentage' && (
               <Input label="Adjustment (%)" type="number" inputMode="decimal" value={pct} onChange={e => setPct(e.target.value)} error={show('pct')} placeholder="e.g. 5" />
@@ -224,6 +223,12 @@ export function MarketEditorModal({ market, currencies, storeCurrency, storeLang
               : <p>A product priced <b>1000 {storeCurrency}</b> would show as about <b>{example.toFixed(decimals)} {currency}</b> to buyers paying in {currency}.</p>}
           </div>
         </section>
+
+        {market ? (
+          <MarketProductPrices storeId={storeId} marketId={market._id} currency={market.currency} />
+        ) : (
+          <p className="m-0 rounded-xl border border-dashed border-bone px-4 py-3 text-[12px] text-slate">Save the market first, then open it again to set exact prices for individual products.</p>
+        )}
 
         {error && <p role="alert" className="flex items-start gap-1.5 text-[12.5px] text-error"><AlertCircle size={14} className="mt-0.5 shrink-0" /> {error}</p>}
       </div>

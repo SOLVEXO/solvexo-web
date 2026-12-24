@@ -150,6 +150,7 @@ export function MarketsSettings({ embedded = false }: { embedded?: boolean }) {
       {editing && (
         <MarketEditorModal
           key={editing === 'new' ? 'new' : editing._id}
+          storeId={storeId}
           market={editing === 'new' ? null : editing}
           currencies={currencies.length ? currencies : ['USD']}
           storeCurrency={store?.baseCurrency ?? 'USD'}

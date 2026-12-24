@@ -59,6 +59,28 @@ export function apiDeleteSellerMarket(storeId: string, marketId: string) {
   return client.delete<never, { success: boolean; message?: string }>(ENDPOINTS.MARKETS_SELLER.ONE(storeId, marketId));
 }
 
+/** One fixed price of a product (or one of its variants) in a market, in the MARKET's currency. */
+export interface SellerMarketPrice {
+  id: string;
+  productId: string;
+  variantId: string | null;
+  productName: string;
+  image: string | null;
+  variantLabel: string | null;
+  fixedPrice: number;
+  compareAtPrice: number | null;
+  currency: string;
+}
+export function apiListMarketPrices(storeId: string, marketId: string) {
+  return client.get<never, ApiResponse<SellerMarketPrice[]>>(ENDPOINTS.MARKET_PRICING_SELLER.FOR_MARKET(storeId, marketId));
+}
+export function apiSetMarketPrice(storeId: string, marketId: string, body: { productId: string; variantId?: string | null; fixedPrice: number; compareAtPrice?: number | null }) {
+  return client.put<never, ApiResponse<unknown>>(ENDPOINTS.MARKET_PRICING_SELLER.SET(storeId, marketId), body);
+}
+export function apiRemoveMarketPrice(storeId: string, marketId: string, priceId: string) {
+  return client.delete<never, { success: boolean; message?: string }>(ENDPOINTS.MARKET_PRICING_SELLER.REMOVE(storeId, marketId, priceId));
+}
+
 /** Languages with no bundled UI text get their buttons/labels translated the first time they are asked for; asking right
  *  after a market is saved means buyers find them ready. Best effort: a failure here changes nothing for the seller. */
 export function apiWarmUiLocales(languages: string[]): void {
