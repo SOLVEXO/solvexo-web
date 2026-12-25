@@ -3,7 +3,7 @@ import { useRouteTabs } from '@/hooks/useRouteTabs';
 import { NoTabAccess } from '@/components/comman/ui/NoTabAccess';
 import { Navigate, useParams } from 'react-router-dom';
 import { FEATURES } from '@/constants/features';
-import { Mail, ShoppingCart, Handshake, Trash2, Plus, Target, Zap, type LucideIcon } from 'lucide-react';
+import { Mail, ShoppingCart, Handshake, Trash2, Plus, Target, Workflow, Zap, type LucideIcon } from 'lucide-react';
 import { StorePageHeader, useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { EmptyState, SkeletonBox, Modal, Button, PlanFeatureLock, Select, DateTimeField } from '@/components/comman/ui';
 import { currencySymbol } from '@/utils/currency';
@@ -21,6 +21,7 @@ import { MetaCapiCard } from './MetaCapiCard';
 import { EmailCampaignReportModal } from './EmailCampaignReportModal';
 import { EmailCampaignEditor } from './EmailCampaignEditor';
 import { MarketingAutomations } from './MarketingAutomations';
+import { MarketingFlows } from './MarketingFlows';
 import { AbandonedCartExtras } from './AbandonedCartExtras';
 import {
   apiGetAffiliateProgram, apiUpdateAffiliateProgram, apiGetAffiliateStats, apiListAffiliateReferrals,
@@ -37,11 +38,12 @@ import {
 // backend endpoints. Removed here to stop maintaining two copies of the
 // same feature; the dedicated pages are untouched and still fully wired.
 
-type Tab = 'email' | 'automations' | 'cart' | 'affiliate' | 'pixels';
+type Tab = 'email' | 'automations' | 'flows' | 'cart' | 'affiliate' | 'pixels';
 
 const TABS: { id: Tab; label: string; Icon: LucideIcon }[] = [
   { id: 'email',     label: 'Email Campaigns', Icon: Mail         },
   { id: 'automations', label: 'Automations',   Icon: Zap          },
+  { id: 'flows',     label: 'Flows',           Icon: Workflow     },
   { id: 'cart',      label: 'Abandoned Cart',  Icon: ShoppingCart },
   // Hidden via FEATURES.affiliates (not built-in on Shopify) — to become an installable App later; code/data kept.
   ...(FEATURES.affiliates ? [{ id: 'affiliate' as Tab, label: 'Affiliate', Icon: Handshake }] : []),
@@ -171,7 +173,7 @@ export function StoreMarketing() {
   const { tab: rawTab } = useParams<{ tab?: string }>();
   const MARKETING_PERMS: Record<string, string[]> = {
     email: ['marketing.manage'],
-    automations: ['marketing.manage'], cart: ['marketing.manage'], affiliate: ['marketing.manage'], pixels: ['settings.pixels.manage'],
+    automations: ['marketing.manage'], flows: ['marketing.manage'], cart: ['marketing.manage'], affiliate: ['marketing.manage'], pixels: ['settings.pixels.manage'],
   };
   const { visibleTabs, activeTab, openTab, redirectTo, blocked } = useRouteTabs({
     tabs: TABS.map(t => ({ id: t.id, label: t.label })), base: 'marketing', permissions: MARKETING_PERMS,
@@ -787,6 +789,13 @@ export function StoreMarketing() {
         )}
 
         {tab === 'automations' && <MarketingAutomations storeId={storeId} emailFeature={emailFeature} />}
+
+        {tab === 'flows' && (
+          !entitlementsLoaded ? <SkeletonBox height={280} rounded="10px" />
+            : emailFeature && !emailFeature.allowed
+              ? <PlanFeatureLock label="Email flows" description="Build your own multi-step email sequences that start when someone subscribes or orders." requiredPlan={emailFeature.requiredPlan} />
+              : <MarketingFlows storeId={storeId} />
+        )}
 
         {schedulingCampaign && (
           <EmailCampaignScheduleModal

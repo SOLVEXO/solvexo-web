@@ -155,6 +155,14 @@ export const ENDPOINTS = {
     BACK_IN_STOCK: '/api/marketing-automations/back-in-stock',
   },
 
+  // ── MARKETING FLOWS (seller-built multi-step email flows) ───────────────────
+  MARKETING_FLOWS: {
+    LIST:   (storeId: string) => `/api/marketing-flows/${storeId}`,
+    ONE:    (storeId: string, id: string) => `/api/marketing-flows/${storeId}/${id}`,
+    STATUS: (storeId: string, id: string) => `/api/marketing-flows/${storeId}/${id}/status`,
+    TEST:   (storeId: string, id: string) => `/api/marketing-flows/${storeId}/${id}/test`,
+  },
+
   // ── CONTENT MODERATION (Admin) ──────────────────────────────────────────────
   MODERATION: {
     STATS:   '/api/admin/moderation/stats',
