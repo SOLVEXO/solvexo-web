@@ -602,6 +602,13 @@ function PaymentIntegrationCard({ integration, storeId, onChanged }: {
         <PaymentStatusPill integration={integration} />
       </div>
 
+      {integration.available !== false && integration.catalog?.warning && (
+        <p className="flex items-start gap-1.5 text-[12px] leading-[1.5] text-slate bg-cream rounded-[8px] px-3 py-2 mb-3" role="note">
+          <AlertTriangle size={13} className="shrink-0 mt-[2px]" />
+          <span>{integration.catalog.warning}</span>
+        </p>
+      )}
+
       {integration.available === false ? (
         <p className="flex items-start gap-1.5 text-[12.5px] text-slate" role="status">
           <AlertTriangle size={13} className="shrink-0 mt-[2px]" />

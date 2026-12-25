@@ -20,6 +20,10 @@ export interface GatewayCatalogView {
   webhookSecretLabel: string | null;
   webhookHelp: string | null;
   refunds: 'api' | 'manual';
+  /** False = the gateway never tells us the paid amount (PayFast): the order gets a note to check it in the gateway account. */
+  amountVerified?: boolean;
+  /** A plain-language caution to show next to the gateway (null/absent = none). */
+  warning?: string | null;
   currencies: '*' | string[];
   /** The currency buyers are charged in through this gateway for THIS store. */
   chargeCurrency: string;
