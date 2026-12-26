@@ -34,6 +34,8 @@ export interface CheckoutItem {
   couponDiscountUSD?:      number;
   campaignId?:             string | null;
   campaignDiscountUSD?:    number;
+  /** Automatic (no-code) discount taken off this line, same unit as `totalPrice`. */
+  autoDiscountUSD?:        number;
 }
 
 export interface Checkout {
@@ -58,6 +60,8 @@ export interface Checkout {
   storeCreditApplied?: boolean;
   storeCreditDiscountTotalUSD?: number;
   campaignDiscountTotalUSD?: number;
+  /** Sum of the automatic (no-code) discounts already taken off `subtotal`, in the checkout currency. */
+  autoDiscountTotalUSD?: number;
   totalAmount:       number;
   status:            string;
   expiredAt:         string;

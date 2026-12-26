@@ -44,6 +44,17 @@ describe('reconcileSummary', () => {
   it('shows an adjustment when there is no tax to absorb the difference', () => {
     expect(reconcileSummary({ ...base, tax: 0, total: 105 })).toEqual({ tax: 0, adjustment: -5 });
   });
+  it('knows the automatic discount, so it is neither an adjustment nor taken out of tax', () => {
+    // subtotal is shown BEFORE the automatic discount (20); the server total already has it taken off.
+    const withAuto = { ...base, subtotal: base.subtotal, autoDiscount: 20, total: base.total - 20 };
+    expect(reconcileSummary(withAuto)).toEqual({ tax: 8, adjustment: 0 });
+    // a store with no tax gets the same answer
+    expect(reconcileSummary({ ...withAuto, tax: 0, total: base.total - 8 - 20 })).toEqual({ tax: 0, adjustment: 0 });
+  });
+  it('without the new field an automatic discount used to be wrongly taken out of tax', () => {
+    const r = reconcileSummary({ ...base, total: base.total - 5 });
+    expect(r.tax).toBe(3);
+  });
   it('shows an adjustment instead of a negative tax', () => {
     const r = reconcileSummary({ ...base, total: 90 });
     expect(r.tax).toBe(8);

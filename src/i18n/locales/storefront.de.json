@@ -308,6 +308,7 @@
     "apartment": "Wohnung, Etage usw. (optional)",
     "applied": "angewendet",
     "apply": "Anwenden",
+    "automaticDiscount": "Automatischer Rabatt",
     "backToCart": "Zurück zum Warenkorb",
     "backToCheckout": "Zurück zur Kasse",
     "businessDays": "{{count}} Werktage",

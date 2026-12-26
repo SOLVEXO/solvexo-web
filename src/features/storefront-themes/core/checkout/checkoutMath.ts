@@ -21,6 +21,8 @@ export interface SummaryInput {
   coupon: number;
   giftCard: number;
   storeCredit: number;
+  /** Automatic discount already taken off the items; `subtotal` here is the price BEFORE it. Optional (older callers pass none). */
+  autoDiscount?: number;
   /** The backend-authoritative total (kept in sync by every apply / remove / shipping response). */
   total: number;
 }
@@ -39,7 +41,7 @@ export interface SummaryRows {
  */
 export function reconcileSummary(s: SummaryInput): SummaryRows {
   const unit = 1 / 10 ** getCurrencyDecimals(s.currency);
-  const expected = s.subtotal + s.shipping + s.tax - s.coupon - s.giftCard - s.storeCredit;
+  const expected = s.subtotal + s.shipping + s.tax - s.coupon - s.giftCard - s.storeCredit - (s.autoDiscount ?? 0);
   const residual = roundMoney(s.total - expected, s.currency);
   if (Math.abs(residual) < unit - 1e-9) return { tax: s.tax, adjustment: 0 };
   if (s.tax > 0 && s.tax + residual >= 0) return { tax: roundMoney(s.tax + residual, s.currency), adjustment: 0 };

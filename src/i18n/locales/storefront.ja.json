@@ -307,6 +307,7 @@
     "apartment": "マンション名・部屋番号など(任意)",
     "applied": "適用済み",
     "apply": "適用",
+    "automaticDiscount": "自動割引",
     "backToCart": "カートに戻る",
     "backToCheckout": "チェックアウトに戻る",
     "businessDays": "{{count}}営業日",

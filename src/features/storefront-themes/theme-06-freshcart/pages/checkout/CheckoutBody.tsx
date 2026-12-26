@@ -134,17 +134,19 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
   };
   const preorderNotes = checkoutPreorderNotes(items);
   const lines: SummaryLine[] = checkout
-    ? checkout.items.map(i => ({ key: i.variantId, name: i.name, quantity: i.quantity, amount: convertTo(i.totalPrice, i.currency, currency), image: i.image, note: preorderNotes.get(i.variantId) ?? null }))
+    ? checkout.items.map(i => ({ key: i.variantId, name: i.name, quantity: i.quantity, amount: convertTo(i.totalPrice + (i.autoDiscountUSD ?? 0), i.currency, currency), image: i.image, note: preorderNotes.get(i.variantId) ?? null }))
     : items.map(i => ({ key: i.productVariantId, name: i.name, quantity: i.quantity, amount: estimateOf(i), image: lineImage(i), note: preorderNotes.get(i.productVariantId) ?? null }));
   const itemCount = items.reduce((n, i) => n + i.quantity, 0);
-  const subtotal = checkout ? checkout.subtotal : items.reduce((s, i) => s + estimateOf(i), 0);
+  // Items are priced after the store's automatic discount; the summary shows the price before it plus a discount row.
+  const autoDiscount = checkout?.autoDiscountTotalUSD ?? 0;
+  const subtotal = checkout ? checkout.subtotal + autoDiscount : items.reduce((s, i) => s + estimateOf(i), 0);
   const coupon = checkout?.couponDiscountUSD ?? 0;
   const giftCard = checkout?.giftCardDiscountUSD ?? 0;
   const storeCredit = checkout?.storeCreditDiscountTotalUSD ?? 0;
   const shippingFee = checkout?.shippingFee ?? 0;
   const total = checkout ? checkout.totalAmount : subtotal;
   const rows = checkout
-    ? reconcileSummary({ currency, subtotal, shipping: isDigital ? 0 : shippingFee, tax: checkout.taxAmount ?? 0, coupon, giftCard, storeCredit, total })
+    ? reconcileSummary({ currency, subtotal, shipping: isDigital ? 0 : shippingFee, tax: checkout.taxAmount ?? 0, coupon, giftCard, storeCredit, autoDiscount, total })
     : { tax: 0, adjustment: 0 };
   const shippingText = isDigital ? null : checkout ? (shippingFee === 0 ? ts('checkout.free', 'Free') : moneyText(shippingFee, currency)) : ts('checkout.calculatedNext', 'Calculated next');
 
@@ -207,7 +209,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
           <OrderSummary
             currency={currency} lines={lines} itemCount={itemCount} storeName={storeName} subtotal={subtotal} shippingText={shippingText}
             tax={rows.tax} includedTax={summary?.includedTaxAmount ?? 0} coupon={coupon} giftCard={giftCard} storeCredit={storeCredit}
-            adjustment={rows.adjustment} total={total} estimate={!checkout}
+            autoDiscount={autoDiscount} adjustment={rows.adjustment} total={total} estimate={!checkout}
           >
             {checkout && cf.show('discountBox') ? <DiscountPanel checkout={checkout} discounts={discounts} credit={credit} currency={currency} storeCreditShown={storeCredit} /> : null}
           </OrderSummary>

@@ -309,6 +309,7 @@
     "apartment": "Apartamento, piso, etc. (opcional)",
     "applied": "aplicado",
     "apply": "Aplicar",
+    "automaticDiscount": "Descuento automático",
     "backToCart": "Volver al carrito",
     "backToCheckout": "Volver al pago",
     "businessDays": "{{count}} días hábiles",

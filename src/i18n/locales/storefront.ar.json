@@ -312,6 +312,7 @@
     "apartment": "شقة، جناح، إلخ (اختياري)",
     "applied": "تم التطبيق",
     "apply": "تطبيق",
+    "automaticDiscount": "خصم تلقائي",
     "backToCart": "العودة إلى السلة",
     "backToCheckout": "العودة إلى الدفع",
     "businessDays": "{{count}} أيام عمل",

@@ -307,6 +307,7 @@
     "apartment": "아파트, 동·호수 등(선택)",
     "applied": "적용됨",
     "apply": "적용",
+    "automaticDiscount": "자동 할인",
     "backToCart": "장바구니로 돌아가기",
     "backToCheckout": "결제로 돌아가기",
     "businessDays": "영업일 {{count}}일",

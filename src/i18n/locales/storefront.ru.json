@@ -310,6 +310,7 @@
     "apartment": "Квартира, офис и т. д. (необязательно)",
     "applied": "применено",
     "apply": "Применить",
+    "automaticDiscount": "Автоматическая скидка",
     "backToCart": "Назад в корзину",
     "backToCheckout": "Назад к оформлению заказа",
     "businessDays": "Рабочих дней: {{count}}",

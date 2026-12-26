@@ -308,6 +308,7 @@
     "apartment": "Lägenhet, våning m.m. (valfritt)",
     "applied": "tillämpad",
     "apply": "Tillämpa",
+    "automaticDiscount": "Automatisk rabatt",
     "backToCart": "Tillbaka till varukorgen",
     "backToCheckout": "Tillbaka till kassan",
     "businessDays": "{{count}} arbetsdagar",

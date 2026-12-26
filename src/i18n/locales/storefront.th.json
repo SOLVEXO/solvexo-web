@@ -307,6 +307,7 @@
     "apartment": "อพาร์ตเมนต์ ห้อง ฯลฯ (ไม่บังคับ)",
     "applied": "ใช้แล้ว",
     "apply": "ใช้",
+    "automaticDiscount": "ส่วนลดอัตโนมัติ",
     "backToCart": "กลับไปที่ตะกร้า",
     "backToCheckout": "กลับไปที่การชำระเงิน",
     "businessDays": "{{count}} วันทำการ",
