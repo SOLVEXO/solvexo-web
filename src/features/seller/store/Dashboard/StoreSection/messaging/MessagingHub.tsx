@@ -33,24 +33,32 @@ export default function MessagingHub() {
 }
 
 function MessagingBody({ storeId }: { storeId: string }) {
-  const [channel, setChannel] = useUrlTab<Channel>('whatsapp', { param: 'channel', allowed: ['whatsapp', 'sms'], clear: ['tab'] });
+  const [urlChannel, setChannel] = useUrlTab<Channel>('whatsapp', { param: 'channel', allowed: ['whatsapp', 'sms'], clear: ['tab'] });
   const [rawTab, setTab] = useUrlTab('campaigns');
+  // One cheap request PER channel tells us which channels the platform has switched on (SMS and WhatsApp are switched separately).
+  const waProbe = useApi<unknown>(`/api/messaging/${storeId}/consents?channel=whatsapp&limit=1`);
+  const smsProbe = useApi<unknown>(`/api/messaging/${storeId}/consents?channel=sms&limit=1`);
+  const off = (e: unknown) => !!e && /not available yet/i.test(errorMessage(e));
+  const waOff = off(waProbe.error);
+  const smsOff = off(smsProbe.error);
+  const channels = CHANNELS.filter((c) => (c.id === 'whatsapp' ? !waOff : !smsOff));
+  const channel: Channel = (channels.some((c) => c.id === urlChannel) ? urlChannel : (channels[0]?.id as Channel | undefined)) ?? urlChannel;
   // A tab that does not exist for this channel (e.g. ?channel=sms&tab=templates) falls back to Campaigns.
   const tab = (channel === 'whatsapp' ? WA_TABS : SMS_TABS).some((t) => t.id === rawTab) ? rawTab : 'campaigns';
   const changeChannel = useCallback((id: string) => setChannel(id as Channel), [setChannel]);
   const changeTab = useCallback((id: string) => setTab(id), [setTab]);
-  // One cheap request tells us whether the feature is switched on for the platform.
-  const probe = useApi<unknown>(`/api/messaging/${storeId}/consents?channel=whatsapp&limit=1`);
-  const message = probe.error ? errorMessage(probe.error) : '';
-  const notAvailable = /not available yet/i.test(message);
+  // Another kind of failure (not a platform switch): show it with a retry, but only when the channel in view is the one that failed.
+  const activeProbe = channel === 'whatsapp' ? waProbe : smsProbe;
+  const message = activeProbe.error && !off(activeProbe.error) ? errorMessage(activeProbe.error) : '';
+  const notAvailable = waOff && smsOff;
 
   return (
     <>
         {notAvailable ? <EmptyState icon={<MessageSquareOff size={22} />} title="Not available yet" description="WhatsApp and SMS campaigns are not switched on for the platform yet. We will let you know when they are." />
-          : probe.error ? <ErrorLine message={message} onRetry={probe.reload} />
+          : message ? <ErrorLine message={message} onRetry={activeProbe.reload} />
           : (
             <>
-              <TabBar tabs={CHANNELS} active={channel} onChange={changeChannel} />
+              {channels.length > 1 && <TabBar tabs={channels} active={channel} onChange={changeChannel} />}
               <TabBar tabs={channel === 'whatsapp' ? WA_TABS : SMS_TABS} active={tab} onChange={changeTab} />
               {tab === 'campaigns' && <CampaignsTab key={channel} storeId={storeId} channel={channel} />}
               {tab === 'contacts' && <ContactsTab key={channel} storeId={storeId} channel={channel} />}

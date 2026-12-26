@@ -200,7 +200,7 @@ function EmailForm({ p, ctx }: { p: Props; ctx: BlockCtx }) {
     <form onSubmit={submit} style={{ display: 'flex', flexDirection: stack ? 'column' : 'row', flexWrap: stack ? undefined : 'wrap', gap: 8 }}>
       <label style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }} htmlFor={`cp-em-${ctx.campaignId}`}>Email address</label>
       <input id={`cp-em-${ctx.campaignId}`} type="email" required autoComplete="email" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={String(p.placeholder ?? 'Your email address')}
-        style={{ flex: '1 1 180px', minWidth: 0, padding: '12px 14px', fontSize: 16, borderRadius: radius, border: '1px solid rgba(0,0,0,.18)', background: resolveColor(p.inputBg, ctx.t, '#ffffff'), color: resolveColor(p.inputColor, ctx.t, '#111827'), fontFamily: 'inherit' }} />
+        style={{ flex: stack ? '0 0 auto' : '1 1 180px', width: stack ? '100%' : undefined, boxSizing: 'border-box', minWidth: 0, padding: '12px 14px', fontSize: 16, borderRadius: radius, border: '1px solid rgba(0,0,0,.18)', background: resolveColor(p.inputBg, ctx.t, '#ffffff'), color: resolveColor(p.inputColor, ctx.t, '#111827'), fontFamily: 'inherit' }} />
       <button type="submit" disabled={state === 'busy'} style={{ background: bg, color: fg, border: 0, borderRadius: radius, padding: '12px 20px', fontSize: scaled(15), fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', opacity: state === 'busy' ? 0.7 : 1 }}>
         {state === 'busy' ? '…' : String(p.buttonLabel ?? 'Subscribe')}
       </button>

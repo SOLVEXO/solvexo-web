@@ -640,7 +640,7 @@ export function StoreMarketing() {
                               {item.customerEmail && <p className="text-slate text-[11px]">{item.customerEmail}</p>}
                             </td>
                             <td className="px-3.5 py-2.5 text-charcoal">{item.itemCount}</td>
-                            <td className="px-3.5 py-2.5 text-charcoal">{currencySymbol(item.currency)}{' '}{item.cartValue.toFixed(2)}</td>
+                            <td className="px-3.5 py-2.5 text-charcoal">{currencySymbol(item.currency)}{' '}{Number(item.cartValue ?? 0).toFixed(2)}</td>
                             <td className="px-3.5 py-2.5 text-slate">{new Date(item.abandonedAt).toLocaleDateString()}</td>
                             <td className="px-3.5 py-2.5">
                               <span className="px-2.5 py-[3px] rounded-[5px] text-[11px] font-semibold" style={{ background: status.bg, color: status.color }}>
