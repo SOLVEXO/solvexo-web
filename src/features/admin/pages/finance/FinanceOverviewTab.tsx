@@ -7,6 +7,7 @@ import { AnalyticsErrorState } from '@/components/comman/analytics/AnalyticsErro
 import { ChartCardSkeleton } from '@/components/comman/analytics/AnalyticsSkeletons';
 import { formatNumber, formatBucketLabel } from '@/components/comman/analytics/format';
 import { formatMoneyCompact, currencySymbol } from '@/utils/currency';
+import { AttentionCard } from './AttentionCard';
 
 const PAYOUT_STATUSES: PayoutStatus[] = ['pending', 'processing', 'completed', 'failed'];
 
@@ -52,6 +53,7 @@ export function FinanceOverviewTab({ params }: { params: AdminFinanceParams }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <AttentionCard />
       <PlatformRevenueSection params={params} />
 
       {/* Each section fails independently — an overview-metrics error no

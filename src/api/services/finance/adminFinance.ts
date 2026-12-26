@@ -453,6 +453,21 @@ export interface AdminTransactionFeeBillsData {
   outstanding: { count: number; amountUSD: number };
   bills: TransactionFeeBillRow[];
 }
+export interface AttentionStore { storeId: string; storeName: string }
+export interface PaymentsAttentionData {
+  currency: 'USD';
+  total: number;
+  stuckPayments: { count: number; items: Array<AttentionStore & { id: string; gateway: string; amountUSD: number | null; hoursPending: number; sellerAlerted: boolean }> };
+  feeBills: { count: number; items: Array<AttentionStore & { id: string; periodKey: string; amountUSD: number; status: string; collectionMode: string; daysOld: number; retryCount: number; sellerReportedPaid: boolean; failureReason: string | null }> };
+  failedRefunds: { count: number; items: Array<AttentionStore & { id: string; paymentId: string | null; message: string; at: string }> };
+  plans: { count: number; items: Array<AttentionStore & { id: string; status: string; amountUSD: number; since: string | null; failedAttempts: number; lastError: string | null }> };
+}
+
+/** One list of money problems that need a person (stuck gateway payments, unpaid fee bills, failed refunds, past-due plans). GET /api/admin/finance/attention */
+export function apiAdminPaymentsAttention(_params: Record<string, never> = {}) {
+  return client.get<never, ApiResponse<PaymentsAttentionData>>(ENDPOINTS.FINANCE.ADMIN.ATTENTION);
+}
+
 export type FeeBillFilter = 'open' | 'awaiting_payment' | 'payment_failed' | 'invoiced' | 'paid' | 'all';
 
 export function apiAdminTransactionFeeBills(params: { status?: FeeBillFilter; page?: number; limit?: number } = {}) {

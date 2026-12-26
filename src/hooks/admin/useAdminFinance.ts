@@ -3,6 +3,7 @@ import {
   apiAdminFinanceOverview,
   apiAdminFinancePlatformRevenue,
   apiAdminTransactionFeeBills,
+  apiAdminPaymentsAttention,
   apiAdminFinanceRevenueOverTime,
   apiAdminFinanceCommissionOverTime,
   apiAdminSellerBalances,
@@ -41,6 +42,10 @@ import { useAnalyticsQuery } from '@/hooks/useAnalyticsQuery';
 
 export function useAdminTransactionFeeBills(params: { status?: 'open' | 'awaiting_payment' | 'payment_failed' | 'invoiced' | 'paid' | 'all'; page?: number; limit?: number }) {
   return useAnalyticsQuery(apiAdminTransactionFeeBills, params);
+}
+
+export function useAdminPaymentsAttention() {
+  return useAnalyticsQuery(apiAdminPaymentsAttention, {});
 }
 
 export function useAdminFinancePlatformRevenue(params: AdminFinanceParams) {
