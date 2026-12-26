@@ -8,17 +8,17 @@ import type { StaffPermission } from '@/api/services/staff';
 import { can } from '@/hooks/auth/useCan';
 import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
-import { Button, Card, EmptyState, Input, TabBar, Table } from '@/components/comman/ui';
+import { Button, Card, EmptyState, TabBar, Table } from '@/components/comman/ui';
 import type { TableColumn } from '@/components/comman/ui/Table';
 import { ErrorLine } from '../wholesale/ErrorLine';
 import { FilterValuesCard } from './FilterValuesCard';
 import { SearchBehaviourCard } from './SearchBehaviourCard';
+import { BoostsCard, type Boost } from './BoostsCard';
 import type { ValueSetting } from './valueRows';
 import { shortDate, useApi } from '../wholesale/wholesaleUtils';
 
-interface Config { synonyms: { terms: string[] }[]; pinned: { query: string; productIds: string[] }[]; filters: { key: string; enabled: boolean; label?: string }[]; sorts: { key: string; enabled: boolean }[]; showCounts: boolean; availableFields?: { key: string; name: string }[]; values?: ValueSetting[]; emptyValues?: string; availableValues?: Record<string, string[]>; outOfStock?: string; resultTypes?: string[]; predictiveTypes?: string[] }
+interface Config { synonyms: { terms: string[] }[]; boosts?: Boost[]; boostProducts?: Record<string, string>; filters: { key: string; enabled: boolean; label?: string }[]; sorts: { key: string; enabled: boolean }[]; showCounts: boolean; availableFields?: { key: string; name: string }[]; values?: ValueSetting[]; emptyValues?: string; availableValues?: Record<string, string[]>; outOfStock?: string; resultTypes?: string[]; predictiveTypes?: string[] }
 interface Miss { _id: string; query: string; count: number; lastAt: string }
-interface Prod { _id: string; name: string }
 const FILTER_EXTRA: Record<string, string> = { vendor: 'Brand', type: 'Product type', tags: 'Tags' };
 const SORT_LABEL: Record<string, string> = { newest: 'Featured', best_selling: 'Best selling', trending: 'Trending', best_rated: 'Best rated', price_asc: 'Price, low to high', price_desc: 'Price, high to low', title_asc: 'Alphabetically, A-Z', title_desc: 'Alphabetically, Z-A', oldest: 'Date, old to new' };
 const FILTER_LABEL: Record<string, string> = { type: 'Product type', availability: 'Availability', price: 'Price', categories: 'Categories & subcategories', vendor: 'Brand', tags: 'Tags', options: 'Options (size, colour…)' };
@@ -26,14 +26,14 @@ const FILTER_LABEL: Record<string, string> = { type: 'Product type', availabilit
 /** How shoppers find things: words that mean the same, products to show first, which filters appear, and searches that found nothing. */
 export default function SearchSettingsPage() {
   const { storeId } = useStoreWorkspace();
-  const [tab, setTab] = useUrlTab('synonyms', { allowed: ['synonyms', 'pinned', 'filters', 'settings', 'misses'] });
+  const [tab, setTab] = useUrlTab('synonyms', { allowed: ['synonyms', 'boosts', 'filters', 'settings', 'misses'] });
   return (
     <>
       <StorePageHeader title="Search & discovery" subtitle="Synonyms, pinned products, filters" />
       <div className="flex w-full flex-col gap-4 px-4 pb-8 pt-5 lg:px-7">
         {can('onlinestore.themes.manage' as StaffPermission) ? (
           <>
-            <TabBar tabs={[{ id: 'synonyms', label: 'Synonyms' }, { id: 'pinned', label: 'Pinned products' }, { id: 'filters', label: 'Filters' }, { id: 'settings', label: 'Search settings' }, { id: 'misses', label: 'No results' }]} active={tab} onChange={setTab} />
+            <TabBar tabs={[{ id: 'synonyms', label: 'Synonyms' }, { id: 'boosts', label: 'Product boosts' }, { id: 'filters', label: 'Filters' }, { id: 'settings', label: 'Search settings' }, { id: 'misses', label: 'No results' }]} active={tab} onChange={setTab} />
             {tab === 'misses' ? <Misses storeId={storeId} /> : <Editor storeId={storeId} tab={tab} />}
           </>
         ) : <EmptyState icon={<Lock size={22} />} title="No access" description="Your role cannot change search settings." />}
@@ -47,13 +47,10 @@ function Editor({ storeId, tab }: { storeId: string; tab: string }) {
   const base = `/api/search-discovery/${storeId}`;
   const cfg = useApi<Config>(base);
   const [syn, setSyn] = useState<string | null>(null);
-  const [pins, setPins] = useState<{ query: string; products: Prod[] }[] | null>(null);
   const [filters, setFilters] = useState<Config['filters'] | null>(null);
   const [sorts, setSorts] = useState<Config['sorts'] | null>(null);
   const [showCounts, setShowCounts] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
-  const [find, setFind] = useState({ idx: -1, q: '', results: [] as Prod[] });
-
   useEffect(() => {
     const c = cfg.data; if (!c) return;
     /* eslint-disable react-hooks/set-state-in-effect */
@@ -63,23 +60,10 @@ function Editor({ storeId, tab }: { storeId: string; tab: string }) {
     setShowCounts((v) => v ?? c.showCounts !== false);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [cfg.data]);
-  useEffect(() => {
-    const c = cfg.data; if (!c || pins) return;
-    const ids = [...new Set(c.pinned.flatMap((p) => p.productIds))];
-    void Promise.all(ids.map((id) => (client.get(`/api/products/getProductById/${id}`) as Promise<{ data?: { product?: Prod } }>).then((r) => r?.data?.product ?? { _id: id, name: id }).catch(() => ({ _id: id, name: id }))))
-      .then((ps) => { const by = new Map(ps.map((p) => [p._id, p])); setPins(c.pinned.map((p) => ({ query: p.query, products: p.productIds.map((i) => by.get(i) ?? { _id: i, name: i }) }))); });
-  }, [cfg.data, pins]);
-
   async function save(body: Partial<Config>) {
     setBusy(true);
     try { await client.put(base, body); toast.success('Saved'); } catch (e) { toast.error(errorMessage(e)); } finally { setBusy(false); }
   }
-  async function search(idx: number, q: string) {
-    setFind({ idx, q, results: [] });
-    if (q.trim().length < 2) return;
-    try { const r = (await client.get(`/api/products/store-products/${storeId}`, { params: { search: q, limit: 6 } })) as { data?: { products?: Prod[] } }; setFind({ idx, q, results: r?.data?.products ?? [] }); } catch { /* typing continues */ }
-  }
-
   if (cfg.error) return <ErrorLine message={errorMessage(cfg.error)} onRetry={cfg.reload} />;
   if (tab === 'settings') return cfg.data ? (
     <SearchBehaviourCard busy={busy} onSave={(body) => void save(body).then(cfg.reload)}
@@ -155,21 +139,9 @@ function Editor({ storeId, tab }: { storeId: string; tab: string }) {
       </div>
     );
   }
-  return (
-    <Card padding="md">
-      <p className="mt-0 text-[13px] text-slate">For an exact search word, these products are shown first (when the shopper has not picked another sort).</p>
-      {(pins ?? []).map((p, i) => (
-        <div key={i} className="mb-3 flex flex-col gap-2 rounded-lg border border-bone p-3">
-          <Input label="When shoppers search for" value={p.query} onChange={(e) => setPins((pins ?? []).map((x, j) => (j === i ? { ...x, query: e.target.value } : x)))} />
-          <div className="flex flex-wrap gap-2 text-xs">{p.products.map((pr) => <button key={pr._id} type="button" className="rounded-full border border-bone px-2 py-1" onClick={() => setPins((pins ?? []).map((x, j) => (j === i ? { ...x, products: x.products.filter((y) => y._id !== pr._id) } : x)))}>{pr.name} ✕</button>)}</div>
-          <Input label="Add a product (type to search)" value={find.idx === i ? find.q : ''} onChange={(e) => void search(i, e.target.value)} />
-          {find.idx === i && find.results.map((r) => <button key={r._id} type="button" className="text-left text-[13px] underline" onClick={() => { setPins((pins ?? []).map((x, j) => (j === i && !x.products.some((y) => y._id === r._id) ? { ...x, products: [...x.products, r] } : x))); setFind({ idx: -1, q: '', results: [] }); }}>{r.name}</button>)}
-          <div><Button size="xs" variant="outline" onClick={() => setPins((pins ?? []).filter((_, j) => j !== i))}>Remove</Button></div>
-        </div>
-      ))}
-      <div className="flex gap-2"><Button variant="outline" onClick={() => setPins([...(pins ?? []), { query: '', products: [] }])}>Add a search word</Button><Button loading={busy} onClick={() => void save({ pinned: (pins ?? []).map((p) => ({ query: p.query, productIds: p.products.map((x) => x._id) })) })}>Save pinned products</Button></div>
-    </Card>
-  );
+  return cfg.data ? (
+    <BoostsCard storeId={storeId} saved={cfg.data.boosts ?? []} names={cfg.data.boostProducts ?? {}} busy={busy} onSave={(boosts) => void save({ boosts }).then(cfg.reload)} />
+  ) : null;
 }
 
 function Misses({ storeId }: { storeId: string }) {
