@@ -440,7 +440,7 @@ function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
             bare single-item links (no heading, matching StoreLayout's rule
             that a 1-item group skips its own label); Commerce/People/Growth/
             Finance are collapsible accordion groups, closed by default. */}
-        <nav data-lenis-prevent className={clsx('flex-1 overflow-y-auto py-1', open ? 'px-3' : 'px-[10px] pt-1')}>
+        <nav data-lenis-prevent className={clsx('relative flex-1 overflow-y-auto py-1', open ? 'px-3' : 'px-[10px] pt-1')}>
           {ADMIN_MODULES.map(module => {
             const children = module.ids
               .map(id => findNav(id))
@@ -617,10 +617,11 @@ export function AdminLayout() {
   }
 
   return (
-    <div className={clsx('flex bg-cream overflow-hidden', 'h-screen')}>
+    // `relative` on each clipping/scrolling box: see StoreLayout (absolute children must not stretch the document).
+    <div className={clsx('relative flex bg-cream overflow-hidden', 'h-screen')}>
       <AdminSidebar open={sidebarOpen} onToggle={toggle} />
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <div data-lenis-prevent className="flex-1 overflow-y-auto pb-[84px] lg:pb-0">
+      <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden">
+        <div data-lenis-prevent className="relative flex-1 overflow-y-auto pb-[84px] lg:pb-0">
           <Outlet />
         </div>
       </div>

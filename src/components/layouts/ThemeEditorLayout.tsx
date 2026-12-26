@@ -62,7 +62,7 @@ export function ThemeEditorLayout() {
          page's left-hand section list relies on PAGE scroll (it has no
          height/overflow of its own); only the live-preview/JSON panels are
          separately height-constrained with their own internal scroll. */}
-      <div data-lenis-prevent className="h-screen w-screen overflow-y-auto bg-[#FAF9F5]">
+      <div data-lenis-prevent className="relative h-screen w-screen overflow-y-auto bg-[#FAF9F5]">
         {/* Keyed by store + theme so switching either remounts the editor page:
            no stale doc/selection/draft state from the previous store/theme can
            be saved over the new one. */}

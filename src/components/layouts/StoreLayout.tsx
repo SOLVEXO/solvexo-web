@@ -609,7 +609,7 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
         <div className="h-px bg-[var(--sb-divider)] mx-3 mb-[6px]" />
 
         {/* Nav */}
-        <nav data-lenis-prevent className={clsx('flex-1 overflow-y-auto', open ? 'px-[10px] pt-1' : 'px-[10px] pt-2')}>
+        <nav data-lenis-prevent className={clsx('relative flex-1 overflow-y-auto', open ? 'px-[10px] pt-1' : 'px-[10px] pt-2')}>
           {nav.map((section, sectionIdx) => {
             // A collapsed group whose own page is currently open still shows
             // its items — collapse state is a tidiness preference, never a
@@ -1616,9 +1616,12 @@ export function StoreLayout() {
 
   return (
     <StoreWorkspaceProvider>
-      <div className={clsx('flex bg-cream overflow-hidden', 'h-dvh')}>
+      {/* Every box here that scrolls or clips is `relative` on purpose: an absolutely positioned child (sr-only
+         text, a hidden input, a badge) otherwise escapes it, makes the whole document taller and lets the page
+         scroll the sidebar off screen, leaving a blank area below. */}
+      <div className={clsx('relative flex bg-cream overflow-hidden', 'h-dvh')}>
         <StoreSidebar open={sidebarOpen} onToggle={toggle} />
-        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden">
           {/* Platform announcements now arrive as real per-store Notifications
              (see AdminAnnouncementsService.broadcast) — the seller sees them
              in the bell above, not a separate dismissable banner here. */}
@@ -1626,7 +1629,7 @@ export function StoreLayout() {
           <PlatformBillingBanner key={routeStoreId} />
           {/* pb clears the whole tab bar: 62px flush bar + the ~31px the active
               bubble protrudes above it. */}
-          <div data-lenis-prevent className="store-scroll flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-[100px] lg:pb-0">
+          <div data-lenis-prevent className="store-scroll relative flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-[100px] lg:pb-0">
             {/* Keyed by path so the subtree actually remounts and the entrance
                 animation re-fires on every navigation. Only the page content is
                 inside this key — the sidebar and tab bar above/below it keep
