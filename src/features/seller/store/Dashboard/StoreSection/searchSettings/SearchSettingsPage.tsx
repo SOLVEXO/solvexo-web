@@ -12,10 +12,11 @@ import { Button, Card, EmptyState, Input, TabBar, Table } from '@/components/com
 import type { TableColumn } from '@/components/comman/ui/Table';
 import { ErrorLine } from '../wholesale/ErrorLine';
 import { FilterValuesCard } from './FilterValuesCard';
+import { SearchBehaviourCard } from './SearchBehaviourCard';
 import type { ValueSetting } from './valueRows';
 import { shortDate, useApi } from '../wholesale/wholesaleUtils';
 
-interface Config { synonyms: { terms: string[] }[]; pinned: { query: string; productIds: string[] }[]; filters: { key: string; enabled: boolean; label?: string }[]; sorts: { key: string; enabled: boolean }[]; showCounts: boolean; availableFields?: { key: string; name: string }[]; values?: ValueSetting[]; emptyValues?: string; availableValues?: Record<string, string[]> }
+interface Config { synonyms: { terms: string[] }[]; pinned: { query: string; productIds: string[] }[]; filters: { key: string; enabled: boolean; label?: string }[]; sorts: { key: string; enabled: boolean }[]; showCounts: boolean; availableFields?: { key: string; name: string }[]; values?: ValueSetting[]; emptyValues?: string; availableValues?: Record<string, string[]>; outOfStock?: string; resultTypes?: string[]; predictiveTypes?: string[] }
 interface Miss { _id: string; query: string; count: number; lastAt: string }
 interface Prod { _id: string; name: string }
 const FILTER_EXTRA: Record<string, string> = { vendor: 'Brand', type: 'Product type', tags: 'Tags' };
@@ -25,14 +26,14 @@ const FILTER_LABEL: Record<string, string> = { type: 'Product type', availabilit
 /** How shoppers find things: words that mean the same, products to show first, which filters appear, and searches that found nothing. */
 export default function SearchSettingsPage() {
   const { storeId } = useStoreWorkspace();
-  const [tab, setTab] = useUrlTab('synonyms', { allowed: ['synonyms', 'pinned', 'filters', 'misses'] });
+  const [tab, setTab] = useUrlTab('synonyms', { allowed: ['synonyms', 'pinned', 'filters', 'settings', 'misses'] });
   return (
     <>
       <StorePageHeader title="Search & discovery" subtitle="Synonyms, pinned products, filters" />
       <div className="flex w-full flex-col gap-4 px-4 pb-8 pt-5 lg:px-7">
         {can('onlinestore.themes.manage' as StaffPermission) ? (
           <>
-            <TabBar tabs={[{ id: 'synonyms', label: 'Synonyms' }, { id: 'pinned', label: 'Pinned products' }, { id: 'filters', label: 'Filters' }, { id: 'misses', label: 'No results' }]} active={tab} onChange={setTab} />
+            <TabBar tabs={[{ id: 'synonyms', label: 'Synonyms' }, { id: 'pinned', label: 'Pinned products' }, { id: 'filters', label: 'Filters' }, { id: 'settings', label: 'Search settings' }, { id: 'misses', label: 'No results' }]} active={tab} onChange={setTab} />
             {tab === 'misses' ? <Misses storeId={storeId} /> : <Editor storeId={storeId} tab={tab} />}
           </>
         ) : <EmptyState icon={<Lock size={22} />} title="No access" description="Your role cannot change search settings." />}
@@ -80,6 +81,10 @@ function Editor({ storeId, tab }: { storeId: string; tab: string }) {
   }
 
   if (cfg.error) return <ErrorLine message={errorMessage(cfg.error)} onRetry={cfg.reload} />;
+  if (tab === 'settings') return cfg.data ? (
+    <SearchBehaviourCard busy={busy} onSave={(body) => void save(body).then(cfg.reload)}
+      outOfStock={cfg.data.outOfStock ?? 'last'} resultTypes={cfg.data.resultTypes ?? []} predictiveTypes={cfg.data.predictiveTypes ?? []} />
+  ) : null;
   if (tab === 'synonyms') return (
     <Card padding="md">
       <p className="mt-0 text-[13px] text-slate">One group per line, words separated by commas. A shopper who types any word of a group also finds products that match the others (for example <code>sofa, couch, settee</code>).</p>
