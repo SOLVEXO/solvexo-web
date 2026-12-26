@@ -9,10 +9,12 @@ import { COMPARE_MAX, toCompareProduct } from '../components/compare';
 import type { PublicStoreProduct } from '@/api/services/store';
 
 const manifest = THEME_MANIFESTS['theme-04-tech'];
+// the theme's OWN sections (shared ones such as app.download are tested with their own module)
+const own = () => (manifest.customSections ?? []).filter(d => d.key !== 'app.download');
 
 describe('Tech custom sections', () => {
   it('declares eleven sections, all namespaced and each with a renderer', () => {
-    const defs = manifest.customSections ?? [];
+    const defs = own();
     expect(defs).toHaveLength(11);
     for (const d of defs) {
       expect(d.key.startsWith('tech.'), d.key).toBe(true);
@@ -22,7 +24,7 @@ describe('Tech custom sections', () => {
   });
 
   it('keeps inside the backend limits (60 fields, 20 blocks, simple keys)', () => {
-    for (const d of manifest.customSections ?? []) {
+    for (const d of own()) {
       expect(d.fields.length + (d.block?.fields.length ?? 0), d.key).toBeLessThanOrEqual(60);
       expect(d.initialBlocks ?? 0, d.key).toBeLessThanOrEqual(20);
       for (const f of [...d.fields, ...(d.block?.fields ?? [])]) expect(/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(f.key), `${d.key}.${f.key}`).toBe(true);
@@ -30,7 +32,7 @@ describe('Tech custom sections', () => {
   });
 
   it('every section has at least one preset, and a preset only fills fields the section really has', () => {
-    for (const d of manifest.customSections ?? []) {
+    for (const d of own()) {
       expect((d.presets ?? []).length, d.key).toBeGreaterThan(0);
       const sectionKeys = new Set(d.fields.map(f => f.key));
       const blockKeys = new Set((d.block?.fields ?? []).map(f => f.key));

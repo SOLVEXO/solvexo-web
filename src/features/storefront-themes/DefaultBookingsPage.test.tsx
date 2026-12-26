@@ -105,7 +105,7 @@ describe('DefaultBookingsPage', () => {
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: 'Choose' }));
     fireEvent.click(await screen.findByRole('radio', { name: '10:00' }));
-    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Sam' } });
+    fireEvent.change(screen.getByPlaceholderText('Your name'), { target: { value: 'Sam' } }); // the quote box has its own "Your name"
     fireEvent.change(screen.getByLabelText('Your email'), { target: { value: 'sam@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: 'Book this time' }));
     await waitFor(() => expect(book).toHaveBeenCalledTimes(1));

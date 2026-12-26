@@ -56,7 +56,7 @@ describe('Tech Store theme styles', () => {
   });
 
   it('custom sections are namespaced and declare a label, description and a heading or block', () => {
-    for (const d of techThemeManifest.customSections ?? []) {
+    for (const d of (techThemeManifest.customSections ?? []).filter(x => x.key !== 'app.download')) {
       expect(d.key.startsWith('tech.'), d.key).toBe(true);
       expect(d.label && d.description, d.key).toBeTruthy();
       expect(d.fields.length > 0 || !!d.block, d.key).toBe(true);
