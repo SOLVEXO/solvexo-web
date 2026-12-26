@@ -1,3 +1,4 @@
+import { toStoreInput, fromStoreInput } from '@/utils/storeTimeZone';
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { Field, ImageUpload, Toggle, Select, DateTimeField, ColorField } from '@/components/comman/ui';
 import { useUpload } from '@/hooks/upload/useUpload';
@@ -61,13 +62,7 @@ export type FieldKind =
 export interface FieldOption { value: string; label: string; socialIcon?: string }
 
 /** The saved moment (ISO, UTC) shown on the seller's own clock: a datetime-local input has no zone, so showing the UTC digits moved every time by the seller's UTC offset. */
-function isoToLocalInput(value: unknown): string {
-  if (!value) return '';
-  const d = new Date(String(value));
-  if (Number.isNaN(d.getTime())) return '';
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-}
+const isoToLocalInput = (value: unknown): string => (typeof value === 'string' ? toStoreInput(value) : '');
 
 export interface FieldSchema {
   /** The key this field reads/writes on the settings object — `settings.ctaLink`, `product.categoryId`, etc. */
@@ -581,7 +576,7 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
 
     case 'datetime':
       return (
-        <DateTimeField value={isoToLocalInput(value)} onChange={e => set({ [field.key]: e.target.value ? new Date(e.target.value).toISOString() : '' })} />
+        <DateTimeField value={isoToLocalInput(value)} onChange={e => set({ [field.key]: fromStoreInput(e.target.value) })} />
       );
 
     case 'categoryPicker':

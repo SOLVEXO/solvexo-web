@@ -1,4 +1,4 @@
-import { inStoreZone } from '@/utils/storeTimeZone';
+import { inStoreZone, fromStoreInput } from '@/utils/storeTimeZone';
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, FileText, Trash2, Eye, EyeOff, Loader2, CalendarClock, MessageSquare, Check, Ban, ChevronDown } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -377,7 +377,7 @@ export function BlogTab({ storeId }: { storeId: string }) {
       {showScheduleModal && (
         <DateTimePickerModal
           value=""
-          onChange={iso => { setShowScheduleModal(false); handleTogglePublish(iso); }}
+          onChange={typed => { setShowScheduleModal(false); handleTogglePublish(fromStoreInput(typed) || undefined); }}
           onClose={() => setShowScheduleModal(false)}
         />
       )}

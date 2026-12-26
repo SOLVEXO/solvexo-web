@@ -83,6 +83,11 @@ export function markAmount(body: string, code?: string | null, format: PriceForm
   return symbol === upper ? `${upper} ${body}` : `${symbol} ${body} ${upper}`;
 }
 
+/** For screens with their own formatter: their text stays unless the seller chose another price format. */
+export function withPriceFormat(own: string, body: string, code?: string | null): string {
+  return priceFormat === 'symbol' ? own : markAmount(body, code);
+}
+
 /** Symbol + amount at the currency's own precision ("$52.50", "AED 36.00", "Rs 8,900", "€16.99"):
  *  letter-only symbols get a space, zero-decimal currencies (PKR) never show ".00". */
 export function formatAmount(amount: number, code?: string | null): string {

@@ -1,3 +1,4 @@
+import { withPriceFormat } from '@/utils/currency';
 import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState, type ComponentProps } from 'react';
 import { PasswordToggleButton } from '@/components/comman/ui/PasswordField';
@@ -332,7 +333,7 @@ export function ModeSwitch({ storeId, integration, onChanged }: { storeId: strin
 }
 
 // ── Stripe: payout schedule + balance + payouts (read from the store's connected account) ──
-const money = (amount: number, currency: string) => new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
+const money = (amount: number, currency: string) => withPriceFormat(new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount), amount.toLocaleString(undefined, { minimumFractionDigits: 2 }), currency.toUpperCase());
 
 export function StripePayoutsPanel({ storeId }: { storeId: string }) {
   const [data, setData] = useState<StripePayoutOverview | null>(null);

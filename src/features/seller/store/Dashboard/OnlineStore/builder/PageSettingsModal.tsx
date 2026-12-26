@@ -1,3 +1,4 @@
+import { toStoreInput, fromStoreInput } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { Modal, Button, Field, Toggle, Select, DateTimeField } from '@/components/comman/ui';
 import { apiUpdateStorePage, type StorePageData, type StorePagePolicyType } from '@/api/services/storePages';
@@ -46,11 +47,7 @@ export function PageSettingsModal({ page, storeId, onClose, onSaved }: {
   const [policyType, setPolicyType] = useState<StorePagePolicyType | ''>(page.policyType ?? '');
   const [requiresPlan, setRequiresPlan] = useState<string>(page.requiresPlan ?? '');
   // Shopify "Visibility → set visible date": local datetime string for the input.
-  const toLocalInput = (iso?: string | null) => {
-    if (!iso) return '';
-    const d = new Date(iso);
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  };
+  const toLocalInput = (iso?: string | null) => toStoreInput(iso);
   const [publishAt, setPublishAt] = useState(toLocalInput(page.publishAt));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -73,7 +70,7 @@ export function PageSettingsModal({ page, storeId, onClose, onSaved }: {
         },
         showInNav,
         showInFooter,
-        ...(isHome ? {} : { policyType: policyType || null, requiresPlan: requiresPlan || null, publishAt: publishAt ? new Date(publishAt).toISOString() : null }),
+        ...(isHome ? {} : { policyType: policyType || null, requiresPlan: requiresPlan || null, publishAt: fromStoreInput(publishAt) || null }),
       });
       onSaved(res.data);
       onClose();

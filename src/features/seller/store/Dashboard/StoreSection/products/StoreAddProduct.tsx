@@ -1,4 +1,4 @@
-import { inStoreZone } from '@/utils/storeTimeZone';
+import { inStoreZone, toStoreInput, fromStoreInput } from '@/utils/storeTimeZone';
 import { useState, type ReactNode } from 'react';
 import { SupplierField } from './SupplierField';
 import { ProductSpecsEditor } from './ProductSpecsEditor';
@@ -831,8 +831,9 @@ export default function StoreAddProduct() {
 
       {showScheduleModal && (
         <DateTimePickerModal
-          value={pType === 'physical' ? phys.scheduledAt : dig.scheduledAt}
-          onChange={iso => {
+          value={toStoreInput(pType === 'physical' ? phys.scheduledAt : dig.scheduledAt)}
+          onChange={typed => {
+            const iso = fromStoreInput(typed);
             if (pType === 'physical') sp('scheduledAt', iso); else sd('scheduledAt', iso);
             setShowScheduleModal(false);
           }}

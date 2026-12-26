@@ -1,3 +1,4 @@
+import { toStoreInput, fromStoreInput } from '@/utils/storeTimeZone';
 import { KIND_INFO, PATTERN_NAMES, type CampaignDesign, type CampaignKind, type CampaignRules, type Props } from '@/features/storefront/campaigns/campaignTypes';
 import { useEffect, useState } from 'react';
 import { apiListSegments, type CustomerSegment } from '@/api/services/customerSegments';
@@ -124,7 +125,7 @@ export function DesignPanel({ design, kind, storeId, onChange }: { design: Campa
 }
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const toLocalInput = (iso?: string) => { if (!iso) return ''; const d = new Date(iso); if (Number.isNaN(d.getTime())) return ''; const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+const toLocalInput = (iso?: string) => toStoreInput(iso);
 
 /** "Customer segment" choice for the audience: a popup shown only to signed-in customers inside one saved segment. */
 function SegmentF({ storeId, value, onChange }: { storeId: string; value: string | undefined; onChange: (v: string | undefined) => void }) {
@@ -192,8 +193,8 @@ export function RulesPanel({ rules, kind, storeId, onChange }: { rules: Campaign
       </Section>
 
       <Section title="Schedule">
-        <Field label="Starts"><input type="datetime-local" className={inp} value={toLocalInput(s.startAt)} onChange={e => sub('schedule', 'startAt', e.target.value ? new Date(e.target.value).toISOString() : undefined)} /></Field>
-        <Field label="Ends"><input type="datetime-local" className={inp} value={toLocalInput(s.endAt)} onChange={e => sub('schedule', 'endAt', e.target.value ? new Date(e.target.value).toISOString() : undefined)} /></Field>
+        <Field label="Starts"><input type="datetime-local" className={inp} value={toLocalInput(s.startAt)} onChange={e => sub('schedule', 'startAt', fromStoreInput(e.target.value) || undefined)} /></Field>
+        <Field label="Ends"><input type="datetime-local" className={inp} value={toLocalInput(s.endAt)} onChange={e => sub('schedule', 'endAt', fromStoreInput(e.target.value) || undefined)} /></Field>
         <div className="col-span-2 flex flex-wrap items-center gap-1.5">
           <span className="w-full text-[11.5px] font-medium text-slate">Only on these days (store time zone)</span>
           {DAYS.map((d, i) => { const on = days.includes(i); return <button key={d} type="button" aria-pressed={on} onClick={() => sub('schedule', 'days', on ? days.filter(x => x !== i) : [...days, i].sort())} className={`rounded-full border px-2.5 py-1 text-[11.5px] ${on ? 'border-brand-orange bg-brand-pale-orange text-brand-deep-orange' : 'border-bone text-slate'}`}>{d}</button>; })}

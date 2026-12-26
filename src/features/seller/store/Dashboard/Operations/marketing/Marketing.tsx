@@ -1,4 +1,4 @@
-import { inStoreZone } from '@/utils/storeTimeZone';
+import { inStoreZone, toStoreInput, fromStoreInput } from '@/utils/storeTimeZone';
 import { useEffect, useRef, useState } from 'react';
 import { useRouteTabs } from '@/hooks/useRouteTabs';
 import { NoTabAccess } from '@/components/comman/ui/NoTabAccess';
@@ -58,7 +58,7 @@ const INPUT_CLS = 'w-full px-3 py-2 text-[13px] border border-bone rounded-lg ou
 function EmailCampaignScheduleModal({ storeId, campaign, onClose, onScheduled }: { storeId: string; campaign: EmailCampaign; onClose: () => void; onScheduled: () => void }) {
   const [scheduledAt, setScheduledAt] = useState('');
   // Earliest pickable moment (local time), fixed when the dialog opens.
-  const [minLocal] = useState(() => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16));
+  const [minLocal] = useState(() => toStoreInput(Date.now()));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -68,7 +68,7 @@ function EmailCampaignScheduleModal({ storeId, campaign, onClose, onScheduled }:
     setError('');
     setSaving(true);
     try {
-      await apiScheduleEmailCampaign(storeId, campaign._id, new Date(scheduledAt).toISOString());
+      await apiScheduleEmailCampaign(storeId, campaign._id, fromStoreInput(scheduledAt));
       onScheduled();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to schedule campaign.');

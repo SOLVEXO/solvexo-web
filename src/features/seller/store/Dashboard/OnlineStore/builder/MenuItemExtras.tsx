@@ -1,3 +1,4 @@
+import { toStoreInput, fromStoreInput } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Field, ImageUpload, Select, DateTimeField, ColorField } from '@/components/comman/ui';
@@ -54,14 +55,8 @@ function OptColor({ label, value, onChange }: { label: string; value?: string | 
 }
 
 /** The saved moment (ISO, UTC) on the seller's own clock for a datetime-local input, and back. */
-function isoToLocalInput(value: string | null | undefined): string {
-  if (!value) return '';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '';
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-const localToIso = (v: string): string => (v ? new Date(v).toISOString() : '');
+const isoToLocalInput = (value: string | null | undefined): string => toStoreInput(value);
+const localToIso = (v: string): string => fromStoreInput(v);
 
 /** A small tag next to the label ("New", "Sale") with its own colour. */
 export function NavBadgeField({ value, onChange }: {

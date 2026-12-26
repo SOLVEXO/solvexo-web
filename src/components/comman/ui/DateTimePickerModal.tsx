@@ -1,3 +1,4 @@
+import { toStoreInput } from '@/utils/storeTimeZone';
 import { useId, useMemo, useState } from 'react';
 import { X, CalendarClock, CalendarDays, Clock } from 'lucide-react';
 import { DialogShell } from './DialogShell';
@@ -40,7 +41,8 @@ export function DateTimePickerModal({
 }: DateTimePickerModalProps) {
   const titleId = useId();
   const loc = locale ?? defaultLocale();
-  const now = useMemo(() => new Date(), []);
+  // "now" on the store's clock inside a seller workspace, the browser's everywhere else
+  const now = useMemo(() => new Date(toStoreInput(Date.now())), []);
   const today = useMemo(() => todayYmd(now), [now]);
 
   const withDate = mode !== 'time';

@@ -1,3 +1,4 @@
+import { withPriceFormat } from '@/utils/currency';
 import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import client from '@/api/client';
@@ -23,7 +24,10 @@ export function usePaged<T>(base: string, params: Record<string, string>) {
 }
 
 export const money = (n: number | null | undefined, currency?: string | null) =>
-  `${currency ? `${currency} ` : ''}${(n ?? 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+  {
+  const body = (n ?? 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  return currency ? withPriceFormat(`${currency} ${body}`, body, currency) : body;
+};
 
 export const shortDate = (d?: string | Date | null) => (d ? new Date(d).toLocaleDateString(undefined, inStoreZone(d)) : '—');
 

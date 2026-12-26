@@ -1,3 +1,4 @@
+import { withPriceFormat } from '@/utils/currency';
 import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { clsx } from 'clsx';
@@ -12,7 +13,7 @@ import {
   type StripePayoutOverview, type StripePayoutDetail, type StripeBalanceTransaction,
 } from '@/api/services/stripeConnect';
 
-const money = (amount: number, currency: string) => new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
+const money = (amount: number, currency: string) => withPriceFormat(new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount), amount.toLocaleString(undefined, { minimumFractionDigits: 2 }), currency.toUpperCase());
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, inStoreZone(iso)) : '—');
 
 const PAYOUT_STATUS: Record<string, { color: BadgeColor; label: string }> = {

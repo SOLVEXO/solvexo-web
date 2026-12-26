@@ -11,16 +11,10 @@ const SECTION_IDS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const seatTotal = (seats: SeatSectionForm[]) => seats.reduce((n, s) => n + (Number(s.rows) || 0) * (Number(s.seatsPerRow) || 0), 0);
 
 /** ISO date from the server -> the value a datetime-local input needs (local time). */
-export const ticketStartsAtInput = (iso: string | null | undefined): string => {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-};
+export const ticketStartsAtInput = (iso: string | null | undefined): string => toStoreInput(iso);
 
 export const ticketPayload = (t: TicketForm) => ({
-  enabled: t.enabled, startsAt: t.startsAt ? new Date(t.startsAt).toISOString() : null, venue: t.venue.trim(),
+  enabled: t.enabled, startsAt: fromStoreInput(t.startsAt) || null, venue: t.venue.trim(),
   seatSections: t.seats.map((s) => ({ id: s.id, name: s.name.trim(), rows: Number(s.rows), seatsPerRow: Number(s.seatsPerRow), price: s.price.trim() ? Number(s.price) : null })),
 });
 
@@ -94,4 +88,5 @@ function SeatLayoutPreview({ seats }: { seats: SeatSectionForm[] }) {
       })}
     </div>
   );
-}
+}import { toStoreInput, fromStoreInput } from '@/utils/storeTimeZone';
+

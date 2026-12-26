@@ -1,4 +1,5 @@
-import { inStoreZone } from '@/utils/storeTimeZone';
+import { withPriceFormat } from '@/utils/currency';
+import { inStoreZone, toStoreInput, fromStoreInput } from '@/utils/storeTimeZone';
 import { errorMessage } from '@/api/errorMessage';
 
 export const PAGE_SIZE = 20;
@@ -8,7 +9,8 @@ export function money(amount: number | null | undefined, currency: string | null
   const n = Number(amount ?? 0);
   const digits = Math.max(0, Math.min(4, exponent));
   try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+    const own = new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+    return withPriceFormat(own, n.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }), currency || 'USD');
   } catch {
     return `${currency ?? ''} ${n.toFixed(digits)}`.trim();
   }
@@ -66,19 +68,10 @@ export function hours(minutes: number): string {
 export const newRequestId = () => `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 /** An ISO instant -> the "YYYY-MM-DDTHH:mm" text of a date-time field (your own time zone). */
-export function toLocalInput(iso: string | null | undefined): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return `${toDateInput(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
+export const toLocalInput = (iso: string | null | undefined): string => toStoreInput(iso);
 
 /** The text of a date-time field -> an ISO instant the server understands ('' when empty). */
-export function fromLocalInput(v: string): string {
-  if (!v) return '';
-  const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? '' : d.toISOString();
-}
+export const fromLocalInput = (v: string): string => fromStoreInput(v);
 
 /** Start of a day typed as "YYYY-MM-DD" (your own time zone) as an ISO instant; `endOfDay` gives the start of the NEXT day. */
 export function dayStartIso(day: string, endOfDay = false): string {

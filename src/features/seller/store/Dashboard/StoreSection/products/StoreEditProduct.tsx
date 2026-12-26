@@ -1,4 +1,4 @@
-import { inStoreZone } from '@/utils/storeTimeZone';
+import { inStoreZone, toStoreInput, fromStoreInput } from '@/utils/storeTimeZone';
 import { MerchandisingCard } from './MerchandisingCard';
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useArchiveGuard } from './useArchiveGuard';
@@ -1070,8 +1070,9 @@ export default function StoreEditProduct() {
       {archiveGuard.modal}
       {showScheduleModal && (
         <DateTimePickerModal
-          value={pType === 'physical' ? phys.scheduledAt : dig.scheduledAt}
-          onChange={iso => {
+          value={toStoreInput(pType === 'physical' ? phys.scheduledAt : dig.scheduledAt)}
+          onChange={typed => {
+            const iso = fromStoreInput(typed);
             if (pType === 'physical') sp('scheduledAt', iso); else sd('scheduledAt', iso);
             setShowScheduleModal(false);
           }}

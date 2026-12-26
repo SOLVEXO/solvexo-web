@@ -1,3 +1,4 @@
+import { toStoreInput, fromStoreInput } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { Slide } from '../builder/TextStylePanel';
 import { ChevronLeft, ChevronRight, Eye, EyeOff, GripVertical, Megaphone, Plus, Trash2, Copy } from 'lucide-react';
@@ -15,18 +16,8 @@ type Value = StoreAnnouncementBarValue;
 type Block = { message: string; ctaLabel: string | null; ctaLink: string | null; couponCode: string | null; hidden: boolean; icon?: string | null; bg?: string | null; fg?: string | null };
 
 // `datetime-local` inputs need `YYYY-MM-DDTHH:mm` in the browser's own local time, with no trailing `Z`/offset.
-function toDatetimeLocal(iso: string | null | undefined): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-function fromDatetimeLocal(value: string): string | null {
-  if (!value) return null;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? null : d.toISOString();
-}
+const toDatetimeLocal = (iso: string | null | undefined): string => toStoreInput(iso);
+const fromDatetimeLocal = (value: string): string | null => fromStoreInput(value) || null;
 
 function toBlocks(v: Value): Block[] {
   const first: Block[] = v.message !== null || v.ctaLabel || v.ctaLink

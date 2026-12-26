@@ -31,6 +31,36 @@ export function inStoreZone(value: Date | string | number, options?: Intl.DateTi
   return { timeZone: time % 86_400_000 === 0 ? 'UTC' : dashboardZone, ...options };
 }
 
+const two = (n: number) => String(n).padStart(2, '0');
+
+/** Minutes the zone is ahead of UTC at that instant. */
+function zoneOffsetMs(at: number, zone: string): number {
+  const p: Record<string, number> = {};
+  for (const x of new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(at)) p[x.type] = Number(x.value);
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(at / 1000) * 1000;
+}
+
+/** A saved moment as the value of a date-time input ("YYYY-MM-DDTHH:mm"), on the store's clock (the browser's outside a workspace). */
+export function toStoreInput(iso: string | number | Date | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  if (dashboardZone) return new Date(d.getTime() + zoneOffsetMs(d.getTime(), dashboardZone)).toISOString().slice(0, 16);
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
+/** The other way: what was typed on the store's clock, as an ISO instant. Empty or unreadable gives ''. */
+export function fromStoreInput(value: string | null | undefined): string {
+  if (!value) return '';
+  if (!dashboardZone) { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : d.toISOString(); }
+  const wall = new Date(`${value.slice(0, 16)}:00Z`).getTime();
+  if (Number.isNaN(wall)) return '';
+  // twice: the first guess can land on the other side of a daylight-saving change
+  let at = wall - zoneOffsetMs(wall, dashboardZone);
+  at = wall - zoneOffsetMs(at, dashboardZone);
+  return new Date(at).toISOString();
+}
+
 /** Text of the "Automatic" choice: names the zone reports will really run in for this country. */
 export function automaticTimeZoneLabel(country: string | null | undefined): string {
   const code = String(country ?? '').trim().toUpperCase();
