@@ -118,7 +118,7 @@ export function StorefrontProductBrowser({ tokens: t, renderCard, heading, categ
     }
     for (const opt of facets.options) {
       groups.push({
-        id: `opt:${opt.name}`, label: opt.name, count: state.options[opt.name]?.length ?? 0,
+        id: `opt:${opt.name}`, label: opt.label ?? opt.name, count: state.options[opt.name]?.length ?? 0,
         body: () => opt.values.map(o => checkRow(o.value, o.value, o.count, !!state.options[opt.name]?.includes(o.value), () => change(s => ({ ...s, options: toggleOption(s.options, opt.name, o.value) })))),
       });
     }
@@ -141,7 +141,7 @@ export function StorefrontProductBrowser({ tokens: t, renderCard, heading, categ
     });
   }
   state.productTypes.forEach(v => chips.push({ key: `t:${v}`, label: PRODUCT_TYPE_LABEL[v] ?? v, remove: () => change(s => ({ ...s, productTypes: s.productTypes.filter(x => x !== v) })) }));
-  Object.entries(state.options).forEach(([name, vals]) => vals.forEach(v => chips.push({ key: `o:${name}:${v}`, label: `${name}: ${v}`, remove: () => change(s => ({ ...s, options: toggleOption(s.options, name, v) })) })));
+  Object.entries(state.options).forEach(([name, vals]) => vals.forEach(v => chips.push({ key: `o:${name}:${v}`, label: `${facets?.options.find(o => o.name === name)?.label ?? name}: ${v}`, remove: () => change(s => ({ ...s, options: toggleOption(s.options, name, v) })) })));
   state.tags.forEach(v => chips.push({ key: `g:${v}`, label: v, remove: () => change(s => ({ ...s, tags: s.tags.filter(x => x !== v) })) }));
 
   const sortLabel = SORT_OPTIONS.find(o => o.value === state.sort)?.label;

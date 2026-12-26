@@ -145,7 +145,7 @@ export function SvcProductBrowser({ heading, categoryId, collectionId, search, s
   if (state.availability) chips.push({ key: 'a', label: state.availability === 'in_stock' ? ts('browse.inStock', 'In stock') : ts('browse.outOfStock', 'Out of stock'), remove: () => change(s => ({ ...s, availability: undefined })) });
   if (state.minPrice != null || state.maxPrice != null) chips.push({ key: 'p', label: `${moneyText(state.minPrice ?? 0, currency)} - ${state.maxPrice != null ? moneyText(state.maxPrice, currency) : ts('pg.and_up', 'and up')}`, remove: () => change(s => ({ ...s, minPrice: undefined, maxPrice: undefined })) });
   state.productTypes.forEach(v => chips.push({ key: `t:${v}`, label: PRODUCT_TYPE_LABEL[v] ?? v, remove: () => change(s => ({ ...s, productTypes: s.productTypes.filter(x => x !== v) })) }));
-  Object.entries(state.options).forEach(([name, vals]) => vals.forEach(v => chips.push({ key: `o:${name}:${v}`, label: `${name}: ${v}`, remove: () => change(s => ({ ...s, options: toggleOption(s.options, name, v) })) })));
+  Object.entries(state.options).forEach(([name, vals]) => vals.forEach(v => chips.push({ key: `o:${name}:${v}`, label: `${facets?.options.find(o => o.name === name)?.label ?? name}: ${v}`, remove: () => change(s => ({ ...s, options: toggleOption(s.options, name, v) })) })));
   state.tags.forEach(v => chips.push({ key: `g:${v}`, label: v, remove: () => change(s => ({ ...s, tags: s.tags.filter(x => x !== v) })) }));
   state.vendors.forEach(v => chips.push({ key: `v:${v}`, label: v, remove: () => change(s => ({ ...s, vendors: s.vendors.filter(x => x !== v) })) }));
 
@@ -179,7 +179,7 @@ export function SvcProductBrowser({ heading, categoryId, collectionId, search, s
         </FilterGroup></FilterSlot>
       )}
       {facets.options.map(opt => (
-        <FilterSlot key={opt.name} id={`opt:${opt.name}`} count={state.options[opt.name]?.length ?? 0}><FilterGroup title={opt.name}>
+        <FilterSlot key={opt.name} id={`opt:${opt.name}`} count={state.options[opt.name]?.length ?? 0}><FilterGroup title={opt.label ?? opt.name}>
           {opt.values.map(o => <Check key={o.value} label={o.value} count={o.count} checked={!!state.options[opt.name]?.includes(o.value)} onToggle={() => change(s => ({ ...s, options: toggleOption(s.options, opt.name, o.value) }))} />)}
         </FilterGroup></FilterSlot>
       ))}

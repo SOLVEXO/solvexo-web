@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import { useUrlTab } from '@/hooks/useUrlTab';
 import client from '@/api/client';
@@ -12,7 +13,7 @@ import type { TableColumn } from '@/components/comman/ui/Table';
 import { ErrorLine } from '../wholesale/ErrorLine';
 import { shortDate, useApi } from '../wholesale/wholesaleUtils';
 
-interface Config { synonyms: { terms: string[] }[]; pinned: { query: string; productIds: string[] }[]; filters: { key: string; enabled: boolean; label?: string }[]; sorts: { key: string; enabled: boolean }[]; showCounts: boolean }
+interface Config { synonyms: { terms: string[] }[]; pinned: { query: string; productIds: string[] }[]; filters: { key: string; enabled: boolean; label?: string }[]; sorts: { key: string; enabled: boolean }[]; showCounts: boolean; availableFields?: { key: string; name: string }[] }
 interface Miss { _id: string; query: string; count: number; lastAt: string }
 interface Prod { _id: string; name: string }
 const SORT_LABEL: Record<string, string> = { newest: 'Featured', best_selling: 'Best selling', trending: 'Trending', best_rated: 'Best rated', price_asc: 'Price, low to high', price_desc: 'Price, high to low', title_asc: 'Alphabetically, A-Z', title_desc: 'Alphabetically, Z-A', oldest: 'Date, old to new' };
@@ -85,6 +86,10 @@ function Editor({ storeId, tab }: { storeId: string; tab: string }) {
   );
   if (tab === 'filters') {
     const list = filters ?? []; const sl = sorts ?? [];
+    const fields = cfg.data?.availableFields ?? [];
+    const addable = fields.filter((d) => !list.some((f) => f.key === `mf:${d.key}`));
+    const nameOf = (key: string) => FILTER_LABEL[key] ?? fields.find((d) => `mf:${d.key}` === key)?.name ?? key.slice(3);
+    const isField = (key: string) => key.startsWith('mf:');
     const move = <T,>(arr: T[], i: number, d: number, set: (v: T[]) => void) => { const a = [...arr]; [a[i + d], a[i]] = [a[i], a[i + d]]; set(a); };
     return (
       <div className="flex flex-col gap-4">
@@ -94,17 +99,28 @@ function Editor({ storeId, tab }: { storeId: string; tab: string }) {
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {list.map((f, i) => (
               <li key={f.key} className="flex items-center gap-3 text-[13px]">
-                <label className="flex flex-1 items-center gap-2"><input type="checkbox" checked={f.enabled} onChange={(e) => setFilters(list.map((x) => (x.key === f.key ? { ...x, enabled: e.target.checked } : x)))} />{FILTER_LABEL[f.key] ?? f.key}</label>
+                <label className="flex flex-1 items-center gap-2"><input type="checkbox" checked={f.enabled} onChange={(e) => setFilters(list.map((x) => (x.key === f.key ? { ...x, enabled: e.target.checked } : x)))} />{nameOf(f.key)}</label>
                 {f.key !== 'options' && (
-                  <input aria-label={`Name shoppers see for ${FILTER_LABEL[f.key] ?? f.key}`} maxLength={30} placeholder="Name on store (optional)" value={f.label ?? ''}
+                  <input aria-label={`Name shoppers see for ${nameOf(f.key)}`} maxLength={30} placeholder="Name on store (optional)" value={f.label ?? ''}
                     onChange={(e) => setFilters(list.map((x) => (x.key === f.key ? { ...x, label: e.target.value } : x)))}
                     className="w-44 rounded-lg border border-bone px-2 py-1 text-[13px]" />
                 )}
-                <Button size="xs" variant="outline" aria-label={`Move ${FILTER_LABEL[f.key] ?? f.key} up`} disabled={i === 0} onClick={() => move(list, i, -1, setFilters)}>Up</Button>
-                <Button size="xs" variant="outline" aria-label={`Move ${FILTER_LABEL[f.key] ?? f.key} down`} disabled={i === list.length - 1} onClick={() => move(list, i, 1, setFilters)}>Down</Button>
+                <Button size="xs" variant="outline" aria-label={`Move ${nameOf(f.key)} up`} disabled={i === 0} onClick={() => move(list, i, -1, setFilters)}>Up</Button>
+                <Button size="xs" variant="outline" aria-label={`Move ${nameOf(f.key)} down`} disabled={i === list.length - 1} onClick={() => move(list, i, 1, setFilters)}>Down</Button>
+                {isField(f.key) && <Button size="xs" variant="outline" aria-label={`Remove ${nameOf(f.key)} filter`} onClick={() => setFilters(list.filter((x) => x.key !== f.key))}>Remove</Button>}
               </li>
             ))}
           </ul>
+          <div className="mt-3 text-[13px]">
+            {addable.length > 0 && list.length < 25 && (
+              <select aria-label="Add a custom field filter" className="rounded-lg border border-bone px-2 py-1 text-[13px]" value=""
+                onChange={(e) => { if (e.target.value) setFilters([...list, { key: `mf:${e.target.value}`, enabled: true }]); }}>
+                <option value="">Add a filter from a custom field…</option>
+                {addable.map((d) => <option key={d.key} value={d.key}>{d.name}</option>)}
+              </select>
+            )}
+            {fields.length === 0 && <p className="m-0 text-slate">To filter by your own fields (for example Material), add a product custom field and allow storefront access on the <Link to={`/store/${storeId}/metafields`} className="underline">Custom fields</Link> page.</p>}
+          </div>
           <label className="mt-3 flex items-center gap-2 text-[13px]"><input type="checkbox" checked={showCounts !== false} onChange={(e) => setShowCounts(e.target.checked)} />Show how many products match next to each filter value, e.g. (12)</label>
         </Card>
         <Card padding="md">

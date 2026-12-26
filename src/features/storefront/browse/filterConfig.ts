@@ -4,6 +4,7 @@ import type { BrowseConfig } from '@/api/services/searchConfig';
 export function configKeyOf(groupId: string): string | null {
   if (groupId === 'availability' || groupId === 'price') return groupId;
   if (groupId === 'tag' || groupId === 'tags') return 'tags';
+  if (groupId.startsWith('opt:m.')) return `mf:${groupId.slice(6)}`;
   if (groupId.startsWith('opt:') || groupId === 'options') return 'options';
   if (groupId === 'vendor') return 'vendor';
   if (groupId === 'categories') return 'categories';

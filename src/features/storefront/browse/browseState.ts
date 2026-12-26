@@ -75,11 +75,15 @@ const num = (v: string | null): number | undefined => {
   return Number.isFinite(n) && n >= 0 ? n : undefined;
 };
 
+/** Custom-field filters use Shopify's address shape: `filter.p.m.custom.<key>`. */
+const K_FIELD = 'filter.p.m.custom.';
+
 export function parseBrowseState(sp: URLSearchParams): BrowseState {
   const options: Record<string, string[]> = {};
   for (const key of new Set(sp.keys())) {
-    if (!key.startsWith(K_OPT)) continue;
-    const name = key.slice(K_OPT.length);
+    const field = key.startsWith(K_FIELD);
+    if (!field && !key.startsWith(K_OPT)) continue;
+    const name = field ? `m.${key.slice(K_FIELD.length)}` : key.slice(K_OPT.length);
     const values = sp.getAll(key).filter(Boolean);
     if (name && values.length) options[name] = values;
   }
@@ -111,7 +115,7 @@ export function writeBrowseState(base: URLSearchParams, state: BrowseState): URL
   state.productTypes.forEach(v => sp.append(K_TYPE, v));
   state.tags.forEach(v => sp.append(K_TAG, v));
   state.vendors.forEach(v => sp.append(K_VENDOR, v));
-  for (const [name, values] of Object.entries(state.options)) values.forEach(v => sp.append(K_OPT + name, v));
+  for (const [name, values] of Object.entries(state.options)) values.forEach(v => sp.append(name.startsWith('m.') ? K_FIELD + name.slice(2) : K_OPT + name, v));
   if (state.sort !== DEFAULT_SORT) sp.set('sort_by', SORT_TO_URL[state.sort]);
   if (state.page > 1) sp.set('page', String(state.page));
   return sp;

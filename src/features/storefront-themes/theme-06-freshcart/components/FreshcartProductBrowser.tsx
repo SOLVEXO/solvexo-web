@@ -92,7 +92,7 @@ export function FreshcartProductBrowser({ categoryId, collectionId, search, sync
         </FreshcartFilterGroup></FilterSlot>
       )}
       {facets.options.map(opt => (
-        <FilterSlot key={opt.name} id={`opt:${opt.name}`} count={state.options[opt.name]?.length ?? 0}><FreshcartFilterGroup title={opt.name}>
+        <FilterSlot key={opt.name} id={`opt:${opt.name}`} count={state.options[opt.name]?.length ?? 0}><FreshcartFilterGroup title={opt.label ?? opt.name}>
           {opt.values.map(o => <FreshcartFilterCheck key={o.value} label={o.value} count={o.count} checked={!!state.options[opt.name]?.includes(o.value)} onToggle={() => change(s => ({ ...s, options: toggleOption(s.options, opt.name, o.value) }))} />)}
         </FreshcartFilterGroup></FilterSlot>
       ))}

@@ -92,7 +92,7 @@ export function LedupProductBrowser({ categoryId, collectionId, search, syncUrl 
         </LedupFilterGroup></FilterSlot>
       )}
       {facets.options.map(opt => (
-        <FilterSlot key={opt.name} id={`opt:${opt.name}`} count={state.options[opt.name]?.length ?? 0}><LedupFilterGroup title={opt.name}>
+        <FilterSlot key={opt.name} id={`opt:${opt.name}`} count={state.options[opt.name]?.length ?? 0}><LedupFilterGroup title={opt.label ?? opt.name}>
           {opt.values.map(o => <LedupFilterCheck key={o.value} label={o.value} count={o.count} checked={!!state.options[opt.name]?.includes(o.value)} onToggle={() => change(s => ({ ...s, options: toggleOption(s.options, opt.name, o.value) }))} />)}
         </LedupFilterGroup></FilterSlot>
       ))}

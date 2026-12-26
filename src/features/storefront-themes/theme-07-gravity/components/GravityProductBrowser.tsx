@@ -171,7 +171,7 @@ export function GravityProductBrowser({ categoryId, collectionId, search, syncUr
             </Group></FilterSlot>
           )}
           {facets?.options.map(opt => (
-            <FilterSlot key={opt.name} id={`opt:${opt.name}`} count={draft.options[opt.name]?.length ?? 0}><Group title={opt.name}>
+            <FilterSlot key={opt.name} id={`opt:${opt.name}`} count={draft.options[opt.name]?.length ?? 0}><Group title={opt.label ?? opt.name}>
               {opt.values.map(o => <Check key={o.value} label={o.value} count={o.count} checked={!!draft.options[opt.name]?.includes(o.value)} onToggle={() => setDraft(d => ({ ...d, options: toggleOption(d.options, opt.name, o.value) }))} />)}
             </Group></FilterSlot>
           ))}
