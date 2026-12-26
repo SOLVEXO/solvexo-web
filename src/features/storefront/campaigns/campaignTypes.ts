@@ -64,7 +64,7 @@ export interface CampaignRules {
   trigger?: 'load' | 'delay' | 'scroll' | 'exit' | 'cart_add' | 'click'; delaySec?: number; scrollPct?: number; clickId?: string;
   pages?: 'all' | 'home' | 'product' | 'collection' | 'cart' | 'blog' | 'custom'; pageList?: string[]; excludePaths?: string[];
   priority?: number; minPageViews?: number; maxPerSession?: number;
-  audience?: { visitor?: 'all' | 'new' | 'returning'; auth?: 'all' | 'guest' | 'logged_in'; cart?: 'any' | 'empty' | 'has_items'; devices?: 'all' | 'desktop' | 'mobile'; countries?: string[]; languages?: string[]; cartMinValue?: number };
+  audience?: { visitor?: 'all' | 'new' | 'returning'; auth?: 'all' | 'guest' | 'logged_in'; cart?: 'any' | 'empty' | 'has_items'; devices?: 'all' | 'desktop' | 'mobile'; countries?: string[]; languages?: string[]; cartMinValue?: number; segmentId?: string };
   schedule?: { startAt?: string; endAt?: string; days?: number[]; fromTime?: string; toTime?: string };
   frequency?: { mode?: 'always' | 'once' | 'session' | 'days'; days?: number; afterConvert?: 'never' | 'normal' };
 }

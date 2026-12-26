@@ -3,6 +3,7 @@ import { Palette } from 'lucide-react';
 import { apiSendAbandonedCartTest, apiUpdateAbandonedCartSettings, type AbandonedCartSettings } from '@/api/services/abandonedCart';
 import { Button, Select } from '@/components/comman/ui';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
+import { SegmentSelect } from '@/features/seller/store/Dashboard/StoreSection/customer/SegmentSelect';
 import { EmailCampaignEditor } from './EmailCampaignEditor';
 import { ABANDONED_CART_MERGE_TAGS, abandonedCartStarterDesign } from './automationDesigns';
 import { isEmailDesign } from './emailDesign';
@@ -90,6 +91,11 @@ export function AbandonedCartExtras({ storeId, settings, onChange }: { storeId: 
           <option value="all">All customers</option>
         </Select>
         <p className="text-[11px] text-slate mt-1">Same choice as Shopify's “To:” field. With “All customers”, check the marketing rules that apply where your customers live. Anyone who unsubscribed is never emailed.</p>
+      </div>
+
+      <div className="border-t border-bone pt-3.5">
+        <SegmentSelect storeId={storeId} value={settings.customerSegmentId ?? null} onChange={id => onChange({ customerSegmentId: id })} label="Only this customer segment (optional)" />
+        <p className="text-[11px] text-slate mt-1">Narrows “Send to” further: only customers inside the saved segment are emailed. Everyone else is skipped.</p>
       </div>
 
       <div className="border-t border-bone pt-3.5 flex flex-col gap-2">

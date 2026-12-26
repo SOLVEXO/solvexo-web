@@ -148,3 +148,22 @@ export function visitorKind(): { visitor: 'new' | 'returning'; pageViews: number
 export function bumpPageViews(): number {
   try { const n = (Number(sessionStorage.getItem('sx:cp:pv')) || 0) + 1; sessionStorage.setItem('sx:cp:pv', String(n)); return n; } catch { return 1; }
 }
+
+/**
+ * Campaigns that target a saved customer segment: kept only for a signed-in customer who is in that segment.
+ * `matched` = the segment ids the server said this customer is in, or null when it is not known (guest, lookup failed): then every
+ * segment-targeted campaign is dropped (it is never shown to a person we cannot place in the segment).
+ */
+export function filterBySegments(list: PublicCampaign[], matched: string[] | null): PublicCampaign[] {
+  return list.filter((c) => { const id = c.rules.audience?.segmentId; return !id || (!!matched && matched.includes(id)); });
+}
+
+/**
+ * The small "teaser" tab left on the page after a visitor closes a popup that has it switched on (design.minimizable): the visitor can open the
+ * popup again. Gone for good once they converted (signed up / copied the code). Banners, bars and gates never get one.
+ */
+export function teaserVisible(c: PublicCampaign, mem: { closed?: number; converted?: number }): boolean {
+  if (!c.design.minimizable) return false;
+  if (KIND_INFO[c.kind].slot === 'top' || c.kind === 'age_gate' || c.kind === 'floating_button' || c.kind === 'sticky_bar') return false;
+  return !!mem.closed && !mem.converted;
+}

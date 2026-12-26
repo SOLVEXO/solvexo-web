@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { apiCampaignEvent, apiGetPublicCampaigns } from '@/api/services/storePopups';
+import { apiCampaignEvent, apiGetMyCampaignSegments, apiGetPublicCampaigns } from '@/api/services/storePopups';
 import { useCartContext } from '@/contexts/CartContext';
 import { getAuthCookie } from '@/utils/authCookie';
 import { CampaignFrame } from './CampaignView';
-import { bumpPageViews, eligible, frequencyOk, markClosed, markConverted, markSeen, readMemory, seenThisSession, visitorKind, type RuleContext } from './campaignRules';
+import { bumpPageViews, eligible, frequencyOk, markClosed, markConverted, markSeen, readMemory, seenThisSession, visitorKind, filterBySegments, teaserVisible, pagesOk, type RuleContext } from './campaignRules';
 import { KIND_INFO, type CampaignAction, type PublicCampaign, type ThemeTokens } from './campaignTypes';
 
 /**
@@ -40,9 +40,18 @@ export function CampaignHost({ storeId, tokens, timeZone: tzProp, languages, lan
   useEffect(() => {
     if (inFrame) return; // the theme editor preview never shows the store's live popups
     let alive = true;
-    apiGetPublicCampaigns(storeId).then(r => { if (!alive) return; setList(Array.isArray(r.data) ? r.data : []); setStoreTz(typeof r.timeZone === 'string' && r.timeZone ? r.timeZone : null); }).catch(() => { /* a failed lookup just means no popups */ });
+    apiGetPublicCampaigns(storeId).then(async r => {
+      const all = Array.isArray(r.data) ? r.data : [];
+      // segment-targeted campaigns need to know who the customer is: only a signed-in customer in the segment ever sees them
+      let matched: string[] | null = null;
+      if (loggedIn && all.some(c => c.rules.audience?.segmentId)) matched = await apiGetMyCampaignSegments(storeId).then(m => (Array.isArray(m.segmentIds) ? m.segmentIds : null)).catch(() => null);
+      if (!alive) return;
+      setList(filterBySegments(all, matched));
+      setStoreTz(typeof r.timeZone === 'string' && r.timeZone ? r.timeZone : null);
+    }).catch(() => { /* a failed lookup just means no popups */ });
     return () => { alive = false; };
-  }, [storeId, inFrame]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storeId, inFrame, loggedIn]);
 
   const visit = useMemo(() => visitorKind(), []);
   const cartValue = Number((cart as { totalPrice?: number } | null)?.totalPrice ?? 0);
@@ -218,9 +227,23 @@ export function CampaignHost({ storeId, tokens, timeZone: tzProp, languages, lan
     }
   }, [byId, navigate, requestClose, storeId]);
 
-  if (inFrame || !open.length) return null;
+  // the small "open it again" tab of popups the visitor closed (only on pages where the popup itself may appear)
+  const teasers = inFrame ? [] : list.filter(c => !open.includes(c.id) && teaserVisible(c, readMemory(storeId, c.id)) && pagesOk(c, { pathname } as RuleContext, languages));
+  const reopen = (id: string) => {
+    dismissedRef.current.delete(id); firedRef.current.delete(id); freqRef.current.set(id, true); // the visitor asked for it: no frequency rule applies
+    queueRef.current = queueRef.current.filter(x => x !== id);
+    show(id);
+  };
+
+  if (inFrame || (!open.length && !teasers.length)) return null;
   return (
     <>
+      {!overlayOpen() && teasers.slice(0, 1).map(c => (
+        <button
+          key={`teaser-${c.id}`} type="button" onClick={() => reopen(c.id)} aria-label={c.design.teaserText || 'Open offer'}
+          style={{ position: 'fixed', insetInlineEnd: 16, bottom: 16, zIndex: 2147483000, background: tokens.primary, color: '#fff', border: 0, borderRadius: 999, padding: '10px 16px', fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: '0 6px 20px rgba(0,0,0,.22)', fontFamily: 'inherit', maxWidth: 'calc(100vw - 32px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+        >{c.design.teaserText || 'Open offer'}</button>
+      ))}
       {open.map(id => {
         const c = byId.get(id);
         if (!c) return null;

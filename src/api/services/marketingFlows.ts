@@ -3,7 +3,7 @@ import { ENDPOINTS } from '../endpoints';
 
 interface ApiResponse<T> { success: boolean; message?: string; data: T }
 
-export type FlowTrigger = 'subscribed' | 'first_order' | 'order_placed';
+export type FlowTrigger = 'subscribed' | 'first_order' | 'order_placed' | 'abandoned_cart';
 export type FlowStatus = 'draft' | 'active' | 'paused';
 
 export type FlowStep =
@@ -17,6 +17,8 @@ export interface MarketingFlow {
   status: FlowStatus;
   trigger: FlowTrigger;
   steps: FlowStep[];
+  /** Leave the flow once the person orders from this store. */
+  exitOnOrder?: boolean;
   activatedAt: string | null;
   /** Emails sent by this flow so far. */
   sent: number;
@@ -25,7 +27,7 @@ export interface MarketingFlow {
   updatedAt?: string;
 }
 
-export interface FlowInput { name: string; trigger: FlowTrigger; steps: FlowStep[] }
+export interface FlowInput { name: string; trigger: FlowTrigger; steps: FlowStep[]; exitOnOrder?: boolean }
 
 export const apiListFlows = (storeId: string) =>
   client.get<never, ApiResponse<MarketingFlow[]>>(ENDPOINTS.MARKETING_FLOWS.LIST(storeId));

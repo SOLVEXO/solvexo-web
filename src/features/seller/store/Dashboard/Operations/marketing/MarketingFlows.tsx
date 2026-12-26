@@ -7,7 +7,7 @@ import {
   apiCreateFlow, apiDeleteFlow, apiListFlows, apiSendFlowTest, apiSetFlowStatus, apiUpdateFlow,
   type FlowInput, type FlowStep, type FlowTrigger, type MarketingFlow,
 } from '@/api/services/marketingFlows';
-import { FLOW_TAGS, FLOW_TEMPLATES, MAX_STEPS, TRIGGER_LABEL, blankFlow, flowProblem, moveStep, newStep, stepSummary } from './flowDraft';
+import { FLOW_TAGS, FLOW_TEMPLATES, MAX_STEPS, TRIGGER_LABEL, blankFlow, defaultExitOnOrder, flowProblem, moveStep, newStep, stepSummary } from './flowDraft';
 
 const msg = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
 
@@ -123,10 +123,16 @@ function FlowEditor({ storeId, flow, initial, onClose, onSaved }: { storeId: str
       <div className="flex flex-col gap-4">
         <Field label="Flow name" required><Input value={draft.name} maxLength={80} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></Field>
         <Field label="Starts when" hint="Only people who match this AFTER you switch the flow on are added. Nobody from the past is emailed.">
-          <Select value={draft.trigger} onChange={(e) => setDraft({ ...draft, trigger: e.target.value as FlowTrigger })} disabled={!!flow && flow.status === 'active'}>
+          <Select value={draft.trigger} onChange={(e) => { const trigger = e.target.value as FlowTrigger; setDraft({ ...draft, trigger, exitOnOrder: defaultExitOnOrder(trigger) }); }} disabled={!!flow && flow.status === 'active'}>
             {(Object.keys(TRIGGER_LABEL) as FlowTrigger[]).map((k) => <option key={k} value={k}>{TRIGGER_LABEL[k]}</option>)}
           </Select>
         </Field>
+
+        <label className="flex items-start gap-2 text-[13px] text-ink cursor-pointer">
+          <input type="checkbox" className="mt-0.5" checked={draft.exitOnOrder === true} onChange={(e) => setDraft({ ...draft, exitOnOrder: e.target.checked })} />
+          <span>Stop the flow when the person places an order<span className="block text-[12px] text-slate">They get no more emails from this flow once they buy from your store.</span></span>
+        </label>
+        {draft.trigger === 'abandoned_cart' && <p className="text-[12px] text-slate -mt-2">Only people who are subscribed to your emails are mailed. The email button takes them back to your cart.</p>}
 
         <div className="flex flex-col gap-2">
           {draft.steps.map((s, i) => (
@@ -220,7 +226,7 @@ export function MarketingFlows({ storeId }: { storeId: string }) {
             {f.status === 'active'
               ? <Button size="sm" variant="outline" loading={busyId === f.id} onClick={() => void act(f.id, async () => { await apiSetFlowStatus(storeId, f.id, 'paused'); toast.success('Flow paused'); })}>Pause</Button>
               : <Button size="sm" loading={busyId === f.id} onClick={() => void act(f.id, async () => { await apiSetFlowStatus(storeId, f.id, 'active'); toast.success('Flow is on'); })}>Switch on</Button>}
-            <Button size="sm" variant="outline" disabled={f.status === 'active' || busyId === f.id} onClick={() => setEditor({ flow: f, initial: { name: f.name, trigger: f.trigger, steps: f.steps } })}>Edit</Button>
+            <Button size="sm" variant="outline" disabled={f.status === 'active' || busyId === f.id} onClick={() => setEditor({ flow: f, initial: { name: f.name, trigger: f.trigger, steps: f.steps, exitOnOrder: f.exitOnOrder === true } })}>Edit</Button>
             <Button size="sm" variant="outline" disabled={f.status === 'active' || busyId === f.id} onClick={() => setConfirmDelete(f)}><Trash2 size={13} /> Delete</Button>
             {f.status === 'active' && <span className="text-[11.5px] text-slate self-center">Pause the flow to edit or delete it.</span>}
           </div>

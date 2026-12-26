@@ -15,5 +15,9 @@ export const apiDuplicateCampaign = (storeId: string, id: string) => client.post
 export const apiDeleteCampaign = (storeId: string, id: string) => client.delete<never, Api<null>>(`/api/store-popups/${storeId}/${id}`);
 
 export const apiGetPublicCampaigns = (storeId: string) => client.get<never, Api<PublicCampaign[]>>(`/api/public/store-popups/${storeId}`);
+/** Signed-in customer: which segment-targeted campaigns of this store the customer qualifies for. */
+export const apiGetMyCampaignSegments = (storeId: string) => client.get<never, { segmentIds: string[] }>(`/api/public/store-popups/${storeId}/my-segments`);
+/** Sign-up form inside a popup: subscribes the email and returns the discount code to show (only people who signed up ever get it). */
+export const apiCampaignSignup = (storeId: string, id: string, email: string) => client.post<never, Api<{ discountCode: string | null; pendingConfirmation: boolean }>>(`/api/public/store-popups/${storeId}/${id}/subscribe`, { email });
 export const apiCampaignEvent = (storeId: string, id: string, type: 'view' | 'click' | 'close' | 'convert') => client.post<never, Api<null>>(`/api/public/store-popups/${storeId}/${id}/events`, { type });
 export const apiCampaignSubscribe = (storeId: string, email: string) => client.post<never, Api<unknown>>('/api/newsletter/subscribe', { email, storeId, source: 'store_popup' });

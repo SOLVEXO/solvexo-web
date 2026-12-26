@@ -6,6 +6,8 @@ export interface AbandonedCartSettings {
   enabled:      boolean;
   /** Who gets the reminder: customers who agreed to marketing emails (default) or every shopper who left a checkout. */
   audience?:    'subscribed' | 'all';
+  /** Optional saved customer segment: only its members get the reminder. */
+  customerSegmentId?: string | null;
   delayMinutes: number;
   subject:      string;
   message:      string;
@@ -23,7 +25,7 @@ export interface AbandonedCartSettings {
 }
 
 export type UpdateAbandonedCartSettingsPayload = Partial<Pick<AbandonedCartSettings,
-  'enabled' | 'audience' | 'delayMinutes' | 'subject' | 'message' | 'discountCode' | 'secondReminderEnabled' | 'secondReminderDelayHours' | 'secondSubject' | 'secondMessage' | 'design' | 'html' | 'secondDesign' | 'secondHtml'>>;
+  'enabled' | 'audience' | 'customerSegmentId' | 'delayMinutes' | 'subject' | 'message' | 'discountCode' | 'secondReminderEnabled' | 'secondReminderDelayHours' | 'secondSubject' | 'secondMessage' | 'design' | 'html' | 'secondDesign' | 'secondHtml'>>;
 
 export interface AbandonedCartStats {
   abandonedCount:   number;

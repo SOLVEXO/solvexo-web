@@ -240,7 +240,7 @@ export function PopupEditorPage() {
               </div>
             )}
             {tab === 'design' && <DesignPanel design={doc.design} kind={doc.kind} storeId={storeId} onChange={design => change(d => ({ ...d, design }))} />}
-            {tab === 'rules' && <RulesPanel rules={doc.rules} kind={doc.kind} onChange={rules => change(d => ({ ...d, rules }))} />}
+            {tab === 'rules' && <RulesPanel rules={doc.rules} kind={doc.kind} storeId={storeId} onChange={rules => change(d => ({ ...d, rules }))} />}
           </div>
         </aside>
 

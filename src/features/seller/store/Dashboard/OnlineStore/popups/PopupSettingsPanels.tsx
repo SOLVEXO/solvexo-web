@@ -1,4 +1,6 @@
 import { KIND_INFO, PATTERN_NAMES, type CampaignDesign, type CampaignKind, type CampaignRules, type Props } from '@/features/storefront/campaigns/campaignTypes';
+import { useEffect, useState } from 'react';
+import { apiListSegments, type CustomerSegment } from '@/api/services/customerSegments';
 import { Field, BoolF, ColorF, MediaF, NumF, SelectF, TextF, Section, inp } from './popupFields';
 
 const set = <T extends Record<string, unknown>>(obj: T | undefined, key: string, v: unknown): Record<string, unknown> => {
@@ -113,6 +115,8 @@ export function DesignPanel({ design, kind, storeId, onChange }: { design: Campa
         <SelectF label="Leaves with" value={design.animationOut} onChange={key('animationOut')} def="Fade" options={[['fade', 'Fade'], ['slide-up', 'Slide up'], ['slide-down', 'Slide down'], ['zoom', 'Zoom out']]} />
         <SelectF label="Speed" value={design.speed} onChange={key('speed')} def="Normal" options={[['fast', 'Fast'], ['normal', 'Normal'], ['slow', 'Slow']]} />
         <NumF label="Close by itself after (seconds)" value={design.autoCloseSec} onChange={key('autoCloseSec')} min={0} max={3600} placeholder="Never" />
+        {blocking && kind !== 'age_gate' && <BoolF label="Leave a small tab after it is closed" help="Visitors can open it again from the tab. It disappears once they sign up or copy the code." value={design.minimizable} onChange={v => patch({ minimizable: v })} />}
+        {blocking && kind !== 'age_gate' && design.minimizable && <TextF label="Tab text" value={design.teaserText} onChange={key('teaserText')} max={60} placeholder="Get 10% off" />}
         {isBar && kind !== 'sticky_bar' && <BoolF label="Stay on top while scrolling" value={design.sticky} onChange={v => patch({ sticky: v })} />}
       </Section>
     </div>
@@ -122,7 +126,27 @@ export function DesignPanel({ design, kind, storeId, onChange }: { design: Campa
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const toLocalInput = (iso?: string) => { if (!iso) return ''; const d = new Date(iso); if (Number.isNaN(d.getTime())) return ''; const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 
-export function RulesPanel({ rules, kind, onChange }: { rules: CampaignRules; kind: CampaignKind; onChange: (next: CampaignRules) => void }) {
+/** "Customer segment" choice for the audience: a popup shown only to signed-in customers inside one saved segment. */
+function SegmentF({ storeId, value, onChange }: { storeId: string; value: string | undefined; onChange: (v: string | undefined) => void }) {
+  const [segments, setSegments] = useState<CustomerSegment[]>([]);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    apiListSegments(storeId).then(r => { if (alive) setSegments(r.data.segments); }).catch(() => { if (alive) setFailed(true); });
+    return () => { alive = false; };
+  }, [storeId]);
+  return (
+    <Field label="Customer segment" help={failed ? 'Could not load your segments.' : 'Only signed-in customers in this segment see it. Guests never do.'}>
+      <select className={inp} value={value ?? ''} onChange={e => onChange(e.target.value || undefined)}>
+        <option value="">Everyone</option>
+        {segments.map(sg => <option key={sg.id} value={sg.id}>{sg.name}</option>)}
+        {value && !segments.some(sg => sg.id === value) && <option value={value}>(segment no longer exists)</option>}
+      </select>
+    </Field>
+  );
+}
+
+export function RulesPanel({ rules, kind, storeId, onChange }: { rules: CampaignRules; kind: CampaignKind; storeId: string; onChange: (next: CampaignRules) => void }) {
   const patch = (p: Partial<CampaignRules>) => onChange({ ...rules, ...p });
   const sub = <K extends 'audience' | 'schedule' | 'frequency'>(k: K, key: string, v: unknown) => patch({ [k]: set(rules[k] as Props | undefined, key, v) } as Partial<CampaignRules>);
   const slot = KIND_INFO[kind].slot;
@@ -161,6 +185,7 @@ export function RulesPanel({ rules, kind, onChange }: { rules: CampaignRules; ki
         <SelectF label="Signed in" value={a.auth} def="Everyone" onChange={v => sub('audience', 'auth', v)} options={[['guest', 'Not signed in'], ['logged_in', 'Signed in']]} />
         <SelectF label="Cart" value={a.cart} def="Any" onChange={v => sub('audience', 'cart', v)} options={[['empty', 'Empty cart'], ['has_items', 'Has items']]} />
         <SelectF label="Device" value={a.devices} def="All devices" onChange={v => sub('audience', 'devices', v)} options={[['desktop', 'Desktop and tablet'], ['mobile', 'Phones']]} />
+        <SegmentF storeId={storeId} value={a.segmentId} onChange={v => sub('audience', 'segmentId', v)} />
         <NumF label="Cart worth at least" value={a.cartMinValue} onChange={v => sub('audience', 'cartMinValue', v)} min={0} max={100000000} placeholder="0" />
         <Field label="Countries (codes, comma separated)" help="Like PK, AE, GB. Empty = everywhere."><input className={inp} defaultValue={(a.countries ?? []).join(', ')} key={(a.countries ?? []).join(',')} onBlur={e => sub('audience', 'countries', list(e.target.value).map(x => x.toUpperCase()).filter(x => /^[A-Z]{2}$/.test(x)))} /></Field>
         <Field label="Languages (codes, comma separated)" help="Like en, ur, ar. Empty = all."><input className={inp} defaultValue={(a.languages ?? []).join(', ')} key={(a.languages ?? []).join(',')} onBlur={e => sub('audience', 'languages', list(e.target.value).map(x => x.toLowerCase()).filter(x => /^[a-z]{2,3}(-[a-z]{2,4})?$/.test(x)))} /></Field>

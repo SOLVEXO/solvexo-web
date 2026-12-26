@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../storefront-themes/blockStyle';
-import { apiCampaignSubscribe } from '@/api/services/storePopups';
+import { apiCampaignSignup, apiCampaignSubscribe } from '@/api/services/storePopups';
 import { TrimVideo, readTrim, whole } from '../../storefront-themes/videoTrim';
 import { CampaignIcon, Illustration, ShapeArt } from './campaignArt';
 import type { CampaignAction, CampaignBlock, IllustrationName, Props, ThemeTokens } from './campaignTypes';
@@ -173,6 +173,7 @@ function EmailForm({ p, ctx }: { p: Props; ctx: BlockCtx }) {
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
   const [error, setError] = useState('');
+  const [code, setCode] = useState<string | null>(null);
   const bg = resolveColor(p.bg, ctx.t, ctx.t.primary);
   const fg = resolveColor(p.color, ctx.t, readableOn(bg));
   const radius = typeof p.radius === 'number' ? p.radius : ctx.t.buttonRadius;
@@ -182,10 +183,19 @@ function EmailForm({ p, ctx }: { p: Props; ctx: BlockCtx }) {
     if (state !== 'idle') return;
     if (ctx.preview) { setState('done'); return; }
     setState('busy'); setError('');
-    try { await apiCampaignSubscribe(ctx.storeId, email.trim()); setState('done'); ctx.onAction({ type: 'subscribed' }); }
+    try {
+      if (p.hasSuccessCode) { const r = await apiCampaignSignup(ctx.storeId, ctx.campaignId, email.trim()); setCode(r.data?.discountCode ?? null); } // the code is handed out by the server, after signing up
+      else await apiCampaignSubscribe(ctx.storeId, email.trim());
+      setState('done'); ctx.onAction({ type: 'subscribed' });
+    }
     catch (err) { setState('idle'); setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.'); }
   };
-  if (state === 'done') return <div role="status" style={{ fontWeight: 600, textAlign: 'center', fontSize: scaled(15) }}>{String(p.successText ?? 'Thank you! You are subscribed.')}</div>;
+  if (state === 'done') return (
+    <div role="status" style={{ fontWeight: 600, textAlign: 'center', fontSize: scaled(15), display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
+      <div>{String(p.successText ?? 'Thank you! You are subscribed.')}</div>
+      {code && <Coupon p={{ code, label: 'Your code', align: 'center' }} ctx={ctx} />}
+    </div>
+  );
   return (
     <form onSubmit={submit} style={{ display: 'flex', flexDirection: stack ? 'column' : 'row', flexWrap: stack ? undefined : 'wrap', gap: 8 }}>
       <label style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }} htmlFor={`cp-em-${ctx.campaignId}`}>Email address</label>

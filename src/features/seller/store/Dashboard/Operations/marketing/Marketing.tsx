@@ -248,6 +248,8 @@ export function StoreMarketing() {
     try {
       const res = await apiUpdateAbandonedCartSettings(storeId, {
         enabled: cartSettings.enabled,
+        audience: cartSettings.audience ?? 'subscribed',
+        customerSegmentId: cartSettings.customerSegmentId ?? null,
         delayMinutes: cartSettings.delayMinutes,
         subject: cartSettings.subject,
         message: cartSettings.message,

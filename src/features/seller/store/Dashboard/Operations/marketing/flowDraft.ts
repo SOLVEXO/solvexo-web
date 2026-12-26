@@ -4,7 +4,11 @@ export const TRIGGER_LABEL: Record<FlowTrigger, string> = {
   subscribed: 'Someone subscribes to your emails',
   first_order: 'A customer places their first order',
   order_placed: 'A customer places an order',
+  abandoned_cart: 'A customer leaves a cart without buying (after 1 hour)',
 };
+
+/** Default for the "stop when they order" switch: on for abandoned carts, off otherwise (same rule as the server). */
+export const defaultExitOnOrder = (t: FlowTrigger): boolean => t === 'abandoned_cart';
 
 export const MAX_STEPS = 12;
 
@@ -15,7 +19,7 @@ export const newStep = (type: FlowStep['type']): FlowStep =>
     : type === 'email' ? { type: 'email', subject: '', message: '', discountCode: '', ctaLabel: 'Shop now' }
       : { type: 'condition', segmentId: '', mode: 'in' };
 
-export const blankFlow = (): FlowInput => ({ name: '', trigger: 'subscribed', steps: [newStep('email')] });
+export const blankFlow = (): FlowInput => ({ name: '', trigger: 'subscribed', steps: [newStep('email')], exitOnOrder: false });
 
 /** Ready-made starting points. The seller still reads and edits every email before switching the flow on. */
 export const FLOW_TEMPLATES: { id: string; title: string; description: string; build: () => FlowInput }[] = [
@@ -37,6 +41,17 @@ export const FLOW_TEMPLATES: { id: string; title: string; description: string; b
       steps: [
         { type: 'wait', amount: 3, unit: 'days' },
         { type: 'email', subject: 'Thank you for your order {{orderNumber}}', message: 'Hi {{customerName}},\n\nThanks again for ordering from {{storeName}}. We hope you love it. If there is anything we can do, just reply to this email.', discountCode: '', ctaLabel: 'Shop again' },
+      ],
+    }),
+  },
+  {
+    id: 'cart', title: 'Abandoned cart', description: 'A reminder an hour after someone leaves a cart, a second one the next day. Stops when they order.',
+    build: () => ({
+      name: 'Abandoned cart', trigger: 'abandoned_cart', exitOnOrder: true,
+      steps: [
+        { type: 'email', subject: 'You left something in your cart', message: 'Hi {{customerName}},\n\nYou left some items in your cart at {{storeName}}. They are still waiting for you.', discountCode: '', ctaLabel: 'Back to my cart' },
+        { type: 'wait', amount: 1, unit: 'days' },
+        { type: 'email', subject: 'Still thinking it over?', message: 'Hi {{customerName}},\n\nYour cart at {{storeName}} is still saved. Come back and finish your order whenever you are ready.', discountCode: '', ctaLabel: 'Finish my order' },
       ],
     }),
   },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bare, eligible, frequencyOk, matchPath, pageKind, pagesOk, scheduleOk, type RuleContext } from './campaignRules';
+import { bare, eligible, filterBySegments, teaserVisible, frequencyOk, matchPath, pageKind, pagesOk, scheduleOk, type RuleContext } from './campaignRules';
 import type { PublicCampaign } from './campaignTypes';
 
 const ctx = (o: Partial<RuleContext> = {}): RuleContext => ({
@@ -81,5 +81,33 @@ describe('frequency memory', () => {
     expect(frequencyOk('popup', { mode: 'always', afterConvert: 'normal' }, { converted: now - 1 }, false, now)).toBe(true);
     expect(frequencyOk('age_gate', undefined, { seen: now - 31 * 86_400_000, converted: now - 31 * 86_400_000 }, false, now)).toBe(true);
     expect(frequencyOk('age_gate', undefined, { seen: now - 5 * 86_400_000 }, false, now)).toBe(false);
+  });
+});
+
+describe('segment-targeted campaigns', () => {
+  const plain = camp({});
+  const seg = { ...camp({ audience: { segmentId: 'a'.repeat(24) } }), id: 'c2' };
+  it('keeps everything for a customer who is in the segment', () => {
+    expect(filterBySegments([plain, seg], ['a'.repeat(24)]).map(c => c.id)).toEqual(['c1', 'c2']);
+  });
+  it('drops the segment campaign for someone outside it, and for anyone we cannot place (guest or failed lookup)', () => {
+    expect(filterBySegments([plain, seg], ['b'.repeat(24)]).map(c => c.id)).toEqual(['c1']);
+    expect(filterBySegments([plain, seg], []).map(c => c.id)).toEqual(['c1']);
+    expect(filterBySegments([plain, seg], null).map(c => c.id)).toEqual(['c1']);
+  });
+});
+
+describe('teaser tab', () => {
+  const popup = (minimizable: boolean, kind: PublicCampaign['kind'] = 'popup') => ({ ...camp({}, kind), design: { blocks: [], minimizable } as never });
+  it('shows after a close, not before, and never after the visitor converted', () => {
+    expect(teaserVisible(popup(true), { closed: 1 })).toBe(true);
+    expect(teaserVisible(popup(true), {})).toBe(false);
+    expect(teaserVisible(popup(true), { closed: 1, converted: 2 })).toBe(false);
+  });
+  it('only when the seller switched it on, and never for bars, banners or gates', () => {
+    expect(teaserVisible(popup(false), { closed: 1 })).toBe(false);
+    expect(teaserVisible(popup(true, 'top_bar'), { closed: 1 })).toBe(false);
+    expect(teaserVisible(popup(true, 'notice_banner'), { closed: 1 })).toBe(false);
+    expect(teaserVisible(popup(true, 'age_gate'), { closed: 1 })).toBe(false);
   });
 });

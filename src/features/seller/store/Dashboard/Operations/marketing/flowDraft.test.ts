@@ -40,3 +40,14 @@ describe('helpers', () => {
     expect(a).toEqual([1, 2, 3]);
   });
 });
+
+describe('abandoned cart flow', () => {
+  it('has a ready-made template that stops on order, and the switch defaults follow the trigger', async () => {
+    const t = FLOW_TEMPLATES.find((x) => x.id === 'cart')!.build();
+    expect(t.trigger).toBe('abandoned_cart');
+    expect(t.exitOnOrder).toBe(true);
+    const { defaultExitOnOrder } = await import('./flowDraft');
+    expect(defaultExitOnOrder('abandoned_cart')).toBe(true);
+    expect(defaultExitOnOrder('subscribed')).toBe(false);
+  });
+});
