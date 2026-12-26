@@ -18,7 +18,7 @@ export function LedupFilterGroup({ title, children, defaultOpen = true }: { titl
 }
 
 /** A checkbox row with the number of matching products. */
-export function LedupFilterCheck({ label, count, checked, onToggle }: { label: string; count?: number; checked: boolean; onToggle: () => void }) {
+export function LedupFilterCheck({ label, count, checked, onToggle }: { label: ReactNode; count?: number; checked: boolean; onToggle: () => void }) {
   const { showCounts } = useBrowseConfig();
   return (
     <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-[#8c847e]">

@@ -142,6 +142,8 @@ export interface ProductSellingOptions {
   /** "Members only": id of one of the store's membership plans (null / absent = sold to everyone). */
   requiresPlan?: string | null;
   vendor?: string;
+  /** The seller's own product type ("Shirt", "Sofa"). */
+  merchantType?: string;
   /** The seller's own label on this product's card ("New", "Grade-3"). Empty = none. */
   cardBadgeText?: string;
   /** A preset name (accent / dark / green / red / blue / amber) or #RRGGBB. Empty = theme accent. */

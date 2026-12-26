@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { FilterValueLabel } from '@/features/storefront/browse/FilterValueLabel';
 import { ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { filterLabel, visibleSorts } from '@/features/storefront/browse/filterConfig';
@@ -36,7 +37,7 @@ function Group({ title, children, open = true }: { title: string; children: Reac
     </details>
   );
 }
-function Check({ label, count, checked, onToggle }: { label: string; count?: number; checked: boolean; onToggle: () => void }) {
+function Check({ label, count, checked, onToggle }: { label: ReactNode; count?: number; checked: boolean; onToggle: () => void }) {
   return (
     <label className="gxbr-check">
       <input type="checkbox" checked={checked} onChange={onToggle} />
@@ -172,7 +173,7 @@ export function GravityProductBrowser({ categoryId, collectionId, search, syncUr
           )}
           {facets?.options.map(opt => (
             <FilterSlot key={opt.name} id={`opt:${opt.name}`} count={draft.options[opt.name]?.length ?? 0}><Group title={opt.label ?? opt.name}>
-              {opt.values.map(o => <Check key={o.value} label={o.value} count={o.count} checked={!!draft.options[opt.name]?.includes(o.value)} onToggle={() => setDraft(d => ({ ...d, options: toggleOption(d.options, opt.name, o.value) }))} />)}
+              {opt.values.map(o => <Check key={o.value} label={<FilterValueLabel value={o.value} swatch={o.swatch} />} count={o.count} checked={!!draft.options[opt.name]?.includes(o.value)} onToggle={() => setDraft(d => ({ ...d, options: toggleOption(d.options, opt.name, o.value) }))} />)}
             </Group></FilterSlot>
           ))}
           {facets && (facets.tags.length > 0 || draft.tags.length > 0) && (

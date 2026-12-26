@@ -11,13 +11,16 @@ import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLa
 import { Button, Card, EmptyState, Input, TabBar, Table } from '@/components/comman/ui';
 import type { TableColumn } from '@/components/comman/ui/Table';
 import { ErrorLine } from '../wholesale/ErrorLine';
+import { FilterValuesCard } from './FilterValuesCard';
+import type { ValueSetting } from './valueRows';
 import { shortDate, useApi } from '../wholesale/wholesaleUtils';
 
-interface Config { synonyms: { terms: string[] }[]; pinned: { query: string; productIds: string[] }[]; filters: { key: string; enabled: boolean; label?: string }[]; sorts: { key: string; enabled: boolean }[]; showCounts: boolean; availableFields?: { key: string; name: string }[] }
+interface Config { synonyms: { terms: string[] }[]; pinned: { query: string; productIds: string[] }[]; filters: { key: string; enabled: boolean; label?: string }[]; sorts: { key: string; enabled: boolean }[]; showCounts: boolean; availableFields?: { key: string; name: string }[]; values?: ValueSetting[]; emptyValues?: string; availableValues?: Record<string, string[]> }
 interface Miss { _id: string; query: string; count: number; lastAt: string }
 interface Prod { _id: string; name: string }
+const FILTER_EXTRA: Record<string, string> = { vendor: 'Brand', type: 'Product type', tags: 'Tags' };
 const SORT_LABEL: Record<string, string> = { newest: 'Featured', best_selling: 'Best selling', trending: 'Trending', best_rated: 'Best rated', price_asc: 'Price, low to high', price_desc: 'Price, high to low', title_asc: 'Alphabetically, A-Z', title_desc: 'Alphabetically, Z-A', oldest: 'Date, old to new' };
-const FILTER_LABEL: Record<string, string> = { availability: 'Availability', price: 'Price', categories: 'Categories & subcategories', vendor: 'Brand', tags: 'Tags', options: 'Options (size, colour…)' };
+const FILTER_LABEL: Record<string, string> = { type: 'Product type', availability: 'Availability', price: 'Price', categories: 'Categories & subcategories', vendor: 'Brand', tags: 'Tags', options: 'Options (size, colour…)' };
 
 /** How shoppers find things: words that mean the same, products to show first, which filters appear, and searches that found nothing. */
 export default function SearchSettingsPage() {
@@ -137,6 +140,13 @@ function Editor({ storeId, tab }: { storeId: string; tab: string }) {
           </ul>
         </Card>
         <div><Button loading={busy} onClick={() => void save({ filters: list, sorts: sl, showCounts: showCounts !== false })}>Save filters and sorting</Button></div>
+        {cfg.data && (
+          <FilterValuesCard
+            values={cfg.data.availableValues ?? {}} saved={cfg.data.values ?? []} emptyValues={cfg.data.emptyValues ?? 'hide'} busy={busy}
+            nameOf={(key) => FILTER_EXTRA[key] ?? (key.startsWith('opt:') ? key.slice(4) : nameOf(key))}
+            onSave={(values, emptyValues) => void save({ values, emptyValues }).then(cfg.reload)}
+          />
+        )}
       </div>
     );
   }

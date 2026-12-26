@@ -775,7 +775,7 @@ export interface PublicStoreFacets {
   /** Brand / author names with their product counts. */
   vendors?: { value: string; count: number }[];
   /** A name starting with `m.` is a product custom-field filter; `label` is what shoppers see for it. */
-  options: { name: string; label?: string; values: { value: string; count: number }[] }[];
+  options: { name: string; label?: string; values: { value: string; count: number; swatch?: string }[] }[];
 }
 
 export interface PublicStoreProduct {

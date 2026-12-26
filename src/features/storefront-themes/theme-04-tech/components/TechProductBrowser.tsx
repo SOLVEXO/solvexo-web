@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { FilterValueLabel } from '@/features/storefront/browse/FilterValueLabel';
 import { LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { columnCount, responsiveGridColumnsClass } from '@/features/storefront/browse/gridLayout';
 import { ts } from '@/utils/tStatic';
@@ -50,7 +51,7 @@ function FilterGroup({ title, children }: { title: string; children: ReactNode }
   );
 }
 
-function Check({ label, count, checked, onToggle }: { label: string; count: number; checked: boolean; onToggle: () => void }) {
+function Check({ label, count, checked, onToggle }: { label: ReactNode; count: number; checked: boolean; onToggle: () => void }) {
   const dim = count === 0 && !checked;
   const { showCounts } = useBrowseConfig();
   return (
@@ -180,7 +181,7 @@ export function TechProductBrowser({ heading, categoryId, collectionId, search, 
       )}
       {facets.options.map(opt => (
         <FilterSlot key={opt.name} id={`opt:${opt.name}`} count={state.options[opt.name]?.length ?? 0}><FilterGroup title={opt.label ?? opt.name}>
-          {opt.values.map(o => <Check key={o.value} label={o.value} count={o.count} checked={!!state.options[opt.name]?.includes(o.value)} onToggle={() => change(s => ({ ...s, options: toggleOption(s.options, opt.name, o.value) }))} />)}
+          {opt.values.map(o => <Check key={o.value} label={<FilterValueLabel value={o.value} swatch={o.swatch} />} count={o.count} checked={!!state.options[opt.name]?.includes(o.value)} onToggle={() => change(s => ({ ...s, options: toggleOption(s.options, opt.name, o.value) }))} />)}
         </FilterGroup></FilterSlot>
       ))}
       {(facets.tags.length > 0 || state.tags.length > 0) && (

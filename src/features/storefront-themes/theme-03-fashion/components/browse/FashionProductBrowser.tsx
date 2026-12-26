@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { FilterValueLabel } from '@/features/storefront/browse/FilterValueLabel';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
@@ -91,7 +92,7 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
 
   // Facet group model shared by the desktop popovers and the phone drawer.
   const allGroups: FacetGroup[] = [];
-  const row = (key: string, label: string, count: number, checked: boolean, onToggle: () => void) => <CheckRow key={key} label={label} count={count} checked={checked} onToggle={onToggle} />;
+  const row = (key: string, label: ReactNode, count: number, checked: boolean, onToggle: () => void) => <CheckRow key={key} label={label} count={count} checked={checked} onToggle={onToggle} />;
 
   if (categoryRows.length > 0) {
     allGroups.push({
@@ -136,7 +137,7 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
     for (const opt of facets.options) {
       allGroups.push({
         id: `opt:${opt.name}`, label: opt.label ?? opt.name, count: state.options[opt.name]?.length ?? 0,
-        body: opt.values.map(o => row(o.value, o.value, o.count, !!state.options[opt.name]?.includes(o.value), () => change(s => ({ ...s, options: toggleOption(s.options, opt.name, o.value) })))),
+        body: opt.values.map(o => row(o.value, <FilterValueLabel value={o.value} swatch={o.swatch} />, o.count, !!state.options[opt.name]?.includes(o.value), () => change(s => ({ ...s, options: toggleOption(s.options, opt.name, o.value) })))),
       });
     }
     if (facets.tags.length || state.tags.length) {

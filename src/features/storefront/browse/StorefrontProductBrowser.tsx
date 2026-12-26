@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect, react-hooks/refs, jsx-a11y/no-autofocus, jsx-a11y/click-events-have-key-events */
+import { FilterValueLabel } from '@/features/storefront/browse/FilterValueLabel';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
@@ -81,7 +82,7 @@ export function StorefrontProductBrowser({ tokens: t, renderCard, heading, categ
   type Group = { id: string; label: string; body: (compact: boolean) => ReactNode; count: number };
   const groups: Group[] = [];
 
-  const checkRow = (key: string, label: string, count: number, checked: boolean, onToggle: () => void) => (
+  const checkRow = (key: string, label: ReactNode, count: number, checked: boolean, onToggle: () => void) => (
     <label key={key} className="flex items-center gap-2.5 cursor-pointer" style={{ padding: '7px 14px', opacity: count === 0 && !checked ? 0.45 : 1 }}>
       <input type="checkbox" checked={checked} onChange={onToggle} disabled={count === 0 && !checked} style={{ accentColor: t.colors.accent }} />
       <span style={{ fontFamily: t.fonts.body, fontSize: '12.5px', color: t.colors.ink }}>{label}</span>
@@ -119,7 +120,7 @@ export function StorefrontProductBrowser({ tokens: t, renderCard, heading, categ
     for (const opt of facets.options) {
       groups.push({
         id: `opt:${opt.name}`, label: opt.label ?? opt.name, count: state.options[opt.name]?.length ?? 0,
-        body: () => opt.values.map(o => checkRow(o.value, o.value, o.count, !!state.options[opt.name]?.includes(o.value), () => change(s => ({ ...s, options: toggleOption(s.options, opt.name, o.value) })))),
+        body: () => opt.values.map(o => checkRow(o.value, <FilterValueLabel value={o.value} swatch={o.swatch} />, o.count, !!state.options[opt.name]?.includes(o.value), () => change(s => ({ ...s, options: toggleOption(s.options, opt.name, o.value) })))),
       });
     }
     if (facets.tags.length || state.tags.length) {

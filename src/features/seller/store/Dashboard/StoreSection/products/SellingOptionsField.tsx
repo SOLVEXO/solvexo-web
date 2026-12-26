@@ -5,18 +5,19 @@ import { badgeAccent } from '@/features/storefront-themes/cardBadgeTheme';
 
 /** Form-state shape (strings so inputs stay editable); `sellingOptionsPayload` turns it into the API fields. */
 export interface SellingOptionsForm {
-  vendor: string; cardBadgeText: string; cardBadgeColor: string; orderMin: string; orderMax: string; orderStep: string; preorder: boolean; preorderOn: string; offers: TierRow[];
+  vendor: string; merchantType: string; cardBadgeText: string; cardBadgeColor: string; orderMin: string; orderMax: string; orderStep: string; preorder: boolean; preorderOn: string; offers: TierRow[];
 }
 
-export const initSellingOptions: SellingOptionsForm = { vendor: '', cardBadgeText: '', cardBadgeColor: '', orderMin: '', orderMax: '', orderStep: '', preorder: false, preorderOn: '', offers: [] };
+export const initSellingOptions: SellingOptionsForm = { vendor: '', merchantType: '', cardBadgeText: '', cardBadgeColor: '', orderMin: '', orderMax: '', orderStep: '', preorder: false, preorderOn: '', offers: [] };
 
 /** Colour names older products saved before any colour could be chosen; they are shown (and saved again) as the colour itself. */
 const LEGACY_BADGE_COLORS: Record<string, string> = { dark: '#111827', green: '#15803D', red: '#DC2626', blue: '#2563EB', amber: '#F59E0B' };
 const toHex = (c: string | undefined) => (c && LEGACY_BADGE_COLORS[c]) || (c && /^#[0-9a-fA-F]{6}$/.test(c) ? c.toUpperCase() : '');
 
-export function sellingOptionsFromProduct(p: { vendor?: string; cardBadgeText?: string; cardBadgeColor?: string; orderMinQuantity?: number; orderMaxQuantity?: number | null; orderQuantityStep?: number; preorder?: { enabled: boolean; availableOn: string | null }; quantityOffers?: QuantityTierData[] }): SellingOptionsForm {
+export function sellingOptionsFromProduct(p: { vendor?: string; merchantType?: string; cardBadgeText?: string; cardBadgeColor?: string; orderMinQuantity?: number; orderMaxQuantity?: number | null; orderQuantityStep?: number; preorder?: { enabled: boolean; availableOn: string | null }; quantityOffers?: QuantityTierData[] }): SellingOptionsForm {
   return {
     vendor: p.vendor ?? '',
+    merchantType: p.merchantType ?? '',
     cardBadgeText: p.cardBadgeText ?? '',
     cardBadgeColor: toHex(p.cardBadgeColor),
     orderMin: p.orderMinQuantity && p.orderMinQuantity > 1 ? String(p.orderMinQuantity) : '',
@@ -32,6 +33,7 @@ export function sellingOptionsPayload(f: SellingOptionsForm): ProductSellingOpti
   const n = (v: string) => (v.trim() === '' ? null : Number(v));
   return {
     vendor: f.vendor.trim(),
+    merchantType: f.merchantType.trim(),
     cardBadgeText: f.cardBadgeText.trim(),
     cardBadgeColor: f.cardBadgeText.trim() ? toHex(f.cardBadgeColor) : '',
     orderMinQuantity: n(f.orderMin) ?? 1,
@@ -63,6 +65,9 @@ export function SellingOptionsField({ value, onChange }: { value: SellingOptions
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="Vendor / brand" hint="Shown above the product name; usable as a filter.">
             <Input value={value.vendor} maxLength={100} onChange={e => set('vendor', e.target.value)} aria-label="Vendor" />
+          </Field>
+          <Field label="Product type" hint="For example Shirt or Sofa; shoppers can filter by it.">
+            <Input value={value.merchantType} maxLength={100} onChange={e => set('merchantType', e.target.value)} aria-label="Product type" />
           </Field>
           <Field label="Card badge (optional)" hint="A small label on the photo, e.g. New or Grade-3.">
             <Input value={value.cardBadgeText} maxLength={30} placeholder="e.g. New" onChange={e => set('cardBadgeText', e.target.value)} aria-label="Card badge text" />

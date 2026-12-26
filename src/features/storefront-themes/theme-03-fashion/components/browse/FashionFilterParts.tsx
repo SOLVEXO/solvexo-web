@@ -34,7 +34,7 @@ export function BrowseButton({ onClick, children, solid }: { onClick: () => void
   );
 }
 
-export function CheckRow({ label, count, checked, onToggle }: { label: string; count: number; checked: boolean; onToggle: () => void }) {
+export function CheckRow({ label, count, checked, onToggle }: { label: ReactNode; count: number; checked: boolean; onToggle: () => void }) {
   const dim = count === 0 && !checked;
   const { showCounts } = useBrowseConfig();
   return (
