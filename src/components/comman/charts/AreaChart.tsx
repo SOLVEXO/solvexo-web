@@ -45,6 +45,10 @@ export interface AreaChartProps {
    *  no sales yet in the selected range) — distinct from the "no data at all"
    *  case below, since a flat/invisible line with no message reads as broken. */
   emptyValueLabel?: string;
+  /** No card border of its own: for use inside another card. */
+  bare?: boolean;
+  /** Keeps `title` as the accessible name only. */
+  hideHeader?: boolean;
 }
 
 export function AreaChart({
@@ -61,6 +65,8 @@ export function AreaChart({
   yTickFormatter,
   loading = false,
   emptyValueLabel = 'No revenue in this period yet',
+  bare = false,
+  hideHeader = false,
 }: AreaChartProps) {
   const gradId = `area-grad-${dataKey}`;
   const defaultYFmt = (v: number) =>
@@ -71,7 +77,7 @@ export function AreaChart({
   const hasValue = data.some(d => Number(d[dataKey]) !== 0);
   const showEmptyState = !hasPoints || !hasValue;
 
-  const header = (title || subtitle || action) ? (
+  const header = !hideHeader && (title || subtitle || action) ? (
     <div className="px-5 pt-4 pb-2 flex items-center justify-between gap-3">
       <div className="min-w-0">
         {title    && <p className="text-sm font-bold text-charcoal">{title}</p>}
@@ -83,7 +89,7 @@ export function AreaChart({
 
   return (
     <div
-      className="bg-white border border-bone rounded-[10px] transition-colors duration-200 hover:border-slate/30"
+      className={bare ? '' : 'bg-white border border-bone rounded-[10px] transition-colors duration-200 hover:border-slate/30'}
       role="img"
       aria-label={ariaLabel}
     >
@@ -91,7 +97,7 @@ export function AreaChart({
       <div className="relative">
         {showEmptyState ? (
           <div className="flex items-center justify-center" style={{ height }}>
-            <p className="text-slate text-[13px]">{hasPoints ? emptyValueLabel : 'No data yet'}</p>
+            <p className="text-slate text-[13px] text-center px-6">{hasPoints ? emptyValueLabel : 'No data yet'}</p>
           </div>
         ) : (
           <div className="px-3 pb-4">

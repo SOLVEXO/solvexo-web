@@ -26,6 +26,7 @@ export function CodProtectionCard({ storeId, range }: { storeId: string; range: 
   }, [storeId, range, key]);
   const current = result?.key === key ? result : null;
   const data = current?.data ?? null;
+  if (data && data.codOrders === 0) return null;
 
   return (
     <div className="dash-section-enter surface-panel flex h-full flex-col overflow-hidden rounded-2xl">
@@ -37,7 +38,6 @@ export function CodProtectionCard({ storeId, range }: { storeId: string; range: 
       <div className="flex-1 px-4 py-3">
         {current?.error ? <AnalyticsErrorState message={current.error} onRetry={() => setReloadKey(k => k + 1)} />
           : !data ? <div className="flex flex-col gap-3">{[0, 1, 2].map(i => <SkeletonBox key={i} className="h-5 w-full" />)}</div>
-          : data.codOrders === 0 ? <p className="py-6 text-center text-[12.5px] text-slate">No cash-on-delivery orders in this period yet.</p>
           : (
             <dl className="m-0 flex flex-col gap-3 text-[12.5px]">
               <div className="flex justify-between"><dt className="text-graphite">Confirmed by customers</dt><dd className="m-0 font-semibold text-charcoal">{pct(data.confirmationRate)}<span className="ml-1 font-normal text-slate">({data.confirmed} of {data.confirmed + data.cancelled + data.expired})</span></dd></div>

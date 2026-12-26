@@ -28,6 +28,7 @@ export function TodayAppointmentsCard({ storeId, limit }: { storeId: string; lim
   const rows = current?.rows
     ? current.rows.filter((b) => !b.status.startsWith('cancelled')).sort((a, b) => a.startTime.localeCompare(b.startTime))
     : null;
+  if (rows && rows.length === 0) return null;
 
   return (
     <div className="dash-section-enter surface-panel rounded-2xl overflow-hidden flex flex-col h-full">
@@ -39,7 +40,6 @@ export function TodayAppointmentsCard({ storeId, limit }: { storeId: string; lim
       <div className="px-4 py-3 flex-1">
         {current?.error ? <AnalyticsErrorState message={current.error} onRetry={() => setReloadKey((k) => k + 1)} />
           : !rows ? <div className="flex flex-col gap-3">{[0, 1, 2].map((i) => <SkeletonBox key={i} className="h-5 w-full" />)}</div>
-          : rows.length === 0 ? <p className="text-[12.5px] text-slate py-6 text-center">No appointments today.</p>
           : (
             <ul className="flex flex-col gap-2.5 list-none p-0 m-0">
               {rows.slice(0, limit).map((b) => (

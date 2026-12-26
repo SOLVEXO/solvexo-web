@@ -10,15 +10,17 @@ import { Select } from '@/components/comman/ui';
 const btn = 'inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-bone bg-white text-[12.5px] font-semibold text-carbon hover:bg-fog cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-orange';
 
 /** Quiet text-link affordance for entering customize mode. */
-export function CustomizeButton({ layout }: { layout: DashboardLayoutApi }) {
+export function CustomizeButton({ layout, className, iconOnly }: { layout: DashboardLayoutApi; className?: string; iconOnly?: boolean }) {
   return (
     <button
       type="button"
       onClick={layout.startEdit}
+      aria-label={iconOnly ? 'Customize dashboard' : undefined}
+      title={iconOnly ? 'Customize dashboard' : undefined}
       disabled={layout.loading}
-      className="inline-flex items-center gap-1.5 h-8 px-1 rounded-md text-[12.5px] font-semibold text-slate hover:text-brand-deep-orange cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-orange"
+      className={className ?? "inline-flex items-center gap-1.5 h-8 px-1 rounded-md text-[12.5px] font-semibold text-slate hover:text-brand-deep-orange cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-orange"}
     >
-      <SlidersHorizontal size={14} /> Customize dashboard
+      <SlidersHorizontal size={iconOnly ? 17 : 14} aria-hidden /> {!iconOnly && 'Customize dashboard'}
     </button>
   );
 }

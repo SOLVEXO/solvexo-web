@@ -86,6 +86,7 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
   const [loaded, setLoaded] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [tab, setTab] = useState<'todo' | 'done'>('todo');
   const [customized, toggleCustomized] = useCustomizeDone(storeId);
   // This THIS store's own subscription is actually 'locked' (no free trial —
   // the seller already used their one-per-account trial on an earlier
@@ -289,7 +290,7 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
     // items-stretch when there's only a header to show, mirroring
     // RecentActivityCard's own collapsed treatment, so neither card ever
     // gets force-stretched into a tall card with an empty body.
-    <div className={`dash-section-enter bg-white border border-bone rounded-2xl overflow-hidden flex flex-col ${collapsed ? 'self-start' : 'h-full'}`}>
+    <div className={`dash-section-enter bg-white border border-bone rounded-2xl overflow-hidden flex flex-col`}>
       {/* Same header shape (icon badge + title + inline subtitle + chevron,
          one row, border only while expanded) as RecentActivityCard's own
          header — so the two collapsed cards land on the exact same height
@@ -309,52 +310,56 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
       </button>
 
       {!collapsed && (
-        // Capped at 2 columns, not 3 — this card now always sits in a
-        // half-width column next to Recent Activity (see StoreDashboard.tsx),
-        // and `lg:` is a viewport-width breakpoint, not a container-width
-        // one, so a 3rd column would keep trying to squeeze into half the
-        // page width and crowd every task's text/button.
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 content-start flex-1">
-          {tasks.map((task, i) => (
-            <div
-              key={task.id}
-              className={clsx(
-                'flex-col gap-2.5 rounded-xl border p-3 transition-colors duration-150',
-                i >= PHONE_TASK_CAP && !showAll ? 'hidden sm:flex' : 'flex',
-                task.done ? 'border-[#eae8de] bg-[#fafaf6]' : 'border-bone bg-white hover:border-brand-orange/30',
-              )}
-            >
-              <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-col">
+          <div className="flex items-center gap-3 px-4 py-2.5">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-cream" aria-hidden>
+              <div className="h-full rounded-full bg-brand-orange transition-[width] duration-700" style={{ width: `${(doneCount / tasks.length) * 100}%` }} />
+            </div>
+            <div className="flex gap-0.5 rounded-lg bg-mist p-[3px]" role="group" aria-label="Filter setup steps">
+              {(['todo', 'done'] as const).map(v => (
+                <button key={v} type="button" aria-pressed={tab === v} onClick={() => { setTab(v); setShowAll(false); }}
+                  className={clsx('rounded-md border-0 px-2.5 py-1 text-[11.5px] font-semibold cursor-pointer', tab === v ? 'bg-white text-carbon shadow-sm' : 'bg-transparent text-graphite')}>
+                  {v === 'todo' ? `To do ${tasks.length - doneCount}` : `Done ${doneCount}`}
+                </button>
+              ))}
+            </div>
+          </div>
+          {tasks.map(task => {
+            const inTab = task.done === (tab === 'done');
+            const index = tasks.filter(t => t.done === task.done).indexOf(task);
+            return (
+              <div key={task.id} className={clsx('items-center gap-3 border-t border-[#f3f2ec] px-4 py-2.5', inTab && (showAll || index < PHONE_TASK_CAP) ? 'flex' : 'hidden')}>
                 <div className={`w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0 ${task.done ? 'bg-success-bg text-success' : 'bg-brand-pale-orange text-brand-orange'}`}>
                   {task.done ? <Check size={14} /> : <task.Icon size={14} />}
                 </div>
-                {task.manual && (
-                  <button
-                    type="button"
-                    onClick={toggleCustomized}
-                    className="text-[11.5px] sm:text-[10px] pointer-coarse:py-1 font-medium text-slate hover:text-brand-orange bg-transparent border-0 cursor-pointer underline-offset-2 hover:underline"
-                  >
-                    {task.done ? 'Mark as not done' : 'Mark as done'}
-                  </button>
-                )}
+                <div className="flex-1 min-w-0">
+                  <p className={`text-[13px] font-semibold leading-[1.3] ${task.done ? 'text-slate line-through' : 'text-charcoal'}`}>{task.label}</p>
+                  <p className="text-[12px] sm:text-[11.5px] text-slate mt-0.5 leading-[1.4]">{task.desc}</p>
+                  {task.manual && (
+                    <button type="button" onClick={toggleCustomized} className="mt-0.5 p-0 text-[11.5px] pointer-coarse:py-1 font-medium text-slate hover:text-brand-orange bg-transparent border-0 cursor-pointer underline">
+                      {task.done ? 'Mark as not done' : 'Mark as done'}
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/store/${storeId}/${task.path}`)}
+                  className="shrink-0 flex items-center gap-1.5 px-2.5 py-[5px] pointer-coarse:px-3.5 pointer-coarse:py-2.5 rounded-lg text-[12px] sm:text-[11px] font-semibold bg-cream border border-bone text-charcoal cursor-pointer transition-colors duration-150 hover:border-brand-orange/40 hover:bg-brand-pale-orange"
+                >
+                  {task.done ? 'View' : task.cta}
+                  <ArrowRight size={10} />
+                </button>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className={`text-[13px] sm:text-[12.5px] font-semibold leading-[1.3] ${task.done ? 'text-slate line-through' : 'text-charcoal'}`}>{task.label}</p>
-                <p className="text-[12.5px] sm:text-[11px] text-slate mt-0.5 leading-[1.4]">{task.desc}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate(`/store/${storeId}/${task.path}`)}
-                className="self-start flex items-center gap-1.5 px-2.5 py-[5px] pointer-coarse:px-3.5 pointer-coarse:py-2.5 rounded-lg text-[12px] sm:text-[11px] font-semibold bg-cream border border-bone text-charcoal cursor-pointer transition-colors duration-150 hover:border-brand-orange/40 hover:bg-brand-pale-orange"
-              >
-                {task.done ? 'View' : task.cta}
-                <ArrowRight size={10} />
-              </button>
-            </div>
-          ))}
+            );
+          })}
+          {tasks.filter(t => t.done === (tab === 'done')).length > PHONE_TASK_CAP && (
+            <button type="button" onClick={() => setShowAll(v => !v)} className="border-0 border-t border-solid border-[#f3f2ec] bg-transparent py-2.5 text-[12.5px] font-semibold text-brand-orange cursor-pointer">
+              {showAll ? 'Show less' : `Show all ${tasks.filter(t => t.done === (tab === 'done')).length}`}
+            </button>
+          )}
           {suggestsPos && (
             // A suggestion, not a task: the POS app is a separate Android app, so it is never counted as "done" here.
-            <div className="sm:col-span-2 flex items-center gap-3 rounded-xl border border-dashed border-slate/40 p-3">
+            <div className="m-3 flex items-center gap-3 rounded-xl border border-dashed border-slate/40 p-3">
               <div className="w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0 bg-brand-pale-orange text-brand-orange"><Smartphone size={14} /></div>
               <div className="flex-1 min-w-0">
                 <p className="text-[13px] sm:text-[12.5px] font-semibold text-charcoal leading-[1.3]">Selling in person?</p>
@@ -368,15 +373,6 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
                 Get the POS app <ArrowRight size={10} />
               </button>
             </div>
-          )}
-          {!showAll && tasks.length > PHONE_TASK_CAP && (
-            <button
-              type="button"
-              onClick={() => setShowAll(true)}
-              className="sm:hidden text-center rounded-xl border border-dashed border-slate/40 py-2.5 text-[12.5px] font-semibold text-brand-orange cursor-pointer"
-            >
-              Show all {tasks.length} steps
-            </button>
           )}
         </div>
       )}

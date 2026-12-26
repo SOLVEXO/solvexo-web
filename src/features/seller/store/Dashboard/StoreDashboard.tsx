@@ -3,17 +3,16 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   TrendingUp, TrendingDown, ShoppingBag, Package, Users,
   CheckCircle, Clock, Globe, ExternalLink,
-  ArrowRight, Settings, AlertTriangle, Lightbulb,
+  ArrowRight, Settings, AlertTriangle, WifiOff,
   Megaphone, ClipboardList, Plus, History, Wallet, Flame,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { ChevronUp, ChevronDown as ChevronDownIcon } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader, TrialBillingPill } from '@/components/layouts/StoreLayout';
-import { AreaChart } from '@/components/comman/charts';
 import { MetricCard, SkeletonBox, Button, CopyIconButton, StatusBadge } from '@/components/comman/ui';
 import {
-  apiSellerAnalyticsOverview, apiSellerAnalyticsRevenueOverTime, apiSellerAnalyticsToday, apiSellerAnalyticsSalesForecast, apiSellerAnalyticsSessions,
-  type SellerSessionsData, type SellerOverviewData, type RevenuePoint, type SellerTodaySummaryData, type SellerSalesForecastData,
+  apiSellerAnalyticsOverview, apiSellerAnalyticsRevenueOverTime, apiSellerAnalyticsToday, apiSellerAnalyticsSessions,
+  type SellerSessionsData, type SellerOverviewData, type RevenuePoint, type SellerTodaySummaryData,
 } from '@/api/services/analytics/analytics';
 import type { AnalyticsRangePreset } from '@/components/comman/analytics/analyticsFilters';
 import { apiGetStoreInventory, apiGetLowStockSummary, apiGetSellerOrders, apiGetTrendingProducts, type SellerOrder } from '@/api/services/product';
@@ -25,7 +24,6 @@ import { apiListStoreShippingZones } from '@/api/services/shipping';
 import { apiGetFinanceDashboard, type FinanceWallet } from '@/api/services/finance';
 import { apiGetActivityLog, type ActivityLogEntry, type ActivityCategory } from '@/api/services/activityLog';
 import { timeAgo } from '@/utils/timeAgo';
-import { AnalyticsErrorState } from '@/components/comman/analytics/AnalyticsErrorState';
 import { DashboardCanvas } from '@/components/comman/dashboard/DashboardCanvas';
 import { CustomizeButton, CustomizeToolbar } from '@/components/comman/dashboard/CustomizeToolbar';
 import { useDashboardLayout } from '@/components/comman/dashboard/useDashboardLayout';
@@ -36,8 +34,9 @@ import { TodayAppointmentsCard } from './TodayAppointmentsCard';
 import { CodProtectionCard } from './CodProtectionCard';
 import { can, isStaffSession } from '@/hooks/auth/useCan';
 import { getStoreLiveUrl } from '@/utils/storefrontUrl';
-import { formatNumber, formatBucketLabel } from '@/components/comman/analytics/format';
-import { formatMoneyCompact, currencySymbol, markAmount } from '@/utils/currency';
+import { formatNumber } from '@/components/comman/analytics/format';
+import { PerformancePanel, type PerformanceMetric } from './PerformancePanel';
+import { formatMoneyCompact } from '@/utils/currency';
 import { SetupGuideCard } from './SetupGuideCard';
 import { TrafficSetupCard } from './TrafficSetupCard';
 import { DashboardVerificationBanner } from './verification/VerificationBanner';
@@ -58,7 +57,6 @@ interface StoreMetrics {
   highRiskOrderCount: number;
   awaitingCaptureCount: number;
   entitlements: EntitlementsSummary | null;
-  salesForecast: SellerSalesForecastData | null;
   primaryWallet: FinanceWallet | null;
   sessions: SellerSessionsData | null;
 }
@@ -76,9 +74,6 @@ const EMPTY_TODAY: SellerTodaySummaryData = { revenue: 0, revenueChangePercent: 
 // Below `sm` each dashboard widget takes the full page width, so even these short lists become one long column. The
 // widget's own `limit` setting caps what is fetched; this caps what a phone has to scroll before the next card.
 const PHONE_LIST_CAP = 5;
-// Needs Attention's quiet "all clear" rows only — the actionable rows above them are never capped, and the header
-// pill already carries the aggregate ("All clear" / the live count) for anything trimmed here.
-const PHONE_CLEAR_CAP = 3;
 
 // `sm:` is where the dashboard grid starts giving a widget more than one phone-width column; below it the page is a
 // single stack. A widget that doesn't survive that stack renders nothing at all instead of a narrower version of
@@ -130,15 +125,12 @@ function useStoreDashboardMetrics(storeId: string) {
       // shows. Only ever surfaced here as a contextual warning when a limit
       // is genuinely close, never as a permanent card (see getUsageWarning).
       isStaffSession() ? Promise.resolve(null) : apiGetStoreEntitlements(storeId).catch(() => null),
-      // Both best-effort — a fresh store with no sales history yet, or a
-      // seller who hasn't touched Finance, should never block the rest of
-      // the dashboard from loading over these two.
-      can('analytics.view') ? apiSellerAnalyticsSalesForecast({ storeId }).catch(() => null) : Promise.resolve(null),
+      // Best-effort: a seller who hasn't touched Finance must never block the rest of the dashboard.
       can('finance.payouts.view') ? apiGetFinanceDashboard(storeId).catch(() => null) : Promise.resolve(null),
       // Conversion needs the first-party session data; a store with no tracked sessions yet just shows "no data".
       can('analytics.view') ? apiSellerAnalyticsSessions({ storeId, range: '30d' }).catch(() => null) : Promise.resolve(null),
     ])
-      .then(([overviewRes, revenueRes, inventoryRes, todayRes, lowStockRes, ordersRes, returnsRes, disputesRes, riskRes, captureRes, entitlementsRes, forecastRes, financeRes, sessionsRes]) => {
+      .then(([overviewRes, revenueRes, inventoryRes, todayRes, lowStockRes, ordersRes, returnsRes, disputesRes, riskRes, captureRes, entitlementsRes, financeRes, sessionsRes]) => {
         if (cancelled) return;
         setMetrics({
           overview: overviewRes?.data ?? EMPTY_OVERVIEW,
@@ -153,7 +145,6 @@ function useStoreDashboardMetrics(storeId: string) {
           highRiskOrderCount: riskRes?.data.count ?? 0,
           awaitingCaptureCount: captureRes?.data.count ?? 0,
           entitlements: (entitlementsRes as any)?.data ?? null,
-          salesForecast: (forecastRes as any)?.data ?? null,
           primaryWallet: (financeRes as any)?.wallets?.[0] ?? null,
           sessions: (sessionsRes as any)?.data ?? null,
         });
@@ -169,15 +160,8 @@ function useStoreDashboardMetrics(storeId: string) {
 }
 
 // ── Needs Attention ───────────────────────────────────────────────────────────
-// Real, actionable signals already computed by existing endpoints (low-stock
-// threshold from Phase 5, order stats, return stats). Every one of the 6
-// signals is always shown — flagged as a colored, clickable row when it
-// needs action, or as a quiet green "all fine" row when it doesn't. This
-// gives a genuine full status picture (not just problems) and fills the
-// card naturally, instead of either one lonely row floating in a mostly
-// empty box, or a single vague "all caught up" placeholder. On a phone the
-// green rows are the only ones trimmed past the cap — a signal you can act
-// on is never hidden.
+// Real, actionable signals from existing endpoints. What needs action is a clickable task card with its number; what
+// is fine stays visible as a small green chip, so the full status picture is still there without a tall list.
 interface AttentionItem { label: string; okLabel: string; count: number; path: string; Icon: LucideIcon; color: string; perm: string }
 
 // A store selling physical products with no active shipping zone can't take a single order: checkout has no shipping
@@ -194,7 +178,7 @@ function NoShippingZoneBanner({ storeId, sellsPhysical }: { storeId: string; sel
   }, [storeId, sellsPhysical]);
   if (!missing) return null;
   return (
-    <div className="px-4 lg:px-7 pt-4">
+    <div>
       <Link to={`/store/${storeId}/shipping`} className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] hover:bg-red-100">
         <span><b className="text-red-700">Customers can't check out yet.</b> <span className="text-slate">You sell physical products but have no active shipping zone, so buyers see "no shipping method available". Add one now.</span></span>
         <span className="font-semibold text-red-700 whitespace-nowrap">Add shipping zone</span>
@@ -207,9 +191,6 @@ function NeedsAttentionCard({ storeId, lowStockCount, pendingOrdersCount, unpaid
   storeId: string; lowStockCount: number; pendingOrdersCount: number; unpaidDeliveredCount: number; openReturnsCount: number; openDisputeCount: number; highRiskOrderCount: number; awaitingCaptureCount: number;
 }) {
   const navigate = useNavigate();
-  // Collapsible, same header pattern as SetupGuideCard/RecentActivityCard.
-  const [collapsed, setCollapsed] = useState(false);
-  const compact = useIsCompactViewport();
   // Seller-friendly phrasing — "N need X", not "Order(s) with an open Y" —
   // same real signals, easier to scan at a glance.
   const allItems: AttentionItem[] = [
@@ -223,168 +204,31 @@ function NeedsAttentionCard({ storeId, lowStockCount, pendingOrdersCount, unpaid
   ].filter(i => can(i.perm));
   if (allItems.length === 0) return null; // nothing here this staff role may act on
   const flagged = allItems.filter(i => i.count > 0);
-  const clear = allItems.filter(i => i.count === 0);
-  const visibleClear = compact ? clear.slice(0, PHONE_CLEAR_CAP) : clear;
-  const totalCount = flagged.reduce((s, i) => s + i.count, 0);
-  const allClear = flagged.length === 0;
-
   return (
-    // self-start while collapsed — same "opt out of items-stretch" trick as
-    // SetupGuideCard/RecentActivityCard, so a collapsed card never gets
-    // force-stretched into a tall empty box. Expanded, the full 6-row
-    // checklist naturally fills close to the Revenue chart's height.
-    // No surface-panel-interactive — the whole card isn't a single click
-    // target (only the header toggle + individual rows are), so a
-    // whole-card hover-lift read as a visual glitch rather than a hint.
-    <div className={`dash-section-enter surface-panel rounded-2xl overflow-hidden flex flex-col ${collapsed ? 'self-start' : 'h-full'}`}>
-      <button
-        onClick={() => setCollapsed(c => !c)}
-        className={`w-full flex items-center gap-2.5 px-5 py-3 bg-transparent border-0 cursor-pointer text-left shrink-0 ${!collapsed ? 'border-b border-[#f3f2ec]' : ''}`}
-      >
-        <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${allClear ? 'bg-success-bg text-success' : 'bg-error-bg text-error'}`}>
-          {allClear ? <CheckCircle size={14} /> : <AlertTriangle size={14} />}
-        </div>
-        <p className="text-sm font-bold text-charcoal">Needs Attention</p>
-        <span className={`ml-auto text-[11px] pointer-coarse:text-[12px] font-semibold px-2 py-[2px] rounded-full ${allClear ? 'text-success bg-success-bg' : 'text-slate bg-cream'}`}>
-          {allClear ? 'All clear' : totalCount}
-        </span>
-        {collapsed ? <ChevronDownIcon size={15} className="text-slate shrink-0" /> : <ChevronUp size={15} className="text-slate shrink-0" />}
-      </button>
-      {!collapsed && (
-        <div className="flex flex-col divide-y divide-[#f3f2ec]">
-          {flagged.map(item => (
+    <section className="flex flex-col gap-2.5" aria-label="Needs attention">
+      {flagged.length > 0 && (
+        <div className="flex flex-wrap gap-3">
+          {flagged.map((item, i) => (
             <button
               key={item.label}
+              type="button"
               onClick={() => navigate(`/store/${storeId}/${item.path}`)}
-              className="flex items-center gap-3 px-5 py-3 bg-transparent border-none cursor-pointer text-left w-full transition-colors duration-150 hover:bg-[#f7f6f1]"
+              style={{ animationDelay: `${i * 50}ms` }}
+              className="dash-section-enter surface-panel surface-panel-interactive group flex grow basis-[230px] items-center gap-3.5 rounded-2xl px-4 py-3.5 text-left cursor-pointer"
             >
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: item.color + '18', color: item.color }}>
-                <item.Icon size={14} />
-              </div>
-              <span className="flex-1 text-[13px] font-medium text-charcoal">{item.count} {item.label}</span>
-              <ArrowRight size={14} className="text-slate shrink-0" />
+              <span className="flex h-[46px] min-w-[46px] items-center justify-center rounded-[13px] px-2 text-[19px] font-bold tabular-nums" style={{ background: item.color + '18', color: item.color }}>{item.count}</span>
+              <span className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-charcoal">{item.label}</span>
+              <ArrowRight size={15} className="shrink-0 text-slate transition-transform group-hover:translate-x-1" aria-hidden />
             </button>
-          ))}
-          {visibleClear.map(item => (
-            <div key={item.label} className="flex items-center gap-3 px-5 py-3">
-              <div className="w-8 h-8 rounded-lg bg-success-bg text-success flex items-center justify-center shrink-0">
-                <CheckCircle size={14} />
-              </div>
-              <span className="flex-1 text-[13px] text-slate">{item.okLabel}</span>
-            </div>
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-// ── Insights ("Things worth knowing") ─────────────────────────────────────────
-// Mirrors Shopify Home's own "Insights" section (data-driven observations,
-// capped at a handful shown at once) — deliberately NOT an AI/LLM-generated
-// feature. Every insight is a plain rule evaluated against real
-// period-over-period numbers the backend already computes for
-// `SellerOverviewData` (or, for the last rule, the same trend+seasonality
-// sales forecast already fetched for this page) — nothing new is computed
-// here, and nothing shown can't already be found on the Analytics page.
-interface Insight { text: string; tone: 'positive' | 'negative' | 'neutral'; magnitude: number }
-
-function buildInsights(overview: SellerOverviewData, forecast?: SellerSalesForecastData | null, currency?: string | null): Insight[] {
-  const insights: Insight[] = [];
-
-  if (overview.totalRevenueChangePercent !== null && Math.abs(overview.totalRevenueChangePercent) >= 5) {
-    const up = overview.totalRevenueChangePercent >= 0;
-    insights.push({
-      tone: up ? 'positive' : 'negative',
-      magnitude: Math.abs(overview.totalRevenueChangePercent),
-      text: `Revenue is ${up ? 'up' : 'down'} ${Math.abs(overview.totalRevenueChangePercent).toFixed(0)}% vs. the previous period.`,
-    });
-  }
-
-  if (overview.avgOrderValueChangePercent !== null && Math.abs(overview.avgOrderValueChangePercent) >= 8) {
-    const up = overview.avgOrderValueChangePercent >= 0;
-    insights.push({
-      tone: up ? 'positive' : 'neutral',
-      magnitude: Math.abs(overview.avgOrderValueChangePercent),
-      text: `Average order value ${up ? 'increased' : 'decreased'} ${Math.abs(overview.avgOrderValueChangePercent).toFixed(0)}% vs. the previous period.`,
-    });
-  }
-
-  if (overview.totalOrders > 0 && overview.refundRatePercent >= 8) {
-    insights.push({
-      tone: 'negative',
-      magnitude: overview.refundRatePercent,
-      text: `Your refund rate is ${overview.refundRatePercent.toFixed(0)}% this period — worth a look at what's driving returns.`,
-    });
-  }
-
-  if (overview.repeatBuyerTrend === 'improving' || overview.repeatBuyerTrend === 'declining') {
-    const up = overview.repeatBuyerTrend === 'improving';
-    insights.push({
-      tone: up ? 'positive' : 'neutral',
-      magnitude: overview.repeatBuyerPercent,
-      text: `Repeat buyers ${up ? 'grew' : 'shrank'} — they now make up ${overview.repeatBuyerPercent.toFixed(0)}% of your orders.`,
-    });
-  }
-
-  if (overview.totalOrders > 0 && overview.newCustomersCount > overview.returningCustomersCount * 2) {
-    insights.push({
-      tone: 'neutral',
-      magnitude: 5,
-      text: `Most of your customers this period are new (${formatNumber(overview.newCustomersCount)} new vs. ${formatNumber(overview.returningCustomersCount)} returning).`,
-    });
-  }
-
-  // Only the real trend+seasonality forecast (never the low-data "simple
-  // average" fallback) counts as a genuine trend worth calling out here.
-  if (forecast && forecast.method === 'trend_seasonal' && forecast.projectedNext7Days > 0) {
-    insights.push({
-      tone: 'positive',
-      magnitude: 4,
-      text: `Your sales are trending toward ${formatMoneyCompact(forecast.projectedNext7Days, currency)} over the next 7 days.`,
-    });
-  }
-
-  // Shopify caps this at a handful shown at once so it reads as "worth your
-  // attention," not a wall of stats — same reasoning here, biggest-magnitude first.
-  return insights.sort((a, b) => b.magnitude - a.magnitude).slice(0, 3);
-}
-
-function InsightsStrip({ overview, forecast, currency }: { overview: SellerOverviewData; forecast?: SellerSalesForecastData | null; currency?: string | null }) {
-  const insights = buildInsights(overview, forecast, currency);
-  if (insights.length === 0) return null;
-
-  const toneStyle: Record<Insight['tone'], { bg: string; color: string; Icon: LucideIcon }> = {
-    positive: { bg: '#eaf7ef', color: '#1E7A3C', Icon: TrendingUp },
-    negative: { bg: '#fdecec', color: '#C0362C', Icon: TrendingDown },
-    neutral:  { bg: '#eef2fb', color: '#2156A8', Icon: Users },
-  };
-
-  return (
-    <div className="dash-section-enter surface-panel surface-panel-interactive rounded-2xl overflow-hidden">
-      <div className="px-5 pt-4 pb-3 border-b border-[#f3f2ec] flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-brand-pale-orange text-brand-orange flex items-center justify-center shrink-0">
-          <Lightbulb size={14} />
-        </div>
-        <div>
-          <p className="text-sm font-bold text-charcoal">Things worth knowing</p>
-          <p className="text-[12px] sm:text-[11px] text-slate mt-[1px]">A few observations from the last 30 days</p>
-        </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4">
-        {insights.map((insight, i) => {
-          const { bg, color, Icon } = toneStyle[insight.tone];
-          return (
-            <div key={i} className="flex flex-col gap-2.5 rounded-[14px] border border-[#f0eee6] bg-[#fafaf6] p-4">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: bg, color }}>
-                <Icon size={15} />
-              </div>
-              <p className="text-[13.5px] sm:text-[12.5px] text-charcoal leading-[1.45]">{insight.text}</p>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+      {flagged.length === 0 && (
+        <p className="m-0 flex items-center gap-2 text-[13px] font-medium text-success">
+          <CheckCircle size={14} aria-hidden /> You're all caught up.
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -667,10 +511,10 @@ function getUsageWarning(entitlements: EntitlementsSummary | null): { label: str
 // every pre-existing store) picks which of DASHBOARD_METRIC_CATALOG's ids
 // render, and in what order — falls back to the same 4 cards every store
 // has always shown. ──────────────────────────────────────────────────────
-function renderMetricCard(
+function metricData(
   id: string, metrics: StoreMetrics | null, currency: string | null | undefined,
   totalCustomers: number, revenueSparkline: number[],
-) {
+): (PerformanceMetric & { icon: ReactNode; color: string; sparkline?: number[] }) | null {
   // A 0-vs-0 comparison (nothing happened this period, nothing happened last
   // period either) isn't a real trend — showing "↑0%"/"↑+0 vs prev." on a
   // brand-new store with zero activity reads as if something happened when
@@ -682,97 +526,52 @@ function renderMetricCard(
   const aovChangePct = hasOrders ? (metrics?.overview.avgOrderValueChangePercent ?? null) : null;
   const ordersChange = hasOrders ? metrics?.overview.totalOrdersChange : undefined;
 
+  const card = (label: string, value: string, Icon: LucideIcon, color: string, extra: Partial<PerformanceMetric> & { sparkline?: number[] } = {}) =>
+    ({ id, label, value, color, icon: <Icon size={16} />, ...extra });
+
   switch (id) {
     case 'revenue_30d':
-      return (
-        <MetricCard key={id}
-          label="Revenue (30 days)" value={formatMoneyCompact(metrics?.overview.totalRevenue ?? 0, currency)}
-          trend={revenueChangePct !== null ? `${Math.abs(revenueChangePct).toFixed(0)}% vs prev.` : undefined}
-          trendUp={revenueChangePct !== null ? revenueChangePct >= 0 : undefined}
-          sub={metrics?.overview.totalRevenue ? undefined : 'No sales yet'} icon={<TrendingUp size={16} />} color="#D97757"
-          sparkline={revenueSparkline}
-        />
-      );
+      return card('Revenue (30 days)', formatMoneyCompact(metrics?.overview.totalRevenue ?? 0, currency), TrendingUp, '#D97757', {
+        trend: revenueChangePct !== null ? `${Math.abs(revenueChangePct).toFixed(0)}% vs prev.` : undefined,
+        trendUp: revenueChangePct !== null ? revenueChangePct >= 0 : undefined,
+        sub: metrics?.overview.totalRevenue ? undefined : 'No sales yet', sparkline: revenueSparkline,
+      });
     case 'orders_30d':
-      return (
-        <MetricCard key={id}
-          label="Orders (30 days)" value={formatNumber(metrics?.overview.totalOrders ?? 0)}
-          trend={ordersChange !== undefined ? `${ordersChange >= 0 ? '+' : ''}${ordersChange} vs prev.` : undefined}
-          trendUp={ordersChange !== undefined ? ordersChange >= 0 : undefined}
-          sub={metrics?.overview.totalOrders ? `${formatNumber(metrics.overview.cancelledOrders)} cancelled` : 'No orders yet'} icon={<Package size={16} />} color="#8B5CF6"
-        />
-      );
+      return card('Orders (30 days)', formatNumber(metrics?.overview.totalOrders ?? 0), Package, '#8B5CF6', {
+        trend: ordersChange !== undefined ? `${ordersChange >= 0 ? '+' : ''}${ordersChange} vs prev.` : undefined,
+        trendUp: ordersChange !== undefined ? ordersChange >= 0 : undefined,
+        sub: metrics?.overview.totalOrders ? `${formatNumber(metrics.overview.cancelledOrders)} cancelled` : 'No orders yet',
+      });
     case 'active_products':
-      return (
-        <MetricCard key={id}
-          label="Active Products" value={formatNumber(metrics?.totalProducts ?? 0)}
-          sub={metrics?.totalProducts ? 'In your catalog' : 'Add your first product'} icon={<ShoppingBag size={16} />} color="#0EA5E9"
-        />
-      );
+      return card('Active products', formatNumber(metrics?.totalProducts ?? 0), ShoppingBag, '#0EA5E9', { sub: metrics?.totalProducts ? 'In your catalog' : 'Add your first product' });
     case 'customers_30d':
-      return (
-        <MetricCard key={id}
-          label="Customers (30 days)" value={formatNumber(totalCustomers)}
-          sub={totalCustomers ? 'Unique buyers' : 'No customers yet'} icon={<Users size={16} />} color="#22C55E"
-        />
-      );
+      return card('Customers (30 days)', formatNumber(totalCustomers), Users, '#22C55E', { sub: totalCustomers ? 'Unique buyers' : 'No customers yet' });
     case 'avg_order_value_30d':
-      return (
-        <MetricCard key={id}
-          label="Avg. Order Value (30 days)" value={formatMoneyCompact(metrics?.overview.avgOrderValue ?? 0, currency)}
-          trend={aovChangePct !== null ? `${Math.abs(aovChangePct).toFixed(0)}% vs prev.` : undefined}
-          trendUp={aovChangePct !== null ? aovChangePct >= 0 : undefined}
-          sub="Per order" icon={<TrendingUp size={16} />} color="#F59E0B"
-        />
-      );
+      return card('Avg. order value (30 days)', formatMoneyCompact(metrics?.overview.avgOrderValue ?? 0, currency), TrendingUp, '#F59E0B', {
+        trend: aovChangePct !== null ? `${Math.abs(aovChangePct).toFixed(0)}% vs prev.` : undefined,
+        trendUp: aovChangePct !== null ? aovChangePct >= 0 : undefined,
+        sub: 'Per order',
+      });
     case 'conversion_rate': {
       const s = metrics?.sessions;
       const tracked = !!s && s.trackingSince !== null && s.sessions > 0;
       const change = tracked ? s!.conversionRateChange : null;
-      return (
-        <MetricCard key={id}
-          label="Conversion rate (30 days)" value={tracked ? `${s!.conversionRate.toFixed(1)}%` : '—'}
-          trend={change !== null && change !== 0 ? `${Math.abs(change).toFixed(1)} pts vs prev.` : undefined}
-          trendUp={change !== null ? change >= 0 : undefined}
-          sub={tracked ? `${formatNumber(s!.sessions)} sessions` : 'No tracked sessions yet'} icon={<TrendingUp size={16} />} color="#0EA5E9"
-        />
-      );
+      return card('Conversion rate (30 days)', tracked ? `${s!.conversionRate.toFixed(1)}%` : '—', TrendingUp, '#0EA5E9', {
+        trend: change !== null && change !== 0 ? `${Math.abs(change).toFixed(1)} pts vs prev.` : undefined,
+        trendUp: change !== null ? change >= 0 : undefined,
+        sub: tracked ? `${formatNumber(s!.sessions)} sessions` : 'No tracked sessions yet',
+      });
     }
     case 'refund_rate_30d':
-      return (
-        <MetricCard key={id}
-          label="Refund Rate (30 days)" value={`${(metrics?.overview.refundRatePercent ?? 0).toFixed(1)}%`}
-          sub={`${formatNumber(metrics?.overview.totalRefunds ?? 0)} refund(s)`} icon={<TrendingDown size={16} />} color="#EF4444"
-        />
-      );
+      return card('Refund rate (30 days)', `${(metrics?.overview.refundRatePercent ?? 0).toFixed(1)}%`, TrendingDown, '#EF4444', { sub: `${formatNumber(metrics?.overview.totalRefunds ?? 0)} refund(s)` });
     case 'repeat_buyer_rate_30d':
-      return (
-        <MetricCard key={id}
-          label="Repeat Buyer Rate (30 days)" value={`${(metrics?.overview.repeatBuyerPercent ?? 0).toFixed(0)}%`}
-          sub="Of your orders" icon={<Users size={16} />} color="#7C3AED"
-        />
-      );
+      return card('Repeat buyer rate (30 days)', `${(metrics?.overview.repeatBuyerPercent ?? 0).toFixed(0)}%`, Users, '#7C3AED', { sub: 'Of your orders' });
     case 'today_revenue':
-      return (
-        <MetricCard key={id}
-          label="Today's Revenue" value={formatMoneyCompact(metrics?.today.revenue ?? 0, currency)}
-          sub="So far today" icon={<TrendingUp size={16} />} color="#22C55E"
-        />
-      );
+      return card("Today's revenue", formatMoneyCompact(metrics?.today.revenue ?? 0, currency), TrendingUp, '#22C55E', { sub: 'So far today' });
     case 'today_orders':
-      return (
-        <MetricCard key={id}
-          label="Today's Orders" value={formatNumber(metrics?.today.ordersCount ?? 0)}
-          sub="So far today" icon={<Package size={16} />} color="#0EA5E9"
-        />
-      );
+      return card("Today's orders", formatNumber(metrics?.today.ordersCount ?? 0), Package, '#0EA5E9', { sub: 'So far today' });
     case 'today_avg_order_value':
-      return (
-        <MetricCard key={id}
-          label="Today's Avg. Order Value" value={formatMoneyCompact(metrics?.today.avgOrderValue ?? 0, currency)}
-          sub="So far today" icon={<TrendingUp size={16} />} color="#D97757"
-        />
-      );
+      return card("Today's avg. order value", formatMoneyCompact(metrics?.today.avgOrderValue ?? 0, currency), TrendingUp, '#D97757', { sub: 'So far today' });
     default:
       return null; // an id the current build no longer recognizes — never crash the dashboard over it
   }
@@ -820,54 +619,6 @@ function DashSkeleton() {
   );
 }
 
-// ── Revenue Overview range filter — one chart, switchable range, instead of
-// a fixed 6-month area chart sitting next to an always-7-day bar chart that
-// showed the same underlying metric twice at two different, unrelated
-// windows. ────────────────────────────────────────────────────────────────
-const REVENUE_RANGE_OPTIONS: { value: AnalyticsRangePreset; label: string }[] = [
-  { value: '7d',  label: 'Last 7 days' },
-  { value: '30d', label: 'Last 30 days' },
-  { value: '90d', label: 'Last 90 days' },
-  { value: '6m',  label: 'Last 6 months' },
-  { value: '12m', label: 'Last 12 months' },
-];
-const REVENUE_RANGE_GRANULARITY: Record<AnalyticsRangePreset, 'day' | 'month'> = {
-  '7d': 'day', '30d': 'day', '90d': 'day', '6m': 'month', '12m': 'month', custom: 'day',
-};
-
-// Every range option is fetched once, in parallel, up front — switching the
-// filter afterward is a plain in-memory lookup, not a new request, so the
-// dropdown never shows a loading state after the initial page load (the one
-// exception: it briefly refetches everything after Metrics's own refetch,
-// e.g. after "Try again").
-function useRevenueOverviewAll(storeId: string) {
-  const [seriesByRange, setSeriesByRange] = useState<Partial<Record<AnalyticsRangePreset, RevenuePoint[]>>>({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
-  const refetch = useCallback(() => setReloadKey(k => k + 1), []);
-
-  useEffect(() => {
-    if (!storeId) return;
-    if (!can('analytics.view')) { setLoading(false); return; }
-    let cancelled = false;
-    setLoading(true);
-    setError('');
-    Promise.all(
-      REVENUE_RANGE_OPTIONS.map(({ value }) =>
-        apiSellerAnalyticsRevenueOverTime({ storeId, range: value, granularity: REVENUE_RANGE_GRANULARITY[value] })
-          .then(res => [value, res.data.series] as const),
-      ),
-    )
-      .then(entries => { if (!cancelled) setSeriesByRange(Object.fromEntries(entries)); })
-      .catch(err => { if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load revenue data.'); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [storeId, reloadKey]);
-
-  return { seriesByRange, loading, error, refetch };
-}
-
 // ── Dashboard Hero ────────────────────────────────────────────────────────────
 // A single, clean "welcome" moment at the top of the page — store identity,
 // live status, and the two actions a seller reaches for most (Add product /
@@ -910,7 +661,11 @@ function getTimeGreeting(countryCode?: string | null): string {
   return 'Good night';
 }
 
-function DashboardHero({ store, storeId }: { store: ReturnType<typeof useStoreWorkspace>['store']; storeId: string }) {
+/** Header actions: the two tools are quiet icon buttons, the two main actions are labelled; all the same height. */
+const HERO_ICON = 'inline-flex size-9 shrink-0 items-center justify-center rounded-lg border-0 bg-transparent text-slate hover:bg-white hover:text-brand-deep-orange transition-colors duration-150 no-underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-orange';
+const HERO_BTN = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-bone bg-white px-3.5 text-[12.5px] font-semibold text-carbon whitespace-nowrap hover:bg-cream hover:border-slate/40 transition-colors duration-150 no-underline';
+
+function DashboardHero({ store, storeId, extra, pill }: { store: ReturnType<typeof useStoreWorkspace>['store']; storeId: string; extra?: ReactNode; pill?: ReactNode }) {
   const navigate = useNavigate();
   const [planStatus, setPlanStatus] = useState<string | null | undefined>(undefined);
   useEffect(() => {
@@ -924,15 +679,8 @@ function DashboardHero({ store, storeId }: { store: ReturnType<typeof useStoreWo
   const storefrontUrl = store ? getStoreLiveUrl(store) : '';
 
   return (
-    <div className="dash-section-enter surface-panel rounded-2xl relative overflow-hidden">
-      {/* One deliberate ambient glow, brand-colored — the "surprise" moment
-         for the whole page, not repeated on every card below it. */}
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'radial-gradient(130% 100% at 100% 0%, rgba(217,119,87,0.09), transparent 55%)' }}
-      />
-      <div className="relative px-6 sm:px-8 py-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+    <div className="dash-section-enter">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
           <div className="w-14 h-14 rounded-2xl bg-brand-pale-orange border border-[#eee0d5] flex items-center justify-center overflow-hidden shrink-0">
             {store?.logo
@@ -965,22 +713,24 @@ function DashboardHero({ store, storeId }: { store: ReturnType<typeof useStoreWo
           </div>
         </div>
 
-        <div className="h-px w-full bg-bone lg:hidden" />
-
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-col items-start lg:items-end gap-2 shrink-0">
+          {pill}
+          <div className="flex flex-wrap items-center gap-2">
+          {extra}
           {storefrontUrl && (
             <a
               href={storefrontUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[12px] font-medium py-[7px] px-[14px] rounded-md bg-white text-carbon border border-bone hover:bg-cream hover:border-slate/40 transition-colors duration-150 no-underline"
+              className={HERO_BTN}
             >
               View store <ExternalLink size={12} />
             </a>
           )}
-          <Button size="sm" icon={<Plus size={12} />} onClick={() => navigate(`/store/${storeId}/products/add`)}>
+          <Button size="sm" className="h-9! rounded-lg! text-[12.5px]!" icon={<Plus size={12} />} onClick={() => navigate(`/store/${storeId}/products/add`)}>
             Add product
           </Button>
+          </div>
         </div>
       </div>
     </div>
@@ -989,7 +739,7 @@ function DashboardHero({ store, storeId }: { store: ReturnType<typeof useStoreWo
 
 function DashboardHeroSkeleton() {
   return (
-    <div className="surface-panel rounded-2xl px-6 sm:px-8 py-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div className="flex items-center gap-4">
         <SkeletonBox width={56} height={56} rounded="16px" />
         <div>
@@ -1018,9 +768,7 @@ export default function StoreDashboard() {
   const navigate = useNavigate();
   const { store, storeId, loading } = useStoreWorkspace();
   const { metrics, loading: metricsLoading, error: metricsError, refetch: refetchMetrics } = useStoreDashboardMetrics(storeId);
-  const compact = useIsCompactViewport();
   const testimonialPrompt = useTestimonialPrompt();
-  const { seriesByRange, loading: revenueOverviewLoading, error: revenueOverviewError, refetch: refetchRevenueOverview } = useRevenueOverviewAll(storeId);
   const staff = isStaffSession();
 
   const scope = useMemo(() => ({ kind: 'store' as const, storeId }), [storeId]);
@@ -1037,32 +785,13 @@ export default function StoreDashboard() {
   const renderWidget = (def: DashboardWidgetDef, w: LayoutWidget): ReactNode => {
     const limit = typeof w.settings.limit === 'number' ? w.settings.limit : 5;
     const range = (typeof w.settings.range === 'string' ? w.settings.range : '30d') as AnalyticsRangePreset;
-    if (def.id.startsWith('metric.')) return renderMetricCard(def.id.slice('metric.'.length), metrics, currency, totalCustomers, revenueSparkline);
+    if (def.id.startsWith('metric.')) {
+      const m = metricData(def.id.slice('metric.'.length), metrics, currency, totalCustomers, revenueSparkline);
+      return m ? <MetricCard key={m.id} label={m.label} value={m.value} trend={m.trend} trendUp={m.trendUp} sub={m.sub} icon={m.icon} color={m.color} sparkline={m.sparkline} /> : null;
+    }
     switch (def.id) {
-      case 'sales_chart': {
-        // Daily x-axis ticks and a hover-only tooltip don't survive a phone column, and the same period is already on
-        // the page as the Revenue metric card and the Insights trend. Customize mode keeps it, so the widget stays
-        // configurable from anywhere.
-        if (compact && !layout.editing) return null;
-        const granularity = REVENUE_RANGE_GRANULARITY[range];
-        const data = (seriesByRange[range] ?? []).map(p => ({ label: formatBucketLabel(p.date, granularity), revenue: p.grossRevenue }));
-        if (revenueOverviewError) {
-          return (
-            <div className="surface-panel rounded-2xl px-5 py-5 flex items-center justify-center min-h-[300px] h-full">
-              <AnalyticsErrorState message={revenueOverviewError} onRetry={refetchRevenueOverview} />
-            </div>
-          );
-        }
-        return (
-          <AreaChart
-            data={data} dataKey="revenue" xKey="label" title="Sales over time"
-            subtitle={revenueOverviewLoading ? 'Loading…' : REVENUE_RANGE_OPTIONS.find(o => o.value === range)?.label}
-            height={300} loading={revenueOverviewLoading}
-            valuePrefix={currencySymbol(currency)}
-            yTickFormatter={v => v >= 1000 ? `${markAmount((v / 1000).toFixed(0), currency)}k` : `${markAmount(String(v), currency)}`}
-          />
-        );
-      }
+      case 'sales_chart':
+        return <PerformancePanel key={range} storeId={storeId} currency={currency} metrics={[]} showChart initialRange={range} />;
       case 'needs_attention':
         return metrics ? (
           <NeedsAttentionCard
@@ -1073,11 +802,9 @@ export default function StoreDashboard() {
         ) : null;
       case 'balance':
         return showBalanceBanner && wallet ? <AvailableBalanceBanner wallet={wallet} storeId={storeId} /> : null;
-      case 'insights':
-        return metrics?.overview ? <InsightsStrip overview={metrics.overview} forecast={metrics.salesForecast} currency={currency} /> : null;
       case 'setup_guide':
         return metrics ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start [&>*]:min-w-0 lg:[&>*]:flex-1">
             <SetupGuideCard storeId={storeId} totalProducts={metrics.totalProducts} store={store} />
             <TrafficSetupCard storeId={storeId} />
           </div>
@@ -1092,6 +819,24 @@ export default function StoreDashboard() {
     }
   };
 
+  // Outside Customize mode the numbers and the chart read as one card at the top; which of them show, and their
+  // order, stays the seller's saved choice. Everything else keeps the saved order.
+  const shown = layout.widgets.filter(w => w.visible);
+  const panelMetrics = shown
+    .filter(w => w.id.startsWith('metric.'))
+    .map(w => metricData(w.id.slice('metric.'.length), metrics, currency, totalCustomers, revenueSparkline))
+    .filter((m): m is NonNullable<typeof m> => m !== null);
+  const chartWidget = shown.find(w => w.id === 'sales_chart');
+  const chartRange = (typeof chartWidget?.settings.range === 'string' ? chartWidget.settings.range : '30d') as AnalyticsRangePreset;
+  const attentionWidget = shown.find(w => w.id === 'needs_attention');
+  const attentionDef = STORE_WIDGET_DEFS.find(d => d.id === 'needs_attention')!;
+  const restLayout = {
+    ...layout,
+    widgets: layout.widgets
+      .filter(w => !w.id.startsWith('metric.') && w.id !== 'sales_chart' && w.id !== 'needs_attention')
+      .map(w => (w.id === 'setup_guide' ? { ...w, size: 'full' as const } : w)),
+  };
+
   return (
     <div>
       <StorePageHeader
@@ -1099,40 +844,35 @@ export default function StoreDashboard() {
         subtitle="Monitor and manage your store."
       />
 
-      {!staff && (
-        <div className="px-4 lg:px-7 pt-4">
-          <Link to={`/store/${storeId}/online-store/offline-catalog`} className="flex items-center justify-between gap-3 rounded-xl border border-bone bg-white px-4 py-3 text-[13px] hover:bg-cream">
-            <span><b>Use your store without internet.</b> <span className="text-slate">Share one link to save your whole store on any device and open it offline.</span></span>
-            <span className="font-semibold text-brand-orange whitespace-nowrap">Offline catalog</span>
-          </Link>
-        </div>
-      )}
-
-      {!staff && <NoShippingZoneBanner storeId={storeId} sellsPhysical={(store?.productTypes ?? []).includes('physical_products')} />}
-
-      {/* One-time nudge on first dashboard landing — see useTestimonialPrompt's own doc comment. */}
-      {testimonialPrompt.show && !staff && (
-        <TestimonialPromptCard onClose={testimonialPrompt.dismiss} onSubmitted={testimonialPrompt.dismiss} />
-      )}
-
       {loading || metricsLoading || layout.loading ? <DashSkeleton /> : (
         <div className="px-4 lg:px-7 py-6 max-lg:pt-1 flex flex-col gap-6 max-lg:gap-4 max-w-[1440px] mx-auto">
 
           {layout.editing && <CustomizeToolbar layout={layout} defs={STORE_WIDGET_DEFS} presets={STORE_PRESETS} />}
 
-          {/* Shopify-style trial pill — Dashboard-only. */}
-          {!staff && <TrialBillingPill />}
-
-          {!layout.editing && (
-            <div className="flex justify-end -mb-4 max-lg:-mb-2">
-              <CustomizeButton layout={layout} />
-            </div>
-          )}
+          <DashboardHero
+            store={store}
+            storeId={storeId}
+            pill={!staff && <TrialBillingPill />}
+            extra={<>
+              {!layout.editing && <CustomizeButton layout={layout} className={HERO_ICON} iconOnly />}
+              {!staff && !layout.editing && (
+                <Link to={`/store/${storeId}/online-store/offline-catalog`} title="Offline catalog: save your whole store on any device and open it without internet" aria-label="Offline catalog"
+                  className={HERO_ICON}>
+                  <WifiOff size={17} aria-hidden />
+                </Link>
+              )}
+            </>}
+          />
 
           {/* Business verification: deadline / limits / Solvexo's request, or a soft "get the badge" prompt. Owner only. */}
           {!staff && !layout.editing && <DashboardVerificationBanner storeId={storeId} />}
 
-          <DashboardHero store={store} storeId={storeId} />
+          {!staff && !layout.editing && <NoShippingZoneBanner storeId={storeId} sellsPhysical={(store?.productTypes ?? []).includes('physical_products')} />}
+
+          {/* One-time nudge on first dashboard landing — see useTestimonialPrompt's own doc comment. */}
+          {testimonialPrompt.show && !staff && !layout.editing && (
+            <TestimonialPromptCard onClose={testimonialPrompt.dismiss} onSubmitted={testimonialPrompt.dismiss} />
+          )}
 
 
           {layout.loadError && (
@@ -1174,7 +914,17 @@ export default function StoreDashboard() {
               <CustomizeButton layout={layout} />
             </div>
           ) : (
-            <DashboardCanvas defs={STORE_WIDGET_DEFS} layout={layout} renderWidget={renderWidget} />
+            layout.editing ? (
+              <DashboardCanvas defs={STORE_WIDGET_DEFS} layout={layout} renderWidget={renderWidget} />
+            ) : (
+              <>
+                {attentionWidget && renderWidget(attentionDef, attentionWidget)}
+                {(panelMetrics.length > 0 || chartWidget) && (
+                  <PerformancePanel key={chartRange} storeId={storeId} currency={currency} metrics={panelMetrics} showChart={!!chartWidget} initialRange={chartRange} />
+                )}
+                <DashboardCanvas defs={STORE_WIDGET_DEFS} layout={restLayout} renderWidget={renderWidget} fill />
+              </>
+            )
           )}
         </div>
       )}

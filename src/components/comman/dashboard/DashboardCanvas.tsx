@@ -10,12 +10,22 @@ interface Props {
   layout: DashboardLayoutApi;
   /** Renders the widget's normal content. Returning null (a self-hiding card) collapses the cell outside customize mode. */
   renderWidget: (def: DashboardWidgetDef, widget: LayoutWidget) => ReactNode;
+  /** Outside customize mode, cards grow to fill their row, so a hidden or empty card never leaves a hole. */
+  fill?: boolean;
 }
+
+const FILL_BASIS: Record<LayoutWidget['size'], string> = {
+  small: 'basis-[calc(25%-12px)] max-lg:basis-[calc(50%-8px)]',
+  third: 'basis-[calc(33.333%-11px)] max-lg:basis-full',
+  medium: 'basis-[calc(50%-8px)] max-lg:basis-full',
+  large: 'basis-[calc(66.666%-6px)] max-lg:basis-full',
+  full: 'basis-full',
+};
 
 const iconBtn = 'size-7 inline-flex items-center justify-center rounded-md border-0 bg-transparent text-slate hover:bg-fog hover:text-carbon cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-orange';
 
 /** The grid. Outside customize mode it only lays the widgets out; in customize mode every widget gets a frame with its controls. */
-export function DashboardCanvas({ defs, layout, renderWidget }: Props) {
+export function DashboardCanvas({ defs, layout, renderWidget, fill }: Props) {
   const { widgets, editing } = layout;
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -33,7 +43,7 @@ export function DashboardCanvas({ defs, layout, renderWidget }: Props) {
   };
 
   return (
-    <div className="grid grid-cols-12 gap-4 items-stretch">
+    <div className={clsx('gap-4 items-stretch', fill && !editing ? 'flex flex-wrap' : 'grid grid-cols-12')}>
       {widgets.map((w, index) => {
         const def = defs.find(d => d.id === w.id);
         if (!def) return null;
@@ -42,7 +52,7 @@ export function DashboardCanvas({ defs, layout, renderWidget }: Props) {
 
         if (!editing) {
           return (
-            <div key={w.id} className={clsx(SIZE_CLASS[w.size], 'min-w-0 empty:hidden flex flex-col [&>*]:flex-1')}>
+            <div key={w.id} className={clsx(fill ? ['grow', FILL_BASIS[w.size]] : SIZE_CLASS[w.size], 'min-w-0 empty:hidden flex flex-col [&>*]:flex-1')}>
               {renderWidget(def, w)}
             </div>
           );

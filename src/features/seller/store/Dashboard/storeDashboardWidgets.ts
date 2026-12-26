@@ -36,7 +36,6 @@ export const STORE_WIDGET_DEFS: StoreWidgetDef[] = [
     description: 'Sales trend for the period you choose.', sizes: ['medium', 'large', 'full'], defaultSize: 'large',
     settings: [{ key: 'range', label: 'Period', options: RANGE_OPTIONS }], defaultSettings: { range: '30d' },
   },
-  { id: 'insights', title: 'Insights', category: 'Sales analytics', perm: 'analytics.view', description: 'Plain-language highlights from your recent sales and a short forecast.', sizes: ['large', 'full'], defaultSize: 'full' },
   { id: 'balance', title: 'Available balance', category: 'Business metrics', perm: 'finance.payouts.view', description: 'Money held on the platform for payout. Only shows when there is a balance.', sizes: ['large', 'full'], defaultSize: 'full' },
   { id: 'needs_attention', title: 'Needs attention', category: 'Orders', perm: ['orders.capture_payment', 'orders.view', 'orders.disputes_manage', 'inventory.view', 'orders.return'], description: 'Orders to fulfil, disputes, returns and low-stock products that need action.', sizes: ['third', 'medium', 'large'], defaultSize: 'third' },
   {
@@ -73,14 +72,14 @@ const sized = (ids: string[]): LayoutWidget[] => ids.map(id => widgetFromDef(def
 export function buildDefaultWidgets(legacyMetrics?: string[] | null): LayoutWidget[] {
   const metricIds = (legacyMetrics && legacyMetrics.length > 0 ? legacyMetrics : DEFAULT_DASHBOARD_METRICS)
     .map(id => `metric.${id}`).filter(id => STORE_WIDGET_DEFS.some(d => d.id === id));
-  return sized([...metricIds, 'sales_chart', 'needs_attention', 'balance', 'insights', 'setup_guide', 'recent_activity', 'recent_orders', 'top_products']);
+  return sized(['needs_attention', ...metricIds, 'sales_chart', 'recent_orders', 'top_products', 'setup_guide', 'recent_activity', 'balance']);
 }
 
 export const STORE_PRESETS: DashboardPreset[] = [
   { id: 'default', label: 'Default', description: 'Sales, orders, average order value and conversion, then the chart and what needs attention.',
     widgets: ['metric.revenue_30d', 'metric.orders_30d', 'metric.avg_order_value_30d', 'metric.conversion_rate', 'sales_chart', 'needs_attention', 'recent_orders', 'top_products', 'setup_guide', 'recent_activity'] },
   { id: 'sales_focus', label: 'Sales Focus', description: 'Revenue, conversion and charts first.',
-    widgets: ['metric.revenue_30d', 'metric.avg_order_value_30d', 'metric.conversion_rate', 'metric.today_revenue', { id: 'sales_chart', size: 'full' }, 'insights', 'top_products', 'traffic_sources'] },
+    widgets: ['metric.revenue_30d', 'metric.avg_order_value_30d', 'metric.conversion_rate', 'metric.today_revenue', { id: 'sales_chart', size: 'full' }, 'top_products', 'traffic_sources'] },
   { id: 'operations', label: 'Operations', description: 'Orders to fulfil, recent orders and stock.',
     widgets: ['metric.today_orders', 'metric.orders_30d', 'metric.refund_rate_30d', 'metric.active_products', { id: 'needs_attention', size: 'medium' }, { id: 'recent_orders', size: 'medium' }, 'top_products', 'recent_activity'] },
   { id: 'marketing', label: 'Marketing', description: 'Traffic sources, customers and conversion.',

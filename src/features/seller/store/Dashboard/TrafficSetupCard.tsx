@@ -71,6 +71,8 @@ export function TrafficSetupCard({ storeId }: { storeId: string }) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [tab, setTab] = useState<'todo' | 'done'>('todo');
+  const [showAll, setShowAll] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -133,15 +135,33 @@ export function TrafficSetupCard({ storeId }: { storeId: string }) {
           )}
 
           {data && (
+            <div className="flex items-center gap-3">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-cream" aria-hidden>
+                <div className="h-full rounded-full bg-brand-orange transition-[width] duration-700" style={{ width: `${(data.doneCount / Math.max(1, data.total)) * 100}%` }} />
+              </div>
+              <div className="flex gap-0.5 rounded-lg bg-mist p-[3px]" role="group" aria-label="Filter traffic steps">
+                {(['todo', 'done'] as const).map(v => (
+                  <button key={v} type="button" aria-pressed={tab === v} onClick={() => { setTab(v); setShowAll(false); }}
+                    className={clsx('rounded-md border-0 px-2.5 py-1 text-[11.5px] font-semibold cursor-pointer', tab === v ? 'bg-white text-carbon shadow-sm' : 'bg-transparent text-graphite')}>
+                    {v === 'todo' ? `To do ${data.total - data.doneCount}` : `Done ${data.doneCount}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {data && (
             <ul className="flex flex-col gap-2 list-none m-0 p-0">
               {data.steps.map(step => {
                 const c = COPY[step.id];
                 if (!c) return null;
+                const shownHere = step.done === (tab === 'done') && (showAll || data.steps.filter(s => s.done === step.done).indexOf(step) < 4);
                 return (
                   <li
                     key={step.id}
                     className={clsx(
-                      'flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-3 rounded-xl border p-3 transition-colors duration-150',
+                      'flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-3 rounded-xl border p-3 transition-colors duration-150',
+                      shownHere ? 'flex' : 'hidden',
                       step.done ? 'border-[#eae8de] bg-[#fafaf6]' : 'border-bone bg-white hover:border-brand-orange/30',
                     )}
                   >
@@ -172,6 +192,12 @@ export function TrafficSetupCard({ storeId }: { storeId: string }) {
                 );
               })}
             </ul>
+          )}
+
+          {data && data.steps.filter(s => s.done === (tab === 'done')).length > 4 && (
+            <button type="button" onClick={() => setShowAll(v => !v)} className="border-0 bg-transparent py-1 text-[12.5px] font-semibold text-brand-orange cursor-pointer">
+              {showAll ? 'Show less' : `Show all ${data.steps.filter(s => s.done === (tab === 'done')).length}`}
+            </button>
           )}
         </div>
       )}

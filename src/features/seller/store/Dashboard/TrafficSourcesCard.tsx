@@ -27,6 +27,7 @@ export function TrafficSourcesCard({ storeId, range }: { storeId: string; range:
   const current = result?.key === key ? result : null;
   const data = current?.data ?? null;
   const error = current?.error ?? '';
+  if (data && data.breakdown.every(row => row.count === 0)) return null;
 
   return (
     <div className="dash-section-enter surface-panel rounded-2xl overflow-hidden flex flex-col h-full">
@@ -39,7 +40,6 @@ export function TrafficSourcesCard({ storeId, range }: { storeId: string; range:
       <div className="px-4 py-3 flex-1">
         {error ? <AnalyticsErrorState message={error} onRetry={() => setReloadKey(k => k + 1)} />
           : !data ? <div className="flex flex-col gap-3">{[0, 1, 2, 3].map(i => <SkeletonBox key={i} className="h-5 w-full" />)}</div>
-          : data.breakdown.length === 0 ? <p className="text-[12.5px] text-slate py-6 text-center">No orders with a known source in this period yet.</p>
           : (
             <ul className="flex flex-col gap-3 list-none p-0 m-0">
               {data.breakdown.slice(0, 6).map(row => (
