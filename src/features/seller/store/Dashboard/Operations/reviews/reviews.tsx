@@ -2,7 +2,7 @@ import { can } from '@/hooks/auth/useCan';
 import { useEffect, useState } from 'react';
 import { useUrlTab } from '@/hooks/useUrlTab';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
-import { StarRating, EmptyState, SkeletonBox, Card, Badge,
+import { StarRating, SearchInput, SkeletonBox, Card, Badge,
   Table, type TableColumn, ActionMenu, type ActionMenuItem,
   Modal, Button, FilterDropdown, TabBar, Select, Toggle } from '@/components/comman/ui';
 import { Star, Flag, MessageSquare, Trash2, ImageIcon, Check, X as XIcon } from 'lucide-react';
@@ -39,6 +39,8 @@ export function StoreReviews() {
   const [kindFilter, setKindFilter] = useState('');
   const [sourceFilter, setSourceFilter] = useState('');
   const [onSiteOnly, setOnSiteOnly] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const [search, setSearch] = useState('');
   const [onSiteBusyId, setOnSiteBusyId] = useState<string | null>(null);
   const [siteCheckKey, setSiteCheckKey] = useState(0);
   const [statusTab, setStatusTab] = useUrlTab<'all' | 'pending'>('all', { param: 'status', allowed: ['all', 'pending'] });
@@ -55,6 +57,12 @@ export function StoreReviews() {
   const [selectedKeys, setSelectedKeys] = useState<Set<string | number>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
 
+  // The server searches, so wait until the seller stops typing.
+  useEffect(() => {
+    const t = setTimeout(() => { setSearch(searchText.trim()); setPage(1); }, 300);
+    return () => clearTimeout(t);
+  }, [searchText]);
+
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -68,6 +76,7 @@ export function StoreReviews() {
       kind: (kindFilter || undefined) as StoreReviewsQuery['kind'],
       source: (sourceFilter || undefined) as StoreReviewsQuery['source'],
       showOnSite: onSiteOnly || undefined,
+      search: search || undefined,
     })
       .then(res => {
         if (cancelled) return;
@@ -78,9 +87,9 @@ export function StoreReviews() {
       .catch(err => { if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load reviews.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [storeId, page, ratingFilter, replyStatusFilter, productIdFilter, kindFilter, sourceFilter, onSiteOnly, statusTab, refreshKey]);
+  }, [storeId, page, ratingFilter, replyStatusFilter, productIdFilter, kindFilter, sourceFilter, onSiteOnly, search, statusTab, refreshKey]);
 
-  useEffect(() => { setSelectedKeys(new Set()); }, [page, ratingFilter, replyStatusFilter, productIdFilter, kindFilter, sourceFilter, onSiteOnly, statusTab]);
+  useEffect(() => { setSelectedKeys(new Set()); }, [page, ratingFilter, replyStatusFilter, productIdFilter, kindFilter, sourceFilter, onSiteOnly, search, statusTab]);
 
   // Reviews that come through the review link always wait for approval, even when the store never turned moderation on,
   // so the Pending tab and its bulk actions must show up whenever something is waiting.
@@ -277,11 +286,13 @@ export function StoreReviews() {
           </div>
         )}
 
-        {/* ── Top 2-col ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4">
+        {canManage && <ReviewsSiteCheck storeId={storeId} reloadKey={siteCheckKey} />}
+
+        {/* ── Rating, insights and the review link share one row, wrapping on narrower screens ── */}
+        <div className="flex flex-wrap items-stretch gap-4">
 
           {/* Rating Summary */}
-          <Card>
+          <Card className="flex-[1_1_230px]">
             {loading && !stats ? (
               <div className="flex flex-col gap-3">
                 <SkeletonBox height={70} width="100%" rounded="8px" />
@@ -310,41 +321,90 @@ export function StoreReviews() {
           </Card>
 
           {/* Reputation Insights */}
-          <Card>
-            <p className="text-[13px] font-semibold text-charcoal mb-4">Reputation Insights</p>
+          <Card className="flex-[1_1_300px]">
+            <p className="text-[13px] font-semibold text-charcoal mb-3">Reputation Insights</p>
             {loading && !stats ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {Array.from({ length: 6 }).map((_, i) => <SkeletonBox key={i} height={74} rounded="10px" />)}
+              <div className="grid grid-cols-2 gap-2">
+                {Array.from({ length: 6 }).map((_, i) => <SkeletonBox key={i} height={58} rounded="10px" />)}
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 {[
-                  { value: stats?.responseRate ?? '0%',    label: 'Response Rate',     sub: 'Reply to all reviews', color: '#2D8A4E' },
-                  { value: stats?.avgResponseTime ?? '—',  label: 'Avg Response Time', sub: 'Within 24hrs is great', color: '#1A72C2' },
-                  { value: stats?.fiveStarRate ?? '0%',    label: '5-Star Rate',       sub: '',                      color: '#2D8A4E' },
-                  { value: String(stats?.reviewsThisMonth ?? 0), label: 'Reviews This Month', sub: '', color: '#141413' },
-                  { value: String(stats?.flaggedReviews ?? 0),   label: 'Flagged Reviews',    sub: 'Under moderation', color: '#C08B1E' },
+                  { value: stats?.responseRate ?? '0%',    label: 'Response Rate',      color: '#2D8A4E' },
+                  { value: stats?.avgResponseTime ?? '—',  label: 'Avg Response Time',  color: '#1A72C2' },
+                  { value: stats?.fiveStarRate ?? '0%',    label: '5-Star Rate',        color: '#2D8A4E' },
+                  { value: String(stats?.reviewsThisMonth ?? 0), label: 'Reviews This Month', color: '#141413' },
+                  { value: String(stats?.flaggedReviews ?? 0),   label: 'Flagged Reviews',    color: '#C08B1E' },
                   ...(showPendingTab
-                    ? [{ value: String(stats?.pendingReviews ?? 0), label: 'Pending Approval', sub: 'Awaiting your review', color: '#C08B1E' }]
+                    ? [{ value: String(stats?.pendingReviews ?? 0), label: 'Pending Approval', color: '#C08B1E' }]
                     : []),
-                  { value: String(stats?.totalReviews ?? 0),     label: 'Total Reviews',      sub: '',                 color: '#141413' },
+                  { value: String(stats?.totalReviews ?? 0),     label: 'Total Reviews',      color: '#141413' },
                 ].map(item => (
-                  <div key={item.label} className="bg-cream rounded-[10px] px-4 py-[14px]">
-                    <p className="text-[22px] font-bold leading-[1.15]" style={{ color: item.color }}>{item.value}</p>
-                    <p className="text-xs font-medium text-graphite mt-1">{item.label}</p>
-                    {item.sub && <p className="text-[11px] text-slate mt-0.5">{item.sub}</p>}
+                  <div key={item.label} className="bg-cream rounded-[10px] px-3 py-2.5">
+                    <p className="text-[19px] font-bold leading-[1.15]" style={{ color: item.color }}>{item.value}</p>
+                    <p className="text-xs font-medium text-graphite mt-0.5">{item.label}</p>
                   </div>
                 ))}
               </div>
             )}
           </Card>
+
+          {canManage && (
+            <div className="flex min-w-0 flex-[1.5_1_420px] flex-col [&>*]:flex-1">
+              <CollectReviewsCard />
+            </div>
+          )}
         </div>
 
-        {canManage && <CollectReviewsCard />}
-        {canManage && <ReviewsSiteCheck storeId={storeId} reloadKey={siteCheckKey} />}
+        {/* ── Search and filters ── */}
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-[10px]">
+          <SearchInput
+            value={searchText}
+            onChange={setSearchText}
+            placeholder="Search reviews"
+            aria-label="Search reviews by text, customer or product"
+            className="w-full sm:w-[260px]"
+          />
+          <Select value={ratingFilter} onChange={e => { setRatingFilter(e.target.value); setPage(1); }} wrapperClassName="w-full sm:w-[150px]">
+            <option value="">All Ratings</option>
+            <option value="5">5 Stars</option>
+            <option value="4">4 Stars</option>
+            <option value="3">3 Stars</option>
+            <option value="2">2 Stars</option>
+            <option value="1">1 Star</option>
+          </Select>
+          <Select value={replyStatusFilter} onChange={e => { setReplyStatusFilter(e.target.value); setPage(1); }} wrapperClassName="w-full sm:w-[140px]">
+            <option value="">All statuses</option>
+            <option value="replied">Replied</option>
+            <option value="unreplied">Unreplied</option>
+            <option value="flagged">Flagged</option>
+          </Select>
+          <Select value={kindFilter} onChange={e => { setKindFilter(e.target.value); setPage(1); }} wrapperClassName="w-full sm:w-[160px]" aria-label="Type of review">
+            <option value="">All types</option>
+            <option value="product">Product reviews</option>
+            <option value="store">Store reviews</option>
+          </Select>
+          <Select value={sourceFilter} onChange={e => { setSourceFilter(e.target.value); setPage(1); }} wrapperClassName="w-full sm:w-[170px]" aria-label="Where the review came from">
+            <option value="">Any source</option>
+            <option value="link">From a review link</option>
+            <option value="product_page">From the store</option>
+          </Select>
+          <label className="flex items-center gap-2 text-[12.5px] text-graphite">
+            <input type="checkbox" checked={onSiteOnly} onChange={e => { setOnSiteOnly(e.target.checked); setPage(1); }} /> Shown on website
+          </label>
+          {(stats?.reviewedProducts?.length ?? 0) > 0 && (
+            <FilterDropdown
+              placeholder="All Products"
+              options={(stats?.reviewedProducts ?? []).map(p => ({ value: p.productId, label: p.name }))}
+              value={productIdFilter}
+              onChange={v => { setProductIdFilter(v); setPage(1); }}
+              className="w-full sm:w-[180px]"
+            />
+          )}
+        </div>
 
         {/* ── Reviews table ── */}
-        <Card padding="none">
+        <div className="bg-white border border-bone rounded-xl overflow-hidden">
           {showPendingTab && (
             <TabBar
               tabs={[
@@ -357,76 +417,39 @@ export function StoreReviews() {
             />
           )}
 
-          {/* Filters */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-[10px] px-5 py-4 border-b border-bone">
-            <Select value={ratingFilter} onChange={e => { setRatingFilter(e.target.value); setPage(1); }} wrapperClassName="w-full sm:w-[150px]">
-              <option value="">All Ratings</option>
-              <option value="5">5 Stars</option>
-              <option value="4">4 Stars</option>
-              <option value="3">3 Stars</option>
-              <option value="2">2 Stars</option>
-              <option value="1">1 Star</option>
-            </Select>
-            <Select value={replyStatusFilter} onChange={e => { setReplyStatusFilter(e.target.value); setPage(1); }} wrapperClassName="w-full sm:w-[140px]">
-              <option value="">All</option>
-              <option value="replied">Replied</option>
-              <option value="unreplied">Unreplied</option>
-              <option value="flagged">Flagged</option>
-            </Select>
-            <Select value={kindFilter} onChange={e => { setKindFilter(e.target.value); setPage(1); }} wrapperClassName="w-full sm:w-[160px]" aria-label="Type of review">
-              <option value="">All types</option>
-              <option value="product">Product reviews</option>
-              <option value="store">Store reviews</option>
-            </Select>
-            <Select value={sourceFilter} onChange={e => { setSourceFilter(e.target.value); setPage(1); }} wrapperClassName="w-full sm:w-[170px]" aria-label="Where the review came from">
-              <option value="">Any source</option>
-              <option value="link">From a review link</option>
-              <option value="product_page">From the store</option>
-            </Select>
-            <label className="flex items-center gap-2 text-[12.5px] text-graphite">
-              <input type="checkbox" checked={onSiteOnly} onChange={e => { setOnSiteOnly(e.target.checked); setPage(1); }} /> Shown on website
-            </label>
-            {(stats?.reviewedProducts?.length ?? 0) > 0 && (
-              <FilterDropdown
-                placeholder="All Products"
-                options={(stats?.reviewedProducts ?? []).map(p => ({ value: p.productId, label: p.name }))}
-                value={productIdFilter}
-                onChange={v => { setProductIdFilter(v); setPage(1); }}
-                className="w-full sm:w-[180px]"
-              />
-            )}
-          </div>
-
-          {loading ? (
-            <div className="flex flex-col gap-2 p-5">
-              {[1, 2, 3, 4].map(i => <SkeletonBox key={i} height={56} rounded="8px" />)}
+          {error ? (
+            <div className="flex items-center justify-between gap-3 p-5">
+              <p role="alert" className="m-0 text-[13px] text-error">{error}</p>
+              <Button variant="outline" onClick={reload}>Retry</Button>
             </div>
-          ) : error ? (
-            <p className="text-[13px] text-error p-5">{error}</p>
-          ) : reviews.length === 0 ? (
-            <EmptyState icon={<Star size={28} className="text-brand-orange" />} title="No reviews found" description="Reviews matching your filters will show up here." />
           ) : (
             <Table
-              columns={columns}
-              data={reviews}
-              keyExtractor={r => r.reviewId}
-              pagination={{ page, total, perPage: PER_PAGE, onChange: setPage, label: 'reviews' }}
-              selectable={showPendingTab && canManage}
-              selectedKeys={selectedKeys}
-              onSelectionChange={setSelectedKeys}
-              bulkActions={keys => (
-                <>
-                  <Button size="xs" variant="secondary" icon={<Check size={12} />} loading={bulkBusy} onClick={() => handleBulkModerate(Array.from(keys), 'approve')}>
-                    Approve
-                  </Button>
-                  <Button size="xs" variant="danger" icon={<XIcon size={12} />} disabled={bulkBusy} onClick={() => handleBulkModerate(Array.from(keys), 'reject')}>
-                    Reject
-                  </Button>
-                </>
-              )}
+            columns={columns}
+            data={reviews}
+            keyExtractor={r => r.reviewId}
+            pagination={{ page, total, perPage: PER_PAGE, onChange: setPage, label: 'reviews' }}
+            selectable={showPendingTab && canManage}
+            selectedKeys={selectedKeys}
+            onSelectionChange={setSelectedKeys}
+            bulkActions={keys => (
+              <>
+                <Button size="xs" variant="secondary" icon={<Check size={12} />} loading={bulkBusy} onClick={() => handleBulkModerate(Array.from(keys), 'approve')}>
+                  Approve
+                </Button>
+                <Button size="xs" variant="danger" icon={<XIcon size={12} />} disabled={bulkBusy} onClick={() => handleBulkModerate(Array.from(keys), 'reject')}>
+                  Reject
+                </Button>
+              </>
+            )}
+              loading={loading}
+              emptyState={{
+                icon: <Star size={28} className="text-brand-orange" />,
+                title: 'No reviews found',
+                description: 'Reviews matching your search and filters will show up here.',
+              }}
             />
           )}
-        </Card>
+        </div>
       </div>
 
       {replyingTo && (

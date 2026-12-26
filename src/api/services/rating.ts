@@ -142,6 +142,8 @@ export interface StoreReviewsQuery {
   source?:      'link' | 'product_page';
   showOnSite?:  boolean;
   verified?:    boolean;
+  /** Review text, customer name / contact or product name. */
+  search?:      string;
 }
 
 interface ApiResponse<T> { success: boolean; message?: string; data: T }
@@ -213,6 +215,7 @@ export function apiGetStoreReviews(storeId: string, query: StoreReviewsQuery = {
   if (query.source) params.set('source', query.source);
   if (query.showOnSite) params.set('showOnSite', 'yes');
   if (query.verified) params.set('verified', 'yes');
+  if (query.search) params.set('q', query.search);
   const qs = params.toString();
   return client.get<never, ApiResponse<{ stats: StoreReviewStats; pagination: Pagination; reviews: StoreReviewEntry[] }>>(
     `${ENDPOINTS.RATING.STORE_REVIEWS(storeId)}${qs ? `?${qs}` : ''}`,
