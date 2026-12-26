@@ -10,6 +10,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { displayMoney, displayMoneyLine, displayMoneySum, type MoneyLine } from '../../../core/money';
+import { cartAutoDiscount } from '../../../core/cartDiscount';
 import { cartLineRules, cartQtyHint, stepQty } from '../../../sellingRules';
 import { cartLineNotes } from '../../../core/merchandising/purchaseNotes';
 import { CartDrawerContext } from '../../../cartDrawerContext';
@@ -74,6 +75,8 @@ function DrawerPanel({ onClose }: { onClose: () => void }) {
     return { amount: lineNative(i), from: i.currency ?? base, ...(plain ? { unit: u, qty: i.quantity, ref: { productId: i.productId, variantId: i.productVariantId } } : {}) };
   };
   const subtotalText = displayMoneySum(conv, items.map(lineOf));
+  const disc = cartAutoDiscount(cart, conv, base);
+  const totalText = disc ? displayMoneySum(conv, [...items.map(lineOf), disc.line]) : subtotalText;
   const run = (key: string, fn: () => Promise<void | boolean>) => { setBusy(key); fn().finally(() => setBusy(null)); };
 
   const stepBtn = 'grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 transition-colors hover:bg-[color-mix(in_srgb,currentColor_8%,transparent)] disabled:cursor-not-allowed disabled:opacity-40';
@@ -175,6 +178,12 @@ function DrawerPanel({ onClose }: { onClose: () => void }) {
                   <span className="text-sm">{tr('cart.subtotal', 'Subtotal')}</span>
                   <span className="text-xl font-semibold tracking-tight">{subtotalText}</span>
                 </div>
+                {disc && (
+                  <>
+                    <div className="flex items-baseline justify-between text-sm"><span style={{ color: t.colors.inkMuted }}>{ts('checkout.automaticDiscount', 'Automatic discount')}</span><span className="font-medium">-{disc.text}</span></div>
+                    <div className="flex items-baseline justify-between"><span className="text-sm">{tr('cart.estimatedTotal', 'Estimated total')}</span><span className="text-xl font-semibold tracking-tight">{totalText}</span></div>
+                  </>
+                )}
                 <p className="m-0 text-xs" style={{ color: t.colors.inkMuted }}>{tr('cart.taxesNote', 'Taxes and shipping are calculated at checkout.')}</p>
                 <FashionButton arrow fullWidth disabled={hasUnavailable} onClick={() => { onClose(); navigate('/checkout'); }}>{tr('cart.checkOut', 'Check out')}</FashionButton>
                 <Link to="/cart" onClick={onClose} className="text-center text-[13px] underline" style={{ color: t.colors.inkMuted }}>{tr('cart.viewCart', 'View cart')}</Link>

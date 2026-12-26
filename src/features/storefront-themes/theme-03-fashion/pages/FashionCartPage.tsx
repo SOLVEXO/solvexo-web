@@ -11,6 +11,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useCartContext } from '@/contexts/CartContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { displayMoney, displayMoneyLine, displayMoneySum, type MoneyLine } from '../../core/money';
+import { cartAutoDiscount } from '../../core/cartDiscount';
 import { cartLineRules, cartQtyHint, clampQty, stepQty } from '../../sellingRules';
 import { FashionSectionRenderer } from '../sections';
 import { FashionButton } from '../components/FashionButton';
@@ -43,6 +44,8 @@ export function FashionCartPage() {
   // The market's fixed price (if the seller set one) is per unit: convert the unit price, then multiply by the quantity (like checkout).
   const lineOf = (i: (typeof items)[number]): MoneyLine => ({ amount: unit(i) * i.quantity, from: i.currency ?? base, unit: unit(i), qty: i.quantity, ref: { productId: i.productId, variantId: i.productVariantId } });
   const subtotalText = displayMoneySum(conv, items.map(lineOf));
+  const disc = cartAutoDiscount(cart, conv, base);
+  const totalText = disc ? displayMoneySum(conv, [...items.map(lineOf), disc.line]) : subtotalText;
   const count = items.reduce((n, i) => n + i.quantity, 0);
 
   return (
@@ -116,10 +119,11 @@ export function FashionCartPage() {
               <h2 className="m-0 mb-5 text-lg font-semibold">{tr('cart.summaryTitle', 'Order summary')}</h2>
               <dl className="m-0 flex flex-col gap-3 text-sm">
                 <div className="flex justify-between"><dt style={{ color: t.colors.inkMuted }}>{tr('cart.subtotalItems', 'Subtotal ({{count}} items)', { count })}</dt><dd className="m-0 font-medium">{subtotalText}</dd></div>
+                {disc && <div className="flex justify-between"><dt style={{ color: t.colors.inkMuted }}>{ts('checkout.automaticDiscount', 'Automatic discount')}</dt><dd className="m-0 font-medium">-{disc.text}</dd></div>}
                 <div className="flex justify-between"><dt style={{ color: t.colors.inkMuted }}>{tr('cart.shippingTaxes', 'Shipping & taxes')}</dt><dd className="m-0" style={{ color: t.colors.inkMuted }}>{tr('cart.atCheckout', 'At checkout')}</dd></div>
               </dl>
               <div className="my-5 border-0 border-t" style={{ borderColor: t.colors.border, borderTopWidth: 1, borderStyle: 'solid' }} />
-              <div className="mb-6 flex items-baseline justify-between"><span className="text-base font-semibold">{tr('cart.estimatedTotal', 'Estimated total')}</span><span className="text-2xl font-semibold">{subtotalText}</span></div>
+              <div className="mb-6 flex items-baseline justify-between"><span className="text-base font-semibold">{tr('cart.estimatedTotal', 'Estimated total')}</span><span className="text-2xl font-semibold">{totalText}</span></div>
               <CartExtras items={items} />
               <FashionButton arrow fullWidth disabled={hasUnavailable} onClick={() => navigate('/checkout')}>{tr('cart.checkout', 'Checkout')}</FashionButton>
               <p className="m-0 mt-4 text-center text-xs" style={{ color: t.colors.inkMuted }}><Link to="/search" style={{ color: 'inherit' }}>{tr('cart.continueShoppingLower', 'Continue shopping')}</Link></p>

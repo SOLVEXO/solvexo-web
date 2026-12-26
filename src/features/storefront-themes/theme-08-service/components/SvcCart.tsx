@@ -8,6 +8,7 @@ import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicStoreProducts, type PublicStoreProduct } from '@/api/services/store';
 import { displayMoney, displayMoneySum, type MoneyLine } from '../../core/money';
+import { cartAutoDiscount } from '../../core/cartDiscount';
 import { cartLineNotes } from '../../core/merchandising/purchaseNotes';
 import { CartDrawerContext } from '../../cartDrawerContext';
 import { useDialogFocus } from '../../core/hooks/useDialogFocus';
@@ -85,6 +86,7 @@ function MiniCart({ onClose }: { onClose: () => void }) {
   const conv = { currency, convert, canConvert };
   const unit = (i: (typeof items)[number]) => i.unitPrice ?? i.price ?? 0;
   const lines: MoneyLine[] = items.map(i => ({ amount: unit(i) * i.quantity, from: i.currency ?? base, unit: unit(i), qty: i.quantity, ref: { productId: i.productId, variantId: i.productVariantId } }));
+  const disc = cartAutoDiscount(cart, conv, base);
   const count = items.reduce((n, i) => n + i.quantity, 0);
   const go = (to: string) => { onClose(); navigate(to); };
   const remove = async (productId: string, variantId: string) => {
@@ -133,6 +135,12 @@ function MiniCart({ onClose }: { onClose: () => void }) {
         {t.cartUpsell && items.length > 0 && <MiniCartUpsell inCart={items.map(i => i.productId)} onAdded={() => undefined} />}
         <div className="flex flex-col gap-3 p-4" style={{ borderTop: `1px solid ${t.colors.border}` }}>
           <p className="m-0 text-center text-sm"><span style={{ color: t.colors.inkMuted }}>{ts('cart.subtotal', 'Subtotal')}: </span><b className="text-lg">{displayMoneySum(conv, lines)}</b></p>
+          {disc && (
+            <>
+              <p className="m-0 text-center text-sm"><span style={{ color: t.colors.inkMuted }}>{ts('checkout.automaticDiscount', 'Automatic discount')}: </span><b>-{disc.text}</b></p>
+              <p className="m-0 text-center text-sm"><span style={{ color: t.colors.inkMuted }}>{ts('cart.estimatedTotal', 'Estimated total')}: </span><b className="text-lg">{displayMoneySum(conv, [...lines, disc.line])}</b></p>
+            </>
+          )}
           <SvcButton block disabled={items.length === 0 || items.some(i => i.unavailable)} onClick={() => go('/checkout')}>{ts('cart.goToCheckout', 'Go to checkout')}</SvcButton>
         </div>
       </div>

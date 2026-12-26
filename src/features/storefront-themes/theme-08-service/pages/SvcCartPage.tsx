@@ -7,6 +7,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useCartContext } from '@/contexts/CartContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { displayMoney, displayMoneyLine, displayMoneySum, type MoneyLine } from '../../core/money';
+import { cartAutoDiscount } from '../../core/cartDiscount';
 import { cartLineRules, cartQtyHint, clampQty, stepQty } from '../../sellingRules';
 import { cartLineNotes } from '../../core/merchandising/purchaseNotes';
 import { CartUpsell } from '../../core/merchandising/CartUpsell';
@@ -35,6 +36,8 @@ export function SvcCartPage() {
   const unit = (i: (typeof items)[number]) => i.unitPrice ?? i.price ?? 0;
   const lineOf = (i: (typeof items)[number]): MoneyLine => ({ amount: unit(i) * i.quantity, from: i.currency ?? base, unit: unit(i), qty: i.quantity, ref: { productId: i.productId, variantId: i.productVariantId } });
   const subtotal = displayMoneySum(conv, items.map(lineOf));
+  const disc = cartAutoDiscount(cart, conv, base);
+  const totalText = disc ? displayMoneySum(conv, [...items.map(lineOf), disc.line]) : subtotal;
   const count = items.reduce((n, i) => n + i.quantity, 0);
   const head = 'px-4 py-1 text-start text-xs font-semibold';
 
@@ -115,10 +118,11 @@ export function SvcCartPage() {
               <h2 className="sv-panel-title mb-5" style={{ fontFamily: t.fonts.display }}><span aria-hidden className="sv-panel-dot" />{ts('cart.summary', 'Summary')}</h2>
               <dl className="m-0 flex flex-col gap-3 text-sm">
                 <div className="flex justify-between"><dt style={{ color: t.colors.inkMuted }}>{ts('cart.subtotalItems', 'Subtotal ({{count}} items)', { count })}</dt><dd className="m-0 font-semibold">{subtotal}</dd></div>
+                {disc && <div className="flex justify-between"><dt style={{ color: t.colors.inkMuted }}>{ts('checkout.automaticDiscount', 'Automatic discount')}</dt><dd className="m-0 font-semibold">-{disc.text}</dd></div>}
                 <div className="flex justify-between"><dt style={{ color: t.colors.inkMuted }}>{ts('cart.shippingTaxes', 'Shipping & taxes')}</dt><dd className="m-0" style={{ color: t.colors.inkMuted }}>{ts('cart.atCheckout', 'At checkout')}</dd></div>
               </dl>
               <div className="my-4" style={{ borderTop: `1px solid ${t.colors.border}` }} />
-              <div className="mb-5 flex items-baseline justify-between"><span className="text-sm font-semibold">{ts('cart.estimatedTotal', 'Estimated total')}</span><span className="sv-total">{subtotal}</span></div>
+              <div className="mb-5 flex items-baseline justify-between"><span className="text-sm font-semibold">{ts('cart.estimatedTotal', 'Estimated total')}</span><span className="sv-total">{totalText}</span></div>
               <CartExtras items={items} />
               <SvcButton block disabled={hasUnavailable} onClick={() => navigate('/checkout')}>{ts('cart.proceedToCheckout', 'Proceed to checkout')}</SvcButton>
             </aside>

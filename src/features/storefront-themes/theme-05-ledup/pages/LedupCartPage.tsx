@@ -7,6 +7,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useCartContext } from '@/contexts/CartContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { displayMoney, displayMoneyLine, displayMoneySum, type MoneyLine } from '../../core/money';
+import { cartAutoDiscount } from '../../core/cartDiscount';
 import { cartLineRules, cartQtyHint, stepQty } from '../../sellingRules';
 import { LedupBox, LedupBreadcrumbs, LedupButton, LedupSkeleton } from '../ui/ledupUi';
 
@@ -29,6 +30,8 @@ export function LedupCartPage() {
     ref: { productId: i.productId, variantId: i.productVariantId },
   });
   const subtotal = displayMoneySum(conv, items.map(lineOf));
+  const disc = cartAutoDiscount(cart, conv, base);
+  const totalText = disc ? displayMoneySum(conv, [...items.map(lineOf), disc.line]) : subtotal;
 
   return (
     <div className="py-4">
@@ -105,6 +108,18 @@ export function LedupCartPage() {
                   <span>{ts('cart.subtotal', 'Subtotal')}</span>
                   <span className="font-semibold text-stone-900">{subtotal}</span>
                 </div>
+                {disc && (
+                  <>
+                    <div className="flex justify-between text-stone-600">
+                      <span>{ts('checkout.automaticDiscount', 'Automatic discount')}</span>
+                      <span className="font-semibold text-stone-900">-{disc.text}</span>
+                    </div>
+                    <div className="flex justify-between text-stone-600">
+                      <span>{ts('cart.estimatedTotal', 'Estimated total')}</span>
+                      <span className="font-semibold text-stone-900">{totalText}</span>
+                    </div>
+                  </>
+                )}
                 <p className="text-xs text-stone-500">{ts('cart.shippingTaxesAtCheckout', 'Shipping and taxes are calculated at checkout.')}</p>
               </div>
 

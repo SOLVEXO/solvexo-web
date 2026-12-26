@@ -32,8 +32,9 @@ export function GravityCartProvider({ children }: { children: ReactNode }) {
 function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
   const { cart, loading, error } = useCartContext();
-  const { total } = useGravityMoney();
+  const { total, discount } = useGravityMoney();
   const items = cart?.items ?? [];
+  const disc = discount(cart, items);
   const count = items.reduce((n, i) => n + i.quantity, 0);
   const go = (to: string) => { onClose(); navigate(to); };
   const cfg = gravityCfg.cart;
@@ -52,7 +53,8 @@ function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           {cfg.discount && <Link to="/checkout" onClick={onClose}>{ts('cart.applyDiscount', 'Apply discount code')}</Link>}
         </div>
       )}
-      <div className="gxk-est"><span>{ts('cart.estimatedTotal', 'Estimated total:')}</span><b>{total(items)}</b></div>
+      {disc && <div className="gxk-est"><span>{ts('checkout.automaticDiscount', 'Automatic discount')}:</span><b>-{disc.text}</b></div>}
+      <div className="gxk-est"><span>{ts('cart.estimatedTotal', 'Estimated total:')}</span><b>{disc ? disc.total : total(items)}</b></div>
       {cfg.tax && <p className="gxk-tax">{tsNodes('cart.taxNote', 'Taxes, discounts and {{shipping}} calculated at checkout.', { shipping: <Link to="/shipping-policy" onClick={onClose}>{ts('cart.shipping', 'shipping')}</Link> })}</p>}
       <div className="gxk-btns">
         <button type="button" className="gxk-btn is-dark" onClick={() => go('/cart')}>{ts('cart.viewCart', 'View cart')}</button>

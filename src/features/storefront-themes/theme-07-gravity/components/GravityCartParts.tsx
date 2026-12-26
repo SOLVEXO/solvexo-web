@@ -9,6 +9,8 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicStoreProducts, type PublicStoreProduct } from '@/api/services/store';
 import type { CartItem } from '@/api/services/cart';
 import { displayMoney, displayMoneySum, type MoneyLine } from '../../core/money';
+import { cartAutoDiscount } from '../../core/cartDiscount';
+import type { Cart } from '@/api/services/cart';
 import { cartLineNotes } from '../../core/merchandising/purchaseNotes';
 import { cartLineRules, cartQtyHint, stepQty } from '../../sellingRules';
 import { usePublicCollections } from '../../core/hooks/usePublicLists';
@@ -25,7 +27,14 @@ export function useGravityMoney() {
   const unit = (i: CartItem) => i.unitPrice ?? i.price ?? 0;
   const fmt = (i: CartItem, amount: number) => displayMoney(conv, amount, i.currency ?? base, { productId: i.productId, variantId: i.productVariantId });
   const total = (items: CartItem[]) => displayMoneySum(conv, items.map((i): MoneyLine => ({ amount: unit(i) * i.quantity, from: i.currency ?? base, unit: unit(i), qty: i.quantity, ref: { productId: i.productId, variantId: i.productVariantId } })));
-  return { conv, base, unit, fmt, total };
+  /** The automatic discount (null when none) and the estimated total after it. */
+  const discount = (cart: Cart | null | undefined, items: CartItem[]) => {
+    const d = cartAutoDiscount(cart, conv, base);
+    if (!d) return null;
+    const lines = items.map((i): MoneyLine => ({ amount: unit(i) * i.quantity, from: i.currency ?? base, unit: unit(i), qty: i.quantity, ref: { productId: i.productId, variantId: i.productVariantId } }));
+    return { text: d.text, total: displayMoneySum(conv, [...lines, d.line]) };
+  };
+  return { conv, base, unit, fmt, total, discount };
 }
 
 /** Boxed "- 1 +" stepper (grey minus, white plus) that follows the product's min / max / step rules. */

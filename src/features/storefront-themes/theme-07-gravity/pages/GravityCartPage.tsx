@@ -12,8 +12,9 @@ import '../gravity-cart.css';
 export function GravityCartPage() {
   const navigate = useNavigate();
   const { cart, loading, error, clearCart } = useCartContext();
-  const { fmt, unit, total } = useGravityMoney();
+  const { fmt, unit, total, discount } = useGravityMoney();
   const items = cart?.items ?? [];
+  const disc = discount(cart, items);
   const cfg = gravityCfg.cart;
   const hasUnavailable = items.some(i => i.unavailable);
   useGravityPageTitle(ts('cart.title', 'Cart'));
@@ -45,7 +46,8 @@ export function GravityCartPage() {
 
         <aside className="gxk-side" aria-label={ts('cart.orderSummary', 'Order Summary')}>
           <h2>{ts('cart.orderSummary', 'Order Summary')}</h2>
-          <div className="gxk-est"><span>{ts('cart.estimatedTotal', 'Estimated total:')}</span><b>{total(items)}</b></div>
+          {disc && <div className="gxk-est"><span>{ts('checkout.automaticDiscount', 'Automatic discount')}:</span><b>-{disc.text}</b></div>}
+          <div className="gxk-est"><span>{ts('cart.estimatedTotal', 'Estimated total:')}</span><b>{disc ? disc.total : total(items)}</b></div>
           {cfg.tax && <p className="gxk-tax" style={{ marginTop: 8 }}>{tsNodes('cart.taxNote', 'Taxes, discounts and {{shipping}} calculated at checkout.', { shipping: <Link to="/shipping-policy">{ts('cart.shipping', 'shipping')}</Link> })}</p>}
           {(cfg.note || cfg.discount) && (
             <div className="gxk-links">

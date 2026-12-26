@@ -7,6 +7,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useCartContext } from '@/contexts/CartContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { displayMoney, displayMoneySum, type MoneyLine } from '../../core/money';
+import { cartAutoDiscount } from '../../core/cartDiscount';
 import { cartLineRules, cartQtyHint, stepQty } from '../../sellingRules';
 import { FreshcartSkeleton } from '../ui/freshcartUi';
 
@@ -29,6 +30,8 @@ export function FreshcartCartPage() {
     ref: { productId: i.productId, variantId: i.productVariantId },
   });
   const subtotal = displayMoneySum(conv, items.map(lineOf));
+  const disc = cartAutoDiscount(cart, conv, base);
+  const totalText = disc ? displayMoneySum(conv, [...items.map(lineOf), disc.line]) : subtotal;
 
   return (
     <div className="py-4">
@@ -124,7 +127,8 @@ export function FreshcartCartPage() {
           <div className="flex items-center justify-between">
             <h3 className="py-5 text-center text-2xl text-gray-600">
               {ts('cart.totalPrice', 'Total Price')}{' '}
-              <span className="text-green-600">{subtotal}</span>
+              <span className="text-green-600">{totalText}</span>
+              {disc && <span className="mt-1 block text-base text-gray-500">{ts('checkout.automaticDiscount', 'Automatic discount')}: -{disc.text}</span>}
             </h3>
             <CartExtras items={items} />
             {hasUnavailable ? (

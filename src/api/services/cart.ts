@@ -46,6 +46,8 @@ export interface Cart {
   totalItems: number;
   totalPrice: number;
   status?:    string;
+  /** The store's automatic discount, estimated by the server with the checkout's own rules (amount in `currency`). Absent for guest carts. */
+  autoDiscount?: { amount: number; name: string; currency: string | null } | null;
 }
 
 interface CartResponse   { message: string; data: Cart }
