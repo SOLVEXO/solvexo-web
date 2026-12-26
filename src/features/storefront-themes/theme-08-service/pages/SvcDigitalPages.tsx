@@ -1,4 +1,5 @@
 /* eslint-disable jsx-a11y/media-has-caption -- lesson videos are seller uploads and carry no caption track */
+import { moneyText } from '../../core/money';
 import { LibraryLinks } from '../../LibraryLinks';
 import { LibraryPlayer } from '../../LibraryPlayer';
 import { useCallback, useEffect, useState } from 'react';
@@ -181,7 +182,7 @@ function Memberships_() {
   const planOf = (id: string) => plans.find((p) => p._id === id);
   const price = (p: PublicPlan) => {
     if (p.type === 'free') return ts('dg.free', 'Free');
-    const amount = `${p.currency} ${p.amount}`;
+    const amount = moneyText(p.amount, p.currency);
     if (p.type !== 'recurring') return ts('dg.price_one_time', '{{amount}} one-time', { amount });
     if (p.interval === 'week') return ts('dg.price_per_week', '{{amount}} every {{n}} week(s)', { amount, n: p.intervalCount });
     if (p.interval === 'year') return ts('dg.price_per_year', '{{amount}} every {{n}} year(s)', { amount, n: p.intervalCount });

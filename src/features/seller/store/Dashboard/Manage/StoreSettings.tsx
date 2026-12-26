@@ -1,3 +1,4 @@
+import { automaticTimeZoneLabel } from '@/utils/storeTimeZone';
 import { useState, useEffect } from 'react';
 import { CheckoutFormSection, type CheckoutFormValue, type CheckoutLabels, type CheckoutFieldDef } from './CheckoutFormSection';
 import { Store, CreditCard, Globe, Lock, Clock, EyeOff, ShieldCheck, MapPin, Languages, Landmark, Boxes, Info, Palette } from 'lucide-react';
@@ -258,7 +259,7 @@ export function StoreProfileTab() {
 
           <Field label="Time zone">
             <Select value={timezone} onChange={e => setTimezone(e.target.value)} aria-label="Store time zone">
-              <option value="">Automatic (from your store country)</option>
+              <option value="">{automaticTimeZoneLabel(country)}</option>
               {TIME_ZONES.map(z => <option key={z} value={z}>{z.replace(/_/g, ' ')}</option>)}
             </Select>
             <p className="text-[11px] text-slate mt-1">Analytics days, "Today" and report dates use this time zone.</p>

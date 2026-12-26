@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
-import { currencySymbol } from '@/utils/currency';
-import { moneyText } from '../../../core/money';
+import { currencyLabel, moneyText } from '../../../core/money';
 import type { PublicStoreProduct } from '@/api/services/store';
 import {
   PRODUCT_TYPE_LABEL, SORT_OPTIONS, clearFilters, hasActiveFilters, toggleIn, toggleOption,
@@ -55,7 +54,7 @@ export function FashionProductBrowser({ renderCard, heading, colors, eyebrow, ca
   const [drawer, setDrawer] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const symbol = currencySymbol(currency);
+  const symbol = currencyLabel(currency);
   const active = hasActiveFilters(state);
   useEffect(() => { if (products) onProducts?.(products); }, [products, onProducts]);
 

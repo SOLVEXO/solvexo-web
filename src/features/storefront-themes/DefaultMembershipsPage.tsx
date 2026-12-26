@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import { Link } from 'react-router-dom';
 import { useRenewalInvoices } from './core/useRenewalInvoices';
+import { moneyText } from './core/money';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { TokenStorage } from '@/api/services/auth';
 import {
@@ -88,7 +89,7 @@ export function DefaultMembershipsPage() {
   }
 
   const planOf = (id: string) => plans?.find((p) => p._id === id);
-  const price = (p: PublicPlan) => (p.type === 'free' ? 'Free' : `${p.currency} ${p.amount}${p.type === 'recurring' ? ` / ${p.intervalCount > 1 ? p.intervalCount + ' ' : ''}${p.interval}` : ' one-time'}`);
+  const price = (p: PublicPlan) => (p.type === 'free' ? 'Free' : `${moneyText(p.amount, p.currency)}${p.type === 'recurring' ? ` / ${p.intervalCount > 1 ? p.intervalCount + ' ' : ''}${p.interval}` : ' one-time'}`);
   const btn = 'rounded-lg border border-current/40 px-3 py-1.5 text-sm disabled:opacity-50';
 
   return (

@@ -27,6 +27,7 @@ import { AuthGateProvider } from '@/contexts/AuthGateContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { beginCollect, endCollect, dropSsr, dumpSsr, failSsr, putSsr } from '@/utils/ssrData';
 import { setServerOrigin, setServerPath } from '@/utils/siteOrigin';
+import { setCurrencyDisplay } from '@/features/storefront-themes/core/money';
 import { resetSavedSectionsCache } from '@/features/storefront-themes/useSavedSections';
 import { resetStoreSectionDefsCache } from '@/features/storefront-themes/storeSections/useStoreSectionDefs';
 import { resetBrowseConfigCache } from '@/features/storefront/browse/useBrowseConfig';
@@ -180,6 +181,7 @@ async function renderLocked(input: RenderInput): Promise<RenderOutput | null> {
   try {
     setServerOrigin(`https://${input.host}`);
     setServerPath(input.path);
+    setCurrencyDisplay(input.store.currencyDisplay);
     registerThemeTranslations(themeId);
     if (i18n.language !== 'en') await i18n.changeLanguage('en');
     if (input.home) putSsr(`home:${input.store.storeId}`, input.home);

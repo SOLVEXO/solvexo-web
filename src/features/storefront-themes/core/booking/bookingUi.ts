@@ -1,5 +1,6 @@
 import type { LocationType, ServicePackage } from '@/api/services/bookings';
 import { ts } from '@/utils/tStatic';
+import { moneyText } from '../money';
 
 /** Read at call time so the page language is always the current one. */
 export const LOCATION_LABEL: Record<LocationType, string> = {
@@ -8,7 +9,7 @@ export const LOCATION_LABEL: Record<LocationType, string> = {
   get customer_address() { return ts('bkx.loc_address', 'At your address'); },
 };
 export const todayIso = () => new Date().toISOString().slice(0, 10);
-export const money = (n: number, c: string) => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: c }).format(n); } catch { return `${c} ${n}`; } };
+export const money = (n: number, c: string) => moneyText(n, c);
 
 /** A booking status in words the visitor reads (the server sends the raw status). */
 export function statusLabel(status: string): string {

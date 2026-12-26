@@ -8,6 +8,7 @@ import {
 import { useCartContext } from '@/contexts/CartContext';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { parseQuickOrderText, termsText } from './core/checkout/b2bTerms';
+import { moneyText } from './core/money';
 
 const inputCls = 'w-full rounded-lg border border-current/30 bg-transparent px-3 py-2 text-sm';
 const btnCls = 'rounded-lg border border-current/40 px-4 py-2 text-sm font-medium disabled:opacity-50';
@@ -96,7 +97,7 @@ function QuickOrder({ storeId, currency }: { storeId: string; currency: string }
   const [lines, setLines] = useState<QuickOrderLine[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const money = (n: number) => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(n); } catch { return `${currency} ${n}`; } };
+  const money = (n: number) => moneyText(n, currency);
   const good = (lines ?? []).filter((l) => l.ok);
 
   async function check() {

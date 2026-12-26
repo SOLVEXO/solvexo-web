@@ -21,6 +21,11 @@ export function moneyText(amount: number | null | undefined, currency?: string |
   return `${sign}${symbol} ${body}`;
 }
 
+/** The currency mark shown beside an input (price filters): the code when the seller prints codes, else the symbol. */
+export function currencyLabel(currency?: string | null): string {
+  return display === 'code' && currency ? String(currency).toUpperCase() : currencySymbol(currency);
+}
+
 /** The slice of the currency context the display helpers need. */
 export interface MoneyConverter {
   currency: string;

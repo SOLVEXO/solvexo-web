@@ -5,6 +5,7 @@ import { errorMessage } from '@/api/errorMessage';
 import { TokenStorage } from '@/api/services/auth';
 import { useCartContext } from '@/contexts/CartContext';
 import { ts } from '../../../../utils/tStatic';
+import { moneyText } from '../money';
 
 interface Section { id: string; name: string; rows: number; seatsPerRow: number; price?: number | null }
 interface MapData { sections: Section[]; taken: string[]; mine: string[]; maxPerOrder: number }
@@ -103,5 +104,5 @@ export function SeatPicker({ product, variantId, storeId }: { product: any; vari
 }
 
 function formatPrice(n: number, currency?: string): string {
-  try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 2 }).format(n); } catch { return String(n); }
+  return moneyText(n, currency || 'USD');
 }

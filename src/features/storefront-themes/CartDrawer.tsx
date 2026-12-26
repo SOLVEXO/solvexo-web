@@ -10,7 +10,7 @@ import { useCartContext } from '@/contexts/CartContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useFocusTrap } from '@/components/comman/ui/useFocusTrap';
-import { currencySymbol, fmt2 } from '@/utils/currency';
+import { moneyText } from './core/money';
 
 /** Shopify (Dawn) "cart drawer": add-to-cart (or the header cart icon) slides a
  *  focus-trapped drawer in from the right with the line items, quantity
@@ -93,7 +93,7 @@ function CartDrawerPanel({ theme: t, Button, onClose }: { theme: CartDrawerTheme
   const items = cart?.items ?? [];
   // Never print a native amount with the buyer-currency symbol: until rates load, show a dash.
   const ratesOk = ratesLoaded || items.every(i => !i.currency || i.currency === displayCurrency);
-  const money = (n: number) => (ratesOk ? `${currencySymbol(displayCurrency)} ${fmt2(n)}` : '—');
+  const money = (n: number) => (ratesOk ? moneyText(n, displayCurrency) : '—');
   const subtotal = items.reduce((s, i) => s + convert(i.itemTotal ?? (i.unitPrice ?? i.price ?? 0) * i.quantity, i.currency), 0);
 
   const run = (key: string, fn: () => Promise<void | boolean>) => { setBusy(key); fn().finally(() => setBusy(null)); };

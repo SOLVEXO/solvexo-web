@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { AlertCircle, Package } from 'lucide-react';
 import { apiGetOrderByStatusToken, type OrderDetail } from '@/api/services/orders';
-import { currencySymbol, fmt2 } from '@/utils/currency';
+import { moneyText } from './core/money';
 import {
   derivePaymentBadge, deriveFulfillmentBadge, formatOrderDate, buildOrderTimeline, paymentMethodLabel,
   isPickupOrder, formatShippingAddress, BADGE_TONE_COLOR, orderDisplaySubtotal, orderSummaryDiscountRows,
@@ -91,8 +91,7 @@ export function OrderStatusView({ look: t }: { look: OrderStatusLook }) {
       </div>
     );
   } else {
-    const sym = currencySymbol(order.currency);
-    const money = (n: number) => `${sym} ${fmt2(n)}`;
+        const money = (n: number) => moneyText(n, order.currency);
     const timeline = buildOrderTimeline(order);
     const subs = order.sellerOrders ?? [];
     const addr = formatShippingAddress(order.shippingAddress);

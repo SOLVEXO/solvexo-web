@@ -3,7 +3,6 @@ import { LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { columnCount, responsiveGridColumnsClass } from '@/features/storefront/browse/gridLayout';
 import { ts } from '@/utils/tStatic';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
-import { currencySymbol } from '@/utils/currency';
 import type { PublicStoreProduct } from '@/api/services/store';
 import {
   PRODUCT_TYPE_LABEL, SORT_OPTIONS, clearFilters, hasActiveFilters, toggleIn, toggleOption, type BrowseState,
@@ -15,7 +14,7 @@ import { clampPageSize, useProductBrowse } from '@/features/storefront/browse/us
 import { Link } from 'react-router-dom';
 import { useBrowseCategories } from '@/features/storefront/browse/useBrowseCategories';
 import { useDialogFocus } from '../../core/hooks/useDialogFocus';
-import { moneyText } from '../../core/money';
+import { currencyLabel, moneyText } from '../../core/money';
 import { techTheme as t } from '../theme.config';
 import { TechButton, TechError } from '../ui/techUi';
 import { TechProductCard } from './TechProductCard';
@@ -116,7 +115,7 @@ export function TechProductBrowser({ heading, categoryId, collectionId, search, 
   const [view, setView] = useState<View>('grid');
   const [drawer, setDrawer] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
-  const symbol = currencySymbol(currency);
+  const symbol = currencyLabel(currency);
   const active = hasActiveFilters(state);
   const drawerOnly = t.filterLayout === 'drawer';
   useEffect(() => { if (products) onProducts?.(products); }, [products, onProducts]);

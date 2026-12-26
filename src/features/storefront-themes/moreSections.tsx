@@ -11,7 +11,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicStoreProducts, type PublicStoreProduct } from '@/api/services/store';
 import { apiGetPublicCollectionBySlug, type PublicCollectionSummary } from '@/api/services/collections';
 import { useCurrencyPreference, useCurrencyPreferenceOptional } from '@/contexts/CurrencyPreferenceContext';
-import { currencySymbol, fmt2 } from '@/utils/currency';
+import { moneyText } from './core/money';
 import { RichContent } from '@/utils/richText';
 import { PreviewBlock } from './previewInspector';
 import { imageFit } from './imageFit';
@@ -146,8 +146,8 @@ export function usePrice() {
   // No rate for the buyer's currency: the amount stays in the store's own currency (right symbol, true number).
   return (n?: number | null) => {
     if (n == null) return '—';
-    if (!cp || !cp.canConvert(native, shown)) return `${currencySymbol(native)} ${fmt2(n)}`;
-    return `${currencySymbol(shown)} ${fmt2(cp.convert(n, native))}`;
+    if (!cp || !cp.canConvert(native, shown)) return moneyText(n, native);
+    return moneyText(cp.convert(n, native), shown);
   };
 }
 

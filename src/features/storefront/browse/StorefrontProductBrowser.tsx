@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
-import { currencySymbol, formatMoney } from '@/utils/currency';
+import { currencyLabel, moneyText } from '@/features/storefront-themes/core/money';
 import type { PublicStoreFacets, PublicStoreProduct } from '@/api/services/store';
 import {
   PRODUCT_TYPE_LABEL, SORT_OPTIONS, clearFilters, hasActiveFilters, toggleIn, toggleOption,
@@ -49,7 +49,7 @@ export function StorefrontProductBrowser({ tokens: t, renderCard, heading, categ
   const [open, setOpen] = useState<Panel>(null);
   const [drawer, setDrawer] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
-  const symbol = currencySymbol(currency);
+  const symbol = currencyLabel(currency);
   const active = hasActiveFilters(state);
 
   useEffect(() => {
@@ -136,7 +136,7 @@ export function StorefrontProductBrowser({ tokens: t, renderCard, heading, categ
   if (state.minPrice != null || state.maxPrice != null) {
     chips.push({
       key: 'price',
-      label: `${formatMoney(state.minPrice ?? 0, currency)} - ${state.maxPrice != null ? formatMoney(state.maxPrice, currency) : 'and up'}`,
+      label: `${moneyText(state.minPrice ?? 0, currency)} - ${state.maxPrice != null ? moneyText(state.maxPrice, currency) : 'and up'}`,
       remove: () => change(s => ({ ...s, minPrice: undefined, maxPrice: undefined })),
     });
   }
@@ -320,7 +320,7 @@ function PriceFields({ symbol, currency, t, border, highest, lowest, minPrice, m
     <div className="flex flex-col gap-3" style={{ padding: '10px 14px' }}>
       {highest != null && (
         <p style={{ fontFamily: t.fonts.body, fontSize: '12px', color: t.colors.inkMuted }}>
-          The highest price is {formatMoney(highest, currency)}{lowest != null ? `, lowest ${formatMoney(lowest, currency)}` : ''}
+          The highest price is {moneyText(highest, currency)}{lowest != null ? `, lowest ${moneyText(lowest, currency)}` : ''}
         </p>
       )}
       <div className="flex items-center gap-2">
