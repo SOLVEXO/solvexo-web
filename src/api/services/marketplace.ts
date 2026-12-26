@@ -77,6 +77,8 @@ export interface MarketplaceProduct {
   subCategoryId?:    string | null;
   /** Products the seller hand-picked to go with this one (Shopify's "Complementary products"). */
   complementaryProductIds?: string[];
+  relatedProductIds?: string[];
+  relatedMode?: 'ahead' | 'manual';
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
   /** Size chart of a physical product (opened from a "Size chart" button on the product page). */

@@ -9,6 +9,9 @@ export interface ProductPageValue {
   subCategoryId?: string | null;
   /** Products the seller picked to go with this one. */
   complementaryProductIds?: string[];
+  /** The seller's own "related" picks, and whether only those are shown. */
+  relatedProductIds?: string[];
+  relatedMode?: 'ahead' | 'manual';
 }
 
 export const ProductPageContext = createContext<ProductPageValue | null>(null);

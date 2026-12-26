@@ -305,7 +305,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
 
   const thumb = 'size-16 shrink-0 cursor-pointer overflow-hidden rounded-[16px] p-0';
   return (
-    <ProductPageContext.Provider value={{ productId: detail.product._id, categoryId: detail.product.categoryId ?? null, subCategoryId: detail.product.subCategoryId ?? null, complementaryProductIds: detail.product.complementaryProductIds ?? [] }}>
+    <ProductPageContext.Provider value={{ productId: detail.product._id, categoryId: detail.product.categoryId ?? null, subCategoryId: detail.product.subCategoryId ?? null, complementaryProductIds: detail.product.complementaryProductIds ?? [], relatedProductIds: detail.product.relatedProductIds ?? [], relatedMode: detail.product.relatedMode }}>
       {before.length > 0 && <SvcSectionRenderer sections={before} />}
 
       <div className="sticky top-0 z-30 hidden md:block" style={{ background: t.colors.bg, borderBottom: `1px solid ${t.colors.border}`, fontFamily: t.fonts.body }}>

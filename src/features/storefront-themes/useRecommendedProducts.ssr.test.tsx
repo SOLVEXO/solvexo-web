@@ -19,14 +19,14 @@ describe('useRecommendedProducts', () => {
     const { result } = renderHook(() => useRecommendedProducts({ source: 'related', limit: 3 }));
     expect(result.current.items).toBeNull();
     await waitFor(() => expect(result.current.items?.map(p => p._id)).toEqual(['x1', 'x2', 'x3']));
-    expect(getProducts).toHaveBeenCalledWith('S1', { categoryId: 'CAT', limit: 4, sort: 'best_selling' });
+    expect(getProducts).toHaveBeenCalledWith('S1', { categoryId: 'CAT', limit: 4, sort: 'best_selling', availability: 'in_stock' });
   });
 
   it('complementary: asks for the products the seller picked', async () => {
     getProducts.mockResolvedValue(rows(['A', 'B']));
     const { result } = renderHook(() => useRecommendedProducts({ source: 'complementary' }));
     await waitFor(() => expect(result.current.items).toHaveLength(2));
-    expect(getProducts).toHaveBeenCalledWith('S1', { ids: ['A', 'B'], limit: 2 });
+    expect(getProducts).toHaveBeenCalledWith('S1', { ids: ['A', 'B'], limit: 2, availability: 'in_stock' });
   });
 
   it('manual with nothing picked is an empty list, not a request', async () => {
@@ -42,7 +42,7 @@ describe('useRecommendedProducts', () => {
   });
 
   it('uses server-rendered products on the first render and makes no request', async () => {
-    const key = `recs:S1:${JSON.stringify(['related', 'P0', 'CAT', '', 3, '', '', ''])}`;
+    const key = `recs:S1:${JSON.stringify(['related', 'P0', 'CAT', '', 3, '', '', '', false])}`;
     putSsr(key, [{ _id: 's1' }, { _id: 's2' }]);
     const { result } = renderHook(() => useRecommendedProducts({ source: 'related', limit: 3 }));
     expect(result.current.items?.map(p => p._id)).toEqual(['s1', 's2']);

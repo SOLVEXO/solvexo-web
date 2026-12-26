@@ -23,6 +23,7 @@ export function MerchandisingCard({ storeId, productId, isPhysical }: { storeId:
   const [pre, setPre] = useState<Record<string, PreorderSettings>>({});
   const [recs, setRecs] = useState<RecommendationsView | null>(null);
   const [relatedIds, setRelatedIds] = useState<string[]>([]);
+  const [onlyPicks, setOnlyPicks] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
 
@@ -33,7 +34,7 @@ export function MerchandisingCard({ storeId, productId, isPhysical }: { storeId:
         setRows(b.data.components.map((c) => ({ productId: c.productId, variantId: c.variantId, quantity: c.quantity, name: c.name })));
         setVariants(v.data);
         setPre(Object.fromEntries(v.data.map((x) => [x._id, ((x as unknown as { preorder?: PreorderSettings | null }).preorder ?? { enabled: false, expectedDate: null, limit: null, message: null }) as PreorderSettings])));
-        setRecs(r.data); setRelatedIds(r.data.related.map((x) => x.id));
+        setRecs(r.data); setRelatedIds(r.data.related.map((x) => x.id)); setOnlyPicks(r.data.relatedMode === 'manual');
         setError('');
       })
       .catch((e) => setError(msg(e, 'Could not load')));
@@ -120,8 +121,9 @@ export function MerchandisingCard({ storeId, productId, isPhysical }: { storeId:
         <section aria-labelledby="rel-h" className="flex flex-col gap-2">
           <p id="rel-h" className="text-[13px] font-bold text-charcoal m-0">{t('merch.related')}</p>
           <p className="text-[12px] text-slate m-0">{t('merch.relatedHelp')}</p>
-          <EntityPickerField mode="products" multiple value={relatedIds} storeId={storeId} label={t('merch.pickRelated')} onPick={(ids: string[]) => setRelatedIds(ids.filter((i: string) => i !== productId).slice(0, 12))} />
-          <div><Button size="sm" loading={busy === 'rel'} disabled={busy !== null} onClick={() => void run('rel', () => apiSetRecommendations(storeId, productId, { relatedProductIds: relatedIds }), t('merch.saved'))}>{t('merch.save')}</Button></div>
+          <EntityPickerField mode="products" multiple value={relatedIds} storeId={storeId} label={t('merch.pickRelated')} onPick={(ids: string[]) => setRelatedIds(ids.filter((i: string) => i !== productId).slice(0, 10))} />
+          <label className="flex items-center gap-2 text-[12.5px]"><input type="checkbox" checked={onlyPicks} onChange={(e) => setOnlyPicks(e.target.checked)} />Show only the products I pick (no automatic ones)</label>
+          <div><Button size="sm" loading={busy === 'rel'} disabled={busy !== null} onClick={() => void run('rel', () => apiSetRecommendations(storeId, productId, { relatedProductIds: relatedIds, relatedMode: onlyPicks ? 'manual' : 'ahead' }), t('merch.saved'))}>{t('merch.save')}</Button></div>
           {recs && recs.autoPreview.length > 0 && (
             <p className="text-[12px] text-slate m-0">{t('merch.autoPreview')}: {recs.autoPreview.map((x) => x.name).join(', ')}</p>
           )}

@@ -17,7 +17,8 @@ import { parseProductVideo, productVideoPlayProps } from '@/utils/productVideo';
 import { TrimVideo } from '../../videoTrim';
 import { ts } from '@/utils/tStatic';
 import type { ProductVariant } from '@/api/services/marketplace';
-import { apiGetPublicStoreProducts, type PublicStoreProduct } from '@/api/services/store';
+import type { PublicStoreProduct } from '@/api/services/store';
+import { fetchRecommended } from '../../useRecommendedProducts';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useCartContext } from '@/contexts/CartContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
@@ -100,14 +101,17 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
 
   const categoryId = detail?.product.categoryId;
   const productId = detail?.product._id;
+  const picks = (detail?.product.relatedProductIds ?? []).join(',');
+  const onlyPicks = detail?.product.relatedMode === 'manual';
   useEffect(() => {
     if (!categoryId) return;
     let off = false;
-    apiGetPublicStoreProducts(store.storeId, { categoryId, limit: 5 })
-      .then(r => { if (!off) setRelated((r.data?.products ?? []).filter(p => p._id !== productId).slice(0, 4)); })
+    // The seller's own picks first (Search & discovery → Recommendations), then products of the same category.
+    fetchRecommended(store.storeId, { source: 'related', productId, categoryId, limit: 4, ids: picks ? picks.split(',') : [], onlyPicks })
+      .then(rows => { if (!off) setRelated(rows); })
       .catch(() => {});
     return () => { off = true; };
-  }, [store.storeId, categoryId, productId]);
+  }, [store.storeId, categoryId, productId, picks, onlyPicks]);
 
   const images = useMemo(() => variantGallery(variant, variants, detail?.product.images), [variant, variants, detail?.product.images]);
   const videos = useMemo(() => [variant?.videoUrl || detail?.product.videoUrl, ...(detail?.product.moreVideos ?? [])].map(v => parseProductVideo(v)).filter((v): v is NonNullable<ReturnType<typeof parseProductVideo>> => !!v), [variant?.videoUrl, detail?.product.videoUrl, detail?.product.moreVideos]);

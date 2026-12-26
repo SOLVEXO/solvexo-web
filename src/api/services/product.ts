@@ -199,6 +199,8 @@ export interface StoreProduct extends ProductSellingOptions {
   templateKey?:      string;
   /** Products picked to go with this one — shown by a Related Products section set to "complementary". */
   complementaryProductIds?: string[];
+  relatedProductIds?: string[];
+  relatedMode?: 'ahead' | 'manual';
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
   /** Size chart of a physical product (shown in a pop-up on the product page). `null` clears it when saving. */
@@ -306,6 +308,8 @@ export interface EditPhysicalPayload extends ProductSellingOptions {
   scheduledAt?:      string | null;
   templateKey?:      string;
   complementaryProductIds?: string[];
+  relatedProductIds?: string[];
+  relatedMode?: 'ahead' | 'manual';
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
   /** Size chart of a physical product (shown in a pop-up on the product page). `null` clears it when saving. */
@@ -339,6 +343,8 @@ export interface EditDigitalPayload {
   digital:        DigitalMeta;
   templateKey?:   string;
   complementaryProductIds?: string[];
+  relatedProductIds?: string[];
+  relatedMode?: 'ahead' | 'manual';
   shortDescription?: string;
   tabs?: { title: string; content: string }[];
   /** Size chart of a physical product (shown in a pop-up on the product page). `null` clears it when saving. */

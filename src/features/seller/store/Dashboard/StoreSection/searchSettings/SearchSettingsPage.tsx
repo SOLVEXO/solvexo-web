@@ -14,6 +14,7 @@ import { ErrorLine } from '../wholesale/ErrorLine';
 import { FilterValuesCard } from './FilterValuesCard';
 import { SearchBehaviourCard } from './SearchBehaviourCard';
 import { BoostsCard, type Boost } from './BoostsCard';
+import { RecommendationsTab } from './RecommendationsTab';
 import type { ValueSetting } from './valueRows';
 import { shortDate, useApi } from '../wholesale/wholesaleUtils';
 
@@ -26,15 +27,15 @@ const FILTER_LABEL: Record<string, string> = { type: 'Product type', availabilit
 /** How shoppers find things: words that mean the same, products to show first, which filters appear, and searches that found nothing. */
 export default function SearchSettingsPage() {
   const { storeId } = useStoreWorkspace();
-  const [tab, setTab] = useUrlTab('synonyms', { allowed: ['synonyms', 'boosts', 'filters', 'settings', 'misses'] });
+  const [tab, setTab] = useUrlTab('synonyms', { allowed: ['synonyms', 'boosts', 'filters', 'settings', 'recommendations', 'misses'] });
   return (
     <>
       <StorePageHeader title="Search & discovery" subtitle="Synonyms, pinned products, filters" />
       <div className="flex w-full flex-col gap-4 px-4 pb-8 pt-5 lg:px-7">
         {can('onlinestore.themes.manage' as StaffPermission) ? (
           <>
-            <TabBar tabs={[{ id: 'synonyms', label: 'Synonyms' }, { id: 'boosts', label: 'Product boosts' }, { id: 'filters', label: 'Filters' }, { id: 'settings', label: 'Search settings' }, { id: 'misses', label: 'No results' }]} active={tab} onChange={setTab} />
-            {tab === 'misses' ? <Misses storeId={storeId} /> : <Editor storeId={storeId} tab={tab} />}
+            <TabBar tabs={[{ id: 'synonyms', label: 'Synonyms' }, { id: 'boosts', label: 'Product boosts' }, { id: 'filters', label: 'Filters' }, { id: 'settings', label: 'Search settings' }, ...(can('products.view' as StaffPermission) ? [{ id: 'recommendations', label: 'Recommendations' }] : []), { id: 'misses', label: 'No results' }]} active={tab} onChange={setTab} />
+            {tab === 'misses' ? <Misses storeId={storeId} /> : tab === 'recommendations' ? <RecommendationsTab storeId={storeId} canEdit={can('products.edit' as StaffPermission)} /> : <Editor storeId={storeId} tab={tab} />}
           </>
         ) : <EmptyState icon={<Lock size={22} />} title="No access" description="Your role cannot change search settings." />}
       </div>
