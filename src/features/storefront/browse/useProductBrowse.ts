@@ -5,8 +5,9 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useStorefrontMarketOptional } from '@/features/storefront/storefrontMarket';
 import { apiGetPublicStoreProducts, type PublicStoreFacets, type PublicStoreProduct } from '@/api/services/store';
-import { DEFAULT_SORT, parseBrowseState, writeBrowseState, type BrowseSort, type BrowseState } from './browseState';
+import { DEFAULT_SORT, hasActiveFilters, parseBrowseState, writeBrowseState, type BrowseSort, type BrowseState } from './browseState';
 import { dropSsr, peekSsr, wantSsr } from '@/utils/ssrData';
+import { productSlugOfClick, trackSearchEvent } from '@/utils/searchTracking';
 
 interface BrowseSeed { products: PublicStoreProduct[]; total: number; totalPages: number; facets: PublicStoreFacets | null }
 
@@ -119,6 +120,8 @@ export function useProductBrowse({ categoryId, collectionId, search, syncUrl, de
         setTotalPages(Math.max(1, res.data?.pagination?.totalPages ?? 1));
         if (res.data?.facets) setFacets(res.data.facets);
         setLoading(false);
+        // One search = its first, unfiltered page.
+        if (syncUrl && search && state.page === 1 && !hasActiveFilters(state)) trackSearchEvent(store.storeId, { query: search, results: res.data?.pagination?.total ?? 0 });
       })
       .catch(err => {
         if (ctrl.signal.aborted || err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return;
@@ -128,6 +131,17 @@ export function useProductBrowse({ categoryId, collectionId, search, syncUrl, de
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.storeId, paramsKey, categoryId, collectionId, search, nonce, currency, marketId, marketsReady, pageSize]);
+
+  // Products opened from the search results (every theme's cards are links).
+  useEffect(() => {
+    if (!syncUrl || !search) return;
+    const onClick = (e: MouseEvent) => {
+      const slug = productSlugOfClick(e.target);
+      if (slug) trackSearchEvent(store.storeId, { query: search, slug });
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [store.storeId, search, syncUrl]);
 
   // A shared link may point past the last page once filters narrow the list.
   useEffect(() => {
