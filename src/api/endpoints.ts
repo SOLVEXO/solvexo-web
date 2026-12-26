@@ -604,6 +604,9 @@ export const ENDPOINTS = {
     PUBLIC:   (storeId: string) => `/api/tracking-pixels/${storeId}/public`,
     META_CAPI: (storeId: string) => `/api/tracking-pixels/${storeId}/meta-capi`,
     META_CAPI_PURCHASE: (storeId: string) => `/api/tracking-pixels/${storeId}/meta-capi/purchase`,
+    TIKTOK_EVENTS: (storeId: string) => `/api/tracking-pixels/${storeId}/tiktok-events`,
+    TIKTOK_EVENTS_PURCHASE: (storeId: string) => `/api/tracking-pixels/${storeId}/tiktok-events/purchase`,
+    GOOGLE_ENHANCED_DATA: (storeId: string) => `/api/tracking-pixels/${storeId}/google-enhanced/data`,
   },
 
   // ── AUTOMATIC DISCOUNTS ───────────────────────────────────────────────────

@@ -18,6 +18,7 @@ import {
 } from '@/api/services/emailCampaigns';
 import { EmailCampaignTestModal } from './EmailCampaignTestModal';
 import { MetaCapiCard } from './MetaCapiCard';
+import { TikTokEventsCard } from './TikTokEventsCard';
 import { EmailCampaignReportModal } from './EmailCampaignReportModal';
 import { EmailCampaignEditor } from './EmailCampaignEditor';
 import { MarketingAutomations } from './MarketingAutomations';
@@ -476,6 +477,7 @@ export function StoreMarketing() {
         googleAdsId: pixelSettings.googleAdsId ?? '',
         googleAdsConversionLabel: pixelSettings.googleAdsConversionLabel ?? '',
         tiktokPixelId: pixelSettings.tiktokPixelId ?? '',
+        googleEnhancedConversions: pixelSettings.googleEnhancedConversions === true,
       });
       setPixelSettings(res.data);
       setPixelSettingsSaved(true);
@@ -1037,6 +1039,16 @@ export function StoreMarketing() {
                       className={INPUT_CLS} />
                   </div>
                 </div>
+                <label className="flex items-start gap-2 text-[12.5px] text-charcoal cursor-pointer">
+                  <input type="checkbox" className="mt-0.5" checked={pixelSettings.googleEnhancedConversions === true}
+                    onChange={e => setPixelSettings(p => p && ({ ...p, googleEnhancedConversions: e.target.checked }))} />
+                  <span>
+                    Enhanced conversions (Google Ads)
+                    <span className="block text-[11.5px] text-slate mt-0.5">
+                      Sends the buyer&apos;s email, phone and address with your Purchase conversion so Google can match more sales. Google hashes it before use. Only for visitors who accepted marketing cookies. Needs the Ads ID and conversion label above, and &quot;Enhanced conversions&quot; turned on (method: Google tag) in your Google Ads account, with Google&apos;s terms accepted.
+                    </span>
+                  </span>
+                </label>
                 <div>
                   <label className="text-xs font-medium text-graphite mb-[5px] block">TikTok Pixel ID</label>
                   <input type="text" placeholder="e.g. CXXXXXXXXXXXXXXXXXXX" value={pixelSettings.tiktokPixelId ?? ''}
@@ -1052,6 +1064,7 @@ export function StoreMarketing() {
             )}
 
             {pixelSettings && <MetaCapiCard storeId={storeId} hasPixelId={!!pixelSettings.facebookPixelId?.trim()} />}
+            {pixelSettings && <TikTokEventsCard storeId={storeId} hasPixelId={!!pixelSettings.tiktokPixelId?.trim()} />}
           </div>
         )}
 

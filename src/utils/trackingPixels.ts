@@ -9,6 +9,8 @@
 // theme's checkout-return page (Purchase). It is a no-op for any platform
 // the seller hasn't connected an id for.
 
+import type { GoogleUserData } from '@/api/services/trackingPixels';
+
 export interface TrackingPixelIds {
   facebookPixelId:          string | null;
   googleAnalyticsId:        string | null;
@@ -17,6 +19,10 @@ export interface TrackingPixelIds {
   tiktokPixelId:             string | null;
   /** The seller also reports purchases from our server (Meta Conversions API). Just a switch: no secret is in it. */
   metaCapi?:                 boolean;
+  /** The seller also reports purchases from our server (TikTok Events API). Just a switch: no secret is in it. */
+  tiktokEvents?:             boolean;
+  /** Google Ads enhanced conversions: attach the buyer's own details (Google hashes them) to the Purchase conversion. */
+  googleEnhancedConversions?: boolean;
 }
 
 export type PixelEventName = 'PageView' | 'ViewContent' | 'AddToCart' | 'InitiateCheckout' | 'Purchase';
@@ -54,7 +60,7 @@ declare global {
     ttq?: {
       load: (id: string) => void;
       page: () => void;
-      track: (event: string, params?: Record<string, unknown>) => void;
+      track: (event: string, params?: Record<string, unknown>, options?: { event_id?: string }) => void;
       [key: string]: unknown;
     };
   }
@@ -99,6 +105,8 @@ export function sanitizePixelIds(settings: TrackingPixelIds): TrackingPixelIds {
 let activeSettings: TrackingPixelIds | null = null;
 let activeStoreId: string | null = null;
 let activeMetaCapi = false;
+let activeTiktokEvents = false;
+let activeGoogleEnhanced = false;
 let activeConsent: CookieConsentCategories = { analytics: true, marketing: true };
 // Which Google ids have been configured on the loaded gtag.js (it can be loaded for analytics first, ads later).
 const gtagConfigured = { analytics: false, ads: false };
@@ -119,6 +127,9 @@ export function loadPixelScripts(rawSettings: TrackingPixelIds, consent: CookieC
   activeConsent = consent;
   activeStoreId = storeId ?? activeStoreId;
   activeMetaCapi = rawSettings.metaCapi === true;
+  activeTiktokEvents = rawSettings.tiktokEvents === true;
+  activeGoogleEnhanced = rawSettings.googleEnhancedConversions === true;
+  if (consent.marketing && settings.tiktokPixelId) captureTtclid();
 
   if (consent.marketing && settings.facebookPixelId) {
     injectFacebookPixel(settings.facebookPixelId);
@@ -131,6 +142,14 @@ export function loadPixelScripts(rawSettings: TrackingPixelIds, consent: CookieC
   if (consent.marketing && settings.tiktokPixelId) {
     injectTikTokPixel(settings.tiktokPixelId);
   }
+}
+
+/** TikTok's click id arrives in the landing url (?ttclid=...); keep it for the tab so the purchase, which happens on a later page, can still use it. */
+function captureTtclid(): void {
+  try {
+    const v = new URLSearchParams(window.location.search).get('ttclid');
+    if (v && /^[\w.-]{5,300}$/.test(v)) sessionStorage.setItem('sx:ttclid', v);
+  } catch { /* storage blocked: the purchase is still reported, just without the click id */ }
 }
 
 function injectFacebookPixel(pixelId: string): void {
@@ -208,7 +227,9 @@ function injectTikTokPixel(pixelId: string): void {
 
 const FB_EVENT: Record<PixelEventName, string> = { PageView: 'PageView', ViewContent: 'ViewContent', AddToCart: 'AddToCart', InitiateCheckout: 'InitiateCheckout', Purchase: 'Purchase' };
 const GA_EVENT: Record<PixelEventName, string> = { PageView: 'page_view', ViewContent: 'view_item', AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout', Purchase: 'purchase' };
-const TT_EVENT: Record<Exclude<PixelEventName, 'PageView'>, string> = { ViewContent: 'ViewContent', AddToCart: 'AddToCart', InitiateCheckout: 'InitiateCheckout', Purchase: 'CompletePayment' };
+// TikTok's own standard-events page calls the sale "Purchase". The server report (Events API) uses the same name,
+// and TikTok counts the sale once only when the browser and server event names and event ids match.
+const TT_EVENT: Record<Exclude<PixelEventName, 'PageView'>, string> = { ViewContent: 'ViewContent', AddToCart: 'AddToCart', InitiateCheckout: 'InitiateCheckout', Purchase: 'Purchase' };
 
 function readCookie(name: string): string | undefined {
   try { return document.cookie.split('; ').find(c => c.startsWith(name + '='))?.slice(name.length + 1); } catch { return undefined; }
@@ -228,6 +249,50 @@ function reportServerPurchase(params: PixelEventParams): void {
       fbp: readCookie('_fbp'), fbc: readCookie('_fbc'),
     }))
     .catch(() => { /* reporting must never disturb the order confirmation page */ });
+}
+
+/** TikTok Events API: same idea as the Meta one: our server also reports the sale (TikTok counts it once: same event name and id). */
+function reportServerTikTokPurchase(params: PixelEventParams): void {
+  if (!activeTiktokEvents || !activeStoreId || !activeConsent.marketing || !params.transactionId || !params.orderIds?.length) return;
+  const key = 'sx:ttev:' + params.transactionId;
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* storage blocked: the server still accepts each order only once */ }
+  const storeId = activeStoreId;
+  let ttclid: string | undefined;
+  try { ttclid = sessionStorage.getItem('sx:ttclid') ?? undefined; } catch { /* no click id */ }
+  void import('@/api/services/trackingPixels')
+    .then(m => m.apiReportTikTokPurchase(storeId, {
+      orderIds: params.orderIds ?? [], eventId: params.transactionId ?? '', sourceUrl: window.location.href,
+      ttp: readCookie('_ttp'), ttclid,
+    }))
+    .catch(() => { /* reporting must never disturb the order confirmation page */ });
+}
+
+/** Resolves to null instead of waiting longer than `ms`: the conversion must still go out when the lookup is slow. */
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | null> {
+  return Promise.race([p, new Promise<null>(resolve => setTimeout(() => resolve(null), ms))]);
+}
+
+/** Google Ads Purchase conversion. With enhanced conversions on, the buyer's own details (from our server, read from the order) go
+ *  in first as `user_data`; Google's tag normalises and hashes them itself. If that lookup fails or is slow, the plain conversion is sent. */
+function fireGoogleConversion(params: PixelEventParams, sendTo: string): void {
+  const send = (ud: GoogleUserData | null) => {
+    if (!window.gtag) return;
+    if (ud) window.gtag('set', 'user_data', ud);
+    window.gtag('event', 'conversion', {
+      send_to: sendTo,
+      value: params.value,
+      currency: params.currency,
+      ...(params.transactionId ? { transaction_id: params.transactionId } : {}),
+    });
+  };
+  if (activeGoogleEnhanced && activeStoreId && params.orderIds?.length) {
+    const storeId = activeStoreId;
+    const orderIds = params.orderIds;
+    void withTimeout(import('@/api/services/trackingPixels').then(m => m.apiGetGoogleEnhancedData(storeId, orderIds)).then(r => r.data), 2500)
+      .then(ud => send(ud ?? null), () => send(null));
+    return;
+  }
+  send(null);
 }
 
 /** Fires a real event on every ad platform the seller has connected an id
@@ -268,12 +333,7 @@ export function trackPixelEvent(eventName: PixelEventName, params: PixelEventPar
       ...(params.transactionId ? { transaction_id: params.transactionId } : {}),
     });
     if (eventName === 'Purchase' && activeConsent.marketing && activeSettings?.googleAdsId && activeSettings?.googleAdsConversionLabel) {
-      window.gtag('event', 'conversion', {
-        send_to: `${activeSettings.googleAdsId}/${activeSettings.googleAdsConversionLabel}`,
-        value: params.value,
-        currency: params.currency,
-        ...(params.transactionId ? { transaction_id: params.transactionId } : {}),
-      });
+      fireGoogleConversion(params, `${activeSettings.googleAdsId}/${activeSettings.googleAdsConversionLabel}`);
     }
   }
 
@@ -281,14 +341,18 @@ export function trackPixelEvent(eventName: PixelEventName, params: PixelEventPar
     if (eventName === 'PageView') {
       window.ttq.page();
     } else {
-      window.ttq.track(TT_EVENT[eventName], {
+      const ttParams = {
         value: params.value,
         currency: params.currency,
         content_type: catalogIds ? 'product' : undefined,
         contents: params.items
           ? params.items.map(i => ({ content_id: i.variantId || i.id, content_name: i.name, price: i.price, quantity: i.quantity ?? 1 }))
           : catalogIds?.map(id => ({ content_id: id })),
-      });
+      };
+      // The event id is what lets TikTok count a purchase once when our server reports the same sale (Events API).
+      if (eventName === 'Purchase' && params.transactionId) window.ttq.track(TT_EVENT[eventName], ttParams, { event_id: params.transactionId });
+      else window.ttq.track(TT_EVENT[eventName], ttParams);
+      if (eventName === 'Purchase') reportServerTikTokPurchase(params);
     }
   }
 }
