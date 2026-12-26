@@ -1693,6 +1693,7 @@
     "prevPhoto": "Föregående foto",
     "preview": "Förhandsvisning",
     "previewBefore": "Förhandsvisa innan du köper",
+    "previewFailed": "Förhandsvisningen kunde inte läsas in. Försök igen.",
     "qaAsk": "Ställ en fråga",
     "qaEmail": "E-post (valfritt, visas aldrig)",
     "qaEmpty": "Inga frågor ännu. Bli först att fråga.",

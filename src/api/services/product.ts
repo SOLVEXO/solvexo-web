@@ -35,7 +35,11 @@ export interface DigitalFile {
 
 export interface DigitalPreviewMeta {
   enabled:         boolean;
-  sourceFileIndex: number;
+  sourceFileIndex?: number;
+  /** Sent when saving: the chosen file by its storage id. */
+  sourceFileUrl?:  string;
+  pageCount?:      number | null;
+  watermarkText?:  string | null;
 }
 
 export interface DigitalMeta {

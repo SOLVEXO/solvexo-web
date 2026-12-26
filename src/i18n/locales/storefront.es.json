@@ -1705,6 +1705,7 @@
     "prevPhoto": "Foto anterior",
     "preview": "Vista previa",
     "previewBefore": "Vista previa antes de comprar",
+    "previewFailed": "No se pudo cargar la vista previa. Inténtalo de nuevo.",
     "qaAsk": "Hacer una pregunta",
     "qaEmail": "Correo electrónico (opcional, nunca se muestra)",
     "qaEmpty": "Aún no hay preguntas. Sé el primero en preguntar.",

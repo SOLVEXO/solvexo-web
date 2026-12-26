@@ -29,6 +29,7 @@ import { DigitalVersionsEditor } from './DigitalVersionsEditor';
 import { TicketFields, ticketPayload, ticketStartsAtInput, seatSectionsInput, type SeatSectionForm } from './TicketFields';
 import { DigitalBundleFields } from './DigitalBundleFields';
 import { DigitalFilesEditor,DigitalDeliveryFields, DigitalLinksEditor, LicenseKeyFields } from './DigitalFilesEditor';
+import { DigitalPreviewFields } from './DigitalPreviewFields';
 import { filesPayload, linksFromServer, linksPayload, rowsFromServer, type AccessLinkRow, type DigitalFileRow } from './digitalFiles';
 import { KeyStockFields } from './KeyStockFields';
 import { PayWhatYouWantFields } from './PayWhatYouWantFields';
@@ -138,6 +139,9 @@ const blankDig = {
   pdfStampingEnabled: false, licenseType: 'personal' as LicenseType,
   buyerDeliveryMessage: '', educationLevel: '' as EducationLevel | '', customLevel: '',
   previewEnabled: false,
+  previewFileUrl: '',
+  previewPages: '',
+  previewWatermark: '',
 };
 type PhysForm = typeof blankPhys;
 type DigForm  = typeof blankDig;
@@ -239,6 +243,9 @@ function digFromEntry(p: StoreProduct, v: ProductVariant): DigForm {
     educationLevel: (p.educationLevel as EducationLevel) ?? '',
     customLevel: p.customLevel ?? '',
     previewEnabled: d?.preview?.enabled ?? false,
+    previewFileUrl: d?.files?.[d?.preview?.sourceFileIndex ?? 0]?.url ?? '',
+    previewPages: d?.preview?.pageCount ? String(d.preview.pageCount) : '',
+    previewWatermark: d?.preview?.watermarkText ?? '',
   };
 }
 
@@ -472,7 +479,7 @@ export default function StoreEditProduct() {
           compareAtPrice: dig.compareAtPrice ? Number(dig.compareAtPrice) : null,
           templateKey,
           complementaryProductIds: complementaryReady ? complementaryIds : undefined,
-          digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue, seats: dig.ticketSeats }), pdfStampingEnabled: dig.pdfStampingEnabled, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileIndex: 0 } },
+          digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue, seats: dig.ticketSeats }), pdfStampingEnabled: dig.pdfStampingEnabled, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileUrl: dig.previewFileUrl || undefined, pageCount: dig.previewPages ? Number(dig.previewPages) : null, watermarkText: dig.previewWatermark } },
         });
         updateCachedProduct(storeId, productId, { product: res.data.product, variant: res.data.variant });
       }
@@ -746,6 +753,10 @@ export default function StoreEditProduct() {
                   </div>
                   <Toggle checked={dig.previewEnabled} onChange={v => sd('previewEnabled', v)} />
                 </div>
+                {dig.previewEnabled && (
+                  <DigitalPreviewFields files={dig.files} value={{ fileUrl: dig.previewFileUrl, pages: dig.previewPages, watermark: dig.previewWatermark }}
+                    onChange={v => { sd('previewFileUrl', v.fileUrl); sd('previewPages', v.pages); sd('previewWatermark', v.watermark); }} />
+                )}
               </div>
             </Card>
           )}

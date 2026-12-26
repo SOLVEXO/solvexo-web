@@ -1,4 +1,5 @@
 import { SeatPicker } from '../../core/product/SeatPicker';
+import { GravityPreview } from '../components/product/previewSkin';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { MembersOnlyNote, PayWhatYouWantField, usePayWhatYouWant } from '../../core/product/payWhatYouWant';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
@@ -226,6 +227,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
 </>
 ),
     product_quantity: () => null,
+    product_preview: s => (detail?.product.digital?.previewAvailable ? <GravityPreview product={detail?.product} settings={s} /> : null),
     product_buy_buttons: () => (
 <>
             {baseTheme.showStockStatus && (!isDigital || state === 'sold_out') && <p className={`gxp-stock ${state === 'sold_out' ? 'is-out' : state === 'low' ? 'is-low' : ''}`} aria-live="polite">
@@ -252,6 +254,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
 
             {!wholesale.locked && <GravityGiftWrapBox checked={giftWrap} onChange={setGiftWrap} />}
             {!pw.enabled && !wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ radius: 0 }} />}
+            {!layout.hasPreviewBlock && <GravityPreview product={detail?.product} />}
             <MembersOnlyNote product={detail?.product} />
           <SeatPicker product={detail?.product} variantId={variant?._id} storeId={String(store.storeId)} />
 {!wholesale.locked && <PayWhatYouWantField pw={pw} currency={String(variant.currency ?? store.baseCurrency ?? '')} />}

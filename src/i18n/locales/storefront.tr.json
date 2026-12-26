@@ -1693,6 +1693,7 @@
     "prevPhoto": "Önceki fotoğraf",
     "preview": "Önizleme",
     "previewBefore": "Satın almadan önce önizleyin",
+    "previewFailed": "Önizleme yüklenemedi. Lütfen tekrar deneyin.",
     "qaAsk": "Soru sor",
     "qaEmail": "E-posta (isteğe bağlı, asla gösterilmez)",
     "qaEmpty": "Henüz soru yok. İlk soran siz olun.",

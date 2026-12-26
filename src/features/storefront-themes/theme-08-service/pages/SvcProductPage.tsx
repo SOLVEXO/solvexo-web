@@ -1,4 +1,5 @@
 import { SeatPicker } from '../../core/product/SeatPicker';
+import { SvcPreview } from '../components/product/previewSkin';
 import { MembersOnlyNote } from '../../core/product/payWhatYouWant';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
@@ -258,6 +259,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
         {qtyRuleHint(rules) && <p className="m-0 mt-2 text-xs" style={{ color: t.colors.inkMuted }}>{qtyRuleHint(rules)}</p>}
       </div>
     ),
+    product_preview: s => (detail?.product.digital?.previewAvailable ? <SvcPreview product={detail?.product} settings={s} /> : null),
     product_buy_buttons: s => {
       if (wholesale.locked) return (
             <div id="sv-buy" className="flex flex-col gap-2 p-4" style={{ border: `1px solid ${t.colors.border}`, borderRadius: 'var(--sv-r-md)' }}>
@@ -277,6 +279,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             </div>
           )}
           {wholesalePrice && !wholesalePrice.available && wholesalePrice.error && <p role="alert" className="m-0 text-xs font-medium" style={{ color: t.colors.danger }}>{wholesalePrice.error}</p>}
+          {!layout.hasPreviewBlock && <SvcPreview product={detail?.product} />}
           <MembersOnlyNote product={detail.product} />
           <SeatPicker product={detail.product} variantId={variant?._id} storeId={String(store.storeId)} />
           <BundleIncludes bundle={detail.bundle} ink={t.colors.ink} inkMuted={t.colors.inkMuted} />

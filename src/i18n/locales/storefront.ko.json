@@ -1681,6 +1681,7 @@
     "prevPhoto": "이전 사진",
     "preview": "미리보기",
     "previewBefore": "구매 전 미리보기",
+    "previewFailed": "미리보기를 불러올 수 없습니다. 다시 시도해 주세요.",
     "qaAsk": "질문하기",
     "qaEmail": "이메일 (선택, 공개되지 않음)",
     "qaEmpty": "아직 질문이 없습니다. 첫 번째로 질문해 보세요.",

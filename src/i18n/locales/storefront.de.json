@@ -1693,6 +1693,7 @@
     "prevPhoto": "Vorheriges Foto",
     "preview": "Vorschau",
     "previewBefore": "Vorschau vor dem Kauf",
+    "previewFailed": "Die Vorschau konnte nicht geladen werden. Bitte versuche es noch einmal.",
     "qaAsk": "Frage stellen",
     "qaEmail": "E-Mail (optional, wird nie angezeigt)",
     "qaEmpty": "Noch keine Fragen. Stellen Sie die erste.",

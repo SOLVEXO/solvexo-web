@@ -1017,7 +1017,7 @@ export const SECTION_META: SectionMeta[] = [
     Icon: ShoppingBag, color: '#D97757',
     defaultSettings: {}, allowedBlockTypes: ['product_media', 'product_title', 'product_price', 'product_variant_picker', 'product_quantity', 'product_buy_buttons', 'product_description'], blockLabel: 'Item',
     defaultBlockSettings: {}, hidden: true, locked: true,
-    addableBlockTypes: ['product_buy_now', 'product_collapsible_tab', 'product_size_chart', 'product_text', 'product_pickup', 'product_trust_badges', 'product_questions', 'product_frequently_bought'],
+    addableBlockTypes: ['product_buy_now', 'product_collapsible_tab', 'product_size_chart', 'product_text', 'product_pickup', 'product_trust_badges', 'product_questions', 'product_frequently_bought', 'product_preview'],
     settingsSchema: [],
   },
   {
@@ -1152,6 +1152,11 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
   ],
   product_share: [
     { key: 'customLinks', kind: 'shareNetworks', label: 'Share networks', hint: 'Choose which networks the Share popup offers, or add any other site. Copy link is always there, and phones also get their own share menu.' },
+  ],
+  product_preview: [
+    { key: 'label', kind: 'text', label: 'Button text', maxLength: 60, placeholder: 'Preview before you buy' },
+    { key: 'heading', kind: 'text', label: 'Heading', maxLength: 80, hint: 'Shown on digital products that have Preview switched on. Pick the file, pages and watermark on the product itself.' },
+    { key: 'open', kind: 'checkbox', label: 'Show the preview open (no button)', defaultOff: true },
   ],
   product_pickup: [
     { key: 'heading', kind: 'text', label: 'Heading', maxLength: 60, placeholder: 'Pickup', hint: 'Shown when you have an active Local pickup option in Shipping and the item is in stock. The place, address and instructions come from that pickup option.' },

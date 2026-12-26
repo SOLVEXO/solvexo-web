@@ -1,4 +1,5 @@
 import { SeatPicker } from '../../core/product/SeatPicker';
+import { FashionPreview } from '../components/product/previewSkin';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
 import { useProductReviews } from '../../core/hooks/useProductReviews';
@@ -287,6 +288,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
         {qtyRuleHint(rules) && <p className="m-0 mt-2 text-xs" style={{ color: t.colors.inkMuted }}>{qtyRuleHint(rules)}</p>}
       </div>
     ),
+    product_preview: s => (detail?.product.digital?.previewAvailable ? <FashionPreview product={detail?.product} settings={s} /> : null),
     product_buy_buttons: s => {
       if (wholesale.locked) return (
             <div id="fx-buy" className="flex flex-col gap-2 p-4" style={{ border: `1px solid ${t.colors.border}`, borderRadius: 16 }}>
@@ -309,6 +311,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
           {wholesalePrice && !wholesalePrice.available && wholesalePrice.error && <p role="alert" className="m-0 text-xs font-medium" style={{ color: t.colors.danger }}>{wholesalePrice.error}</p>}
           <BundleIncludes bundle={detail.bundle} ink={t.colors.ink} inkMuted={t.colors.inkMuted} />
           <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />
+          {!layout.hasPreviewBlock && <FashionPreview product={detail?.product} />}
           {detail.product.membersOnly?.name && (
             <div role="note" className="my-3 rounded-lg p-3 text-sm" style={{ border: `1px solid ${t.colors.border}`, color: t.colors.ink }}>
               <p className="m-0">{tr('product.membersOnly', 'Members only: available to members of {{plan}}.', { plan: detail.product.membersOnly.name })}</p>

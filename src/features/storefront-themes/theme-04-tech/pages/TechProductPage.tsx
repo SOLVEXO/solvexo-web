@@ -1,4 +1,5 @@
 import { SeatPicker } from '../../core/product/SeatPicker';
+import { TechPreview } from '../components/product/previewSkin';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { MembersOnlyNote, PayWhatYouWantField, usePayWhatYouWant } from '../../core/product/payWhatYouWant';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
@@ -260,6 +261,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
         {qtyRuleHint(rules) && <p className="m-0 mt-2 text-xs" style={{ color: t.colors.inkMuted }}>{qtyRuleHint(rules)}</p>}
       </div>
     ),
+    product_preview: s => (detail?.product.digital?.previewAvailable ? <TechPreview product={detail?.product} settings={s} /> : null),
     product_buy_buttons: s => {
       if (wholesale.locked) return (
             <div id="tx-buy" className="flex flex-col gap-2 p-4" style={{ border: `1px solid ${t.colors.border}`, borderRadius: 8 }}>
@@ -282,6 +284,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           <BundleIncludes bundle={detail.bundle} ink={t.colors.ink} inkMuted={t.colors.inkMuted} />
           <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />
           {!pw.enabled && !wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ accent: t.colors.ink, radius: 10 }} />}
+          {!layout.hasPreviewBlock && <TechPreview product={detail?.product} />}
           <MembersOnlyNote product={detail?.product} />
           <SeatPicker product={detail?.product} variantId={variant?._id} storeId={String(store.storeId)} />
 <PayWhatYouWantField pw={pw} currency={String(variant.currency ?? store.baseCurrency ?? '')} />

@@ -49,6 +49,7 @@ const ADDABLE_BLOCK_LABELS: Record<string, string> = {
   product_size_chart: 'Size chart',
   product_text: 'Text',
   product_pickup: 'Pickup availability',
+  product_preview: 'Digital preview',
   product_trust_badges: 'Trust badges',
   product_questions: 'Questions & answers',
   product_frequently_bought: 'Frequently bought together',
@@ -57,7 +58,7 @@ const ADDABLE_BLOCK_LABELS: Record<string, string> = {
   promo_card: 'Banner (right side)',
   social_link: 'Social link',
 };
-const ADD_ONCE_BLOCKS = new Set(['product_buy_now', 'product_pickup', 'product_trust_badges', 'product_questions', 'product_frequently_bought']);
+const ADD_ONCE_BLOCKS = new Set(['product_buy_now', 'product_pickup', 'product_trust_badges', 'product_questions', 'product_frequently_bought', 'product_preview']);
 const ADDABLE_BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
   hero_slide: { imageUrl: '', heading: '', subheading: '', ctaText: '', ctaLink: { linkType: 'home' }, focalPoint: 'center' },
   promo_card: { slot: 'auto', imageUrl: '', heading: '', ctaText: '', ctaLink: { linkType: 'home' } },
@@ -66,6 +67,7 @@ const ADDABLE_BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
   product_size_chart: { label: 'Size chart' },
   product_text: { text: '', size: 'medium' },
   product_pickup: { heading: '' },
+  product_preview: { heading: '', label: '' },
   product_trust_badges: { layout: 'row', style: 'plain', items: DEFAULT_TRUST_ITEMS.map(i => ({ ...i })) },
   product_questions: { heading: '', showForm: true },
   product_frequently_bought: { heading: '', maxItems: 2, buttonLabel: '' },

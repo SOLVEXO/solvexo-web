@@ -1681,6 +1681,7 @@
     "prevPhoto": "上一张照片",
     "preview": "预览",
     "previewBefore": "购买前预览",
+    "previewFailed": "无法加载预览，请重试。",
     "qaAsk": "我要提问",
     "qaEmail": "邮箱（选填，不会公开显示）",
     "qaEmpty": "暂无提问，来做第一个提问的人吧。",
