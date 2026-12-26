@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { PageJump } from '@/components/comman/ui/Pagination';
 import { useState } from 'react';
 import { AlertCircle, RotateCw } from 'lucide-react';
@@ -21,7 +22,7 @@ const TONE: Record<FbrStatus, string> = {
 const FBR_NUMBER = /^(\d{7}|\d{13})DI\d{13}$/;
 
 function errMsg(e: unknown, fallback: string) { return e instanceof Error && e.message ? e.message : fallback; }
-const fmtDate = (d: string | null) => (d ? new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+const fmtDate = (d: string | null) => (d ? new Date(d).toLocaleString('en-GB', inStoreZone(d, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })) : '—');
 
 interface Props {
   load: (p: { status?: string; page?: number }) => Promise<FbrList>;

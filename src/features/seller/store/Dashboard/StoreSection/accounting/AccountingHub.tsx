@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
 import { useUrlTab } from '@/hooks/useUrlTab';
@@ -149,7 +150,7 @@ function Overview({ storeId, exponent, currency, accounts, refresh, settings }: 
         <div className="flex flex-col gap-2 text-[13px] text-carbon">
           <div className="flex flex-wrap items-center gap-2">
             <span>Books started <strong>{shortDate(s.goLiveDate)}</strong> in {s.baseCurrency}.</span>
-            <span className="text-slate">Last posted {s.lastSyncAt ? new Date(s.lastSyncAt).toLocaleString() : 'not yet'}.</span>
+            <span className="text-slate">Last posted {s.lastSyncAt ? new Date(s.lastSyncAt).toLocaleString(undefined, inStoreZone(s.lastSyncAt)) : 'not yet'}.</span>
             {s.lastCheck && (s.lastCheck.ok ? <Badge size="sm" color="green">Books balance</Badge> : <Badge size="sm" color="red">Out of balance: contact support</Badge>)}
             {manage && <div className="ml-auto flex flex-wrap gap-2">
               <Button size="xs" variant="outline" loading={busy === 'sync'} onClick={() => void run('sync', `/api/accounting/${storeId}/sync`, r => (r.status === 'busy' ? 'Posting is already running; refresh in a minute.' : `Posted ${Object.values((r.posted ?? {}) as Record<string, number>).reduce((t, n) => t + n, 0)} new entries.`))}>Post new entries now</Button>

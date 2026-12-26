@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BulkCourierModal } from '@/features/seller/store/Dashboard/courier/BulkCourierModal';
@@ -390,7 +391,7 @@ export function StoreOrderList() {
       key: 'date', header: 'Date',
       render: o => (
         <span className="text-[12px] text-slate whitespace-nowrap">
-          {new Date(o.date).toLocaleDateString('en-PK', { year: 'numeric', month: 'short', day: 'numeric' })}
+          {new Date(o.date).toLocaleDateString('en-PK', inStoreZone(o.date, { year: 'numeric', month: 'short', day: 'numeric' }))}
         </span>
       ),
     },

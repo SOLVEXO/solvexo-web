@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useEffect, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import {
@@ -63,7 +64,7 @@ export function GoogleCalendarCard({ storeId }: { storeId: string }) {
           <>
             {s.status === 'error'
               ? <p role="alert" className="m-0 rounded-lg bg-red-50 p-2 text-[12px] text-red-800">{s.lastError ?? 'Google no longer lets Solvexo use your calendar.'} <button className="underline" onClick={() => void connect()}>Connect again</button></p>
-              : <p className="m-0 text-[12px] text-green-700">Connected{s.connectedAt ? ` on ${new Date(s.connectedAt).toLocaleDateString()}` : ''}.{s.lastError ? <span className="text-slate"> Last problem: {s.lastError}</span> : null}</p>}
+              : <p className="m-0 text-[12px] text-green-700">Connected{s.connectedAt ? ` on ${new Date(s.connectedAt).toLocaleDateString(undefined, inStoreZone(s.connectedAt))}` : ''}.{s.lastError ? <span className="text-slate"> Last problem: {s.lastError}</span> : null}</p>}
             <label className="flex items-start gap-2 text-[13px]"><input type="checkbox" className="mt-0.5" checked={s.blockBusy} onChange={(e) => void toggle({ blockBusy: e.target.checked })} />
               <span><b>Do not offer times that are busy in my calendar</b><br /><span className="text-[12px] text-slate">Applies to the whole store. If you have staff with their own diaries, switch this off.</span></span></label>
             <label className="flex items-start gap-2 text-[13px]"><input type="checkbox" className="mt-0.5" checked={s.createMeet} onChange={(e) => void toggle({ createMeet: e.target.checked })} />

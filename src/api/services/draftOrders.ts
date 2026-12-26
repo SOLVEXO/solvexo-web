@@ -145,6 +145,9 @@ export function apiSendDraftOrderInvoice(storeId: string, id: string) {
 // ── Public invoice payment page ──────────────────────────────────────────
 
 export interface PublicInvoiceData {
+  /** The store's price format and time zone (absent from an older API). */
+  currencyDisplay?: 'symbol' | 'code' | 'symbol_code';
+  timeZone?: string;
   customerName: string;
   storeName: string;
   storeLogo: string | null;

@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Building2, Plus } from 'lucide-react';
@@ -18,7 +19,7 @@ const EMPTY: Form = { name: '', contactName: '', email: '', phone: '', address: 
 const TERMS = ['Cash on delivery', 'Advance payment', 'Net 7', 'Net 15', 'Net 30', 'Net 60'];
 type Filter = 'all' | 'active' | 'archived';
 
-const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '—');
+const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, inStoreZone(iso, { dateStyle: 'medium' })) : '—');
 
 /** The people you buy stock from. Purchase orders and supplier returns pick from this list; archiving hides a supplier from
  *  those pickers without deleting its history. A supplier's own page shows what was bought from it. */

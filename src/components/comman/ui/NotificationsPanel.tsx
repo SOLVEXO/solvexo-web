@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { FEATURES } from '@/constants/features';
 import { useEffect, useState } from 'react';
 import { useNotification } from '@/contexts/NotificationContext';
@@ -18,13 +19,13 @@ import { notificationTarget } from '@/utils/notificationTarget';
 function formatFullTime(dateStr: string): string {
   try {
     const d = new Date(dateStr);
-    return d.toLocaleDateString('en-US', {
+    return d.toLocaleDateString('en-US', inStoreZone(d, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
-    });
+    }));
   } catch {
     return dateStr;
   }

@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import client from '@/api/client';
@@ -104,7 +105,7 @@ export default function SecurityPage({ embedded = false }: { embedded?: boolean 
                 <p className="m-0 basis-full text-[12px] text-slate">Staff are sent to this page after sign-in to set it up during the grace period.</p>
               </div>
             )}
-            {policyOn && policy.data?.data.graceEndsAt && <p className="mb-0 mt-3 text-xs text-slate">{new Date(policy.data.data.graceEndsAt) > new Date() ? `Staff without two-factor are blocked from ${new Date(policy.data.data.graceEndsAt).toLocaleString()}.` : 'The grace period is over: staff without two-factor are blocked until they set it up.'}</p>}
+            {policyOn && policy.data?.data.graceEndsAt && <p className="mb-0 mt-3 text-xs text-slate">{new Date(policy.data.data.graceEndsAt) > new Date() ? `Staff without two-factor are blocked from ${new Date(policy.data.data.graceEndsAt).toLocaleString(undefined, inStoreZone(policy.data.data.graceEndsAt))}.` : 'The grace period is over: staff without two-factor are blocked until they set it up.'}</p>}
           </Card>
         )}
       </div>

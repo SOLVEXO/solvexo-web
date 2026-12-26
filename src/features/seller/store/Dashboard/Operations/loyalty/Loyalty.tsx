@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { PageJump } from '@/components/comman/ui/Pagination';
 import { useEffect, useState } from 'react';
 import { StorePageHeader, useStoreWorkspace } from '@/components/layouts/StoreLayout';
@@ -460,10 +461,10 @@ function VouchersTab({ storeId }: { storeId: string }) {
       ),
     },
     { key: 'status', header: 'Status', render: v => <VoucherStatusBadge voucher={v} /> },
-    { key: 'createdAt', header: 'Redeemed', render: v => <span className="text-slate">{new Date(v.createdAt).toLocaleDateString()}</span> },
+    { key: 'createdAt', header: 'Redeemed', render: v => <span className="text-slate">{new Date(v.createdAt).toLocaleDateString(undefined, inStoreZone(v.createdAt))}</span> },
     {
       key: 'expiresAt', header: 'Expires',
-      render: v => <span className="text-slate">{new Date(v.expiresAt).toLocaleDateString()}</span>,
+      render: v => <span className="text-slate">{new Date(v.expiresAt).toLocaleDateString(undefined, inStoreZone(v.expiresAt))}</span>,
     },
     {
       key: 'orderId', header: 'Order',
@@ -552,7 +553,7 @@ function MembersTab({ storeId, onAward }: { storeId: string; onAward: (m: Loyalt
     { key: 'pointsBalance', header: 'Points Balance', render: m => <span className="font-semibold text-charcoal">{m.pointsBalance.toLocaleString()}</span> },
     { key: 'lifetimePoints', header: 'Lifetime Points', render: m => <span className="text-slate">{m.lifetimePoints.toLocaleString()}</span> },
     { key: 'currentTier', header: 'Tier', render: m => <span className="text-slate">{m.currentTier ?? '—'}</span> },
-    { key: 'lastActivityAt', header: 'Last Activity', render: m => <span className="text-slate">{new Date(m.lastActivityAt).toLocaleDateString()}</span> },
+    { key: 'lastActivityAt', header: 'Last Activity', render: m => <span className="text-slate">{new Date(m.lastActivityAt).toLocaleDateString(undefined, inStoreZone(m.lastActivityAt))}</span> },
     {
       key: 'actions', header: '',
       render: m => <button onClick={() => onAward(m)} className="text-xs font-medium text-brand-orange bg-transparent border-none cursor-pointer transition-opacity duration-150 hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50 rounded-sm">Award Points</button>,
@@ -727,7 +728,7 @@ function AwardPointsModal({ storeId, member, onClose }: { storeId: string; membe
           <div key={tx._id} className="flex justify-between items-center bg-cream rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-bone">
             <div>
               <p className="text-[11px] font-semibold text-carbon">{tx.description ?? tx.type}</p>
-              <p className="text-[11px] text-slate">{new Date(tx.createdAt).toLocaleDateString()}</p>
+              <p className="text-[11px] text-slate">{new Date(tx.createdAt).toLocaleDateString(undefined, inStoreZone(tx.createdAt))}</p>
             </div>
             <span className="text-xs font-bold" style={{ color: tx.points > 0 ? '#2D8A4E' : '#C13030' }}>
               {tx.points > 0 ? '+' : ''}{tx.points}

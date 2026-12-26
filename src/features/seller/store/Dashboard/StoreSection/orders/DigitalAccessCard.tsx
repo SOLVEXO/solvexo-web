@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import client from '@/api/client';
@@ -67,7 +68,7 @@ export function DigitalAccessCard({ storeId, orderId, customerId }: { storeId: s
         <div key={r._id} className="flex flex-wrap items-center gap-2 text-[12px]">
           <span className="font-medium capitalize">{r.status}</span>
           {r.flagged && <span className="rounded bg-amber-100 text-amber-800 px-1.5 py-0.5">Flagged</span>}
-          <span className="text-slate">{r.downloadCount} downloads{r.expiresAt ? ` · expires ${new Date(r.expiresAt).toLocaleDateString()}` : ''}</span>
+          <span className="text-slate">{r.downloadCount} downloads{r.expiresAt ? ` · expires ${new Date(r.expiresAt).toLocaleDateString(undefined, inStoreZone(r.expiresAt))}` : ''}</span>
           {canEdit && (
             <span className="ml-auto flex gap-1">
               {r.status !== 'revoked' && <button type="button" className={btn} disabled={!!busy} onClick={() => void act(r._id, 'resend')}>Resend</button>}
@@ -83,7 +84,7 @@ export function DigitalAccessCard({ storeId, orderId, customerId }: { storeId: s
           {log === null && <li>Loading...</li>}
           {log?.length === 0 && <li>No deliveries yet.</li>}
           {log?.map((l) => (
-            <li key={l._id}>{new Date(l.at).toLocaleString()} · {l.outcome}{l.reason ? ` (${l.reason})` : ''} · {l.ip}</li>
+            <li key={l._id}>{new Date(l.at).toLocaleString(undefined, inStoreZone(l.at))} · {l.outcome}{l.reason ? ` (${l.reason})` : ''} · {l.ip}</li>
           ))}
         </ul>
       )}

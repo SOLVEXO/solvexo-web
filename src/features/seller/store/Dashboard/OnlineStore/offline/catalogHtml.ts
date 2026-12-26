@@ -249,7 +249,7 @@ export function buildCatalogHtml(input: CatalogInput): string {
   const dir = input.rtl ? 'rtl' : 'ltr';
   const logo = input.logo && /^data:image\//.test(input.logo) ? `<img src="${esc(input.logo)}" alt="">` : '';
   const live = /^https:\/\//.test(input.storeUrl) ? `<a href="${esc(input.storeUrl)}" target="_blank" rel="noopener">${esc(t.open)}</a>` : '';
-  const when = new Date(input.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const when = new Date(input.createdAt).toLocaleDateString('en-GB', inStoreZone(input.createdAt, { day: 'numeric', month: 'short', year: 'numeric' }));
   return `<!doctype html>
 <html lang="${input.lang}" dir="${dir}">
 <head>
@@ -285,4 +285,5 @@ function luminanceIsDark(hex: string): boolean {
   if (Number.isNaN(n)) return true;
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   return 0.299 * r + 0.587 * g + 0.114 * b < 150;
-}
+}import { inStoreZone } from '@/utils/storeTimeZone';
+

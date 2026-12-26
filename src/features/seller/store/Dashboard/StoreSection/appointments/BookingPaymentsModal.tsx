@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import {
@@ -16,7 +17,7 @@ const STATUS: Record<SellerPayment['status'], { label: string; color: 'gray' | '
   void: { label: 'Cancelled', color: 'gray' },
 };
 
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : '');
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, inStoreZone(iso)) : '');
 
 /** The advance and balance of one booking: look at the receipt, approve it, reject it with a reason, or record money that arrived another way. */
 export function BookingPaymentsModal({ storeId, booking, onClose, onChanged }: { storeId: string; booking: BookingRow; onClose: () => void; onChanged: () => void }) {
@@ -45,7 +46,7 @@ export function BookingPaymentsModal({ storeId, booking, onClose, onChanged }: {
       footer={<Button variant="outline" size="sm" onClick={onClose}>Close</Button>}>
       <div className="flex flex-col gap-3 text-[13px]">
         <p className="m-0 text-slate">
-          {new Date(booking.date).toLocaleDateString()} · {booking.startTime} · {booking.buyer?.name || 'Client'}. Total {money(booking.price, booking.currency)}, paid {money(booking.amountPaid ?? 0, booking.currency)}
+          {new Date(booking.date).toLocaleDateString(undefined, inStoreZone(booking.date))} · {booking.startTime} · {booking.buyer?.name || 'Client'}. Total {money(booking.price, booking.currency)}, paid {money(booking.amountPaid ?? 0, booking.currency)}
           {(booking.balanceDue ?? 0) > 0 ? `, ${money(booking.balanceDue ?? 0, booking.currency)} still to collect.` : '.'}
         </p>
         {booking.status === 'pending_payment' && booking.holdExpiresAt && (

@@ -3,7 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { Button, Input, Select } from '@/components/comman/ui';
 import { useToast } from '@/contexts/ToastContext';
 import { errorMessage } from '@/api/errorMessage';
-import { currencySymbol } from '@/utils/currency';
+import { currencySymbol, markAmount } from '@/utils/currency';
 import { apiListMarketPrices, apiSetMarketPrice, apiRemoveMarketPrice, type SellerMarketPrice } from '@/api/services/marketsSeller';
 import { apiGetPublicStoreProducts, type PublicStoreProduct } from '@/api/services/store';
 import { apiGetMyProductById, type ProductVariant } from '@/api/services/product';
@@ -125,8 +125,8 @@ export function MarketProductPrices({ storeId, marketId, currency }: { storeId: 
                 <p className="m-0 text-[11.5px] text-slate">{r.variantLabel ?? 'All variants'}</p>
               </div>
               <div className="text-right text-[13px] text-carbon">
-                {sym} {r.fixedPrice}
-                {r.compareAtPrice != null && <span className="ml-1.5 text-[11.5px] text-slate line-through">{sym} {r.compareAtPrice}</span>}
+                {markAmount(String(r.fixedPrice), currency)}
+                {r.compareAtPrice != null && <span className="ml-1.5 text-[11.5px] text-slate line-through">{markAmount(String(r.compareAtPrice), currency)}</span>}
               </div>
               <button type="button" aria-label={`Remove price of ${r.productName}`} disabled={removing === r.id} onClick={() => void remove(r)}
                 className="flex size-8 items-center justify-center rounded-md border-none bg-transparent cursor-pointer text-slate hover:bg-mist disabled:opacity-50"><Trash2 size={15} /></button>

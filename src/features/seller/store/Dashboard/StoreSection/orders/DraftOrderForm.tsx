@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { can } from '@/hooks/auth/useCan';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -8,7 +9,7 @@ import { ConfirmDialog } from '@/features/seller/store/Dashboard/OnlineStore/bui
 import { EntityPickerModal } from '@/features/seller/store/Dashboard/OnlineStore/builder/EntityPickerModal';
 import { useToast } from '@/contexts/ToastContext';
 import client from '@/api/client';
-import { currencySymbol } from '@/utils/currency';
+import { currencySymbol, markAmount } from '@/utils/currency';
 import { apiGetMyProductById, type ProductVariant, type StoreProduct } from '@/api/services/product';
 import { VariantPickModal } from './VariantPickModal';
 import {
@@ -461,7 +462,7 @@ export default function DraftOrderForm() {
                         </button>
                       </>
                     ) : (
-                      <p className="text-[12px] font-semibold text-charcoal shrink-0">{item.quantity} × {symbol}{' '}{item.unitPrice.toFixed(2)}</p>
+                      <p className="text-[12px] font-semibold text-charcoal shrink-0">{item.quantity} × {markAmount(item.unitPrice.toFixed(2), currency)}</p>
                     )}
                   </div>
                 ))}
@@ -501,7 +502,7 @@ export default function DraftOrderForm() {
               <option value="net_30">Net 30</option>
               <option value="net_60">Net 60</option>
             </Select>
-            {draft?.dueDate && paymentTerms && <p className="text-[11.5px] text-slate mt-2">Due {new Date(draft.dueDate).toLocaleDateString()}</p>}
+            {draft?.dueDate && paymentTerms && <p className="text-[11.5px] text-slate mt-2">Due {new Date(draft.dueDate).toLocaleDateString(undefined, inStoreZone(draft.dueDate))}</p>}
           </div>
 
           <div className="bg-white rounded-xl border border-bone p-4">
@@ -512,7 +513,7 @@ export default function DraftOrderForm() {
 
         <div className="bg-white rounded-xl border border-bone p-4 h-fit flex flex-col gap-3">
           <p className="text-[13px] font-bold text-charcoal">Summary</p>
-          <div className="flex justify-between text-[12.5px]"><span className="text-slate">Subtotal</span><span className="text-charcoal font-medium">{symbol}{' '}{subtotal.toFixed(2)}</span></div>
+          <div className="flex justify-between text-[12.5px]"><span className="text-slate">Subtotal</span><span className="text-charcoal font-medium">{markAmount(subtotal.toFixed(2), currency)}</span></div>
 
           <div className="flex items-center gap-2">
             <Select value={discountType} onChange={e => setDiscountType(e.target.value as '' | 'percentage' | 'fixed')} disabled={!isEditable}>
@@ -525,7 +526,7 @@ export default function DraftOrderForm() {
                 onChange={e => setDiscountValue(Math.max(0, Number(e.target.value)))} disabled={!isEditable} />
             )}
           </div>
-          {discountAmount > 0 && <div className="flex justify-between text-[12.5px]"><span className="text-slate">Discount</span><span className="text-[#16a34a]">-{symbol}{' '}{discountAmount.toFixed(2)}</span></div>}
+          {discountAmount > 0 && <div className="flex justify-between text-[12.5px]"><span className="text-slate">Discount</span><span className="text-[#16a34a]">-{markAmount(discountAmount.toFixed(2), currency)}</span></div>}
 
           <div className="flex items-center justify-between gap-2">
             <label className="text-[12px] text-slate">Shipping</label>
@@ -539,7 +540,7 @@ export default function DraftOrderForm() {
           </div>
 
           <div className="h-px bg-bone" />
-          <div className="flex justify-between text-[16px] font-bold text-charcoal"><span>Total</span><span>{symbol}{' '}{total.toFixed(2)}</span></div>
+          <div className="flex justify-between text-[16px] font-bold text-charcoal"><span>Total</span><span>{markAmount(total.toFixed(2), currency)}</span></div>
         </div>
       </div>
 
@@ -569,7 +570,7 @@ export default function DraftOrderForm() {
       {confirmingComplete && (
         <ConfirmDialog
           title="Complete this order?"
-          message={`This will create a real order for ${symbol} ${total.toFixed(2)} and reduce stock for each item. This cannot be undone.${draft && !draft.isPaid ? ' This draft has not been marked as paid — the order will be created with payment pending, not paid.' : ''}`}
+          message={`This will create a real order for ${markAmount(total.toFixed(2), currency)} and reduce stock for each item. This cannot be undone.${draft && !draft.isPaid ? ' This draft has not been marked as paid — the order will be created with payment pending, not paid.' : ''}`}
           confirmLabel="Complete Order"
           loading={completing}
           onConfirm={handleComplete}

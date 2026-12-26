@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Button, Input, Select } from '@/components/comman/ui';
@@ -124,7 +125,7 @@ export function SenderEmailPane({ storeId }: { storeId: string }) {
             </div>
             <Input label="Send from (email address)" type="email" value={form.fromEmail} onChange={set('fromEmail')} placeholder="info@yourstore.com" />
             <p className="m-0 text-[12px] text-slate">For Gmail use smtp.gmail.com, port 587 and an <strong>App password</strong> (Google Account → Security → 2-Step Verification → App passwords), not your normal password. We send a test email to your own address first; nothing is saved unless it works.</p>
-            {view.verifiedAt && !view.lastError && <p className="m-0 text-[12px] text-success flex items-center gap-1"><CheckCircle2 size={13} /> Connected and verified {new Date(view.verifiedAt).toLocaleDateString()}</p>}
+            {view.verifiedAt && !view.lastError && <p className="m-0 text-[12px] text-success flex items-center gap-1"><CheckCircle2 size={13} /> Connected and verified {new Date(view.verifiedAt).toLocaleDateString(undefined, inStoreZone(view.verifiedAt))}</p>}
             {formError && <p role="alert" className="m-0 text-[12.5px] text-error">{formError}</p>}
             <div><Button onClick={save} loading={saving} disabled={!canSave}>Save and send test email</Button></div>
           </div>

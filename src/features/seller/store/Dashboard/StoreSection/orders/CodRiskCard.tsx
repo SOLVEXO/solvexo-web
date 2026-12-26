@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { apiConfirmCodOrder, apiResendCodConfirmation } from '@/api/services/codProtection';
@@ -48,7 +49,7 @@ export function CodRiskCard({ storeId, orderId, cod, onChanged }: { storeId: str
       {c && (
         <div className="flex flex-col gap-2 border-t border-bone pt-2">
           <p role="status" className="m-0 text-[12.5px] font-medium text-charcoal">
-            {STATUS_TEXT[c.status]}{c.status === 'awaiting' ? ` · until ${new Date(c.expiresAt).toLocaleString()}` : ''}
+            {STATUS_TEXT[c.status]}{c.status === 'awaiting' ? ` · until ${new Date(c.expiresAt).toLocaleString(undefined, inStoreZone(c.expiresAt))}` : ''}
           </p>
           {c.channels.length > 0 && <p className="m-0 text-xs text-slate">Message sent by {c.channels.join(' and ')}.</p>}
           {c.status === 'confirmed' && c.resolvedBy === 'seller' && <p className="m-0 text-xs text-slate">Confirmed by you{cod.override?.note ? `: ${cod.override.note}` : ''}.</p>}

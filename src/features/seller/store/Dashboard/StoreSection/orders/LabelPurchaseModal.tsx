@@ -3,7 +3,7 @@ import { RefreshCw } from 'lucide-react';
 import { Modal, Button, Field, Select, SkeletonBox } from '@/components/comman/ui';
 import type { LabelRate } from '@/api/services/orders';
 import { apiListStoreIntegrations, type ShippingPackage } from '@/api/services/integrations';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 
 /** Shared Shopify-style label purchase dialog: pick a package, choose a carrier rate, buy.
  *  The caller supplies how rates are loaded and what "buy" does (shipping label, partial-shipment label, return label). */
@@ -125,7 +125,7 @@ export function LabelPurchaseModal({ storeId, title, buyLabel, intro, loadRates,
                   {r.estimatedDays != null ? `${r.estimatedDays} day${r.estimatedDays === 1 ? '' : 's'}` : 'Delivery estimate unavailable'}
                 </span>
               </span>
-              <span className="text-[13px] font-bold text-carbon shrink-0">{currencySymbol(r.currency)}{' '}{r.amount.toFixed(2)}</span>
+              <span className="text-[13px] font-bold text-carbon shrink-0">{markAmount(r.amount.toFixed(2), r.currency)}</span>
             </label>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Download, Truck } from 'lucide-react';
@@ -141,7 +142,7 @@ export function CourierBookingsCard({ storeId, orderId, orderNumber, destination
                     <li key={`${e.occurredAt}-${i}`} className="text-[12px] text-slate">
                       <span className="font-semibold text-charcoal">{t(`courier.statuses.${e.status}`)}</span>
                       {e.description && e.description !== e.rawStatus ? ` — ${e.description}` : ''}{e.location ? ` · ${e.location}` : ''}
-                      <span className="block text-[11px]">{new Date(e.occurredAt).toLocaleString()}</span>
+                      <span className="block text-[11px]">{new Date(e.occurredAt).toLocaleString(undefined, inStoreZone(e.occurredAt))}</span>
                     </li>
                   ))}
                 </ol>

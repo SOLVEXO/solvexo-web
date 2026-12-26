@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import {
@@ -471,7 +472,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
   }, [toast, retry]);
 
   const columns: TableColumn<BookingRow>[] = [
-    { key: 'when', header: 'When', render: (b) => <span className="font-medium text-carbon">{new Date(b.date).toLocaleDateString()} · {b.startTime}-{b.endTime}</span> },
+    { key: 'when', header: 'When', render: (b) => <span className="font-medium text-carbon">{new Date(b.date).toLocaleDateString(undefined, inStoreZone(b.date))} · {b.startTime}-{b.endTime}</span> },
     { key: 'svc', header: 'Service', render: (b) => <span>{b.serviceName}{b.providerName && <span className="block text-[11px] text-slate">with {b.providerName}</span>}</span> },
     { key: 'who', header: 'Client', render: (b) => <span>{b.buyer?.name || '—'}<span className="block text-[11px] text-slate">{b.buyer?.email}{b.buyer?.phone ? ` · ${b.buyer.phone}` : ''}</span></span> },
     { key: 'pay', header: 'Price', render: (b) => (<span>{money(b.price, b.currency)}{(b.balanceDue ?? 0) > 0 && <span className="block text-[11px] text-orange-700">{money(b.balanceDue ?? 0, b.currency)} still to collect</span>}{(b.payments ?? []).some((p) => p.status === 'submitted') && <span className="block text-[11px] font-medium text-orange-700">Receipt to review</span>}{(b.refundDue ?? 0) > 0 && <span className="block text-[11px] font-medium text-error">Refund due: {money(b.refundDue ?? 0, b.currency)}</span>}</span>) },
@@ -522,7 +523,7 @@ function BookingsTab({ storeId }: { storeId: string }) {
         <Modal title={move.departureId ? 'Change the date' : 'Change the time'} onClose={() => setMove(null)} width={460} mobileSheet={false}
           footer={<><Button variant="outline" size="sm" onClick={() => setMove(null)}>Cancel</Button><Button size="sm" disabled={move.departureId ? !depPick : !pick} onClick={() => { const b = move; const p = b.departureId ? (depPick ? { departureId: depPick } : null) : pick; setMove(null); if (p) void run(() => apiSellerRescheduleBooking(storeId, b._id, p), 'Appointment moved'); }}>Move appointment</Button></>}>
           <div className="flex flex-col gap-2 text-[13px]">
-            <p className="m-0 text-slate">Now: {new Date(move.date).toLocaleDateString()} · {move.startTime}. The client is told about the new time.</p>
+            <p className="m-0 text-slate">Now: {new Date(move.date).toLocaleDateString(undefined, inStoreZone(move.date))} · {move.startTime}. The client is told about the new time.</p>
             {move.departureId ? <DepartureReschedulePicker storeId={storeId} serviceId={move.serviceId} currentId={move.departureId} currency={move.currency} onChange={setDepPick} /> : <ReschedulePicker storeId={storeId} serviceId={move.serviceId} onChange={setPick} />}
           </div>
         </Modal>

@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { Undo2, Plus } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
@@ -6,7 +7,7 @@ import { SupplierReturnModal } from '../SupplierReturnModal';
 import { downloadBlob } from '@/utils/downloadBlob';
 import { SUPPLIER_RETURN_REASONS as REASONS } from '../supplierReturnReasons';
 import { Button } from '@/components/comman/ui/Button';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 import { hasNavPermission } from '@/components/layouts/StoreLayout';
 import { TokenStorage } from '@/api/services/auth';
 import {
@@ -20,7 +21,6 @@ const PER_PAGE = 20;
  *  transaction), re-weights the product's average cost, and tracks the credit the supplier owes until you mark it received. */
 export default function SupplierReturnsTab() {
   const { storeId, store } = useStoreWorkspace();
-  const symbol = currencySymbol(store?.baseCurrency);
   const user = TokenStorage.getUser<{ role?: 'admin' | 'seller' | 'staff' | 'user'; permissions?: string[] }>();
   // returning stock removes inventory, so (for staff) it needs the same permission as a manual adjustment; the server also checks
   const canReturn = hasNavPermission(user as never, ['inventory.adjust']);
@@ -84,12 +84,12 @@ export default function SupplierReturnsTab() {
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] pointer-coarse:text-[15px] font-semibold text-charcoal sm:truncate">{r.returnNumber} · {r.supplierName}</p>
                 <p className="text-[11px] pointer-coarse:text-[13px] text-slate sm:truncate">
-                  {new Date(r.createdAt).toLocaleDateString()} · {REASONS.find(x => x.value === r.reason)?.label} · {r.items.map(i => `${i.quantity}× ${i.name}`).join(', ')}
+                  {new Date(r.createdAt).toLocaleDateString(undefined, inStoreZone(r.createdAt))} · {REASONS.find(x => x.value === r.reason)?.label} · {r.items.map(i => `${i.quantity}× ${i.name}`).join(', ')}
                 </p>
               </div>
               <div className="flex items-center gap-2 sm:gap-3 justify-between sm:justify-end">
                 <span className="flex items-center gap-2 sm:gap-3 min-w-0">
-                  <span className="text-[13px] pointer-coarse:text-[15px] font-bold text-charcoal shrink-0">{symbol}{' '}{r.totalCredit.toLocaleString()}</span>
+                  <span className="text-[13px] pointer-coarse:text-[15px] font-bold text-charcoal shrink-0">{markAmount(r.totalCredit.toLocaleString(), store?.baseCurrency)}</span>
                   <Badge color={r.creditStatus === 'received' ? 'green' : 'orange'} size="sm">{r.creditStatus === 'received' ? 'Credit received' : 'Credit pending'}</Badge>
                 </span>
                 {r.creditStatus === 'pending' && canManage && <Button size="sm" variant="secondary" loading={busyId === r._id} onClick={() => void markCredit(r._id)}>Mark received</Button>}

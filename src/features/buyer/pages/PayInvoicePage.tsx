@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle, Package } from 'lucide-react';
 import { StripeCardPayment, isStripeConfigured } from '@/components/comman/ui/StripeCardPayment';
 import { apiGetPublicInvoice, apiCreateInvoicePaymentIntent, type PublicInvoiceData } from '@/api/services/draftOrders';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 
 /** Public, unauthenticated "Pay Invoice" page — reached via the secure,
  *  token-secured link `DraftOrdersService.sendInvoice()` emails a customer.
@@ -50,7 +50,8 @@ export default function PayInvoicePage() {
   }
 
   if (!invoice) return null;
-  const symbol = currencySymbol(invoice.currency);
+  // the store's own price format and calendar, not the visitor's
+  const money = (n: number) => markAmount(n.toFixed(2), invoice.currency, invoice.currencyDisplay ?? 'symbol');
   const alreadyPaid = invoice.isPaid || paid;
   // paid a moment ago on this page vs. an invoice that was already paid when the customer opened the link
   const paidBefore = invoice.isPaid && !paid;
@@ -86,17 +87,17 @@ export default function PayInvoicePage() {
                 <p className="text-[12.5px] font-semibold text-charcoal truncate">{item.name}</p>
                 <p className="text-[11px] text-slate">Qty {item.quantity}</p>
               </div>
-              <p className="text-[12.5px] font-bold text-charcoal">{symbol}{' '}{(item.unitPrice * item.quantity).toFixed(2)}</p>
+              <p className="text-[12.5px] font-bold text-charcoal">{money(item.unitPrice * item.quantity)}</p>
             </div>
           ))}
 
           <div className="h-px bg-bone my-1" />
-          <div className="flex justify-between text-[12.5px]"><span className="text-slate">Subtotal</span><span className="text-charcoal">{symbol}{' '}{invoice.subtotal.toFixed(2)}</span></div>
-          {invoice.discountAmount > 0 && <div className="flex justify-between text-[12.5px]"><span className="text-slate">Discount</span><span className="text-[#16a34a]">-{symbol}{' '}{invoice.discountAmount.toFixed(2)}</span></div>}
-          {invoice.shippingAmount > 0 && <div className="flex justify-between text-[12.5px]"><span className="text-slate">Shipping</span><span className="text-charcoal">{symbol}{' '}{invoice.shippingAmount.toFixed(2)}</span></div>}
-          {invoice.taxAmount > 0 && <div className="flex justify-between text-[12.5px]"><span className="text-slate">Tax</span><span className="text-charcoal">{symbol}{' '}{invoice.taxAmount.toFixed(2)}</span></div>}
-          <div className="flex justify-between text-[16px] font-bold text-charcoal pt-1"><span>Total</span><span>{symbol}{' '}{invoice.total.toFixed(2)}</span></div>
-          {invoice.dueDate && <p className="text-[11px] text-slate">Due {new Date(invoice.dueDate).toLocaleDateString()}</p>}
+          <div className="flex justify-between text-[12.5px]"><span className="text-slate">Subtotal</span><span className="text-charcoal">{money(invoice.subtotal)}</span></div>
+          {invoice.discountAmount > 0 && <div className="flex justify-between text-[12.5px]"><span className="text-slate">Discount</span><span className="text-[#16a34a]">-{money(invoice.discountAmount)}</span></div>}
+          {invoice.shippingAmount > 0 && <div className="flex justify-between text-[12.5px]"><span className="text-slate">Shipping</span><span className="text-charcoal">{money(invoice.shippingAmount)}</span></div>}
+          {invoice.taxAmount > 0 && <div className="flex justify-between text-[12.5px]"><span className="text-slate">Tax</span><span className="text-charcoal">{money(invoice.taxAmount)}</span></div>}
+          <div className="flex justify-between text-[16px] font-bold text-charcoal pt-1"><span>Total</span><span>{money(invoice.total)}</span></div>
+          {invoice.dueDate && <p className="text-[11px] text-slate">Due {new Date(invoice.dueDate).toLocaleDateString(undefined, { timeZone: new Date(invoice.dueDate).getTime() % 86_400_000 === 0 ? 'UTC' : invoice.timeZone })}</p>}
         </div>
 
         <div className="px-6 pb-6">
@@ -111,7 +112,7 @@ export default function PayInvoicePage() {
           ) : clientSecret ? (
             <StripeCardPayment
               clientSecret={clientSecret}
-              submitLabel={`Pay ${symbol} ${invoice.total.toFixed(2)}`}
+              submitLabel={`Pay ${money(invoice.total)}`}
               onConfirmed={() => setPaid(true)}
               accent={accent}
             />
@@ -123,7 +124,7 @@ export default function PayInvoicePage() {
                 className="w-full py-3 rounded-lg text-[13px] font-bold cursor-pointer disabled:opacity-60"
                 style={{ background: accent, color: accentInk }}
               >
-                {starting ? 'Starting…' : `Pay ${symbol} ${invoice.total.toFixed(2)}`}
+                {starting ? 'Starting…' : `Pay ${money(invoice.total)}`}
               </button>
             </>
           )}

@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, type ReactNode } from 'react';
 import { SupplierField } from './SupplierField';
 import { ProductSpecsEditor } from './ProductSpecsEditor';
@@ -803,7 +804,7 @@ export default function StoreAddProduct() {
                   <CalendarClock size={13} className="text-brand-orange shrink-0" />
                   <span className="truncate">
                     {cur.scheduledAt
-                      ? new Date(cur.scheduledAt).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })
+                      ? new Date(cur.scheduledAt).toLocaleString('en-US', inStoreZone(cur.scheduledAt, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }))
                       : 'Set schedule date & time'}
                   </span>
                 </button>

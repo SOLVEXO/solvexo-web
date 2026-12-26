@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { PageJump } from '@/components/comman/ui/Pagination';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/comman/ui/Button';
@@ -73,7 +74,7 @@ export function BillingInvoicesList({ storeId, refreshKey = 0 }: { storeId: stri
             <div className="min-w-0">
               <p className="text-[13px] font-medium text-charcoal">{inv.invoiceNumber}</p>
               <p className="text-[11.5px] text-slate">
-                {new Date(inv.createdAt).toLocaleDateString()} · ${inv.amountUSD.toFixed(2)}
+                {new Date(inv.createdAt).toLocaleDateString(undefined, inStoreZone(inv.createdAt))} · ${inv.amountUSD.toFixed(2)}
                 {(inv.taxAmountUSD ?? 0) > 0 && (
                   <span> (${(inv.subtotalUSD ?? inv.amountUSD - (inv.taxAmountUSD ?? 0)).toFixed(2)} + ${(inv.taxAmountUSD ?? 0).toFixed(2)} {inv.taxLabel ?? 'Tax'}{inv.taxRatePercent ? ` ${inv.taxRatePercent}%` : ''})</span>
                 )}

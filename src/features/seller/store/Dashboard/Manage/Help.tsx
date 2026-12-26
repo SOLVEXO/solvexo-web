@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, ChevronDown, LifeBuoy } from 'lucide-react';
 import { StorePageHeader, useStoreWorkspace } from '@/components/layouts/StoreLayout';
@@ -15,7 +16,7 @@ const MESSAGE_MAX = 4000;
 const CATEGORIES = Object.keys(SUPPORT_CATEGORY_LABEL) as SupportCategory[];
 const STATUS_LABEL: Record<SupportStatus, string> = { new: 'Sent', read: 'Seen', resolved: 'Resolved' };
 
-const fmt = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const fmt = (iso: string) => new Date(iso).toLocaleString(undefined, inStoreZone(iso, { dateStyle: 'medium', timeStyle: 'short' }));
 
 function RequestRow({ r }: { r: SupportRequest }) {
   const [open, setOpen] = useState(false);

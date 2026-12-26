@@ -1,7 +1,8 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { DiscountCodes } from './DiscountCodes';
 import { DiscountSummary, useDiscountPerformance, usePerfColumns, type PerfRange } from './DiscountPerformance';
 import { QuantityOffersPanel } from '@/features/seller/store/Dashboard/StoreSection/products/StoreQuantityOffers';
-import { formatMoney } from '@/utils/currency';
+import { formatMoney, markAmount } from '@/utils/currency';
 import { useUrlTab } from '@/hooks/useUrlTab';
 import { storeUrlFor } from '@/features/seller/store/Dashboard/Operations/marketing/emailDesign';
 import { CartUpsellCard } from '@/features/seller/store/Dashboard/StoreSection/products/MerchandisingCard';
@@ -61,7 +62,7 @@ function discountStatus(d: AutomaticDiscount): { label: string; color: 'green' |
 
 function formatValue(d: AutomaticDiscount, storeCurrency: string): string {
   if (d.discountType === 'percentage') return `${d.discountValue}% off`;
-  if (d.discountType === 'fixed') return `${currencySymbol(d.currency ?? storeCurrency)} ${d.discountValue} off`;
+  if (d.discountType === 'fixed') return `${markAmount(String(d.discountValue), d.currency ?? storeCurrency)} off`;
   if (d.discountType === 'bogo') {
     const pct = d.getDiscountPercent ?? 100;
     return `Buy ${d.buyQuantity} get ${d.getQuantity} ${pct >= 100 ? 'free' : `${pct}% off`}`;
@@ -453,9 +454,9 @@ export default function StoreDiscounts() {
     {
       key: 'dates', header: 'Active dates', render: d => (
         <span className="text-[12px] text-slate whitespace-nowrap">
-          {d.startsAt ? new Date(d.startsAt).toLocaleDateString() : 'Immediately'}
+          {d.startsAt ? new Date(d.startsAt).toLocaleDateString(undefined, inStoreZone(d.startsAt)) : 'Immediately'}
           {' – '}
-          {d.endsAt ? new Date(d.endsAt).toLocaleDateString() : 'No end date'}
+          {d.endsAt ? new Date(d.endsAt).toLocaleDateString(undefined, inStoreZone(d.endsAt)) : 'No end date'}
         </span>
       ),
     },

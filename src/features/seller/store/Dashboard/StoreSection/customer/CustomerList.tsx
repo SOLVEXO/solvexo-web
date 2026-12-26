@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { SegmentsBar } from './SegmentsBar';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -24,7 +25,7 @@ import { FilterDropdown } from '@/components/comman/ui/FilterDropdown';
 import { TabBar } from '@/components/comman/ui/TabBar';
 import { Button } from '@/components/comman/ui/Button';
 import { Modal } from '@/components/comman/ui/Modal';
-import { formatMoneyCompact, currencySymbol, fmt2 } from '@/utils/currency';
+import { formatMoneyCompact, fmt2, markAmount } from '@/utils/currency';
 import { DateField } from '@/components/comman/ui';
 
 const PER_PAGE = 20;
@@ -34,7 +35,7 @@ function initialsOf(name: string) {
 }
 
 function fmtDate(d: string | null) {
-  return d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  return d ? new Date(d).toLocaleDateString(undefined, inStoreZone(d, { day: 'numeric', month: 'short', year: 'numeric' })) : '—';
 }
 
 /** Dialog actions as a native phone sheet lays them out: stacked full-width,
@@ -832,7 +833,7 @@ export default function StoreCustomerList() {
                             <span className="block text-[10.5px] text-slate">{fmtDate(o.date)}</span>
                           </span>
                           <span className="shrink-0 text-right">
-                            <span className="block text-[12px] font-bold text-charcoal">{currencySymbol(o.currency)}{' '}{fmt2(o.amount)}</span>
+                            <span className="block text-[12px] font-bold text-charcoal">{markAmount(fmt2(o.amount), o.currency)}</span>
                             <StatusBadge status={o.status} size="sm" />
                           </span>
                         </button>

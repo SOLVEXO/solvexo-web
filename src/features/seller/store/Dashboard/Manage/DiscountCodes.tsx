@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { PageJump } from '@/components/comman/ui/Pagination';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
@@ -5,7 +6,7 @@ import { Plus, Tag, Pencil, Power, PowerOff, Trash2, ChevronLeft, ChevronRight, 
 import { SegmentSelect } from '@/features/seller/store/Dashboard/StoreSection/customer/SegmentSelect';
 import { BulkImportButton } from '@/components/comman/bulk-import/BulkImportButton';
 import { Button, Table, type TableColumn, Modal, Input, Select, Field, Badge, ActionMenu, type ActionMenuItem, SearchInput, DateField } from '@/components/comman/ui';
-import { currencySymbol } from '@/utils/currency';
+import { currencySymbol, markAmount } from '@/utils/currency';
 import {
   apiGetCoupons, apiCreateCoupon, apiUpdateCoupon, apiDeleteCoupon,
   type Coupon, type DiscountType, type CreateCouponPayload,
@@ -312,7 +313,7 @@ export function DiscountCodes({ storeId, storeCurrency, storeUrl, createOpen, on
           <div className="min-w-0">
             <p className="font-mono font-semibold text-carbon truncate">{c.code}</p>
             <p className="text-[11.5px] text-slate">
-              {c.discountType === 'percentage' ? `${c.discountValue}% off` : `${currencySymbol(storeCurrency)} ${c.discountValue} off`}
+              {c.discountType === 'percentage' ? `${c.discountValue}% off` : `${markAmount(String(c.discountValue), storeCurrency)} off`}
             </p>
           </div>
         </div>
@@ -321,7 +322,7 @@ export function DiscountCodes({ storeId, storeCurrency, storeUrl, createOpen, on
     {
       key: 'requirements', header: 'Requirements', render: c => {
         const parts: string[] = [];
-        if (c.minOrderAmount != null) parts.push(`Min ${currencySymbol(storeCurrency)} ${c.minOrderAmount}`);
+        if (c.minOrderAmount != null) parts.push(`Min ${markAmount(String(c.minOrderAmount), storeCurrency)}`);
         if (c.minQuantity != null) parts.push(`Min ${c.minQuantity} item${c.minQuantity === 1 ? '' : 's'}`);
         if (c.customerSegmentId) parts.push('Segment only');
         if (c.oncePerCustomer) parts.push('One per customer');
@@ -335,7 +336,7 @@ export function DiscountCodes({ storeId, storeCurrency, storeUrl, createOpen, on
     {
       key: 'dates', header: 'Active dates', render: c => (
         <span className="text-[12px] text-slate whitespace-nowrap">
-          {c.startsAt ? new Date(c.startsAt).toLocaleDateString() : 'Immediately'}{' – '}{c.expiresAt ? new Date(c.expiresAt).toLocaleDateString() : 'No end date'}
+          {c.startsAt ? new Date(c.startsAt).toLocaleDateString(undefined, inStoreZone(c.startsAt)) : 'Immediately'}{' – '}{c.expiresAt ? new Date(c.expiresAt).toLocaleDateString(undefined, inStoreZone(c.expiresAt)) : 'No end date'}
         </span>
       ),
     },

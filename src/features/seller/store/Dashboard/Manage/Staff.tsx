@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect, useCallback } from 'react';
 import { Users, Plus, Check, X, ShieldCheck, KeyRound, Trash2 } from 'lucide-react';
 import { useUrlTab } from '@/hooks/useUrlTab';
@@ -120,7 +121,7 @@ export default function StaffPage({ embedded = false }: { embedded?: boolean } =
                 <div key={a._id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-3">
                   <div className="min-w-0">
                     <p className="text-[12.5px] pointer-coarse:text-[15px] font-semibold text-charcoal sm:truncate">{a.summary}</p>
-                    <p className="text-[11px] pointer-coarse:text-[13px] text-slate">Requested by {a.requestedByName ?? 'a staff member'} · {new Date(a.createdAt).toLocaleString()}</p>
+                    <p className="text-[11px] pointer-coarse:text-[13px] text-slate">Requested by {a.requestedByName ?? 'a staff member'} · {new Date(a.createdAt).toLocaleString(undefined, inStoreZone(a.createdAt))}</p>
                   </div>
                   <div className="flex items-center justify-between gap-2 shrink-0 sm:justify-end">
                     <Button size="xs" variant="outline" icon={<X size={12} />} onClick={() => handleReject(a._id)} loading={approvalBusy === a._id}>Reject</Button>

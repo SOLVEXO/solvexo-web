@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { PageJump } from '@/components/comman/ui/Pagination';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -172,7 +173,7 @@ export default function ContactMessages() {
                   <div className="min-w-0">
                     <p className="text-[13.5px] font-semibold text-charcoal m-0">{who(m)}{m.status === 'new' && <span className="ml-2 text-[10px] font-bold uppercase text-brand-orange">New</span>}</p>
                     {m.status === 'spam' && <p className="m-0 text-[11px] font-semibold uppercase text-error">Spam: {m.spamReason === 'links' ? 'too many links' : m.spamReason === 'honeypot' ? 'a robot filled the hidden field' : 'looks like spam'}</p>}
-                    <p className="text-[12px] text-slate m-0">{[m.formName, m.email, m.phone, new Date(m.createdAt).toLocaleString()].filter(Boolean).join(' · ')}</p>
+                    <p className="text-[12px] text-slate m-0">{[m.formName, m.email, m.phone, new Date(m.createdAt).toLocaleString(undefined, inStoreZone(m.createdAt))].filter(Boolean).join(' · ')}</p>
                   </div>
                   <div className="flex items-center gap-1">
                     {m.email ? <button type="button" onClick={() => startReply(m)} aria-expanded={replyingId === m._id} className="px-2.5 py-1.5 rounded-md text-[12px] font-medium text-charcoal bg-cream border border-bone cursor-pointer flex items-center gap-1"><Mail size={12} /> Reply</button> : <span className="px-2 text-[11px] text-slate">No email: contact by phone</span>}
@@ -207,7 +208,7 @@ export default function ContactMessages() {
                 )}
                 {(m.replies ?? []).map((r, i) => (
                   <div key={i} className="ml-4 pl-3 border-l-2 border-brand-orange/50">
-                    <p className="text-[11px] text-slate m-0">You replied · {new Date(r.sentAt).toLocaleString()}{r.sentBy ? ` · ${r.sentBy}` : ''}</p>
+                    <p className="text-[11px] text-slate m-0">You replied · {new Date(r.sentAt).toLocaleString(undefined, inStoreZone(r.sentAt))}{r.sentBy ? ` · ${r.sentBy}` : ''}</p>
                     <p className="text-[13px] text-charcoal m-0 whitespace-pre-line">{r.message}</p>
                   </div>
                 ))}

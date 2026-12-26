@@ -67,18 +67,33 @@ export function fmt2(amount: number): string {
   return amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+/** The seller's "Price format" store setting. */
+export type PriceFormat = 'symbol' | 'code' | 'symbol_code';
+
+// Set while one store is on screen (seller workspace), so its amounts print the way the store writes prices.
+let priceFormat: PriceFormat = 'symbol';
+export function setPriceFormat(next: PriceFormat | null | undefined) { priceFormat = next === 'code' || next === 'symbol_code' ? next : 'symbol'; }
+
+/** Puts the currency mark around an already formatted number, in the chosen price format. */
+export function markAmount(body: string, code?: string | null, format: PriceFormat = priceFormat): string {
+  const upper = String(code ?? '').toUpperCase();
+  const symbol = currencySymbol(code);
+  if (!upper || format === 'symbol') return `${symbol} ${body}`;
+  if (format === 'code') return `${upper} ${body}`;
+  return symbol === upper ? `${upper} ${body}` : `${symbol} ${body} ${upper}`;
+}
+
 /** Symbol + amount at the currency's own precision ("$52.50", "AED 36.00", "Rs 8,900", "€16.99"):
  *  letter-only symbols get a space, zero-decimal currencies (PKR) never show ".00". */
 export function formatAmount(amount: number, code?: string | null): string {
-  const symbol = currencySymbol(code);
   const d = getCurrencyDecimals(code);
   const n = amount.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
-  return `${symbol} ${n}`;
+  return markAmount(n, code);
 }
 
 /** Formats an amount with the correct symbol for a given currency code. */
 export function formatMoney(amount: number, code?: string | null): string {
-  return `${currencySymbol(code)} ${amount.toLocaleString()}`;
+  return markAmount(amount.toLocaleString(), code);
 }
 
 /** Same abbreviation style as the admin analytics `formatCurrency` helper

@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { clsx } from 'clsx';
 import { RefreshCw, Landmark } from 'lucide-react';
@@ -12,7 +13,7 @@ import {
 } from '@/api/services/stripeConnect';
 
 const money = (amount: number, currency: string) => new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : '—');
+const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, inStoreZone(iso)) : '—');
 
 const PAYOUT_STATUS: Record<string, { color: BadgeColor; label: string }> = {
   paid: { color: 'green', label: 'Paid' },

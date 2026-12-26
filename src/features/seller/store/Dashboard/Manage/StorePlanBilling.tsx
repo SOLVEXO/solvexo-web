@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useEffect, useState, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
 import {
   Check, Users, Package, MonitorSmartphone, AlertTriangle, Clock, CreditCard,
@@ -91,7 +92,7 @@ function TransactionFeesCard({ storeId }: { storeId: string }) {
               </p>
             </div>
             <p className="text-[11px] text-slate">
-              Next bill: {accrued ? new Date(accrued.nextBillingDate).toLocaleDateString() : '—'}
+              Next bill: {accrued ? new Date(accrued.nextBillingDate).toLocaleDateString(undefined, inStoreZone(accrued.nextBillingDate)) : '—'}
               {accrued && ` (totals under ${accrued.minimumBillableUSD.toFixed(2)} roll into the next month)`}
             </p>
           </div>
@@ -413,7 +414,7 @@ export default function StorePlanBilling({ embedded = false }: { embedded?: bool
                   ? 'Choose a plan below to keep selling'
                   : (<>
                     {current.amountUSD > 0 ? `${priceOnly(current.amountUSD, local)}/${current.billingInterval === 'yearly' ? 'yr' : 'mo'} · ` : ''}
-                    {isCancelPending ? 'Ends' : 'Renews'} {new Date(isCancelPending ? current.currentPeriodEnd : current.nextBillingDate).toLocaleDateString()}
+                    {isCancelPending ? 'Ends' : 'Renews'} {new Date(isCancelPending ? current.currentPeriodEnd : current.nextBillingDate).toLocaleDateString(undefined, inStoreZone(isCancelPending ? current.currentPeriodEnd : current.nextBillingDate))}
                   </>)}
               </>
             )}
@@ -571,7 +572,7 @@ export default function StorePlanBilling({ embedded = false }: { embedded?: bool
               </div>
               <div className="flex justify-between text-[12.5px]">
                 <span className="text-slate">Starts on</span>
-                <span className="text-charcoal font-medium">{preview.effectiveAt ? new Date(preview.effectiveAt).toLocaleDateString() : 'next renewal'}</span>
+                <span className="text-charcoal font-medium">{preview.effectiveAt ? new Date(preview.effectiveAt).toLocaleDateString(undefined, inStoreZone(preview.effectiveAt)) : 'next renewal'}</span>
               </div>
               <p className="text-[11.5px] text-slate pt-[6px] mt-[2px] border-t border-bone">
                 Nothing is charged or refunded today. You keep {preview.currentPlanName} until then — plans are billed in advance.

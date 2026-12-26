@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useEffect, useState } from 'react';
 import { MapPin, Monitor, ExternalLink, Clock } from 'lucide-react';
 import { Modal } from './Modal';
@@ -70,7 +71,7 @@ function formatWhen(iso: string, timeZone?: string | null): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
   const opts: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
-  try { return d.toLocaleString('en-US', timeZone ? { ...opts, timeZone } : opts); } catch { return d.toLocaleString('en-US', opts); }
+  try { return d.toLocaleString('en-US', timeZone ? { ...opts, timeZone } : opts); } catch { return d.toLocaleString('en-US', inStoreZone(d, opts)); }
 }
 
 function isDiffMetadata(metadata: Record<string, any>): metadata is { changes: { field: string; before: unknown; after: unknown }[] } {

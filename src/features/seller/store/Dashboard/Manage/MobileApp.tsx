@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import QRCode from 'qrcode';
@@ -16,7 +17,7 @@ import {
 import { apiGetPosAppInfo } from '@/api/services/store';
 import { apiGetStorePlatformPlan } from '@/api/services/platformPlans';
 import { GOOGLE_PLAY_URL, AppleGlyph, GooglePlayGlyph, AndroidGlyph } from '@/components/comman/ui/AppPromoParts';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 
 // ── Two completely separate mobile-app products a seller can get, both
 // reachable only from this page — deliberately NOT sharing any
@@ -38,7 +39,7 @@ import { currencySymbol } from '@/utils/currency';
 // not just the day.
 function formatStageTimestamp(iso: string): string {
   const d = new Date(iso);
-  return `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+  return `${d.toLocaleDateString(undefined, inStoreZone(d, { day: 'numeric', month: 'short' }))}, ${d.toLocaleTimeString(undefined, inStoreZone(d, { hour: 'numeric', minute: '2-digit' }))}`;
 }
 
 const RESOLVED_STATUSES = new Set(['not_requested', 'published', 'rejected']);
@@ -108,9 +109,9 @@ function PlatformPayFlow({ label, priceLabel, onCreateIntent, onConfirm }: {
       <div className="max-w-[400px]">
         <div className="rounded-lg border border-bone bg-white px-3 py-2.5 mb-2.5 flex items-center justify-between gap-3">
           <span className="text-[11.5px] font-semibold text-charcoal">{priceLabel}</span>
-          <span className="text-[14px] font-bold text-charcoal shrink-0">{currencySymbol(currency)}{' '}{(amount ?? 0).toFixed(2)}</span>
+          <span className="text-[14px] font-bold text-charcoal shrink-0">{markAmount((amount ?? 0).toFixed(2), currency)}</span>
         </div>
-        <StripeCardSetup intent="payment" clientSecret={clientSecret} submitLabel={`Pay ${currencySymbol(currency)} ${(amount ?? 0).toFixed(2)}`} footnote="Secured by Stripe — your card is charged right away" onConfirmed={handleConfirmed} />
+        <StripeCardSetup intent="payment" clientSecret={clientSecret} submitLabel={`Pay ${markAmount((amount ?? 0).toFixed(2), currency)}`} footnote="Secured by Stripe — your card is charged right away" onConfirmed={handleConfirmed} />
         {paying && <p className="mt-2 text-[11.5px] text-slate">Confirming your payment…</p>}
         {error && <p className="mt-2 text-[12px] text-error">{error}</p>}
       </div>

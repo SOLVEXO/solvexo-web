@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import client from '@/api/client';
 
 /** Shared types and formatting for the Accounting screens (amounts arrive in integer minor units of the base currency). */
@@ -55,7 +56,7 @@ export function toMinor(input: string, exponent: number): number | null {
 }
 
 export const dayIso = (d: Date) => d.toISOString().slice(0, 10);
-export const shortDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '—');
+export const shortDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString(undefined, inStoreZone(d)) : '—');
 export const isBalanceSheet = (t: AccountType) => t === 'asset' || t === 'liability' || t === 'equity';
 export const isDebitNormal = (t: AccountType) => t === 'asset' || t === 'expense';
 

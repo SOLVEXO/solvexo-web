@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClipboardCheck } from 'lucide-react';
@@ -78,7 +79,7 @@ export default function StockCountsTab() {
             >
               <div className="min-w-0">
                 <p className="text-[13px] pointer-coarse:text-[15px] font-semibold text-charcoal sm:truncate">
-                  Count started {new Date(c.startedAt).toLocaleDateString()} · {c.items.length} SKU{c.items.length !== 1 ? 's' : ''}
+                  Count started {new Date(c.startedAt).toLocaleDateString(undefined, inStoreZone(c.startedAt))} · {c.items.length} SKU{c.items.length !== 1 ? 's' : ''}
                 </p>
                 <p className="text-[11px] pointer-coarse:text-[13px] text-slate">
                   {c.items.filter(i => i.countedQty != null).length} of {c.items.length} counted

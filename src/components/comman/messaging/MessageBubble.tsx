@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useRef, useState, memo } from 'react';
 import { clsx } from 'clsx';
 import {
@@ -339,7 +340,7 @@ export const MessageBubble = memo(function MessageBubble({
   const [confirmDelete, setConfirmDelete] = useState(false);
   // a shared product's price is stored in the store's own currency: show it that way, never with a hard-coded $
   const storeCurrency = useStoreWorkspaceOptional()?.store?.baseCurrency ?? 'USD';
-  const time = new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const time = new Date(message.createdAt).toLocaleTimeString([], inStoreZone(message.createdAt, { hour: '2-digit', minute: '2-digit' }));
 
   const bubbleRadius = own
     ? isLastInGroup ? 'rounded-[18px] rounded-br-[4px]' : 'rounded-[18px]'

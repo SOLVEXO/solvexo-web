@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import {
@@ -9,7 +10,7 @@ import { useStoreDocumentTitle } from '@/hooks/store/useStoreDocumentTitle';
 import { apiGetMyProductById } from '@/api/services/product';
 import { getCachedProducts, type ProductEntry } from './_cache';
 import { SkeletonBox } from '@/components/comman/ui';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 // A phone puts the page's primary action in a bar pinned above the store tab
@@ -21,7 +22,7 @@ const actionBarClass =
 
 function formatDate(iso: string) {
   if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('en-PK', inStoreZone(iso, { day: 'numeric', month: 'short', year: 'numeric' }));
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -225,9 +226,9 @@ export default function StoreProductDetail() {
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-[24px] font-bold text-brand-orange">{currencySymbol(store?.baseCurrency)}{' '}{v.price.toLocaleString()}</p>
+                  <p className="text-[24px] font-bold text-brand-orange">{markAmount(v.price.toLocaleString(), store?.baseCurrency)}</p>
                   {v.compareAtPrice != null && (
-                    <p className="text-[12px] text-slate line-through mt-0.5">{currencySymbol(store?.baseCurrency)}{' '}{v.compareAtPrice.toLocaleString()}</p>
+                    <p className="text-[12px] text-slate line-through mt-0.5">{markAmount(v.compareAtPrice.toLocaleString(), store?.baseCurrency)}</p>
                   )}
                   {discountPct !== null && (
                     <span className="inline-block text-[11px] font-bold text-[#1e7a3c] bg-[#e3f4ea] px-2 py-0.5 rounded-[5px] mt-1">{discountPct}% OFF</span>
@@ -292,11 +293,11 @@ export default function StoreProductDetail() {
             {/* Pricing */}
             <Card title="Pricing" icon={Tag}>
               <InfoRow label="Selling Price" value={
-                <span className="font-bold text-charcoal">{currencySymbol(store?.baseCurrency)}{' '}{v.price.toLocaleString()}</span>
+                <span className="font-bold text-charcoal">{markAmount(v.price.toLocaleString(), store?.baseCurrency)}</span>
               } />
               <InfoRow label="Compare At Price" value={
                 v.compareAtPrice != null
-                  ? <span className="line-through text-slate">{currencySymbol(store?.baseCurrency)}{' '}{v.compareAtPrice.toLocaleString()}</span>
+                  ? <span className="line-through text-slate">{markAmount(v.compareAtPrice.toLocaleString(), store?.baseCurrency)}</span>
                   : '—'
               } />
               {discountPct !== null && (

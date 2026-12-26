@@ -11,7 +11,7 @@ import { useShippingCarriers } from '@/hooks/shipping/useShippingCarriers';
 import { Button, SkeletonBox, EmptyState, Modal, Field, Input, Select, Toggle, ActionMenu, type ActionMenuItem } from '@/components/comman/ui';
 import { ConfirmDialog } from '@/features/seller/store/Dashboard/OnlineStore/builder/ConfirmDialog';
 import type { ShippingZone, ShippingCarrier, ShippingZoneType, ShippingRateType } from '@/api/services/shipping';
-import { currencySymbol, fmt2 } from '@/utils/currency';
+import { currencySymbol, fmt2, markAmount } from '@/utils/currency';
 import { COUNTRY_OPTIONS } from '@/utils/countries';
 import { useUrlKeepAliveTabs } from '@/hooks/useUrlKeepAliveTabs';
 import { BulkImportButton } from '@/components/comman/bulk-import/BulkImportButton';
@@ -311,7 +311,6 @@ function ZoneList({ storeId, zoneType, profileRef }: { storeId: string; zoneType
   const isPickup = zoneType === 'pickup';
   const noun = isPickup ? 'pickup location' : isLocal ? 'delivery area' : 'zone';
   const { store } = useStoreWorkspace();
-  const symbol = currencySymbol(store?.baseCurrency);
   const { zones, loading, error, refetch, update, remove } = useStoreShippingZones(storeId, zoneType, profileRef);
   const [formZone, setFormZone] = useState<ShippingZone | null | undefined>(undefined);
   const [formPrefill, setFormPrefill] = useState<{ country: string; province: string; regionName: string } | null>(null);
@@ -349,16 +348,16 @@ function ZoneList({ storeId, zoneType, profileRef }: { storeId: string; zoneType
                       {isPickup
                         ? (zone.estimatedDeliveryTime ? `Ready in ${zone.estimatedDeliveryTime}` : 'No ready time set')
                         : (zone.estimatedDeliveryTime ? `Est. delivery ${zone.estimatedDeliveryTime}` : 'No ETA set')}
-                      {zone.minOrderAmount != null && zone.minOrderAmount > 0 && ` · Min order ${symbol} ${fmt2(zone.minOrderAmount)}`}
+                      {zone.minOrderAmount != null && zone.minOrderAmount > 0 && ` · Min order ${markAmount(fmt2(zone.minOrderAmount), store?.baseCurrency)}`}
                       {zone.postalCodes && zone.postalCodes.length > 0 && ` · ${zone.postalCodes.length} postcode${zone.postalCodes.length === 1 ? '' : 's'}`}
-                      {zone.freeShippingThreshold != null && ` · Free over ${symbol} ${fmt2(zone.freeShippingThreshold)}`}
+                      {zone.freeShippingThreshold != null && ` · Free over ${markAmount(fmt2(zone.freeShippingThreshold), store?.baseCurrency)}`}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-sm font-bold text-brand-orange">
                       {isPickup ? 'Free'
                         : zone.rateType === 'weight' || zone.rateType === 'price' ? `By ${zone.rateType} · ${zone.rateTiers?.length ?? 0} tiers`
-                        : `${symbol} ${fmt2(zone.shippingPrice)}`}
+                        : `${markAmount(fmt2(zone.shippingPrice), store?.baseCurrency)}`}
                     </span>
                     <span className={`px-2.5 py-[3px] rounded-[5px] text-[11px] font-semibold ${zone.status === 'active' ? 'bg-[#e3f4ea] text-[#1e7a3c]' : 'bg-bone text-slate'}`}>
                       {zone.status === 'active' ? 'Active' : 'Inactive'}

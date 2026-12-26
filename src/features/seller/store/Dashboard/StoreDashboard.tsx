@@ -37,7 +37,7 @@ import { CodProtectionCard } from './CodProtectionCard';
 import { can, isStaffSession } from '@/hooks/auth/useCan';
 import { getStoreLiveUrl } from '@/utils/storefrontUrl';
 import { formatNumber, formatBucketLabel } from '@/components/comman/analytics/format';
-import { formatMoneyCompact, currencySymbol } from '@/utils/currency';
+import { formatMoneyCompact, currencySymbol, markAmount } from '@/utils/currency';
 import { SetupGuideCard } from './SetupGuideCard';
 import { TrafficSetupCard } from './TrafficSetupCard';
 import { DashboardVerificationBanner } from './verification/VerificationBanner';
@@ -1059,7 +1059,7 @@ export default function StoreDashboard() {
             subtitle={revenueOverviewLoading ? 'Loading…' : REVENUE_RANGE_OPTIONS.find(o => o.value === range)?.label}
             height={300} loading={revenueOverviewLoading}
             valuePrefix={currencySymbol(currency)}
-            yTickFormatter={v => v >= 1000 ? `${currencySymbol(currency)} ${(v / 1000).toFixed(0)}k` : `${currencySymbol(currency)} ${v}`}
+            yTickFormatter={v => v >= 1000 ? `${markAmount((v / 1000).toFixed(0), currency)}k` : `${markAmount(String(v), currency)}`}
           />
         );
       }

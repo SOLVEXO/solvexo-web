@@ -5,7 +5,7 @@ import { apiGetCodStats, type CodStats } from '@/api/services/codProtection';
 import { errorMessage } from '@/api/errorMessage';
 import { SkeletonBox } from '@/components/comman/ui';
 import { AnalyticsErrorState } from '@/components/comman/analytics/AnalyticsErrorState';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 
 const DAYS: Record<string, number> = { '7d': 7, '30d': 30, '90d': 90, '6m': 182, '12m': 365 };
 const pct = (v: number | null) => (v == null ? '—' : `${Math.round(v * 100)}%`);
@@ -42,7 +42,7 @@ export function CodProtectionCard({ storeId, range }: { storeId: string; range: 
             <dl className="m-0 flex flex-col gap-3 text-[12.5px]">
               <div className="flex justify-between"><dt className="text-graphite">Confirmed by customers</dt><dd className="m-0 font-semibold text-charcoal">{pct(data.confirmationRate)}<span className="ml-1 font-normal text-slate">({data.confirmed} of {data.confirmed + data.cancelled + data.expired})</span></dd></div>
               <div className="flex justify-between"><dt className="text-graphite">Parcels returned (RTO)</dt><dd className="m-0 font-semibold text-charcoal">{pct(data.rtoRate)}<span className="ml-1 font-normal text-slate">({data.rtoOrders} of {data.bookedOrders})</span></dd></div>
-              <div className="flex justify-between"><dt className="text-graphite">Saved (never shipped)</dt><dd className="m-0 font-semibold text-charcoal">{currencySymbol(data.currency)} {data.savedAmount.toLocaleString()}</dd></div>
+              <div className="flex justify-between"><dt className="text-graphite">Saved (never shipped)</dt><dd className="m-0 font-semibold text-charcoal">{markAmount(data.savedAmount.toLocaleString(), data.currency)}</dd></div>
               {data.awaiting > 0 && <p role="status" className="m-0 text-xs text-slate">{data.awaiting} order(s) are waiting for the customer to confirm.</p>}
             </dl>
           )}

@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { isStaffSession } from '@/hooks/auth/useCan';
 import { useCallback, useEffect, useState } from 'react';
 import { clsx } from 'clsx';
@@ -10,7 +11,7 @@ import { Badge } from '@/components/comman/ui/Badge';
 import type { BadgeColor } from '@/types';
 import { MetricCard } from '@/components/comman/ui/MetricCard';
 import { SkeletonBox, Table, type TableColumn, Select } from '@/components/comman/ui';
-import { currencySymbol, fmt2 } from '@/utils/currency';
+import { fmt2, markAmount } from '@/utils/currency';
 import { useToast } from '@/contexts/ToastContext';
 import { StripeMoneySection } from './StripeMoneySection';
 import { PayoutHoldNotice } from '../../verification/PayoutHoldNotice';
@@ -61,7 +62,7 @@ const PAYOUT_STATUS_COLOR: Record<PayoutStatus, BadgeColor> = {
 // — never summed across a seller's separate PKR/USD wallets into one
 // misleading number (see FinanceDashboard.wallets, StoreFinance's wallet
 // selector).
-function fmt(n: number, currency?: string | null) { return `${currencySymbol(currency)} ${fmt2(n)}`; }
+function fmt(n: number, currency?: string | null) { return `${markAmount(fmt2(n), currency)}`; }
 
 // ── Payout method modal (add or edit) ────────────────────────────────────────
 function PayoutMethodModal({
@@ -296,8 +297,8 @@ function PayoutDetailModal({ onClose, storeId, payoutId }: { onClose: () => void
             ['Status', payout.status ? payout.status[0].toUpperCase() + payout.status.slice(1) : '—'],
             ['Method', payout.payoutMethodSnapshot ? `${METHOD_LABEL[payout.payoutMethodSnapshot.type as PayoutMethodType] ?? payout.payoutMethodSnapshot.type}${payout.payoutMethodSnapshot.accountLast4 ? ` ••${payout.payoutMethodSnapshot.accountLast4}` : ''}` : '—'],
             ['Type', payout.railType === 'stripe_connect' ? 'Automatic (Stripe Connect)' : 'Manual'],
-            ['Requested', new Date(payout.createdAt).toLocaleString()],
-            ['Processed', payout.processedAt ? new Date(payout.processedAt).toLocaleString() : '—'],
+            ['Requested', new Date(payout.createdAt).toLocaleString(undefined, inStoreZone(payout.createdAt))],
+            ['Processed', payout.processedAt ? new Date(payout.processedAt).toLocaleString(undefined, inStoreZone(payout.processedAt)) : '—'],
             ['Notes', payout.notes ?? '—'],
             ...(payout.stripeTransferId ? [['Stripe Transfer', payout.stripeTransferId]] : []),
             ...(payout.failureReason ? [['Failure reason', payout.failureReason]] : []),
@@ -352,7 +353,7 @@ export function StoreFinance() {
   const stripeConnectActive = connectStatus?.status === 'active';
 
   const transactionColumns: TableColumn<Transaction>[] = [
-    { key: 'createdAt', header: 'Date', render: t => <span className="text-slate whitespace-nowrap">{new Date(t.createdAt).toLocaleDateString()}</span> },
+    { key: 'createdAt', header: 'Date', render: t => <span className="text-slate whitespace-nowrap">{new Date(t.createdAt).toLocaleDateString(undefined, inStoreZone(t.createdAt))}</span> },
     { key: 'description', header: 'Description', render: t => <span className="text-graphite">{t.description}</span> },
     {
       key: 'type', header: 'Type',
@@ -369,7 +370,7 @@ export function StoreFinance() {
       render: t => {
         if (t.type === 'sale' && t.status === 'pending') {
           const clears = new Date(new Date(t.createdAt).getTime() + (t.metadata?.clearingDays ?? 3) * 86_400_000);
-          return <span className="text-[11.5px] text-warning whitespace-nowrap">Clears {clears.toLocaleDateString()}</span>;
+          return <span className="text-[11.5px] text-warning whitespace-nowrap">Clears {clears.toLocaleDateString(undefined, inStoreZone(clears))}</span>;
         }
         if (t.type === 'sale' && t.metadata?.settledDirectly) return <span className="text-[11.5px] text-slate whitespace-nowrap">Paid to you directly</span>;
         if (t.type === 'fee' && t.metadata?.billing?.status === 'pending_invoice') return <span className="text-[11.5px] text-slate whitespace-nowrap">Billed monthly</span>;
@@ -642,7 +643,7 @@ export function StoreFinance() {
               <span className="text-[11px] text-slate">Pending: <span className="text-white font-medium">{fmt(activeWallet.pendingBalance, activeWallet.currency)}</span></span>
               {activeWallet.nextPayout.scheduledAt && (
                 <span className="text-[11px] text-brand-orange font-medium">
-                  Next Payout: {new Date(activeWallet.nextPayout.scheduledAt).toLocaleDateString()}
+                  Next Payout: {new Date(activeWallet.nextPayout.scheduledAt).toLocaleDateString(undefined, inStoreZone(activeWallet.nextPayout.scheduledAt))}
                 </span>
               )}
               {activeWallet.nextPayout.method && (
@@ -796,7 +797,7 @@ export function StoreFinance() {
                     ['Frequency', schedule.frequency ? schedule.frequency[0].toUpperCase() + schedule.frequency.slice(1) : '—'],
                     ['Status', schedule.isEnabled ? 'Enabled' : 'Disabled'],
                     ['Minimum', fmt(schedule.minimumAmount, schedule.currency)],
-                    ['Next Payout', schedule.nextPayoutAt ? new Date(schedule.nextPayoutAt).toLocaleDateString() : '—'],
+                    ['Next Payout', schedule.nextPayoutAt ? new Date(schedule.nextPayoutAt).toLocaleDateString(undefined, inStoreZone(schedule.nextPayoutAt)) : '—'],
                   ].map(([label, val]) => (
                     <div key={label} className="flex justify-between items-center">
                       <span className="text-xs text-slate">{label}</span>

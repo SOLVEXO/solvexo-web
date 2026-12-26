@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { Modal, Button } from '@/components/comman/ui';
 
 export interface VersionRow { _id: string; publishedAt: string }
@@ -34,8 +35,8 @@ export function VersionHistoryModal<T extends VersionRow>({
           {versions.map((v, i) => (
             <div key={v._id} className="flex items-center justify-between gap-3 border border-bone rounded-lg px-3 py-2.5">
               <div>
-                <p className="text-[12.5px] font-semibold text-charcoal">{i === 0 ? 'Current published version' : `Published ${new Date(v.publishedAt).toLocaleString()}`}</p>
-                {i === 0 && <p className="text-[11px] text-slate">{new Date(v.publishedAt).toLocaleString()}</p>}
+                <p className="text-[12.5px] font-semibold text-charcoal">{i === 0 ? 'Current published version' : `Published ${new Date(v.publishedAt).toLocaleString(undefined, inStoreZone(v.publishedAt))}`}</p>
+                {i === 0 && <p className="text-[11px] text-slate">{new Date(v.publishedAt).toLocaleString(undefined, inStoreZone(v.publishedAt))}</p>}
               </div>
               {i !== 0 && (
                 <Button size="xs" variant="outline" loading={restoringId === v._id} onClick={() => onRestore(v._id)}>

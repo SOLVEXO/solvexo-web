@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import { apiBookingJob, apiBookingJobPhotoRemove, apiBookingJobPhotoUpload, apiBookingJobStatus, type BookingRow, type JobView } from '@/api/services/bookings';
@@ -66,7 +67,7 @@ export function JobModal({ storeId, booking, onClose, onChanged }: { storeId: st
               </ul>
             )}
           </div>
-          <p className="m-0">{job.signOff ? 'Customer signed off: ' + job.signOff.name + ' (' + new Date(job.signOff.at).toLocaleString() + ')' : 'The customer can sign off after the job is done, from their booking link.'}</p>
+          <p className="m-0">{job.signOff ? 'Customer signed off: ' + job.signOff.name + ' (' + new Date(job.signOff.at).toLocaleString(undefined, inStoreZone(job.signOff.at)) + ')' : 'The customer can sign off after the job is done, from their booking link.'}</p>
         </div>
       )}
     </Modal>

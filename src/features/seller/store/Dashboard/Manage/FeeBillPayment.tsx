@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { Button, Modal } from '@/components/comman/ui';
 import { apiReportFeeBillPaid, type FeePayTo, type TransactionFeeBill } from '@/api/services/platformPlans';
@@ -36,7 +37,7 @@ export function FeeBillPayment({ storeId, bill, payTo, onReported }: { storeId: 
   return (
     <div className="basis-full w-full mt-1 rounded-lg bg-warning-bg/60 border border-warning/20 px-3.5 py-3 flex flex-col gap-2">
       <p className="text-[12px] text-warning font-semibold">
-        No card on file. Please send ${total.toFixed(2)}{bill.dueAt ? ` by ${new Date(bill.dueAt).toLocaleDateString()}` : ''} by bank transfer.
+        No card on file. Please send ${total.toFixed(2)}{bill.dueAt ? ` by ${new Date(bill.dueAt).toLocaleDateString(undefined, inStoreZone(bill.dueAt))}` : ''} by bank transfer.
       </p>
       {rows.length > 0 ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[12px] m-0">
@@ -54,7 +55,7 @@ export function FeeBillPayment({ storeId, bill, payTo, onReported }: { storeId: 
 
       {bill.sellerReportedPaidAt ? (
         <p className="text-[12px] text-success">
-          You told us on {new Date(bill.sellerReportedPaidAt).toLocaleDateString()} that you paid. We will mark this bill paid once we see the money.
+          You told us on {new Date(bill.sellerReportedPaidAt).toLocaleDateString(undefined, inStoreZone(bill.sellerReportedPaidAt))} that you paid. We will mark this bill paid once we see the money.
         </p>
       ) : (
         <div>

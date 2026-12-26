@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useEffect, useState } from 'react';
 import { Package, Pause, Play, SkipForward } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -9,7 +10,7 @@ import type { BadgeColor } from '@/types';
 import { apiGetContract, type ContractDetail, type ContractLine, type ContractRow, type ContractStatus, type PlanUnit } from '@/api/services/sellingPlans';
 
 export const STATUS_COLOR: Record<ContractStatus, BadgeColor> = { active: 'green', paused: 'yellow', cancelled: 'gray', completed: 'blue' };
-export const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '—');
+export const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, inStoreZone(iso, { dateStyle: 'medium' })) : '—');
 export const every = (t: { unit: PlanUnit; count: number }) => `Every ${t.count === 1 ? '' : `${t.count} `}${t.unit}${t.count === 1 ? '' : 's'}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const money = (n: number | null | undefined, code?: string) => (n == null ? '—' : formatMoney(Math.round(n * 100) / 100, code));

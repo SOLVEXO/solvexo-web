@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { apiGetSellerPersonalization } from '@/api/services/store';
 import { Lock } from 'lucide-react';
@@ -230,7 +231,7 @@ function MembersList({ storeId }: { storeId: string }) {
     { key: 'c', header: 'Customer', render: (s) => <div><div className="font-medium text-carbon">{s.customerName ?? 'Customer'}</div><div className="text-[11px] text-slate">{s.customerEmail ?? ''}</div></div> },
     { key: 'p', header: 'Plan', render: (s) => s.planName },
     { key: 's', header: 'Status', render: (s) => <div className="flex flex-wrap gap-1"><StatusBadge status={s.status} size="sm" />{s.awaitingFirstPayment && <Badge color="orange" size="sm">Awaiting first payment</Badge>}</div> },
-    { key: 'e', header: 'Period ends', render: (s) => (s.currentPeriodEnd ? new Date(s.currentPeriodEnd).toLocaleDateString() : '—') },
+    { key: 'e', header: 'Period ends', render: (s) => (s.currentPeriodEnd ? new Date(s.currentPeriodEnd).toLocaleDateString(undefined, inStoreZone(s.currentPeriodEnd)) : '—') },
     { key: 'a', header: '', align: 'right', render: (s) => (!canEdit ? null : (
       <div className="flex justify-end gap-1.5">
         {['trialing', 'active', 'past_due'].includes(s.status) && <Button size="xs" variant="outline" onClick={() => void act(s._id, 'mark-paid')}>Mark paid</Button>}
@@ -355,7 +356,7 @@ function DeliveryLog({ base }: { base: string }) {
   const [outcome, setOutcome] = useState('');
   const { rows, total, page, setPage, loading, error, reload } = usePaged<LogRow>(`${base}/delivery-log`, outcome ? { outcome } : {});
   const columns: TableColumn<LogRow>[] = [
-    { key: 'at', header: 'When', render: (l) => new Date(l.at).toLocaleString() },
+    { key: 'at', header: 'When', render: (l) => new Date(l.at).toLocaleString(undefined, inStoreZone(l.at)) },
     { key: 'o', header: 'Result', render: (l) => <div className="flex gap-1"><Badge color={l.outcome === 'ok' ? 'green' : l.outcome === 'denied' ? 'yellow' : 'red'} size="sm">{l.outcome === 'ok' ? 'Delivered' : l.outcome === 'denied' ? 'Denied' : 'Failed'}</Badge>{l.flagged && <Badge color="red" size="sm">Flagged</Badge>}</div> },
     { key: 'r', header: 'Reason', render: (l) => (l.reason ? String(l.reason).replace(/_/g, ' ') : '—') },
     { key: 'ip', header: 'IP', render: (l) => l.ip },

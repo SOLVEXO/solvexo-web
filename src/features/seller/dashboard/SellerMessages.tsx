@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Pin, PinOff, Bell, BellOff, Archive, ArchiveRestore, Ban, Flag, Trash2, Package, Settings2 } from 'lucide-react';
@@ -33,7 +34,7 @@ function toEntry(c: Conversation, online: Record<string, boolean>, typingIds: Se
     image:       c.buyer?.profileImage,
     preview:     c.lastMessage ? (c.lastMessage.type === 'text' ? (c.lastMessage.text ?? '') : (TYPE_PREVIEW[c.lastMessage.type] ?? 'Message')) : 'No messages yet',
     previewType: c.lastMessage?.type,
-    time:        c.lastMessage ? new Date(c.lastMessage.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+    time:        c.lastMessage ? new Date(c.lastMessage.sentAt).toLocaleTimeString([], inStoreZone(c.lastMessage.sentAt, { hour: '2-digit', minute: '2-digit' })) : '',
     unread:      c.sellerUnread,
     pinned:      c.isPinned,
     muted:       c.isMuted,

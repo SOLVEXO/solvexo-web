@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, FileText, Trash2, Eye, EyeOff, Loader2, CalendarClock, MessageSquare, Check, Ban, ChevronDown } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -277,7 +278,7 @@ export function BlogTab({ storeId }: { storeId: string }) {
                 )}
                 {selected.status === 'scheduled' && selected.scheduledAt && (
                   <span className="text-[11.5px] text-slate">
-                    Publishing {new Date(selected.scheduledAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                    Publishing {new Date(selected.scheduledAt).toLocaleString('en-US', inStoreZone(selected.scheduledAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}
                   </span>
                 )}
                 <button onClick={() => handleTogglePublish()} disabled={saving} className="flex items-center gap-1.5 px-3 py-[7px] rounded-lg text-[12px] font-semibold border border-bone bg-white text-charcoal hover:bg-cream cursor-pointer">

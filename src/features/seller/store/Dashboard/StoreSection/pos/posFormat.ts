@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { errorMessage } from '@/api/errorMessage';
 
 export const PAGE_SIZE = 20;
@@ -13,8 +14,8 @@ export function money(amount: number | null | undefined, currency: string | null
   }
 }
 
-export const when = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString() : '-');
-export const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString() : '-');
+export const when = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString(undefined, inStoreZone(iso)) : '-');
+export const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString(undefined, inStoreZone(iso)) : '-');
 export const toDateInput = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** Words for the sale / shift / device statuses. */

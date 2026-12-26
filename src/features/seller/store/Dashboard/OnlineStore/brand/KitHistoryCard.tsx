@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { History, Loader2, RotateCcw } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
@@ -6,7 +7,7 @@ import { apiGetBrandKitHistory, apiRestoreBrandKit, type BrandKitHistoryEntry } 
 
 const when = (iso: string) => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(undefined, inStoreZone(d, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
 };
 
 function Swatch({ color, label }: { color: string | null | undefined; label: string }) {

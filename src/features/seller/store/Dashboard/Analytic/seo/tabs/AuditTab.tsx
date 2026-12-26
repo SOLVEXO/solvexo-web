@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { Play, History, AlertTriangle, Loader2 } from 'lucide-react';
 import { Card } from '@/components/comman/ui/Card';
 import { Button } from '@/components/comman/ui/Button';
@@ -62,7 +63,7 @@ export function AuditTab({ storeId, onNavigateTab }: AuditTabProps) {
             <div>
               <p className="text-[15px] font-bold text-carbon mb-1">Latest Audit Score</p>
               <p className="text-[12px] text-slate">
-                {latest?.runAt ? `Run on ${new Date(latest.runAt).toLocaleString()}` : 'Not run yet'}
+                {latest?.runAt ? `Run on ${new Date(latest.runAt).toLocaleString(undefined, inStoreZone(latest.runAt))}` : 'Not run yet'}
               </p>
               <p className="text-[12px] text-slate mt-1">
                 Checklist completion: {latest?.checklistCompletionPercent ?? 0}%
@@ -95,7 +96,7 @@ export function AuditTab({ storeId, onNavigateTab }: AuditTabProps) {
           <div className="flex flex-col gap-2">
             {(history?.items ?? []).map(item => (
               <div key={item._id} className="flex items-center justify-between py-2 border-b border-[#f0eee6] last:border-b-0">
-                <span className="text-[12px] text-slate">{new Date(item.runAt).toLocaleString()}</span>
+                <span className="text-[12px] text-slate">{new Date(item.runAt).toLocaleString(undefined, inStoreZone(item.runAt))}</span>
                 <span className="text-[13px] font-semibold text-carbon">{item.score}/100</span>
               </div>
             ))}

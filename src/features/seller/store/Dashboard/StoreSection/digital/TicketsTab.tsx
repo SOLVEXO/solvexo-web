@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import client from '@/api/client';
 import { errorMessage } from '@/api/errorMessage';
@@ -92,7 +93,7 @@ export function TicketsTab({ storeId }: { storeId: string }) {
           {last && (
             <div role="status" className="mt-3 rounded-xl border border-bone p-3">
               <p className={`m-0 text-[15px] font-semibold ${MESSAGE[last.result].tone}`}>{MESSAGE[last.result].text}</p>
-              {last.ticket && <p className="m-0 mt-1 text-[12.5px] text-slate">{last.ticket.productName} · Ticket {last.ticket.seq}{last.ticket.holder ? ` · ${last.ticket.holder}` : ''}{last.result === 'already_used' && last.ticket.usedAt ? ` · used ${new Date(last.ticket.usedAt).toLocaleString()}` : ''}</p>}
+              {last.ticket && <p className="m-0 mt-1 text-[12.5px] text-slate">{last.ticket.productName} · Ticket {last.ticket.seq}{last.ticket.holder ? ` · ${last.ticket.holder}` : ''}{last.result === 'already_used' && last.ticket.usedAt ? ` · used ${new Date(last.ticket.usedAt).toLocaleString(undefined, inStoreZone(last.ticket.usedAt))}` : ''}</p>}
               {last.result === 'ok' && last.ticket && <button type="button" onClick={() => void undo(last.ticket!.id)} className="mt-2 text-[12px] underline text-slate">Wrong ticket? Undo</button>}
             </div>
           )}

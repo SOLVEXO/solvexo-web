@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useRef, useState } from 'react';
 import { Lock } from 'lucide-react';
 import client from '@/api/client';
@@ -66,7 +67,7 @@ function Body({ storeId }: { storeId: string }) {
             {([['Google Merchant Center (XML)', d.urls.googleXml], ['Meta catalog (CSV)', d.urls.metaCsv], ['TikTok catalog (CSV)', d.urls.tiktokCsv]] as [string, string | undefined][]).filter((e): e is [string, string] => !!e[1]).map(([label, url]) => (
               <div key={label}><dt className="font-semibold text-carbon">{label}</dt><dd className="m-0 flex items-center gap-2 break-all font-mono text-xs">{url}<CopyIconButton value={url} /></dd></div>
             ))}
-            <div className="text-xs text-slate">{d.fetchCount > 0 ? `Read ${d.fetchCount} time(s), last ${new Date(d.lastFetchedAt ?? '').toLocaleString()}` : 'Not read yet'}</div>
+            <div className="text-xs text-slate">{d.fetchCount > 0 ? `Read ${d.fetchCount} time(s), last ${new Date(d.lastFetchedAt ?? '').toLocaleString(undefined, inStoreZone(d.lastFetchedAt ?? ''))}` : 'Not read yet'}</div>
             {manage && <div><Button size="xs" variant="outline" loading={busy === 'rotate'} onClick={() => void act('rotate', () => client.post(`/api/feeds/${storeId}/rotate`, {}), 'New address created. Update it in Google, Meta and TikTok.')}>Create a new address</Button></div>}
           </dl>
         )}

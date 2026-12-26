@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { Download, RefreshCw } from 'lucide-react';
 import client from '@/api/client';
@@ -104,7 +105,7 @@ function AppCard({ storeId, card, onEdit, onLog, onChanged }: { storeId: string;
         {c && (
           <div className="flex flex-col gap-1">
             <span className="break-all">{c.baseUrl}{c.database ? ` · ${c.database}` : ''}{c.company ? ` · ${c.company}` : ''}</span>
-            <span className="text-slate">{c.mode === 'summary' ? 'One entry per day' : 'One entry per transaction'} · key {c.secretHint}{c.lastSyncAt ? ` · last sync ${new Date(c.lastSyncAt).toLocaleString()}` : ''}</span>
+            <span className="text-slate">{c.mode === 'summary' ? 'One entry per day' : 'One entry per transaction'} · key {c.secretHint}{c.lastSyncAt ? ` · last sync ${new Date(c.lastSyncAt).toLocaleString(undefined, inStoreZone(c.lastSyncAt))}` : ''}</span>
             {c.lastCheck && <span className={c.lastCheck.ok ? 'text-slate' : 'text-error'} role={c.lastCheck.ok ? undefined : 'alert'}>{c.lastCheck.message}</span>}
             <span>{card.log.sent.toLocaleString()} sent{card.log.failed ? <>, <strong className="text-error">{card.log.failed.toLocaleString()} failed</strong></> : ''}</span>
           </div>

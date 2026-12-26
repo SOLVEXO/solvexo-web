@@ -28,7 +28,7 @@ import {
   apiExportDigitalProductsCsv,
   type InventoryProduct,
 } from '@/api/services/product';
-import { currencySymbol } from '@/utils/currency';
+import { currencySymbol, markAmount } from '@/utils/currency';
 import { ProductImportButton, ProductExportButton } from './ProductImportExport';
 import { can } from '@/hooks/auth/useCan';
 import { BulkActionsBar } from './BulkActionsBar';
@@ -259,7 +259,7 @@ export default function StoreProductList() {
       key: 'price', header: 'Price', align: 'right', sortable: true,
       render: p => (
         <span className="font-semibold text-charcoal">
-          {currencySymbol(store?.baseCurrency)}{' '}{p.price.toLocaleString()}
+          {markAmount(p.price.toLocaleString(), store?.baseCurrency)}
         </span>
       ),
     },

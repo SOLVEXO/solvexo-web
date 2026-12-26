@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { Table, type TableColumn, type TablePagination } from '@/components/comman/ui/Table';
@@ -20,7 +21,7 @@ export interface RedirectRowData {
 export function lastHitLabel(value?: string | null): string {
   if (!value) return 'Never';
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? 'Never' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  return Number.isNaN(d.getTime()) ? 'Never' : d.toLocaleDateString(undefined, inStoreZone(d, { year: 'numeric', month: 'short', day: 'numeric' }));
 }
 
 interface RedirectsTableProps {

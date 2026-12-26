@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { TrendingUp, PackageX, DollarSign } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import { Card, MetricCard, SkeletonBox, EmptyState } from '@/components/comman/ui';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 import { apiGetInventoryValuation, type InventoryValuationData } from '@/api/services/product';
 import { apiGetMovementReport, type MovementReport } from '@/api/services/inventoryOps';
 import { Button } from '@/components/comman/ui/Button';
@@ -16,7 +16,6 @@ export default function InventoryReports({ embedded = false }: { embedded?: bool
   const { storeId, store } = useStoreWorkspace();
   const [data, setData] = useState<InventoryValuationData | null>(null);
   const [loading, setLoading] = useState(true);
-  const symbol = currencySymbol(store?.baseCurrency);
   const [days, setDays] = useState(30);
   const [movement, setMovement] = useState<MovementReport | null>(null);
   const [movementLoading, setMovementLoading] = useState(true);
@@ -43,8 +42,8 @@ export default function InventoryReports({ embedded = false }: { embedded?: bool
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <MetricCard
             label="Inventory Value" icon={<DollarSign size={16} />} loading={loading}
-            value={data ? `${symbol} ${data.totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : '—'}
-            sub={data ? `${data.valuedSkuCount} of ${data.totalSkuCount} SKUs have a cost set${data.expiredUnits ? ` · ${symbol} ${(data.expiredValue ?? 0).toLocaleString()} of expired stock not counted` : ''}` : undefined}
+            value={data ? `${markAmount(data.totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 }), store?.baseCurrency)}` : '—'}
+            sub={data ? `${data.valuedSkuCount} of ${data.totalSkuCount} SKUs have a cost set${data.expiredUnits ? ` · ${markAmount((data.expiredValue ?? 0).toLocaleString(), store?.baseCurrency)} of expired stock not counted` : ''}` : undefined}
           />
           <MetricCard label="Dead Stock SKUs" icon={<PackageX size={16} />} loading={loading} value={data?.deadStock.length ?? 0} sub="0 sales in 90 days" />
           <MetricCard label="Top Movers Tracked" icon={<TrendingUp size={16} />} loading={loading} value={data?.topMovers.length ?? 0} sub="Last 30 days" />
@@ -72,9 +71,9 @@ export default function InventoryReports({ embedded = false }: { embedded?: bool
           ) : movement && (
             <div className="p-5 flex flex-col gap-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <MetricCard label="Expired stock" icon={<PackageX size={16} />} value={`${symbol} ${movement.expired.value.toLocaleString()}`} sub={`${movement.expired.units} units · ${movement.expired.lots} lots`} />
-                <MetricCard label="Expiring in 30 days" icon={<PackageX size={16} />} value={`${symbol} ${movement.expiringIn30Days.value.toLocaleString()}`} sub={`${movement.expiringIn30Days.units} units · ${movement.expiringIn30Days.lots} lots`} />
-                <MetricCard label="Supplier returns" icon={<DollarSign size={16} />} value={`${symbol} ${movement.supplierReturns.totalCredit.toLocaleString()}`} sub={`${movement.supplierReturns.count} returns · ${symbol} ${movement.supplierReturns.pendingCredit.toLocaleString()} credit pending`} />
+                <MetricCard label="Expired stock" icon={<PackageX size={16} />} value={`${markAmount(movement.expired.value.toLocaleString(), store?.baseCurrency)}`} sub={`${movement.expired.units} units · ${movement.expired.lots} lots`} />
+                <MetricCard label="Expiring in 30 days" icon={<PackageX size={16} />} value={`${markAmount(movement.expiringIn30Days.value.toLocaleString(), store?.baseCurrency)}`} sub={`${movement.expiringIn30Days.units} units · ${movement.expiringIn30Days.lots} lots`} />
+                <MetricCard label="Supplier returns" icon={<DollarSign size={16} />} value={`${markAmount(movement.supplierReturns.totalCredit.toLocaleString(), store?.baseCurrency)}`} sub={`${movement.supplierReturns.count} returns · ${markAmount(movement.supplierReturns.pendingCredit.toLocaleString(), store?.baseCurrency)} credit pending`} />
               </div>
               {movement.adjustmentsByReason.length === 0 ? (
                 <p className="text-[12.5px] text-slate">No stock adjustments in this period.</p>
@@ -142,7 +141,7 @@ export default function InventoryReports({ embedded = false }: { embedded?: bool
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-[12.5px] font-bold text-charcoal">{d.stock} units</p>
-                      {d.value != null && <p className="text-[10.5px] text-slate">{symbol}{' '}{d.value.toLocaleString()}</p>}
+                      {d.value != null && <p className="text-[10.5px] text-slate">{markAmount(d.value.toLocaleString(), store?.baseCurrency)}</p>}
                     </div>
                   </div>
                 ))}

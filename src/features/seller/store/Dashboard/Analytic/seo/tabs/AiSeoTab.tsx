@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { Package } from 'lucide-react';
 import { Card } from '@/components/comman/ui/Card';
@@ -122,7 +123,7 @@ export function AiSeoTab({ storeId }: AiSeoTabProps) {
               <div key={item._id} className="flex items-center justify-between gap-3 py-2 border-b border-[#f0eee6] last:border-b-0">
                 <div className="min-w-0">
                   <p className="text-[13px] text-carbon truncate">{item.suggestion.metaTitle || '—'}</p>
-                  <p className="text-[11px] text-slate mt-[2px]">{item.entityType} · {new Date(item.createdAt).toLocaleDateString()}</p>
+                  <p className="text-[11px] text-slate mt-[2px]">{item.entityType} · {new Date(item.createdAt).toLocaleDateString(undefined, inStoreZone(item.createdAt))}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <Badge color={item.accepted ? 'green' : 'gray'} size="sm">{item.accepted ? 'Applied' : 'Preview only'}</Badge>

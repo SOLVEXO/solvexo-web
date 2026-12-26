@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Activity, Eye, ShoppingCart, CreditCard, PackageCheck, Users, MousePointerClick } from 'lucide-react';
 import { MetricCard, Table, type TableColumn } from '@/components/comman/ui';
@@ -137,7 +138,7 @@ export function SellerSessionsTab({ params, storeId }: { params: SellerAnalytics
         <>
           <p className="text-[11.5px] text-slate">
             {d.trackingSince
-              ? `Online store sessions are counted from ${new Date(d.trackingSince).toLocaleDateString()} onward. Visitors who decline analytics cookies are not counted.`
+              ? `Online store sessions are counted from ${new Date(d.trackingSince).toLocaleDateString(undefined, inStoreZone(d.trackingSince))} onward. Visitors who decline analytics cookies are not counted.`
               : 'No visits recorded yet — sessions start counting as soon as visitors open your online store.'}
           </p>
 

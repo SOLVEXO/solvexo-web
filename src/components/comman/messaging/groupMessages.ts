@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import type { Message } from '@/api/services/messaging';
 
 export interface MessageGroup {
@@ -23,7 +24,7 @@ function dateLabel(iso: string): string {
 
   if (sameDay(d, today)) return 'Today';
   if (sameDay(d, yesterday)) return 'Yesterday';
-  return d.toLocaleDateString([], { month: 'long', day: 'numeric', year: d.getFullYear() !== today.getFullYear() ? 'numeric' : undefined });
+  return d.toLocaleDateString([], inStoreZone(d, { month: 'long', day: 'numeric', year: d.getFullYear() !== today.getFullYear() ? 'numeric' : undefined }));
 }
 
 // Instagram/WhatsApp-style grouping: consecutive messages from the same

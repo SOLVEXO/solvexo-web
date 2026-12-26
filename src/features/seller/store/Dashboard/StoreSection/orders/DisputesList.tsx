@@ -1,9 +1,10 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect } from 'react';
 import { AlertTriangle, ShieldAlert, RefreshCw } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import { apiListDisputes, apiSubmitDisputeEvidence, type DisputeRow } from '@/api/services/payment';
 import { SkeletonBox, Button, Modal, Field, Textarea } from '@/components/comman/ui';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 
 const STATUS_LABELS: Record<string, string> = {
   needs_response: 'Needs your response',
@@ -18,7 +19,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 function formatDate(iso: string | null) {
   if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('en-PK', inStoreZone(iso, { day: 'numeric', month: 'short', year: 'numeric' }));
 }
 
 function statusColor(status: string) {
@@ -30,7 +31,6 @@ function statusColor(status: string) {
 
 export default function DisputesList() {
   const { storeId, store } = useStoreWorkspace();
-  const symbol = currencySymbol(store?.baseCurrency);
 
   const [disputes, setDisputes] = useState<DisputeRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -145,7 +145,7 @@ export default function DisputesList() {
                   </p>
                 </div>
                 <div className="flex items-center justify-between gap-3 sm:shrink-0 sm:justify-end">
-                  <p className="text-[14px] font-bold text-charcoal">{symbol}{' '}{d.amount.toLocaleString()}</p>
+                  <p className="text-[14px] font-bold text-charcoal">{markAmount(d.amount.toLocaleString(), store?.baseCurrency)}</p>
                   {(d.status === 'needs_response' || d.status === 'warning_needs_response') && (
                     <Button size="sm" onClick={() => openEvidenceModal(d)}>Submit Evidence</Button>
                   )}

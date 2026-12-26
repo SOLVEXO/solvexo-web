@@ -1,7 +1,8 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { formatMoney } from '@/utils/currency';
 import type { SupplierDetail } from '@/api/services/purchaseOrders';
 
-const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '—');
+const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, inStoreZone(iso, { dateStyle: 'medium' })) : '—');
 const optionText = (o: { value: string }[]) => (o.length ? ` — ${o.map(x => x.value).join(' / ')}` : '');
 
 /** What the supplier's page shows: contact, orders, what was bought, returns. */

@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeftRight, Ban, CircleCheck, CircleDollarSign, CircleX, Clock, CreditCard, Download, FileText, Flag, Percent,
@@ -70,7 +71,7 @@ function EventRow({ e, audience }: { e: BillingTimelineEvent; audience: 'seller'
           </div>
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate">
-          <time dateTime={e.at}>{when.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · {when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</time>
+          <time dateTime={e.at}>{when.toLocaleDateString(undefined, inStoreZone(when, { day: 'numeric', month: 'short', year: 'numeric' }))} · {when.toLocaleTimeString(undefined, inStoreZone(when, { hour: 'numeric', minute: '2-digit' }))}</time>
           {e.card && <span className="inline-flex items-center gap-1"><CreditCard size={11} aria-hidden />{cardLabel(e.card)}</span>}
           {hasDetails && (
             <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}

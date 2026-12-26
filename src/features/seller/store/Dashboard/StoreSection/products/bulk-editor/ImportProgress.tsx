@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Clock, Loader2, RefreshCw, XCircle } from 'lucide-react';
 import {
@@ -82,7 +83,7 @@ export function ImportProgress({ storeId, activeJobId, onSettled, refreshKey = 0
             <StatusIcon status={j.status} />
             <div className="flex-1 min-w-0">
               <p className="text-[12px] text-charcoal truncate">
-                {j.fileName || 'products.csv'} · {new Date(j.createdAt).toLocaleString()}
+                {j.fileName || 'products.csv'} · {new Date(j.createdAt).toLocaleString(undefined, inStoreZone(j.createdAt))}
               </p>
               <p className="text-[11px] text-slate">
                 {j.status === 'processing' || j.status === 'queued'

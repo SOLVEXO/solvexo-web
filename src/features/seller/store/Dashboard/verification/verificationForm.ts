@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import type {
   BusinessProfile, BusinessType, IdDocumentType, SellerVerification, SellerVerificationStatus,
   VerificationDocType, VerificationHistoryItem, VerificationRequirements,
@@ -320,7 +321,7 @@ export function formatDueDate(dueAt: string | null | undefined): string {
   if (!dueAt) return '';
   const d = new Date(dueAt);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString('en-GB', inStoreZone(d, { day: 'numeric', month: 'short', year: 'numeric' }));
 }
 
 /** The declaration the seller ticks before submitting. The API stores which version of this wording was accepted

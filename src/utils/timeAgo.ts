@@ -7,7 +7,8 @@ export function timeAgo(iso: string): string {
   if (min < 60) return `${min} min ago`;
   const hr = Math.floor(min / 60);
   if (hr < 24) return `${hr}h ago`;
-  if (hr < 48) return `Yesterday ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric' }) +
-    ' ' + date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-}
+  if (hr < 48) return `Yesterday ${date.toLocaleTimeString([], inStoreZone(date, { hour: 'numeric', minute: '2-digit' }))}`;
+  return date.toLocaleDateString([], inStoreZone(date, { month: 'short', day: 'numeric' })) +
+    ' ' + date.toLocaleTimeString([], inStoreZone(date, { hour: 'numeric', minute: '2-digit' }));
+}import { inStoreZone } from '@/utils/storeTimeZone';
+

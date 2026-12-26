@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import FulfillmentSendCard from './FulfillmentSendCard';
@@ -19,7 +20,7 @@ import { apiCaptureOrderPayment } from '@/api/services/payment';
 import {
   SkeletonBox, StatusBadge, Button, Modal, Field, Input, Select, ActionMenu,
 } from '@/components/comman/ui';
-import { currencySymbol, formatAmount, getCurrencyDecimals } from '@/utils/currency';
+import { currencySymbol, formatAmount, getCurrencyDecimals, markAmount } from '@/utils/currency';
 import { ConfirmDialog } from '@/features/seller/store/Dashboard/OnlineStore/builder/ConfirmDialog';
 import { hasNavPermission } from '@/components/layouts/StoreLayout';
 import { TokenStorage } from '@/api/services/auth';
@@ -49,7 +50,7 @@ const FULFILLABLE = ['pending', 'processing', 'partially_shipped', 'partially_ca
 
 function formatDate(iso: string | null) {
   if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return new Date(iso).toLocaleDateString('en-PK', inStoreZone(iso, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }));
 }
 
 function Card({ title, icon: Icon, action, flatOnPhone, children }: { title: string; icon?: React.ElementType; action?: ReactNode; flatOnPhone?: boolean; children: ReactNode }) {
@@ -85,7 +86,7 @@ export function StoreOrderDetail() {
   // Same precision and symbol spacing everywhere ("$52.50", "AED 36.00", "Rs 8,900").
   const money = (n: number) => {
     const d = getCurrencyDecimals(orderCurrency);
-    return `${symbol} ${/^[A-Za-z]/.test(symbol) ? ' ' : ''}${n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d })}`;
+    return markAmount(n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }), orderCurrency);
   };
 
   const [loading, setLoading] = useState(true);
@@ -485,7 +486,7 @@ export function StoreOrderDetail() {
                       <p className="text-[13px] font-semibold text-charcoal truncate">{item.name}</p>
                       {item.isPreorder && (
                         <p className="text-[11px] font-semibold text-brand-deep-orange mt-0.5" role="status">
-                          Pre-order{item.preorderExpectedDate ? ` — expected ${new Date(item.preorderExpectedDate).toLocaleDateString()}` : ''}
+                          Pre-order{item.preorderExpectedDate ? ` — expected ${new Date(item.preorderExpectedDate).toLocaleDateString(undefined, inStoreZone(item.preorderExpectedDate))}` : ''}
                         </p>
                       )}
                       {item.bundleComponents && item.bundleComponents.length > 0 && (
@@ -617,7 +618,7 @@ export function StoreOrderDetail() {
                   <InfoRow label="Shipping Label" value={<a href={so.tracking.labelUrl} target="_blank" rel="noopener noreferrer" className="text-brand-orange underline">Print label</a>} />
                 )}
                 {so.tracking.labelCost != null && (
-                  <InfoRow label="Label Cost" value={`${currencySymbol(so.tracking.labelCurrency ?? undefined)} ${so.tracking.labelCost.toFixed(2)}`} />
+                  <InfoRow label="Label Cost" value={`${markAmount(so.tracking.labelCost.toFixed(2), so.tracking.labelCurrency ?? undefined)}`} />
                 )}
                 {so.tracking.trackingUrl && (
                   <InfoRow label="Tracking Link" value={<a href={so.tracking.trackingUrl} target="_blank" rel="noopener noreferrer" className="text-brand-orange underline">Open link</a>} />
@@ -689,7 +690,7 @@ export function StoreOrderDetail() {
                       <InfoRow label="Return Label" value={<a href={i.returnLabel.labelUrl} target="_blank" rel="noopener noreferrer" className="text-brand-orange underline">Print label</a>} />
                     )}
                     {i.returnLabel?.cost != null && (
-                      <InfoRow label="Label Cost" value={`${currencySymbol(i.returnLabel.currency ?? undefined)} ${i.returnLabel.cost.toFixed(2)}`} />
+                      <InfoRow label="Label Cost" value={`${markAmount(i.returnLabel.cost.toFixed(2), i.returnLabel.currency ?? undefined)}`} />
                     )}
                   </div>
                 ))}
@@ -901,7 +902,7 @@ export function StoreOrderDetail() {
             <>
               <Button variant="outline" size="sm" onClick={() => setShowCaptureModal(false)} disabled={busy}>Cancel</Button>
               <Button size="sm" onClick={() => handleCapturePayment(false)} loading={busyAction === 'capture'} disabled={busy}>
-                Capture {currencySymbol(detail.currency)}{' '}{captureAmount || '0'} {detail.currency}
+                Capture {markAmount(String(captureAmount || '0'), detail.currency)} {detail.currency}
               </Button>
             </>
           }

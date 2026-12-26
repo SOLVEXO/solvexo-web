@@ -11,6 +11,26 @@ const SINGLE_ZONE_COUNTRIES: Record<string, string> = {
   KE: 'Africa/Nairobi', ZA: 'Africa/Johannesburg', NZ: 'Pacific/Auckland',
 };
 
+/** The zone a store's own dates are shown in: its setting, else its country's only zone, else UTC (same rule as the API). */
+export function resolveStoreZone(timezone: string | null | undefined, country: string | null | undefined): string {
+  if (timezone) {
+    try { new Intl.DateTimeFormat('en-US', { timeZone: timezone }); return timezone; } catch { /* unknown zone: fall through */ }
+  }
+  return SINGLE_ZONE_COUNTRIES[String(country ?? '').trim().toUpperCase()] ?? 'UTC';
+}
+
+// Set while the seller workspace is open (StoreWorkspaceProvider). Unset everywhere else, so dates stay in the browser's zone.
+let dashboardZone: string | undefined;
+export function setDashboardTimeZone(zone: string | undefined) { dashboardZone = zone; }
+
+/** Format options for a date that came from the server, as the store sees it. A value at exactly UTC midnight was
+ *  picked in a date field and stays that calendar day in every zone. Options that already name a zone win. */
+export function inStoreZone(value: Date | string | number, options?: Intl.DateTimeFormatOptions): Intl.DateTimeFormatOptions | undefined {
+  if (!dashboardZone) return options;
+  const time = new Date(value).getTime();
+  return { timeZone: time % 86_400_000 === 0 ? 'UTC' : dashboardZone, ...options };
+}
+
 /** Text of the "Automatic" choice: names the zone reports will really run in for this country. */
 export function automaticTimeZoneLabel(country: string | null | undefined): string {
   const code = String(country ?? '').trim().toUpperCase();

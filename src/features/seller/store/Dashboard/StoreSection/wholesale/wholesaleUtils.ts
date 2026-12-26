@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import client from '@/api/client';
 import { useKeyedLoad } from '@/components/comman/dashboard/useKeyedLoad';
@@ -24,7 +25,7 @@ export function usePaged<T>(base: string, params: Record<string, string>) {
 export const money = (n: number | null | undefined, currency?: string | null) =>
   `${currency ? `${currency} ` : ''}${(n ?? 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
-export const shortDate = (d?: string | Date | null) => (d ? new Date(d).toLocaleDateString() : '—');
+export const shortDate = (d?: string | Date | null) => (d ? new Date(d).toLocaleDateString(undefined, inStoreZone(d)) : '—');
 
 export interface PaymentTerms { type: 'due_on_order' | 'net' | 'due_on_fulfilment'; netDays?: number | null }
 

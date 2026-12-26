@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState, type ComponentProps } from 'react';
 import { PasswordToggleButton } from '@/components/comman/ui/PasswordField';
 import { Banknote, Pencil, Plus, Trash2, RefreshCw, FlaskConical, HandCoins } from 'lucide-react';
@@ -382,7 +383,7 @@ export function StripePayoutsPanel({ storeId }: { storeId: string }) {
           <ul className="flex flex-col divide-y divide-bone">
             {data.payouts.map(p => (
               <li key={p.id} className="py-2 flex items-center justify-between gap-3 text-[12px] pointer-coarse:text-[13px]">
-                <span className="text-charcoal shrink-0">{p.arrivalDate ? new Date(p.arrivalDate).toLocaleDateString() : new Date(p.created).toLocaleDateString()}</span>
+                <span className="text-charcoal shrink-0">{p.arrivalDate ? new Date(p.arrivalDate).toLocaleDateString(undefined, inStoreZone(p.arrivalDate)) : new Date(p.created).toLocaleDateString(undefined, inStoreZone(p.created))}</span>
                 <span className="text-slate capitalize min-w-0">{p.status.replace('_', ' ')}{p.failureMessage ? ` — ${p.failureMessage}` : ''}</span>
                 <span className="font-semibold text-carbon shrink-0 pointer-coarse:text-[15px]">{money(p.amount, p.currency)}</span>
               </li>

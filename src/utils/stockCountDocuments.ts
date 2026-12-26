@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import type { StockCount, StockCountItem } from '@/api/services/stockCounts';
 import { repairMojibake } from '@/utils/repairMojibake';
 
@@ -12,7 +13,7 @@ export const PAPER_LABEL: Record<PaperSize, string> = { A4: 'A4', A5: 'A5', '80m
 export interface SheetOptions { showSystemQty: boolean; showPhotos: boolean; paper: PaperSize }
 
 const esc = (v: unknown) => repairMojibake(String(v ?? '')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString(undefined, inStoreZone(iso, { dateStyle: 'medium', timeStyle: 'short' })) : '—');
 
 /** Same product's variants stay together, so one shelf is counted in one go. */
 function ordered(items: StockCountItem[]): StockCountItem[] {

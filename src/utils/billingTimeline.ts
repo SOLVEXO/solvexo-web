@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import type { BillingTimelineData, BillingTimelineEvent, BillingTimelineKind } from '@/api/services/billingTimeline';
 
 export type PeriodKey = 'all' | 'this_month' | 'last_month' | 'last_90' | string; // string = 'YYYY-MM'
@@ -27,7 +28,7 @@ export const KIND_FILTERS: Array<{ id: string; label: string; kinds: BillingTime
 export function groupByMonth(events: BillingTimelineEvent[]): Array<{ label: string; events: BillingTimelineEvent[] }> {
   const groups: Array<{ label: string; events: BillingTimelineEvent[] }> = [];
   for (const e of events) {
-    const label = new Date(e.at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const label = new Date(e.at).toLocaleDateString('en-US', inStoreZone(e.at, { month: 'long', year: 'numeric' }));
     const last = groups[groups.length - 1];
     if (last && last.label === label) last.events.push(e); else groups.push({ label, events: [e] });
   }
@@ -62,7 +63,7 @@ export function buildStatementHtml(data: BillingTimelineData, storeName: string,
     .map(e => {
       const amt = e.amountUSD != null ? money(e.amountUSD) : `${(e.creditUSD ?? 0) > 0 ? '+' : ''}${money(e.creditUSD)} credit`;
       const lines = (e.lineItems ?? []).map(l => `<div class="li">${esc(l.label)}: ${esc(money(l.amountUSD))}</div>`).join('');
-      return `<tr><td>${esc(new Date(e.at).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }))}</td>`
+      return `<tr><td>${esc(new Date(e.at).toLocaleDateString('en-US', inStoreZone(e.at, { day: 'numeric', month: 'short', year: 'numeric' })))}</td>`
         + `<td><strong>${esc(e.title)}</strong><div class="muted">${esc(e.description)}</div>${lines}</td>`
         + `<td>${esc(e.status === 'failed' ? 'Failed' : e.status === 'refunded' ? 'Refunded' : e.status === 'pending' ? 'Pending' : e.kind === 'credit' ? 'Credit' : 'Paid')}</td>`
         + `<td class="num">${esc(amt)}</td></tr>`;
@@ -75,7 +76,7 @@ export function buildStatementHtml(data: BillingTimelineData, storeName: string,
     table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text-transform:uppercase;color:#6b6b6b;border-bottom:1px solid #ccc;padding:6px 8px}
     td{padding:8px;border-bottom:1px solid #eee;vertical-align:top}.num{text-align:right;white-space:nowrap}
     @media print{body{margin:12mm}}</style></head><body>
-    <h1>Billing statement</h1><div class="muted">${esc(storeName)} · ${esc(periodLabel)} · USD · generated ${esc(new Date().toLocaleDateString('en-US'))}</div>
+    <h1>Billing statement</h1><div class="muted">${esc(storeName)} · ${esc(periodLabel)} · USD · generated ${esc(new Date().toLocaleDateString('en-US', inStoreZone(Date.now())))}</div>
     <div class="totals"><div><p class="muted">Charged</p><p class="v">${esc(money(s.chargedUSD))}</p></div><div><p class="muted">Refunded</p><p class="v">${esc(money(s.refundedUSD))}</p></div>
     <div><p class="muted">Tax included</p><p class="v">${esc(money(s.taxUSD))}</p></div><div><p class="muted">Net</p><p class="v">${esc(money(s.netUSD))}</p></div></div>
     <table><thead><tr><th>Date</th><th>Description</th><th>Status</th><th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;

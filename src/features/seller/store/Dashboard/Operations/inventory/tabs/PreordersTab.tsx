@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useEffect, useState } from 'react';
 import { Clock } from 'lucide-react';
 import { Badge, Card, EmptyState, SkeletonBox } from '@/components/comman/ui';
@@ -39,7 +40,7 @@ export default function PreordersTab() {
               <tr key={r.variantId} className="border-t border-bone">
                 <td className="px-4 py-2.5"><span className="font-semibold text-charcoal">{r.productName}</span><span className="block text-slate">{r.sku}</span></td>
                 <td className="px-4 py-2.5"><Badge color={r.preorder.enabled ? 'orange' : 'gray'}>{r.preorder.enabled ? 'Active' : 'Off'}</Badge></td>
-                <td className="px-4 py-2.5">{r.preorder.expectedDate ? new Date(r.preorder.expectedDate).toLocaleDateString() : '—'}</td>
+                <td className="px-4 py-2.5">{r.preorder.expectedDate ? new Date(r.preorder.expectedDate).toLocaleDateString(undefined, inStoreZone(r.preorder.expectedDate)) : '—'}</td>
                 <td className="px-4 py-2.5 text-right">{r.preorder.sold ?? 0}</td>
                 <td className="px-4 py-2.5 text-right">{r.preorder.limit ?? '∞'}</td>
                 <td className="px-4 py-2.5 text-right">{r.onHand}</td>

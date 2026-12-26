@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { can } from '@/hooks/auth/useCan';
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -5,7 +6,7 @@ import { FileText, Plus } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import { SkeletonBox, EmptyState, Badge } from '@/components/comman/ui';
 import { Button } from '@/components/comman/ui/Button';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 import { apiListDraftOrders, type DraftOrder } from '@/api/services/draftOrders';
 
 const STATUS_COLOR: Record<DraftOrder['status'], 'gray' | 'green' | 'red'> = {
@@ -67,10 +68,10 @@ export default function DraftOrdersList() {
                 className="w-full flex items-center justify-between gap-2 sm:gap-3 px-4 py-3 text-left bg-transparent border-none cursor-pointer hover:bg-cream transition-colors">
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-charcoal truncate">{d.customerName}</p>
-                  <p className="text-[11px] text-slate">{d.items.length} item{d.items.length !== 1 ? 's' : ''} · {new Date(d.createdAt).toLocaleDateString()}{d.orderNumber ? ` · ${d.orderNumber}` : ''}</p>
+                  <p className="text-[11px] text-slate">{d.items.length} item{d.items.length !== 1 ? 's' : ''} · {new Date(d.createdAt).toLocaleDateString(undefined, inStoreZone(d.createdAt))}{d.orderNumber ? ` · ${d.orderNumber}` : ''}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3 shrink-0">
-                  <span className="text-[13px] font-bold text-charcoal">{currencySymbol(d.currency ?? store?.baseCurrency ?? 'USD')}{' '}{d.total.toFixed(2)}</span>
+                  <span className="text-[13px] font-bold text-charcoal">{markAmount(d.total.toFixed(2), d.currency ?? store?.baseCurrency ?? 'USD')}</span>
                   <Badge color={STATUS_COLOR[d.status]} size="sm">{d.status}</Badge>
                 </div>
               </button>

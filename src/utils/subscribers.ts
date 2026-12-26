@@ -11,7 +11,7 @@ export const SUBSCRIBER_SOURCE_LABEL: Record<string, string> = {
 };
 
 export function fmtSubscriberDate(d: string | null) {
-  return d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  return d ? new Date(d).toLocaleDateString(undefined, inStoreZone(d, { day: 'numeric', month: 'short', year: 'numeric' })) : '—';
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
@@ -25,4 +25,5 @@ export function downloadBlob(blob: Blob, filename: string) {
 
 export function errMsg(err: unknown, fallback: string) {
   return err instanceof Error && err.message ? err.message : fallback;
-}
+}import { inStoreZone } from '@/utils/storeTimeZone';
+

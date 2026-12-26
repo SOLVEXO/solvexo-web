@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { can } from '@/hooks/auth/useCan';
 import { useState, useEffect } from 'react';
 import { clsx } from 'clsx';
@@ -10,7 +11,7 @@ import {
   apiAdjustGiftCardBalance, apiResendGiftCardEmail,
   type GiftCardSettings, type GiftCard, type IssueManualGiftCardPayload,
 } from '@/api/services/giftCards';
-import { currencySymbol, fmt2 } from '@/utils/currency';
+import { currencySymbol, fmt2, markAmount } from '@/utils/currency';
 import {
   Button, Card, Table, type TableColumn, Modal, Input, Select, Field, Badge,
   TagInput, Toggle, SearchInput, CopyIconButton,
@@ -237,7 +238,7 @@ function AdjustBalanceModal({
         <p className="mb-3 text-[12.5px] text-error bg-error-bg border border-error-border rounded-md px-3 py-2">{error}</p>
       )}
       <p className="text-[12px] text-slate mb-3">
-        Current balance: {currencySymbol(giftCard.currency)}{' '}{fmt2(giftCard.balance)}. Enter a positive amount to add credit, or a negative amount to deduct.
+        Current balance: {markAmount(fmt2(giftCard.balance), giftCard.currency)}. Enter a positive amount to add credit, or a negative amount to deduct.
       </p>
       <Field label="Adjustment amount" required hint="e.g. 10 to add, -10 to deduct">
         <Input type="number" value={delta} onChange={e => setDelta(e.target.value)} leftAddon={currencySymbol(giftCard.currency)} />
@@ -370,8 +371,8 @@ export default function StoreGiftCards() {
     {
       key: 'balance', header: 'Balance', render: gc => (
         <span>
-          {currencySymbol(gc.currency)}{' '}{fmt2(gc.balance)}{' '}
-          <span className="text-slate">/ {currencySymbol(gc.currency)}{' '}{fmt2(gc.initialValue)}</span>
+          {markAmount(fmt2(gc.balance), gc.currency)}{' '}
+          <span className="text-slate">/ {markAmount(fmt2(gc.initialValue), gc.currency)}</span>
         </span>
       ),
     },
@@ -382,12 +383,12 @@ export default function StoreGiftCards() {
         <div>
           <div>{gc.recipientName || gc.recipientEmail || '—'}</div>
           {gc.deliverAt && !gc.deliveredAt && (
-            <div className="text-[11px] text-amber-700">Scheduled for {new Date(gc.deliverAt).toLocaleDateString()}</div>
+            <div className="text-[11px] text-amber-700">Scheduled for {new Date(gc.deliverAt).toLocaleDateString(undefined, inStoreZone(gc.deliverAt))}</div>
           )}
         </div>
       ),
     },
-    { key: 'expiresAt', header: 'Expires', render: gc => (gc.expiresAt ? new Date(gc.expiresAt).toLocaleDateString() : 'Never') },
+    { key: 'expiresAt', header: 'Expires', render: gc => (gc.expiresAt ? new Date(gc.expiresAt).toLocaleDateString(undefined, inStoreZone(gc.expiresAt)) : 'Never') },
     {
       key: 'actions', header: '', align: 'right', render: gc => (
         gc.status === 'active' && (canManage || canDeactivate)

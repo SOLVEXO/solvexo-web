@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import type { SellerOrderDetail } from '@/api/services/product';
 import { formatAmount } from '@/utils/currency';
 import { taxIdLabelForCountry } from '@/utils/taxIdLabel';
@@ -124,7 +125,7 @@ const hexOr = (v: string | null | undefined, fallback: string): string => (v && 
 
 function fmtDate(iso: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', inStoreZone(d, { year: 'numeric', month: 'short', day: 'numeric' }));
 }
 
 // Same symbol/spacing/precision as the seller screens ("$36.22", "AED 36.00", "Rs 7,980").

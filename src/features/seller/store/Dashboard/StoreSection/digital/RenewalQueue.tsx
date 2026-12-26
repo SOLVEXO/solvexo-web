@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import client from '@/api/client';
 import { errorMessage } from '@/api/errorMessage';
@@ -61,7 +62,7 @@ export function RenewalQueue({ storeId, plans }: { storeId: string; plans: PlanO
     { key: 'c', header: 'Customer', render: (i) => <div><div className="font-medium text-carbon">{i.customerName ?? 'Customer'}</div><div className="text-[11px] text-slate">{i.customerEmail ?? ''}</div></div> },
     { key: 'p', header: 'Plan', render: (i) => i.planName },
     { key: 'a', header: 'Amount', render: (i) => `${i.currency} ${i.amount}` },
-    { key: 'd', header: 'Due', render: (i) => new Date(i.dueAt).toLocaleDateString() },
+    { key: 'd', header: 'Due', render: (i) => new Date(i.dueAt).toLocaleDateString(undefined, inStoreZone(i.dueAt)) },
     { key: 's', header: 'Status', render: (i) => <div className="flex flex-col gap-1"><Badge color={STATUS_COLOR[i.status]} size="sm">{STATUS_LABEL[i.status]}</Badge>{i.reference && <span className="text-[11px] text-slate">Ref: {i.reference}</span>}{i.rejectionReason && <span className="text-[11px] text-slate">Last rejection: {i.rejectionReason}</span>}</div> },
     { key: 'x', header: 'Review', align: 'right', render: (i) => (!canEdit ? null : (
       <div className="flex flex-wrap justify-end gap-1.5">

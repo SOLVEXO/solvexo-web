@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle, Copy, MoreHorizontal, Pause, Pencil, Play, Plus, Sparkles, Trash2 } from 'lucide-react';
@@ -13,7 +14,7 @@ import { useThemeTokens } from './useThemeTokens';
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 1000) / 10}%` : '–');
 
 function scheduleText(s: SellerCampaignSummary['schedule']): string {
-  const f = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+  const f = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(undefined, inStoreZone(iso, { day: 'numeric', month: 'short', year: 'numeric' })) : '');
   if (s.startAt && s.endAt) return `${f(s.startAt)} to ${f(s.endAt)}`;
   if (s.startAt) return `From ${f(s.startAt)}`;
   if (s.endAt) return `Until ${f(s.endAt)}`;

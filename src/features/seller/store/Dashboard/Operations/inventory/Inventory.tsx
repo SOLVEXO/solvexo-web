@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BulkImportButton } from '@/components/comman/bulk-import/BulkImportButton';
@@ -41,7 +42,7 @@ import {
   type StockTransfer,
   type StockLineStatusFilter,
 } from '@/api/services/product';
-import { currencySymbol } from '@/utils/currency';
+import { currencySymbol, markAmount } from '@/utils/currency';
 import { apiStartStockCount } from '@/api/services/stockCounts';
 import { LocationsPanel } from './LocationsPanel';
 
@@ -530,7 +531,7 @@ export function StoreInventory({ embedded = false }: { embedded?: boolean } = {}
     },
     {
       key: 'price', header: 'Price', align: 'right',
-      render: l => <span className="font-semibold text-charcoal">{currencySymbol(store?.baseCurrency)}{' '}{l.price.toLocaleString()}</span>,
+      render: l => <span className="font-semibold text-charcoal">{markAmount(l.price.toLocaleString(), store?.baseCurrency)}</span>,
     },
     {
       key: 'stock', header: 'Available', align: 'right',
@@ -932,7 +933,7 @@ export function StoreInventory({ embedded = false }: { embedded?: boolean } = {}
                       </p>
                     </div>
                     <span className="text-[11px] text-slate shrink-0">
-                      {new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                      {new Date(item.createdAt).toLocaleDateString(undefined, inStoreZone(item.createdAt, { month: 'short', day: 'numeric' }))}
                     </span>
                   </div>
                 ))}

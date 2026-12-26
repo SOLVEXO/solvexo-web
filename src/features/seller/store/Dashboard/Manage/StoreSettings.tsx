@@ -1,4 +1,4 @@
-import { automaticTimeZoneLabel } from '@/utils/storeTimeZone';
+import { automaticTimeZoneLabel, inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect } from 'react';
 import { CheckoutFormSection, type CheckoutFormValue, type CheckoutLabels, type CheckoutFieldDef } from './CheckoutFormSection';
 import { Store, CreditCard, Globe, Lock, Clock, EyeOff, ShieldCheck, MapPin, Languages, Landmark, Boxes, Info, Palette } from 'lucide-react';
@@ -939,7 +939,7 @@ function StoreVisibilityCard({ storeId, store, refetch }: {
 const DEFAULT_COOKIE_MESSAGE = 'We use cookies to improve your experience and for analytics. By continuing to browse, you agree to our use of cookies.';
 
 function formatRequestDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  return new Date(iso).toLocaleDateString(undefined, inStoreZone(iso, { year: 'numeric', month: 'short', day: 'numeric' }));
 }
 
 // ── Customer Privacy — the real Shopify-equivalent of Settings → Customer

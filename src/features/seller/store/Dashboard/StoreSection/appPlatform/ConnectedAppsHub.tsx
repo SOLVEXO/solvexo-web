@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Blocks } from 'lucide-react';
@@ -13,7 +14,7 @@ import { apiAvailableApps, apiInstalledApps, apiUninstallApp, type AvailableApp,
 
 const TABS: Tab[] = [{ id: 'installed', label: 'Installed' }, { id: 'available', label: 'Available apps' }];
 const errText = (e: unknown, f: string) => (e instanceof Error && e.message ? e.message : f);
-const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' });
+const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, inStoreZone(iso, { dateStyle: 'medium' }));
 const randomState = () => { const b = new Uint8Array(12); crypto.getRandomValues(b); return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join(''); };
 
 /** Apps approved by Solvexo. Installing one shows what it may do (consent screen); it then gets its own API token with only those permissions. */

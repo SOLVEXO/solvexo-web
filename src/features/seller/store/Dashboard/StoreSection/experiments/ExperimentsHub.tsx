@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { FlaskConical, Plus } from 'lucide-react';
 import { StorePageHeader, useStoreWorkspace, hasNavPermission } from '@/components/layouts/StoreLayout';
@@ -21,7 +22,7 @@ const VERDICT_TEXT: Record<ExperimentResults['verdict'], string> = {
   likely: 'One version is very likely better.',
 };
 const errText = (e: unknown, f: string) => (e instanceof Error && e.message ? e.message : f);
-const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '—');
+const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, inStoreZone(iso, { dateStyle: 'medium' })) : '—');
 
 type Row = { key: string; value: string; type: 'text' | 'number' | 'bool'; on: boolean };
 type Form = { name: string; kind: ExperimentKind; trafficPercent: string; splitB: string; pageId: string; sectionId: string; variantBName: string; rows: Row[] };

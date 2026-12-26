@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { PageJump } from '@/components/comman/ui/Pagination';
 import { useCallback, useEffect, useState } from 'react';
 import { Copy, Plus, RotateCw, Warehouse } from 'lucide-react';
@@ -21,7 +22,7 @@ const STATUS_LABEL: Record<FulfillmentRequestStatus, string> = {
   pending: 'Waiting to send', sent: 'Sent', accepted: 'Accepted', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', failed: 'Failed',
 };
 const OPEN: FulfillmentRequestStatus[] = ['pending', 'sent', 'accepted'];
-const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString(undefined, inStoreZone(iso, { dateStyle: 'medium', timeStyle: 'short' })) : '—');
 const errText = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
 
 /** Third-party fulfilment services (3PL / warehouse): connect one, see the orders handed to it and what it reported back.

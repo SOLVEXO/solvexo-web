@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { Wallet } from 'lucide-react';
 import {
@@ -7,7 +8,7 @@ import {
 import { Modal } from '@/components/comman/ui/Modal';
 import { Button } from '@/components/comman/ui/Button';
 import { useToast } from '@/contexts/ToastContext';
-import { currencySymbol, fmt2 } from '@/utils/currency';
+import { fmt2, markAmount } from '@/utils/currency';
 import { DateField } from '@/components/comman/ui';
 
 const TYPE_LABEL: Record<string, string> = {
@@ -24,7 +25,7 @@ const NOTE_MAX = 300;
 
 function fmtDate(iso: string) {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, inStoreZone(d, { year: 'numeric', month: 'short', day: 'numeric' }));
 }
 
 interface Props {
@@ -65,7 +66,7 @@ export function CustomerStoreCreditCard({ storeId, customerId, fallbackCurrency,
   useEffect(() => load(), [load]);
 
   const currency = data?.currency ?? fallbackCurrency;
-  const money = (n: number) => `${currencySymbol(currency)} ${fmt2(n)}`;
+  const money = (n: number) => `${markAmount(fmt2(n), currency)}`;
 
   function openModal() {
     setMode('add'); setAmount(''); setNote(''); setExpiresAt(''); setFormError('');

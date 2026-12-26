@@ -31,7 +31,7 @@ import {
 import { apiListAppCatalog, type AppCatalogEntry } from '@/api/services/apps';
 import { apiGetPublicMetafieldValues, type MetafieldOwnerResource } from '@/api/services/metafields';
 import { apiGetStoreInventory, apiGetMyProductById } from '@/api/services/product';
-import { currencySymbol, fmt2 } from '@/utils/currency';
+import { fmt2, markAmount } from '@/utils/currency';
 import { apiListCollections } from '@/api/services/collections';
 import type { Section, SectionType, CoreSectionPreviewContext } from '@/api/services/storefrontTypes';
 import type { VersionRow } from '../builder/VersionHistoryModal';
@@ -306,7 +306,7 @@ export function ThemeCustomizePage() {
         const { product, variants, defaultVariant } = res.data;
         const v = defaultVariant ?? variants?.[0] ?? null;
         // Same formatter the storefront's product cards use.
-        const fmt = (n?: number | null) => (n == null ? undefined : `${currencySymbol(v?.currency)} ${fmt2(n)}`);
+        const fmt = (n?: number | null) => (n == null ? undefined : `${markAmount(fmt2(n), v?.currency)}`);
         const optionValues = Array.from(new Set((variants ?? []).flatMap(x => (x.options ?? []).map(o => String(o.value))))).slice(0, 8);
         setPreviewProduct({
           slug: product.slug,

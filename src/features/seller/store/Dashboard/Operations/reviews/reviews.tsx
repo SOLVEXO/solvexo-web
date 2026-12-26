@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { can } from '@/hooks/auth/useCan';
 import { useEffect, useState } from 'react';
 import { useUrlTab } from '@/hooks/useUrlTab';
@@ -242,7 +243,7 @@ export function StoreReviews() {
     },
     {
       key: 'createdAt', header: 'Date', width: '110px',
-      render: r => <span className="text-[12px] text-slate">{new Date(r.createdAt).toLocaleDateString()}</span>,
+      render: r => <span className="text-[12px] text-slate">{new Date(r.createdAt).toLocaleDateString(undefined, inStoreZone(r.createdAt))}</span>,
     },
     {
       key: 'actions', header: '', align: 'right', width: '60px',

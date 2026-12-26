@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useRef, useState } from 'react';
 import { errorMessage } from '@/api/errorMessage';
 import { apiCheckInBooking, apiUndoBookingCheckIn, type CheckInResult } from '@/api/services/bookings';
@@ -61,7 +62,7 @@ export function CheckInBox({ storeId, onChanged }: { storeId: string; onChanged?
           {result.result === 'not_found' && <b>Code not found. Check it and try again.</b>}
           {result.result === 'void' && <b>Not valid: this booking is "{result.status.replace(/_/g, ' ')}".</b>}
           {result.result === 'ok' && <b>Checked in.</b>}
-          {result.result === 'already_used' && <b>Already checked in{result.booking.checkedInAt ? ` at ${new Date(result.booking.checkedInAt).toLocaleTimeString()}` : ''}.</b>}
+          {result.result === 'already_used' && <b>Already checked in{result.booking.checkedInAt ? ` at ${new Date(result.booking.checkedInAt).toLocaleTimeString(undefined, inStoreZone(result.booking.checkedInAt))}` : ''}.</b>}
           {b && (
             <div className="mt-1">
               {b.serviceName ?? 'Appointment'} · {new Date(b.date).toLocaleDateString(undefined, { timeZone: 'UTC' })} · {b.startTime}-{b.endTime}

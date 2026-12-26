@@ -1,3 +1,5 @@
+import { resolveStoreZone, setDashboardTimeZone, inStoreZone } from '@/utils/storeTimeZone';
+import { setPriceFormat } from '@/utils/currency';
 import { createContext, useContext, useState, useEffect, useId, lazy, Suspense, type ReactNode, type CSSProperties } from 'react';
 import { Outlet, Navigate, useNavigate, useNavigationType, useLocation, useParams } from 'react-router-dom';
 import { TokenStorage, type AppRole } from '@/api/services/auth';
@@ -487,7 +489,7 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
   const trialEndedSummary = isTrialEndedSidebar && platformSub?.startedAt && platformSub?.trialEndsAt
     ? {
         days: Math.round((new Date(platformSub.trialEndsAt).getTime() - new Date(platformSub.startedAt).getTime()) / 86400000),
-        endedOn: new Date(platformSub.trialEndsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        endedOn: new Date(platformSub.trialEndsAt).toLocaleDateString('en-US', inStoreZone(platformSub.trialEndsAt, { month: 'short', day: 'numeric', year: 'numeric' })),
       }
     : null;
   // Real elapsed-vs-total from the subscription's own `startedAt`/`trialEndsAt`
@@ -520,7 +522,7 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
     const total = end.getTime() - start.getTime();
     const pct = total > 0 ? Math.min(100, Math.max(0, Math.round(((trialNow - start.getTime()) / total) * 100))) : 0;
     const daysLeft = Math.max(0, Math.ceil((end.getTime() - trialNow) / 86400000));
-    const fmt = (d: Date | string) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const fmt = (d: Date | string) => new Date(d).toLocaleDateString('en-US', inStoreZone(d, { month: 'short', day: 'numeric' }));
     // A real (non-free) plan with $0 = complimentary, granted by Solvexo: still show the cycle.
     const free = !!platformSub.plan?.isFree || (!platformSub.plan && !(platformSub.amountUSD > 0));
     const complimentary = !free && !(platformSub.amountUSD > 0);
@@ -1233,6 +1235,11 @@ export function StoreWorkspaceProvider({ children }: { children: ReactNode }) {
   }, [storeId, tick]);
 
   const refetch = () => setTick(t => t + 1);
+
+  // Every date and price in this workspace follows the store's own settings. Set during render so children see it first.
+  setDashboardTimeZone(store ? resolveStoreZone(store.timezone, store.country) : undefined);
+  setPriceFormat(store?.currencyDisplay);
+  useEffect(() => () => { setDashboardTimeZone(undefined); setPriceFormat('symbol'); }, []);
 
   // Not this account's store: leave the workspace entirely (URL changes too, so the wrong link is obvious).
   if (denied) return <Navigate to={`/access-denied?store=${encodeURIComponent(storeId)}`} replace />;

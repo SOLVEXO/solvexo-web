@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Download, RefreshCw } from 'lucide-react';
@@ -10,7 +11,7 @@ import { apiGetSellerOrderDetail } from '@/api/services/product';
 import type { SellerOrderDetailItem } from '@/api/services/product';
 import { TokenStorage } from '@/api/services/auth';
 import { ExchangeModal } from '../orders/ExchangeModal';
-import { currencySymbol } from '@/utils/currency';
+import { currencySymbol, markAmount } from '@/utils/currency';
 import { ReturnWorkflowModal } from './ReturnWorkflowModal';
 import { matchesReturnSearch, returnsToCsv } from './returnsCsv';
 import {
@@ -153,7 +154,7 @@ export function StoreReturnList() {
     { key: 'customer', header: 'Customer', render: r => <span className="text-graphite whitespace-nowrap">{r.customer.name}</span> },
     { key: 'productName', header: 'Product', render: r => <span className="text-graphite max-w-[180px] truncate block">{r.productName}</span> },
     { key: 'returnReason', header: 'Reason', defaultHidden: true, render: r => <span className="text-slate max-w-[180px] truncate block">{r.returnReason}</span> },
-    { key: 'amount', header: 'Amount', render: r => <span className="font-semibold text-carbon whitespace-nowrap">{currencySymbol(store?.baseCurrency)}{' '}{r.amount.toLocaleString()}</span> },
+    { key: 'amount', header: 'Amount', render: r => <span className="font-semibold text-carbon whitespace-nowrap">{markAmount(r.amount.toLocaleString(), store?.baseCurrency)}</span> },
     {
       key: 'returnStatus', header: 'Status',
       render: r => {
@@ -165,7 +166,7 @@ export function StoreReturnList() {
         );
       },
     },
-    { key: 'returnRequestedAt', header: 'Requested', render: r => <span className="text-xs text-slate whitespace-nowrap">{new Date(r.returnRequestedAt).toLocaleDateString('en-PK', { month: 'short', day: 'numeric' })}</span> },
+    { key: 'returnRequestedAt', header: 'Requested', render: r => <span className="text-xs text-slate whitespace-nowrap">{new Date(r.returnRequestedAt).toLocaleDateString('en-PK', inStoreZone(r.returnRequestedAt, { month: 'short', day: 'numeric' }))}</span> },
     {
       key: 'actions', header: 'Actions',
       render: r => <ActionMenu items={menuItems(r)} ariaLabel={`Actions for ${r.orderNumber}`} />,
@@ -178,9 +179,9 @@ export function StoreReturnList() {
     ['Product', r.productName],
     ['Quantity', String(r.quantity)],
     ['Reason', r.returnReason || '-'],
-    ['Amount', `${currencySymbol(store?.baseCurrency)} ${r.amount.toLocaleString()}`],
+    ['Amount', `${markAmount(r.amount.toLocaleString(), store?.baseCurrency)}`],
     ['Status', returnStatusLabel(r.returnStatus)],
-    ['Requested', new Date(r.returnRequestedAt).toLocaleDateString('en-PK', { year: 'numeric', month: 'short', day: 'numeric' })],
+    ['Requested', new Date(r.returnRequestedAt).toLocaleDateString('en-PK', inStoreZone(r.returnRequestedAt, { year: 'numeric', month: 'short', day: 'numeric' }))],
   ];
 
   return (
@@ -197,7 +198,7 @@ export function StoreReturnList() {
           {[
             { label: 'Open Returns',  value: stats?.openRequests ?? 0 },
             { label: 'Return Rate',    value: stats?.returnRate ?? '—' },
-            { label: 'Total Refunded (30d)', value: stats ? `${currencySymbol(store?.baseCurrency)} ${stats.totalRefunded.toLocaleString()}` : '—' },
+            { label: 'Total Refunded (30d)', value: stats ? `${markAmount(stats.totalRefunded.toLocaleString(), store?.baseCurrency)}` : '—' },
           ].map(m => (
             <div key={m.label} className="bg-white border border-bone rounded-[10px] px-5 py-4">
               <p className="text-[11px] font-medium text-slate uppercase tracking-[0.06em] mb-1">{m.label}</p>

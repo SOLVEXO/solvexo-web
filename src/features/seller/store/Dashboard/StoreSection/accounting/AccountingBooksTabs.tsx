@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useRef, useState } from 'react';
 import { Paperclip } from 'lucide-react';
 import client from '@/api/client';
@@ -213,7 +214,7 @@ export function CashBookTab({ storeId, exponent, currency, accounts, openLedger 
   const [date, setDate] = useState(dayIso(new Date()));
   const r = useApi<Wrapped<{ shifts: DaybookShift[] }>>(`/api/accounting/${storeId}/daybook?date=${date}`);
   const lineCols: TableColumn<DaybookLine>[] = [
-    { key: 't', header: 'Time', render: l => new Date(l.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
+    { key: 't', header: 'Time', render: l => new Date(l.at).toLocaleTimeString([], inStoreZone(l.at, { hour: '2-digit', minute: '2-digit' })) },
     { key: 'l', header: 'Entry', render: l => <div><div className="text-carbon">{l.label}</div>{l.employeeName && <div className="text-xs text-slate">{l.employeeName}</div>}</div> },
     { key: 'a', header: 'In / out', align: 'right', render: l => <span className={l.amountMinor < 0 ? 'text-error' : 'text-carbon'}>{l.amountMinor > 0 ? '+' : ''}{fmt(l.amountMinor, exponent)}</span> },
     { key: 'b', header: 'Drawer', align: 'right', render: l => fmt(l.runningMinor, exponent) },
@@ -244,7 +245,7 @@ export function CashBookTab({ storeId, exponent, currency, accounts, openLedger 
             <div className="mb-2 flex flex-wrap items-center gap-2 text-[13px] text-carbon">
               <strong>{s.registerName ?? 'Register'}</strong>
               {s.employeeName && <span className="text-slate">{s.employeeName}</span>}
-              <span className="text-slate">{new Date(s.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{s.closedAt ? `–${new Date(s.closedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ' (open)'}</span>
+              <span className="text-slate">{new Date(s.openedAt).toLocaleTimeString([], inStoreZone(s.openedAt, { hour: '2-digit', minute: '2-digit' }))}{s.closedAt ? `–${new Date(s.closedAt).toLocaleTimeString([], inStoreZone(s.closedAt, { hour: '2-digit', minute: '2-digit' }))}` : ' (open)'}</span>
               <span className="ml-auto">Expected {fmt(s.expectedCashMinor, exponent)}{s.countedMinor != null ? ` · Counted ${fmt(s.countedMinor, exponent)}` : ''}</span>
               {s.varianceMinor ? <Badge size="sm" color="red">{s.varianceMinor > 0 ? 'Over' : 'Short'} {fmt(Math.abs(s.varianceMinor), exponent)}</Badge> : s.status === 'closed' ? <Badge size="sm" color="green">Balanced</Badge> : null}
               {!s.reconciled && <Badge size="sm" color="yellow">Unreconciled {fmt(s.unreconciledMinor, exponent)}</Badge>}

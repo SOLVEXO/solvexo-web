@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Truck, Plus, Search } from 'lucide-react';
@@ -5,7 +6,7 @@ import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLa
 import { SkeletonBox, EmptyState, Badge, MetricCard } from '@/components/comman/ui';
 import { Button } from '@/components/comman/ui/Button';
 import { BulkImportButton } from '@/components/comman/bulk-import/BulkImportButton';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 import { apiListPurchaseOrders, type PurchaseOrder, type PurchaseOrderStatus } from '@/api/services/purchaseOrders';
 
 const STATUS_META: Record<PurchaseOrderStatus, { label: string; color: 'gray' | 'blue' | 'orange' | 'green' | 'red' }> = {
@@ -112,12 +113,12 @@ export default function PurchaseOrdersList({ embedded = false }: { embedded?: bo
                 <div className="min-w-0">
                   <p className="text-[13px] pointer-coarse:text-[15px] font-semibold text-charcoal sm:truncate">{po.poNumber} · {po.supplierName}</p>
                   <p className="text-[11px] pointer-coarse:text-[13px] text-slate">
-                    {po.items.length} item{po.items.length !== 1 ? 's' : ''} · {new Date(po.createdAt).toLocaleDateString()}
-                    {po.expectedAt ? ` · expected ${new Date(po.expectedAt).toLocaleDateString()}` : ''}
+                    {po.items.length} item{po.items.length !== 1 ? 's' : ''} · {new Date(po.createdAt).toLocaleDateString(undefined, inStoreZone(po.createdAt))}
+                    {po.expectedAt ? ` · expected ${new Date(po.expectedAt).toLocaleDateString(undefined, inStoreZone(po.expectedAt))}` : ''}
                   </p>
                 </div>
                 <div className="flex items-center justify-between gap-3 sm:justify-end shrink-0">
-                  <span className="text-[13px] pointer-coarse:text-[15px] font-bold text-charcoal">{currencySymbol(po.currency ?? store?.baseCurrency ?? 'USD')}{' '}{po.total.toFixed(2)}</span>
+                  <span className="text-[13px] pointer-coarse:text-[15px] font-bold text-charcoal">{markAmount(po.total.toFixed(2), po.currency ?? store?.baseCurrency ?? 'USD')}</span>
                   <Badge color={STATUS_META[po.status].color} size="sm">{STATUS_META[po.status].label}</Badge>
                 </div>
               </button>

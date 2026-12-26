@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useEffect, useRef, useState } from 'react';
 import { useRouteTabs } from '@/hooks/useRouteTabs';
 import { NoTabAccess } from '@/components/comman/ui/NoTabAccess';
@@ -6,7 +7,7 @@ import { FEATURES } from '@/constants/features';
 import { Mail, ShoppingCart, Handshake, Trash2, Plus, Target, Workflow, Zap, type LucideIcon } from 'lucide-react';
 import { StorePageHeader, useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { EmptyState, SkeletonBox, Modal, Button, PlanFeatureLock, Select, DateTimeField } from '@/components/comman/ui';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 import { apiGetStoreEntitlements, type EntitlementsSummary } from '@/api/services/platformPlans';
 import {
   apiGetAbandonedCartSettings, apiUpdateAbandonedCartSettings, apiGetAbandonedCartStats, apiListAbandonedCarts,
@@ -541,7 +542,7 @@ export function StoreMarketing() {
                   ['Abandoned', cartStats.abandonedCount.toLocaleString()],
                   ['Emails Sent', cartStats.emailsSent.toLocaleString()],
                   ['Clicked', cartStats.clicked.toLocaleString()],
-                  ['Recovered', `${cartStats.recovered.toLocaleString()} · ${currencySymbol(store?.baseCurrency)}${cartStats.recoveredRevenue.toFixed(2)}`],
+                  ['Recovered', `${cartStats.recovered.toLocaleString()} · ${markAmount(cartStats.recoveredRevenue.toFixed(2), store?.baseCurrency)}`],
                 ].map(([label, value]) => (
                   <div key={label} className="bg-white border border-bone rounded-[10px] px-3.5 py-3">
                     <p className="text-[10px] font-medium text-slate uppercase tracking-[0.06em] mb-1">{label}</p>
@@ -640,8 +641,8 @@ export function StoreMarketing() {
                               {item.customerEmail && <p className="text-slate text-[11px]">{item.customerEmail}</p>}
                             </td>
                             <td className="px-3.5 py-2.5 text-charcoal">{item.itemCount}</td>
-                            <td className="px-3.5 py-2.5 text-charcoal">{currencySymbol(item.currency)}{' '}{Number(item.cartValue ?? 0).toFixed(2)}</td>
-                            <td className="px-3.5 py-2.5 text-slate">{new Date(item.abandonedAt).toLocaleDateString()}</td>
+                            <td className="px-3.5 py-2.5 text-charcoal">{markAmount(Number(item.cartValue ?? 0).toFixed(2), item.currency)}</td>
+                            <td className="px-3.5 py-2.5 text-slate">{new Date(item.abandonedAt).toLocaleDateString(undefined, inStoreZone(item.abandonedAt))}</td>
                             <td className="px-3.5 py-2.5">
                               <span className="px-2.5 py-[3px] rounded-[5px] text-[11px] font-semibold" style={{ background: status.bg, color: status.color }}>
                                 {status.label}
@@ -739,7 +740,7 @@ export function StoreMarketing() {
                               {status.label}
                             </span>
                             {c.status === 'scheduled' && c.scheduledAt && (
-                              <p className="text-slate text-[11px] mt-0.5">{new Date(c.scheduledAt).toLocaleString()}</p>
+                              <p className="text-slate text-[11px] mt-0.5">{new Date(c.scheduledAt).toLocaleString(undefined, inStoreZone(c.scheduledAt))}</p>
                             )}
                           </td>
                           <td className="px-3.5 py-2.5 text-charcoal">{c.recipientCount.toLocaleString()}</td>
@@ -975,7 +976,7 @@ export function StoreMarketing() {
                               {r.status === 'paid' ? 'Paid' : r.status === 'reversed' ? 'Reversed' : 'Pending'}
                             </span>
                           </td>
-                          <td className="px-3.5 py-2.5 text-slate">{new Date(r.createdAt).toLocaleDateString()}</td>
+                          <td className="px-3.5 py-2.5 text-slate">{new Date(r.createdAt).toLocaleDateString(undefined, inStoreZone(r.createdAt))}</td>
                         </tr>
                       ))}
                     </tbody>

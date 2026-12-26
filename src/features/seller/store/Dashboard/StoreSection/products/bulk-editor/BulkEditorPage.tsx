@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Eye, Save, Trash2, Upload } from 'lucide-react';
@@ -233,7 +234,7 @@ export default function BulkEditorPage() {
             </div>
             <Button variant="outline" size="sm" icon={<Save size={14} />} onClick={ed.saveDraft}>Save draft</Button>
             {ed.hasDraft && <Button variant="ghost" size="sm" icon={<Trash2 size={14} />} onClick={() => { ed.clearDraft(); ed.replaceRows([]); }}>Clear draft</Button>}
-            {ed.draftSavedAt && <span className="text-[11px] text-slate">Draft saved {new Date(ed.draftSavedAt).toLocaleTimeString()}</span>}
+            {ed.draftSavedAt && <span className="text-[11px] text-slate">Draft saved {new Date(ed.draftSavedAt).toLocaleTimeString(undefined, inStoreZone(ed.draftSavedAt))}</span>}
           </div>
         </div>
 

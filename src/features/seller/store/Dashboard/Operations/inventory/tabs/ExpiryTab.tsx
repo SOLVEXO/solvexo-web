@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { CalendarClock, Trash2 } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
@@ -6,7 +7,7 @@ import { Button } from '@/components/comman/ui/Button';
 import { Modal } from '@/components/comman/ui/Modal';
 import { hasNavPermission } from '@/components/layouts/StoreLayout';
 import { TokenStorage } from '@/api/services/auth';
-import { currencySymbol } from '@/utils/currency';
+import { markAmount } from '@/utils/currency';
 import { apiListLots, apiWriteOffLot, apiExportLotsCsv, type LotFilter, type StockLotRow } from '@/api/services/inventoryOps';
 import { downloadBlob } from '@/utils/downloadBlob';
 
@@ -21,7 +22,6 @@ const FILTERS: { value: LotFilter; label: string }[] = [
  *  (lot + stock + audit row change together on the server). Only variants with "track lots" switched on have lots. */
 export default function ExpiryTab() {
   const { storeId, store } = useStoreWorkspace();
-  const symbol = currencySymbol(store?.baseCurrency);
   const user = TokenStorage.getUser<{ role?: 'admin' | 'seller' | 'staff' | 'user'; permissions?: string[] }>();
   const canWriteOff = hasNavPermission(user as never, ['inventory.approve']);
   const [filter, setFilter] = useState<LotFilter>('expired');
@@ -82,12 +82,12 @@ export default function ExpiryTab() {
             <div key={l._id} className="px-4 py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 sm:py-3">
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] pointer-coarse:text-[15px] font-semibold text-charcoal sm:truncate">{l.productName}{l.options.length ? ` — ${l.options.map(o => o.value).join(' / ')}` : ''}</p>
-                <p className="text-[11px] pointer-coarse:text-[13px] text-slate">Lot {l.lotNumber} · SKU {l.sku ?? '—'} · {l.quantityRemaining} of {l.quantityReceived} left · {symbol}{' '}{l.valueRemaining.toLocaleString()}</p>
+                <p className="text-[11px] pointer-coarse:text-[13px] text-slate">Lot {l.lotNumber} · SKU {l.sku ?? '—'} · {l.quantityRemaining} of {l.quantityReceived} left · {markAmount(l.valueRemaining.toLocaleString(), store?.baseCurrency)}</p>
               </div>
               <div className="flex items-center gap-2 sm:gap-3 justify-between sm:justify-end">
                 {l.expiryDate ? (
                   <Badge className="pointer-coarse:text-[13px]" color={l.isExpired ? 'red' : (l.daysToExpiry ?? 99) <= 30 ? 'orange' : 'gray'} size="sm">
-                    {l.isExpired ? `Expired ${new Date(l.expiryDate).toLocaleDateString()}` : `${l.daysToExpiry}d · ${new Date(l.expiryDate).toLocaleDateString()}`}
+                    {l.isExpired ? `Expired ${new Date(l.expiryDate).toLocaleDateString(undefined, inStoreZone(l.expiryDate))}` : `${l.daysToExpiry}d · ${new Date(l.expiryDate).toLocaleDateString(undefined, inStoreZone(l.expiryDate))}`}
                   </Badge>
                 ) : <Badge className="pointer-coarse:text-[13px]" color="gray" size="sm">No expiry</Badge>}
                 {canWriteOff && <Button size="sm" variant="secondary" icon={<Trash2 size={13} className="pointer-coarse:size-4" />} onClick={() => setTarget(l)}>Write off</Button>}

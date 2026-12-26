@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useCallback, useEffect, useState } from 'react';
 import { Lock, MessageCircleQuestion } from 'lucide-react';
 import { useUrlTab } from '@/hooks/useUrlTab';
@@ -9,7 +10,7 @@ import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLa
 import { Button, Card, EmptyState, TabBar } from '@/components/comman/ui';
 import { apiAnswerQuestion, apiDeleteQuestion, apiListQuestions, apiSetQuestionStatus, type SellerQuestion, type SellerQuestionList } from '@/api/services/productQuestions';
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, inStoreZone(iso, { day: 'numeric', month: 'short', year: 'numeric' }));
 
 /** Questions shoppers asked on product pages: answer them (an answer publishes the question), hide, or delete. */
 export default function ProductQuestionsPage() {

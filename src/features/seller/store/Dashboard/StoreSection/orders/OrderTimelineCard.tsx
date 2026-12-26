@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, type ElementType, type ReactNode } from 'react';
 import {
   Clock, ShoppingBag, Pencil, RefreshCw, CreditCard, XCircle, Undo2, MessageSquare, StickyNote, MapPin, AlertCircle, Mail,
@@ -155,7 +156,7 @@ export function OrderTimelineCard({ storeId, orderId, entries, currentUserId, ca
                     ? 'text-[12.5px] text-charcoal bg-cream border border-bone rounded-lg px-3 py-2 whitespace-pre-wrap break-words'
                     : 'text-[12.5px] text-charcoal whitespace-pre-wrap break-words'}>{e.message}</p>
                   <p className="text-[11px] text-slate mt-1">
-                    {actorLabel(e, currentUserId)} · {timeAgo(e.createdAt)} · {new Date(e.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                    {actorLabel(e, currentUserId)} · {timeAgo(e.createdAt)} · {new Date(e.createdAt).toLocaleString([], inStoreZone(e.createdAt, { dateStyle: 'medium', timeStyle: 'short' }))}
                   </p>
                 </div>
               </li>

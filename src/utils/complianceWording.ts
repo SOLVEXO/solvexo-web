@@ -25,7 +25,7 @@ export function complianceLabel(state: ComplianceState): string {
 export function complianceBadge(state: ComplianceState, approvedAt: string | null | undefined): string {
   if (state === 'live_approved' && approvedAt) {
     const d = new Date(approvedAt);
-    if (!Number.isNaN(d.getTime())) return `Compliant, approved ${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+    if (!Number.isNaN(d.getTime())) return `Compliant, approved ${d.toLocaleDateString('en-GB', inStoreZone(d, { day: '2-digit', month: 'short', year: 'numeric' }))}`;
   }
   if (state === 'live_approved') return 'Approval date missing: treat as unverified';
   if (state === 'unsupported' || state === 'researched') return `Unverified (${complianceLabel(state).toLowerCase()})`;
@@ -33,4 +33,5 @@ export function complianceBadge(state: ComplianceState, approvedAt: string | nul
 }
 
 export const LIVE_CONFIRMATION = 'APPROVE LIVE';
-export const PRODUCTION_LOCK_NOTE = 'Live (production) filing stays locked by the system whatever this status says. Only the FBR sandbox is used.';
+export const PRODUCTION_LOCK_NOTE = 'Live (production) filing stays locked by the system whatever this status says. Only the FBR sandbox is used.';import { inStoreZone } from '@/utils/storeTimeZone';
+

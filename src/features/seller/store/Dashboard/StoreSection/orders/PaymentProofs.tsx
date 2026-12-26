@@ -1,3 +1,4 @@
+import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState } from 'react';
 import { Landmark, CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
 import { StorePageHeader, useStoreWorkspace } from '@/components/layouts/StoreLayout';
@@ -10,7 +11,7 @@ const STATUS_LABEL: Record<ManualPaymentProofStatus, string> = {
 };
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  return new Date(iso).toLocaleString(undefined, inStoreZone(iso, { dateStyle: 'medium', timeStyle: 'short' }));
 }
 
 // ── Detail / review modal ─────────────────────────────────────────────────────
