@@ -56,3 +56,9 @@ export function PayWhatYouWantField({ pw, currency }: { pw: PayWhatYouWant; curr
     </div>
   );
 }
+
+/** The seller sells by the licence (e.g. one per teacher): says what the quantity means. */
+export function LicenceNote({ product }: { product: any }) {
+  if (!product?.digital?.multiLicense) return null;
+  return <p role="note" className="my-2 text-sm opacity-80">{ts('product.licenceNote', 'One licence per person: choose the quantity for the number of people who will use it.')}</p>;
+}

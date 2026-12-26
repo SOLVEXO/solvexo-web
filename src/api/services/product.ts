@@ -43,6 +43,8 @@ export interface DigitalPreviewMeta {
 }
 
 export interface DigitalMeta {
+  /** Quantity = number of licences. */
+  multiLicense?:        boolean;
   files:                DigitalFile[];
   accessLinks?:         { label: string; url: string; position?: number }[];
   keyStock?:            { enabled: boolean };

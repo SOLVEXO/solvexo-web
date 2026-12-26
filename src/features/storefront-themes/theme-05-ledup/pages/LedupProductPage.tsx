@@ -1,7 +1,7 @@
 import { SeatPicker } from '../../core/product/SeatPicker';
 import { LedupPreview } from '../components/product/previewSkin';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
-import { MembersOnlyNote, PayWhatYouWantField, usePayWhatYouWant } from '../../core/product/payWhatYouWant';
+import { MembersOnlyNote, PayWhatYouWantField, usePayWhatYouWant, LicenceNote } from '../../core/product/payWhatYouWant';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
 import { VariantOptionPicker } from '../../core/product/VariantOptionPicker';
 import { cased } from '../../textCase';
@@ -294,6 +294,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             {!wholesale.locked && <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />}
 
             {!pw.enabled && !wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ radius: 20 }} />}
+            <LicenceNote product={detail?.product} />
             {!layout.hasPreviewBlock && <LedupPreview product={detail?.product} />}
             <MembersOnlyNote product={detail?.product} />
           <SeatPicker product={detail?.product} variantId={variant?._id} storeId={String(store.storeId)} />

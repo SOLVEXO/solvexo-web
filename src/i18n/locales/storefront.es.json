@@ -1682,6 +1682,7 @@
     "increaseQty": "Aumentar la cantidad",
     "linkCopied": "Enlace copiado",
     "loadError": "No pudimos cargar este producto.",
+    "licenceNote": "Una licencia por persona: elige la cantidad según el número de personas que lo usarán.",
     "loadingPreview": "Cargando vista previa…",
     "lowStock": "Pocas unidades",
     "membersOnly": "Solo para miembros: disponible para los miembros de {{plan}}.",

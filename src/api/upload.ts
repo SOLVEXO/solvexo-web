@@ -13,6 +13,8 @@ export interface PrivateUploadData {
   fileName:     string;
   fileSize:     number;
   mimeType:     string;
+  /** e.g. a password-protected PDF */
+  warning?:     string;
 }
 
 interface UploadApiResponse<T> { success: boolean; message: string; data: T }

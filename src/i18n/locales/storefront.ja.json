@@ -1658,6 +1658,7 @@
     "increaseQty": "数量を増やす",
     "linkCopied": "リンクをコピーしました",
     "loadError": "この商品を読み込めませんでした。",
+    "licenceNote": "ライセンスは1人につき1つです。利用する人数分の数量を選んでください。",
     "loadingPreview": "プレビューを読み込み中…",
     "lowStock": "在庫わずか",
     "membersOnly": "会員限定：{{plan}} の会員がご利用いただけます。",

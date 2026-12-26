@@ -10,6 +10,8 @@ export interface DigitalFileRow {
   stampPdf: boolean;
   /** video / audio the buyer can only play (no download). */
   streamOnly: boolean;
+  /** From the upload just now; not saved. */
+  warning?: string;
 }
 
 export interface AccessLinkRow { label: string; url: string }
@@ -23,7 +25,7 @@ export const linksPayload = (rows: AccessLinkRow[]) =>
   rows.filter((r) => r.label.trim() || r.url.trim()).map((r) => ({ label: r.label.trim(), url: r.url.trim() }));
 
 export const rowFromUpload = (u: PrivateUploadData): DigitalFileRow => ({
-  url: u.publicId, name: u.fileName, size: u.fileSize ?? null, mimeType: u.mimeType ?? null, label: '', version: '', stampPdf: false, streamOnly: false,
+  url: u.publicId, name: u.fileName, size: u.fileSize ?? null, mimeType: u.mimeType ?? null, label: '', version: '', stampPdf: false, streamOnly: false, ...(u.warning ? { warning: u.warning } : {}),
 });
 
 interface ServerFile { url: string; name: string; size?: number | null; mimeType?: string | null; label?: string | null; version?: string | null; stampPdf?: boolean; streamOnly?: boolean; archived?: boolean; position?: number }

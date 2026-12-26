@@ -1670,6 +1670,7 @@
     "increaseQty": "Adedi artır",
     "linkCopied": "Bağlantı kopyalandı",
     "loadError": "Bu ürün yüklenemedi.",
+    "licenceNote": "Kişi başı bir lisans: kullanacak kişi sayısı kadar adet seçin.",
     "loadingPreview": "Önizleme yükleniyor…",
     "lowStock": "Stok azaldı",
     "membersOnly": "Yalnızca üyelere özel: {{plan}} üyeleri için geçerlidir.",

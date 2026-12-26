@@ -135,6 +135,7 @@ const initDig = {
   buyerDeliveryMessage: '', educationLevel: '' as EducationLevel | '', customLevel: '',
   previewEnabled: false,
   previewFileUrl: '',
+  multiLicense: false,
   previewPages: '',
   previewWatermark: '',
 };
@@ -279,7 +280,7 @@ export default function StoreAddProduct() {
           payWhatYouWant: { enabled: dig.pwywEnabled, minPrice: dig.pwywEnabled ? Number(dig.pwywMin) || 0 : 0 },
           requiresPlan: requiresPlan || null,
           quantityOffers: dig.pwywEnabled ? [] : tierRowsPayload(dig.offers),
-          digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue, seats: dig.ticketSeats }), pdfStampingEnabled: dig.pdfStampingEnabled, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileUrl: dig.previewFileUrl || undefined, pageCount: dig.previewPages ? Number(dig.previewPages) : null, watermarkText: dig.previewWatermark } },
+          digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue, seats: dig.ticketSeats }), pdfStampingEnabled: dig.pdfStampingEnabled, multiLicense: dig.multiLicense, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileUrl: dig.previewFileUrl || undefined, pageCount: dig.previewPages ? Number(dig.previewPages) : null, watermarkText: dig.previewWatermark } },
         });
         addCachedProduct(storeId, { product: res.data.product, variant: res.data.defaultVariant });
         newProductId = res.data.product._id;
@@ -520,6 +521,13 @@ export default function StoreAddProduct() {
                     <p className="text-[11px] text-slate mt-0.5">Watermark PDFs with the buyer's name</p>
                   </div>
                   <Toggle checked={dig.pdfStampingEnabled} onChange={v => sd('pdfStampingEnabled', v)} />
+                </div>
+                <div className="flex items-center justify-between py-0.5">
+                  <div>
+                    <p className="text-[13px] font-semibold text-charcoal">Sell by the licence</p>
+                    <p className="text-[11px] text-slate mt-0.5">Quantity = number of users (e.g. teachers). For a discount on more licences use Discounts → Quantity offers.</p>
+                  </div>
+                  <Toggle checked={dig.multiLicense} onChange={v => sd('multiLicense', v)} />
                 </div>
                 <div className="flex items-center justify-between py-0.5">
                   <div>

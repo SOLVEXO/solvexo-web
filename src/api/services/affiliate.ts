@@ -54,7 +54,7 @@ export interface AffiliateStats {
   totalOwedUSD:     number;
 }
 
-export type AffiliateReferralStatus = 'pending' | 'paid';
+export type AffiliateReferralStatus = 'pending' | 'paid' | 'reversed';
 
 export interface AffiliateReferral {
   _id:             string;

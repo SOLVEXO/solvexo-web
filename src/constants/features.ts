@@ -2,6 +2,6 @@
  *  Flip a flag to true to re-enable its nav entries/routes/widgets. Backend routes and data are untouched. */
 export const FEATURES = {
   loyalty: true,
-  affiliates: false,
+  affiliates: true,
   bookings: true, // Appointments are built into the store again: onboarding offers them (the sidebar item was never hidden)
 } as const;

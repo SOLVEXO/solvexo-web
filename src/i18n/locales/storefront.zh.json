@@ -1658,6 +1658,7 @@
     "increaseQty": "增加数量",
     "linkCopied": "链接已复制",
     "loadError": "无法加载此商品。",
+    "licenceNote": "每人一个授权：请按使用人数选择数量。",
     "loadingPreview": "正在加载预览…",
     "lowStock": "库存不足",
     "membersOnly": "仅限会员：{{plan}} 的会员可购买。",

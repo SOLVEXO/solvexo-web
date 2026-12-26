@@ -348,6 +348,7 @@ export function TaxesTab() {
   const [taxId, setTaxId] = useState('');
   const [taxRegistered, setTaxRegistered] = useState(true);
   const [taxPricesIncludeTax, setTaxPricesIncludeTax] = useState(false);
+  const [digitalEuVat, setDigitalEuVat] = useState(false);
   const [taxOverrides, setTaxOverrides] = useState<TaxOverride[]>([]);
   const [showDutiesNotice, setShowDutiesNotice] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -362,6 +363,7 @@ export function TaxesTab() {
     setTaxId(store.taxId ?? '');
     setTaxRegistered(store.taxRegistered !== false);
     setTaxPricesIncludeTax(!!store.taxPricesIncludeTax);
+    setDigitalEuVat(!!store.digitalEuVat);
     setTaxOverrides(store.taxOverrides ?? []);
     setShowDutiesNotice(store.showDutiesNotice !== false);
   }, [store]);
@@ -371,7 +373,7 @@ export function TaxesTab() {
     setSaving(true);
     setSaveMsg(null);
     try {
-      await apiUpdateStore({ storeId, taxRate, taxShipping, taxId, taxRegistered, taxPricesIncludeTax, taxOverrides: taxOverrides.filter(o => o.collectionIds.length + o.categoryIds.length > 0), showDutiesNotice, taxRegions: taxRegions.filter(r => r.country.trim()) });
+      await apiUpdateStore({ storeId, taxRate, taxShipping, taxId, taxRegistered, taxPricesIncludeTax, digitalEuVat, taxOverrides: taxOverrides.filter(o => o.collectionIds.length + o.categoryIds.length > 0), showDutiesNotice, taxRegions: taxRegions.filter(r => r.country.trim()) });
       refetch();
       setSaveMsg({ ok: true, text: 'Tax settings updated successfully.' });
     } catch (err) {
@@ -388,6 +390,7 @@ export function TaxesTab() {
       taxId !== (store.taxId ?? '') ||
       taxRegistered !== (store.taxRegistered !== false) ||
       taxPricesIncludeTax !== !!store.taxPricesIncludeTax ||
+      digitalEuVat !== !!store.digitalEuVat ||
       JSON.stringify(taxOverrides) !== JSON.stringify(store.taxOverrides ?? []) ||
       showDutiesNotice !== (store.showDutiesNotice !== false) ||
       JSON.stringify(taxRegions) !== JSON.stringify(store.taxRegions ?? []));
@@ -412,6 +415,14 @@ export function TaxesTab() {
             onTaxRegistered={setTaxRegistered}
             onAddRegion={(cc, rate) => setTaxRegions(rs => [...rs, { country: cc, state: null, rate }])}
           />
+
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <div>
+              <p className="text-[13px] font-semibold text-charcoal">EU and UK VAT on digital products</p>
+              <p className="text-[11px] text-slate mt-0.5">Charges the buyer&apos;s country standard VAT rate on downloads sold into the EU or UK. A tax region you add yourself wins. You must register for and file this VAT yourself; check the rates with your accountant.</p>
+            </div>
+            <Toggle checked={digitalEuVat} onChange={setDigitalEuVat} ariaLabel="EU and UK VAT on digital products" />
+          </div>
 
           {store?.country === 'PK' && storeId && <FbrInvoicingCard key={storeId} storeId={storeId} />}
 

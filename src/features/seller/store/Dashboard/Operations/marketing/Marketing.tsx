@@ -46,7 +46,7 @@ const TABS: { id: Tab; label: string; Icon: LucideIcon }[] = [
   { id: 'automations', label: 'Automations',   Icon: Zap          },
   { id: 'flows',     label: 'Flows',           Icon: Workflow     },
   { id: 'cart',      label: 'Abandoned Cart',  Icon: ShoppingCart },
-  // Hidden via FEATURES.affiliates (not built-in on Shopify) — to become an installable App later; code/data kept.
+  // Switched on again at the owner's request (2026-12-26); FEATURES.affiliates hides it.
   ...(FEATURES.affiliates ? [{ id: 'affiliate' as Tab, label: 'Affiliate', Icon: Handshake }] : []),
   { id: 'pixels',    label: 'Tracking Pixels', Icon: Target       },
 ];
@@ -842,7 +842,7 @@ export function StoreMarketing() {
                     </Select>
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-graphite mb-[5px] block">{affiliateProgram.commissionType === 'percentage' ? 'Default rate (%)' : 'Default amount ($)'}</label>
+                    <label className="text-xs font-medium text-graphite mb-[5px] block">{affiliateProgram.commissionType === 'percentage' ? 'Default rate (%)' : 'Default amount (USD)'}</label>
                     <input type="number" min={0} value={affiliateProgram.commissionValue}
                       onChange={e => setAffiliateProgram(p => p && ({ ...p, commissionValue: Number(e.target.value) }))}
                       className={INPUT_CLS} />
@@ -932,7 +932,7 @@ export function StoreMarketing() {
                           <td className="px-3.5 py-2.5">
                             <div className="flex items-center gap-2.5">
                               {owed > 0 && (
-                                <button onClick={() => handlePayAffiliate(a)} disabled={busy} className="text-[11px] font-semibold text-brand-orange hover:underline disabled:opacity-50">Pay ${owed.toFixed(2)}</button>
+                                <button onClick={() => handlePayAffiliate(a)} disabled={busy} className="text-[11px] font-semibold text-brand-orange hover:underline disabled:opacity-50" title="Pay the affiliate yourself, then record it here">Mark ${owed.toFixed(2)} paid</button>
                               )}
                               <button onClick={() => handleToggleAffiliateActive(a)} disabled={busy} className="text-[11px] font-semibold text-charcoal hover:underline disabled:opacity-50">
                                 {a.isActive ? 'Deactivate' : 'Activate'}
@@ -972,7 +972,7 @@ export function StoreMarketing() {
                           <td className="px-3.5 py-2.5 text-charcoal">${r.commissionUSD.toFixed(2)}</td>
                           <td className="px-3.5 py-2.5">
                             <span className="px-2.5 py-[3px] rounded-[5px] text-[11px] font-semibold" style={{ background: r.status === 'paid' ? '#EAF7EF' : '#FDF3E7', color: r.status === 'paid' ? '#1E7A3C' : '#9A6A17' }}>
-                              {r.status === 'paid' ? 'Paid' : 'Pending'}
+                              {r.status === 'paid' ? 'Paid' : r.status === 'reversed' ? 'Reversed' : 'Pending'}
                             </span>
                           </td>
                           <td className="px-3.5 py-2.5 text-slate">{new Date(r.createdAt).toLocaleDateString()}</td>

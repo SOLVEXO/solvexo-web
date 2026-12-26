@@ -1670,6 +1670,7 @@
     "increaseQty": "Öka antalet",
     "linkCopied": "Länken kopierades",
     "loadError": "Det gick inte att ladda den här produkten.",
+    "licenceNote": "En licens per person: välj antal efter hur många som ska använda den.",
     "loadingPreview": "Laddar förhandsvisning…",
     "lowStock": "Lågt lager",
     "membersOnly": "Endast för medlemmar: tillgänglig för medlemmar i {{plan}}.",

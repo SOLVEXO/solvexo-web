@@ -201,6 +201,7 @@ export interface UpdateStorePayload {
   taxRegistered?: boolean;
   /** Shopify "Include tax in all prices": checkout extracts the tax from prices instead of adding it. */
   taxPricesIncludeTax?: boolean;
+  digitalEuVat?: boolean;
   /** Shopify "Tax overrides" (per collection / category). */
   taxOverrides?: TaxOverride[];
   /** Show the "duties and import taxes may be charged on delivery" notice at international checkouts (default true). */
@@ -250,6 +251,7 @@ export interface StoreData {
   taxId?: string;
   taxRegistered?: boolean;
   taxPricesIncludeTax?: boolean;
+  digitalEuVat?: boolean;
   taxOverrides?: TaxOverride[];
   /** Public store data: countries whose buyers see tax-inclusive / tax-exclusive prices regardless of the store default. */
   taxIncludedCountries?: string[];

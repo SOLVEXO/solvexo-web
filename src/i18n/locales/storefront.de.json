@@ -1670,6 +1670,7 @@
     "increaseQty": "Menge erhöhen",
     "linkCopied": "Link kopiert",
     "loadError": "Dieses Produkt konnte nicht geladen werden.",
+    "licenceNote": "Eine Lizenz pro Person: Wähle als Menge die Anzahl der Personen, die es nutzen.",
     "loadingPreview": "Vorschau wird geladen…",
     "lowStock": "Geringer Bestand",
     "membersOnly": "Nur für Mitglieder: verfügbar für Mitglieder von {{plan}}.",

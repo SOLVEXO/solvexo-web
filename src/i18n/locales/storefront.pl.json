@@ -1694,6 +1694,7 @@
     "increaseQty": "Zwiększ ilość",
     "linkCopied": "Skopiowano link",
     "loadError": "Nie udało się wczytać tego produktu.",
+    "licenceNote": "Jedna licencja na osobę: wybierz ilość równą liczbie użytkowników.",
     "loadingPreview": "Wczytywanie podglądu…",
     "lowStock": "Niski stan magazynowy",
     "membersOnly": "Tylko dla członków: dostępne dla członków {{plan}}.",
