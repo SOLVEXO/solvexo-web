@@ -49,6 +49,8 @@ export interface AreaChartProps {
   bare?: boolean;
   /** Keeps `title` as the accessible name only. */
   hideHeader?: boolean;
+  /** With all-zero points, keep the axes and grid and write `emptyValueLabel` over them. */
+  emptyInFrame?: boolean;
 }
 
 export function AreaChart({
@@ -67,6 +69,7 @@ export function AreaChart({
   emptyValueLabel = 'No revenue in this period yet',
   bare = false,
   hideHeader = false,
+  emptyInFrame = false,
 }: AreaChartProps) {
   const gradId = `area-grad-${dataKey}`;
   const defaultYFmt = (v: number) =>
@@ -75,7 +78,8 @@ export function AreaChart({
   const ariaLabel = title ? `${title} chart` : 'Chart';
   const hasPoints = data.length > 0;
   const hasValue = data.some(d => Number(d[dataKey]) !== 0);
-  const showEmptyState = !hasPoints || !hasValue;
+  const framedEmpty = emptyInFrame && hasPoints && !hasValue;
+  const showEmptyState = (!hasPoints || !hasValue) && !framedEmpty;
 
   const header = !hideHeader && (title || subtitle || action) ? (
     <div className="px-5 pt-4 pb-2 flex items-center justify-between gap-3">
@@ -101,6 +105,11 @@ export function AreaChart({
           </div>
         ) : (
           <div className="px-3 pb-4">
+            {framedEmpty && !loading && (
+              <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-center px-14" style={{ height: height - 24 }}>
+                <p className="m-0 rounded-full border border-bone bg-white px-4 py-1.5 text-center text-[13px] font-medium text-graphite">{emptyValueLabel}</p>
+              </div>
+            )}
             <ResponsiveContainer width="100%" height={height}>
               <RechartsArea data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                 <defs>
@@ -111,7 +120,7 @@ export function AreaChart({
                 </defs>
                 <CartesianGrid {...CHART_GRID} vertical={false} />
                 <XAxis dataKey={xKey}  tick={CHART_TICK} axisLine={false} tickLine={false} />
-                <YAxis tick={CHART_TICK} axisLine={false} tickLine={false} tickFormatter={yFmt} width={46} />
+                <YAxis tick={CHART_TICK} axisLine={false} tickLine={false} tickFormatter={yFmt} width={46} {...(framedEmpty ? { domain: [0, 4] as [number, number], allowDecimals: false } : {})} />
                 <Tooltip content={<ChartTooltip valuePrefix={valuePrefix} valueSuffix={valueSuffix} />} />
                 <Area
                   // Linear, not smoothed — a monotone curve bows a bulge

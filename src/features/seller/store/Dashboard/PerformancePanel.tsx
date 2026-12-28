@@ -291,13 +291,13 @@ export function PerformancePanel({ storeId, currency, activeProducts }: { storeI
       ) : (
         <div className="pt-2">
           <AreaChart
-            bare
+            bare emptyInFrame
             data={chart.data} dataKey="value" xKey="label"
             title={SERIES_TITLE[series]} hideHeader
             height={260} loading={chart.loading}
             emptyValueLabel={series === 'revenue' || series === 'orders'
-              ? 'No sales in this period yet. Share your store link to get your first visitors.'
-              : 'No tracked visits in this period yet.'}
+              ? (series === 'revenue' ? 'No sales in this period yet' : 'No orders in this period yet')
+              : 'No tracked visits in this period yet'}
             valuePrefix={series === 'revenue' ? currencySymbol(currency) : ''}
             yTickFormatter={v => {
               const short = v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v);

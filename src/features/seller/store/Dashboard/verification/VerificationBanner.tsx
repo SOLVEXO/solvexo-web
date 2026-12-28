@@ -16,11 +16,13 @@ const TONE = {
 const dismissKey = (storeId: string) => `solvexo:verify-badge-prompt:${storeId}:dismissed`;
 
 /** Verification nudge: deadline / limits / admin request, or a soft "get the badge" prompt before enforcement. */
-export function VerificationBanner({ storeId, verification, onPage = false }: {
+export function VerificationBanner({ storeId, verification, onPage = false, compact = false }: {
   storeId: string;
   verification: SellerVerification | null;
   /** On the verification page itself: no "Verify now" button, no dismiss. */
   onPage?: boolean;
+  /** One line (title, then as much of the text as fits), for the dashboard. */
+  compact?: boolean;
 }) {
   const navigate = useNavigate();
   const [dismissed, setDismissed] = useState(() => {
@@ -38,14 +40,14 @@ export function VerificationBanner({ storeId, verification, onPage = false }: {
   };
 
   return (
-    <div role={state.tone === 'error' ? 'alert' : 'status'} className={clsx('dash-section-enter flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border px-4 py-3.5', t.box)}>
-      <div className="flex items-start gap-3 flex-1 min-w-0">
-        <span aria-hidden className={clsx('size-8 rounded-[9px] flex items-center justify-center shrink-0', t.icon)}>
+    <div role={state.tone === 'error' ? 'alert' : 'status'} className={clsx('dash-section-enter flex flex-col sm:flex-row sm:items-center gap-3 border', compact ? 'rounded-xl px-3.5 py-2' : 'rounded-2xl px-4 py-3.5', t.box)}>
+      <div className={clsx('flex gap-3 flex-1 min-w-0', compact ? 'items-center' : 'items-start')}>
+        <span aria-hidden className={clsx('rounded-[9px] flex items-center justify-center shrink-0', compact ? 'size-7' : 'size-8', t.icon)}>
           <t.Icon size={15} />
         </span>
-        <div className="min-w-0">
-          <p className={clsx('text-[13px] font-semibold leading-[1.4]', t.title)}>{state.title}</p>
-          <p className={clsx('text-[12px] leading-relaxed mt-[2px]', t.body)}>{state.body}</p>
+        <div className={clsx('min-w-0', compact && 'sm:flex sm:items-baseline sm:gap-2')}>
+          <p className={clsx('text-[13px] font-semibold leading-[1.4]', compact && 'sm:shrink-0', t.title)}>{state.title}</p>
+          <p className={clsx('text-[12px] leading-relaxed', compact ? 'sm:min-w-0 sm:truncate' : 'mt-[2px]', t.body)} title={compact ? state.body : undefined}>{state.body}</p>
         </div>
       </div>
       {!onPage && state.cta && (
@@ -74,5 +76,5 @@ export function VerificationBanner({ storeId, verification, onPage = false }: {
 /** Store dashboard: loads the store's verification in the background and shows the banner (seller only — the caller hides it for staff). */
 export function DashboardVerificationBanner({ storeId }: { storeId: string }) {
   const { data } = useStoreVerification(storeId, { quiet: true });
-  return <VerificationBanner storeId={storeId} verification={data} />;
+  return <VerificationBanner storeId={storeId} verification={data} compact />;
 }

@@ -358,7 +358,8 @@ export default function StoreDiscounts() {
   const codePerf = usePerfColumns(perf.rows, perf.currency, perf.state, 'code', (c: any) => String(c.code));
   const autoPerf = usePerfColumns(perf.rows, perf.currency, perf.state, 'automatic', (d: any) => String(d._id));
   const [createCodeOpen, setCreateCodeOpen] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
+  // `?new=1` (the dashboard's "Create discount") opens the form straight away.
+  const [modalOpen, setModalOpen] = useState(() => new URLSearchParams(window.location.search).get('new') === '1');
   const [editing, setEditing] = useState<AutomaticDiscount | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<AutomaticDiscount | null>(null);
   const [deleting, setDeleting] = useState(false);

@@ -4,7 +4,7 @@ import {
   ShoppingBag, Package,
   CheckCircle, Clock, Globe, ExternalLink,
   ArrowRight, AlertTriangle, WifiOff,
-  ClipboardList, Plus, Wallet, Flame,
+  ClipboardList, Plus, Wallet, Flame, Percent, Share2,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader, TrialBillingPill } from '@/components/layouts/StoreLayout';
@@ -21,8 +21,9 @@ import { TodayAppointmentsCard } from './TodayAppointmentsCard';
 import { CodProtectionCard } from './CodProtectionCard';
 import { can, isStaffSession } from '@/hooks/auth/useCan';
 import { getStoreLiveUrl } from '@/utils/storefrontUrl';
-import { formatMoneyCompact } from '@/utils/currency';
+import { formatMoney } from '@/utils/currency';
 import { PerformancePanel } from './PerformancePanel';
+import { useLiveVisitors } from './useLiveVisitors';
 import { SetupGuideCard } from './SetupGuideCard';
 import { TrafficSetupCard } from './TrafficSetupCard';
 import { DashboardVerificationBanner } from './verification/VerificationBanner';
@@ -33,6 +34,8 @@ import { TestimonialPromptCard } from '@/features/seller/components/TestimonialP
 interface StoreMetrics {
   totalProducts: number;
   lowStockCount: number;
+  /** Every order the store has ever had; null when it could not be read. */
+  orderCount: number | null;
   pendingOrdersCount: number;
   unpaidDeliveredCount: number;
   openReturnsCount: number;
@@ -102,6 +105,7 @@ function useStoreDashboardMetrics(storeId: string) {
         setMetrics({
           totalProducts: inventoryRes?.data.stats.totalProducts ?? 0,
           lowStockCount: lowStockRes?.data.count ?? 0,
+          orderCount: ordersRes?.data.pagination.totalOrders ?? null,
           pendingOrdersCount: ordersRes?.data.stats.pending ?? 0,
           unpaidDeliveredCount: ordersRes?.data.stats.unpaidDelivered ?? 0,
           openReturnsCount: returnsRes?.data.stats.openRequests ?? 0,
@@ -154,14 +158,15 @@ function NeedsAttentionCard({ storeId, lowStockCount, pendingOrdersCount, unpaid
   const navigate = useNavigate();
   // Seller-friendly phrasing — "N need X", not "Order(s) with an open Y" —
   // same real signals, easier to scan at a glance.
+  const s = (count: number, one: string, many: string) => (count === 1 ? one : many);
   const allItems: AttentionItem[] = [
-    { label: 'order(s) need payment capture', okLabel: 'No payments awaiting capture', count: awaitingCaptureCount, path: 'orders', Icon: AlertTriangle, color: '#B45309', perm: 'orders.capture_payment' },
-    { label: 'shipped order(s) not marked as paid — confirm the payment', okLabel: 'All shipped orders are paid', count: unpaidDeliveredCount, path: 'orders', Icon: AlertTriangle, color: '#B45309', perm: 'orders.record_payment' },
-    { label: 'order(s) need fulfillment', okLabel: 'No orders awaiting fulfillment', count: pendingOrdersCount, path: 'orders', Icon: Package, color: '#8B5CF6', perm: 'orders.view' },
-    { label: 'order(s) flagged high-risk — review before shipping', okLabel: 'No high-risk orders', count: highRiskOrderCount, path: 'orders', Icon: AlertTriangle, color: '#B91C1C' , perm: 'orders.view' },
-    { label: 'payment dispute(s) need a response', okLabel: 'No open disputes', count: openDisputeCount, path: 'disputes', Icon: AlertTriangle, color: '#DC2626', perm: 'orders.disputes_manage' },
-    { label: 'product(s) low on stock', okLabel: 'Stock levels look healthy', count: lowStockCount, path: 'inventory', Icon: ClipboardList, color: '#F59E0B', perm: 'inventory.view' },
-    { label: 'return(s) need review', okLabel: 'No returns awaiting review', count: openReturnsCount, path: 'returns', Icon: AlertTriangle, color: '#EF4444', perm: 'orders.return' },
+    { label: s(awaitingCaptureCount, 'payment to capture', 'payments to capture'), okLabel: 'No payments awaiting capture', count: awaitingCaptureCount, path: 'orders', Icon: AlertTriangle, color: '#B45309', perm: 'orders.capture_payment' },
+    { label: s(unpaidDeliveredCount, 'shipped order to mark as paid', 'shipped orders to mark as paid'), okLabel: 'All shipped orders are paid', count: unpaidDeliveredCount, path: 'orders', Icon: AlertTriangle, color: '#B45309', perm: 'orders.record_payment' },
+    { label: s(pendingOrdersCount, 'order to fulfil', 'orders to fulfil'), okLabel: 'No orders awaiting fulfillment', count: pendingOrdersCount, path: 'orders', Icon: Package, color: '#8B5CF6', perm: 'orders.view' },
+    { label: s(highRiskOrderCount, 'high-risk order to review', 'high-risk orders to review'), okLabel: 'No high-risk orders', count: highRiskOrderCount, path: 'orders', Icon: AlertTriangle, color: '#B91C1C' , perm: 'orders.view' },
+    { label: s(openDisputeCount, 'payment dispute to answer', 'payment disputes to answer'), okLabel: 'No open disputes', count: openDisputeCount, path: 'disputes', Icon: AlertTriangle, color: '#DC2626', perm: 'orders.disputes_manage' },
+    { label: s(lowStockCount, 'product low on stock', 'products low on stock'), okLabel: 'Stock levels look healthy', count: lowStockCount, path: 'inventory', Icon: ClipboardList, color: '#F59E0B', perm: 'inventory.view' },
+    { label: s(openReturnsCount, 'return to review', 'returns to review'), okLabel: 'No returns awaiting review', count: openReturnsCount, path: 'returns', Icon: AlertTriangle, color: '#EF4444', perm: 'orders.return' },
   ].filter(i => can(i.perm));
   if (allItems.length === 0) return null; // nothing here this staff role may act on
   const flagged = allItems.filter(i => i.count > 0);
@@ -238,7 +243,7 @@ function RecentOrdersCard({ storeId, currency, limit = 5 }: { storeId: string; c
               <p className="text-[12px] sm:text-[11px] text-slate mt-[1px] overflow-hidden text-ellipsis whitespace-nowrap">{o.product}</p>
             </div>
             <div className="flex flex-col items-end gap-1 shrink-0">
-              <span className="text-[13px] sm:text-[12px] font-bold text-carbon tabular-nums">{formatMoneyCompact(o.amount, o.currency ?? currency)}</span>
+              <span className="text-[13px] sm:text-[12px] font-bold text-carbon tabular-nums">{formatMoney(o.amount, o.currency ?? currency)}</span>
               <StatusBadge status={o.status} size="sm" />
             </div>
           </button>
@@ -307,7 +312,7 @@ function TopProductsCard({ storeId, currency, limit = 5 }: { storeId: string; cu
               {p.name}
             </span>
             <span className="text-[13px] sm:text-[12px] font-bold text-carbon tabular-nums shrink-0">
-              {formatMoneyCompact(p.defaultVariantPrice, currency)}
+              {p.defaultVariantPrice === null ? '—' : formatMoney(p.defaultVariantPrice, currency)}
             </span>
           </button>
         ))}
@@ -340,11 +345,11 @@ function AvailableBalanceBanner({ wallet, storeId }: { wallet: FinanceWallet; st
       <div className="flex-1 min-w-0 flex items-center gap-6 flex-wrap">
         <div>
           <p className="text-[11px] sm:text-[10px] font-semibold text-slate uppercase tracking-[0.06em]">Available</p>
-          <p className="text-[17px] font-bold text-carbon tabular-nums leading-tight">{formatMoneyCompact(wallet.availableBalance, wallet.currency)}</p>
+          <p className="text-[17px] font-bold text-carbon tabular-nums leading-tight">{formatMoney(wallet.availableBalance, wallet.currency)}</p>
         </div>
         <div className="flex items-center gap-1.5 text-[12.5px] sm:text-[12px] text-slate">
           <Clock size={12} />
-          Pending: <span className="font-semibold text-graphite">{formatMoneyCompact(wallet.pendingBalance, wallet.currency)}</span>
+          Pending: <span className="font-semibold text-graphite">{formatMoney(wallet.pendingBalance, wallet.currency)}</span>
         </div>
       </div>
       <button
@@ -464,7 +469,7 @@ function getTimeGreeting(countryCode?: string | null): string {
 const HERO_ICON = 'inline-flex size-9 shrink-0 items-center justify-center rounded-lg border-0 bg-transparent text-slate hover:bg-white hover:text-brand-deep-orange transition-colors duration-150 no-underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-orange';
 const HERO_BTN = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-bone bg-white px-3.5 text-[12.5px] font-semibold text-carbon whitespace-nowrap hover:bg-cream hover:border-slate/40 transition-colors duration-150 no-underline';
 
-function DashboardHero({ store, storeId, extra, pill }: { store: ReturnType<typeof useStoreWorkspace>['store']; storeId: string; extra?: ReactNode; pill?: ReactNode }) {
+function DashboardHero({ store, storeId, extra, pill, visitors }: { store: ReturnType<typeof useStoreWorkspace>['store']; storeId: string; extra?: ReactNode; pill?: ReactNode; visitors: number | null }) {
   const navigate = useNavigate();
   const [planStatus, setPlanStatus] = useState<string | null | undefined>(undefined);
   useEffect(() => {
@@ -476,6 +481,16 @@ function DashboardHero({ store, storeId, extra, pill }: { store: ReturnType<type
   }, [storeId]);
   const { live: isLive, label: statusLabel } = storeLiveStatus({ storeStatus: store?.status, privacyMode: store?.privacyMode, planStatus });
   const storefrontUrl = store ? getStoreLiveUrl(store) : '';
+  const [linkCopied, setLinkCopied] = useState(false);
+  // The phone's own share sheet where there is one (WhatsApp and friends), otherwise the link is copied.
+  const shareStore = async () => {
+    try {
+      if (navigator.share) { await navigator.share({ title: store?.name, url: storefrontUrl }); return; }
+      await navigator.clipboard.writeText(storefrontUrl);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch { /* the seller closed the share sheet, or the browser refused: nothing to report */ }
+  };
 
   return (
     <div className="dash-section-enter">
@@ -498,6 +513,12 @@ function DashboardHero({ store, storeId, extra, pill }: { store: ReturnType<type
                 <span className={`size-[6px] rounded-full ${isLive ? 'bg-success pos-live-pulse' : 'bg-slate'}`} />
                 <span className={`text-[12.5px] font-medium ${isLive ? 'text-success' : 'text-slate'}`}>{statusLabel}</span>
               </span>
+              {isLive && visitors !== null && (
+                <span className="text-[12px] text-slate" title="Visitors on your store in the last 5 minutes (those who accepted cookies)">
+                  <span className="text-slate/60">· </span>
+                  <b className="font-semibold text-carbon tabular-nums">{visitors}</b> {visitors === 1 ? 'visitor' : 'visitors'} now
+                </span>
+              )}
               {storefrontUrl && (
                 <span className="flex items-center gap-1 text-[12px] text-slate">
                   <span className="text-slate/60">·</span>
@@ -516,6 +537,16 @@ function DashboardHero({ store, storeId, extra, pill }: { store: ReturnType<type
           {pill}
           <div className="flex flex-wrap items-center gap-2">
           {extra}
+          {storefrontUrl && (
+            <button type="button" onClick={shareStore} className={`${HERO_BTN} cursor-pointer`}>
+              <Share2 size={12} aria-hidden /> <span aria-live="polite">{linkCopied ? 'Link copied' : 'Share link'}</span>
+            </button>
+          )}
+          {can('discounts.manage') && (
+            <Link to={`/store/${storeId}/discounts?new=1`} className={HERO_BTN}>
+              <Percent size={12} aria-hidden /> Create discount
+            </Link>
+          )}
           {storefrontUrl && (
             <a
               href={storefrontUrl}
@@ -561,12 +592,21 @@ export default function StoreDashboard() {
   const { store, storeId, loading } = useStoreWorkspace();
   const { metrics, loading: metricsLoading, error: metricsError, refetch: refetchMetrics } = useStoreDashboardMetrics(storeId);
   const testimonialPrompt = useTestimonialPrompt();
+  // Asked for as soon as the page opens, not after the rest of the dashboard has loaded.
+  const visitors = useLiveVisitors(storeId, can('analytics.view'));
   const staff = isStaffSession();
 
   const usageWarning = getUsageWarning(metrics?.entitlements ?? null);
   const wallet = metrics?.primaryWallet;
   const showBalanceBanner = !!wallet && (wallet.availableBalance > 0 || wallet.pendingBalance > 0);
   const currency = store?.baseCurrency;
+
+  const setupCards = !staff && metrics && (
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start empty:hidden [&>*]:min-w-0 lg:[&>*]:flex-1">
+          <SetupGuideCard storeId={storeId} totalProducts={metrics.totalProducts} store={store} />
+          <TrafficSetupCard storeId={storeId} />
+        </div>
+  );
 
   return (
     <div>
@@ -582,6 +622,7 @@ export default function StoreDashboard() {
             store={store}
             storeId={storeId}
             pill={!staff && <TrialBillingPill />}
+            visitors={visitors}
             extra={<>
               {!staff && (
                 <Link to={`/store/${storeId}/online-store/offline-catalog`} title="Offline catalog: save your whole store on any device and open it without internet" aria-label="Offline catalog"
@@ -630,6 +671,7 @@ export default function StoreDashboard() {
 
           {metrics && (
             <>
+              {metrics.orderCount === 0 && setupCards}
               <NeedsAttentionCard
                 storeId={storeId} lowStockCount={metrics.lowStockCount} pendingOrdersCount={metrics.pendingOrdersCount} unpaidDeliveredCount={metrics.unpaidDeliveredCount}
                 openReturnsCount={metrics.openReturnsCount} openDisputeCount={metrics.openDisputeCount}
@@ -642,12 +684,7 @@ export default function StoreDashboard() {
                 {can('inventory.view') && <TopProductsCard storeId={storeId} currency={currency} />}
               </div>
               {showBalanceBanner && wallet && <AvailableBalanceBanner wallet={wallet} storeId={storeId} />}
-              {!staff && (
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start empty:hidden [&>*]:min-w-0 lg:[&>*]:flex-1">
-                  <SetupGuideCard storeId={storeId} totalProducts={metrics.totalProducts} store={store} />
-                  <TrafficSetupCard storeId={storeId} />
-                </div>
-              )}
+              {metrics.orderCount !== 0 && setupCards}
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start empty:hidden [&>*]:min-w-0 lg:[&>*]:flex-1">
                 {can('analytics.view') && <TrafficSourcesCard storeId={storeId} range="30d" />}
                 {can('orders.view') && <CodProtectionCard storeId={storeId} range="30d" />}
