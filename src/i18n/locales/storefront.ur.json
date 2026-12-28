@@ -1114,6 +1114,7 @@
     "close_dialog": "ڈائیلاگ بند کریں",
     "close_label_menu": "{{label}} مینو بند کریں",
     "code_entered": "کوڈ درج ہو گیا",
+    "codes_could_not_be_combined": "{{codes}} اس کوڈ کے ساتھ نہیں لگ سکتا، اس لیے ہٹا دیا گیا۔",
     "collections": "کلیکشنز",
     "comment": "تبصرہ",
     "complete_the_look": "لُک مکمل کریں",

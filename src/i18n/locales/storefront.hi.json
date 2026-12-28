@@ -1078,6 +1078,7 @@
     "close_dialog": "डायलॉग बंद करें",
     "close_label_menu": "{{label}} मेन्यू बंद करें",
     "code_entered": "कोड दर्ज हो गया",
+    "codes_could_not_be_combined": "{{codes}} को इस कोड के साथ नहीं जोड़ा जा सकता, इसलिए उसे हटा दिया गया।",
     "collections": "कलेक्शन",
     "comment": "टिप्पणी",
     "complete_the_look": "लुक पूरा करें",

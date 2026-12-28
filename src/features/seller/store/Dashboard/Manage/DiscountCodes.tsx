@@ -66,6 +66,11 @@ function CouponFormModal({ storeId, storeCurrency, initial, onClose, onSaved }: 
   const [usageLimit, setUsageLimit] = useState(initial?.usageLimit != null ? String(initial.usageLimit) : '');
   const [oncePerCustomer, setOncePerCustomer] = useState(initial?.oncePerCustomer === true);
   const [combinesWithAutomatic, setCombinesWithAutomatic] = useState(initial?.combinesWithAutomatic !== false);
+  const [combines, setCombines] = useState({
+    product: initial?.combinesWithProduct === true,
+    order: initial?.combinesWithOrder === true,
+    shipping: initial?.combinesWithShipping === true,
+  });
   const [posEnabled, setPosEnabled] = useState(initial?.posEnabled === true);
   const [startDate, setStartDate] = useState(initial?.startsAt ? initial.startsAt.slice(0, 10) : '');
   const [endDate, setEndDate] = useState(initial?.expiresAt ? initial.expiresAt.slice(0, 10) : '');
@@ -138,6 +143,9 @@ function CouponFormModal({ storeId, storeCurrency, initial, onClose, onSaved }: 
       usageLimit: limitTotal ? Number(usageLimit) : blank,
       oncePerCustomer,
       combinesWithAutomatic,
+      combinesWithProduct: combines.product,
+      combinesWithOrder: combines.order,
+      combinesWithShipping: !isShipping && combines.shipping,
       posEnabled: posAllowed && posEnabled,
       customerSegmentId: segmentId,
       startsAt: startDate || blank,
@@ -296,6 +304,15 @@ function CouponFormModal({ storeId, storeCurrency, initial, onClose, onSaved }: 
           <input type="checkbox" className="accent-brand-orange" checked={combinesWithAutomatic} onChange={e => setCombinesWithAutomatic(e.target.checked)} />
           Can be used together with automatic discounts
         </label>
+        <p className="text-[12px] text-slate mt-3 mb-1">Can also be used with these discount codes (the other code must allow it too):</p>
+        {([['product', 'Product discount codes'], ['order', 'Order discount codes'], ['shipping', 'Free shipping codes']] as const)
+          .filter(([key]) => !(key === 'shipping' && isShipping))
+          .map(([key, label]) => (
+            <label key={key} className="flex items-center gap-2 text-[13px] text-carbon cursor-pointer mt-1">
+              <input type="checkbox" className="accent-brand-orange" checked={combines[key]} onChange={e => setCombines(c => ({ ...c, [key]: e.target.checked }))} />
+              {label}
+            </label>
+          ))}
       </Field>
 
       {posAllowed && <Field label="Sales channels">

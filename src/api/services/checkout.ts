@@ -54,6 +54,8 @@ export interface Checkout {
   shippingFee:       number;
   taxAmount:         number;
   couponCode?:       string | null;
+  /** Every applied discount code (`couponCode` is their joined label). */
+  couponCodes?:      string[];
   couponDiscountUSD?: number;
   giftCardCode?:       string | null;
   giftCardDiscountUSD?: number;
@@ -104,6 +106,9 @@ export interface ApplyCouponData {
   freeShipping?: boolean;
   checkoutId: string;
   couponCode: string;
+  couponCodes?: string[];
+  /** Codes that were taken off because they can't be combined with the new one. */
+  replaced?: string[];
   couponDiscountUSD: number;
   totalAmount: number;
   digitalSubtotal?:  number;
@@ -113,6 +118,10 @@ export interface ApplyCouponData {
 interface ApplyCouponResponse { success: boolean; message: string; data: ApplyCouponData }
 
 export interface RemoveCouponData {
+  /** Present when other codes stay after removing one of them. */
+  couponCode?: string | null;
+  couponCodes?: string[];
+  couponDiscountUSD?: number;
   /** Sent when the change also re-priced delivery (a free-shipping code added or removed). */
   shippingFee?: number;
   taxAmount?: number;
@@ -272,8 +281,8 @@ export function apiApplyCoupon(payload: ApplyCouponPayload) {
   return client.post<never, ApplyCouponResponse>(ENDPOINTS.CHECKOUT.APPLY_COUPON, payload);
 }
 
-export function apiRemoveCoupon(checkoutId: string) {
-  return client.delete<never, RemoveCouponResponse>(ENDPOINTS.CHECKOUT.REMOVE_COUPON(checkoutId));
+export function apiRemoveCoupon(checkoutId: string, code?: string) {
+  return client.delete<never, RemoveCouponResponse>(ENDPOINTS.CHECKOUT.REMOVE_COUPON(checkoutId), code ? { params: { code } } : undefined);
 }
 
 export function apiApplyGiftCard(payload: ApplyGiftCardPayload) {

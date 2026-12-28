@@ -1073,6 +1073,7 @@
     "close_dialog": "대화 상자 닫기",
     "close_label_menu": "{{label}} 메뉴 닫기",
     "code_entered": "코드를 입력했습니다",
+    "codes_could_not_be_combined": "{{codes}}은(는) 이 코드와 함께 사용할 수 없어 삭제되었습니다.",
     "collections": "컬렉션",
     "comment": "댓글",
     "complete_the_look": "룩 완성하기",

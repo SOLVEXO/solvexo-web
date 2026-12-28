@@ -1088,6 +1088,7 @@
     "close_dialog": "Закрыть диалог",
     "close_label_menu": "Закрыть меню «{{label}}»",
     "code_entered": "Код введён",
+    "codes_could_not_be_combined": "{{codes}} нельзя объединить с этим кодом, поэтому он удалён.",
     "collections": "Коллекции",
     "comment": "Комментарий",
     "complete_the_look": "Завершите образ",

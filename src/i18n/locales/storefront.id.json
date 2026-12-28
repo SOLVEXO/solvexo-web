@@ -1073,6 +1073,7 @@
     "close_dialog": "Tutup dialog",
     "close_label_menu": "Tutup menu {{label}}",
     "code_entered": "Kode dimasukkan",
+    "codes_could_not_be_combined": "{{codes}} tidak bisa digabung dengan kode ini, jadi dihapus.",
     "collections": "Koleksi",
     "comment": "Komentar",
     "complete_the_look": "Lengkapi tampilan",

@@ -1083,6 +1083,7 @@
     "close_dialog": "Fechar caixa de diálogo",
     "close_label_menu": "Fechar o menu {{label}}",
     "code_entered": "Código informado",
+    "codes_could_not_be_combined": "{{codes}} não pode ser combinado com este código, por isso foi removido.",
     "collections": "Coleções",
     "comment": "Comentário",
     "complete_the_look": "Complete o visual",

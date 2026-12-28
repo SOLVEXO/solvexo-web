@@ -1073,6 +1073,7 @@
     "close_dialog": "ダイアログを閉じる",
     "close_label_menu": "{{label}}メニューを閉じる",
     "code_entered": "コードを入力しました",
+    "codes_could_not_be_combined": "{{codes}} はこのコードと併用できないため、削除しました。",
     "collections": "コレクション",
     "comment": "コメント",
     "complete_the_look": "ルックを完成させる",

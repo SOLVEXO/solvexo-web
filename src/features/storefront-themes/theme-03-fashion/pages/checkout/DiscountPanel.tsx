@@ -6,7 +6,7 @@ import { Field, PillButton, TextInput } from '../../ui/primitives';
 import type { useStoreCredit } from '../../../useStoreCredit';
 import { TextLinkButton } from './CheckoutParts';
 import { moneyText } from '../../../core/checkout/checkoutMath';
-import type { useCheckoutDiscounts } from '../../../core/checkout/useCheckoutDiscounts';
+import { appliedDiscountCodes, type useCheckoutDiscounts } from '../../../core/checkout/useCheckoutDiscounts';
 
 type Discounts = ReturnType<typeof useCheckoutDiscounts>;
 type Credit = ReturnType<typeof useStoreCredit>;
@@ -18,20 +18,23 @@ interface CodeFormProps {
   onApply: () => void;
   busy: boolean;
   msg: { text: string; tone: 'ok' | 'error' } | null;
-  appliedCode: string | null | undefined;
-  onRemove: () => void;
+  appliedCodes: string[];
+  /** Keep the input after a code is applied, so another one can be added. */
+  allowMore?: boolean;
+  onRemove: (code: string) => void;
 }
 
-function CodeForm({ label, value, onChange, onApply, busy, msg, appliedCode, onRemove }: CodeFormProps) {
+function CodeForm({ label, value, onChange, onApply, busy, msg, appliedCodes, allowMore, onRemove }: CodeFormProps) {
   const submit = (e: FormEvent) => { e.preventDefault(); onApply(); };
   return (
     <div className="flex flex-col gap-2">
-      {appliedCode ? (
-        <div className="flex items-center justify-between gap-3 rounded-full px-4 py-2.5 text-sm" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}` }}>
+      {appliedCodes.map(appliedCode => (
+        <div key={appliedCode} className="flex items-center justify-between gap-3 rounded-full px-4 py-2.5 text-sm" style={{ background: t.colors.bg, border: `1px solid ${t.colors.border}` }}>
           <span className="min-w-0 truncate">{label}: <strong>{appliedCode}</strong></span>
-          <TextLinkButton danger onClick={onRemove} disabled={busy}>{ts('checkout.remove', 'Remove')}</TextLinkButton>
+          <TextLinkButton danger onClick={() => onRemove(appliedCode)} disabled={busy}>{ts('checkout.remove', 'Remove')}</TextLinkButton>
         </div>
-      ) : (
+      ))}
+      {(allowMore || appliedCodes.length === 0) && (
         <form onSubmit={submit} className="flex items-end gap-2">
           <div className="min-w-0 flex-1">
             <Field label={label}>{p => <TextInput {...p} autoComplete="off" value={value} onChange={e => onChange(e.target.value)} style={{ minHeight: 44, padding: '10px 16px' }} />}</Field>
@@ -50,8 +53,8 @@ interface Props { checkout: Checkout; discounts: Discounts; credit: Credit; curr
 export function DiscountPanel({ checkout, discounts: d, credit, currency, storeCreditShown }: Props) {
   return (
     <div className="flex flex-col gap-4">
-      <CodeForm label={ts('checkout.discountCode', 'Discount code')} value={d.couponInput} onChange={d.setCouponInput} onApply={d.applyCoupon} busy={d.busy} msg={d.couponMsg} appliedCode={checkout.couponCode} onRemove={d.removeCoupon} />
-      <CodeForm label={ts('checkout.giftCard', 'Gift card')} value={d.giftInput} onChange={d.setGiftInput} onApply={d.applyGiftCard} busy={d.busy} msg={d.giftMsg} appliedCode={checkout.giftCardCode} onRemove={d.removeGiftCard} />
+      <CodeForm label={ts('checkout.discountCode', 'Discount code')} value={d.couponInput} onChange={d.setCouponInput} onApply={d.applyCoupon} busy={d.busy} msg={d.couponMsg} appliedCodes={appliedDiscountCodes(checkout)} allowMore onRemove={d.removeCoupon} />
+      <CodeForm label={ts('checkout.giftCard', 'Gift card')} value={d.giftInput} onChange={d.setGiftInput} onApply={d.applyGiftCard} busy={d.busy} msg={d.giftMsg} appliedCodes={checkout.giftCardCode ? [checkout.giftCardCode] : []} onRemove={d.removeGiftCard} />
       {credit.available && (
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3 text-sm">

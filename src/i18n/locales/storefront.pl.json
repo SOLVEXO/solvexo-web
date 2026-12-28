@@ -1088,6 +1088,7 @@
     "close_dialog": "Zamknij okno",
     "close_label_menu": "Zamknij menu {{label}}",
     "code_entered": "Kod wprowadzony",
+    "codes_could_not_be_combined": "Kodu {{codes}} nie można łączyć z tym kodem, więc został usunięty.",
     "collections": "Kolekcje",
     "comment": "Komentarz",
     "complete_the_look": "Skompletuj stylizację",

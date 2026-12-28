@@ -1050,6 +1050,7 @@
     "close_dialog": "إغلاق مربع الحوار",
     "close_label_menu": "إغلاق قائمة {{label}}",
     "code_entered": "تم إدخال الرمز",
+    "codes_could_not_be_combined": "لا يمكن دمج {{codes}} مع هذا الرمز، لذا تمت إزالته.",
     "collections": "المجموعات",
     "comment": "تعليق",
     "complete_the_look": "أكمل الإطلالة",

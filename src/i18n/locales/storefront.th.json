@@ -1073,6 +1073,7 @@
     "close_dialog": "ปิดกล่องโต้ตอบ",
     "close_label_menu": "ปิดเมนู {{label}}",
     "code_entered": "กรอกรหัสแล้ว",
+    "codes_could_not_be_combined": "{{codes}} ใช้ร่วมกับโค้ดนี้ไม่ได้ จึงถูกนำออก",
     "collections": "คอลเลกชัน",
     "comment": "ความคิดเห็น",
     "complete_the_look": "แต่งลุคให้สมบูรณ์",

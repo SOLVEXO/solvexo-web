@@ -1073,6 +1073,7 @@
     "close_dialog": "Đóng hộp thoại",
     "close_label_menu": "Đóng menu {{label}}",
     "code_entered": "Đã nhập mã",
+    "codes_could_not_be_combined": "Không thể dùng {{codes}} cùng mã này nên đã được gỡ.",
     "collections": "Bộ sưu tập",
     "comment": "Bình luận",
     "complete_the_look": "Hoàn thiện phong cách",

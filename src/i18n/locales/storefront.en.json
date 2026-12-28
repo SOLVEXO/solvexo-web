@@ -1112,6 +1112,7 @@
     "close_dialog": "Close dialog",
     "close_label_menu": "Close {{label}} menu",
     "code_entered": "Code entered",
+    "codes_could_not_be_combined": "{{codes}} can't be combined with this code, so it was removed.",
     "collections": "Collections",
     "comment": "Comment",
     "complete_the_look": "Complete the look",

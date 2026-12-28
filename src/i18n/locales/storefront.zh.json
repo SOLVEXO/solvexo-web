@@ -1073,6 +1073,7 @@
     "close_dialog": "关闭对话框",
     "close_label_menu": "关闭{{label}}菜单",
     "code_entered": "已输入验证码",
+    "codes_could_not_be_combined": "{{codes}} 不能与此优惠码同时使用，已移除。",
     "collections": "系列",
     "comment": "评论",
     "complete_the_look": "搭配完整造型",

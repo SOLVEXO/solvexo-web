@@ -1078,6 +1078,7 @@
     "close_dialog": "İletişim kutusunu kapat",
     "close_label_menu": "{{label}} menüsünü kapat",
     "code_entered": "Kod girildi",
+    "codes_could_not_be_combined": "{{codes}} bu kodla birleştirilemediği için kaldırıldı.",
     "collections": "Koleksiyonlar",
     "comment": "Yorum",
     "complete_the_look": "Görünümü tamamlayın",

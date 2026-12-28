@@ -1078,6 +1078,7 @@
     "close_dialog": "Dialoogvenster sluiten",
     "close_label_menu": "Menu {{label}} sluiten",
     "code_entered": "Code ingevoerd",
+    "codes_could_not_be_combined": "{{codes}} kan niet met deze code worden gecombineerd en is verwijderd.",
     "collections": "Collecties",
     "comment": "Reactie",
     "complete_the_look": "Maak de look compleet",
