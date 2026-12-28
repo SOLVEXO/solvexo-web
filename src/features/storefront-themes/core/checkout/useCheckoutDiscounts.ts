@@ -32,6 +32,9 @@ const appliedText = (data: CouponResult, currency: string) => {
     : done;
 };
 
+/** The gift cards on a checkout (`giftCardCode` lists them, separated by commas). */
+export const appliedGiftCardCodes = (c: Pick<Checkout, 'giftCardCode'>): string[] => (c.giftCardCode ? c.giftCardCode.split(', ') : []);
+
 /** The codes currently on a checkout (older checkouts only carry the single `couponCode`). */
 export const appliedDiscountCodes = (c: Pick<Checkout, 'couponCode' | 'couponCodes'>): string[] => (
   c.couponCodes?.length ? c.couponCodes : c.couponCode ? [c.couponCode] : []
@@ -118,14 +121,14 @@ export function useCheckoutDiscounts({ checkout, setCheckout, resyncCredit }: Ar
     }
   });
 
-  const removeGiftCard = () => run(async () => {
+  const removeGiftCard = (code?: string) => run(async () => {
     if (!checkout) return;
     try {
-      const res = await apiRemoveGiftCard(checkout._id);
-      setCheckout(c => c && { ...c, giftCardCode: null, giftCardDiscountUSD: 0, couponCode: null, couponCodes: [], couponDiscountUSD: 0, totalAmount: res.data.totalAmount, ...deliveryChange(res.data) });
+      const res = await apiRemoveGiftCard(checkout._id, code);
+      setCheckout(c => c && { ...c, giftCardCode: res.data.giftCardCode ?? null, giftCardDiscountUSD: res.data.giftCardDiscountUSD ?? 0, couponCode: res.data.couponCode ?? null, couponCodes: res.data.couponCodes ?? [], couponDiscountUSD: res.data.couponDiscountUSD ?? 0, totalAmount: res.data.totalAmount, ...deliveryChange(res.data) });
       await resyncCredit();
       setGiftMsg(null);
-      setCouponMsg(checkout.couponCode ? { text: ts('pg.your_coupon_was_removed_with_the_gift', 'Your coupon was removed with the gift card - apply it again if you still want to use it.'), tone: 'ok' } : null);
+      setCouponMsg(checkout.couponCode && !res.data.couponCode ? { text: ts('pg.your_coupon_was_removed_with_the_gift', 'Your coupon was removed with the gift card - apply it again if you still want to use it.'), tone: 'ok' } : null);
     } catch (err) {
       setGiftMsg({ text: err instanceof Error ? err.message : ts('pg.could_not_remove_the_gift_card', 'Could not remove the gift card.'), tone: 'error' });
     }

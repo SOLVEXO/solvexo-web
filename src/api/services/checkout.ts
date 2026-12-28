@@ -147,6 +147,12 @@ export interface ApplyGiftCardData {
 interface ApplyGiftCardResponse { success: boolean; message: string; data: ApplyGiftCardData }
 
 export interface RemoveGiftCardData {
+  /** Present when one of several cards was removed and the rest stay. */
+  giftCardCode?: string | null;
+  giftCardDiscountUSD?: number;
+  couponCode?: string | null;
+  couponCodes?: string[];
+  couponDiscountUSD?: number;
   /** Sent when the change also re-priced delivery (a free-shipping code added or removed). */
   shippingFee?: number;
   taxAmount?: number;
@@ -289,8 +295,8 @@ export function apiApplyGiftCard(payload: ApplyGiftCardPayload) {
   return client.post<never, ApplyGiftCardResponse>(ENDPOINTS.CHECKOUT.APPLY_GIFT_CARD, payload);
 }
 
-export function apiRemoveGiftCard(checkoutId: string) {
-  return client.delete<never, RemoveGiftCardResponse>(ENDPOINTS.CHECKOUT.REMOVE_GIFT_CARD(checkoutId));
+export function apiRemoveGiftCard(checkoutId: string, code?: string) {
+  return client.delete<never, RemoveGiftCardResponse>(ENDPOINTS.CHECKOUT.REMOVE_GIFT_CARD(checkoutId), code ? { params: { code } } : undefined);
 }
 
 /** Saves the buyer's note to the seller on the open checkout (copied onto the order when it is placed). */

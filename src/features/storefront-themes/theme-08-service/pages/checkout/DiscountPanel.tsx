@@ -6,7 +6,7 @@ import { Field, PillButton, TextInput } from '../../ui/svcForm';
 import type { useStoreCredit } from '../../../useStoreCredit';
 import { TextLinkButton } from './CheckoutParts';
 import { moneyText } from '../../../core/checkout/checkoutMath';
-import { appliedDiscountCodes, type useCheckoutDiscounts } from '../../../core/checkout/useCheckoutDiscounts';
+import { appliedDiscountCodes, appliedGiftCardCodes, type useCheckoutDiscounts } from '../../../core/checkout/useCheckoutDiscounts';
 
 type Discounts = ReturnType<typeof useCheckoutDiscounts>;
 type Credit = ReturnType<typeof useStoreCredit>;
@@ -54,7 +54,7 @@ export function DiscountPanel({ checkout, discounts: d, credit, currency, storeC
   return (
     <div className="flex flex-col gap-4">
       <CodeForm label={ts('checkout.discountCode', 'Discount code')} value={d.couponInput} onChange={d.setCouponInput} onApply={d.applyCoupon} busy={d.busy} msg={d.couponMsg} appliedCodes={appliedDiscountCodes(checkout)} allowMore onRemove={d.removeCoupon} />
-      <CodeForm label={ts('checkout.giftCard', 'Gift card')} value={d.giftInput} onChange={d.setGiftInput} onApply={d.applyGiftCard} busy={d.busy} msg={d.giftMsg} appliedCodes={checkout.giftCardCode ? [checkout.giftCardCode] : []} onRemove={d.removeGiftCard} />
+      <CodeForm label={ts('checkout.giftCard', 'Gift card')} value={d.giftInput} onChange={d.setGiftInput} onApply={d.applyGiftCard} busy={d.busy} msg={d.giftMsg} appliedCodes={appliedGiftCardCodes(checkout)} allowMore onRemove={d.removeGiftCard} />
       {credit.available && (
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3 text-sm">
