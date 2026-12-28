@@ -56,7 +56,7 @@ export const apiExperimentResults = (storeId: string, id: string) => client.get(
 export const apiExperimentPreviewLink = (storeId: string, id: string) => client.post(`${base(storeId)}/${id}/preview-link`) as Promise<{ url: string; expiresAt: string }>;
 
 // ── storefront (anonymous) ──
-export interface ExperimentAssignment { experimentId: string; kind: ExperimentKind; sectionId: string | null; variant: 'a' | 'b' | 'winner'; overrides: Record<string, OverrideValue> }
+export interface ExperimentAssignment { experimentId: string; kind: ExperimentKind; sectionId: string | null; variant: 'a' | 'b' | 'winner'; overrides: Record<string, OverrideValue>; themeId?: string | null }
 export const apiExperimentAssignments = (storeId: string, bucketId?: string, preview?: string) =>
   client.get(`/api/public/experiments/${storeId}/assignments`, { params: { ...(bucketId ? { visitorId: bucketId } : {}), ...(preview ? { preview } : {}) } }) as Promise<ExperimentAssignment[]>;
 export const apiExperimentExposure = (storeId: string, body: { sessionId: string; visitorId: string; bucketId?: string; experimentId: string }) =>

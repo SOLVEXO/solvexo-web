@@ -31,6 +31,7 @@ import { apiGetPublicTrackingPixelSettings } from '@/api/services/trackingPixels
 import { loadPixelScripts, trackPixelEvent, type CookieConsentCategories } from '@/utils/trackingPixels';
 import { setStorefrontAnalyticsConsent, trackStorefrontPageView } from '@/utils/storefrontAnalytics';
 import { loadExperiments, reportExposure, useExperimentAssignments } from '@/features/storefront-themes/core/experiments/experimentsStore';
+import { rolloutTheme } from '@/utils/rolloutVisitor';
 import { CookieConsentBanner } from './CookieConsentBanner';
 import { SignupPopup } from './SignupPopup';
 import { CampaignHost } from './campaigns/CampaignHost';
@@ -137,7 +138,8 @@ export function StorefrontLayout() {
   const slug = getStoreSlugFromHost();
   // Repeat visit: paint the last-known store + theme at once and refresh them in the background (see storefrontBootCache.ts).
   const [boot] = useState(() => {
-    const snapshot = readBootSnapshot();
+    // In a theme test (version B) the saved and edge-inlined copies hold the other theme.
+    const snapshot = rolloutTheme() ? null : readBootSnapshot();
     // Edge-inlined copy: hand the home page to the components that ask for it so the first paint makes no request.
     if (snapshot?.provisional) {
       const id = snapshot.store.storeId;
@@ -200,8 +202,8 @@ export function StorefrontLayout() {
         const id = b.data.store.storeId;
         // First visit: the theme is known the moment the bootstrap arrives, so its chunks start downloading now.
         void preloadThemeShell((b.data.theme as { themeDefinitionId?: string | null } | null)?.themeDefinitionId, window.location.pathname);
-        if (b.data.theme) seedDedupedGet(`theme:${id}`, { success: true, data: b.data.theme });
-        if (b.data.home) seedDedupedGet(`home:${id}`, { success: true, data: b.data.home });
+        if (b.data.theme && !rolloutTheme()) seedDedupedGet(`theme:${id}`, { success: true, data: b.data.theme });
+        if (b.data.home && !rolloutTheme()) seedDedupedGet(`home:${id}`, { success: true, data: b.data.home });
         return { ...b, data: b.data.store };
       })
       .catch(() => (slug ? apiGetPublicStore(slug) : apiResolveStoreByDomain(window.location.hostname)));
@@ -223,7 +225,7 @@ export function StorefrontLayout() {
           void prefetch(id).catch(() => {});
         }
         return apiGetPublicStoreTheme(id)
-          .then(r => { if (!cancelled) { setTheme(r.data); if (r.data) writeBootSnapshot(res.data, r.data); } })
+          .then(r => { if (!cancelled) { setTheme(r.data); if (r.data && !rolloutTheme()) writeBootSnapshot(res.data, r.data); } })
           .catch(err => {
             // Expired/invalid access token → back to the gate instead of "Store not found".
             if (err?.status === 403 && res.data.privacyMode === 'password') { setStorefrontToken(id, null); if (!cancelled) setUnlocked(false); return; }
@@ -390,7 +392,7 @@ export function StorefrontLayout() {
   }, [theme, textIndex, experimentItems]);
   useEffect(() => {
     if (!store?.storeId) return;
-    for (const a of experimentItems) if (a.kind === 'theme_settings' && a.variant !== 'winner') reportExposure(store.storeId, a.experimentId);
+    for (const a of experimentItems) if (a.kind !== 'section' && a.variant !== 'winner') reportExposure(store.storeId, a.experimentId);
   }, [experimentItems, store?.storeId]);
 
   const contextValue: StorefrontContextValue | null = useMemo(() => {

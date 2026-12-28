@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { apiExperimentAssignments, apiExperimentExposure, type ExperimentAssignment } from '@/api/services/experiments';
 import { experimentIdentity } from '@/utils/storefrontAnalytics';
+import { setRolloutTheme } from '@/utils/rolloutVisitor';
 import type { Section } from '@/api/services/storefrontTypes';
 
 /**
@@ -38,10 +39,16 @@ function rememberBucket(items: ExperimentAssignment[]): void {
   try { document.cookie = `${BUCKET}=${bucketId()}; path=/; max-age=${90 * 86_400}; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`; } catch { /* cookies blocked */ }
 }
 
+/** A theme test is a whole other theme: load the page again once, now asking for it (or for the live one when the test is over). */
+function showTestTheme(items: ExperimentAssignment[]): void {
+  const test = items.find((i) => i.kind === 'store' && i.themeId)?.experimentId ?? null;
+  if (setRolloutTheme(test)) window.location.reload();
+}
+
 export function loadExperiments(storeId: string): void {
   if (!storeId) return;
   apiExperimentAssignments(storeId, bucketId(), previewToken())
-    .then((items) => { state = { storeId, items: Array.isArray(items) ? items : [] }; rememberBucket(state.items); emit(); })
+    .then((items) => { state = { storeId, items: Array.isArray(items) ? items : [] }; rememberBucket(state.items); emit(); showTestTheme(state.items); })
     .catch(() => { /* the normal store is always the fallback */ });
 }
 

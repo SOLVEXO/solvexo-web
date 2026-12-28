@@ -24,8 +24,8 @@ function load(storeId: string): Promise<Lists> {
 
 const stateOf = (on: boolean | undefined) => (on === undefined ? '' : on ? 'on' : 'off');
 
-/** The store-wide changes of a launch or event: a theme to publish, discounts and wholesale catalogs to switch on or off. */
-export function RolloutStoreChanges({ storeId, value, onChange }: { storeId: string; value: RolloutChanges; onChange: (next: RolloutChanges) => void }) {
+/** The store-wide changes of a rollout (version B in an experiment): a theme to publish, discounts and wholesale catalogs to switch on or off. */
+export function RolloutStoreChanges({ storeId, value, onChange, test = false }: { storeId: string; value: RolloutChanges; onChange: (next: RolloutChanges) => void; test?: boolean }) {
   const [lists, setLists] = useState<Lists | null>(null);
   const reload = useCallback(() => { setLists(null); void load(storeId).then(setLists); }, [storeId]);
   useEffect(() => { let alive = true; void load(storeId).then((l) => { if (alive) setLists(l); }); return () => { alive = false; }; }, [storeId]);
@@ -60,7 +60,7 @@ export function RolloutStoreChanges({ storeId, value, onChange }: { storeId: str
           <option value="">Keep the current theme</option>
           {lists.themes.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
         </Select>
-        <span className="text-[12px] text-slate">Only themes already in your theme library. Rolling back publishes the previous theme again.</span>
+        <span className="text-[12px] text-slate">{test ? 'Only themes already in your theme library. Version B visitors see it; your live theme is not changed.' : 'Only themes already in your theme library. Rolling back publishes the previous theme again.'}</span>
       </label>
       {group('Automatic discounts', lists.automatic.map((d) => toggle(d.label, value.discounts?.find((x) => x.id === d.id)?.on, (v) => setDiscount(d.id, 'automatic', v), d.id)))}
       {group('Discount codes', lists.codes.map((d) => toggle(d.label, value.discounts?.find((x) => x.id === d.id)?.on, (v) => setDiscount(d.id, 'code', v), d.id)))}

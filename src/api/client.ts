@@ -1,3 +1,4 @@
+import { rolloutCookie, rolloutThemeParam } from '../utils/rolloutVisitor';
 import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { getActiveStoreLocale } from '../utils/activeStoreText';
 // Cookie-backed (not localStorage) so the token is visible from any seller
@@ -115,6 +116,11 @@ client.interceptors.request.use(
       config.params = { ...(config.params ?? {}), locale: language };
     }
     config.toastStartedAt = Date.now();
+    // Storefront rollout tests: the same version on every read (see utils/rolloutVisitor).
+    const version = rolloutCookie();
+    if (version && config.headers) config.headers['X-Sx-Rollout'] = version;
+    const themeTest = config.method === 'get' && config.url ? rolloutThemeParam(config.url) : null;
+    if (themeTest) config.params = { ...(config.params ?? {}), ...themeTest };
     // Only calls that may be queued offline carry a key (kept across the offline replay, so a change that already reached the server is never applied twice). Every other request is sent exactly as before.
     if (config.queueOffline && config.headers && !config.headers['Idempotency-Key']) {
       config._idem = config._idem ?? newKey();

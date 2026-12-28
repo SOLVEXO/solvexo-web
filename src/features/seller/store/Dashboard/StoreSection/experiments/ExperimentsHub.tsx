@@ -166,13 +166,13 @@ export default function ExperimentsHub() {
                       </div>
                       <p className="text-[12.5px] text-slate m-0">{e.trafficPercent}% of visitors{typeOf(e) === 'experiment' ? ` take part · ${e.splitB}% of them see B` : ' get it'} · {changeCount(e)} change(s) · {e.status === 'scheduled' ? `starts ${when(e.startAt)}` : `started ${when(e.startedAt)}`}{e.endAt ? ` · ends ${when(e.endAt)}` : ''}</p>
                       <div className="flex flex-wrap gap-2 pt-0.5">
-                        {e.kind !== 'store' && e.status !== 'stopped' && <Button size="sm" variant="secondary" loading={busy === e._id} onClick={() => void sharePreview(e)}>Preview link</Button>}
-                        {e.status !== 'draft' && e.status !== 'scheduled' && e.kind !== 'store' && <Button size="sm" variant="secondary" onClick={() => openResults(e)}>Results</Button>}
+                        {(e.kind !== 'store' || (typeOf(e) === 'experiment' && !!e.changes?.themeId)) && e.status !== 'stopped' && <Button size="sm" variant="secondary" loading={busy === e._id} onClick={() => void sharePreview(e)}>Preview link</Button>}
+                        {e.status !== 'draft' && e.status !== 'scheduled' && (e.kind !== 'store' || typeOf(e) === 'experiment') && <Button size="sm" variant="secondary" onClick={() => openResults(e)}>Results</Button>}
                         {canManage && (e.status === 'draft' || e.status === 'scheduled') && <><Button size="sm" variant="secondary" onClick={() => openForm(e)}>Edit</Button><Button size="sm" loading={busy === e._id} onClick={() => void run(e._id, () => apiExperimentAction(storeId, e._id, 'start'), e.status === 'draft' && e.startAt && new Date(e.startAt) > new Date() ? 'Rollout scheduled' : 'Rollout started')}>{e.status === 'scheduled' ? 'Start now' : e.startAt && new Date(e.startAt) > new Date() ? 'Schedule' : 'Start'}</Button></>}
                         {canManage && e.status === 'running' && <Button size="sm" variant="secondary" loading={busy === e._id} onClick={() => void run(e._id, () => apiExperimentAction(storeId, e._id, 'pause'), 'Paused')}>Pause</Button>}
                         {canManage && e.status === 'paused' && <Button size="sm" variant="secondary" loading={busy === e._id} onClick={() => void run(e._id, () => apiExperimentAction(storeId, e._id, 'resume'), 'Resumed')}>Resume</Button>}
                         {canManage && (e.status === 'running' || e.status === 'paused') && <Button size="sm" variant="outline" onClick={() => setEnding(e)}>End</Button>}
-                        {canManage && e.status === 'stopped' && !e.winner && <><Button size="sm" variant="secondary" onClick={() => setConfirm({ title: 'Use variant B for everyone?', text: 'Variant B is shown to every visitor. Your section itself is not edited.', ok: 'Variant B is live', run: () => apiExperimentWinner(storeId, e._id, 'b') })}>Use B for everyone</Button><Button size="sm" variant="outline" onClick={() => setConfirm({ title: 'Keep the original?', text: 'Everyone keeps seeing the original (A).', ok: 'Original kept', run: () => apiExperimentWinner(storeId, e._id, 'a') })}>Keep original</Button></>}
+                        {canManage && e.status === 'stopped' && !e.winner && <><Button size="sm" variant="secondary" onClick={() => setConfirm({ title: 'Use variant B for everyone?', text: e.kind === 'store' ? 'The theme, discounts and catalogs of variant B go live for everyone.' : 'Variant B is shown to every visitor. Your section itself is not edited.', ok: 'Variant B is live', run: () => apiExperimentWinner(storeId, e._id, 'b') })}>Use B for everyone</Button><Button size="sm" variant="outline" onClick={() => setConfirm({ title: 'Keep the original?', text: 'Everyone keeps seeing the original (A).', ok: 'Original kept', run: () => apiExperimentWinner(storeId, e._id, 'a') })}>Keep original</Button></>}
                         {canManage && e.status !== 'running' && <Button size="sm" variant="outline" onClick={() => setConfirm({ title: 'Delete this rollout?', text: e.winner === 'b' ? 'The change stops showing on your store.' : 'Its results are removed from the list.', ok: 'Rollout deleted', run: () => apiDeleteExperiment(storeId, e._id) })}>Delete</Button>}
                       </div>
                     </li>
@@ -187,7 +187,7 @@ export default function ExperimentsHub() {
           <div className="flex flex-col gap-3">
             <Input label="Name" value={form.name} maxLength={80} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
             <label className="flex flex-col gap-1 text-[13px] text-charcoal">Type
-              <Select aria-label="Type" value={form.rolloutType} disabled={editing !== 'new'} onChange={(e) => setForm((f) => ({ ...f, rolloutType: e.target.value as RolloutType, kind: e.target.value === 'experiment' && f.kind === 'store' ? 'section' : f.kind }))}>
+              <Select aria-label="Type" value={form.rolloutType} disabled={editing !== 'new'} onChange={(e) => setForm((f) => ({ ...f, rolloutType: e.target.value as RolloutType }))}>
                 <option value="launch">Launch</option>
                 <option value="event">Event</option>
                 <option value="experiment">Experiment</option>
@@ -198,13 +198,13 @@ export default function ExperimentsHub() {
               <DateTimeField label="Starts (empty = when you start it)" value={form.startAt} onChange={(e) => setForm((f) => ({ ...f, startAt: e.target.value }))} />
               <DateTimeField label={form.rolloutType === 'event' ? 'Ends' : form.rolloutType === 'experiment' ? 'Ends (empty = after 90 days)' : 'Ends (only needed below 100%)'} value={form.endAt} onChange={(e) => setForm((f) => ({ ...f, endAt: e.target.value }))} />
             </div>
-            <label className="flex flex-col gap-1 text-[13px] text-charcoal">What do you want to change?
-              <Select value={form.kind} disabled={editing !== 'new'} onChange={(e) => setForm((f) => ({ ...f, kind: e.target.value as ExperimentKind, rows: [], sectionId: '' }))}>
+            <div className="flex flex-col gap-1 text-[13px] text-charcoal">What do you want to change?
+              <Select aria-label="What do you want to change?" value={form.kind} disabled={editing !== 'new'} onChange={(e) => setForm((f) => ({ ...f, kind: e.target.value as ExperimentKind, rows: [], sectionId: '' }))}>
                 <option value="section">A section on a page (text, numbers, switches)</option>
                 <option value="theme_settings">A theme setting (custom.*)</option>
-                {form.rolloutType !== 'experiment' && <option value="store">Theme, discounts or wholesale catalogs</option>}
+                <option value="store">Theme, discounts or wholesale catalogs</option>
               </Select>
-            </label>
+            </div>
             {form.kind === 'section' && (
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1 text-[13px] text-charcoal">Page
@@ -219,7 +219,7 @@ export default function ExperimentsHub() {
                 </label>
               </div>
             )}
-            {form.kind === 'store' && <RolloutStoreChanges storeId={storeId} value={form.changes} onChange={(changes) => setForm((f) => ({ ...f, changes }))} />}
+            {form.kind === 'store' && <RolloutStoreChanges storeId={storeId} test={form.rolloutType === 'experiment'} value={form.changes} onChange={(changes) => setForm((f) => ({ ...f, changes }))} />}
             {form.kind !== 'store' && <fieldset className="flex flex-col gap-2 border-0 p-0 m-0">
               <legend className="text-[13px] font-medium text-charcoal mb-1">What changes (tick the settings you want to change)</legend>
               {form.rows.map((r, i) => (
@@ -234,7 +234,7 @@ export default function ExperimentsHub() {
               {form.rows.length < 20 && <Button size="sm" variant="secondary" className="w-fit" onClick={() => setForm((f) => ({ ...f, rows: [...f.rows, { key: '', value: '', type: 'text', on: true }] }))}>Add a setting by name</Button>}
             </fieldset>}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {form.kind !== 'store' && <Input label={form.rolloutType === 'experiment' ? 'Visitors who take part (%)' : 'Visitors who get it (%)'} type="number" value={form.trafficPercent} onChange={(e) => setForm((f) => ({ ...f, trafficPercent: e.target.value }))} />}
+              {(form.kind !== 'store' || form.rolloutType === 'experiment') && <Input label={form.rolloutType === 'experiment' ? 'Visitors who take part (%)' : 'Visitors who get it (%)'} type="number" value={form.trafficPercent} onChange={(e) => setForm((f) => ({ ...f, trafficPercent: e.target.value }))} />}
               {form.rolloutType === 'experiment' && <>
                 <Input label="Of them, see B (%)" type="number" value={form.splitB} onChange={(e) => setForm((f) => ({ ...f, splitB: e.target.value }))} />
                 <Input label="Name of B" value={form.variantBName} maxLength={80} onChange={(e) => setForm((f) => ({ ...f, variantBName: e.target.value }))} />
