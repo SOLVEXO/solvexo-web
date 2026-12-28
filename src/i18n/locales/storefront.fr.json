@@ -490,7 +490,7 @@
     "marketingDesc": " — utilisé pour la publicité et le reciblage sur d'autres plateformes",
     "message": "Nous utilisons des cookies pour améliorer votre expérience et à des fins d'analyse. Choisissez les catégories que vous autorisez.",
     "necessary": "Nécessaires",
-    "necessaryDesc": " — indispensables au fonctionnement de la boutique, toujours activés",
+    "necessaryDesc": " — indispensables au fonctionnement de la boutique, toujours activés ; dont un cookie qui vous montre toujours la même version de la boutique",
     "rejectAll": "Tout refuser",
     "save": "Enregistrer les préférences"
   },

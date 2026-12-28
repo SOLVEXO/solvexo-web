@@ -493,7 +493,7 @@
     "marketingDesc": " — używane do reklam i retargetingu na innych platformach",
     "message": "Używamy plików cookie, aby poprawić Twoje doświadczenia i do celów analitycznych. Wybierz, które kategorie dopuszczasz.",
     "necessary": "Niezbędne",
-    "necessaryDesc": " — wymagane do działania sklepu, zawsze włączone",
+    "necessaryDesc": " — wymagane do działania sklepu, zawsze włączone; obejmuje plik cookie, dzięki któremu widzisz tę samą wersję sklepu",
     "rejectAll": "Odrzuć wszystkie",
     "save": "Zapisz preferencje"
   },

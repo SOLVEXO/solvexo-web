@@ -40,7 +40,7 @@ function Probe({ sections, enabled, out }: { sections: Section[]; enabled: boole
 }
 
 describe('useExperimentSections + exposure', () => {
-  beforeEach(() => { vi.useFakeTimers(); assignments.mockReset(); exposure.mockReset(); exposure.mockResolvedValue({ recorded: true }); identity = { visitorId: 'visitor-00000001', sessionId: 'sess-00000001' }; visitor = 'visitor-00000001'; });
+  beforeEach(() => { document.cookie = 'sx_rollout=; max-age=0; path=/'; vi.useFakeTimers(); assignments.mockReset(); exposure.mockReset(); exposure.mockResolvedValue({ recorded: true }); identity = { visitorId: 'visitor-00000001', sessionId: 'sess-00000001' }; visitor = 'visitor-00000001'; });
   afterEach(() => { cleanup(); vi.useRealTimers(); });
 
   it('shows B and reports the exposure once (after the visit exists), not in the editor', async () => {
@@ -54,19 +54,30 @@ describe('useExperimentSections + exposure', () => {
     expect(exposure).not.toHaveBeenCalled();
     await act(async () => { vi.advanceTimersByTime(1600); await Promise.resolve(); });
     expect(exposure).toHaveBeenCalledTimes(1);
-    expect(exposure.mock.calls[0]).toEqual(['s1', { sessionId: 'sess-00000001', visitorId: 'visitor-00000001', experimentId: 'exp-report-1' }]);
+    expect(exposure.mock.calls[0]).toEqual(['s1', { sessionId: 'sess-00000001', visitorId: 'visitor-00000001', bucketId: expect.any(String), experimentId: 'exp-report-1' }]);
     cleanup();
     const editorOut = { current: [] as Section[] };
     render(<Probe sections={sections} enabled={false} out={editorOut} />);
     expect(editorOut.current[0].settings?.heading).toBe('Old');
   });
 
-  it('asks for assignments with no visitor id when analytics was not allowed (winners only)', async () => {
-    visitor = null;
+  it('asks with its own bucket id without analytics consent, and keeps it in a cookie only once it is in a test', async () => {
+    identity = null; visitor = null;
     assignments.mockResolvedValue([]);
     loadExperiments('s2');
-    await act(async () => { await Promise.resolve(); });
-    expect(assignments).toHaveBeenCalledWith('s2', undefined, undefined);
+    await act(async () => { await vi.runAllTimersAsync(); });
+    const bucket = assignments.mock.calls[0][1] as string;
+    expect(bucket).toMatch(/^[A-Za-z0-9-]{8,64}$/);
+    expect(document.cookie).not.toContain('sx_rollout');
+    assignments.mockResolvedValue([asg('b', { heading: 'New' })]);
+    loadExperiments('s2');
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(assignments.mock.calls[1][1]).toBe(bucket);
+    expect(document.cookie).toContain(`sx_rollout=${bucket}`);
+    // The store of assignments is shared by the module: leave it empty for the next test.
+    assignments.mockResolvedValue([]);
+    loadExperiments('s2');
+    await act(async () => { await vi.runAllTimersAsync(); });
   });
 
   it('a failing request leaves the normal store (no crash)', async () => {

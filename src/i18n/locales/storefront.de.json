@@ -487,7 +487,7 @@
     "marketingDesc": " — wird für Werbung und Retargeting auf anderen Plattformen verwendet",
     "message": "Wir verwenden Cookies, um Ihr Erlebnis zu verbessern und für Analysen. Wählen Sie, welche Kategorien Sie zulassen.",
     "necessary": "Notwendig",
-    "necessaryDesc": " — für den Betrieb des Shops erforderlich, immer aktiv",
+    "necessaryDesc": " — für den Betrieb des Shops erforderlich, immer aktiv; dazu gehört ein Cookie, das dir dieselbe Shop-Version zeigt",
     "rejectAll": "Alle ablehnen",
     "save": "Einstellungen speichern"
   },

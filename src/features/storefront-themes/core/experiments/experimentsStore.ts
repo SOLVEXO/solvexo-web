@@ -1,12 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import { apiExperimentAssignments, apiExperimentExposure, type ExperimentAssignment } from '@/api/services/experiments';
-import { experimentIdentity, experimentVisitorId } from '@/utils/storefrontAnalytics';
+import { experimentIdentity } from '@/utils/storefrontAnalytics';
 import type { Section } from '@/api/services/storefrontTypes';
 
 /**
- * A/B tests on the storefront. Visitors who did NOT allow analytics have no visitor id, so they are never put in a test
- * (they only see an applied winner, which the server hands to everyone). A visit reports "I joined test X" once;
- * the server recomputes the variant, so the browser cannot choose it. Failures never break the storefront.
+ * Rollouts on the storefront. Every visitor gets a version (like Shopify), kept in an essential cookie; only visitors who allowed
+ * analytics are COUNTED. A counted visit reports "I joined test X" once; the server recomputes the variant. Failures never break the storefront.
  */
 let state: { storeId: string; items: ExperimentAssignment[] } = { storeId: '', items: [] };
 const listeners = new Set<() => void>();
@@ -22,10 +21,27 @@ function previewToken(): string | undefined {
   } catch { return undefined; }
 }
 
+const BUCKET = 'sx_rollout';
+let memoryBucket = '';
+/** Which version this browser sees. Kept in an essential cookie so it never changes between visits (analytics consent not needed; results
+ *  still count only visitors who allowed analytics). */
+function bucketId(): string {
+  try {
+    const saved = /(?:^|;\s*)sx_rollout=([A-Za-z0-9-]{8,64})/.exec(document.cookie)?.[1];
+    if (saved) return saved;
+  } catch { /* cookies blocked */ }
+  memoryBucket ||= (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
+  return memoryBucket;
+}
+function rememberBucket(items: ExperimentAssignment[]): void {
+  if (!items.some((i) => i.variant !== 'winner')) return;
+  try { document.cookie = `${BUCKET}=${bucketId()}; path=/; max-age=${90 * 86_400}; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`; } catch { /* cookies blocked */ }
+}
+
 export function loadExperiments(storeId: string): void {
   if (!storeId) return;
-  apiExperimentAssignments(storeId, experimentVisitorId() ?? undefined, previewToken())
-    .then((items) => { state = { storeId, items: Array.isArray(items) ? items : [] }; emit(); })
+  apiExperimentAssignments(storeId, bucketId(), previewToken())
+    .then((items) => { state = { storeId, items: Array.isArray(items) ? items : [] }; rememberBucket(state.items); emit(); })
     .catch(() => { /* the normal store is always the fallback */ });
 }
 
@@ -41,7 +57,7 @@ export function reportExposure(storeId: string, experimentId: string): void {
   const attempt = (n: number) => {
     const id = experimentIdentity(storeId);
     if (!id) { reported.delete(key); return; }
-    apiExperimentExposure(storeId, { sessionId: id.sessionId, visitorId: id.visitorId, experimentId })
+    apiExperimentExposure(storeId, { sessionId: id.sessionId, visitorId: id.visitorId, bucketId: bucketId(), experimentId })
       .then((r) => { if (!r.recorded && n === 0) setTimeout(() => attempt(1), 4000); })
       .catch(() => { /* ignore */ });
   };

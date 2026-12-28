@@ -484,7 +484,7 @@
     "marketingDesc": " — 用于其他平台上的广告和再营销",
     "message": "我们使用Cookie来改善您的体验并进行分析。请选择您允许的类别。",
     "necessary": "必要",
-    "necessaryDesc": " — 商店正常运行所必需，始终开启",
+    "necessaryDesc": " — 商店正常运行所必需，始终开启；包括一个让您始终看到同一版本商店的 Cookie",
     "rejectAll": "全部拒绝",
     "save": "保存偏好设置"
   },
