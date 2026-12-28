@@ -3,12 +3,27 @@ import { ENDPOINTS } from '../endpoints';
 
 export type DiscountType = 'percentage' | 'fixed';
 
+export type CouponType = 'percentage' | 'fixed' | 'bogo' | 'free_shipping';
+
 export interface Coupon {
   _id:            string;
   storeId:        string;
   code:           string;
-  discountType:   DiscountType;
+  discountType:   CouponType;
   discountValue:  number;
+  appliesTo?:     'order' | 'products' | 'collections';
+  productIds?:    string[];
+  collectionIds?: string[];
+  oncePerOrder?:  boolean;
+  buyQuantity?:   number | null;
+  getQuantity?:   number | null;
+  getDiscountPercent?: number;
+  getAppliesTo?:  'products' | 'collections';
+  getProductIds?: string[];
+  getCollectionIds?: string[];
+  maxUsesPerOrder?: number | null;
+  shippingCountries?: string[];
+  maxShippingRate?: number | null;
   minOrderAmount: number | null;
   usageLimit:     number | null;
   /** Saved customer segment: only its members can redeem (null = everyone). */
@@ -28,8 +43,21 @@ export interface Coupon {
 
 export interface CreateCouponPayload {
   code:            string;
-  discountType:    DiscountType;
+  discountType:    CouponType;
   discountValue:   number;
+  appliesTo?:      'order' | 'products' | 'collections';
+  productIds?:     string[];
+  collectionIds?:  string[];
+  oncePerOrder?:   boolean;
+  buyQuantity?:    number;
+  getQuantity?:    number;
+  getDiscountPercent?: number;
+  getAppliesTo?:   'products' | 'collections';
+  getProductIds?:  string[];
+  getCollectionIds?: string[];
+  maxUsesPerOrder?: number | null;
+  shippingCountries?: string[];
+  maxShippingRate?: number | null;
   minOrderAmount?: number | null;
   customerSegmentId?: string | null;
   usageLimit?:     number | null;

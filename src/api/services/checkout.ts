@@ -98,6 +98,10 @@ export interface AppliedCampaign {
 export interface ApplyCouponPayload { checkoutId: string; code: string }
 
 export interface ApplyCouponData {
+  /** Sent when the change also re-priced delivery (a free-shipping code added or removed). */
+  shippingFee?: number;
+  taxAmount?: number;
+  freeShipping?: boolean;
   checkoutId: string;
   couponCode: string;
   couponDiscountUSD: number;
@@ -109,6 +113,9 @@ export interface ApplyCouponData {
 interface ApplyCouponResponse { success: boolean; message: string; data: ApplyCouponData }
 
 export interface RemoveCouponData {
+  /** Sent when the change also re-priced delivery (a free-shipping code added or removed). */
+  shippingFee?: number;
+  taxAmount?: number;
   checkoutId: string;
   totalAmount: number;
   digitalSubtotal?:  number;
@@ -131,6 +138,9 @@ export interface ApplyGiftCardData {
 interface ApplyGiftCardResponse { success: boolean; message: string; data: ApplyGiftCardData }
 
 export interface RemoveGiftCardData {
+  /** Sent when the change also re-priced delivery (a free-shipping code added or removed). */
+  shippingFee?: number;
+  taxAmount?: number;
   checkoutId: string;
   totalAmount: number;
   digitalSubtotal?:  number;

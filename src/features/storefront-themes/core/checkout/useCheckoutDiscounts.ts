@@ -13,6 +13,20 @@ interface Args {
 
 interface Msg { text: string; tone: 'ok' | 'error' }
 
+type CouponResult = Awaited<ReturnType<typeof apiApplyCoupon>>['data'];
+
+/** A free-shipping code (or removing one) also changes the delivery fee and the tax on it. */
+function deliveryChange(data: { shippingFee?: number; taxAmount?: number }): Partial<Checkout> {
+  return {
+    ...(data.shippingFee != null ? { shippingFee: data.shippingFee } : {}),
+    ...(data.taxAmount != null ? { taxAmount: data.taxAmount } : {}),
+  };
+}
+
+const appliedText = (data: CouponResult, currency: string) => (data.freeShipping
+  ? ts('pg.free_shipping_code_applied', 'Applied - free delivery.')
+  : ts('pg.applied_you_saved_amount', 'Applied - you saved {{amount}}.', { amount: moneyText(data.couponDiscountUSD, currency) }));
+
 /** Coupon + gift card apply / remove. Amounts in the responses are already in the checkout currency. */
 export function useCheckoutDiscounts({ checkout, setCheckout, resyncCredit }: Args) {
   const [couponInput, setCouponInput] = useState('');
@@ -38,9 +52,9 @@ export function useCheckoutDiscounts({ checkout, setCheckout, resyncCredit }: Ar
     void run(async () => {
       try {
         const res = await apiApplyCoupon({ checkoutId: checkout._id, code: saved });
-        setCheckout(c => c && { ...c, couponCode: res.data.couponCode, couponDiscountUSD: res.data.couponDiscountUSD, totalAmount: res.data.totalAmount });
+        setCheckout(c => c && { ...c, couponCode: res.data.couponCode, couponDiscountUSD: res.data.couponDiscountUSD, totalAmount: res.data.totalAmount, ...deliveryChange(res.data) });
         await resyncCredit();
-        setCouponMsg({ text: ts('pg.applied_you_saved_amount', 'Applied - you saved {{amount}}.', { amount: moneyText(res.data.couponDiscountUSD, checkout.currency) }), tone: 'ok' });
+        setCouponMsg({ text: appliedText(res.data, checkout.currency), tone: 'ok' });
       } catch {
         // Not valid for this cart (expired, minimum not met…): the buyer can still type a code themselves.
       } finally {
@@ -56,9 +70,9 @@ export function useCheckoutDiscounts({ checkout, setCheckout, resyncCredit }: Ar
     setCouponMsg(null);
     try {
       const res = await apiApplyCoupon({ checkoutId: checkout._id, code });
-      setCheckout(c => c && { ...c, couponCode: res.data.couponCode, couponDiscountUSD: res.data.couponDiscountUSD, totalAmount: res.data.totalAmount });
+      setCheckout(c => c && { ...c, couponCode: res.data.couponCode, couponDiscountUSD: res.data.couponDiscountUSD, totalAmount: res.data.totalAmount, ...deliveryChange(res.data) });
       await resyncCredit();
-      setCouponMsg({ text: ts('pg.applied_you_saved_amount', 'Applied - you saved {{amount}}.', { amount: moneyText(res.data.couponDiscountUSD, checkout.currency) }), tone: 'ok' });
+      setCouponMsg({ text: appliedText(res.data, checkout.currency), tone: 'ok' });
       setCouponInput('');
     } catch (err) {
       setCouponMsg({ text: err instanceof Error ? err.message : ts('pg.invalid_coupon_code', 'Invalid coupon code.'), tone: 'error' });
@@ -70,7 +84,7 @@ export function useCheckoutDiscounts({ checkout, setCheckout, resyncCredit }: Ar
     try {
       const res = await apiRemoveCoupon(checkout._id);
       // The server resets the discount stack on removal, so both layers are cleared locally too.
-      setCheckout(c => c && { ...c, couponCode: null, couponDiscountUSD: 0, giftCardCode: null, giftCardDiscountUSD: 0, totalAmount: res.data.totalAmount });
+      setCheckout(c => c && { ...c, couponCode: null, couponDiscountUSD: 0, giftCardCode: null, giftCardDiscountUSD: 0, totalAmount: res.data.totalAmount, ...deliveryChange(res.data) });
       await resyncCredit();
       setCouponMsg(null);
       setGiftMsg(checkout.giftCardCode ? { text: ts('pg.your_gift_card_was_removed_with_the', 'Your gift card was removed with the coupon - apply it again if you still want to use it.'), tone: 'ok' } : null);
@@ -98,7 +112,7 @@ export function useCheckoutDiscounts({ checkout, setCheckout, resyncCredit }: Ar
     if (!checkout) return;
     try {
       const res = await apiRemoveGiftCard(checkout._id);
-      setCheckout(c => c && { ...c, giftCardCode: null, giftCardDiscountUSD: 0, couponCode: null, couponDiscountUSD: 0, totalAmount: res.data.totalAmount });
+      setCheckout(c => c && { ...c, giftCardCode: null, giftCardDiscountUSD: 0, couponCode: null, couponDiscountUSD: 0, totalAmount: res.data.totalAmount, ...deliveryChange(res.data) });
       await resyncCredit();
       setGiftMsg(null);
       setCouponMsg(checkout.couponCode ? { text: ts('pg.your_coupon_was_removed_with_the_gift', 'Your coupon was removed with the gift card - apply it again if you still want to use it.'), tone: 'ok' } : null);

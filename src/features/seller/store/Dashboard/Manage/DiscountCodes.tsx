@@ -9,8 +9,10 @@ import { Button, Table, type TableColumn, Modal, Input, Select, Field, Badge, Ac
 import { currencySymbol, markAmount } from '@/utils/currency';
 import {
   apiGetCoupons, apiCreateCoupon, apiUpdateCoupon, apiDeleteCoupon,
-  type Coupon, type DiscountType, type CreateCouponPayload,
+  type Coupon, type CouponType, type CreateCouponPayload,
 } from '@/api/services/marketing';
+import { CouponTargetField, CountryMultiSelect, type TargetKind } from './CouponTargetField';
+import { couponValueLabel } from './couponLabels';
 
 // Discount CODES (the buyer types them at checkout) — the "Discount code" method of Shopify's Discounts page. The other method,
 // automatic discounts, is on the same page (StoreDiscounts). (They used to live under Marketing → Coupons.)
@@ -40,7 +42,21 @@ function CouponFormModal({ storeId, storeCurrency, initial, onClose, onSaved }: 
 }) {
   const isEdit = !!initial;
   const [code, setCode] = useState(initial?.code ?? '');
-  const [discountType, setDiscountType] = useState<DiscountType>(initial?.discountType ?? 'percentage');
+  const [discountType, setDiscountType] = useState<CouponType>(initial?.discountType ?? 'percentage');
+  const [appliesTo, setAppliesTo] = useState<'order' | TargetKind>(initial?.appliesTo ?? 'order');
+  const [productIds, setProductIds] = useState<string[]>(initial?.productIds ?? []);
+  const [collectionIds, setCollectionIds] = useState<string[]>(initial?.collectionIds ?? []);
+  const [oncePerOrder, setOncePerOrder] = useState(initial?.oncePerOrder === true);
+  const [buyKind, setBuyKind] = useState<TargetKind>(initial?.appliesTo === 'collections' ? 'collections' : 'products');
+  const [buyQty, setBuyQty] = useState(String(initial?.buyQuantity ?? 2));
+  const [getQty, setGetQty] = useState(String(initial?.getQuantity ?? 1));
+  const [getKind, setGetKind] = useState<TargetKind>(initial?.getAppliesTo ?? 'products');
+  const [getProductIds, setGetProductIds] = useState<string[]>(initial?.getProductIds ?? []);
+  const [getCollectionIds, setGetCollectionIds] = useState<string[]>(initial?.getCollectionIds ?? []);
+  const [getPercent, setGetPercent] = useState(String(initial?.getDiscountPercent ?? 100));
+  const [maxUsesPerOrder, setMaxUsesPerOrder] = useState(initial?.maxUsesPerOrder != null ? String(initial.maxUsesPerOrder) : '');
+  const [countries, setCountries] = useState<string[]>(initial?.shippingCountries ?? []);
+  const [maxRate, setMaxRate] = useState(initial?.maxShippingRate != null ? String(initial.maxShippingRate) : '');
   const [value, setValue] = useState(initial ? String(initial.discountValue) : '');
   const [minReq, setMinReq] = useState<MinRequirement>(initial?.minOrderAmount != null ? 'amount' : initial?.minQuantity != null ? 'quantity' : 'none');
   const [minAmount, setMinAmount] = useState(initial?.minOrderAmount != null ? String(initial.minOrderAmount) : '');
@@ -56,11 +72,30 @@ function CouponFormModal({ storeId, storeCurrency, initial, onClose, onSaved }: 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const isBogo = discountType === 'bogo';
+  const isShipping = discountType === 'free_shipping';
+  const hasValue = !isBogo && !isShipping;
+  const posAllowed = hasValue && appliesTo === 'order';
+  const chosen = (kind: TargetKind, products: string[], collections: string[]) => (kind === 'products' ? products : collections);
+  const whole = (s: string) => Number.isInteger(Number(s)) && Number(s) >= 1;
+
   const validate = (): string | null => {
     if (!code.trim()) return 'Enter a discount code.';
-    const v = Number(value);
-    if (!value.trim() || !Number.isFinite(v) || v <= 0) return 'Enter a discount value greater than 0.';
-    if (discountType === 'percentage' && v > 100) return 'A percentage discount cannot be more than 100.';
+    if (hasValue) {
+      const v = Number(value);
+      if (!value.trim() || !Number.isFinite(v) || v <= 0) return 'Enter a discount value greater than 0.';
+      if (discountType === 'percentage' && v > 100) return 'A percentage discount cannot be more than 100.';
+      if (appliesTo !== 'order' && !chosen(appliesTo, productIds, collectionIds).length) return `Choose at least one ${appliesTo === 'products' ? 'product' : 'collection'}.`;
+    }
+    if (isBogo) {
+      if (!whole(buyQty) || !whole(getQty)) return 'Buy and get quantities must be whole numbers, 1 or more.';
+      if (!chosen(buyKind, productIds, collectionIds).length) return 'Choose what the customer must buy.';
+      if (!chosen(getKind, getProductIds, getCollectionIds).length) return 'Choose what the customer gets.';
+      const p = Number(getPercent);
+      if (!Number.isFinite(p) || p < 1 || p > 100) return 'The discount on the free items must be between 1 and 100%.';
+      if (maxUsesPerOrder.trim() && !whole(maxUsesPerOrder)) return 'Uses per order must be a whole number, 1 or more.';
+    }
+    if (isShipping && maxRate.trim() && !(Number(maxRate) >= 0)) return 'Enter a valid delivery price limit.';
     if (minReq === 'amount') {
       const a = Number(minAmount);
       if (!minAmount.trim() || !Number.isFinite(a) || a < 0) return 'Enter the minimum purchase amount.';
@@ -87,13 +122,23 @@ function CouponFormModal({ storeId, storeCurrency, initial, onClose, onSaved }: 
     const payload: CreateCouponPayload = {
       code: code.trim(),
       discountType,
-      discountValue: Number(value),
-      minOrderAmount: minReq === 'amount' ? Number(minAmount) : blank,
-      minQuantity: minReq === 'quantity' ? Number(minQty) : blank,
+      discountValue: hasValue ? Number(value) : 0,
+      appliesTo: isBogo ? buyKind : isShipping ? 'order' : appliesTo,
+      productIds,
+      collectionIds,
+      oncePerOrder,
+      ...(isBogo ? {
+        buyQuantity: Number(buyQty), getQuantity: Number(getQty), getDiscountPercent: Number(getPercent),
+        getAppliesTo: getKind, getProductIds, getCollectionIds,
+        maxUsesPerOrder: maxUsesPerOrder.trim() ? Number(maxUsesPerOrder) : null,
+      } : {}),
+      ...(isShipping ? { shippingCountries: countries, maxShippingRate: maxRate.trim() ? Number(maxRate) : null } : {}),
+      minOrderAmount: !isBogo && minReq === 'amount' ? Number(minAmount) : blank,
+      minQuantity: !isBogo && minReq === 'quantity' ? Number(minQty) : blank,
       usageLimit: limitTotal ? Number(usageLimit) : blank,
       oncePerCustomer,
       combinesWithAutomatic,
-      posEnabled,
+      posEnabled: posAllowed && posEnabled,
       customerSegmentId: segmentId,
       startsAt: startDate || blank,
       expiresAt: endDate || blank,
@@ -133,32 +178,98 @@ function CouponFormModal({ storeId, storeCurrency, initial, onClose, onSaved }: 
       </Field>
 
       <Field label="Discount type" required>
-        <Select value={discountType} onChange={e => setDiscountType(e.target.value as DiscountType)}>
+        <Select value={discountType} onChange={e => setDiscountType(e.target.value as CouponType)}>
           <option value="percentage">Percentage off</option>
           <option value="fixed">Fixed amount off</option>
+          <option value="bogo">Buy X get Y</option>
+          <option value="free_shipping">Free shipping</option>
         </Select>
       </Field>
 
-      <Field label={discountType === 'percentage' ? 'Percentage' : 'Amount'} required>
-        <Input
-          type="number" min={0} value={value} onChange={e => setValue(e.target.value)}
-          leftAddon={discountType === 'percentage' ? '%' : currencySymbol(storeCurrency)}
-        />
-      </Field>
+      {hasValue && (
+        <>
+          <Field label={discountType === 'percentage' ? 'Percentage' : 'Amount'} required>
+            <Input
+              type="number" min={0} value={value} onChange={e => setValue(e.target.value)}
+              leftAddon={discountType === 'percentage' ? '%' : currencySymbol(storeCurrency)}
+            />
+          </Field>
+          <Field label="Applies to">
+            <Select value={appliesTo} onChange={e => setAppliesTo(e.target.value as 'order' | TargetKind)}>
+              <option value="order">Entire order</option>
+              <option value="products">Specific products</option>
+              <option value="collections">Specific collections</option>
+            </Select>
+          </Field>
+          {appliesTo === 'products' && <CouponTargetField storeId={storeId} kind="products" ids={productIds} onChange={setProductIds} />}
+          {appliesTo === 'collections' && <CouponTargetField storeId={storeId} kind="collections" ids={collectionIds} onChange={setCollectionIds} />}
+          {discountType === 'fixed' && appliesTo !== 'order' && (
+            <label className="flex items-center gap-2 text-[13px] text-carbon cursor-pointer mb-[14px]">
+              <input type="checkbox" className="accent-brand-orange" checked={oncePerOrder} onChange={e => setOncePerOrder(e.target.checked)} />
+              Only apply the amount once per order (otherwise once per item)
+            </label>
+          )}
+        </>
+      )}
 
-      <Field label="Minimum purchase requirements">
-        <Select value={minReq} onChange={e => setMinReq(e.target.value as MinRequirement)}>
-          <option value="none">No minimum requirements</option>
-          <option value="amount">Minimum purchase amount</option>
-          <option value="quantity">Minimum quantity of items</option>
-        </Select>
-      </Field>
-      {minReq === 'amount' && (
+      {isBogo && (
+        <>
+          <p className="text-[12px] font-semibold text-carbon mb-2">Customer buys</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label="Quantity" required><Input type="number" min={1} step={1} value={buyQty} onChange={e => setBuyQty(e.target.value)} /></Field>
+            <Field label="From">
+              <Select value={buyKind} onChange={e => setBuyKind(e.target.value as TargetKind)}>
+                <option value="products">Specific products</option>
+                <option value="collections">Specific collections</option>
+              </Select>
+            </Field>
+          </div>
+          <CouponTargetField key={`buy-${buyKind}`} storeId={storeId} kind={buyKind}
+            ids={chosen(buyKind, productIds, collectionIds)} onChange={buyKind === 'products' ? setProductIds : setCollectionIds} />
+
+          <p className="text-[12px] font-semibold text-carbon mb-2">Customer gets (they must add these to the cart)</p>
+          <div className="grid grid-cols-3 gap-2">
+            <Field label="Quantity" required><Input type="number" min={1} step={1} value={getQty} onChange={e => setGetQty(e.target.value)} /></Field>
+            <Field label="Discount %" hint="100 = free"><Input type="number" min={1} max={100} value={getPercent} onChange={e => setGetPercent(e.target.value)} /></Field>
+            <Field label="From">
+              <Select value={getKind} onChange={e => setGetKind(e.target.value as TargetKind)}>
+                <option value="products">Products</option>
+                <option value="collections">Collections</option>
+              </Select>
+            </Field>
+          </div>
+          <CouponTargetField key={`get-${getKind}`} storeId={storeId} kind={getKind}
+            ids={chosen(getKind, getProductIds, getCollectionIds)} onChange={getKind === 'products' ? setGetProductIds : setGetCollectionIds} />
+          <Field label="Uses per order" hint="Leave blank for no limit">
+            <Input type="number" min={1} step={1} value={maxUsesPerOrder} onChange={e => setMaxUsesPerOrder(e.target.value)} />
+          </Field>
+        </>
+      )}
+
+      {isShipping && (
+        <>
+          <CountryMultiSelect value={countries} onChange={setCountries} />
+          <Field label="Exclude delivery prices over" hint="Optional. More expensive delivery options stay paid.">
+            <Input type="number" min={0} value={maxRate} onChange={e => setMaxRate(e.target.value)} leftAddon={currencySymbol(storeCurrency)} />
+          </Field>
+        </>
+      )}
+
+      {!isBogo && (
+        <Field label="Minimum purchase requirements">
+          <Select value={minReq} onChange={e => setMinReq(e.target.value as MinRequirement)}>
+            <option value="none">No minimum requirements</option>
+            <option value="amount">Minimum purchase amount</option>
+            <option value="quantity">Minimum quantity of items</option>
+          </Select>
+        </Field>
+      )}
+      {!isBogo && minReq === 'amount' && (
         <Field label="Minimum purchase amount" hint="Shipping and taxes are not counted.">
           <Input type="number" min={0} value={minAmount} onChange={e => setMinAmount(e.target.value)} leftAddon={currencySymbol(storeCurrency)} />
         </Field>
       )}
-      {minReq === 'quantity' && (
+      {!isBogo && minReq === 'quantity' && (
         <Field label="Minimum quantity of items">
           <Input type="number" min={1} step={1} value={minQty} onChange={e => setMinQty(e.target.value)} />
         </Field>
@@ -187,12 +298,12 @@ function CouponFormModal({ storeId, storeCurrency, initial, onClose, onSaved }: 
         </label>
       </Field>
 
-      <Field label="Sales channels">
+      {posAllowed && <Field label="Sales channels">
         <label className="flex items-center gap-2 text-[13px] text-carbon cursor-pointer">
           <input type="checkbox" className="accent-brand-orange" checked={posEnabled} onChange={e => setPosEnabled(e.target.checked)} />
           Also accept this code at the point of sale (POS)
         </label>
-      </Field>
+      </Field>}
 
       <div className="grid grid-cols-2 gap-2">
         <Field label="Start date" hint="Leave blank to start immediately">
@@ -313,7 +424,7 @@ export function DiscountCodes({ storeId, storeCurrency, storeUrl, createOpen, on
           <div className="min-w-0">
             <p className="font-mono font-semibold text-carbon truncate">{c.code}</p>
             <p className="text-[11.5px] text-slate">
-              {c.discountType === 'percentage' ? `${c.discountValue}% off` : `${markAmount(String(c.discountValue), storeCurrency)} off`}
+              {couponValueLabel(c, storeCurrency)}
             </p>
           </div>
         </div>
@@ -392,7 +503,7 @@ export function DiscountCodes({ storeId, storeCurrency, storeUrl, createOpen, on
             title: search.trim() ? 'No discount codes match your search' : 'No discount codes yet',
             description: search.trim()
               ? 'Try a different code.'
-              : 'Create a code your customers enter at checkout — a percentage or fixed amount off, with optional minimums and limits.',
+              : 'Create a code your customers enter at checkout: money or percentage off, Buy X get Y, or free shipping.',
             ...(search.trim() ? {} : { action: { label: 'Create discount', icon: <Plus size={14} />, onClick: () => { setEditing(null); setModalOpen(true); } } }),
           }}
         />
