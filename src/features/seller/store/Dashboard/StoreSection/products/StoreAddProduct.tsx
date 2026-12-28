@@ -441,7 +441,7 @@ export default function StoreAddProduct() {
           </Card>
 
           {/* Digital/Educational: File Upload */}
-          {(pType === 'digital' || pType === 'educational') && (
+          {(pType === 'digital' || pType === 'educational') && !dig.giftCard && (
             <Card title={pType === 'educational' ? 'Resource Files' : 'Digital Files'}>
               <p className="text-[12px] text-slate mb-3">Upload the files buyers will receive after purchase. Add labels and versions, and reorder them.</p>
               <DigitalFilesEditor value={dig.files} onChange={v => sd('files', v)} />
@@ -485,6 +485,8 @@ export default function StoreAddProduct() {
             <Card title="Delivery Settings">
               <div className="flex flex-col gap-4">
                 <GiftCardProductField enabled={dig.giftCard} onEnabled={v => sd('giftCard', v)} />
+                {/* A gift card needs none of the delivery options below: it is only a code. */}
+                {!dig.giftCard && (<>
                 <DigitalDeliveryFields downloadLimit={dig.downloadLimit} linkExpiryDays={dig.linkExpiryDays} onLimit={v => sd('downloadLimit', v)} onExpiry={v => sd('linkExpiryDays', v)} copiesLimit={dig.copiesLimit} onCopies={v => sd('copiesLimit', v)} />
                 <LicenseKeyFields enabled={dig.licenseEnabled} limit={dig.licenseLimit} onEnabled={v => sd('licenseEnabled', v)} onLimit={v => sd('licenseLimit', v)} />
                 <PayWhatYouWantFields enabled={dig.pwywEnabled} min={dig.pwywMin} onEnabled={v => sd('pwywEnabled', v)} onMin={v => sd('pwywMin', v)} />
@@ -544,6 +546,7 @@ export default function StoreAddProduct() {
                   <DigitalPreviewFields files={dig.files} value={{ fileUrl: dig.previewFileUrl, pages: dig.previewPages, watermark: dig.previewWatermark }}
                     onChange={v => { sd('previewFileUrl', v.fileUrl); sd('previewPages', v.pages); sd('previewWatermark', v.watermark); }} />
                 )}
+                </>)}
               </div>
             </Card>
           )}

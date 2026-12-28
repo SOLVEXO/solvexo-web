@@ -92,6 +92,8 @@ export function apiResendGiftCardEmail(storeId: string, giftCardId: string) {
 
 export interface GiftCardPublicSettings {
   purchaseEnabled: boolean;
+  /** Set when the store sells gift cards as a product: the old purchase page sends buyers there. */
+  productSlug?: string | null;
   denominations: number[];
   currency: string;
 }

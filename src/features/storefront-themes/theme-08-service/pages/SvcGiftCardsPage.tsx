@@ -5,6 +5,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { AccountLayout } from '../ui/svcAccount';
 import { EmptyState, ErrorState, SkeletonBlock } from '../ui/svcForm';
+import { GiftCardProductGate } from '../../core/money/GiftCardProductGate';
 import { useLoad } from '../../core/pageHooks';
 import { RequireAccount } from './orders/OrderParts';
 import { GiftCardPurchase } from './money/GiftCardPurchase';
@@ -32,5 +33,5 @@ function GiftCards() {
 
 /** `/gift-cards` - buy a gift card for someone (redeeming happens with the code at checkout). */
 export function SvcGiftCardsPage() {
-  return <RequireAccount><GiftCards /></RequireAccount>;
+  return <GiftCardProductGate><RequireAccount><GiftCards /></RequireAccount></GiftCardProductGate>;
 }

@@ -1,6 +1,7 @@
 import { SeatPicker } from '../../core/product/SeatPicker';
 import { SvcPreview } from '../components/product/previewSkin';
 import { MembersOnlyNote, LicenceNote } from '../../core/product/payWhatYouWant';
+import { GiftRecipientFields } from '../../core/product/giftRecipientFields';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
 import { useProductReviews } from '../../core/hooks/useProductReviews';
@@ -280,6 +281,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           )}
           {wholesalePrice && !wholesalePrice.available && wholesalePrice.error && <p role="alert" className="m-0 text-xs font-medium" style={{ color: t.colors.danger }}>{wholesalePrice.error}</p>}
           <LicenceNote product={detail?.product} />
+          <GiftRecipientFields product={detail?.product} />
           {!layout.hasPreviewBlock && <SvcPreview product={detail?.product} />}
           <MembersOnlyNote product={detail.product} />
           <SeatPicker product={detail.product} variantId={variant?._id} storeId={String(store.storeId)} />

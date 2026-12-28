@@ -2,6 +2,7 @@ import { SeatPicker } from '../../core/product/SeatPicker';
 import { GravityPreview } from '../components/product/previewSkin';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { MembersOnlyNote, PayWhatYouWantField, usePayWhatYouWant, LicenceNote } from '../../core/product/payWhatYouWant';
+import { GiftRecipientFields } from '../../core/product/giftRecipientFields';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
 import { cased } from '../../textCase';
 import { variantGallery } from '../../core/product/variantGallery';
@@ -193,7 +194,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     if (pw.invalid) return;
     const ok = await addToCart(detail.product._id, variant._id, isDigital ? 'digital' : 'physical', pw.enabled ? 1 : safeQty, pw.enabled ? pw.value : undefined);
     if (!ok) return;
-    if (giftWrap) await addGiftWrapProduct(addToCart);
+    if (giftWrap) await addGiftWrapProduct(addToCart, store.storeId);
     if (goCheckout) navigate('/checkout'); else if (drawerMounted) openDrawer(); else navigate('/cart');
   };
 
@@ -259,6 +260,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             {!wholesale.locked && <GravityGiftWrapBox checked={giftWrap} onChange={setGiftWrap} />}
             {!pw.enabled && !wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ radius: 0 }} />}
             <LicenceNote product={detail?.product} />
+            <GiftRecipientFields product={detail?.product} />
             {!layout.hasPreviewBlock && <GravityPreview product={detail?.product} />}
             <MembersOnlyNote product={detail?.product} />
           <SeatPicker product={detail?.product} variantId={variant?._id} storeId={String(store.storeId)} />

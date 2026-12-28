@@ -1,3 +1,4 @@
+import type { GiftRecipientDraft } from './giftRecipientDraft';
 // Client-side cart for a logged-out shopper — lets Add to Cart work without
 // requiring login (only Checkout does). Merged into the real server cart the
 // moment the guest logs in (see CartContext's 'solvexo:auth-login' listener),
@@ -11,6 +12,7 @@ export interface GuestCartItem {
   type?:             'physical' | 'digital';
   /** "Name your price" products: the amount the shopper chose (store currency). */
   customAmount?:     number;
+  giftRecipient?:    GiftRecipientDraft;
 }
 
 export function getGuestCartItems(): GuestCartItem[] {
@@ -28,6 +30,7 @@ export function addGuestCartItem(
   type?: 'physical' | 'digital',
   quantity = 1,
   customAmount?: number,
+  giftRecipient?: GiftRecipientDraft,
 ): GuestCartItem[] {
   const items = getGuestCartItems();
   const existing = items.find(i => i.productVariantId === productVariantId);
@@ -37,7 +40,7 @@ export function addGuestCartItem(
   } else if (existing) {
     existing.quantity = Math.min(999, existing.quantity + quantity);
   } else {
-    items.push({ productId, productVariantId, quantity: Math.min(999, quantity), type, ...(customAmount !== undefined ? { customAmount } : {}) });
+    items.push({ productId, productVariantId, quantity: Math.min(999, quantity), type, ...(customAmount !== undefined ? { customAmount } : {}), ...(giftRecipient ? { giftRecipient } : {}) });
   }
   saveGuestCartItems(items);
   return items;

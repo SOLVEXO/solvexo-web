@@ -67,11 +67,11 @@ export function GravityGiftWrapBox({ checked, onChange }: { checked: boolean; on
 }
 
 /** Adds the seller's gift wrap product (first variant) to the cart; failures never block the main add. */
-export async function addGiftWrapProduct(addToCart: (productId: string, variantId: string, type: 'physical' | 'digital', qty: number) => Promise<boolean>): Promise<void> {
+export async function addGiftWrapProduct(addToCart: (productId: string, variantId: string, type: 'physical' | 'digital', qty: number) => Promise<boolean>, storeId: string): Promise<void> {
   const handle = gravityCfg.giftWrap.productHandle;
   if (!handle) return;
   try {
-    const r = await apiGetProductById(handle) as { data?: { product?: { _id: string }; variants?: { _id: string }[] } };
+    const r = await apiGetProductById(handle, storeId) as { data?: { product?: { _id: string }; variants?: { _id: string }[] } };
     const productId = r.data?.product?._id;
     const variantId = r.data?.variants?.[0]?._id;
     if (productId && variantId) await addToCart(productId, variantId, 'physical', 1);

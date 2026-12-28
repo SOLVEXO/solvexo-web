@@ -1,5 +1,6 @@
 import { SeatPicker } from '../../core/product/SeatPicker';
 import { LicenceNote } from '../../core/product/payWhatYouWant';
+import { GiftRecipientFields } from '../../core/product/giftRecipientFields';
 import { FashionPreview } from '../components/product/previewSkin';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
@@ -313,6 +314,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
           <BundleIncludes bundle={detail.bundle} ink={t.colors.ink} inkMuted={t.colors.inkMuted} />
           <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />
           <LicenceNote product={detail?.product} />
+          <GiftRecipientFields product={detail?.product} />
           {!layout.hasPreviewBlock && <FashionPreview product={detail?.product} />}
           {detail.product.membersOnly?.name && (
             <div role="note" className="my-3 rounded-lg p-3 text-sm" style={{ border: `1px solid ${t.colors.border}`, color: t.colors.ink }}>

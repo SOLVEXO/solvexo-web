@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
+import { getGiftRecipientDraft, validRecipientEmail } from '@/utils/giftRecipientDraft';
 import {
   apiGetCart, apiAddToCart, apiUpdateCartQuantity, apiSetCartQuantity, apiRemoveCartItem, apiClearCart,
   type Cart, type CartItem,
@@ -205,7 +206,7 @@ export function CartProvider({ storeId, sample, children }: { storeId?: string; 
         price:            unitPrice,
         currency:         variant.currency,
         quantity:         gi.quantity,
-        options:          variant.options ?? [],
+        options:          gi.giftRecipient ? [...(variant.options ?? []), { name: 'Gift for', value: gi.giftRecipient.recipientEmail }] : variant.options ?? [],
         itemTotal:        unitPrice * gi.quantity,
         type:             gi.type,
         orderMinQuantity:  cached.product.orderMinQuantity,
@@ -254,7 +255,7 @@ export function CartProvider({ storeId, sample, children }: { storeId?: string; 
         setLoading(true);
         for (const item of guestItems) {
           try {
-            await apiAddToCart(item.productId, item.productVariantId, storeId, 1, item.customAmount);
+            await apiAddToCart(item.productId, item.productVariantId, storeId, 1, item.customAmount, item.giftRecipient);
             for (let i = 1; i < item.quantity; i++) {
               await apiUpdateCartQuantity(item.productId, item.productVariantId, 'increase', storeId);
             }
@@ -282,12 +283,18 @@ export function CartProvider({ storeId, sample, children }: { storeId?: string; 
   ) => {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999) return false;
     if (customAmount !== undefined && (!Number.isFinite(customAmount) || customAmount <= 0)) return false;
+    // "Send as a gift" typed on the product page.
+    const gift = getGiftRecipientDraft(productId);
+    if (gift && !validRecipientEmail(gift.recipientEmail)) {
+      toast.error(gift.recipientEmail ? ts('pg.enter_a_valid_email_address', 'Enter a valid email address.') : ts('pg.enter_the_recipient_s_email', "Enter the recipient's email."));
+      return false;
+    }
     if (type) storeType(productVariantId, type);
     setError(null);
     setAdding(productVariantId);
 
     if (!TokenStorage.isLoggedIn()) {
-      addGuestCartItem(productId, productVariantId, type, quantity, customAmount);
+      addGuestCartItem(productId, productVariantId, type, quantity, customAmount, gift);
       // The product is almost always cached already (the shopper just looked at it), so this is instant; when it is not,
       // the button and the toast no longer wait for the lookup — the cart badge fills in as soon as it arrives.
       const known = productCacheRef.current.has(productId);
@@ -303,7 +310,7 @@ export function CartProvider({ storeId, sample, children }: { storeId?: string; 
     if (!storeId) { setAdding(null); return false; }
 
     try {
-      const res = await apiAddToCart(productId, productVariantId, storeId, quantity, customAmount);
+      const res = await apiAddToCart(productId, productVariantId, storeId, quantity, customAmount, gift);
       setCart(mergeTypes(res.data));
       toast.success(ts('pg.added_to_cart', 'Added to cart'));
       const line = res.data.items?.find(i => i.productVariantId === productVariantId);

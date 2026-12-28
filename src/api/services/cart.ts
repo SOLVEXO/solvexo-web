@@ -1,3 +1,4 @@
+import type { GiftRecipientDraft } from '@/utils/giftRecipientDraft';
 import client from '../client';
 import { ENDPOINTS } from '../endpoints';
 import { analyticsSessionFields } from '@/utils/storefrontAnalytics';
@@ -60,9 +61,9 @@ interface ClearResponse  { message: string; data: [] }
 // its own isolated shopping session) — every call now carries the storeId
 // of the store currently being shopped on.
 
-export function apiAddToCart(productId: string, productVariantId: string, storeId: string, quantity = 1, customAmount?: number) {
+export function apiAddToCart(productId: string, productVariantId: string, storeId: string, quantity = 1, customAmount?: number, giftRecipient?: GiftRecipientDraft) {
   // analyticsSessionId: lets the server mark this visit 'added to cart' in the store's conversion funnel.
-  return client.post<never, CartResponse>(ENDPOINTS.CART.ADD, { productId, productVariantId, storeId, quantity, ...(customAmount !== undefined ? { customAmount } : {}), ...analyticsSessionFields(storeId) });
+  return client.post<never, CartResponse>(ENDPOINTS.CART.ADD, { productId, productVariantId, storeId, quantity, ...(customAmount !== undefined ? { customAmount } : {}), ...(giftRecipient ? { giftRecipient } : {}), ...analyticsSessionFields(storeId) });
 }
 
 export function apiGetCart(storeId: string) {
