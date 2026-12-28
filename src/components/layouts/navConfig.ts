@@ -292,14 +292,15 @@ const byId = (id: string) => ALL_ITEMS.find(i => i.id === id);
 const pick = (ids: string[]): NavItem[] => ids.map(byId).filter((i): i is NavItem => !!i);
 
 const LAYOUT: { group: string; ids: string[]; collapsible?: boolean; groupIcon?: LucideIcon }[] = [
-  { group: 'Overview', ids: ['dashboard', 'analytics'] },
-  { group: 'Orders', collapsible: true, groupIcon: Package, ids: ['orders', 'draft-orders', 'returns', 'disputes', 'payment-proofs'] },
+  { group: 'Overview', ids: ['dashboard'] },
   { group: 'Products', collapsible: true, groupIcon: ShoppingBag, ids: ['products', 'collections', 'categories', 'inventory', 'gift-cards', 'subscriptions', 'digital', 'appointments'] },
+  { group: 'Orders', collapsible: true, groupIcon: Package, ids: ['orders', 'draft-orders', 'returns', 'disputes', 'payment-proofs'] },
   { group: 'Customers', collapsible: true, groupIcon: Users, ids: ['customers', 'wholesale', 'khata', 'reviews', 'product-questions', 'messages', 'online-store-contact', 'loyalty'] },
-  { group: 'Growth', collapsible: true, groupIcon: TrendingUp, ids: ['growth', 'marketing', 'messaging', 'creatives', 'seo'] },
-  { group: 'Discounts', ids: ['discounts'] },
   // Online Store = everything that builds and tunes the storefront; Sales channels = other places the products are sold (feeds, app).
   { group: 'Online Store', collapsible: true, groupIcon: Store, ids: ['online-store-themes', 'online-store-popups', 'online-store-pages', 'online-store-menus', 'online-store-blog', 'online-store-files', 'online-store-translations', 'search-settings'] },
+  { group: 'Growth', collapsible: true, groupIcon: TrendingUp, ids: ['growth', 'marketing', 'messaging', 'creatives', 'seo'] },
+  { group: 'Discounts', ids: ['discounts'] },
+  { group: 'Analytics', ids: ['analytics'] },
   { group: 'Markets', collapsible: true, groupIcon: Globe, ids: ['markets', 'rollouts'] },
   { group: 'Sales channels', ids: ['sales-channels', 'pos'] },
   { group: 'Apps', ids: ['apps'] },
