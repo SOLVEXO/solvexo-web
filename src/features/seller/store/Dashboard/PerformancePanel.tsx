@@ -82,13 +82,10 @@ export function PerformancePanel({ storeId, currency, metrics, showChart, initia
   const columns = metrics.length <= 6 ? metrics.length : Math.ceil(metrics.length / 2);
 
   return (
-    <section className="dash-section-enter surface-panel flex flex-col rounded-2xl overflow-hidden" aria-label="Performance">
+    <section className="dash-section-enter surface-panel rounded-2xl overflow-hidden" aria-label="Performance">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3">
         <h2 className="m-0 text-[15px] font-bold text-charcoal">Performance <span className="ml-1 text-[12px] font-normal text-slate">Last 30 days unless it says today</span></h2>
-      </div>
-
-      {showChart && (
-        <div className="order-1 flex justify-end px-5 pt-3">
+        {showChart && (
           <div className="flex flex-wrap gap-0.5 rounded-[10px] bg-mist p-[3px]" role="group" aria-label="Chart period">
             {RANGES.map(r => (
               <button
@@ -103,8 +100,8 @@ export function PerformancePanel({ storeId, currency, metrics, showChart, initia
               </button>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {metrics.length > 0 && (
         // 1px gaps over a tinted background draw the dividers, however many tiles wrap.
@@ -135,11 +132,11 @@ export function PerformancePanel({ storeId, currency, metrics, showChart, initia
       )}
 
       {showChart && (chart.error ? (
-        <div className="order-2 flex min-h-[260px] items-center justify-center p-5">
+        <div className="flex min-h-[260px] items-center justify-center p-5">
           <AnalyticsErrorState message={chart.error} onRetry={chart.retry} />
         </div>
       ) : (
-        <div className="order-2 pt-2">
+        <div className="pt-2">
           <AreaChart
             bare
             data={chart.data} dataKey="value" xKey="label"
