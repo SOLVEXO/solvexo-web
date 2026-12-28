@@ -27,10 +27,12 @@ export interface ExperimentRow {
   appliedAt: string | null;
 }
 export interface ExperimentInput { kind?: ExperimentKind; rolloutType?: RolloutType; startAt?: string | null; endAt?: string | null; changes?: RolloutChanges; name: string; trafficPercent?: number; splitB?: number; sectionId?: string; variantBName?: string; overrides?: Record<string, OverrideValue> }
-export interface VariantResult { visits: number; addedToCart: number; reachedCheckout: number; orders: number; conversionRate: number }
+export interface VariantResult { visits: number; addedToCart: number; reachedCheckout: number; orders: number; conversionRate: number; metrics?: Record<MetricName, { rate: number; range: [number, number] }> }
+export type MetricName = 'conversion' | 'bounce' | 'addedToCart' | 'reachedCheckout';
 export interface ExperimentResults {
   experimentId: string;
   status: ExperimentStatus;
+  rolloutType?: RolloutType;
   winner: 'a' | 'b' | null;
   startedAt: string | null;
   variants: { a: VariantResult; b: VariantResult };
@@ -51,9 +53,11 @@ export const apiExperimentAction = (storeId: string, id: string, action: 'start'
 export const apiExperimentWinner = (storeId: string, id: string, winner: 'a' | 'b') => client.post(`${base(storeId)}/${id}/winner`, { winner }) as Promise<ExperimentRow>;
 export const apiExperimentResults = (storeId: string, id: string) => client.get(`${base(storeId)}/${id}/results`) as Promise<ExperimentResults>;
 
+export const apiExperimentPreviewLink = (storeId: string, id: string) => client.post(`${base(storeId)}/${id}/preview-link`) as Promise<{ url: string; expiresAt: string }>;
+
 // ── storefront (anonymous) ──
 export interface ExperimentAssignment { experimentId: string; kind: ExperimentKind; sectionId: string | null; variant: 'a' | 'b' | 'winner'; overrides: Record<string, OverrideValue> }
-export const apiExperimentAssignments = (storeId: string, visitorId?: string) =>
-  client.get(`/api/public/experiments/${storeId}/assignments`, { params: visitorId ? { visitorId } : {} }) as Promise<ExperimentAssignment[]>;
+export const apiExperimentAssignments = (storeId: string, visitorId?: string, preview?: string) =>
+  client.get(`/api/public/experiments/${storeId}/assignments`, { params: { ...(visitorId ? { visitorId } : {}), ...(preview ? { preview } : {}) } }) as Promise<ExperimentAssignment[]>;
 export const apiExperimentExposure = (storeId: string, body: { sessionId: string; visitorId: string; experimentId: string }) =>
   client.post(`/api/public/experiments/${storeId}/exposure`, body) as Promise<{ recorded: boolean }>;

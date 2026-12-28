@@ -13,9 +13,18 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const reported = new Set<string>();
 
+/** A preview link's token, kept for this browser tab so it survives moving between pages. */
+function previewToken(): string | undefined {
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get('rollout_preview');
+    if (fromUrl) window.sessionStorage.setItem('sx-rollout-preview', fromUrl);
+    return fromUrl ?? window.sessionStorage.getItem('sx-rollout-preview') ?? undefined;
+  } catch { return undefined; }
+}
+
 export function loadExperiments(storeId: string): void {
   if (!storeId) return;
-  apiExperimentAssignments(storeId, experimentVisitorId() ?? undefined)
+  apiExperimentAssignments(storeId, experimentVisitorId() ?? undefined, previewToken())
     .then((items) => { state = { storeId, items: Array.isArray(items) ? items : [] }; emit(); })
     .catch(() => { /* the normal store is always the fallback */ });
 }

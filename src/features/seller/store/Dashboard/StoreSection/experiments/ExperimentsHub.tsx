@@ -10,8 +10,8 @@ import { TokenStorage } from '@/api/services/auth';
 import { apiListStorePages, type StorePageData } from '@/api/services/storePages';
 import type { BadgeColor } from '@/types';
 import {
-  apiCreateExperiment, apiDeleteExperiment, apiExperimentAction, apiExperimentResults, apiExperimentWinner, apiListExperiments, apiUpdateExperiment,
-  type ExperimentKind, type ExperimentResults, type ExperimentRow, type ExperimentStatus, type OverrideValue, type RolloutChanges, type RolloutType,
+  apiCreateExperiment, apiDeleteExperiment, apiExperimentAction, apiExperimentPreviewLink, apiExperimentResults, apiExperimentWinner, apiListExperiments, apiUpdateExperiment,
+  type MetricName, type ExperimentKind, type ExperimentResults, type ExperimentRow, type ExperimentStatus, type OverrideValue, type RolloutChanges, type RolloutType,
 } from '@/api/services/experiments';
 import { RolloutStoreChanges } from './RolloutStoreChanges';
 
@@ -23,6 +23,7 @@ const TYPE_HELP: Record<RolloutType, string> = {
   event: 'Show a change for a period (a sale, a holiday). It is rolled back by itself at the end.',
   experiment: 'Show the change to part of your visitors and compare orders (A/B test).',
 };
+const METRIC_LABELS: [MetricName, string][] = [['conversion', 'Conversion rate'], ['bounce', 'Bounce rate'], ['addedToCart', 'Added to cart'], ['reachedCheckout', 'Reached checkout']];
 const typeOf = (e: ExperimentRow): RolloutType => e.rolloutType ?? 'experiment';
 const changeCount = (e: ExperimentRow) => (e.kind === 'store' ? (e.changes?.themeId ? 1 : 0) + (e.changes?.discounts?.length ?? 0) + (e.changes?.catalogs?.length ?? 0) : Object.keys(e.overrides ?? {}).length);
 const VERDICT_TEXT: Record<ExperimentResults['verdict'], string> = {
@@ -63,6 +64,7 @@ export default function ExperimentsHub() {
   const [confirm, setConfirm] = useState<{ title: string; text: string; run: () => Promise<unknown>; ok: string } | null>(null);
   const [busy, setBusy] = useState('');
   const [ending, setEnding] = useState<ExperimentRow | null>(null);
+  const [preview, setPreview] = useState('');
 
   const load = useCallback(() => {
     if (!storeId) return;
@@ -103,18 +105,45 @@ export default function ExperimentsHub() {
   };
   const setRow = (i: number, p: Partial<Row>) => setForm((f) => ({ ...f, rows: f.rows.map((r, k) => (k === i ? { ...r, ...p } : r)) }));
 
+  /** Copies the link; when the browser does not allow that, shows it in a dialog to copy by hand. */
+  const sharePreview = async (e: ExperimentRow) => {
+    setBusy(e._id);
+    try {
+      const { url } = await apiExperimentPreviewLink(storeId, e._id);
+      try { await navigator.clipboard.writeText(url); toast.success('Preview link copied. It works for 2 days.'); }
+      catch { setPreview(url); }
+    } catch (err: unknown) { toast.error(errText(err, 'Could not make a preview link.')); } finally { setBusy(''); }
+  };
   const end = (apply: boolean) => {
     const e = ending; if (!e) return;
     setEnding(null);
     void run(e._id, () => apiExperimentAction(storeId, e._id, 'stop', apply), apply ? 'Ended. The change is live for everyone.' : 'Ended. The change was rolled back.');
   };
   const variantCard = (label: string, v: ExperimentResults['variants']['a'], leader: boolean) => (
-    <div className={`rounded-xl border p-3 ${leader ? 'border-success' : 'border-border-soft'}`}>
+    <div key={label} className={`rounded-xl border p-3 ${leader ? 'border-success' : 'border-border-soft'}`}>
       <p className="m-0 text-[13px] font-semibold text-charcoal">{label}{leader ? ' (ahead)' : ''}</p>
       <p className="m-0 text-[12.5px] text-slate">{v.visits} visits · {v.addedToCart} added to cart · {v.reachedCheckout} reached checkout</p>
       <p className="m-0 text-[15px] font-semibold text-charcoal">{v.orders} orders · {v.conversionRate}%</p>
+      {v.metrics && v.visits > 0 && (
+        <dl className="m-0 mt-2 flex flex-col gap-1.5">
+          {METRIC_LABELS.map(([name, text]) => {
+            const m = v.metrics![name];
+            return (
+              <div key={name}>
+                <div className="flex justify-between gap-2 text-[12.5px]"><dt className="text-slate">{text}</dt><dd className="m-0 font-medium text-charcoal">{m.rate}%</dd></div>
+                <div className="relative h-1.5 rounded bg-border-soft" role="img" aria-label={`${text}: likely between ${m.range[0]}% and ${m.range[1]}%`}>
+                  <span className="absolute inset-y-0 rounded bg-brand-orange" style={{ left: `${m.range[0]}%`, width: `${Math.max(1, m.range[1] - m.range[0])}%` }} />
+                </div>
+                <p className="m-0 text-[11px] text-slate">{m.range[0]}% – {m.range[1]}%</p>
+              </div>
+            );
+          })}
+        </dl>
+      )}
     </div>
   );
+  /** A launch or event has no second version to compare with: only what visitors who got the change did. */
+  const single = !!results?.data?.rolloutType && results.data.rolloutType !== 'experiment';
 
   return (
     <>
@@ -137,6 +166,7 @@ export default function ExperimentsHub() {
                       </div>
                       <p className="text-[12.5px] text-slate m-0">{e.trafficPercent}% of visitors{typeOf(e) === 'experiment' ? ` take part · ${e.splitB}% of them see B` : ' get it'} · {changeCount(e)} change(s) · {e.status === 'scheduled' ? `starts ${when(e.startAt)}` : `started ${when(e.startedAt)}`}{e.endAt ? ` · ends ${when(e.endAt)}` : ''}</p>
                       <div className="flex flex-wrap gap-2 pt-0.5">
+                        {e.kind !== 'store' && e.status !== 'stopped' && <Button size="sm" variant="secondary" loading={busy === e._id} onClick={() => void sharePreview(e)}>Preview link</Button>}
                         {e.status !== 'draft' && e.status !== 'scheduled' && e.kind !== 'store' && <Button size="sm" variant="secondary" onClick={() => openResults(e)}>Results</Button>}
                         {canManage && (e.status === 'draft' || e.status === 'scheduled') && <><Button size="sm" variant="secondary" onClick={() => openForm(e)}>Edit</Button><Button size="sm" loading={busy === e._id} onClick={() => void run(e._id, () => apiExperimentAction(storeId, e._id, 'start'), e.status === 'draft' && e.startAt && new Date(e.startAt) > new Date() ? 'Rollout scheduled' : 'Rollout started')}>{e.status === 'scheduled' ? 'Start now' : e.startAt && new Date(e.startAt) > new Date() ? 'Schedule' : 'Start'}</Button></>}
                         {canManage && e.status === 'running' && <Button size="sm" variant="secondary" loading={busy === e._id} onClick={() => void run(e._id, () => apiExperimentAction(storeId, e._id, 'pause'), 'Paused')}>Pause</Button>}
@@ -219,11 +249,22 @@ export default function ExperimentsHub() {
         <Modal title={`Results: ${results.exp.name}`} onClose={() => setResults(null)} width={560} mobileSheet footer={<div className="flex justify-end"><Button onClick={() => setResults(null)}>Close</Button></div>}>
           {results.error ? <p role="alert" className="text-[13px] text-error m-0">{results.error}</p> : !results.data ? <SkeletonBox className="h-24 w-full" /> : (
             <div className="flex flex-col gap-3">
-              <div className="grid grid-cols-2 gap-3">{variantCard('A (original)', results.data.variants.a, results.data.leader === 'a' && results.data.verdict !== 'not_enough_data')}{variantCard(`B (${results.exp.variantBName || 'changed'})`, results.data.variants.b, results.data.leader === 'b' && results.data.verdict !== 'not_enough_data')}</div>
-              <p role="status" className="text-[13px] text-charcoal m-0">{VERDICT_TEXT[results.data.verdict]}{results.data.p != null ? ` (p = ${results.data.p})` : ''}</p>
+              {single ? variantCard('Visitors who got the change', results.data.variants.b, false) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{variantCard('A (original)', results.data.variants.a, results.data.leader === 'a' && results.data.verdict !== 'not_enough_data')}{variantCard(`B (${results.exp.variantBName || 'changed'})`, results.data.variants.b, results.data.leader === 'b' && results.data.verdict !== 'not_enough_data')}</div>
+                  <p role="status" className="text-[13px] text-charcoal m-0">{VERDICT_TEXT[results.data.verdict]}{results.data.p != null ? ` (p = ${results.data.p})` : ''}</p>
+                </>
+              )}
+              <p className="text-[12px] text-slate m-0">The bar shows the range the real rate is very likely in (95%). The more visits, the narrower it gets.</p>
               <p className="text-[12px] text-slate m-0">A visit counts once. Orders, cart and checkout steps come from the same visit. Visitors who did not allow analytics are not part of any test.</p>
             </div>
           )}
+        </Modal>
+      )}
+
+      {preview && (
+        <Modal title="Preview link" onClose={() => setPreview('')} width={520} mobileSheet footer={<div className="flex justify-end"><Button onClick={() => setPreview('')}>Close</Button></div>}>
+          <Input label="Copy this link (works for 2 days)" value={preview} readOnly onFocus={(ev) => ev.target.select()} />
         </Modal>
       )}
 

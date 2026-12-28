@@ -66,7 +66,7 @@ describe('useExperimentSections + exposure', () => {
     assignments.mockResolvedValue([]);
     loadExperiments('s2');
     await act(async () => { await Promise.resolve(); });
-    expect(assignments).toHaveBeenCalledWith('s2', undefined);
+    expect(assignments).toHaveBeenCalledWith('s2', undefined, undefined);
   });
 
   it('a failing request leaves the normal store (no crash)', async () => {
