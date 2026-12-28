@@ -42,7 +42,7 @@ export function startLinkPrefetch(storeId: string, themeId: string | null | unde
     done.add(path);
     void preloadThemeShell(themeId, path);
     const slug = path.split('/').filter(Boolean)[1];
-    if (route.key === 'product' && slug) void apiGetProductById(decodeURIComponent(slug)).catch(() => undefined);
+    if (route.key === 'product' && slug) void apiGetProductById(decodeURIComponent(slug), storeId).catch(() => undefined);
     else if (route.key === 'collection' && slug) void apiGetPublicCollectionBySlug(storeId, decodeURIComponent(slug)).catch(() => undefined);
   };
 

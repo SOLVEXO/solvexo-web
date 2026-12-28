@@ -173,9 +173,11 @@ export function apiGetEducationFacets() {
   return client.get<never, EducationFacetsResponse>(ENDPOINTS.PRODUCT.EDUCATION_FACETS);
 }
 
-export function apiGetProductById(id: string) {
+export function apiGetProductById(id: string, storeId?: string) {
   return client.get<never, ProductByIdResponse>(
     ENDPOINTS.MARKETPLACE.PRODUCT_BY_ID(id),
+    // Product handles are only unique inside one store: a storefront must always say which store it is.
+    storeId ? { params: { storeId } } : undefined,
   );
 }
 
