@@ -16,8 +16,7 @@ describe('navConfig', () => {
   it('every mapped path has a route in the router', () => {
     for (const item of [...allItems, ...ACCOUNT_NAV]) {
       const has = (p: string) => new RegExp(`path: '${p}(['/:])`).test(routerSrc);
-      // `settings/<tab>` is served by the Settings hub's `settings/:tab?` route (Markets has its own sidebar item, like Shopify).
-      const full = has(item.path) || (item.path === 'settings/markets' && has('settings'));
+      const full = has(item.path);
       const segs = item.path.split('/').every(has);
       expect(full || segs, `no route for ${item.id} (${item.path})`).toBe(true);
     }

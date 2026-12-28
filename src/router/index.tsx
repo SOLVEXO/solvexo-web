@@ -154,6 +154,7 @@ const StoreEditProduct = lazy(() => import('@/features/seller/store/Dashboard/St
 const StoreProductDetail = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/products/StoreProductDetail'));
 const StoreCustomerList = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/customer/CustomerList'));
 const SettingsHub = lazy(() => import('@/features/seller/store/Dashboard/Manage/SettingsHub'));
+const MarketsPage = lazy(() => import('@/features/seller/store/Dashboard/Operations/MarketsPage'));
 const StoreStaff = lazy(() => import('@/features/seller/store/Dashboard/Manage/Staff'));
 const StoreCategories = lazy(() => import('@/features/seller/store/Dashboard/Manage/StoreCategories'));
 const StoreCollections = lazy(() => import('@/features/seller/store/Dashboard/Manage/StoreCollections'));
@@ -539,6 +540,7 @@ const mainRouter = createBrowserRouter([
           // Reports below. The raw `StoreSettings` component itself is now
           // only ever rendered embedded, as this hub's "General" tab.
           { path: 'settings/:tab?',                   element: <SettingsHub /> },
+          { path: 'markets',                          element: <MarketsPage /> },
           { path: 'settings/customer-accounts/authentication',            element: <CustomerAuthenticationPage /> },
           { path: 'settings/customer-accounts/authentication/:provider', element: <CustomerSocialProviderPage /> },
           { path: 'staff',                           element: <StoreStaff /> },

@@ -25,7 +25,7 @@ function countriesSummary(codes: string[]): string {
 }
 
 /** Settings → Markets: one market per country group, each with its own currency, languages, address and pricing rules. */
-export function MarketsSettings({ embedded = false }: { embedded?: boolean }) {
+export function MarketsSettings({ embedded = false, hideTitle = false }: { embedded?: boolean; hideTitle?: boolean }) {
   const { storeId, store } = useStoreWorkspace();
   const toast = useToast();
   const [markets, setMarkets] = useState<SellerMarket[]>([]);
@@ -89,7 +89,7 @@ export function MarketsSettings({ embedded = false }: { embedded?: boolean }) {
     <div className={embedded ? 'flex w-full flex-col gap-5' : 'flex w-full flex-col gap-5 px-4 lg:px-7 pt-5 pb-10'}>
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <h2 className="text-[18px] font-bold text-carbon leading-tight">Markets</h2>
+          {!hideTitle && <h2 className="text-[18px] font-bold text-carbon leading-tight">Markets</h2>}
           <p className="text-[12.5px] text-slate mt-0.5 leading-relaxed">
             Sell to different countries with a local currency, languages and pricing rules. A buyer is matched to the first active market that lists their country, otherwise to your primary market.
           </p>

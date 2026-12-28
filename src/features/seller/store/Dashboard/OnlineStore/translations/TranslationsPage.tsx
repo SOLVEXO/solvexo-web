@@ -120,7 +120,7 @@ export function TranslationsPage() {
         // seller who wants one more language has to leave and go find it.
         actions={
           <Link
-            to={`/store/${storeId}/settings/markets`}
+            to={`/store/${storeId}/markets`}
             className="inline-flex items-center gap-1.5 text-[12px] font-medium py-[7px] px-[14px] rounded-md bg-white text-carbon border border-bone hover:bg-cream hover:border-slate/40 transition-colors duration-150 no-underline"
           >
             <Plus size={13} /> Add a language

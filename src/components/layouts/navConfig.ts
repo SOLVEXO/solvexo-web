@@ -99,7 +99,7 @@ const RAW_NAV: { group: string; items: NavItem[]; collapsible?: boolean; groupIc
       { id: 'pos', Icon: Store, label: 'POS', path: 'pos', requiredPermission: 'pos.view', requiredEntitlement: 'posAllowed' },
       { id: 'subscriptions', Icon: Package, label: 'Subscriptions', path: 'subscriptions', requiredPermission: ['product_subscriptions.view', 'product_subscriptions.manage'] },
       { id: 'checkout-rules', Icon: Package, label: 'Checkout rules', path: 'checkout-rules', requiredPermission: ['checkout_rules.view', 'checkout_rules.manage'] },
-      { id: 'markets', Icon: Globe, label: 'Markets', path: 'settings/markets', requiredPermission: 'settings.general.manage' },
+      { id: 'markets', Icon: Globe, label: 'Markets', path: 'markets', requiredPermission: 'settings.general.manage' },
       { id: 'rollouts', Icon: FlaskConical, label: 'Rollouts', path: 'rollouts', requiredPermission: ['experiments.view', 'experiments.manage'] },
       { id: 'creatives', Icon: Package, label: 'Social creatives', path: 'creatives', requiredPermission: 'marketing.manage' },
       { id: 'cod-protection', Icon: Package, label: 'COD protection', path: 'cod-protection', requiredPermission: 'settings.payments.manage' },
