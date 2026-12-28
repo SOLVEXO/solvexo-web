@@ -33,6 +33,7 @@ import { DigitalFilesEditor,DigitalDeliveryFields, DigitalLinksEditor, LicenseKe
 import { DigitalPreviewFields } from './DigitalPreviewFields';
 import { filesPayload, linksFromServer, linksPayload, rowsFromServer, type AccessLinkRow, type DigitalFileRow } from './digitalFiles';
 import { KeyStockFields } from './KeyStockFields';
+import { GiftCardProductField } from './GiftCardProductField';
 import { PayWhatYouWantFields } from './PayWhatYouWantFields';
 import { QuantityTiersEditor, tierRowsFrom, tierRowsPayload, type TierRow } from './QuantityTiersEditor';
 import { Modal } from '@/components/comman/ui/Modal';
@@ -132,6 +133,7 @@ const blankDig = {
   videoUrl: '', videoFirst: false, moreVideos: [] as string[],
   files: [] as DigitalFileRow[],
   links: [] as AccessLinkRow[],
+  giftCard: false,
   keyStock: false,
   pwywEnabled: false, pwywMin: '',
   offers: [] as TierRow[],
@@ -225,6 +227,7 @@ function digFromEntry(p: StoreProduct, v: ProductVariant): DigForm {
     videoUrl: p.videoUrl ?? '', videoFirst: !!p.videoFirst, moreVideos: [...(p.moreVideos ?? [])],
     files: rowsFromServer(d?.files),
     links: linksFromServer(d?.accessLinks),
+    giftCard: !!d?.giftCard?.enabled,
     keyStock: !!d?.keyStock?.enabled,
     pwywEnabled: !!p.payWhatYouWant?.enabled,
     pwywMin: p.payWhatYouWant?.enabled ? String(p.payWhatYouWant.minPrice ?? '') : '',
@@ -482,7 +485,7 @@ export default function StoreEditProduct() {
           compareAtPrice: dig.compareAtPrice ? Number(dig.compareAtPrice) : null,
           templateKey,
           complementaryProductIds: complementaryReady ? complementaryIds : undefined,
-          digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue, seats: dig.ticketSeats }), pdfStampingEnabled: dig.pdfStampingEnabled, multiLicense: dig.multiLicense, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileUrl: dig.previewFileUrl || undefined, pageCount: dig.previewPages ? Number(dig.previewPages) : null, watermarkText: dig.previewWatermark } },
+          digital: { files, accessLinks: linksPayload(dig.links), giftCard: { enabled: dig.giftCard }, keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue, seats: dig.ticketSeats }), pdfStampingEnabled: dig.pdfStampingEnabled, multiLicense: dig.multiLicense, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileUrl: dig.previewFileUrl || undefined, pageCount: dig.previewPages ? Number(dig.previewPages) : null, watermarkText: dig.previewWatermark } },
         });
         updateCachedProduct(storeId, productId, { product: res.data.product, variant: res.data.variant });
       }
@@ -707,6 +710,7 @@ export default function StoreEditProduct() {
           {(pType === 'digital' || pType === 'educational') && (
             <Card title="Delivery Settings">
               <div className="flex flex-col gap-4">
+                <GiftCardProductField enabled={dig.giftCard} onEnabled={v => sd('giftCard', v)} />
                 <DigitalDeliveryFields downloadLimit={dig.downloadLimit} linkExpiryDays={dig.linkExpiryDays} onLimit={v => sd('downloadLimit', v)} onExpiry={v => sd('linkExpiryDays', v)} copiesLimit={dig.copiesLimit} onCopies={v => sd('copiesLimit', v)} />
                 <LicenseKeyFields enabled={dig.licenseEnabled} limit={dig.licenseLimit} onEnabled={v => sd('licenseEnabled', v)} onLimit={v => sd('licenseLimit', v)} />
                 <PayWhatYouWantFields enabled={dig.pwywEnabled} min={dig.pwywMin} onEnabled={v => sd('pwywEnabled', v)} onMin={v => sd('pwywMin', v)} />

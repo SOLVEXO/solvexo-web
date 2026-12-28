@@ -48,6 +48,7 @@ export interface DigitalMeta {
   files:                DigitalFile[];
   accessLinks?:         { label: string; url: string; position?: number }[];
   keyStock?:            { enabled: boolean };
+  giftCard?:            { enabled: boolean };
   licenseKeys?:         { enabled: boolean; activationLimit: number };
   downloadLimit:        string;          // 'unlimited' or a number as string
   linkExpiryDays:       number | null;

@@ -29,6 +29,7 @@ import { DigitalFilesEditor, DigitalDeliveryFields, DigitalLinksEditor, LicenseK
 import { DigitalPreviewFields } from './DigitalPreviewFields';
 import { filesPayload, linksPayload, type AccessLinkRow, type DigitalFileRow } from './digitalFiles';
 import { KeyStockFields } from './KeyStockFields';
+import { GiftCardProductField } from './GiftCardProductField';
 import { PayWhatYouWantFields } from './PayWhatYouWantFields';
 import { QuantityTiersEditor, tierRowsPayload, type TierRow } from './QuantityTiersEditor';
 import { Modal } from '@/components/comman/ui/Modal';
@@ -127,6 +128,7 @@ const initDig = {
   videoUrl: '', videoFirst: false, moreVideos: [] as string[],
   files: [] as DigitalFileRow[],
   links: [] as AccessLinkRow[],
+  giftCard: false,
   keyStock: false,
   pwywEnabled: false, pwywMin: '',
   offers: [] as TierRow[],
@@ -281,7 +283,7 @@ export default function StoreAddProduct() {
           payWhatYouWant: { enabled: dig.pwywEnabled, minPrice: dig.pwywEnabled ? Number(dig.pwywMin) || 0 : 0 },
           requiresPlan: requiresPlan || null,
           quantityOffers: dig.pwywEnabled ? [] : tierRowsPayload(dig.offers),
-          digital: { files, accessLinks: linksPayload(dig.links), keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue, seats: dig.ticketSeats }), pdfStampingEnabled: dig.pdfStampingEnabled, multiLicense: dig.multiLicense, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileUrl: dig.previewFileUrl || undefined, pageCount: dig.previewPages ? Number(dig.previewPages) : null, watermarkText: dig.previewWatermark } },
+          digital: { files, accessLinks: linksPayload(dig.links), giftCard: { enabled: dig.giftCard }, keyStock: { enabled: dig.keyStock }, licenseKeys: { enabled: dig.licenseEnabled, activationLimit: Math.max(1, Number(dig.licenseLimit) || 1) }, downloadLimit: dig.downloadLimit, linkExpiryDays: dig.linkExpiryDays ? Number(dig.linkExpiryDays) : null, copiesLimit: dig.copiesLimit ? Number(dig.copiesLimit) : null, bundleProductIds: dig.bundleProductIds, ticket: ticketPayload({ enabled: dig.ticketEnabled, startsAt: dig.ticketStartsAt, venue: dig.ticketVenue, seats: dig.ticketSeats }), pdfStampingEnabled: dig.pdfStampingEnabled, multiLicense: dig.multiLicense, licenseType: dig.licenseType, buyerDeliveryMessage: dig.buyerDeliveryMessage, preview: { enabled: dig.previewEnabled, sourceFileUrl: dig.previewFileUrl || undefined, pageCount: dig.previewPages ? Number(dig.previewPages) : null, watermarkText: dig.previewWatermark } },
         });
         addCachedProduct(storeId, { product: res.data.product, variant: res.data.defaultVariant });
         newProductId = res.data.product._id;
@@ -482,6 +484,7 @@ export default function StoreAddProduct() {
           {(pType === 'digital' || pType === 'educational') && (
             <Card title="Delivery Settings">
               <div className="flex flex-col gap-4">
+                <GiftCardProductField enabled={dig.giftCard} onEnabled={v => sd('giftCard', v)} />
                 <DigitalDeliveryFields downloadLimit={dig.downloadLimit} linkExpiryDays={dig.linkExpiryDays} onLimit={v => sd('downloadLimit', v)} onExpiry={v => sd('linkExpiryDays', v)} copiesLimit={dig.copiesLimit} onCopies={v => sd('copiesLimit', v)} />
                 <LicenseKeyFields enabled={dig.licenseEnabled} limit={dig.licenseLimit} onEnabled={v => sd('licenseEnabled', v)} onLimit={v => sd('licenseLimit', v)} />
                 <PayWhatYouWantFields enabled={dig.pwywEnabled} min={dig.pwywMin} onEnabled={v => sd('pwywEnabled', v)} onMin={v => sd('pwywMin', v)} />
