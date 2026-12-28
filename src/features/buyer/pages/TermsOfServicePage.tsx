@@ -53,6 +53,7 @@ const SECTIONS: LegalSection[] = [
     title: 'Solvexo Plans & Billing',
     body: [
       'Sellers pay Solvexo for a plan, monthly or yearly. Plan prices are listed on our Pricing page, in Pakistani rupees (PKR) on our Pakistan site.',
+      'On some sales Solvexo also charges a transaction fee, at the rate of your plan, shown on the Pricing page. It applies to payments taken through your own payment gateway. If your store has such a gateway switched on, it also applies to the part of an order paid with a gift card. It is billed to you monthly.',
       'Card payments renew automatically at the end of each monthly or yearly period until you cancel. Bank transfer payments are made each period.',
       'You can cancel at any time from Settings → Plan & billing. Cancelling and refunds follow our Refund & Cancellation Policy (solvexo.store/refund-policy).',
     ],
@@ -120,7 +121,7 @@ export function TermsOfServicePage() {
     <LegalPageLayout
       title="Terms of Service"
       subtitle="The rules and guidelines for using Solvexo as a buyer or seller."
-      lastUpdated="December 23, 2026"
+      lastUpdated="December 28, 2026"
       sections={SECTIONS}
       relatedPages={[
         { title: 'Privacy Policy', description: 'How Solvexo collects, uses, and protects your information.', path: '/privacy-policy' },

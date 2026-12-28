@@ -46,8 +46,8 @@ export const PRICING_TEXT = siteText({
     faqs: (trialDurationDays: number, isPk = false) => [
       { q: 'Can I switch plans anytime?', a: "Yes. You can upgrade or downgrade your plan at any time. Upgrades take effect immediately and we'll prorate the difference; downgrades start at your next renewal." },
       { q: 'Does Solvexo take a commission on my sales?', a: isPk
-        ? 'No. Solvexo takes no commission and no fee on cash on delivery, bank transfer or in-person sales. A small third-party transaction fee (lower on bigger plans — see the comparison above) applies only if you accept payments through a payment gateway such as Safepay.'
-        : 'No. There is no commission on card payments processed through Solvexo Payments — you only pay the card processing fee — and no fee on cash on delivery, bank transfer or in-person sales. A small third-party transaction fee (lower on bigger plans — see the comparison above) applies only if you accept payments through another payment gateway with your own account, such as Stripe or PayPal.' },
+        ? 'No. Solvexo takes no commission and no fee on cash on delivery, bank transfer or in-person sales. A small third-party transaction fee (lower on bigger plans — see the comparison above) applies only if you accept payments through a payment gateway such as Safepay. If your store has such a gateway connected, the same fee also applies to the part of an order paid with a gift card.'
+        : 'No. There is no commission on card payments processed through Solvexo Payments — you only pay the card processing fee — and no fee on cash on delivery, bank transfer or in-person sales. A small third-party transaction fee (lower on bigger plans — see the comparison above) applies only if you accept payments through another payment gateway with your own account, such as Stripe or PayPal. If your store has such a gateway connected, the same fee also applies to the part of an order paid with a gift card.' },
       { q: 'Is there a free trial?', a: `Yes — every new store gets a free ${trialDurationDays}-day trial the moment it's created, no credit card required. The trial comes with the limits and features of the plan you start on. Choose a plan whenever you're ready.` },
       { q: 'What payment methods do you accept?', a: 'We accept all major credit and debit cards. Payments are processed securely by Stripe — we never see or store your card number.' },
     ],
@@ -139,7 +139,7 @@ export const PRICING_TEXT = siteText({
     eachSaleTitle: 'What you pay on each sale',
     codPre: 'on ', codStrong: 'cash on delivery', codPost: ', bank transfer and in-store sales.',
     cardPre: 'commission on card payments through ', cardStrong: 'Solvexo Payments', cardPost: ' (only the normal card processing fee).',
-    gatewayPre: 'only if you connect ', gatewayStrong: 'another payment gateway', gatewayPost: '. Lower on bigger plans.',
+    gatewayPre: 'only if you connect ', gatewayStrong: 'another payment gateway', gatewayPost: '. Lower on bigger plans. With a gateway connected, it also applies to the part of an order paid with a gift card.',
     startFreeTrial: 'Start free trial',
     faqTitle: 'Questions sellers ask',
     // Closing CTA
@@ -179,8 +179,8 @@ export const PRICING_TEXT = siteText({
     faqs: (trialDurationDays: number, isPk = false) => [
       { q: 'هل يمكنني تغيير باقتي في أي وقت؟', a: 'نعم. يمكنك الترقية إلى باقة أعلى أو الانتقال إلى باقة أقل في أي وقت. تسري الترقية فورًا ونحتسب الفرق بالتناسب، أما الانتقال إلى باقة أقل فيبدأ عند التجديد التالي.' },
       { q: 'هل تأخذ Solvexo عمولة على مبيعاتي؟', a: isPk
-        ? 'لا. لا تأخذ Solvexo أي عمولة ولا رسوم على الدفع عند الاستلام أو التحويل البنكي أو البيع في المتجر. تُطبَّق رسوم معاملات صغيرة (أقل في الباقات الأكبر، راجع جدول المقارنة أعلاه) فقط إذا استقبلت المدفوعات عبر بوابة دفع مثل Safepay.'
-        : 'لا. لا توجد عمولة على مدفوعات البطاقات عبر Solvexo Payments (تدفع رسوم معالجة البطاقة فقط)، ولا رسوم على الدفع عند الاستلام أو التحويل البنكي أو البيع في المتجر. تُطبَّق رسوم معاملات صغيرة (أقل في الباقات الأكبر، راجع جدول المقارنة أعلاه) فقط إذا استقبلت المدفوعات عبر بوابة دفع أخرى بحسابك الخاص مثل Stripe أو PayPal.' },
+        ? 'لا. لا تأخذ Solvexo أي عمولة ولا رسوم على الدفع عند الاستلام أو التحويل البنكي أو البيع في المتجر. تُطبَّق رسوم معاملات صغيرة (أقل في الباقات الأكبر، راجع جدول المقارنة أعلاه) فقط إذا استقبلت المدفوعات عبر بوابة دفع مثل Safepay. وإذا كانت هذه البوابة مربوطة بمتجرك، تُطبَّق الرسوم نفسها أيضًا على الجزء المدفوع ببطاقة هدية من الطلب.'
+        : 'لا. لا توجد عمولة على مدفوعات البطاقات عبر Solvexo Payments (تدفع رسوم معالجة البطاقة فقط)، ولا رسوم على الدفع عند الاستلام أو التحويل البنكي أو البيع في المتجر. تُطبَّق رسوم معاملات صغيرة (أقل في الباقات الأكبر، راجع جدول المقارنة أعلاه) فقط إذا استقبلت المدفوعات عبر بوابة دفع أخرى بحسابك الخاص مثل Stripe أو PayPal. وإذا كانت هذه البوابة مربوطة بمتجرك، تُطبَّق الرسوم نفسها أيضًا على الجزء المدفوع ببطاقة هدية من الطلب.' },
       { q: 'هل توجد تجربة مجانية؟', a: `نعم. يحصل كل متجر جديد على تجربة مجانية لمدة ${arDays(trialDurationDays)} فور إنشائه، دون الحاجة إلى بطاقة ائتمان. تأتي التجربة بحدود وميزات الباقة التي تبدأ بها. اختر باقتك متى أصبحت جاهزًا.` },
       { q: 'ما طرق الدفع التي تقبلونها؟', a: 'نقبل جميع بطاقات الائتمان والخصم الرئيسية. تتم معالجة المدفوعات بأمان عبر Stripe، ولا نرى رقم بطاقتك ولا نحتفظ به.' },
     ],
@@ -266,7 +266,7 @@ export const PRICING_TEXT = siteText({
     eachSaleTitle: 'ما تدفعه على كل عملية بيع',
     codPre: 'على ', codStrong: 'الدفع عند الاستلام', codPost: ' والتحويل البنكي والبيع في المتجر.',
     cardPre: 'عمولة على مدفوعات البطاقات عبر ', cardStrong: 'Solvexo Payments', cardPost: ' (رسوم معالجة البطاقة المعتادة فقط).',
-    gatewayPre: 'فقط إذا ربطت ', gatewayStrong: 'بوابة دفع أخرى', gatewayPost: '. وتقل في الباقات الأكبر.',
+    gatewayPre: 'فقط إذا ربطت ', gatewayStrong: 'بوابة دفع أخرى', gatewayPost: '. وتقل في الباقات الأكبر. وعند ربط بوابة، تُطبَّق أيضًا على الجزء المدفوع ببطاقة هدية من الطلب.',
     startFreeTrial: 'ابدأ التجربة المجانية',
     faqTitle: 'أسئلة يطرحها التجار',
     closingTitle: 'ابدأ مجانًا اليوم',
