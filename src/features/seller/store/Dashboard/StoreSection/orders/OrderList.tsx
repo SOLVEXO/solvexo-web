@@ -416,7 +416,9 @@ export function StoreOrderList() {
       render: o => (
         <div className="flex flex-col gap-[2px]">
           <span className="text-[12px] text-slate capitalize">{o.paymentType.replace(/_/g, ' ')}</span>
-          {o.isPaid
+          {o.refundStatus && o.refundStatus !== 'none'
+            ? <span className="text-[10px] font-semibold text-error">{o.refundStatus === 'refunded' ? 'Refunded' : 'Partially refunded'}</span>
+            : o.isPaid
             ? <span className="text-[10px] font-semibold text-success">Paid</span>
             : <span className="text-[10px] font-semibold text-[#b36200]">Unpaid</span>
           }
@@ -458,7 +460,7 @@ export function StoreOrderList() {
             loading={loading && !stats}
           />
           <MetricCard
-            label="Revenue"
+            label="Net sales (all time)"
             value={stats ? formatAmount(stats.revenue, store?.baseCurrency) : 0}
             icon={<DollarSign size={16} />}
             loading={loading && !stats}

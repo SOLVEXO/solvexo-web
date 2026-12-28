@@ -691,7 +691,7 @@ export function StoreFinance() {
         {/* Metrics */}
         <div className="flex flex-col sm:flex-row gap-3">
           <MetricCard
-            label="This Month Revenue"
+            label="Net sales this month"
             value={fmt(activeWallet.summary.thisMonthRevenue, activeWallet.currency)}
             trend={`${activeWallet.summary.revenueGrowthPercent >= 0 ? '+' : ''}${activeWallet.summary.revenueGrowthPercent}% vs last month`}
             trendUp={activeWallet.summary.revenueGrowthPercent >= 0}

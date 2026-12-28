@@ -315,16 +315,18 @@ export function StoreOrderDetail() {
     : '';
   const isPickup    = detail.fulfillmentMethod === 'pickup';
   const shipments   = so.shipments ?? [];
-  const canProcess  = so.status === 'pending';
+  // Shopify "Refunded": once all the money for the goods went back, an unsent order has nothing left to send.
+  const goodsGone   = !!detail.refund?.goodsRefunded && !['shipped', 'delivered', 'completed', 'partially_shipped'].includes(so.status);
+  const canProcess  = so.status === 'pending' && !goodsGone;
   // Fulfilment progress (physical, non-cancelled lines): only meaningful while the sub-order can still ship.
   const shippedQty  = shippedQuantities(shipments);
   const shippableLines = so.items.filter(isShippableLine);
   const fulfilledUnits = shippableLines.reduce((n, i) => n + (FULFILLABLE.includes(so.status) ? Math.min(i.quantity, shippedQty[i._id] ?? 0) : i.quantity), 0);
   const unfulfilledUnits = shippableLines.reduce((n, i) => n + (FULFILLABLE.includes(so.status) ? Math.max(0, i.quantity - (shippedQty[i._id] ?? 0)) : 0), 0);
   // Forward-only, mirroring the backend: nothing ships once the order is shipped/delivered/completed/cancelled.
-  const canShip     = !isPickup && FULFILLABLE.includes(so.status) && so.fulfillmentType !== 'digital' && unfulfilledUnits > 0;
+  const canShip     = !goodsGone && !isPickup && FULFILLABLE.includes(so.status) && so.fulfillmentType !== 'digital' && unfulfilledUnits > 0;
   const canBuyLabel = canShip && shipments.length === 0;
-  const canReadyForPickup = isPickup && ['pending', 'processing'].includes(so.status);
+  const canReadyForPickup = !goodsGone && isPickup && ['pending', 'processing'].includes(so.status);
   const canMarkPickedUp   = isPickup && so.status === 'shipped';
   // Old shipped orders (no shipments[]) keep a single editable tracking record.
   const canEditLegacyTracking = !isPickup && shipments.length === 0 && ['shipped', 'delivered', 'completed'].includes(so.status) && so.fulfillmentType !== 'digital' && canFulfilPerm;
@@ -338,9 +340,10 @@ export function StoreOrderDetail() {
   const exchangedLines = so.items.filter(i => i.exchangeOrderId);
   const canCreateExchange = canReturnPerm && exchangeCandidates.length > 0 && !detail.exchangeOf;
   const canMarkDelivered  = !isPickup && so.status === 'shipped' && shipments.length === 0;
-  const canComplete = so.status !== 'completed' && so.status !== 'cancelled' && so.status !== 'refunded';
+  const canComplete = !goodsGone && so.status !== 'completed' && so.status !== 'cancelled' && so.status !== 'refunded';
   const canCancel   = so.status !== 'completed' && so.status !== 'cancelled' && so.status !== 'refunded';
-  const canRefund   = detail.isPaid;
+  const canRefund   = detail.isPaid && (detail.refund?.remaining ?? 1) > 0;
+  const paymentBadge = detail.refund && detail.refund.status !== 'none' ? detail.refund.status : detail.paymentStatus;
   const isEditWindow = (so.status === 'pending' || so.status === 'processing') && shipments.length === 0;
 
   // Same nodes the Actions card has always held — the phone gets them in a bar
@@ -800,7 +803,10 @@ export function StoreOrderDetail() {
 
             <Card title="Payment" icon={CreditCard}>
               <InfoRow label="Method" value={<span className="capitalize">{detail.paymentType.replace(/_/g, ' ')}</span>} />
-              <InfoRow label="Status" value={<StatusBadge status={detail.paymentStatus} size="sm" />} />
+              <InfoRow label="Status" value={<StatusBadge status={paymentBadge} size="sm" />} />
+              {goodsGone && so.status !== 'cancelled' && (
+                <p className="text-[12px] text-warning mt-2">Fully refunded, so this order can't be shipped. Cancel it to release the stock.</p>
+              )}
               <InfoRow label="Customer currency" value={detail.currency} />
               {foreignOrder && <InfoRow label="Store currency" value={storeCurrency} />}
               {detail.paidAt && <InfoRow label="Paid At" value={formatDate(detail.paidAt)} />}
@@ -1054,7 +1060,7 @@ export function StoreOrderDetail() {
           <Field
             label={`Refund amount (${detail.currency})`}
             required
-            hint={`Up to ${money(Math.max(0, Math.round(((so.subtotal ?? 0) + (so.taxAmount ?? 0) - (so.refundedTotal ?? 0)) * 100) / 100))} can still be refunded on this order (items + tax, in ${detail.currency}, the currency the customer paid in).`}
+            hint={`Up to ${money(detail.refund?.remaining ?? Math.max(0, Math.round(((so.subtotal ?? 0) + (so.taxAmount ?? 0) - (so.refundedTotal ?? 0)) * 100) / 100))} can still be refunded on this order (items, tax and shipping, in ${detail.currency}, the currency the customer paid in).`}
           >
             <Input type="number" placeholder="0.00" value={refundAmount} onChange={e => setRefundAmount(e.target.value)} disabled={busy} />
           </Field>

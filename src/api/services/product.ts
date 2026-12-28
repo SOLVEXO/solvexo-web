@@ -867,6 +867,7 @@ export interface SellerOrder {
   status:      string;
   isPaid:      boolean;
   paymentType: string;
+  refundStatus?: 'none' | 'partially_refunded' | 'refunded';
 }
 
 export interface SellerOrderStats {
@@ -1068,6 +1069,8 @@ export interface SellerOrderDetail {
 
   customFields?: { id: string; label: string; value: string }[];
   /** Print-ready money lines (server computed; this store's part of the order). */
+  /** Missing on an older API. */
+  refund?:         { refunded: number; remaining: number; status: 'none' | 'partially_refunded' | 'refunded'; goodsRefunded: boolean };
   totals?:         { currency: string; subtotal: number; discount: number; shipping: number | null; tax: number; includedTax: number; total: number; giftCard: number; storeCredit: number; payable: number; couponCode: string | null };
   /** Seller-defined manual payment method name the buyer picked, if any. */
   paymentMethodName?: string | null;
