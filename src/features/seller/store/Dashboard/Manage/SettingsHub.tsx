@@ -2,7 +2,7 @@
 import { useSearchParams, useParams, useNavigate, Navigate } from 'react-router-dom';
 import {
   Store, CreditCard, Plug, Users, SlidersHorizontal, Boxes, History,
-  Package, Wallet, Globe, ShieldCheck, Bell, Languages, FileText, Scale, BadgeCheck,
+  Package, Wallet, Globe, ShieldCheck, Bell, FileText, Scale, BadgeCheck,
   Truck, ListChecks, ShieldAlert, Webhook, Landmark, MapPin, Gift, Lock, UserCheck, ArrowRightLeft,
 } from 'lucide-react';
 import { TokenStorage, type AppRole } from '@/api/services/auth';
@@ -27,7 +27,6 @@ import { OrderDocumentsSettings } from './orderDocuments/OrderDocumentsSettings'
 import { PoliciesSettings } from './policies/PoliciesSettings';
 
 import { StoreIntegrations } from '../Operations/integrations/Integrations';
-import { MarketsSettings } from '../Operations/MarketsSettings';
 import { VerifyBusinessPage } from '../verification/VerifyBusinessPage';
 import { SellerShipping } from '../../../dashboard/SellerShipping';
 import CheckoutRulesHub from '../StoreSection/checkoutRules/CheckoutRulesHub';
@@ -61,7 +60,7 @@ const NAV_GROUPS: SettingsNavGroup[] = [
   {
     label: 'Payments & billing',
     items: [
-      { id: 'payment-methods', label: 'Payment Methods', icon: <Wallet size={13} />,     hint: 'Gateways, cash on delivery, payouts' },
+      { id: 'payment-methods', label: 'Payments',        icon: <Wallet size={13} />,     hint: 'Gateways, cash on delivery, bank transfer' },
       { id: 'taxes',           label: 'Taxes',           icon: <Landmark size={13} />,   hint: 'Tax rates, regions, tax number' },
       { id: 'gift-cards',      label: 'Gift cards',      icon: <Gift size={13} />,       hint: 'Sales, amounts and expiry' },
       { id: 'billing',        label: 'Billing',         icon: <CreditCard size={13} />, hint: 'Plan, invoices, usage' },
@@ -80,7 +79,6 @@ const NAV_GROUPS: SettingsNavGroup[] = [
     label: 'Markets & domains',
     items: [
       { id: 'domains', label: 'Domains', icon: <Globe size={13} />,     hint: 'Custom domain, white label' },
-      { id: 'markets', label: 'Markets', icon: <Languages size={13} />, hint: 'Languages, regions, currencies' },
     ],
   },
   {
@@ -102,7 +100,7 @@ const NAV_GROUPS: SettingsNavGroup[] = [
   {
     label: 'System',
     items: [
-      { id: 'integrations', label: 'Integrations', icon: <Plug size={13} />,    hint: 'Shipping, payments, apps' },
+      { id: 'integrations', label: 'Integrations', icon: <Plug size={13} />,    hint: 'WhatsApp, tax, couriers' },
       { id: 'developers',   label: 'Webhooks & API', icon: <Webhook size={13} />, hint: 'Webhooks and API tokens' },
       { id: 'security',     label: 'Security',     icon: <Lock size={13} />,    hint: 'Your two-factor sign-in' },
       { id: 'activity-log', label: 'Activity Log', icon: <History size={13} />, hint: 'Who changed what, and when' },
@@ -206,7 +204,7 @@ function MobileStoreHero({ storeId, name, logo, status, plan }: {
 const TAB_PERMS: Record<string, string[]> = {
   profile: ['settings.general.manage'], 'product-types': ['settings.general.manage'],
   'payment-methods': ['settings.payments.manage'], domains: ['settings.domains.manage'], privacy: ['settings.general.manage'],
-  markets: ['settings.general.manage'], 'order-documents': ['settings.general.manage'], policies: ['onlinestore.content.manage'],
+  'order-documents': ['settings.general.manage'], policies: ['onlinestore.content.manage'],
   billing: ['settings.billing.view', 'settings.billing.manage'], integrations: ['settings.payments.manage', 'settings.shipping.manage'],
   staff: ['staff.manage'], 'custom-fields': ['content.menus.manage', 'content.metaobjects.manage'],
   'content-types': ['content.menus.manage', 'content.metaobjects.manage'], 'activity-log': ['settings.general.manage'],
@@ -292,6 +290,8 @@ export default function SettingsHub() {
   if (legacyId && !tabParam && TAB_IDS.includes(legacyId)) {
     return <Navigate to={`/store/${storeId}/settings/${legacyId}`} replace />;
   }
+  // Markets has its own page now; old links and bookmarks still land on it.
+  if (tabParam === 'markets') return <Navigate to={`/store/${storeId}/markets`} replace />;
   if (tabParam && !validTab) return <Navigate to={`/store/${storeId}/settings/${FIRST_TAB}`} replace />;
 
   return (
@@ -321,11 +321,10 @@ export default function SettingsHub() {
             of their own, so the hub adds it here. */}
         {isVisited('profile')    && <div className={paneClassName('profile')}><StoreProfileTab /></div>}
         {isVisited('product-types')    && <div className={paneClassName('product-types')}><ProductTypesTab /></div>}
-        {isVisited('payment-methods')  && <div className={paneClassName('payment-methods')}><PaymentMethodsTab /></div>}
+        {isVisited('payment-methods')  && <div className={paneClassName('payment-methods')}><StoreIntegrations embedded section="payments" /><PaymentMethodsTab /></div>}
         {isVisited('domains')          && <div className={paneClassName('domains')}><DomainSettingsTab /></div>}
         {isVisited('privacy')          && <div className={paneClassName('privacy')}><PrivacyTab /></div>}
         {isVisited('verification')     && <div className={paneClassName('verification')}><VerifyBusinessPage key={storeId} storeId={storeId} /></div>}
-        {isVisited('markets')          && <div className={paneClassName('markets') + ' px-4 lg:px-7 py-6'}><MarketsSettings embedded /></div>}
         {isVisited('notifications') && (
           <div className={paneClassName('notifications') + ' px-4 lg:px-7 py-6'}>
             <NotificationsHub key={storeId} storeId={storeId} canManage={hasNavPermission(user, ['settings.general.manage'])} />
@@ -368,7 +367,7 @@ export default function SettingsHub() {
           </div>
         )}
         {isVisited('billing')       &&<div className={paneClassName('billing')}><StorePlanBilling embedded /></div>}
-        {isVisited('integrations')  && <div className={paneClassName('integrations')}><StoreIntegrations embedded /></div>}
+        {isVisited('integrations')  && <div className={paneClassName('integrations')}><StoreIntegrations embedded section="other" /></div>}
         {isVisited('staff')         && <div className={paneClassName('staff')}><StaffPage embedded /></div>}
         {isVisited('custom-fields') && <div className={paneClassName('custom-fields') + ' px-4 lg:px-7 py-6'}><MetafieldDefinitionsPage embedded /></div>}
         {isVisited('content-types') && <div className={paneClassName('content-types') + ' px-4 lg:px-7 py-6'}><MetaobjectTypesPage embedded /></div>}

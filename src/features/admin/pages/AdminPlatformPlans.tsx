@@ -454,7 +454,7 @@ function PlanFormModal({ plan, duplicateFrom, onClose, onSaved }: {
                 just a marketing number shown to sellers (e.g. "99.9% uptime") — leave it blank to not show one.
               </p>
               <p className="text-[11px] text-slate leading-[1.5] mt-1.5">
-                <span className="font-semibold text-charcoal">Max markets</span> — how many currencies a store can sell in at checkout, its own currency included (Store Settings → Markets). Minimum 1.
+                <span className="font-semibold text-charcoal">Max markets</span> — how many currencies a store can sell in at checkout, its own currency included (Markets). Minimum 1.
               </p>
             </div>
 

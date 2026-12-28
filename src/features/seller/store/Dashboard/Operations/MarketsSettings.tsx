@@ -1,3 +1,4 @@
+import { MarketCurrencies } from './MarketCurrencies';
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, Globe, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/comman/ui';
@@ -24,9 +25,9 @@ function countriesSummary(codes: string[]): string {
   return names.length > 4 ? `${names.slice(0, 4).join(', ')} +${names.length - 4} more` : names.join(', ');
 }
 
-/** Settings → Markets: one market per country group, each with its own currency, languages, address and pricing rules. */
+/** Markets: one market per country group, each with its own currency, languages, address and pricing rules. */
 export function MarketsSettings({ embedded = false, hideTitle = false }: { embedded?: boolean; hideTitle?: boolean }) {
-  const { storeId, store } = useStoreWorkspace();
+  const { storeId, store, refetch } = useStoreWorkspace();
   const toast = useToast();
   const [markets, setMarkets] = useState<SellerMarket[]>([]);
   const [currencies, setCurrencies] = useState<string[]>([]);
@@ -61,6 +62,7 @@ export function MarketsSettings({ embedded = false, hideTitle = false }: { embed
     toast.success(editing && editing !== 'new' ? 'Market saved.' : 'Market added.');
     setEditing(null);
     load();
+    refetch(); // saving a market switches its currency on, so the currencies card must reload
   };
 
   const confirmDelete = async () => {
@@ -146,6 +148,8 @@ export function MarketsSettings({ embedded = false, hideTitle = false }: { embed
           ))}
         </ul>
       )}
+
+      <MarketCurrencies />
 
       {editing && (
         <MarketEditorModal

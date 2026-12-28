@@ -1086,7 +1086,8 @@ function ShippingIntegrationCard({ integration, storeId, onChanged }: { integrat
   );
 }
 
-export function StoreIntegrations({ embedded = false }: { embedded?: boolean } = {}) {
+/** `section`: 'payments' = gateways and manual methods (Settings → Payments); 'other' = WhatsApp, tax, shipping and couriers. */
+export function StoreIntegrations({ embedded = false, section = 'all' }: { embedded?: boolean; section?: 'all' | 'payments' | 'other' } = {}) {
   const { storeId } = useStoreWorkspace();
   const [data, setData] = useState<StoreIntegrationsList | null>(null);
   const [loading, setLoading] = useState(true);
@@ -1128,6 +1129,7 @@ export function StoreIntegrations({ embedded = false }: { embedded?: boolean } =
           </div>
         ) : data && (
           <>
+            {section !== 'other' && <>
             <div>
               <p className="text-[13px] font-bold text-carbon mb-1">Payment providers</p>
               <p className="text-[12px] text-slate mb-3">Online payments go straight to your own provider account. Every provider you enable is shown to buyers at checkout.</p>
@@ -1167,7 +1169,9 @@ export function StoreIntegrations({ embedded = false }: { embedded?: boolean } =
               </div>
               <ManualPaymentMethodsSection storeId={storeId} methods={data.manualMethods ?? []} onChanged={load} />
             </div>
+            </>}
 
+            {section !== 'payments' && <>
             <div>
               <p className="text-[13px] font-bold text-carbon mb-1">Messaging</p>
               <p className="text-[12px] text-slate mb-3">Automatic order-status updates for your buyers.</p>
@@ -1186,6 +1190,7 @@ export function StoreIntegrations({ embedded = false }: { embedded?: boolean } =
             </div>
 
             <CourierIntegrationsSection storeId={storeId} couriers={data.couriers} onChanged={load} />
+            </>}
           </>
         )}
       </div>

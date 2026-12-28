@@ -4,7 +4,7 @@ import { CheckoutFormSection, type CheckoutFormValue, type CheckoutLabels, type 
 import { Store, CreditCard, Globe, Lock, Clock, EyeOff, ShieldCheck, MapPin, Languages, Landmark, Boxes, Info, Palette } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { DigitalKindPicker } from '@/components/comman/DigitalKindPicker';
-import { apiUpdateStore, apiUpdateStorePrivacy, apiCompletePrivacyRequest, apiGetEnabledCurrencies, type DigitalKind, type ProductType, type SellerType, type SupportedCurrency, type StorePrivacyMode, type StorePrivacyRequest, type TaxRegion, type TaxOverride, type CurrencyDisplay } from '@/api/services/store';
+import { apiUpdateStore, apiUpdateStorePrivacy, apiCompletePrivacyRequest, type DigitalKind, type ProductType, type SellerType, type StorePrivacyMode, type StorePrivacyRequest, type TaxRegion, type TaxOverride, type CurrencyDisplay } from '@/api/services/store';
 import { currencySymbol, getCurrencyDecimals } from '@/utils/currency';
 import { LANGUAGE_OPTIONS } from '@/utils/languages';
 import { COUNTRY_OPTIONS } from '@/utils/countries';
@@ -685,28 +685,14 @@ export function ProductTypesTab() {
 
 // ── Payment Methods (incl. "Markets" — which currencies checkout accepts) ──
 export function PaymentMethodsTab() {
-  const { store, storeId, loading, refetch, entitlements } = useStoreWorkspace();
-  // Plan "markets" limit — how many checkout currencies this store may
-  // accept, its own currency included (-1 = unlimited). Same rule the
-  // backend enforces on save (StoreService.updateStore).
-  const maxMarkets = typeof entitlements?.maxMarkets === 'number' ? entitlements.maxMarkets : -1;
+  const { store, storeId, loading, refetch } = useStoreWorkspace();
   const [paymentCaptureMethod, setPaymentCaptureMethod] = useState<'automatic' | 'manual'>('automatic');
-  // `null` is a real, distinct state here — "no restriction, every platform
-  // currency is accepted" (the schema default) — never collapsed into an
-  // array like `[baseCurrency]` just because nothing is set yet.
-  const [enabledCurrencies, setEnabledCurrencies] = useState<SupportedCurrency[] | null>(null);
-  const [platformCurrencies, setPlatformCurrencies] = useState<string[]>([]);
   const [saving,  setSaving]  = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
-    apiGetEnabledCurrencies().then(res => setPlatformCurrencies(res.data.map(c => c.code))).catch(() => {});
-  }, []);
-
-  useEffect(() => {
     if (!store) return;
     setPaymentCaptureMethod(store.paymentCaptureMethod === 'manual' ? 'manual' : 'automatic');
-    setEnabledCurrencies(store.enabledCurrencies && store.enabledCurrencies.length > 0 ? store.enabledCurrencies : null);
   }, [store]);
 
   const handleSave = async () => {
@@ -714,9 +700,9 @@ export function PaymentMethodsTab() {
     setSaving(true);
     setSaveMsg(null);
     try {
-      await apiUpdateStore({ storeId, paymentCaptureMethod, enabledCurrencies });
+      await apiUpdateStore({ storeId, paymentCaptureMethod });
       refetch();
-      setSaveMsg({ ok: true, text: 'Payment methods updated successfully.' });
+      setSaveMsg({ ok: true, text: 'Payment capture saved.' });
     } catch (err) {
       setSaveMsg({ ok: false, text: err instanceof Error ? err.message : 'Failed to update payment methods.' });
     } finally {
@@ -724,23 +710,17 @@ export function PaymentMethodsTab() {
     }
   };
 
-  const isDirty =
-    !!store &&
-    (paymentCaptureMethod !== (store.paymentCaptureMethod === 'manual' ? 'manual' : 'automatic') ||
-      JSON.stringify(enabledCurrencies ? enabledCurrencies.slice().sort() : null) !==
-        JSON.stringify(store.enabledCurrencies && store.enabledCurrencies.length > 0 ? store.enabledCurrencies.slice().sort() : null));
+  const isDirty = !!store && paymentCaptureMethod !== (store.paymentCaptureMethod === 'manual' ? 'manual' : 'automatic');
 
   if (loading) return null;
 
   return (
     <div className="px-4 lg:px-7 py-6">
       <div className="flex flex-col gap-5">
-        {/* Cash on Delivery, bank transfer and custom providers live with the
-           other manual payment methods on the Integrations tab (Shopify layout). */}
         <SettingsCard
           title="Payment capture"
           icon={<CreditCard size={14} />}
-          description="Providers, Cash on Delivery, bank transfer and custom methods are managed on the Integrations tab."
+          description="Applies to card payments."
         >
           <SettingsGroupLabel className="mb-2.5">When an online card payment is charged</SettingsGroupLabel>
           <div role="radiogroup" aria-label="When to capture payment" className="grid gap-2.5 sm:grid-cols-2">
@@ -759,75 +739,6 @@ export function PaymentMethodsTab() {
               onChange={() => setPaymentCaptureMethod('manual')}
             />
           </div>
-        </SettingsCard>
-
-        {/* Markets — which currencies buyers may check out in on this store */}
-        <SettingsCard
-          title="Markets"
-          icon={<Globe size={14} />}
-          description="Which currencies buyers can pay in at checkout on your store."
-        >
-          {maxMarkets !== -1 && (
-            <p className="mb-3 text-[11.5px] text-slate">
-              Your plan allows up to <span className="font-semibold text-charcoal">{maxMarkets}</span> {maxMarkets === 1 ? 'currency' : 'currencies'}, your store currency included. Upgrade your plan for more.
-            </p>
-          )}
-
-          <div className="border-y border-fog -mx-5 px-5">
-            <SettingsRow
-              label="Restrict to specific currencies"
-              description={enabledCurrencies !== null
-                ? 'On — buyers can only pay in the currencies switched on below.'
-                : maxMarkets === -1
-                  ? 'Off — buyers can pay in any currency this platform supports.'
-                  : `Off — buyers can pay in your store currency plus the first ${Math.max(0, maxMarkets - 1)} other supported ${maxMarkets - 1 === 1 ? 'currency' : 'currencies'}.`}
-            >
-              <Toggle
-                checked={enabledCurrencies !== null}
-                ariaLabel="Restrict which currencies buyers can pay in"
-                onChange={v => {
-                  if (!v) { setEnabledCurrencies(null); return; }
-                  // With a plan limit, seed only what fits — store currency first.
-                  const base = store?.baseCurrency;
-                  const ordered = base && platformCurrencies.includes(base)
-                    ? [base, ...platformCurrencies.filter(c => c !== base)]
-                    : [...platformCurrencies];
-                  setEnabledCurrencies(maxMarkets === -1 ? ordered : ordered.slice(0, Math.max(1, maxMarkets)));
-                }}
-              />
-            </SettingsRow>
-          </div>
-
-          {enabledCurrencies !== null && platformCurrencies.length > 0 && (
-            <div className="mt-1">
-              <SettingsGroupLabel className="mb-1">Accepted currencies · {enabledCurrencies.length}{maxMarkets !== -1 ? ` of ${maxMarkets}` : ''}</SettingsGroupLabel>
-              <div className="divide-y divide-fog">
-                {platformCurrencies.map(c => {
-                  const isBase = c === store?.baseCurrency;
-                  const checked = enabledCurrencies.includes(c);
-                  const atLimit = maxMarkets !== -1 && enabledCurrencies.length >= maxMarkets;
-                  return (
-                    <SettingsRow
-                      key={c}
-                      label={c}
-                      description={isBase ? 'Your store currency — always accepted.' : undefined}
-                      className="py-2.5"
-                    >
-                      <Toggle
-                        checked={checked}
-                        disabled={isBase || (!checked && atLimit)}
-                        ariaLabel={`Accept ${c} at checkout`}
-                        onChange={v => {
-                          if (isBase && !v) return; // can never disable your own store currency
-                          setEnabledCurrencies(prev => (v ? [...(prev ?? []), c] : (prev ?? []).filter(x => x !== c)));
-                        }}
-                      />
-                    </SettingsRow>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </SettingsCard>
 
         <SaveBar isDirty={isDirty} saving={saving} onSave={handleSave} saveMsg={saveMsg} />

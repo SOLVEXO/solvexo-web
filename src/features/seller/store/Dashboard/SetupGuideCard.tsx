@@ -240,7 +240,7 @@ export function SetupGuideCard({ storeId, totalProducts, store }: { storeId: str
     {
       id: 'get-paid', label: 'Set up payments',
       desc: 'Cash on Delivery is already on. Connect an online payment provider, or add bank or wallet transfer details, so buyers can pay you at checkout.',
-      cta: 'Activate payments', Icon: Wallet, path: 'integrations', done: paymentsReady, manual: false,
+      cta: 'Activate payments', Icon: Wallet, path: 'settings/payment-methods', done: paymentsReady, manual: false,
     },
     {
       // Real state: StoreData.verificationStatus (no extra request). Done only once Solvexo approves.
