@@ -1,6 +1,8 @@
 import client from '../client';
 
-export type ExperimentKind = 'section' | 'theme_settings';
+/** `store` = theme, discount and wholesale catalog changes (launches and events only). */
+export type ExperimentKind = 'section' | 'theme_settings' | 'store';
+export interface RolloutChanges { themeId?: string | null; discounts?: { id: string; type: 'automatic' | 'code'; on: boolean }[]; catalogs?: { id: string; on: boolean }[] }
 export type ExperimentStatus = 'draft' | 'scheduled' | 'running' | 'paused' | 'stopped';
 export type RolloutType = 'launch' | 'event' | 'experiment';
 export type OverrideValue = string | number | boolean;
@@ -13,6 +15,7 @@ export interface ExperimentRow {
   rolloutType?: RolloutType;
   startAt?: string | null;
   endAt?: string | null;
+  changes?: RolloutChanges | null;
   trafficPercent: number;
   splitB: number;
   sectionId: string | null;
@@ -23,7 +26,7 @@ export interface ExperimentRow {
   winner: 'a' | 'b' | null;
   appliedAt: string | null;
 }
-export interface ExperimentInput { kind?: ExperimentKind; rolloutType?: RolloutType; startAt?: string | null; endAt?: string | null; name: string; trafficPercent?: number; splitB?: number; sectionId?: string; variantBName?: string; overrides: Record<string, OverrideValue> }
+export interface ExperimentInput { kind?: ExperimentKind; rolloutType?: RolloutType; startAt?: string | null; endAt?: string | null; changes?: RolloutChanges; name: string; trafficPercent?: number; splitB?: number; sectionId?: string; variantBName?: string; overrides?: Record<string, OverrideValue> }
 export interface VariantResult { visits: number; addedToCart: number; reachedCheckout: number; orders: number; conversionRate: number }
 export interface ExperimentResults {
   experimentId: string;

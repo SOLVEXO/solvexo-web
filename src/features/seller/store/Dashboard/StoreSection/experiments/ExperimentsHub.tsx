@@ -2,7 +2,7 @@ import { fromStoreInput, inStoreZone, toStoreInput } from '@/utils/storeTimeZone
 import { useCallback, useEffect, useState } from 'react';
 import { FlaskConical, Plus } from 'lucide-react';
 import { StorePageHeader, useStoreWorkspace, hasNavPermission } from '@/components/layouts/StoreLayout';
-import { SkeletonBox, EmptyState, Badge, Input, Select } from '@/components/comman/ui';
+import { SkeletonBox, EmptyState, Badge, DateTimeField, Input, Select } from '@/components/comman/ui';
 import { Button } from '@/components/comman/ui/Button';
 import { Modal } from '@/components/comman/ui/Modal';
 import { useToast } from '@/contexts/ToastContext';
@@ -11,8 +11,9 @@ import { apiListStorePages, type StorePageData } from '@/api/services/storePages
 import type { BadgeColor } from '@/types';
 import {
   apiCreateExperiment, apiDeleteExperiment, apiExperimentAction, apiExperimentResults, apiExperimentWinner, apiListExperiments, apiUpdateExperiment,
-  type ExperimentKind, type ExperimentResults, type ExperimentRow, type ExperimentStatus, type OverrideValue, type RolloutType,
+  type ExperimentKind, type ExperimentResults, type ExperimentRow, type ExperimentStatus, type OverrideValue, type RolloutChanges, type RolloutType,
 } from '@/api/services/experiments';
+import { RolloutStoreChanges } from './RolloutStoreChanges';
 
 const STATUS_COLOR: Record<ExperimentStatus, BadgeColor> = { draft: 'gray', scheduled: 'blue', running: 'green', paused: 'yellow', stopped: 'blue' };
 const STATUS_LABEL: Record<ExperimentStatus, string> = { draft: 'Draft', scheduled: 'Scheduled', running: 'Active', paused: 'Paused', stopped: 'Ended' };
@@ -23,6 +24,7 @@ const TYPE_HELP: Record<RolloutType, string> = {
   experiment: 'Show the change to part of your visitors and compare orders (A/B test).',
 };
 const typeOf = (e: ExperimentRow): RolloutType => e.rolloutType ?? 'experiment';
+const changeCount = (e: ExperimentRow) => (e.kind === 'store' ? (e.changes?.themeId ? 1 : 0) + (e.changes?.discounts?.length ?? 0) + (e.changes?.catalogs?.length ?? 0) : Object.keys(e.overrides ?? {}).length);
 const VERDICT_TEXT: Record<ExperimentResults['verdict'], string> = {
   not_enough_data: 'Not enough data yet. Keep it running (at least 100 visits per version and 10 orders in total).',
   inconclusive: 'No clear difference so far.',
@@ -33,8 +35,8 @@ const errText = (e: unknown, f: string) => (e instanceof Error && e.message ? e.
 const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, inStoreZone(iso, { dateStyle: 'medium' })) : '—');
 
 type Row = { key: string; value: string; type: 'text' | 'number' | 'bool'; on: boolean };
-type Form = { rolloutType: RolloutType; startAt: string; endAt: string; name: string; kind: ExperimentKind; trafficPercent: string; splitB: string; pageId: string; sectionId: string; variantBName: string; rows: Row[] };
-const EMPTY: Form = { rolloutType: 'launch', startAt: '', endAt: '', name: '', kind: 'section', trafficPercent: '100', splitB: '50', pageId: '', sectionId: '', variantBName: 'Variant B', rows: [] };
+type Form = { rolloutType: RolloutType; startAt: string; endAt: string; name: string; kind: ExperimentKind; trafficPercent: string; splitB: string; pageId: string; sectionId: string; variantBName: string; rows: Row[]; changes: RolloutChanges };
+const EMPTY: Form = { rolloutType: 'launch', startAt: '', endAt: '', name: '', kind: 'section', trafficPercent: '100', splitB: '50', pageId: '', sectionId: '', variantBName: 'Variant B', rows: [], changes: {} };
 
 /** A simple setting a test may change: text without markup, a number or yes/no. */
 const simpleRows = (settings: Record<string, unknown> | undefined): Row[] => Object.entries(settings ?? {})
@@ -73,7 +75,7 @@ export default function ExperimentsHub() {
   const openForm = (e: ExperimentRow | 'new') => {
     setFormError(''); setEditing(e);
     if (e === 'new') setForm(EMPTY);
-    else setForm({ rolloutType: typeOf(e), startAt: toStoreInput(e.startAt), endAt: toStoreInput(e.endAt), name: e.name, kind: e.kind, trafficPercent: String(e.trafficPercent), splitB: String(e.splitB), pageId: '', sectionId: e.sectionId ?? '', variantBName: e.variantBName, rows: Object.entries(e.overrides).map(([k, v]) => ({ key: k, value: String(v), type: typeof v === 'number' ? 'number' : typeof v === 'boolean' ? 'bool' : 'text', on: true })) });
+    else setForm({ rolloutType: typeOf(e), startAt: toStoreInput(e.startAt), endAt: toStoreInput(e.endAt), name: e.name, kind: e.kind, trafficPercent: String(e.trafficPercent), splitB: String(e.splitB), pageId: '', sectionId: e.sectionId ?? '', variantBName: e.variantBName, changes: e.changes ?? {}, rows: Object.entries(e.overrides ?? {}).map(([k, v]) => ({ key: k, value: String(v), type: typeof v === 'number' ? 'number' : typeof v === 'boolean' ? 'bool' : 'text', on: true })) });
     if (pages.length === 0 && storeId) apiListStorePages(storeId).then((r) => setPages(r.data ?? [])).catch(() => { /* the section picker just stays empty */ });
   };
   const sectionsOfPage = pages.find((p) => p._id === form.pageId)?.sections ?? [];
@@ -85,7 +87,7 @@ export default function ExperimentsHub() {
   const save = async () => {
     setSaving(true); setFormError('');
     try {
-      const body = { name: form.name.trim(), kind: form.kind, trafficPercent: Number(form.trafficPercent), splitB: form.rolloutType === 'experiment' ? Number(form.splitB) : undefined, rolloutType: form.rolloutType, startAt: fromStoreInput(form.startAt) || null, endAt: fromStoreInput(form.endAt) || null, variantBName: form.variantBName, overrides: toOverrides(form.rows), ...(form.kind === 'section' ? { sectionId: form.sectionId } : {}) };
+      const body = { name: form.name.trim(), kind: form.kind, trafficPercent: Number(form.trafficPercent), splitB: form.rolloutType === 'experiment' ? Number(form.splitB) : undefined, rolloutType: form.rolloutType, startAt: fromStoreInput(form.startAt) || null, endAt: fromStoreInput(form.endAt) || null, variantBName: form.variantBName, ...(form.kind === 'store' ? { changes: form.changes } : { overrides: toOverrides(form.rows) }), ...(form.kind === 'section' ? { sectionId: form.sectionId } : {}) };
       if (editing === 'new') await apiCreateExperiment(storeId, body);
       else if (editing) { const { kind: _kind, rolloutType: _type, ...rest } = body; void _kind; void _type; await apiUpdateExperiment(storeId, editing._id, rest); }
       setEditing(null); toast.success('Rollout saved'); load();
@@ -130,12 +132,12 @@ export default function ExperimentsHub() {
                         <span className="font-semibold text-[13.5px] text-charcoal">{e.name}</span>
                         <Badge color={STATUS_COLOR[e.status]} size="sm">{STATUS_LABEL[e.status]}</Badge>
                         <Badge color="gray" size="sm">{TYPE_LABEL[typeOf(e)]}</Badge>
-                        <Badge color="gray" size="sm">{e.kind === 'section' ? 'Section' : 'Theme setting'}</Badge>
+                        <Badge color="gray" size="sm">{e.kind === 'section' ? 'Section' : e.kind === 'store' ? 'Store' : 'Theme setting'}</Badge>
                         {e.winner && <Badge color="blue" size="sm">{e.winner === 'b' ? 'Change is live for everyone' : 'Rolled back'}</Badge>}
                       </div>
-                      <p className="text-[12.5px] text-slate m-0">{e.trafficPercent}% of visitors{typeOf(e) === 'experiment' ? ` take part · ${e.splitB}% of them see B` : ' get it'} · {Object.keys(e.overrides).length} change(s) · {e.status === 'scheduled' ? `starts ${when(e.startAt)}` : `started ${when(e.startedAt)}`}{e.endAt ? ` · ends ${when(e.endAt)}` : ''}</p>
+                      <p className="text-[12.5px] text-slate m-0">{e.trafficPercent}% of visitors{typeOf(e) === 'experiment' ? ` take part · ${e.splitB}% of them see B` : ' get it'} · {changeCount(e)} change(s) · {e.status === 'scheduled' ? `starts ${when(e.startAt)}` : `started ${when(e.startedAt)}`}{e.endAt ? ` · ends ${when(e.endAt)}` : ''}</p>
                       <div className="flex flex-wrap gap-2 pt-0.5">
-                        {e.status !== 'draft' && e.status !== 'scheduled' && <Button size="sm" variant="secondary" onClick={() => openResults(e)}>Results</Button>}
+                        {e.status !== 'draft' && e.status !== 'scheduled' && e.kind !== 'store' && <Button size="sm" variant="secondary" onClick={() => openResults(e)}>Results</Button>}
                         {canManage && (e.status === 'draft' || e.status === 'scheduled') && <><Button size="sm" variant="secondary" onClick={() => openForm(e)}>Edit</Button><Button size="sm" loading={busy === e._id} onClick={() => void run(e._id, () => apiExperimentAction(storeId, e._id, 'start'), e.status === 'draft' && e.startAt && new Date(e.startAt) > new Date() ? 'Rollout scheduled' : 'Rollout started')}>{e.status === 'scheduled' ? 'Start now' : e.startAt && new Date(e.startAt) > new Date() ? 'Schedule' : 'Start'}</Button></>}
                         {canManage && e.status === 'running' && <Button size="sm" variant="secondary" loading={busy === e._id} onClick={() => void run(e._id, () => apiExperimentAction(storeId, e._id, 'pause'), 'Paused')}>Pause</Button>}
                         {canManage && e.status === 'paused' && <Button size="sm" variant="secondary" loading={busy === e._id} onClick={() => void run(e._id, () => apiExperimentAction(storeId, e._id, 'resume'), 'Resumed')}>Resume</Button>}
@@ -155,7 +157,7 @@ export default function ExperimentsHub() {
           <div className="flex flex-col gap-3">
             <Input label="Name" value={form.name} maxLength={80} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
             <label className="flex flex-col gap-1 text-[13px] text-charcoal">Type
-              <Select aria-label="Type" value={form.rolloutType} disabled={editing !== 'new'} onChange={(e) => setForm((f) => ({ ...f, rolloutType: e.target.value as RolloutType }))}>
+              <Select aria-label="Type" value={form.rolloutType} disabled={editing !== 'new'} onChange={(e) => setForm((f) => ({ ...f, rolloutType: e.target.value as RolloutType, kind: e.target.value === 'experiment' && f.kind === 'store' ? 'section' : f.kind }))}>
                 <option value="launch">Launch</option>
                 <option value="event">Event</option>
                 <option value="experiment">Experiment</option>
@@ -163,13 +165,14 @@ export default function ExperimentsHub() {
               <span className="text-[12px] text-slate">{TYPE_HELP[form.rolloutType]}</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input label="Starts (empty = when you start it)" type="datetime-local" value={form.startAt} onChange={(e) => setForm((f) => ({ ...f, startAt: e.target.value }))} />
-              <Input label={form.rolloutType === 'event' ? 'Ends' : form.rolloutType === 'experiment' ? 'Ends (empty = after 90 days)' : 'Ends (only needed below 100%)'} type="datetime-local" value={form.endAt} onChange={(e) => setForm((f) => ({ ...f, endAt: e.target.value }))} />
+              <DateTimeField label="Starts (empty = when you start it)" value={form.startAt} onChange={(e) => setForm((f) => ({ ...f, startAt: e.target.value }))} />
+              <DateTimeField label={form.rolloutType === 'event' ? 'Ends' : form.rolloutType === 'experiment' ? 'Ends (empty = after 90 days)' : 'Ends (only needed below 100%)'} value={form.endAt} onChange={(e) => setForm((f) => ({ ...f, endAt: e.target.value }))} />
             </div>
             <label className="flex flex-col gap-1 text-[13px] text-charcoal">What do you want to change?
               <Select value={form.kind} disabled={editing !== 'new'} onChange={(e) => setForm((f) => ({ ...f, kind: e.target.value as ExperimentKind, rows: [], sectionId: '' }))}>
                 <option value="section">A section on a page (text, numbers, switches)</option>
                 <option value="theme_settings">A theme setting (custom.*)</option>
+                {form.rolloutType !== 'experiment' && <option value="store">Theme, discounts or wholesale catalogs</option>}
               </Select>
             </label>
             {form.kind === 'section' && (
@@ -186,7 +189,8 @@ export default function ExperimentsHub() {
                 </label>
               </div>
             )}
-            <fieldset className="flex flex-col gap-2 border-0 p-0 m-0">
+            {form.kind === 'store' && <RolloutStoreChanges storeId={storeId} value={form.changes} onChange={(changes) => setForm((f) => ({ ...f, changes }))} />}
+            {form.kind !== 'store' && <fieldset className="flex flex-col gap-2 border-0 p-0 m-0">
               <legend className="text-[13px] font-medium text-charcoal mb-1">What changes (tick the settings you want to change)</legend>
               {form.rows.map((r, i) => (
                 <div key={i} className="flex flex-wrap items-center gap-2">
@@ -198,9 +202,9 @@ export default function ExperimentsHub() {
                 </div>
               ))}
               {form.rows.length < 20 && <Button size="sm" variant="secondary" className="w-fit" onClick={() => setForm((f) => ({ ...f, rows: [...f.rows, { key: '', value: '', type: 'text', on: true }] }))}>Add a setting by name</Button>}
-            </fieldset>
+            </fieldset>}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <Input label={form.rolloutType === 'experiment' ? 'Visitors who take part (%)' : 'Visitors who get it (%)'} type="number" value={form.trafficPercent} onChange={(e) => setForm((f) => ({ ...f, trafficPercent: e.target.value }))} />
+              {form.kind !== 'store' && <Input label={form.rolloutType === 'experiment' ? 'Visitors who take part (%)' : 'Visitors who get it (%)'} type="number" value={form.trafficPercent} onChange={(e) => setForm((f) => ({ ...f, trafficPercent: e.target.value }))} />}
               {form.rolloutType === 'experiment' && <>
                 <Input label="Of them, see B (%)" type="number" value={form.splitB} onChange={(e) => setForm((f) => ({ ...f, splitB: e.target.value }))} />
                 <Input label="Name of B" value={form.variantBName} maxLength={80} onChange={(e) => setForm((f) => ({ ...f, variantBName: e.target.value }))} />

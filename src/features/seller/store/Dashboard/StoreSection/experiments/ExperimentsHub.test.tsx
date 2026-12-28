@@ -88,6 +88,23 @@ describe('ExperimentsHub', () => {
     expect(post.mock.calls[0][1]).toMatchObject({ name: 'Heading test', kind: 'section', sectionId: SEC, rolloutType: 'launch', trafficPercent: 100, overrides: { heading: 'Big sale' } });
   });
 
+  it('a launch can switch a discount on without any section setting', async () => {
+    post.mockResolvedValue({});
+    get.mockImplementation((url: string) => Promise.resolve(url.startsWith('/api/discounts') ? { success: true, data: [{ _id: 'd1', name: 'Summer sale' }] }
+      : url.includes('/coupons') ? { success: true, data: { coupons: [] } } : url.startsWith('/api/experiments') ? list : url.includes('b2b') ? [] : { success: true, data: [] }));
+    render(<ExperimentsHub />);
+    await screen.findByText('Hero heading');
+    fireEvent.click(screen.getByRole('button', { name: /new rollout/i }));
+    fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Weekend' } });
+    chooseValue(dropdown('A section on a page (text, numbers, switches)'), 'store');
+    await screen.findByText('Summer sale');
+    chooseValue(dropdown('No change'), 'on');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(post).toHaveBeenCalled());
+    expect(post.mock.calls[0][1]).toMatchObject({ kind: 'store', rolloutType: 'launch', changes: { discounts: [{ id: 'd1', type: 'automatic', on: true }] } });
+    expect(post.mock.calls[0][1]).not.toHaveProperty('overrides');
+  });
+
   it('shows a retry when loading fails', async () => {
     get.mockRejectedValue(new Error('down'));
     render(<ExperimentsHub />);
