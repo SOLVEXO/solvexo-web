@@ -116,6 +116,8 @@ export interface VariantInput {
   compareAtPrice?: number | null;
   options?:       VariantOption[];
   stock?:         number;
+  /** Stock shown when `stock` was typed: the server refuses the write if it moved meanwhile. */
+  expectedStock?: number;
   unlimitedStock?: boolean;
   shippingWeight?: string;
   length?:        number | null;
@@ -501,6 +503,11 @@ export function apiCreateVariant(productId: string, payload: VariantInput) {
 
 export function apiUpdateVariant(productId: string, variantId: string, payload: Partial<VariantInput>) {
   return client.patch<never, ApiResponse<ProductVariant>>(ENDPOINTS.PRODUCT.VARIANTS.UPDATE(productId, variantId), payload);
+}
+
+/** Changes the option structure in one step: listed variants are kept with new options, the rest are removed. */
+export function apiSetVariantOptions(productId: string, variants: { variantId: string; options: VariantOption[] }[]) {
+  return client.put<never, ApiResponse<ProductVariant[]>>(ENDPOINTS.PRODUCT.VARIANTS.OPTIONS(productId), { variants });
 }
 
 export function apiDeleteVariant(productId: string, variantId: string) {

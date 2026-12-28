@@ -654,6 +654,8 @@ export const ENDPOINTS = {
       CREATE: (productId: string) => `/api/products/${productId}/variants`,
       UPDATE: (productId: string, variantId: string) => `/api/products/${productId}/variants/${variantId}`,
       DELETE: (productId: string, variantId: string) => `/api/products/${productId}/variants/${variantId}`,
+      OPTIONS: (productId: string) => `/api/products/${productId}/variant-options`,
+
     },
   },
 

@@ -2,6 +2,7 @@ import { inStoreZone, toStoreInput, fromStoreInput } from '@/utils/storeTimeZone
 import { MerchandisingCard } from './MerchandisingCard';
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useArchiveGuard } from './useArchiveGuard';
+import { changedVariantFields, planRestructure } from './variantSave';
 import { SupplierField } from './SupplierField';
 import { ProductRichEditor, ProductTabsEditor, type ProductTabInput } from './ProductContentFields';
 import { ProductSizeChartEditor } from './ProductSizeChartEditor';
@@ -13,7 +14,7 @@ import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
 import { useStoreDocumentTitle } from '@/hooks/store/useStoreDocumentTitle';
 import {
   apiGetMyProductById, apiEditPhysicalProduct, apiEditDigitalProduct,
-  apiListVariants, apiCreateVariant, apiUpdateVariant, apiDeleteVariant,
+  apiListVariants, apiCreateVariant, apiUpdateVariant, apiDeleteVariant, apiSetVariantOptions,
   EDUCATION_LEVELS, type EducationLevel, type StoreProduct, type ProductVariant, type VariantInput,
 } from '@/api/services/product';
 import { getCachedProducts, updateCachedProduct, type ProductEntry } from './_cache';
@@ -184,7 +185,7 @@ function physFromEntry(p: StoreProduct, v: ProductVariant): PhysForm {
  * so the matrix editor shows a product's real variant set instead of
  * silently only ever showing/letting the seller edit the default one.
  */
-async function loadPhysicalVariants(productId: string): Promise<{ optionTypes: OptionType[]; variantRows: VariantRow[]; idByKey: Record<string, string> }> {
+async function loadPhysicalVariants(productId: string): Promise<{ optionTypes: OptionType[]; variantRows: VariantRow[]; idByKey: Record<string, string>; first: ProductVariant | undefined }> {
   const res = await apiListVariants(productId);
   const variants = res.data;
 
@@ -213,7 +214,46 @@ async function loadPhysicalVariants(productId: string): Promise<{ optionTypes: O
   }
   const optionTypes: OptionType[] = typeOrder.map(name => ({ name, values: valuesByType.get(name) ?? [] }));
 
-  return { optionTypes, variantRows, idByKey };
+  return { optionTypes, variantRows, idByKey, first: variants.find(v => v.isDefault) ?? variants[0] };
+}
+
+/** The variant writes a given form state stands for (one implicit variant when there are no options). */
+function variantPayloads(phys: PhysForm): { key: string; payload: VariantInput }[] {
+  const shared = {
+    shippingWeight: phys.shippingWeight,
+    length: dimensionPayload(phys.length),
+    width: dimensionPayload(phys.width),
+    height: dimensionPayload(phys.height),
+    ...customsPayload(phys),
+  };
+  if (phys.optionTypes.length > 0) {
+    return phys.variantRows.map(r => ({
+      key: r.key,
+      payload: {
+        price: Number(r.price),
+        compareAtPrice: r.compareAtPrice ? Number(r.compareAtPrice) : null,
+        options: r.options,
+        stock: r.unlimitedStock ? 0 : Number(r.stock),
+        unlimitedStock: r.unlimitedStock,
+        ...shared,
+        sku: r.sku.trim() || undefined,
+        barcode: r.barcode.trim() || undefined,
+        images: r.images, videoUrl: r.video.trim(),
+      },
+    }));
+  }
+  return [{
+    key: combinationKey([]),
+    payload: {
+      price: Number(phys.price),
+      compareAtPrice: phys.compareAtPrice ? Number(phys.compareAtPrice) : null,
+      options: [],
+      stock: Number(phys.stock),
+      ...shared,
+      sku: phys.sku.trim() || undefined,
+      barcode: phys.barcode.trim() || undefined,
+    },
+  }];
 }
 function digFromEntry(p: StoreProduct, v: ProductVariant): DigForm {
   const d = p.digital;
@@ -307,6 +347,9 @@ export default function StoreEditProduct() {
   // added in the matrix (create).
   const [variantIdByKey,    setVariantIdByKey]    = useState<Record<string, string>>({});
 
+  // What the database held when the variants were loaded: a save sends only the difference from this.
+  const savedVariants = useRef<{ form: PhysForm; stock: Record<string, number> } | null>(null);
+
   const sp = <K extends keyof PhysForm>(k: K, v: PhysForm[K]) => setPhys(f => ({ ...f, [k]: v }));
   const sd = <K extends keyof DigForm> (k: K, v: DigForm[K])  => setDig(f  => ({ ...f, [k]: v }));
 
@@ -324,13 +367,26 @@ export default function StoreEditProduct() {
         .catch(() => { /* leave it unsent */ });
     }
     if (p.productType === 'physical') {
-      setPhys(physFromEntry(p, v));
+      const painted = physFromEntry(p, v);
+      setPhys(painted);
       // Real variant list arrives slightly after first paint — see the
       // component doc-comment on `loadPhysicalVariants`.
-      loadPhysicalVariants(p._id).then(({ optionTypes, variantRows, idByKey }) => {
-        setPhys(f => ({ ...f, optionTypes, variantRows }));
+      loadPhysicalVariants(p._id).then(({ optionTypes, variantRows, idByKey, first }) => {
+        // The first paint can come from a cached list: take stock, price etc. from the fresh variant, unless already typed over.
+        const fresh: PhysForm = { ...(first ? physFromEntry(p, first) : painted), optionTypes, variantRows };
+        savedVariants.current = {
+          form: fresh,
+          stock: Object.fromEntries(variantRows.map(r => [r.key, Number(r.stock)])),
+        };
+        setPhys(f => {
+          const next = { ...f } as Record<string, unknown>;
+          for (const [k, value] of Object.entries(fresh)) {
+            if (JSON.stringify(next[k]) === JSON.stringify((painted as Record<string, unknown>)[k])) next[k] = value;
+          }
+          return next as PhysForm;
+        });
         setVariantIdByKey(idByKey);
-      }).catch(() => { /* keep the single-variant fallback from physFromEntry */ });
+      }).catch(() => setError('Could not load this product’s variants — reload the page before saving.'));
     } else {
       setDig(digFromEntry(p, v));
     }
@@ -374,6 +430,7 @@ export default function StoreEditProduct() {
       return;
     }
     setError('');
+    if (pType === 'physical' && !savedVariants.current) { setError('The variants are not loaded yet — wait a moment, or reload the page.'); return; }
     if (pType === 'physical' && !hasVariants && (!phys.price || !phys.stock)) { setError('Price and stock are required.'); return; }
     if (pType !== 'physical' && dig.pwywEnabled && !(Number(dig.pwywMin) >= 1)) { setError('Name-your-price needs a minimum price of at least 1.'); return; }
     if (hasVariants) {
@@ -402,65 +459,57 @@ export default function StoreEditProduct() {
           requiresPlan: requiresPlan || null,
         });
 
-        // Reconcile the desired variant set (either the real matrix, or a
-        // single implicit "no options" variant) against what's actually in
-        // the database — creates/updates first, deletes after (the backend
-        // refuses to delete a product's last remaining variant, so a
-        // straight "delete everything then recreate" ordering would fail on
-        // a hasVariants -> !hasVariants or option-set-shrink transition).
-        const desired: { key: string; payload: VariantInput }[] = hasVariants
-          ? phys.variantRows.map(r => ({
-              key: r.key,
-              payload: {
-                price: Number(r.price),
-                compareAtPrice: r.compareAtPrice ? Number(r.compareAtPrice) : null,
-                options: r.options,
-                stock: r.unlimitedStock ? 0 : Number(r.stock),
-                unlimitedStock: r.unlimitedStock,
-                shippingWeight: phys.shippingWeight,
-                length: dimensionPayload(phys.length),
-                width: dimensionPayload(phys.width),
-                height: dimensionPayload(phys.height),
-                ...customsPayload(phys),
-                sku: r.sku.trim() || undefined,
-                barcode: r.barcode.trim() || undefined,
-                images: r.images, videoUrl: r.video.trim(),
-              },
-            }))
-          : [{
-              key: combinationKey([]),
-              payload: {
-                price: Number(phys.price),
-                compareAtPrice: phys.compareAtPrice ? Number(phys.compareAtPrice) : null,
-                options: [],
-                stock: Number(phys.stock),
-                shippingWeight: phys.shippingWeight,
-                length: dimensionPayload(phys.length),
-                width: dimensionPayload(phys.width),
-                height: dimensionPayload(phys.height),
-                ...customsPayload(phys),
-                sku: phys.sku.trim() || undefined,
-                barcode: phys.barcode.trim() || undefined,
-              },
-            }];
+        // Reconcile the wanted variant set with the saved one: a changed option structure first (one server step), then
+        // creates/updates, then deletes (a product can never have zero variants).
+        const saved = savedVariants.current!;
+        const desired = variantPayloads(phys);
+        const basePayloads = new Map(variantPayloads(saved.form).map(d => [d.key, d.payload]));
+        let ids = { ...variantIdByKey };
+        const baseKeyOf = new Map(Object.entries(ids).map(([key, id]) => [id, key]));
+
+        const plan = planRestructure(
+          Object.entries(ids).map(([key, id]) => ({ id, options: saved.form.variantRows.find(r => r.key === key)?.options ?? [] })),
+          desired.map(d => ({ key: d.key, options: d.payload.options ?? [] })),
+        );
+        if (plan) {
+          await apiSetVariantOptions(productId, plan.map(a => ({ variantId: a.variantId, options: a.options })));
+          ids = Object.fromEntries(plan.map(a => [a.key, a.variantId]));
+          setVariantIdByKey(ids);
+          // Re-key the baseline so a retry after a later failure still compares against the right variant.
+          const rows = plan.map(a => {
+            const old = saved.form.variantRows.find(r => r.key === baseKeyOf.get(a.variantId))!;
+            return { ...old, key: a.key, options: a.options };
+          });
+          savedVariants.current = {
+            form: { ...saved.form, optionTypes: phys.optionTypes, variantRows: rows },
+            stock: Object.fromEntries(plan.map(a => [a.key, saved.stock[baseKeyOf.get(a.variantId) ?? ''] ?? 0])),
+          };
+        }
+        const baseStock = savedVariants.current!.stock;
 
         let variant = res.data.variant;
         let representativeVariant: ProductVariant | null = null;
         for (const d of desired) {
-          // `variantIdByKey` is populated from the product's real variant
-          // list (see `loadPhysicalVariants`); the `variantId` fallback
-          // covers a single-variant product whose combination key is the
-          // same empty key a no-options variant resolves to, in case that
-          // fetch hasn't resolved yet.
-          const existingId = variantIdByKey[d.key] ?? (d.key === '' ? (variantId ?? undefined) : undefined);
-          const vRes = existingId
-            ? await apiUpdateVariant(productId, existingId, d.payload)
-            : await apiCreateVariant(productId, d.payload);
-          if (!representativeVariant) representativeVariant = vRes.data;
+          const existingId = ids[d.key];
+          if (!existingId) {
+            const created = await apiCreateVariant(productId, d.payload);
+            if (!representativeVariant) representativeVariant = created.data;
+            continue;
+          }
+          const oldKey = baseKeyOf.get(existingId) ?? d.key;
+          // The single-variant baseline lives in the form fields, a matrix variant's in its row.
+          const base = basePayloads.get(oldKey) ?? variantPayloads({ ...saved.form, optionTypes: [] })[0].payload;
+          const patch = changedVariantFields(d.payload, base);
+          if (plan) delete patch.options;
+          if (patch.stock !== undefined) patch.expectedStock = baseStock[d.key];
+          if (Object.keys(patch).length === 0) continue;
+          const updated = await apiUpdateVariant(productId, existingId, patch);
+          baseStock[d.key] = updated.data.stock;
+          if (!representativeVariant) representativeVariant = updated.data;
         }
 
         const desiredKeys = new Set(desired.map(d => d.key));
-        for (const [key, id] of Object.entries(variantIdByKey)) {
+        for (const [key, id] of Object.entries(ids)) {
           if (!desiredKeys.has(key)) await apiDeleteVariant(productId, id);
         }
 
