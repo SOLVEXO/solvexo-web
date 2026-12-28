@@ -6,9 +6,9 @@ import { useEditProfile } from '@/hooks/auth/useEditProfile';
 import { useChangePassword } from '@/hooks/auth/useChangePassword';
 import { useUpload } from '@/hooks/upload/useUpload';
 import { useMyStores } from '@/hooks/store/useMyStores';
-import { apiDeleteAccount } from '@/api/services/users';
+import { DeleteSellerAccount } from './DeleteSellerAccount';
 import { TokenStorage } from '@/api/services/auth';
-import { Modal, Button, NotificationsPanel, PasteImageUrl } from '@/components/comman/ui';
+import { NotificationsPanel, PasteImageUrl } from '@/components/comman/ui';
 import {
   User, KeyRound,
   Trash2, Camera, Settings, Check, Loader2, Eye, EyeOff, ChevronLeft, ChevronRight, Quote, type LucideIcon,
@@ -198,9 +198,6 @@ export function SellerSettings() {
   const [phone,     setPhone]     = useState('');
   const [address,   setAddress]   = useState('');
   const [profileImage, setProfileImage] = useState('');
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState('');
 
   const { profile, loading: profileLoading } = useGetProfile();
   const { execute: editProfile, loading: saving, error: saveError, success: saved } = useEditProfile();
@@ -217,19 +214,10 @@ export function SellerSettings() {
     if (ok) { setCurrentPassword(''); setNewPassword(''); }
   };
 
-  const handleDeleteAccount = async () => {
-    setDeleting(true);
-    setDeleteError('');
-    try {
-      await apiDeleteAccount();
-      TokenStorage.clear();
-      invalidateProfileCache();
-      navigate('/login');
-    } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : 'Failed to delete account.');
-    } finally {
-      setDeleting(false);
-    }
+  const handleAccountDeleted = () => {
+    TokenStorage.clear();
+    invalidateProfileCache();
+    navigate('/login');
   };
 
   useEffect(() => {
@@ -547,12 +535,7 @@ export function SellerSettings() {
                       : 'Settings for this section are coming soon.'}
                   </p>
                   {active === 'delete-account' && (
-                    <button
-                      onClick={() => { setShowDeleteConfirm(true); setDeleteError(''); }}
-                      className="mt-4 px-[18px] py-2 bg-[#fdecea] border border-[#f5c6c2] rounded-lg text-[13px] font-semibold text-[#c0392b] cursor-pointer"
-                    >
-                      Delete My Account
-                    </button>
+                    <DeleteSellerAccount email={profile?.email ?? ''} onDeleted={handleAccountDeleted} />
                   )}
                 </div>
               </div>
@@ -599,20 +582,6 @@ export function SellerSettings() {
         </div>
       </div>
 
-      {showDeleteConfirm && (
-        <Modal title="Delete your account?" onClose={() => setShowDeleteConfirm(false)} footer={
-          <>
-            <Button variant="ghost" onClick={() => setShowDeleteConfirm(false)} disabled={deleting}>Cancel</Button>
-            <Button variant="danger" onClick={handleDeleteAccount} loading={deleting}>Delete Account</Button>
-          </>
-        }>
-          <p className="text-[13px] text-slate">
-            This deactivates your seller account and signs you out immediately. Your stores and listings will no
-            longer be visible to buyers. You'll need to contact support to reactivate it.
-          </p>
-          {deleteError && <p className="text-[12px] text-error mt-2">{deleteError}</p>}
-        </Modal>
-      )}
     </>
   );
 }

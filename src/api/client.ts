@@ -69,6 +69,8 @@ const AUTH_ATTEMPT_PATHS = [
   '/api/auth/reset-password',
   '/api/auth/resend-otp',
   '/api/auth/admin/2fa/verify',
+  // Signed-out account deletion: a wrong or expired code is a 401 about the code, not about the session.
+  '/api/public/account-deletion/confirm',
 ];
 
 // ── Axios instance ────────────────────────────────────────────────────────────

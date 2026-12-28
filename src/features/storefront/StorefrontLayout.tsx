@@ -227,6 +227,8 @@ export function StorefrontLayout() {
         return apiGetPublicStoreTheme(id)
           .then(r => { if (!cancelled) { setTheme(r.data); if (r.data && !rolloutTheme()) writeBootSnapshot(res.data, r.data); } })
           .catch(err => {
+            // Nothing unlocks a coming-soon store: keep its gate page instead of reporting a missing store.
+            if (err?.status === 403 && res.data.privacyMode === 'coming_soon') return;
             // Expired/invalid access token → back to the gate instead of "Store not found".
             if (err?.status === 403 && res.data.privacyMode === 'password') { setStorefrontToken(id, null); if (!cancelled) setUnlocked(false); return; }
             throw err;
