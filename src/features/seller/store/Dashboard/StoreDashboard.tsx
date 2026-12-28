@@ -1,20 +1,14 @@
-import { useEffect, useState, useCallback, useMemo, type ReactNode } from 'react';
+import { useEffect, useState, useCallback, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  TrendingUp, TrendingDown, ShoppingBag, Package, Users,
+  ShoppingBag, Package,
   CheckCircle, Clock, Globe, ExternalLink,
-  ArrowRight, Settings, AlertTriangle, WifiOff,
-  Megaphone, ClipboardList, Plus, History, Wallet, Flame,
+  ArrowRight, AlertTriangle, WifiOff,
+  ClipboardList, Plus, Wallet, Flame,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { ChevronUp, ChevronDown as ChevronDownIcon } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader, TrialBillingPill } from '@/components/layouts/StoreLayout';
-import { MetricCard, SkeletonBox, Button, CopyIconButton, StatusBadge } from '@/components/comman/ui';
-import {
-  apiSellerAnalyticsOverview, apiSellerAnalyticsRevenueOverTime, apiSellerAnalyticsToday, apiSellerAnalyticsSessions,
-  type SellerSessionsData, type SellerOverviewData, type RevenuePoint, type SellerTodaySummaryData,
-} from '@/api/services/analytics/analytics';
-import type { AnalyticsRangePreset } from '@/components/comman/analytics/analyticsFilters';
+import { SkeletonBox, Button, CopyIconButton, StatusBadge } from '@/components/comman/ui';
 import { apiGetStoreInventory, apiGetLowStockSummary, apiGetSellerOrders, apiGetTrendingProducts, type SellerOrder } from '@/api/services/product';
 import { apiGetSellerReturns } from '@/api/services/orders';
 import { apiGetOpenDisputeCount, apiGetHighRiskOrderCount, apiGetAwaitingCaptureCount } from '@/api/services/payment';
@@ -22,21 +16,13 @@ import { type PublicStoreProduct } from '@/api/services/store';
 import { apiGetStoreEntitlements, apiGetStorePlatformPlan, type EntitlementsSummary } from '@/api/services/platformPlans';
 import { apiListStoreShippingZones } from '@/api/services/shipping';
 import { apiGetFinanceDashboard, type FinanceWallet } from '@/api/services/finance';
-import { apiGetActivityLog, type ActivityLogEntry, type ActivityCategory } from '@/api/services/activityLog';
-import { timeAgo } from '@/utils/timeAgo';
-import { DashboardCanvas } from '@/components/comman/dashboard/DashboardCanvas';
-import { CustomizeButton, CustomizeToolbar } from '@/components/comman/dashboard/CustomizeToolbar';
-import { useDashboardLayout } from '@/components/comman/dashboard/useDashboardLayout';
-import type { DashboardWidgetDef, LayoutWidget } from '@/components/comman/dashboard/dashboardTypes';
-import { STORE_WIDGET_DEFS, STORE_PRESETS, buildDefaultWidgets, type StoreWidgetDef } from './storeDashboardWidgets';
 import { TrafficSourcesCard } from './TrafficSourcesCard';
 import { TodayAppointmentsCard } from './TodayAppointmentsCard';
 import { CodProtectionCard } from './CodProtectionCard';
 import { can, isStaffSession } from '@/hooks/auth/useCan';
 import { getStoreLiveUrl } from '@/utils/storefrontUrl';
-import { formatNumber } from '@/components/comman/analytics/format';
-import { PerformancePanel, type PerformanceMetric } from './PerformancePanel';
 import { formatMoneyCompact } from '@/utils/currency';
+import { PerformancePanel } from './PerformancePanel';
 import { SetupGuideCard } from './SetupGuideCard';
 import { TrafficSetupCard } from './TrafficSetupCard';
 import { DashboardVerificationBanner } from './verification/VerificationBanner';
@@ -45,10 +31,7 @@ import { useTestimonialPrompt } from '@/hooks/seller/useTestimonialPrompt';
 import { TestimonialPromptCard } from '@/features/seller/components/TestimonialPromptCard';
 
 interface StoreMetrics {
-  overview:      SellerOverviewData;
-  revenueSeries: RevenuePoint[];
   totalProducts: number;
-  today:         SellerTodaySummaryData;
   lowStockCount: number;
   pendingOrdersCount: number;
   unpaidDeliveredCount: number;
@@ -58,18 +41,7 @@ interface StoreMetrics {
   awaitingCaptureCount: number;
   entitlements: EntitlementsSummary | null;
   primaryWallet: FinanceWallet | null;
-  sessions: SellerSessionsData | null;
 }
-
-// A staff member without the 'analytics.view' permission gets 403 on the analytics endpoints — the dashboard must
-// still open, with those figures at zero, instead of failing as a whole.
-const EMPTY_OVERVIEW: SellerOverviewData = {
-  period: { from: '', to: '' }, grossRevenue: 0, totalRevenue: 0, totalRevenueChangePercent: null, totalOrders: 0,
-  totalOrdersChange: 0, avgOrderValue: 0, avgOrderValueChangePercent: null, repeatBuyerPercent: 0,
-  repeatBuyerTrend: 'flat', totalRefunds: 0, refundRatePercent: 0, cancelledOrders: 0, newCustomersCount: 0,
-  returningCustomersCount: 0, currency: null,
-};
-const EMPTY_TODAY: SellerTodaySummaryData = { revenue: 0, revenueChangePercent: 0, ordersCount: 0, avgOrderValue: 0 };
 
 // Below `sm` each dashboard widget takes the full page width, so even these short lists become one long column. The
 // widget's own `limit` setting caps what is fetched; this caps what a phone has to scroll before the next card.
@@ -109,12 +81,9 @@ function useStoreDashboardMetrics(storeId: string) {
     setLoading(true);
     setError('');
     Promise.all([
-      can('analytics.view') ? apiSellerAnalyticsOverview({ storeId, range: '30d' }).catch(() => null) : Promise.resolve(null),
-      can('analytics.view') ? apiSellerAnalyticsRevenueOverTime({ storeId, range: '6m', granularity: 'month' }).catch(() => null) : Promise.resolve(null),
       // The inventory/order/return/dispute/risk/capture cards are each permission-gated on the backend — a staff
       // member without one of those permissions must still get the dashboard (that card just shows 0).
       can('inventory.view') ? apiGetStoreInventory(storeId, 1, 1).catch(() => null) : Promise.resolve(null),
-      can('analytics.view') ? apiSellerAnalyticsToday(storeId).catch(() => null) : Promise.resolve(null),
       can('inventory.view') ? apiGetLowStockSummary(storeId).catch(() => null) : Promise.resolve(null),
       can('orders.view') ? apiGetSellerOrders(storeId, 1, 1).catch(() => null) : Promise.resolve(null),
       can('orders.return') ? apiGetSellerReturns({ storeId }).catch(() => null) : Promise.resolve(null),
@@ -127,16 +96,11 @@ function useStoreDashboardMetrics(storeId: string) {
       isStaffSession() ? Promise.resolve(null) : apiGetStoreEntitlements(storeId).catch(() => null),
       // Best-effort: a seller who hasn't touched Finance must never block the rest of the dashboard.
       can('finance.payouts.view') ? apiGetFinanceDashboard(storeId).catch(() => null) : Promise.resolve(null),
-      // Conversion needs the first-party session data; a store with no tracked sessions yet just shows "no data".
-      can('analytics.view') ? apiSellerAnalyticsSessions({ storeId, range: '30d' }).catch(() => null) : Promise.resolve(null),
     ])
-      .then(([overviewRes, revenueRes, inventoryRes, todayRes, lowStockRes, ordersRes, returnsRes, disputesRes, riskRes, captureRes, entitlementsRes, financeRes, sessionsRes]) => {
+      .then(([inventoryRes, lowStockRes, ordersRes, returnsRes, disputesRes, riskRes, captureRes, entitlementsRes, financeRes]) => {
         if (cancelled) return;
         setMetrics({
-          overview: overviewRes?.data ?? EMPTY_OVERVIEW,
-          revenueSeries: revenueRes?.data.series ?? [],
           totalProducts: inventoryRes?.data.stats.totalProducts ?? 0,
-          today: todayRes?.data ?? EMPTY_TODAY,
           lowStockCount: lowStockRes?.data.count ?? 0,
           pendingOrdersCount: ordersRes?.data.stats.pending ?? 0,
           unpaidDeliveredCount: ordersRes?.data.stats.unpaidDelivered ?? 0,
@@ -146,10 +110,7 @@ function useStoreDashboardMetrics(storeId: string) {
           awaitingCaptureCount: captureRes?.data.count ?? 0,
           entitlements: (entitlementsRes as any)?.data ?? null,
           primaryWallet: (financeRes as any)?.wallets?.[0] ?? null,
-          sessions: (sessionsRes as any)?.data ?? null,
         });
-        // Zeros in the top cards must never pass for real numbers: say so when the Overview call itself failed.
-        if (can('analytics.view') && !overviewRes) setError('Could not load the revenue, orders and customers figures. The numbers above are not real - please retry.');
       })
       .catch(err => { if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load store metrics.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -229,96 +190,6 @@ function NeedsAttentionCard({ storeId, lowStockCount, pendingOrdersCount, unpaid
         </p>
       )}
     </section>
-  );
-}
-
-// ── Recent Activity — real store activity feed (products/orders/finance/
-// marketing/customers/settings/security events already tracked by the
-// backend's ActivityLog, same data the seller's own Settings → Activity Log
-// tab shows in full). Surfaced here so opening Home also reads as "what just
-// happened in my store," not only a numbers dashboard. Best-effort/self-
-// hiding — a brand-new store with no events yet, or a failed fetch, simply
-// shows nothing rather than an empty placeholder. ──────────────────────────
-const ACTIVITY_ICON: Record<ActivityCategory, LucideIcon> = {
-  products: ShoppingBag, orders: Package, finance: Wallet, marketing: Megaphone,
-  customers: Users, settings: Settings, security: AlertTriangle,
-};
-
-function RecentActivityCard({ storeId, limit = 5 }: { storeId: string; limit?: number }) {
-  const navigate = useNavigate();
-  const [entries, setEntries] = useState<ActivityLogEntry[] | null>(null);
-  // Collapsible, same show/hide pattern as SetupGuideCard's own header
-  // toggle — a seller who doesn't care about the feed can tuck it away
-  // without losing the row entirely.
-  const [collapsed, setCollapsed] = useState(false);
-  const compact = useIsCompactViewport();
-
-  useEffect(() => {
-    let cancelled = false;
-    apiGetActivityLog(storeId, { limit })
-      .then(res => { if (!cancelled) setEntries(res.data.logs); })
-      .catch(() => { if (!cancelled) setEntries([]); });
-    return () => { cancelled = true; };
-  }, [storeId, limit]);
-
-  if (!entries || entries.length === 0) return null;
-  const visible = compact ? entries.slice(0, PHONE_LIST_CAP) : entries;
-
-  return (
-    // self-start while collapsed — opts this card OUT of the grid's
-    // items-stretch when there's nothing but a header to show, so it never
-    // gets force-stretched into a tall card with a big empty body. Expanded,
-    // it stretches to match Setup Guide's height, with the footer pinned to
-    // the bottom (mt-auto below) so a short activity list doesn't leave the
-    // "View activity" link stranded mid-card.
-    <div className={`dash-section-enter surface-panel rounded-2xl overflow-hidden flex flex-col ${collapsed ? 'self-start' : 'h-full'}`}>
-      {/* Same header shape as SetupGuideCard's own header (icon badge +
-         title + inline subtitle + chevron, border only while expanded) — so
-         the two collapsed cards land on the exact same height. Uses
-         surface-panel (not a hand-rolled bg-white/border-bone) so it matches
-         every other card on this page — this was the one card still on the
-         old pattern, a leftover inconsistency fixed here. */}
-      <button
-        onClick={() => setCollapsed(c => !c)}
-        className={`w-full flex items-center gap-2.5 px-4 py-3 bg-transparent border-0 cursor-pointer text-left shrink-0 ${!collapsed ? 'border-b border-[#f3f2ec]' : ''}`}
-      >
-        <div className="w-7 h-7 rounded-lg bg-info-bg text-info flex items-center justify-center shrink-0">
-          <History size={13} />
-        </div>
-        <div className="flex-1 min-w-0 flex items-baseline gap-2">
-          <p className="text-[13px] font-bold text-charcoal shrink-0">Recent Activity</p>
-          <span className="text-[12px] sm:text-[11px] text-slate truncate">Last {visible.length} event{visible.length === 1 ? '' : 's'}</span>
-        </div>
-        {collapsed ? <ChevronDownIcon size={15} className="text-slate shrink-0" /> : <ChevronUp size={15} className="text-slate shrink-0" />}
-      </button>
-
-      {!collapsed && (
-        <div className="flex-1 flex flex-col">
-          <div className="flex flex-col divide-y divide-[#f3f2ec]">
-            {visible.map(entry => {
-              const Icon = ACTIVITY_ICON[entry.category] ?? History;
-              return (
-                <div key={entry._id} className="flex items-center gap-2.5 px-4 py-2.5">
-                  <div className="w-6 h-6 rounded-md bg-cream text-slate flex items-center justify-center shrink-0">
-                    <Icon size={11.5} />
-                  </div>
-                  <span className="flex-1 text-[13px] sm:text-[12px] text-charcoal leading-[1.4] overflow-hidden text-ellipsis whitespace-nowrap">
-                    {entry.description ?? entry.action}
-                  </span>
-                  <span className="text-[12px] sm:text-[10.5px] text-slate shrink-0">{timeAgo(entry.createdAt)}</span>
-                </div>
-              );
-            })}
-          </div>
-          <button
-            onClick={() => navigate(`/store/${storeId}/settings?tab=activity`)}
-            className="mt-auto w-full px-4 py-2.5 pointer-coarse:py-3 border-t border-[#f3f2ec] text-[13px] sm:text-[11.5px] font-semibold text-brand-orange hover:underline bg-transparent border-0 cursor-pointer text-left"
-          >
-            View activity →
-          </button>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -505,85 +376,13 @@ function getUsageWarning(entitlements: EntitlementsSummary | null): { label: str
   return worst;
 }
 
-// ── Metric Cards — customizable, mirrors Shopify's real Home metrics
-// customization (add/remove/reorder cards from a fixed library — confirmed
-// against Shopify's own Help Center). `store.dashboardMetrics` (null for
-// every pre-existing store) picks which of DASHBOARD_METRIC_CATALOG's ids
-// render, and in what order — falls back to the same 4 cards every store
-// has always shown. ──────────────────────────────────────────────────────
-function metricData(
-  id: string, metrics: StoreMetrics | null, currency: string | null | undefined,
-  totalCustomers: number, revenueSparkline: number[],
-): (PerformanceMetric & { icon: ReactNode; color: string; sparkline?: number[] }) | null {
-  // A 0-vs-0 comparison (nothing happened this period, nothing happened last
-  // period either) isn't a real trend — showing "↑0%"/"↑+0 vs prev." on a
-  // brand-new store with zero activity reads as if something happened when
-  // nothing did, so the trend badge only renders once there's genuine
-  // activity to compare against.
-  const hasRevenue = (metrics?.overview.totalRevenue ?? 0) > 0;
-  const hasOrders  = (metrics?.overview.totalOrders ?? 0) > 0;
-  const revenueChangePct = hasRevenue ? (metrics?.overview.totalRevenueChangePercent ?? null) : null;
-  const aovChangePct = hasOrders ? (metrics?.overview.avgOrderValueChangePercent ?? null) : null;
-  const ordersChange = hasOrders ? metrics?.overview.totalOrdersChange : undefined;
-
-  const card = (label: string, value: string, Icon: LucideIcon, color: string, extra: Partial<PerformanceMetric> & { sparkline?: number[] } = {}) =>
-    ({ id, label, value, color, icon: <Icon size={16} />, ...extra });
-
-  switch (id) {
-    case 'revenue_30d':
-      return card('Revenue (30 days)', formatMoneyCompact(metrics?.overview.totalRevenue ?? 0, currency), TrendingUp, '#D97757', {
-        trend: revenueChangePct !== null ? `${Math.abs(revenueChangePct).toFixed(0)}% vs prev.` : undefined,
-        trendUp: revenueChangePct !== null ? revenueChangePct >= 0 : undefined,
-        sub: metrics?.overview.totalRevenue ? undefined : 'No sales yet', sparkline: revenueSparkline,
-      });
-    case 'orders_30d':
-      return card('Orders (30 days)', formatNumber(metrics?.overview.totalOrders ?? 0), Package, '#8B5CF6', {
-        trend: ordersChange !== undefined ? `${ordersChange >= 0 ? '+' : ''}${ordersChange} vs prev.` : undefined,
-        trendUp: ordersChange !== undefined ? ordersChange >= 0 : undefined,
-        sub: metrics?.overview.totalOrders ? `${formatNumber(metrics.overview.cancelledOrders)} cancelled` : 'No orders yet',
-      });
-    case 'active_products':
-      return card('Active products', formatNumber(metrics?.totalProducts ?? 0), ShoppingBag, '#0EA5E9', { sub: metrics?.totalProducts ? 'In your catalog' : 'Add your first product' });
-    case 'customers_30d':
-      return card('Customers (30 days)', formatNumber(totalCustomers), Users, '#22C55E', { sub: totalCustomers ? 'Unique buyers' : 'No customers yet' });
-    case 'avg_order_value_30d':
-      return card('Avg. order value (30 days)', formatMoneyCompact(metrics?.overview.avgOrderValue ?? 0, currency), TrendingUp, '#F59E0B', {
-        trend: aovChangePct !== null ? `${Math.abs(aovChangePct).toFixed(0)}% vs prev.` : undefined,
-        trendUp: aovChangePct !== null ? aovChangePct >= 0 : undefined,
-        sub: 'Per order',
-      });
-    case 'conversion_rate': {
-      const s = metrics?.sessions;
-      const tracked = !!s && s.trackingSince !== null && s.sessions > 0;
-      const change = tracked ? s!.conversionRateChange : null;
-      return card('Conversion rate (30 days)', tracked ? `${s!.conversionRate.toFixed(1)}%` : '—', TrendingUp, '#0EA5E9', {
-        trend: change !== null && change !== 0 ? `${Math.abs(change).toFixed(1)} pts vs prev.` : undefined,
-        trendUp: change !== null ? change >= 0 : undefined,
-        sub: tracked ? `${formatNumber(s!.sessions)} sessions` : 'No tracked sessions yet',
-      });
-    }
-    case 'refund_rate_30d':
-      return card('Refund rate (30 days)', `${(metrics?.overview.refundRatePercent ?? 0).toFixed(1)}%`, TrendingDown, '#EF4444', { sub: `${formatNumber(metrics?.overview.totalRefunds ?? 0)} refund(s)` });
-    case 'repeat_buyer_rate_30d':
-      return card('Repeat buyer rate (30 days)', `${(metrics?.overview.repeatBuyerPercent ?? 0).toFixed(0)}%`, Users, '#7C3AED', { sub: 'Of your orders' });
-    case 'today_revenue':
-      return card("Today's revenue", formatMoneyCompact(metrics?.today.revenue ?? 0, currency), TrendingUp, '#22C55E', { sub: 'So far today' });
-    case 'today_orders':
-      return card("Today's orders", formatNumber(metrics?.today.ordersCount ?? 0), Package, '#0EA5E9', { sub: 'So far today' });
-    case 'today_avg_order_value':
-      return card("Today's avg. order value", formatMoneyCompact(metrics?.today.avgOrderValue ?? 0, currency), TrendingUp, '#D97757', { sub: 'So far today' });
-    default:
-      return null; // an id the current build no longer recognizes — never crash the dashboard over it
-  }
-}
-
 // ── Skeleton ──────────────────────────────────────────────────────────────────
 function DashSkeleton() {
   const compact = useIsCompactViewport();
   return (
     <div className="px-4 lg:px-7 py-6 flex flex-col gap-5 max-w-[1440px] mx-auto">
       <DashboardHeroSkeleton />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[1,2,3,4].map(i => (
           <div key={i} className="bg-white rounded-2xl border border-bone p-5">
             <SkeletonBox width={36} height={36} rounded="8px" className="mb-[14px]" />
@@ -756,13 +555,6 @@ function DashboardHeroSkeleton() {
   );
 }
 
-// Stable references: the layout hook memoises on these.
-const canSeeWidget = (d: DashboardWidgetDef) => {
-  if (d.id === 'setup_guide') return !isStaffSession();
-  const perm = (d as StoreWidgetDef).perm;
-  return Array.isArray(perm) && perm.length === 0 ? true : can(perm);
-};
-
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function StoreDashboard() {
   const navigate = useNavigate();
@@ -771,71 +563,10 @@ export default function StoreDashboard() {
   const testimonialPrompt = useTestimonialPrompt();
   const staff = isStaffSession();
 
-  const scope = useMemo(() => ({ kind: 'store' as const, storeId }), [storeId]);
-  const defaultWidgets = useMemo(() => buildDefaultWidgets(store?.dashboardMetrics), [store?.dashboardMetrics]);
-  const layout = useDashboardLayout({ scope, defs: STORE_WIDGET_DEFS, defaultWidgets, canSee: canSeeWidget });
-
-  const totalCustomers = metrics ? metrics.overview.newCustomersCount + metrics.overview.returningCustomersCount : 0;
   const usageWarning = getUsageWarning(metrics?.entitlements ?? null);
   const wallet = metrics?.primaryWallet;
   const showBalanceBanner = !!wallet && (wallet.availableBalance > 0 || wallet.pendingBalance > 0);
-  const revenueSparkline = (metrics?.revenueSeries ?? []).map(p => p.grossRevenue);
   const currency = store?.baseCurrency;
-
-  const renderWidget = (def: DashboardWidgetDef, w: LayoutWidget): ReactNode => {
-    const limit = typeof w.settings.limit === 'number' ? w.settings.limit : 5;
-    const range = (typeof w.settings.range === 'string' ? w.settings.range : '30d') as AnalyticsRangePreset;
-    if (def.id.startsWith('metric.')) {
-      const m = metricData(def.id.slice('metric.'.length), metrics, currency, totalCustomers, revenueSparkline);
-      return m ? <MetricCard key={m.id} label={m.label} value={m.value} trend={m.trend} trendUp={m.trendUp} sub={m.sub} icon={m.icon} color={m.color} sparkline={m.sparkline} /> : null;
-    }
-    switch (def.id) {
-      case 'sales_chart':
-        return <PerformancePanel key={range} storeId={storeId} currency={currency} metrics={[]} showChart initialRange={range} />;
-      case 'needs_attention':
-        return metrics ? (
-          <NeedsAttentionCard
-            storeId={storeId} lowStockCount={metrics.lowStockCount} pendingOrdersCount={metrics.pendingOrdersCount} unpaidDeliveredCount={metrics.unpaidDeliveredCount}
-            openReturnsCount={metrics.openReturnsCount} openDisputeCount={metrics.openDisputeCount}
-            highRiskOrderCount={metrics.highRiskOrderCount} awaitingCaptureCount={metrics.awaitingCaptureCount}
-          />
-        ) : null;
-      case 'balance':
-        return showBalanceBanner && wallet ? <AvailableBalanceBanner wallet={wallet} storeId={storeId} /> : null;
-      case 'setup_guide':
-        return metrics ? (
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start [&>*]:min-w-0 lg:[&>*]:flex-1">
-            <SetupGuideCard storeId={storeId} totalProducts={metrics.totalProducts} store={store} />
-            <TrafficSetupCard storeId={storeId} />
-          </div>
-        ) : null;
-      case 'recent_activity': return <RecentActivityCard storeId={storeId} limit={limit} />;
-      case 'recent_orders':   return <RecentOrdersCard storeId={storeId} currency={currency} limit={limit} />;
-      case 'top_products':    return <TopProductsCard storeId={storeId} currency={currency} limit={limit} />;
-      case 'traffic_sources': return <TrafficSourcesCard storeId={storeId} range={range} />;
-      case 'today_appointments': return <TodayAppointmentsCard storeId={storeId} limit={limit} />;
-      case 'cod_protection': return <CodProtectionCard storeId={storeId} range={range} />;
-      default: return null; // a widget id this build no longer knows: never crash the dashboard over it
-    }
-  };
-
-  // Outside Customize mode the numbers and the chart read as one card at the top; which of them show, and their
-  // order, stays the seller's saved choice. Everything else keeps the saved order.
-  const shown = layout.widgets.filter(w => w.visible);
-  const panelMetrics = shown
-    .filter(w => w.id.startsWith('metric.'))
-    .map(w => metricData(w.id.slice('metric.'.length), metrics, currency, totalCustomers, revenueSparkline))
-    .filter((m): m is NonNullable<typeof m> => m !== null);
-  const chartWidget = shown.find(w => w.id === 'sales_chart');
-  const chartRange = (typeof chartWidget?.settings.range === 'string' ? chartWidget.settings.range : '30d') as AnalyticsRangePreset;
-  const attentionWidget = shown.find(w => w.id === 'needs_attention');
-  const attentionDef = STORE_WIDGET_DEFS.find(d => d.id === 'needs_attention')!;
-  const restLayout = {
-    ...layout,
-    widgets: layout.widgets
-      .filter(w => !w.id.startsWith('metric.') && w.id !== 'sales_chart' && w.id !== 'needs_attention')
-      .map(w => (w.id === 'setup_guide' ? { ...w, size: 'full' as const } : w)),
-  };
 
   return (
     <div>
@@ -844,18 +575,15 @@ export default function StoreDashboard() {
         subtitle="Monitor and manage your store."
       />
 
-      {loading || metricsLoading || layout.loading ? <DashSkeleton /> : (
+      {loading || metricsLoading ? <DashSkeleton /> : (
         <div className="px-4 lg:px-7 py-6 max-lg:pt-1 flex flex-col gap-6 max-lg:gap-4 max-w-[1440px] mx-auto">
-
-          {layout.editing && <CustomizeToolbar layout={layout} defs={STORE_WIDGET_DEFS} presets={STORE_PRESETS} />}
 
           <DashboardHero
             store={store}
             storeId={storeId}
             pill={!staff && <TrialBillingPill />}
             extra={<>
-              {!layout.editing && <CustomizeButton layout={layout} className={HERO_ICON} iconOnly />}
-              {!staff && !layout.editing && (
+              {!staff && (
                 <Link to={`/store/${storeId}/online-store/offline-catalog`} title="Offline catalog: save your whole store on any device and open it without internet" aria-label="Offline catalog"
                   className={HERO_ICON}>
                   <WifiOff size={17} aria-hidden />
@@ -865,22 +593,15 @@ export default function StoreDashboard() {
           />
 
           {/* Business verification: deadline / limits / Solvexo's request, or a soft "get the badge" prompt. Owner only. */}
-          {!staff && !layout.editing && <DashboardVerificationBanner storeId={storeId} />}
+          {!staff && <DashboardVerificationBanner storeId={storeId} />}
 
-          {!staff && !layout.editing && <NoShippingZoneBanner storeId={storeId} sellsPhysical={(store?.productTypes ?? []).includes('physical_products')} />}
+          {!staff && <NoShippingZoneBanner storeId={storeId} sellsPhysical={(store?.productTypes ?? []).includes('physical_products')} />}
 
           {/* One-time nudge on first dashboard landing — see useTestimonialPrompt's own doc comment. */}
-          {testimonialPrompt.show && !staff && !layout.editing && (
+          {testimonialPrompt.show && !staff && (
             <TestimonialPromptCard onClose={testimonialPrompt.dismiss} onSubmitted={testimonialPrompt.dismiss} />
           )}
 
-
-          {layout.loadError && (
-            <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-error-bg text-error text-[12.5px] border border-error/10" role="alert">
-              <span>Your saved layout could not be loaded, so the default layout is shown. {layout.loadError}</span>
-              <button onClick={layout.reload} className="font-semibold underline bg-transparent border-none cursor-pointer text-error shrink-0">Try again</button>
-            </div>
-          )}
 
           {metricsError && (
             <div className="dash-section-enter flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-error-bg text-error text-[12.5px] border border-error/10">
@@ -907,24 +628,31 @@ export default function StoreDashboard() {
             </div>
           )}
 
-          {layout.widgets.length === 0 && !layout.editing ? (
-            <div className="surface-panel rounded-2xl px-6 py-12 text-center">
-              <p className="text-[14px] font-semibold text-charcoal">Your dashboard is empty</p>
-              <p className="text-[12.5px] text-slate mt-1 mb-4">Add widgets to build the dashboard you want.</p>
-              <CustomizeButton layout={layout} />
-            </div>
-          ) : (
-            layout.editing ? (
-              <DashboardCanvas defs={STORE_WIDGET_DEFS} layout={layout} renderWidget={renderWidget} />
-            ) : (
-              <>
-                {attentionWidget && renderWidget(attentionDef, attentionWidget)}
-                {(panelMetrics.length > 0 || chartWidget) && (
-                  <PerformancePanel key={chartRange} storeId={storeId} currency={currency} metrics={panelMetrics} showChart={!!chartWidget} initialRange={chartRange} />
-                )}
-                <DashboardCanvas defs={STORE_WIDGET_DEFS} layout={restLayout} renderWidget={renderWidget} fill />
-              </>
-            )
+          {metrics && (
+            <>
+              <NeedsAttentionCard
+                storeId={storeId} lowStockCount={metrics.lowStockCount} pendingOrdersCount={metrics.pendingOrdersCount} unpaidDeliveredCount={metrics.unpaidDeliveredCount}
+                openReturnsCount={metrics.openReturnsCount} openDisputeCount={metrics.openDisputeCount}
+                highRiskOrderCount={metrics.highRiskOrderCount} awaitingCaptureCount={metrics.awaitingCaptureCount}
+              />
+              {can('analytics.view') && <PerformancePanel key={storeId} storeId={storeId} currency={currency} activeProducts={metrics.totalProducts} />}
+              {can('bookings.view') && <TodayAppointmentsCard storeId={storeId} limit={5} />}
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start empty:hidden [&>*]:min-w-0 lg:[&>*]:flex-1">
+                {can('orders.view') && <RecentOrdersCard storeId={storeId} currency={currency} />}
+                {can('inventory.view') && <TopProductsCard storeId={storeId} currency={currency} />}
+              </div>
+              {showBalanceBanner && wallet && <AvailableBalanceBanner wallet={wallet} storeId={storeId} />}
+              {!staff && (
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-start empty:hidden [&>*]:min-w-0 lg:[&>*]:flex-1">
+                  <SetupGuideCard storeId={storeId} totalProducts={metrics.totalProducts} store={store} />
+                  <TrafficSetupCard storeId={storeId} />
+                </div>
+              )}
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start empty:hidden [&>*]:min-w-0 lg:[&>*]:flex-1">
+                {can('analytics.view') && <TrafficSourcesCard storeId={storeId} range="30d" />}
+                {can('orders.view') && <CodProtectionCard storeId={storeId} range="30d" />}
+              </div>
+            </>
           )}
         </div>
       )}
