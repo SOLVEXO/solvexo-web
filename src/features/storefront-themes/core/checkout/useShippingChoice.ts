@@ -19,8 +19,8 @@ interface Args {
 export function useShippingChoice({ storeId, enabled, address, zoneCurrency }: Args) {
   const zonesQ = useShippingZones(storeId, zoneCurrency);
   const liveQ = useLoad<LiveShippingRate[]>(
-    () => (enabled ? apiGetLiveShippingRates(storeId).then(r => r.data ?? []).catch(() => []) : Promise.resolve([])),
-    [storeId, enabled],
+    () => (enabled ? apiGetLiveShippingRates(storeId, address?._id).then(r => r.data ?? []).catch(() => []) : Promise.resolve([])),
+    [storeId, enabled, address?._id],
   );
 
   const built = useMemo(

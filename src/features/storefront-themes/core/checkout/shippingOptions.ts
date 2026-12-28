@@ -1,5 +1,5 @@
 import type { LiveShippingRate, ShippingZone } from '@/api/services/shipping';
-import { zoneArrivalRange, zoneLabel, zoneMatchesAddress } from '@/utils/shippingZoneDisplay';
+import { zoneArrivalRange, zoneCoversPlace, zoneLabel, zoneMatchesAddress } from '@/utils/shippingZoneDisplay';
 import { ts } from '@/utils/tStatic';
 
 /** One selectable delivery option: a live carrier rate or one of the store's own zone rates. */
@@ -20,6 +20,7 @@ export interface ShipOption {
 }
 
 export interface AddressLike {
+  _id?: string;
   country?: string | null; city?: string | null; state?: string | null; addressLine1?: string | null; zipCode?: string | null;
   latitude?: number | null; longitude?: number | null;
 }
@@ -50,10 +51,10 @@ export function buildShipOptions({ zones, liveRates, address, zoneCurrency, same
   if (address) {
     const special = inCountry.filter(z => z.zoneType === 'pickup' || z.zoneType === 'local_delivery');
     const normal = inCountry.filter(z => z.zoneType !== 'pickup' && z.zoneType !== 'local_delivery');
-    const city = (address.city ?? '').toLowerCase();
-    const state = (address.state ?? '').toLowerCase();
-    const refined = normal.filter(z => (z.city && z.city.toLowerCase() === city) || (z.province && z.province.toLowerCase() === state));
-    matching = [...(refined.length > 0 ? refined : normal), ...special];
+    // Same rule as the server: a city (or province) rate is for that city only, never a fallback for other places.
+    const covering = normal.filter(z => zoneCoversPlace(z, address));
+    const refined = covering.filter(z => z.city || z.province);
+    matching = [...(refined.length > 0 ? refined : covering), ...special];
   } else {
     matching = inCountry;
   }

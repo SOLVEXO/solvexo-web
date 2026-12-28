@@ -234,8 +234,8 @@ export interface LiveShippingRate {
   estimatedDays: number | null;
 }
 
-export function apiGetLiveShippingRates(storeId: string) {
+export function apiGetLiveShippingRates(storeId: string, addressId?: string | null) {
   return client.get<never, { success: boolean; data: LiveShippingRate[] | null }>(
-    `${ENDPOINTS.CHECKOUT.LIVE_SHIPPING_RATES}?storeId=${storeId}`,
+    `${ENDPOINTS.CHECKOUT.LIVE_SHIPPING_RATES}?storeId=${storeId}${addressId ? `&addressId=${addressId}` : ''}`,
   );
 }

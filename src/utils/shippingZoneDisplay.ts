@@ -41,6 +41,12 @@ export function zoneMatchesAddress(
   return sameCountry(z.country, addr.country ?? '');
 }
 
+/** A narrowed shipping zone covers only its city, or (without a city) its province. Mirrors the server check. */
+export function zoneCoversPlace(z: Pick<ShippingZone, 'city' | 'province'>, addr: { city?: string | null; state?: string | null }): boolean {
+  if (norm(z.city)) return norm(addr.city) === norm(z.city);
+  return !norm(z.province) || !norm(addr.state) || norm(addr.state) === norm(z.province);
+}
+
 /** Buyer-facing option label: custom name first, then pickup / area / city. */
 export function zoneLabel(z: ShippingZone): string {
   if (z.name) return z.name;
