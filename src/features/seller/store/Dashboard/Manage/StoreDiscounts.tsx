@@ -1,5 +1,6 @@
 import { inStoreZone } from '@/utils/storeTimeZone';
 import { DiscountCodes } from './DiscountCodes';
+import { CouponTargetField } from './CouponTargetField';
 import { DiscountSummary, useDiscountPerformance, usePerfColumns, type PerfRange } from './DiscountPerformance';
 import { QuantityOffersPanel } from '@/features/seller/store/Dashboard/StoreSection/products/StoreQuantityOffers';
 import { formatMoney, markAmount } from '@/utils/currency';
@@ -77,6 +78,7 @@ function formatTarget(d: AutomaticDiscount, categoryNames: Record<string, string
     if (names.length === 0) return `${d.categoryIds.length} categor${d.categoryIds.length === 1 ? 'y' : 'ies'}`;
     return names.length <= 2 ? names.join(', ') : `${names.slice(0, 2).join(', ')} +${names.length - 2}`;
   }
+  if (d.target === 'collections') return `${d.collectionIds?.length ?? 0} collection${d.collectionIds?.length === 1 ? '' : 's'}`;
   return `${d.productIds.length} product${d.productIds.length === 1 ? '' : 's'}`;
 }
 
@@ -101,6 +103,7 @@ function DiscountFormModal({
   const [target, setTarget] = useState<DiscountTarget>(initial?.target ?? 'store');
   const [categoryIds, setCategoryIds] = useState<string[]>(initial?.categoryIds ?? []);
   const [productIds, setProductIds] = useState<string[]>(initial?.productIds ?? []);
+  const [collectionIds, setCollectionIds] = useState<string[]>(initial?.collectionIds ?? []);
   const [productSearch, setProductSearch] = useState('');
   const [productResults, setProductResults] = useState<PublicStoreProduct[]>([]);
   const [pickedProducts, setPickedProducts] = useState<Map<string, string>>(
@@ -161,6 +164,7 @@ function DiscountFormModal({
     if (!name.trim()) return 'Name is required.';
     if (target === 'category' && categoryIds.length === 0) return 'Select at least one category.';
     if (target === 'products' && productIds.length === 0) return 'Select at least one product.';
+    if (target === 'collections' && collectionIds.length === 0) return 'Select at least one collection.';
     if (discountType === 'bogo' && (!buyQuantity || !getQuantity)) return 'Buy and get quantities are required for Buy X Get Y.';
     if (discountType === 'percentage' && discountValue > 100) return 'Percentage discount cannot exceed 100.';
     if (discountType === 'free_shipping' && target !== 'store') return 'Free shipping discounts must target the whole store.';
@@ -182,6 +186,7 @@ function DiscountFormModal({
         : {}),
       ...(target === 'category' ? { categoryIds } : {}),
       ...(target === 'products' ? { productIds } : {}),
+      ...(target === 'collections' ? { collectionIds } : {}),
       ...(minOrderAmount ? { minOrderAmount: Number(minOrderAmount) } : {}),
       customerSegmentId,
       combinesWithCoupons,
@@ -272,6 +277,7 @@ function DiscountFormModal({
           <option value="store">Entire store</option>
           <option value="category">Specific categories</option>
           <option value="products">Specific products</option>
+          <option value="collections">Specific collections</option>
         </Select>
       </Field>
 
@@ -317,6 +323,8 @@ function DiscountFormModal({
           </div>
         </Field>
       )}
+
+      {target === 'collections' && <CouponTargetField storeId={storeId} kind="collections" ids={collectionIds} onChange={setCollectionIds} />}
 
       <SegmentSelect storeId={storeId} value={customerSegmentId} onChange={setCustomerSegmentId} label="Customer eligibility" />
 

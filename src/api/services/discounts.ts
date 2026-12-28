@@ -4,7 +4,7 @@ import { ENDPOINTS } from '../endpoints';
 interface ApiResponse<T> { success: boolean; message?: string; data: T }
 
 export type DiscountType = 'percentage' | 'fixed' | 'bogo' | 'free_shipping';
-export type DiscountTarget = 'store' | 'category' | 'products';
+export type DiscountTarget = 'store' | 'category' | 'products' | 'collections';
 
 export interface AutomaticDiscount {
   _id: string;
@@ -21,6 +21,7 @@ export interface AutomaticDiscount {
   currency: string | null;
   target: DiscountTarget;
   categoryIds: string[];
+  collectionIds?: string[];
   productIds: string[];
   minOrderAmount: number | null;
   /** Saved customer segment: only its members get this discount (null = everyone). */
@@ -42,6 +43,7 @@ export interface CreateDiscountPayload {
   getDiscountPercent?: number;
   target: DiscountTarget;
   categoryIds?: string[];
+  collectionIds?: string[];
   productIds?: string[];
   minOrderAmount?: number;
   customerSegmentId?: string | null;
