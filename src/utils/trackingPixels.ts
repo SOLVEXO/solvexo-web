@@ -155,11 +155,28 @@ function captureTtclid(): void {
 function injectFacebookPixel(pixelId: string): void {
   if (document.getElementById('solvexo-fb-pixel')) return;
 
-  window.fbq = window.fbq || function fbqStub(...args: unknown[]) {
-    (fbqStub as unknown as { callQueue: unknown[][] }).callQueue = (fbqStub as unknown as { callQueue: unknown[][] }).callQueue || [];
-    (fbqStub as unknown as { callQueue: unknown[][] }).callQueue.push(args);
-  };
-  window._fbq = window._fbq || window.fbq;
+  // Meta's official base code: fbevents.js drains `queue` when it loads and then
+  // takes over through `callMethod`. Any other property name is never read, so
+  // every event would stay unsent.
+  if (!window.fbq) {
+    type FbqStub = ((...args: unknown[]) => void) & {
+      callMethod?: (...args: unknown[]) => void;
+      queue: unknown[][];
+      push: unknown;
+      loaded: boolean;
+      version: string;
+    };
+    const stub = function fbq(...args: unknown[]) {
+      if (stub.callMethod) stub.callMethod(...args);
+      else stub.queue.push(args);
+    } as FbqStub;
+    stub.push = stub;
+    stub.loaded = true;
+    stub.version = '2.0';
+    stub.queue = [];
+    window.fbq = stub;
+    window._fbq = window._fbq || stub;
+  }
 
   const script = document.createElement('script');
   script.id = 'solvexo-fb-pixel';
