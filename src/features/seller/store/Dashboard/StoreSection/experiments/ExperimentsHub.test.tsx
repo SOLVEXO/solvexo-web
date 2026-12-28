@@ -43,7 +43,7 @@ describe('ExperimentsHub', () => {
     allowManage = false;
     render(<ExperimentsHub />);
     await screen.findByText('Hero heading');
-    for (const n of [/new experiment/i, 'Start', 'Delete', 'Edit']) expect(screen.queryByRole('button', { name: n })).toBeNull();
+    for (const n of [/new rollout/i, 'Start', 'Delete', 'Edit']) expect(screen.queryByRole('button', { name: n })).toBeNull();
   });
 
   it('results show both versions and the plain-language verdict', async () => {
@@ -54,14 +54,14 @@ describe('ExperimentsHub', () => {
     expect(screen.getByText(/60 orders · 15%/)).toBeTruthy();
   });
 
-  it('stopping asks first; a stopped test can pick a winner', async () => {
+  it('ending asks to roll back or apply; an ended test can pick a winner', async () => {
     post.mockResolvedValue({});
     list = [exp({ status: 'running' })];
     const { unmount } = render(<ExperimentsHub />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'End' }));
     expect(post).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    await waitFor(() => expect(post.mock.calls[0][0]).toBe('/api/experiments/s1/x1/stop'));
+    fireEvent.click(screen.getByRole('button', { name: 'Roll back changes' }));
+    await waitFor(() => expect(post.mock.calls[0]).toEqual(['/api/experiments/s1/x1/stop', { apply: false }]));
     unmount();
     list = [exp({ status: 'stopped' })];
     render(<ExperimentsHub />);
@@ -74,7 +74,7 @@ describe('ExperimentsHub', () => {
     post.mockResolvedValue({});
     render(<ExperimentsHub />);
     await screen.findByText('Hero heading');
-    fireEvent.click(screen.getByRole('button', { name: /new experiment/i }));
+    fireEvent.click(screen.getByRole('button', { name: /new rollout/i }));
     fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Heading test' } });
     await screen.findByText('Choose a page');
     chooseValue(dropdown('Choose a page'), 'p1');
@@ -85,7 +85,7 @@ describe('ExperimentsHub', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(post).toHaveBeenCalled());
     expect(post.mock.calls[0][0]).toBe('/api/experiments/s1');
-    expect(post.mock.calls[0][1]).toMatchObject({ name: 'Heading test', kind: 'section', sectionId: SEC, trafficPercent: 100, splitB: 50, overrides: { heading: 'Big sale' } });
+    expect(post.mock.calls[0][1]).toMatchObject({ name: 'Heading test', kind: 'section', sectionId: SEC, rolloutType: 'launch', trafficPercent: 100, overrides: { heading: 'Big sale' } });
   });
 
   it('shows a retry when loading fails', async () => {

@@ -5,7 +5,7 @@ import {
   Settings, ClipboardList, Megaphone, Star, Search, Wallet, Inbox,
   Truck, MessageSquare, FolderTree, Undo2, AlertTriangle, Layers, Image as ImageIcon, FileText,
   LayoutGrid, Newspaper, Paintbrush, Palette, Percent, Gift, Smartphone, ListTree,
-  Store, TrendingUp, Landmark, LifeBuoy, Languages, Boxes, CalendarClock,
+  Store, TrendingUp, Landmark, LifeBuoy, Languages, Boxes, CalendarClock, FlaskConical, Globe,
 } from 'lucide-react';
 import type { AppRole } from '@/api/services/auth';
 import type { EntitlementsSummary } from '@/api/services/platformPlans';
@@ -99,7 +99,8 @@ const RAW_NAV: { group: string; items: NavItem[]; collapsible?: boolean; groupIc
       { id: 'pos', Icon: Store, label: 'POS', path: 'pos', requiredPermission: 'pos.view', requiredEntitlement: 'posAllowed' },
       { id: 'subscriptions', Icon: Package, label: 'Subscriptions', path: 'subscriptions', requiredPermission: ['product_subscriptions.view', 'product_subscriptions.manage'] },
       { id: 'checkout-rules', Icon: Package, label: 'Checkout rules', path: 'checkout-rules', requiredPermission: ['checkout_rules.view', 'checkout_rules.manage'] },
-      { id: 'experiments', Icon: Package, label: 'Experiments', path: 'experiments', requiredPermission: ['experiments.view', 'experiments.manage'] },
+      { id: 'markets', Icon: Globe, label: 'Markets', path: 'settings/markets', requiredPermission: 'settings.general.manage' },
+      { id: 'rollouts', Icon: FlaskConical, label: 'Rollouts', path: 'rollouts', requiredPermission: ['experiments.view', 'experiments.manage'] },
       { id: 'creatives', Icon: Package, label: 'Social creatives', path: 'creatives', requiredPermission: 'marketing.manage' },
       { id: 'cod-protection', Icon: Package, label: 'COD protection', path: 'cod-protection', requiredPermission: 'settings.payments.manage' },
       { id: 'messaging', Icon: Package, label: 'WhatsApp & SMS', path: 'messaging', requiredPermission: 'marketing.manage' },
@@ -298,7 +299,8 @@ const LAYOUT: { group: string; ids: string[]; collapsible?: boolean; groupIcon?:
   { group: 'Growth', collapsible: true, groupIcon: TrendingUp, ids: ['growth', 'marketing', 'messaging', 'creatives', 'seo'] },
   { group: 'Discounts', ids: ['discounts'] },
   // Online Store = everything that builds and tunes the storefront; Sales channels = other places the products are sold (feeds, app).
-  { group: 'Online Store', collapsible: true, groupIcon: Store, ids: ['online-store-themes', 'online-store-popups', 'online-store-pages', 'online-store-menus', 'online-store-blog', 'online-store-files', 'online-store-translations', 'search-settings', 'experiments'] },
+  { group: 'Online Store', collapsible: true, groupIcon: Store, ids: ['online-store-themes', 'online-store-popups', 'online-store-pages', 'online-store-menus', 'online-store-blog', 'online-store-files', 'online-store-translations', 'search-settings'] },
+  { group: 'Markets', collapsible: true, groupIcon: Globe, ids: ['markets', 'rollouts'] },
   { group: 'Sales channels', ids: ['sales-channels', 'pos'] },
   { group: 'Apps', ids: ['apps'] },
   { group: 'Finance', ids: ['finance', 'accounting'] },

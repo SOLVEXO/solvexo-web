@@ -27,7 +27,7 @@ const DEFAULT_LIMITS: PlatformPlanLimits = {
   maxActiveStoreBanners: -1, maxActivePromotions: -1,
   calculatedShippingRatesAllowed: false, maxMarkets: 3,
   b2bWholesaleAllowed: false, maxB2BCatalogs: 1, monthlyEmailSends: 2000,
-  digitalMembershipsAllowed: false, digitalLicensesAllowed: false, digitalCoursesAllowed: false,
+  digitalMembershipsAllowed: false, digitalLicensesAllowed: false, digitalCoursesAllowed: false, rolloutExperimentsAllowed: false,
   posAllowed: false,
 };
 
@@ -73,6 +73,7 @@ const BOOL_FLAGS: { key: BooleanKeys<PlatformPlanLimits>; label: string; soon?: 
   { key: 'digitalMembershipsAllowed', label: 'Memberships' },
   { key: 'digitalLicensesAllowed', label: 'License keys' },
   { key: 'digitalCoursesAllowed', label: 'Courses' },
+  { key: 'rolloutExperimentsAllowed', label: 'A/B experiments (Rollouts)' },
   // Gated in the seller dashboard (Developers page), so a plan can honestly sell it.
   { key: 'apiWebhooksAllowed', label: 'Webhooks & API' },
   // POS is part of the plan (no separate POS purchase): gated in the web back office and on every POS route.

@@ -19,6 +19,7 @@ export interface PlatformPlanLimits {
   maxMarkets?: number;
   /** Courses (Digital hub). Older API versions omit it. */
   digitalCoursesAllowed?: boolean;
+  rolloutExperimentsAllowed?: boolean;
   /** Point of sale (POS app + the POS back office on the web): Grow and up. Older API versions omit it. */
   posAllowed?: boolean;
   /** B2B catalogs the store can publish. -1 = unlimited. */
@@ -119,6 +120,7 @@ export interface EntitlementsSummary {
   monthlyEmailSends?: number;
   /** Boolean features arrive as `{ allowed, requiredPlan }`, e.g. `digitalCoursesAllowed`. */
   digitalCoursesAllowed?: { allowed: boolean; requiredPlan: string | null };
+  rolloutExperimentsAllowed?: { allowed: boolean; requiredPlan: string | null };
   posAllowed?: { allowed: boolean; requiredPlan: string | null };
   aiCredits: { monthlyAllowance: number; balance: number };
   transactionFeeRate: number;
