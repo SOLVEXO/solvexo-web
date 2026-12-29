@@ -45,6 +45,11 @@ export function CollectionFormModal({ storeId, collection, onClose, onSaved }: {
   const [categoryLabel, setCategoryLabel] = useState<string>('');
   const [tags, setTags] = useState<string>((collection?.rules?.tags ?? []).join(', '));
   const [matchType, setMatchType] = useState<'all' | 'any'>(collection?.rules?.matchType ?? 'any');
+  const [vendor, setVendor] = useState(collection?.rules?.vendor ?? '');
+  const [productType, setProductType] = useState(collection?.rules?.productType ?? '');
+  const [priceMin, setPriceMin] = useState(collection?.rules?.priceMin != null ? String(collection.rules.priceMin) : '');
+  const [priceMax, setPriceMax] = useState(collection?.rules?.priceMax != null ? String(collection.rules.priceMax) : '');
+  const [inStock, setInStock] = useState(collection?.rules?.inStock === true);
   const [templateKey, setTemplateKey] = useState(collection?.templateKey ?? 'default');
   const [titleContains, setTitleContains] = useState(collection?.rules?.titleContains ?? '');
   const [defaultSort, setDefaultSort] = useState<CollectionSort>(collection?.defaultSort ?? 'manual');
@@ -78,6 +83,8 @@ export function CollectionFormModal({ storeId, collection, onClose, onSaved }: {
 
   const handleSave = async () => {
     if (!name.trim()) { setError('Name is required.'); return; }
+    const bound = (v: string) => (v.trim() === '' ? null : Math.max(0, Number(v)));
+    if (type === 'automatic' && bound(priceMin) != null && bound(priceMax) != null && bound(priceMin)! > bound(priceMax)!) { setError('The lowest price is above the highest price.'); return; }
     setError('');
     setSaving(true);
     try {
@@ -95,6 +102,11 @@ export function CollectionFormModal({ storeId, collection, onClose, onSaved }: {
           tags: tags.split(',').map(t => t.trim()).filter(Boolean),
           matchType,
           titleContains: titleContains.trim() || null,
+          vendor: vendor.trim() || null,
+          productType: productType.trim() || null,
+          priceMin: bound(priceMin),
+          priceMax: bound(priceMax),
+          inStock,
         } : undefined,
         status,
       };
@@ -206,8 +218,33 @@ export function CollectionFormModal({ storeId, collection, onClose, onSaved }: {
                 <label className="text-[12px] font-medium text-charcoal block mb-1.5">Title contains (optional)</label>
                 <input value={titleContains} onChange={e => setTitleContains(e.target.value)} placeholder="e.g. abaya" maxLength={60}
                   className="w-full px-3 py-2 text-[13px] border border-bone rounded-lg outline-none text-charcoal bg-white focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange" />
-                <p className="mt-1 text-[11px] text-slate">An automatic collection lists up to 250 products. With no category, tag or title rule it lists everything.</p>
+                <p className="mt-1 text-[11px] text-slate">An automatic collection lists up to 250 products. With no condition at all it lists everything.</p>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-[12px] font-medium text-charcoal block mb-1.5">Vendor (optional)</label>
+                <input value={vendor} onChange={e => setVendor(e.target.value)} aria-label="Vendor" placeholder="e.g. Nike" maxLength={120}
+                  className="w-full px-3 py-2 text-[13px] border border-bone rounded-lg outline-none text-charcoal bg-white focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange" />
+              </div>
+              <div>
+                <label className="text-[12px] font-medium text-charcoal block mb-1.5">Product type (optional)</label>
+                <input value={productType} onChange={e => setProductType(e.target.value)} aria-label="Product type" placeholder="e.g. Shirts" maxLength={120}
+                  className="w-full px-3 py-2 text-[13px] border border-bone rounded-lg outline-none text-charcoal bg-white focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange" />
+              </div>
+              </div>
+              <div>
+                <label className="text-[12px] font-medium text-charcoal block mb-1.5">Price (optional)</label>
+                <div className="grid grid-cols-2 gap-3">
+                  <input type="number" min={0} step="any" value={priceMin} onChange={e => setPriceMin(e.target.value)} placeholder="From" aria-label="Price from"
+                    className="w-full px-3 py-2 text-[13px] border border-bone rounded-lg outline-none text-charcoal bg-white focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange" />
+                  <input type="number" min={0} step="any" value={priceMax} onChange={e => setPriceMax(e.target.value)} placeholder="Up to" aria-label="Price up to"
+                    className="w-full px-3 py-2 text-[13px] border border-bone rounded-lg outline-none text-charcoal bg-white focus:ring-2 focus:ring-brand-orange/40 focus:border-brand-orange" />
+                </div>
+              </div>
+              <label className="flex items-center gap-2 text-[12.5px] text-charcoal cursor-pointer">
+                <input type="checkbox" checked={inStock} onChange={e => setInStock(e.target.checked)} />
+                Only products that are in stock
+              </label>
               <div>
                 <label className="text-[12px] font-medium text-charcoal block mb-1.5">Match</label>
                 <div className="flex gap-2">

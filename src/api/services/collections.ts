@@ -27,6 +27,11 @@ export interface CollectionRules {
   matchType: 'all' | 'any';
   /** Only products whose title contains this text. */
   titleContains?: string | null;
+  vendor?: string | null;
+  productType?: string | null;
+  priceMin?: number | null;
+  priceMax?: number | null;
+  inStock?: boolean;
 }
 
 export const COLLECTION_SORT_OPTIONS = [
