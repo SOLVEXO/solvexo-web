@@ -4,7 +4,6 @@ import { Outlet } from 'react-router-dom';
 import { useStoreFonts } from '@/utils/customFonts';
 import { useLocation } from 'react-router-dom';
 import { SkeletonBox } from '@/components/comman/ui/SkeletonBox';
-import { Store } from 'lucide-react';
 import { apiGetPublicStore, apiGetStorefrontBootstrap, apiResolveStoreByDomain, type PublicStoreData } from '@/api/services/store';
 import { seedDedupedGet } from '@/utils/dedupedGet';
 import { putSsr } from '@/utils/ssrData';
@@ -18,6 +17,10 @@ import { BOOT_HAS_PREFIX, BOOT_LOCALE, DEFAULT_LOCALE, activateLanguage, applyUi
 import { apiGetPublicTextStrings } from '@/api/services/storeTextTranslations';
 import { indexTextStrings, localizeStoreText, localizeThemeText, type TextStrings } from '@/utils/storeText';
 import { StoreTextCtx } from './storeTextContext';
+import { ErrorBoundary } from '@/components/comman/ErrorBoundary';
+import { StoreCrashScreen } from './errors/StoreCrashScreen';
+import { StoreMissingScreen } from './errors/StoreMissingScreen';
+import { GatePageSections } from './errors/GatePageSections';
 import { setActiveStoreText } from '@/utils/activeStoreText';
 import { StorefrontProvider, resolveStorefrontCfg, resolveStorefrontLink, type StorefrontContextValue } from './StorefrontContext';
 import { NEW_THEME_REGISTRY, DEFAULT_THEME_ID, prefetchLikelyStorefrontPages } from '@/features/storefront-themes/registry';
@@ -43,6 +46,7 @@ import { setCurrentStorefrontStoreId, setStorefrontGuestCheckout, getStorefrontT
 import { PublishedLiquidStorefront } from './PublishedLiquidStorefront';
 import { useAuthGate } from '@/contexts/AuthGateContext';
 import { ReferralWatcher } from '../storefront-themes/core/loyalty/ReferralWatcher';
+import { RewardsButton } from '../storefront-themes/core/loyalty/RewardsButton';
 import { isLiquidStorefrontRoute } from './liquidStorefrontRouting';
 import { readBootSnapshot, writeBootSnapshot, clearBootSnapshot } from '@/utils/storefrontBootCache';
 import { preloadThemeShell } from '@/features/storefront-themes/preloadThemeShell';
@@ -428,22 +432,7 @@ export function StorefrontLayout() {
   }
 
   if (error || !store || !contextValue) {
-    // No "Back to Marketplace" link — the marketplace is being retired as a
-    // buyer-facing surface entirely (standalone stores only), so a broken
-    // storefront domain has nowhere marketplace-shaped to send anyone back to.
-    return (
-      <div className="min-h-screen bg-cream flex flex-col items-center justify-center gap-4">
-        <Store size={48} className="text-bone" />
-        {unavailable ? (
-          <>
-            <p className="text-[15px] text-slate text-center px-6">We can't load this store right now. Please try again in a moment.</p>
-            <button type="button" onClick={() => window.location.reload()} className="h-9 px-4 rounded-lg border border-bone bg-white text-[13px] font-semibold text-carbon cursor-pointer hover:bg-fog">Try again</button>
-          </>
-        ) : (
-          <p className="text-[15px] text-slate">{slug ? 'Store not found' : "This domain isn't connected to a store yet"}</p>
-        )}
-      </div>
-    );
+    return <StoreMissingScreen unavailable={unavailable} knownAddress={!!slug} />;
   }
 
   // Every store now renders through a genuinely independent theme (see
@@ -478,6 +467,7 @@ export function StorefrontLayout() {
             apiGetPublicStoreTheme(store.storeId).then(r => setTheme(r.data)).catch(() => setError('Store not found'));
           }}
         />
+        <GatePageSections storeId={store.storeId} themeId={themeId && NEW_THEME_REGISTRY[themeId] ? themeId : DEFAULT_THEME_ID} />
        </StorefrontMarketProvider>
       </StorefrontProvider></StoreTextCtx.Provider>
     );
@@ -495,10 +485,14 @@ export function StorefrontLayout() {
           {theme?.sourcePackageVersion != null && liquidRoute
             ? <PublishedLiquidStorefront key={`${store.storeId}:${theme.sourcePackageVersion}`} storeId={store.storeId} />
             // A theme loaded on demand (Tech, Ledup) has a lazy Layout: show that theme's own skeleton while its chunk arrives.
-            : <Suspense fallback={<SsrSnapshot fallback={BootSkeleton ? <BootSkeleton theme={theme} /> : <div style={{ minHeight: '100vh' }} aria-busy="true" />} />}><Layout><Outlet /></Layout></Suspense>}
+            : <Suspense fallback={<SsrSnapshot fallback={BootSkeleton ? <BootSkeleton theme={theme} /> : <div style={{ minHeight: '100vh' }} aria-busy="true" />} />}><Layout>
+                {/* A broken page is replaced inside the theme: its header and footer keep working. */}
+                <ErrorBoundary resetKey={location.pathname} fallback={retry => <StoreCrashScreen onRetry={retry} />}><Outlet /></ErrorBoundary>
+              </Layout></Suspense>}
           <style>{globalTypographyCss((theme?.theme as { themeSettings?: Record<string, unknown> } | undefined)?.themeSettings)}</style>
           <HeaderExtras shadow={theme?.header?.headerShadow} line={theme?.header?.dividerColor} pad={theme?.header?.headerPadPx} padMobile={theme?.header?.headerPadPxMobile} bgMobile={theme?.header?.headerBgMobile} />
           <ReferralWatcher storeId={store.storeId} />
+          <RewardsButton storeId={store.storeId} color={cfg.primaryColor} radius={cfg.buttonRadiusPx} />
           {impl.AuthGateModal && <ThemedAuthGateHost Gate={impl.AuthGateModal} />}
           {store.floatingContact?.enabled && (
             <FloatingContactBar config={store.floatingContact} brandColor={cfg.primaryColor} font={cfg.font} radius={cfg.buttonRadiusPx} />

@@ -21,6 +21,8 @@ interface ErrorBoundaryProps {
   sectionClassName?: string;
   /** Set for a boundary around the page area of a dashboard: the screen fills that area and the sidebar stays usable. */
   inline?: boolean;
+  /** A caller's own screen (the storefront draws one in the store's colours). Wins over the screens here. */
+  fallback?: (retry: () => void) => ReactNode;
 }
 
 interface ErrorBoundaryState {
@@ -77,6 +79,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render() {
     if (!this.state.error) return this.props.children;
+
+    if (this.props.fallback && !isRecovering()) return this.props.fallback(this.handleReset);
 
     // A merchant's own store never shows Solvexo's branded screens to its shoppers.
     const onStore = !!(getStoreSlugFromHost() || isCustomDomainCandidate());
