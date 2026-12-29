@@ -8,6 +8,9 @@ export interface QuestionTokens { ink: string; inkMuted: string; border: string;
 /** "Questions & answers" on a product page: answered questions, and a form to ask a new one (it shows once the seller answers). */
 export function ProductQuestions({ storeId, productId, settings, tokens: t, preview = false }: { storeId: string; productId: string; settings: Record<string, unknown>; tokens: QuestionTokens; /** Editor preview: looks and reads the same, but nothing is sent. */ preview?: boolean }) {
   const [items, setItems] = useState<PublicQuestion[] | null>(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', question: '', website: '' });
   const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState('');
@@ -20,9 +23,20 @@ export function ProductQuestions({ storeId, productId, settings, tokens: t, prev
 
   useEffect(() => {
     let off = false;
-    apiGetPublicQuestions(storeId, productId).then(r => { if (!off) setItems(r?.items ?? []); }).catch(() => { if (!off) setItems([]); });
+    apiGetPublicQuestions(storeId, productId).then(r => { if (!off) { setItems(r?.items ?? []); setHasMore(!!r?.hasMore); setPage(1); } }).catch(() => { if (!off) setItems([]); });
     return () => { off = true; };
   }, [storeId, productId]);
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const r = await apiGetPublicQuestions(storeId, productId, page + 1);
+      // A newly answered question can shift rows between pages: never list one twice.
+      setItems(prev => [...(prev ?? []), ...(r?.items ?? []).filter(q => !(prev ?? []).some(p => p.id === q.id))]);
+      setHasMore(!!r?.hasMore);
+      setPage(page + 1);
+    } catch { /* the button stays, so it can be pressed again */ } finally { setLoadingMore(false); }
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -56,6 +70,11 @@ export function ProductQuestions({ storeId, productId, settings, tokens: t, prev
             </li>
           ))}
         </ul>
+      )}
+      {hasMore && (
+        <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="mb-6 cursor-pointer bg-transparent px-4 py-2 text-sm font-medium" style={{ border: `1px solid ${t.border}`, borderRadius: t.radius, color: 'inherit' }}>
+          {loadingMore ? ts('common.loading', 'Loading…') : ts('blog.loadMore', 'Load more')}
+        </button>
       )}
       {showForm && (status === 'done'
         ? <p role="status" className="m-0 text-sm" style={{ color: t.ink }}>{ts('product.qaThanks', 'Thanks! Your question was sent. It will appear here once the seller answers.')}</p>

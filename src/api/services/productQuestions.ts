@@ -10,8 +10,8 @@ export interface SellerQuestion {
 export interface SellerQuestionList { items: SellerQuestion[]; pagination: { page: number; limit: number; total: number; totalPages: number }; pending: number }
 
 /** Storefront (no login): answered questions of a product. */
-export const apiGetPublicQuestions = (storeId: string, productId: string) =>
-  client.get<never, { items: PublicQuestion[] }>(`/api/public/product-questions/${encodeURIComponent(storeId)}/${encodeURIComponent(productId)}`);
+export const apiGetPublicQuestions = (storeId: string, productId: string, page = 1) =>
+  client.get<never, { items: PublicQuestion[]; hasMore?: boolean }>(`/api/public/product-questions/${encodeURIComponent(storeId)}/${encodeURIComponent(productId)}`, { params: page > 1 ? { page } : undefined });
 
 export const apiAskQuestion = (storeId: string, productId: string, body: { name: string; email?: string; question: string; website?: string }) =>
   client.post<never, { ok: boolean; message: string }>(`/api/public/product-questions/${encodeURIComponent(storeId)}/${encodeURIComponent(productId)}`, body);
