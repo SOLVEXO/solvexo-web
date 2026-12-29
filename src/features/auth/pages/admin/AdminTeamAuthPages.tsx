@@ -1,9 +1,10 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { CheckCircle2, AlertTriangle, UserPlus, KeyRound } from 'lucide-react';
+import { CheckCircle2, UserPlus, KeyRound } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { PasswordField } from '@/components/comman/ui/PasswordField';
 import { AuthSplitLayout } from '@/features/auth/components/AuthSplitLayout';
+import { StatusScreen } from '@/components/comman/status/StatusScreen';
 import { apiGetAdminInvite, apiAcceptAdminInvite, apiAdminForgotPassword, apiAdminResetPassword } from '@/api/services/adminTeam';
 
 const INPUT = 'w-full border border-bone rounded-[8px] px-3 py-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-brand-orange/40';
@@ -69,10 +70,13 @@ export function AdminAcceptInvitePage() {
   if (loading) return <div className="min-h-screen flex items-center justify-center text-[13px] text-slate">Loading invite…</div>;
   if (!invite) {
     return (
-      <Shell icon={<AlertTriangle size={18} className="text-error" />} title="Invite not available">
-        <p className="text-[13px] text-charcoal">{error || 'This invite link is no longer valid.'}</p>
-        <Link to="/admin/login" className="text-center text-[12.5px] text-brand-orange hover:underline">Go to sign in</Link>
-      </Shell>
+      <StatusScreen
+        kind="expiredLink"
+        title="This invite isn’t available"
+        message="It may have expired or already been used. Ask a Super Admin to send you a new one."
+        primary={{ label: 'Go to sign in', onClick: () => navigate('/admin/login') }}
+        links={[]}
+      />
     );
   }
 
@@ -164,6 +168,19 @@ export function AdminResetPasswordPage() {
       setTimeout(() => navigate('/admin/login'), 1800);
     } catch (err) { setError(msg(err, 'This reset link is invalid or has expired.')); } finally { setSaving(false); }
   };
+
+  if (/reset link is invalid|invalid or has expired/i.test(error)) {
+    return (
+      <StatusScreen
+        kind="expiredLink"
+        title="This reset link no longer works"
+        message="It may have expired or already been used. Ask for a new one from the forgot password page."
+        primary={{ label: 'Get a new link', onClick: () => navigate('/admin/forgot-password') }}
+        secondary={{ label: 'Go to sign in', onClick: () => navigate('/admin/login') }}
+        links={[]}
+      />
+    );
+  }
 
   return (
     <Shell icon={<KeyRound size={18} className="text-brand-orange" />} title="Choose a new password">

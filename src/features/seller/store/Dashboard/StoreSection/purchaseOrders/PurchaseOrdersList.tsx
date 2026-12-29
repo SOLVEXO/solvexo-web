@@ -1,4 +1,5 @@
 import { inStoreZone } from '@/utils/storeTimeZone';
+import { CardError } from '@/components/comman/status/CardError';
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Truck, Plus, Search } from 'lucide-react';
@@ -30,13 +31,16 @@ export default function PurchaseOrdersList({ embedded = false }: { embedded?: bo
   const [items, setItems] = useState<PurchaseOrder[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [statusFilter, setStatusFilter] = useState<PurchaseOrderStatus | ''>('');
   const [search, setSearch] = useState('');
 
   const load = useCallback(() => {
     setLoading(true);
+    setFailed(false);
     apiListPurchaseOrders(storeId, { status: statusFilter || undefined, search: search || undefined, limit: 50 })
       .then(res => { setItems(res.data.items); setCounts(res.data.counts); })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, [storeId, statusFilter, search]);
 
@@ -98,6 +102,8 @@ export default function PurchaseOrdersList({ embedded = false }: { embedded?: bo
 
         {loading ? (
           <div className="flex flex-col gap-2">{Array.from({ length: 5 }).map((_, i) => <SkeletonBox key={i} height={56} rounded="10px" />)}</div>
+        ) : failed ? (
+          <CardError what="Purchase orders" onRetry={load} />
         ) : items.length === 0 ? (
           <EmptyState
             icon={<Truck size={28} className="text-brand-orange opacity-55" />}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CardError } from '@/components/comman/status/CardError';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Truck } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
@@ -18,10 +19,12 @@ export default function ReorderSuggestions({ embedded = false }: { embedded?: bo
   const navigate = useNavigate();
   const [groups, setGroups] = useState<ReorderSuggestionGroup[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    apiGetReorderSuggestions(storeId).then(res => setGroups(res.data.groups)).finally(() => setLoading(false));
-  }, [storeId]);
+    apiGetReorderSuggestions(storeId).then(res => setGroups(res.data.groups)).catch(() => setFailed(true)).finally(() => setLoading(false));
+  }, [storeId, attempt]);
 
   const createPoForGroup = (group: ReorderSuggestionGroup) => {
     navigate(`/store/${storeId}/purchase-orders/new`, {
@@ -47,6 +50,8 @@ export default function ReorderSuggestions({ embedded = false }: { embedded?: bo
       <div className={embedded ? 'px-4 lg:px-7 pt-4 pb-8 flex flex-col gap-4' : 'px-4 lg:px-7 pt-5 pb-8 flex flex-col gap-4'}>
         {loading ? (
           <div className="flex flex-col gap-2">{Array.from({ length: 3 }).map((_, i) => <SkeletonBox key={i} height={100} rounded="10px" />)}</div>
+        ) : failed ? (
+          <CardError what="Reorder suggestions" onRetry={() => { setFailed(false); setLoading(true); setAttempt(n => n + 1); }} />
         ) : groups.length === 0 ? (
           <EmptyState
             icon={<Truck size={28} className="text-brand-orange opacity-55" />}

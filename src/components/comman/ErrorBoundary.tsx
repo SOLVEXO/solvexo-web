@@ -1,7 +1,9 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { AlertTriangle, RotateCw } from 'lucide-react';
-import { Button } from '@/components/comman/ui/Button';
+import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { isChunkLoadError, isRecovering, recoverFromChunkError } from '@/utils/chunkRecovery';
+import { getStoreSlugFromHost, isCustomDomainCandidate } from '@/utils/storefrontUrl';
+import { StatusScreen } from './status/StatusScreen';
+import { CardError } from './status/CardError';
+import { homePath } from './status/statusLinks';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -12,15 +14,38 @@ interface ErrorBoundaryProps {
    *  persistent inside it, e.g. a dashboard's sidebar layout) on every
    *  single navigation, error or not. No effect while there's no error. */
   resetKey?: unknown;
-  /** Set for a boundary around ONE section of a page (e.g. a settings tab): the fallback is a compact card naming that
-   *  section and its error, so the rest of the page keeps working instead of the whole screen going blank. */
+  /** Set for a boundary around ONE section of a page (a card, a settings tab): the fallback is a compact row naming that
+   *  section with a retry, so the rest of the page keeps working instead of the whole screen going blank. */
   section?: string;
   /** Classes for the section fallback card; defaults to the page-section margin. */
   sectionClassName?: string;
+  /** Set for a boundary around the page area of a dashboard: the screen fills that area and the sidebar stays usable. */
+  inline?: boolean;
 }
 
 interface ErrorBoundaryState {
   error: Error | null;
+}
+
+/** What a broken page shows on the platform. Offline gets its own screen and comes back by itself. */
+function CrashScreen({ variant, onRetry }: { variant: 'full' | 'inline'; onRetry: () => void }) {
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+
+  useEffect(() => {
+    if (!offline) return;
+    window.addEventListener('online', onRetry);
+    return () => window.removeEventListener('online', onRetry);
+  }, [offline, onRetry]);
+
+  const home = homePath(window.location.pathname);
+  return (
+    <StatusScreen
+      kind={offline ? 'offline' : 'crash'}
+      variant={variant}
+      primary={{ label: 'Try again', onClick: () => window.location.reload() }}
+      secondary={{ label: home.label, onClick: () => window.location.assign(home.path) }}
+    />
+  );
 }
 
 // Catches render-time errors and failed lazy-chunk loads anywhere below it so a
@@ -53,48 +78,33 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (!this.state.error) return this.props.children;
 
+    // A merchant's own store never shows Solvexo's branded screens to its shoppers.
+    const onStore = !!(getStoreSlugFromHost() || isCustomDomainCandidate());
+
     if (isRecovering()) {
-      return <p role="status" className="min-h-[55vh] flex items-center justify-center text-[13px] text-slate">Updating, one moment…</p>;
+      if (onStore || this.props.section) {
+        return <p role="status" className="min-h-[55vh] flex items-center justify-center text-[13px] text-slate">Updating, one moment…</p>;
+      }
+      return <StatusScreen kind="updating" variant={this.props.inline ? 'inline' : 'full'} />;
     }
 
     if (this.props.section) {
+      return <CardError what={this.props.section} onRetry={this.handleReset} className={this.props.sectionClassName ?? 'm-4 sm:m-7'} />;
+    }
+
+    if (onStore) {
       return (
-        <div role="alert" className={`${this.props.sectionClassName ?? 'm-4 sm:m-7'} border border-error-border bg-error-bg rounded-xl p-4 flex flex-wrap items-start gap-x-3 gap-y-2`}>
-          <AlertTriangle size={16} className="text-error shrink-0 mt-0.5" />
-          <div className="min-w-[140px] flex-1">
-            <p className="text-[13px] font-semibold text-error">{this.props.section} couldn't be shown</p>
-            <p className="text-[12px] text-slate mt-0.5 break-words">{this.state.error.message || 'Unexpected error.'}</p>
-          </div>
-          <Button variant="outline" size="sm" onClick={this.handleReset}>Try again</Button>
+        <div role="alert" className="min-h-[70vh] flex flex-col items-center justify-center gap-4 px-6 text-center">
+          <h1 className="text-[17px] font-bold text-carbon">Something went wrong</h1>
+          <p className="text-[13px] text-slate max-w-[360px]">This page didn’t load properly. Please try again.</p>
+          <button type="button" onClick={() => window.location.reload()}
+            className="h-10 px-5 rounded-lg border border-bone bg-white text-[13px] font-semibold text-carbon cursor-pointer">
+            Try again
+          </button>
         </div>
       );
     }
 
-    return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <div className="size-12 rounded-full bg-brand-pale-orange flex items-center justify-center">
-          <AlertTriangle size={22} className="text-brand-orange" />
-        </div>
-        <div>
-          <h1 className="text-[17px] font-bold text-carbon">Something went wrong</h1>
-          <p className="text-[13px] text-slate mt-1 max-w-[360px]">
-            This page ran into an unexpected error. You can try again, or reload the app.
-          </p>
-          {this.state.error.message && (
-            <p className="text-[11px] text-slate mt-3 max-w-[360px] break-words select-all">
-              Details: {this.state.error.message.slice(0, 200)}
-            </p>
-          )}
-        </div>
-        <div className="flex items-center gap-2 mt-1">
-          <Button variant="ghost" size="sm" onClick={this.handleReset}>
-            Try again
-          </Button>
-          <Button variant="primary" size="sm" onClick={() => window.location.reload()} className="gap-1.5">
-            <RotateCw size={13} /> Reload page
-          </Button>
-        </div>
-      </div>
-    );
+    return <CrashScreen variant={this.props.inline ? 'inline' : 'full'} onRetry={this.handleReset} />;
   }
 }

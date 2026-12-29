@@ -21,6 +21,7 @@ import { useSiteText } from '@/i18n/site/useSiteText';
 import { useSiteLang } from '@/i18n/site/siteLangContext';
 import { LOGIN_TEXT } from './LoginPage.text';
 import { AUTH_SHARED_TEXT, formError } from './authPages.text';
+import { StatusScreen } from '@/components/comman/status/StatusScreen';
 
 // Same spinner RootLayout.tsx shows for a lazy-loaded route (not exported
 // from there, so duplicated here rather than reworking that file's exports
@@ -226,6 +227,17 @@ export function LoginPage() {
 
   const roleLabel = (r: AppRole) => (r === 'seller' ? t.roleSeller : t.roleBuyer);
   const heroHeading = <>{t.heroBefore}<span className="text-brand-orange">{t.heroAccent}</span>{t.heroAfter}</>;
+
+  if (login.error && /suspended/i.test(login.error)) {
+    return (
+      <StatusScreen
+        kind="suspended"
+        primary={{ label: 'Contact support', onClick: () => window.location.assign('/contact-us') }}
+        secondary={{ label: 'Back to sign in', onClick: () => window.location.reload() }}
+        links={[]}
+      />
+    );
+  }
 
   // The challenge can come from the password step or from a Google sign-in of a seller who uses two-factor.
   const activeChallenge = challengeToken ?? social.twoFactorToken;

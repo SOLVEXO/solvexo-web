@@ -733,11 +733,12 @@ const mainRouter = createBrowserRouter([
           { path: 'platform-coupons', element: <RequireRole role="admin"><AdminPlatformCoupons /></RequireRole> },
           { path: 'theme-catalog', element: <RequireRole role="admin"><AdminThemeCatalog /></RequireRole> },
           { path: 'store-app-requests', element: <RequireRole role="admin"><AdminStoreAppRequests /></RequireRole> },
+          { path: '*',           element: <NotFoundPage variant="inline" /> },
         ],
       },
 
       // ── 404 ───────────────────────────────────────────────────────────
-      { path: '*', element: <Navigate to="/" replace /> },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ], { basename: hostMode() === 'seller' || onSuperadminHost ? undefined : countryBasename(window.location.pathname) });

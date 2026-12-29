@@ -149,11 +149,21 @@ async function page(request) {
 }
 
 function offlinePage() {
-  const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title>'
-    + '<body style="margin:0;font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;background:#fafafa;color:#222;text-align:center;padding:24px">'
-    + '<div><h1 style="font-size:22px;margin:0 0 8px">No internet connection</h1>'
-    + '<p style="margin:0 0 16px;color:#666">This page was not saved on your device yet. Connect once to open it, and it will work offline next time.</p>'
-    + '<button onclick="location.reload()" style="padding:10px 18px;border-radius:999px;border:0;background:#222;color:#fff;font-size:15px">Try again</button></div></body>';
+  const platform = /^((www|seller|superadmin)\.)?solvexo\.store$/.test(self.location.hostname) || self.location.hostname === 'localhost';
+  const accent = platform ? '#D97757' : '#222';
+  const html = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title><style>'
+    + 'body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FAF9F5;color:#141413;font-family:system-ui,sans-serif;padding:24px;box-sizing:border-box}'
+    + 'main{width:min(900px,100%);display:flex;flex-wrap:wrap-reverse;align-items:center;justify-content:center;gap:32px}'
+    + 'section{flex:1 1 300px;text-align:left;animation:u .55s cubic-bezier(.16,1,.3,1) both}'
+    + 'h1{margin:0 0 12px;font-size:clamp(28px,6vw,46px);letter-spacing:-.03em;line-height:1.12}p{margin:0 0 24px;color:#706D65;font-size:16px;line-height:1.6;max-width:420px}'
+    + 'button{height:48px;padding:0 28px;border:0;border-radius:12px;background:' + accent + ';color:#fff;font-size:15px;font-weight:700;cursor:pointer}'
+    + 'i{flex:0 0 auto;width:min(46vw,240px);aspect-ratio:1;border-radius:50%;border:1px dashed #D9D5C9;display:grid;place-items:center;animation:u .7s cubic-bezier(.16,1,.3,1) .1s both}'
+    + 'i svg{width:42%;height:42%;color:' + accent + '}'
+    + '@keyframes u{from{opacity:0;transform:translateY(28px)}}@media (max-width:640px){section{text-align:center}p{margin-left:auto;margin-right:auto}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
+    + '</style><body><main><section><h1>You\u2019re offline</h1>'
+    + '<p>This page was not saved on your device yet. Connect once to open it, and it will work offline next time.</p>'
+    + '<button onclick="location.reload()">Try again</button></section>'
+    + '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 9a14 14 0 0118 0M6.5 13a9 9 0 0111 0M10 16.5a4 4 0 014 0M4 4l16 16"/></svg></i></main></body></html>';
   return new Response(html, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 

@@ -1,4 +1,5 @@
 import { inStoreZone } from '@/utils/storeTimeZone';
+import { CardError } from '@/components/comman/status/CardError';
 import { can } from '@/hooks/auth/useCan';
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -23,12 +24,15 @@ export default function DraftOrdersList() {
   const canCreate = can('draft_orders.manage');
   const [items, setItems] = useState<DraftOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>('');
 
   const load = useCallback(() => {
     setLoading(true);
+    setFailed(false);
     apiListDraftOrders(storeId, { status: statusFilter || undefined, limit: 50 })
       .then(res => setItems(res.data.items))
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, [storeId, statusFilter]);
 
@@ -54,6 +58,8 @@ export default function DraftOrdersList() {
 
         {loading ? (
           <div className="flex flex-col gap-2">{Array.from({ length: 5 }).map((_, i) => <SkeletonBox key={i} height={56} rounded="10px" />)}</div>
+        ) : failed ? (
+          <CardError what="Draft orders" onRetry={load} />
         ) : items.length === 0 ? (
           <EmptyState
             icon={<FileText size={28} className="text-brand-orange opacity-55" />}

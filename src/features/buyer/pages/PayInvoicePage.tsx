@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { CheckCircle2, AlertTriangle, Package } from 'lucide-react';
+import { CheckCircle2, Package } from 'lucide-react';
 import { StripeCardPayment, isStripeConfigured } from '@/components/comman/ui/StripeCardPayment';
 import { apiGetPublicInvoice, apiCreateInvoicePaymentIntent, type PublicInvoiceData } from '@/api/services/draftOrders';
 import { markAmount } from '@/utils/currency';
+import { StatusScreen } from '@/components/comman/status/StatusScreen';
 
 /** Public, unauthenticated "Pay Invoice" page — reached via the secure,
  *  token-secured link `DraftOrdersService.sendInvoice()` emails a customer.
@@ -40,12 +41,13 @@ export default function PayInvoicePage() {
 
   if (error && !invoice) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="max-w-sm w-full bg-white border border-bone rounded-2xl p-6 text-center flex flex-col items-center gap-3">
-          <AlertTriangle size={28} className="text-error" />
-          <p className="text-[14px] font-semibold text-charcoal">{error}</p>
-        </div>
-      </div>
+      <StatusScreen
+        kind="expiredLink"
+        title="We couldn’t open this invoice"
+        message={error}
+        primary={{ label: 'Try again', onClick: () => window.location.reload() }}
+        links={[]}
+      />
     );
   }
 

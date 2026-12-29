@@ -1,4 +1,6 @@
 import { useEffect, useState, useCallback, type ReactNode } from 'react';
+import { ErrorBoundary } from '@/components/comman/ErrorBoundary';
+import { CardError } from '@/components/comman/status/CardError';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ShoppingBag, Package,
@@ -208,16 +210,19 @@ function NeedsAttentionCard({ storeId, lowStockCount, pendingOrdersCount, unpaid
 function RecentOrdersCard({ storeId, currency, limit = 5 }: { storeId: string; currency?: string | null; limit?: number }) {
   const navigate = useNavigate();
   const [orders, setOrders] = useState<SellerOrder[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const compact = useIsCompactViewport();
 
   useEffect(() => {
     let cancelled = false;
     apiGetSellerOrders(storeId, 1, limit)
       .then(res => { if (!cancelled) setOrders(res.data.orders); })
-      .catch(() => { if (!cancelled) setOrders([]); });
+      .catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
-  }, [storeId, limit]);
+  }, [storeId, limit, attempt]);
 
+  if (failed) return <CardError what="Recent orders" onRetry={() => { setFailed(false); setAttempt(n => n + 1); }} />;
   if (!orders || orders.length === 0) return null;
   const visible = compact ? orders.slice(0, PHONE_LIST_CAP) : orders;
 
@@ -271,16 +276,19 @@ function RecentOrdersCard({ storeId, currency, limit = 5 }: { storeId: string; c
 function TopProductsCard({ storeId, currency, limit = 5 }: { storeId: string; currency?: string | null; limit?: number }) {
   const navigate = useNavigate();
   const [products, setProducts] = useState<PublicStoreProduct[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const compact = useIsCompactViewport();
 
   useEffect(() => {
     let cancelled = false;
     apiGetTrendingProducts(storeId, limit)
       .then(res => { if (!cancelled) setProducts(res.data.products); })
-      .catch(() => { if (!cancelled) setProducts([]); });
+      .catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
-  }, [storeId, limit]);
+  }, [storeId, limit, attempt]);
 
+  if (failed) return <CardError what="Top products" onRetry={() => { setFailed(false); setAttempt(n => n + 1); }} />;
   if (!products || products.length === 0) return null;
   const visible = compact ? products.slice(0, PHONE_LIST_CAP) : products;
 
@@ -603,8 +611,8 @@ export default function StoreDashboard() {
 
   const setupCards = !staff && metrics && (
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start empty:hidden [&>*]:min-w-0 lg:[&>*]:flex-1">
-          <SetupGuideCard storeId={storeId} totalProducts={metrics.totalProducts} store={store} />
-          <TrafficSetupCard storeId={storeId} />
+          <ErrorBoundary section="Setup guide" sectionClassName=""><SetupGuideCard storeId={storeId} totalProducts={metrics.totalProducts} store={store} /></ErrorBoundary>
+          <ErrorBoundary section="Get traffic" sectionClassName=""><TrafficSetupCard storeId={storeId} /></ErrorBoundary>
         </div>
   );
 
@@ -634,7 +642,7 @@ export default function StoreDashboard() {
           />
 
           {/* Business verification: deadline / limits / Solvexo's request, or a soft "get the badge" prompt. Owner only. */}
-          {!staff && <DashboardVerificationBanner storeId={storeId} />}
+          {!staff && <ErrorBoundary section="Business verification" sectionClassName=""><DashboardVerificationBanner storeId={storeId} /></ErrorBoundary>}
 
           {!staff && <NoShippingZoneBanner storeId={storeId} sellsPhysical={(store?.productTypes ?? []).includes('physical_products')} />}
 
@@ -644,14 +652,7 @@ export default function StoreDashboard() {
           )}
 
 
-          {metricsError && (
-            <div className="dash-section-enter flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-error-bg text-error text-[12.5px] border border-error/10">
-              <span>{metricsError}</span>
-              <button onClick={refetchMetrics} className="font-semibold underline bg-transparent border-none cursor-pointer text-error shrink-0">
-                Try again
-              </button>
-            </div>
-          )}
+          {metricsError && <CardError what="Your store numbers" onRetry={refetchMetrics} />}
 
           {/* Contextual plan-usage warning — only ever appears when a real limit is genuinely close. */}
           {usageWarning && !staff && (
@@ -677,17 +678,17 @@ export default function StoreDashboard() {
                 openReturnsCount={metrics.openReturnsCount} openDisputeCount={metrics.openDisputeCount}
                 highRiskOrderCount={metrics.highRiskOrderCount} awaitingCaptureCount={metrics.awaitingCaptureCount}
               />
-              {can('analytics.view') && <PerformancePanel key={storeId} storeId={storeId} currency={currency} activeProducts={metrics.totalProducts} />}
-              {can('bookings.view') && <TodayAppointmentsCard storeId={storeId} limit={5} />}
+              {can('analytics.view') && <ErrorBoundary section="Store performance" sectionClassName=""><PerformancePanel key={storeId} storeId={storeId} currency={currency} activeProducts={metrics.totalProducts} /></ErrorBoundary>}
+              {can('bookings.view') && <ErrorBoundary section="Today’s appointments" sectionClassName=""><TodayAppointmentsCard storeId={storeId} limit={5} /></ErrorBoundary>}
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start empty:hidden [&>*]:min-w-0 lg:[&>*]:flex-1">
-                {can('orders.view') && <RecentOrdersCard storeId={storeId} currency={currency} />}
-                {can('inventory.view') && <TopProductsCard storeId={storeId} currency={currency} />}
+                {can('orders.view') && <ErrorBoundary section="Recent orders" sectionClassName=""><RecentOrdersCard storeId={storeId} currency={currency} /></ErrorBoundary>}
+                {can('inventory.view') && <ErrorBoundary section="Top products" sectionClassName=""><TopProductsCard storeId={storeId} currency={currency} /></ErrorBoundary>}
               </div>
-              {showBalanceBanner && wallet && <AvailableBalanceBanner wallet={wallet} storeId={storeId} />}
+              {showBalanceBanner && wallet && <ErrorBoundary section="Your balance" sectionClassName=""><AvailableBalanceBanner wallet={wallet} storeId={storeId} /></ErrorBoundary>}
               {metrics.orderCount !== 0 && setupCards}
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start empty:hidden [&>*]:min-w-0 lg:[&>*]:flex-1">
-                {can('analytics.view') && <TrafficSourcesCard storeId={storeId} range="30d" />}
-                {can('orders.view') && <CodProtectionCard storeId={storeId} range="30d" />}
+                {can('analytics.view') && <ErrorBoundary section="Traffic sources" sectionClassName=""><TrafficSourcesCard storeId={storeId} range="30d" /></ErrorBoundary>}
+                {can('orders.view') && <ErrorBoundary section="Cash on delivery" sectionClassName=""><CodProtectionCard storeId={storeId} range="30d" /></ErrorBoundary>}
               </div>
             </>
           )}
