@@ -939,6 +939,7 @@ export const ENDPOINTS = {
   DRAFT_ORDERS: {
     SEARCH_CUSTOMERS: (storeId: string, q: string) => `/api/draft-orders/${storeId}/customers/search?q=${encodeURIComponent(q)}`,
     LIST_CREATE: (storeId: string) => `/api/draft-orders/${storeId}`,
+    TAX_PREVIEW: (storeId: string) => `/api/draft-orders/${storeId}/tax/preview`,
     DETAIL: (storeId: string, id: string) => `/api/draft-orders/${storeId}/${id}`,
     MARK_PAID: (storeId: string, id: string) => `/api/draft-orders/${storeId}/${id}/mark-paid`,
     COMPLETE: (storeId: string, id: string) => `/api/draft-orders/${storeId}/${id}/complete`,
