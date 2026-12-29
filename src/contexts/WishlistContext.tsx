@@ -61,6 +61,14 @@ export function WishlistProvider({ storeId, children }: { storeId?: string; chil
   // otherwise run the call twice (two requests, two toasts).
   const inFlight = useRef(new Set<string>());
 
+  // Signing in on the same page (pop-up) does not remount this provider, so ask for the list again.
+  const [authTick, setAuthTick] = useState(0);
+  useEffect(() => {
+    const onLogin = () => setAuthTick(n => n + 1);
+    window.addEventListener('solvexo:auth-login', onLogin);
+    return () => window.removeEventListener('solvexo:auth-login', onLogin);
+  }, []);
+
   // Initial fetch — silently skip if not authenticated, or if this provider
   // isn't scoped to a store (the app-wide instance in `main.tsx`).
   useEffect(() => {
@@ -81,7 +89,7 @@ export function WishlistProvider({ storeId, children }: { storeId?: string; chil
       .catch(() => {})
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [storeId]);
+  }, [storeId, authTick]);
 
   const isWishlisted = useCallback(
     (productId: string, variantId: string) => wishlistedKeys.has(wKey(productId, variantId)),

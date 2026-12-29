@@ -59,6 +59,12 @@ import { BundleIncludes } from '../../core/merchandising/BundleIncludes';
 import { productPreorderNote } from '../../core/merchandising/purchaseNotes';
 import { useWholesaleGate, useWholesalePrice } from '../../core/b2b/useWholesale';
 import { imageAlt } from '../../core/product/imageAlt';
+import { ProductReviews, PRODUCT_REVIEWS_ID } from '../../core/reviews/ProductReviews';
+import { useProductReviews } from '../../core/hooks/useProductReviews';
+import { ReviewEditDialog } from './account/ReviewEditDialog';
+import { ledupReviewSkin } from '../sections/reviewSkin';
+import { LedupSectionRenderer } from '../sections';
+import { splitProductTemplateSections } from '../../productPageLayout';
 
 /** `/product/:slug`. Gallery card on the left; title, price, a technical-characteristics table (reference, every option as pills) and the buy row on the right; related products below. */
 export function LedupProductPage() {
@@ -91,6 +97,9 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   const sectionsForLayout = useMemo(() => (embedded ? (draftMain ? [draftMain] : []) : templateSections), [embedded, draftMain, templateSections]);
   const layout = useMemo(() => resolveProductMainLayout(sectionsForLayout.find(s => s.type === 'product_main')), [sectionsForLayout]);
   const product = detail ? localize.product(detail.product) : null;
+  // Reviews and the seller's own template sections (above and below the product).
+  const { reviews, refetch: refetchReviews } = useProductReviews(detail?.product._id, 5);
+  const { before, after } = splitProductTemplateSections(sectionsForLayout);
   const variants = useMemo(() => detail?.variants ?? [], [detail?.variants]);
   const isDigital = detail?.product.type === 'digital' || detail?.product.productType === 'digital';
   useRecordProductView(embedded ? undefined : detail?.product._id);
@@ -215,6 +224,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             {description && <div className="prose prose-sm mt-6 max-w-none text-[16px] leading-relaxed text-[#6b625b]" dangerouslySetInnerHTML={{ __html: description }} />}
 </>
 ),
+    product_rating: () => !baseTheme.showReviews ? null : <a href={`#${PRODUCT_REVIEWS_ID}`} className="mt-1 inline-block text-sm no-underline" style={{ color: t.colors.accent }}>{reviews && reviews.stats.totalReviews > 0 ? <>★ {reviews.stats.averageRating.toFixed(1)} · {ts('reviews.count', '{{count}} reviews', { count: reviews.stats.totalReviews })}</> : ts('reviews.beFirst', 'Be the first to review this product')}</a>,
     product_price: () => (
 <>
             <div className="mt-6 flex flex-wrap items-baseline gap-3">
@@ -334,6 +344,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   return (
     <div>
     <div className="ld-split-bg pb-14 pt-8">
+      {before.length > 0 && <LedupSectionRenderer sections={before} />}
       <LedupBox padY={false}>
         {baseTheme.showBreadcrumbs && <LedupBreadcrumbs items={[{ label: ts('pg.home', 'Home'), to: '/' }, { label: product.name }]} />}
 
@@ -375,6 +386,16 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
         </div>
       </LedupBox>
     </div>
+
+      {after.length > 0 && <LedupSectionRenderer sections={after} />}
+      {baseTheme.showReviews && !embedded && (
+        <LedupBox>
+          <ProductReviews skin={ledupReviewSkin} colors={t.colors} productId={detail.product._id} storeName={store.name} data={reviews} onSaved={refetchReviews}
+            style={{ fontFamily: t.fonts.body }} headingStyle={{ fontFamily: t.fonts.display }}
+            button={(label, onClick) => <button type="button" onClick={onClick} className="cursor-pointer rounded-full border border-stone-300 bg-white px-5 py-2 text-sm font-medium">{label}</button>}
+            dialog={(mine, close, saved) => <ReviewEditDialog review={mine} target={{ productId: detail.product._id, productName: product.name, variantId: variant._id }} onClose={close} onSaved={saved} />} />
+        </LedupBox>
+      )}
 
         {related.length > 0 && (
       <LedupBox padY={false}>

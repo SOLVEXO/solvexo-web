@@ -17,6 +17,8 @@ export function browseSsrKey(storeId: string, scope: { categoryId?: string; coll
 }
 
 export const BROWSE_PAGE_SIZE = 12;
+/** Most pages "Load more" rebuilds at once (a shared link or Back to page N). */
+const MAX_FILL_PAGES = 20;
 /** How many products one request asks for (seller-chosen, kept to a safe range). */
 export const clampPageSize = (n: number) => Math.min(100, Math.max(4, Math.round(n) || BROWSE_PAGE_SIZE));
 
@@ -73,6 +75,8 @@ export function useProductBrowse({ categoryId, collectionId, search, syncUrl, de
   const [loading, setLoading] = useState(seeded === undefined);
   const [error, setError] = useState('');
   const [nonce, setNonce] = useState(0);
+  // Which listing is on screen and up to which page, so "Load more" knows whether earlier pages are still missing.
+  const loaded = useRef<{ key: string; page: number } | null>(null);
   // Server collecting pass: ask for the default listing (no effect runs on the server).
   if (seeded === undefined && ssrKey) {
     wantSsr(ssrKey, () => apiGetPublicStoreProducts(store.storeId, { page: 1, limit: clampPageSize(pageSize), sort: defaultSort, categoryId, collectionId, search, facets: true })
@@ -99,23 +103,34 @@ export function useProductBrowse({ categoryId, collectionId, search, syncUrl, de
 
   useEffect(() => {
     if (!marketsReady) return; // the market decides the prices: wait for it
+    if (accumulate && state.page > MAX_FILL_PAGES) { update(s => ({ ...s, page: MAX_FILL_PAGES }), { replace: true }); return; }
+    const listing = new URLSearchParams(paramsKey);
+    listing.delete('page');
+    const listingKey = [listing.toString(), store.storeId, categoryId, collectionId, search, currency, marketId, pageSize].join('|');
     if (skipFirst.current) {
       skipFirst.current = false;
       if (ssrKey) dropSsr(ssrKey);
       // The server copy is in the store's own currency with no market: right for a visitor who sees exactly that.
-      if (!marketId && currency === baseCurrency) return;
+      if (!marketId && currency === baseCurrency) { loaded.current = { key: listingKey, page: state.page }; return; }
     }
     const ctrl = new AbortController();
     setLoading(true);
     setError('');
-    apiGetPublicStoreProducts(store.storeId, {
-      page: state.page, limit: clampPageSize(pageSize), sort: state.sort, categoryId, collectionId, search,
+    const fetchPage = (page: number) => apiGetPublicStoreProducts(store.storeId, {
+      page, limit: clampPageSize(pageSize), sort: state.sort, categoryId, collectionId, search,
       availability: state.availability, minPrice: state.minPrice, maxPrice: state.maxPrice, currency, marketId,
       productTypes: state.productTypes, tags: state.tags, vendors: state.vendors, options: state.options, facets: true,
-    }, ctrl.signal)
-      .then(res => {
-        const list = res.data?.products ?? [];
-        setProducts(prev => (accumulate && state.page > 1 && prev ? [...prev, ...list.filter(p => !prev.some(q => q._id === p._id))] : list));
+    }, ctrl.signal);
+    // Arriving on page N (Back, shared link, new currency) with nothing before it: load every page up to N.
+    const have = loaded.current;
+    const fill = accumulate && state.page > 1 && (!have || have.key !== listingKey || have.page < state.page - 1);
+    const pages = fill ? Array.from({ length: state.page }, (_, i) => i + 1) : [state.page];
+    Promise.all(pages.map(fetchPage))
+      .then(all => {
+        const res = all[all.length - 1];
+        const list = all.flatMap(r => r.data?.products ?? []).filter((p, i, arr) => arr.findIndex(q => q._id === p._id) === i);
+        setProducts(prev => (accumulate && !fill && state.page > 1 && prev ? [...prev, ...list.filter(p => !prev.some(q => q._id === p._id))] : list));
+        loaded.current = { key: listingKey, page: state.page };
         setTotal(res.data?.pagination?.total ?? 0);
         setTotalPages(Math.max(1, res.data?.pagination?.totalPages ?? 1));
         if (res.data?.facets) setFacets(res.data.facets);

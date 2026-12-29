@@ -52,6 +52,12 @@ import { clampQty, resolveQtyRules } from '../../sellingRules';
 import { stockState, variantCanBuy, variantMaxQty } from '../../variantAvailability';
 import { useCartDrawer } from '../../cartDrawerContext';
 import { GravityBox, GravityError, GravitySkeleton } from '../ui/gravityUi';
+import { ProductReviews, PRODUCT_REVIEWS_ID } from '../../core/reviews/ProductReviews';
+import { useProductReviews } from '../../core/hooks/useProductReviews';
+import { ReviewEditDialog } from './account/ReviewEditDialog';
+import { gravityReviewSkin } from '../sections/reviewSkin';
+import { GravitySectionRenderer } from '../sections';
+import { splitProductTemplateSections } from '../../productPageLayout';
 import { GravityProductCard } from '../components/GravityProductCard';
 import { gravityTheme as t } from '../theme.config';
 import { Link as WholesaleLink } from 'react-router-dom';
@@ -89,6 +95,9 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   const sectionsForLayout = useMemo(() => (embedded ? (draftMain ? [draftMain] : []) : templateSections), [embedded, draftMain, templateSections]);
   const layout = useMemo(() => resolveProductMainLayout(sectionsForLayout.find(s => s.type === 'product_main')), [sectionsForLayout]);
   const product = detail ? localize.product(detail.product) : null;
+  // Reviews and the seller's own template sections (above and below the product).
+  const { reviews, refetch: refetchReviews } = useProductReviews(detail?.product._id, 5);
+  const { before, after } = splitProductTemplateSections(sectionsForLayout);
   const variants = useMemo(() => detail?.variants ?? [], [detail?.variants]);
   const isDigital = detail?.product.type === 'digital' || detail?.product.productType === 'digital';
   useRecordProductView(embedded ? undefined : detail?.product._id);
@@ -213,6 +222,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
         {hasSizeChart(product.sizeChart) && <div className="mt-3"><SizeChartButton chart={product.sizeChart} tone={t.colors} radius={0} /></div>}
       </>
     ),
+    product_rating: () => !baseTheme.showReviews ? null : <a href={`#${PRODUCT_REVIEWS_ID}`} className="mt-1 inline-block text-sm no-underline" style={{ color: 'inherit' }}>{reviews && reviews.stats.totalReviews > 0 ? <>★ {reviews.stats.averageRating.toFixed(1)} · {ts('reviews.count', '{{count}} reviews', { count: reviews.stats.totalReviews })}</> : ts('reviews.beFirst', 'Be the first to review this product')}</a>,
     product_price: () => (
 <>
             {!wholesale.locked && (
@@ -288,6 +298,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
 
   return (
     <div className="gxp-page">
+      {before.length > 0 && <GravitySectionRenderer sections={before} />}
       <div className="gxp">
         <GravityMediaStack images={images} alt={product.name} altFor={src => product.imageAlts?.find(a => a.url === src)?.alt || (src === images[0] ? product.name : '')} onPick={i => setGallery({ vid: variant._id, i })}>
           {videoOn && video && <div className="gxp-photo"><GravityVideoBox video={video} poster={images[0]} /></div>}
@@ -301,7 +312,16 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           <GravityProductTabs tabs={detail.product.tabs} shared={storeTabs} />
         </div>
       </div>
-      {!embedded && canBuy && (
+      {after.length > 0 && <GravitySectionRenderer sections={after} />}
+      {baseTheme.showReviews && !embedded && (
+        <GravityBox>
+          <ProductReviews skin={gravityReviewSkin} colors={t.colors} productId={detail.product._id} storeName={store.name} data={reviews} onSaved={refetchReviews}
+            style={{ fontFamily: t.fonts.body }} headingStyle={{ fontFamily: t.fonts.display }}
+            button={(label, onClick) => <button type="button" onClick={onClick} className="gxl-btn">{label}</button>}
+            dialog={(mine, close, saved) => <ReviewEditDialog review={mine} target={{ productId: detail.product._id, productName: product.name, variantId: variant._id }} onClose={close} onSaved={saved} />} />
+        </GravityBox>
+      )}
+      {!embedded && canBuy && !wholesale.locked && (
         <GravityStickyAtc targetId="gxp-buy-anchor" image={images[0]} title={product.name} price={show(variant.price)} variantLabel={variants.length > 1 ? (variant.options ?? []).map(o => o.value).join(' / ') : undefined}
           disabled={!canBuy} busy={busy} label={pre ? ts('product.preorder', 'Pre-order') : ts('product.addToCart', 'Add to cart')} onAdd={() => void add()} />
       )}

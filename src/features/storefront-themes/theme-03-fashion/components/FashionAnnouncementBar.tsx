@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { cased, textCaseOf } from '../../textCase';
 import { ts } from '@/utils/tStatic';
 import { Info, Percent, Tag, AlertTriangle, Truck, PartyPopper, X, ChevronLeft, ChevronRight, Copy, Check, type LucideIcon } from 'lucide-react';
-import { getDismissedBannerIds, dismissBanner } from '@/utils/dismissedBanners';
+import { wasAnnouncementDismissed, rememberAnnouncementDismiss, useAnnouncementCountdown, SAFE_ANNOUNCEMENT_LINK as SAFE_LINK } from '../../core/announcement';
 import { isDocumentRtl } from '../carouselDirection';
 import { fashionTheme as t } from '../theme.config';
 
@@ -49,12 +49,10 @@ interface Props {
 }
 
 const ICON: Record<AnnouncementType, LucideIcon> = { info: Info, sale: Percent, coupon: Tag, warning: AlertTriangle, shipping: Truck, holiday: PartyPopper };
-const SAFE_LINK = /^(https?:\/\/|\/(?!\/))/i;
 const FONT_SIZE = { sm: '13px', md: '14px', lg: '16px' } as const;
 const BAR_PAD_Y = { sm: '7px', md: '11px', lg: '18px' } as const;
 const MARQUEE_SECONDS = { slow: 40, normal: 26, fast: 14 } as const;
 const DEVICE_CLASS = { all: 'flex', mobile: 'flex lg:hidden', desktop: 'hidden lg:flex' } as const;
-const DAY_MS = 86_400_000;
 
 const KEYFRAMES = `
 @keyframes fx-ann-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -63,37 +61,6 @@ const KEYFRAMES = `
 @keyframes fx-ann-slide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fx-ann-anim { animation: none !important; } }
 `;
-
-function wasDismissed(id: string, dismissFor: 'forever' | 'day' | 'session'): boolean {
-  try {
-    if (dismissFor === 'session') return sessionStorage.getItem(`sx-ann:${id}`) === '1';
-    if (dismissFor === 'day') return Date.now() - Number(localStorage.getItem(`sx-ann:${id}`) ?? 0) < DAY_MS;
-  } catch { return false; }
-  return getDismissedBannerIds().includes(id);
-}
-function rememberDismiss(id: string, dismissFor: 'forever' | 'day' | 'session') {
-  try {
-    if (dismissFor === 'session') sessionStorage.setItem(`sx-ann:${id}`, '1');
-    else if (dismissFor === 'day') localStorage.setItem(`sx-ann:${id}`, String(Date.now()));
-    else dismissBanner(id);
-  } catch { /* storage blocked: the bar simply hides for this page view */ }
-}
-
-function useCountdown(endAt: string | null | undefined): string | null {
-  const end = endAt ? new Date(endAt).getTime() : NaN;
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!Number.isFinite(end)) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [end]);
-  if (!Number.isFinite(end) || end <= now) return null;
-  const s = Math.floor((end - now) / 1000);
-  const d = Math.floor(s / 86400);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const hms = `${pad(Math.floor((s % 86400) / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
-  return d > 0 ? `${d}d ${hms}` : hms;
-}
 
 function CouponButton({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
@@ -122,12 +89,12 @@ export function FashionAnnouncementBar({
   // Any change to the wording brings a dismissed bar back.
   const id = `store:${storeId}:${messages.map(m => m.message).join('|')}`;
   const [closedId, setClosedId] = useState<string | null>(null);
-  const dismissed = closedId === id || wasDismissed(id, dismissFor);
+  const dismissed = closedId === id || wasAnnouncementDismissed(id, dismissFor);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = messages.length;
   const marquee = animation === 'marquee';
-  const countdown = useCountdown(countdownEndAt);
+  const countdown = useAnnouncementCountdown(countdownEndAt);
 
   useEffect(() => {
     if (marquee || count < 2 || paused) return;
@@ -193,7 +160,7 @@ export function FashionAnnouncementBar({
       )}
       {!marquee && count > 1 && <button type="button" aria-label={ts('pg.next_announcement', 'Next announcement')} onClick={() => setIndex(i => (i + 1) % count)} className={step} style={{ color: 'inherit' }}><ChevronRight size={15} className="fx-flip-rtl" /></button>}
       {closable && (
-        <button type="button" aria-label={ts('pg.dismiss_announcement', 'Dismiss announcement')} onClick={() => { rememberDismiss(id, dismissFor); setClosedId(id); }} className={step} style={{ color: 'inherit' }}>
+        <button type="button" aria-label={ts('pg.dismiss_announcement', 'Dismiss announcement')} onClick={() => { rememberAnnouncementDismiss(id, dismissFor); setClosedId(id); }} className={step} style={{ color: 'inherit' }}>
           <X size={15} />
         </button>
       )}

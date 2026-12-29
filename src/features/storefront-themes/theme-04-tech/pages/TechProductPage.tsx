@@ -411,7 +411,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
         </div>
       </section>}
 
-      {b.stickyBuyBar && !embedded && <StickyBuyBar targetId="tx-buy" name={product.name} price={show(variant.price)} disabled={!canBuy} loading={busy} onAdd={() => add(false)} label={addLabel} />}
+      {b.stickyBuyBar && !embedded && !wholesale.locked && <StickyBuyBar targetId="tx-buy" name={product.name} price={show(variant.price)} disabled={!canBuy} loading={busy} onAdd={() => add(false)} label={addLabel} />}
       {writingReview && (
         <ReviewEditDialog review={myReviews.get(product._id)} target={{ productId: product._id, productName: product.name, variantId: variant._id }}
           onClose={() => setWritingReview(false)} onSaved={() => { setWritingReview(false); reloadMyReviews(); refetchReviews(); }} />

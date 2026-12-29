@@ -1,4 +1,5 @@
 import { OfferSaveChip } from '../../core/product/quantityOffers';
+import { useWholesaleGate } from '../../core/b2b/useWholesale';
 import { sendToPriceChoice } from '../../core/product/payWhatYouWant';
 import { useFilteredVariant } from '../../core/product/filteredVariant';
 import { useCardOverrides } from '../../core/product/cardOverrides';
@@ -52,6 +53,8 @@ export function LedupProductCard({ product, currency, className = '' }: LedupPro
   const shown = currency ?? prefCurrency;
   const base = String(store.baseCurrency ?? shown);
   const ov = useCardOverrides();
+  // Wholesale-only store: prices are for approved company buyers only.
+  const priceLocked = useWholesaleGate().locked;
   const filtered = useFilteredVariant(product.variants);
   const to = `/product/${handleOf(product)}${filtered.variantId ? `?variant=${filtered.variantId}` : ''}`;
   const image = filtered.image ?? product.images?.[0];
@@ -90,7 +93,7 @@ export function LedupProductCard({ product, currency, className = '' }: LedupPro
     <article className={`sx-pcard ld-product-card group relative flex flex-col p-4 sm:p-5 ${className}`}>
       <div className="absolute left-3 top-3 z-[1] flex flex-col items-start gap-1">
         {!inStock && b.soldOutBadge && <span style={{ ...chip, background: '#4b423b' }}>{ts('product.soldOut', 'Sold out')}</span>}
-        {inStock && b.saleBadge && sale.onSale && pct > 0 && <span style={{ ...chip, background: t.colors.danger }}>{b.saleBadgeText === 'label' ? ts('pg.sale', 'Sale') : `-${pct}%`}</span>}
+        {!priceLocked && inStock && b.saleBadge && sale.onSale && pct > 0 && <span style={{ ...chip, background: t.colors.danger }}>{b.saleBadgeText === 'label' ? ts('pg.sale', 'Sale') : `-${pct}%`}</span>}
       </div>
       {ownBadge && !badgeOnPhoto && (
         <span data-card-badge style={{ ...cardBadgeBox(b.cardBadgePosition, 12, b.cardBadgePosition === 'top-left' && ((!inStock && b.soldOutBadge) || (inStock && b.saleBadge && sale.onSale && pct > 0)) ? 28 : b.cardBadgePosition === 'top-right' && b.cardWishlist && product.variantId ? 38 : 0), ...chip, background: ownBadge.bg, color: ownBadge.ink }}>{cased('badge', ownBadge.text)}</span>
@@ -139,7 +142,7 @@ export function LedupProductCard({ product, currency, className = '' }: LedupPro
         </div>
 
         <div className={`mt-3 flex items-center ${(ov.button ?? b.cardButton) ? 'justify-between' : center ? 'justify-center' : 'justify-start'}`}>
-          {hasPrice ? (
+          {priceLocked ? <span /> : hasPrice ? (
             <span className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-[#4b423b]">
               <span>{displayMoney({ currency: shown, convert, canConvert }, price, base, ref)}</span>
               <OfferSaveChip product={product} />
@@ -148,7 +151,7 @@ export function LedupProductCard({ product, currency, className = '' }: LedupPro
           ) : (
             <span className="text-xs font-medium text-stone-500">{ts('ld.datasheet', 'Datasheet')}</span>
           )}
-          {(ov.button ?? b.cardButton) && <button
+          {!priceLocked && (ov.button ?? b.cardButton) && <button
             type="button"
             onClick={quickAdd}
             disabled={!inStock || !product.variantId}

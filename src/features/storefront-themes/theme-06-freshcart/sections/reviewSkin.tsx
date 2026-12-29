@@ -55,7 +55,7 @@ export const freshcartReviewSkin: ReviewSkin = {
   List: ({ children, grid }) => (
     <ul className="m-0 mx-auto grid max-w-[1100px] list-none gap-x-10 p-0" style={{ gridTemplateColumns: grid ? 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))' : 'minmax(0, 760px)', justifyContent: 'center' }}>{children}</ul>
   ),
-  Card: ({ review: r, opts, colors }) => {
+  Card: ({ review: r, opts, colors, extra }) => {
     const accent = colors?.accent ?? t.colors.accent;
     return (
       <li className="flex gap-4 border-b py-5" style={{ borderColor: t.colors.border }}>
@@ -68,6 +68,7 @@ export const freshcartReviewSkin: ReviewSkin = {
           <RatingDisplay value={r.rating} size={15} color={star} emptyColor="#cbd5e1" />
           {r.comment && <p className="m-0 text-[14.5px] leading-[1.65]" style={{ color: '#374151' }}>{r.comment}</p>}
           {r.media.length > 0 && <div className="flex flex-wrap gap-2">{r.media.slice(0, 4).map(m => <img key={m} src={m} alt="" loading="lazy" className="size-16 rounded-md object-cover" />)}</div>}
+          {extra}
           <div className="flex flex-wrap items-center gap-x-3 text-[12.5px]" style={{ color: t.colors.inkMuted }}>
             {opts.showVerified && r.verified && <span className="inline-flex items-center gap-1" style={{ color: accent }}><BadgeCheck size={14} aria-hidden />{verifiedText()}</span>}
             {opts.showProduct && r.productName && <span>{r.productName}</span>}

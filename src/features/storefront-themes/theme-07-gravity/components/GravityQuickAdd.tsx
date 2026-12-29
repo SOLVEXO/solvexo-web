@@ -7,6 +7,7 @@ import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import type { ProductVariant } from '@/api/services/marketplace';
 import { displayMoney, saleInfo } from '../../core/money';
+import { useWholesaleGate } from '../../core/b2b/useWholesale';
 import { useProductById } from '@/hooks/marketplace/useProductById';
 import { variantAvailable, variantCanBuy, variantMaxQty } from '../../variantAvailability';
 import { variantGallery } from '../../core/product/variantGallery';
@@ -28,6 +29,8 @@ export function GravityQuickAdd({ slug, onClose }: { slug: string; onClose: () =
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
   const [slide, setSlide] = useState(0);
+  // Wholesale-only store: no price and no buying for anyone but an approved company buyer.
+  const locked = useWholesaleGate().locked;
 
   const variants = useMemo(() => detail?.variants ?? [], [detail?.variants]);
   const isDigital = detail?.product.type === 'digital' || detail?.product.productType === 'digital';
@@ -74,7 +77,9 @@ export function GravityQuickAdd({ slug, onClose }: { slug: string; onClose: () =
         </div>
         {cfg.vendor && detail.product.vendor && <p className="gxq-vendor">{detail.product.vendor}</p>}
         <h3 className="gxq-title">{detail.product.name}</h3>
-        <p className="gxq-price"><b>{show(variant.price)}</b>{sale.onSale && <s>{show(sale.compareAmount, true)}</s>}</p>
+        {locked
+          ? <p className="gxq-stock">{ts('b2b.locked_title', 'Wholesale customers only')} · <a href={`/product/${slug}`}>{ts('pg.view', 'View')}</a></p>
+          : <p className="gxq-price"><b>{show(variant.price)}</b>{sale.onSale && <s>{show(sale.compareAmount, true)}</s>}</p>}
         <p className="gxq-stock" style={{ color: stockColor }}>{stockText}</p>
         {optionNames.length > 0 && (cfg.optionsType === 'dropdown'
           ? (
@@ -91,13 +96,13 @@ export function GravityQuickAdd({ slug, onClose }: { slug: string; onClose: () =
             </div>
           )
           : <GravityOptions variants={variants} variant={variant} names={optionNames} isDigital={isDigital} swatches={detail.product.optionSwatches} onPick={(n, v) => setPicked(pk => ({ ...pk, [n]: v }))} />)}
-        <div className="gxq-qty" aria-label={ts('product.quantity', 'Quantity')}>
+        {!locked && <div className="gxq-qty" aria-label={ts('product.quantity', 'Quantity')}>
           <button type="button" aria-label={ts('cart.decrease', 'Decrease quantity')} disabled={safeQty <= 1} onClick={() => setQty(safeQty - 1)}><Minus size={14} aria-hidden /></button>
           <span aria-live="polite">{safeQty}</span>
           <button type="button" aria-label={ts('cart.increase', 'Increase quantity')} disabled={safeQty >= (Number.isFinite(max) ? max : 999)} onClick={() => setQty(safeQty + 1)}><Plus size={14} aria-hidden /></button>
-        </div>
-        <button type="button" className="gxl-btn gxq-add" disabled={!canBuy || busy} onClick={() => void add(false)}>{ts('product.addToCart', 'Add to cart')}</button>
-        {cfg.dynamicCheckout && <button type="button" className="gxl-btn gxq-buy" disabled={!canBuy || busy} onClick={() => void add(true)}>{ts('gv.buyNow', 'Buy it now')}</button>}
+        </div>}
+        {!locked && <button type="button" className="gxl-btn gxq-add" disabled={!canBuy || busy} onClick={() => void add(false)}>{ts('product.addToCart', 'Add to cart')}</button>}
+        {!locked && cfg.dynamicCheckout && <button type="button" className="gxl-btn gxq-buy" disabled={!canBuy || busy} onClick={() => void add(true)}>{ts('gv.buyNow', 'Buy it now')}</button>}
       </div>
     );
   })();

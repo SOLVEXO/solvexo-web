@@ -45,6 +45,19 @@ import { SubscribeBox } from '../../core/subscriptions/SubscribeBox';
 import { productPreorderNote } from '../../core/merchandising/purchaseNotes';
 import { useWholesaleGate, useWholesalePrice } from '../../core/b2b/useWholesale';
 import { imageAlt } from '../../core/product/imageAlt';
+import { ProductReviews, PRODUCT_REVIEWS_ID } from '../../core/reviews/ProductReviews';
+import { useProductReviews } from '../../core/hooks/useProductReviews';
+import { ReviewEditDialog } from './account/ReviewEditDialog';
+import { freshcartReviewSkin } from '../sections/reviewSkin';
+import { FreshcartSectionRenderer } from '../sections';
+import { splitProductTemplateSections } from '../../productPageLayout';
+import { ProductTrustBadges } from '../../core/product/trustBadges';
+import { ProductQuestions } from '../../core/product/ProductQuestions';
+import { FrequentlyBought } from '../../core/product/FrequentlyBought';
+import { SizeChartButton } from '../../core/product/SizeChart';
+import { hasSizeChart } from '../../core/product/sizeChartUtil';
+import { FreshcartBuyNow, FreshcartCollapsibleTab, FreshcartPickup, FreshcartShare, FreshcartSizeChart, FreshcartSku, FreshcartSpecs, FreshcartTextBlock, FreshcartWishlist } from '../components/product/FreshcartProductExtras';
+import { FreshcartProductTabs } from '../components/FreshcartProductTabs';
 
 /** `/product/:slug`. Theme-1 FreshCart ProductDetails: image (col-4) + title, description, green category, price + rating and a green Add to cart button (col-8); related products below. */
 export function FreshcartProductPage() {
@@ -70,6 +83,9 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   const sectionsForLayout = useMemo(() => (embedded ? (draftMain ? [draftMain] : []) : templateSections), [embedded, draftMain, templateSections]);
   const layout = useMemo(() => resolveProductMainLayout(sectionsForLayout.find(s => s.type === 'product_main')), [sectionsForLayout]);
   const product = detail ? localize.product(detail.product) : null;
+  // Reviews and the seller's own template sections (above and below the product).
+  const { reviews, refetch: refetchReviews } = useProductReviews(detail?.product._id, 5);
+  const { before, after } = splitProductTemplateSections(sectionsForLayout);
   const variants = useMemo(() => detail?.variants ?? [], [detail?.variants]);
   const isDigital = detail?.product.type === 'digital' || detail?.product.productType === 'digital';
   useRecordProductView(embedded ? undefined : detail?.product._id);
@@ -177,6 +193,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
 
   return (
     <div>
+      {before.length > 0 && <FreshcartSectionRenderer sections={before} />}
       <FreshcartBox padY={false}>
         {baseTheme.showBreadcrumbs && <FreshcartBreadcrumbs items={[{ label: ts('pg.home', 'Home'), to: '/' }, { label: product.name }]} />}
 
@@ -212,12 +229,24 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           <div className="col-span-12 md:col-span-8">
             <style>{BLOCK_STYLE_CSS}</style>
             {layout.infoItems.map(item => {
-              const node = info(item.type);
+              const node = info(item.type, item.settings);
               return node ? <div key={item.key} {...blockStyleProps(item.settings.style)}>{node}</div> : null;
             })}
+            {hasSizeChart(product.sizeChart) && <div className="mt-3"><SizeChartButton chart={product.sizeChart} tone={t.colors} radius={8} /></div>}
+            <FreshcartProductTabs tabs={detail.product.tabs} />
           </div>
         </div>
       </FreshcartBox>
+
+      {after.length > 0 && <FreshcartSectionRenderer sections={after} />}
+      {baseTheme.showReviews && !embedded && (
+        <FreshcartBox>
+          <ProductReviews skin={freshcartReviewSkin} colors={t.colors} productId={detail.product._id} storeName={store.name} data={reviews} onSaved={refetchReviews}
+            style={{ fontFamily: t.fonts.body }} headingStyle={{ fontFamily: t.fonts.display }}
+            button={(label, onClick) => <button type="button" onClick={onClick} className="cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium hover:border-green-600">{label}</button>}
+            dialog={(mine, close, saved) => <ReviewEditDialog review={mine} target={{ productId: detail.product._id, productName: product.name, variantId: variant._id }} onClose={close} onSaved={saved} />} />
+        </FreshcartBox>
+      )}
 
       {related.length > 0 && (
         <FreshcartBox padY={false}>
@@ -229,7 +258,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     </div>
   );
 
-  function info(type: string) {
+  function info(type: string, s: Record<string, unknown>) {
     switch (type) {
       case 'product_title':
         return (
@@ -240,12 +269,14 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
         );
       case 'product_description':
         return description ? <p className="my-3 px-4 font-light text-gray-600" dangerouslySetInnerHTML={{ __html: description }} /> : null;
+      case 'product_rating':
+        return !baseTheme.showReviews ? null : <a href={`#${PRODUCT_REVIEWS_ID}`} className="mt-1 inline-block text-sm no-underline" style={{ color: t.colors.accent }}>{reviews && reviews.stats.totalReviews > 0 ? <>★ {reviews.stats.averageRating.toFixed(1)} · {ts('reviews.count', '{{count}} reviews', { count: reviews.stats.totalReviews })}</> : ts('reviews.beFirst', 'Be the first to review this product')}</a>;
       case 'product_price':
         return (
           <div className="mt-3 flex items-center justify-between">
             <h5 className="m-0">
-              <span className={`me-2 ${sale.onSale ? 'text-red-600 line-through' : 'text-gray-900'}`}>{show(variant!.price)}</span>
-              {sale.onSale && <span className="text-gray-900">{show(sale.compareAmount, true)}</span>}
+              {!wholesale.locked && <span className={`me-2 ${sale.onSale ? 'text-red-600' : 'text-gray-900'}`}>{show(variant!.price)}</span>}
+              {!wholesale.locked && sale.onSale && <s className="text-gray-500">{show(sale.compareAmount, true)}</s>}
             </h5>
             {detail!.product.averageRating != null && detail!.product.averageRating > 0 && (
               <div className="flex items-center justify-center">
@@ -339,6 +370,30 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             </div>}
           </>
         );
+      case 'product_buy_now':
+        return wholesale.locked ? null : <FreshcartBuyNow settings={s} disabled={!canBuy || pw.invalid} loading={busy} onBuy={() => void add(true)} />;
+      case 'product_wishlist':
+        return <FreshcartWishlist productId={detail!.product._id} variantId={variant!._id} />;
+      case 'product_share':
+        return <FreshcartShare settings={s} title={product!.name} image={product!.images?.[0]} variantId={variants.length > 1 ? variant!._id : undefined} />;
+      case 'product_sku':
+        return <FreshcartSku sku={variant!.sku} />;
+      case 'product_specs':
+        return <FreshcartSpecs storeId={store.storeId} productId={detail!.product._id} />;
+      case 'product_collapsible_tab':
+        return <FreshcartCollapsibleTab settings={s} />;
+      case 'product_size_chart':
+        return <FreshcartSizeChart settings={s} />;
+      case 'product_pickup':
+        return <FreshcartPickup storeId={store.storeId} storeName={store.name} settings={s} available={canBuy && !isDigital} />;
+      case 'product_text':
+        return typeof s.text === 'string' && s.text.trim() ? <FreshcartTextBlock settings={s} /> : null;
+      case 'product_questions':
+        return <ProductQuestions preview={embedded} storeId={store.storeId} productId={detail!.product._id} settings={s} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, radius: t.fieldRadiusPx, accent: t.colors.accent, accentInk: t.colors.accentInk, fontBody: t.fonts.body }} />;
+      case 'product_frequently_bought':
+        return <FrequentlyBought preview={embedded} storeId={store.storeId} settings={s} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, radius: t.fieldRadiusPx, accent: t.colors.accent, accentInk: t.colors.accentInk, fontBody: t.fonts.body }} main={{ productId: detail!.product._id, variantId: variant!._id, type: isDigital ? 'digital' : 'physical', name: product!.name, image: images[0] ?? null, price: variant!.price, currency: base, canBuy }} />;
+      case 'product_trust_badges':
+        return <ProductTrustBadges settings={s} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, radius: t.fieldRadiusPx, fontBody: t.fonts.body }} />;
       default:
         return null;
     }

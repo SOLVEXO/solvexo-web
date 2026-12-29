@@ -18,7 +18,8 @@ export interface ReviewSkin {
   Done: (p: { title: string; text: string; colors: any; displayFont?: string }) => ReactNode;
   Summary: (p: { average: number; count: number; colors: any }) => ReactNode;
   List: (p: { children: ReactNode; grid: boolean; colors: any }) => ReactNode;
-  Card: (p: { review: PublicReview; opts: ReviewCardOpts; colors: any }) => ReactNode;
+  /** `extra` = anything more to show under the text (a product review's photos, audio or video). */
+  Card: (p: { review: PublicReview; opts: ReviewCardOpts; colors: any; extra?: ReactNode }) => ReactNode;
 }
 
 export const reviewDate = (iso: string) => { try { return new Intl.DateTimeFormat(activeLocale(), { dateStyle: 'medium' }).format(new Date(iso)); } catch { return ''; } };
