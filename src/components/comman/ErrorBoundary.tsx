@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RotateCw } from 'lucide-react';
 import { Button } from '@/components/comman/ui/Button';
+import { isChunkLoadError, isRecovering, recoverFromChunkError } from '@/utils/chunkRecovery';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -22,22 +23,6 @@ interface ErrorBoundaryState {
   error: Error | null;
 }
 
-export function isChunkLoadError(error: unknown): boolean {
-  const msg = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? '');
-  return /dynamically imported module|Importing a module script failed|ChunkLoadError|error loading dynamically|Loading chunk [\w-]+ failed|Unable to preload CSS/i.test(msg);
-}
-
-/** Reloads the page once per 30 s for a stale-chunk error. Returns true when it reloaded. */
-export function reloadOnceForChunkError(): boolean {
-  try {
-    const last = Number(sessionStorage.getItem('chunk-reload-at') || 0);
-    if (Date.now() - last < 30_000) return false;
-    sessionStorage.setItem('chunk-reload-at', String(Date.now()));
-  } catch { /* storage blocked: still try once */ }
-  window.location.reload();
-  return true;
-}
-
 // Catches render-time errors and failed lazy-chunk loads anywhere below it so a
 // single broken page can't take down the whole app with a blank white screen.
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
@@ -48,9 +33,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    // After a deploy the old tab asks for JS files that no longer exist ("Failed to fetch dynamically imported module").
-    // A reload fetches the new build, so do it once automatically (guarded, so a real outage cannot loop).
-    if (isChunkLoadError(error) && reloadOnceForChunkError()) return;
+    // After a deploy a device can ask for JS files that no longer exist, or hold a broken copy of one.
+    // Repair and reload once automatically (guarded, so a real outage cannot loop).
+    if (isRecovering() || (isChunkLoadError(error) && recoverFromChunkError(error))) {
+      this.forceUpdate();
+      return;
+    }
     console.error(`[ErrorBoundary]${this.props.section ? ` ${this.props.section}:` : ''} Uncaught error:`, error, info.componentStack);
   }
 
@@ -64,6 +52,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render() {
     if (!this.state.error) return this.props.children;
+
+    if (isRecovering()) {
+      return <p role="status" className="min-h-[55vh] flex items-center justify-center text-[13px] text-slate">Updating, one moment…</p>;
+    }
 
     if (this.props.section) {
       return (
@@ -88,6 +80,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <p className="text-[13px] text-slate mt-1 max-w-[360px]">
             This page ran into an unexpected error. You can try again, or reload the app.
           </p>
+          {this.state.error.message && (
+            <p className="text-[11px] text-slate mt-3 max-w-[360px] break-words select-all">
+              Details: {this.state.error.message.slice(0, 200)}
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2 mt-1">
           <Button variant="ghost" size="sm" onClick={this.handleReset}>

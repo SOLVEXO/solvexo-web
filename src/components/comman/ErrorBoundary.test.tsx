@@ -22,3 +22,12 @@ describe('ErrorBoundary with a section', () => {
     expect(screen.queryByText('Something went wrong')).toBeNull();
   });
 });
+
+describe('ErrorBoundary full page', () => {
+  it('shows the error message so a screenshot is enough to diagnose it', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<ErrorBoundary><Boom /></ErrorBoundary>);
+    expect(screen.getByText('Something went wrong')).toBeInTheDocument();
+    expect(screen.getByText(/Details: profile.name is undefined/)).toBeInTheDocument();
+  });
+});

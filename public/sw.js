@@ -38,6 +38,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.filter((n) => n.indexOf('sx-') === 0 && ALL.indexOf(n) === -1).map((n) => caches.delete(n)));
+    await purgeBrokenFiles();
     await self.clients.claim();
   })());
 });
@@ -79,14 +80,33 @@ function cacheable(response) {
 }
 
 /* ── build files: cache first ── */
+
+/* A build file that is missing can come back as the app's HTML page, or as an error: neither may be kept or used as the file. */
+function isBrokenFile(res) {
+  return !res.ok || (res.headers.get('content-type') || '').indexOf('text/html') !== -1;
+}
+
+/* Removes broken files an earlier version of this worker saved. Saved pages, data and pictures are left alone. */
+async function purgeBrokenFiles() {
+  const cache = await caches.open(STATIC);
+  const keys = await cache.keys();
+  await Promise.all(keys.map(async (key) => {
+    const res = await cache.match(key);
+    if (res && isBrokenFile(res)) await cache.delete(key);
+  }));
+}
+
 async function staticFirst(request) {
   const cache = await caches.open(STATIC);
   const hit = await cache.match(request);
-  if (hit) return hit;
-  const res = await fetch(request);
-  if (res.ok && res.type !== 'opaque') {
-    cache.put(request, res.clone()).then(() => trim(STATIC, MAX_STATIC));
-  }
+  if (hit && !isBrokenFile(hit)) return hit;
+  if (hit) await cache.delete(request);
+  let res = await fetch(request);
+  // The browser's own cache may hold the broken answer: ask the server once more, past it.
+  if (res.type !== 'opaque' && isBrokenFile(res)) res = await fetch(request, { cache: 'reload' });
+  if (res.type === 'opaque') return res;
+  if (isBrokenFile(res)) return new Response('', { status: 404, headers: { 'cache-control': 'no-store' } });
+  cache.put(request, res.clone()).then(() => trim(STATIC, MAX_STATIC));
   return res;
 }
 
