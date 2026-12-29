@@ -312,7 +312,7 @@ function TopProductsCard({ storeId, currency, limit = 5 }: { storeId: string; cu
               {p.name}
             </span>
             <span className="text-[13px] sm:text-[12px] font-bold text-carbon tabular-nums shrink-0">
-              {p.defaultVariantPrice === null ? '—' : formatMoney(p.defaultVariantPrice, currency)}
+              {typeof p.defaultVariantPrice === 'number' ? formatMoney(p.defaultVariantPrice, currency) : '—'}
             </span>
           </button>
         ))}
