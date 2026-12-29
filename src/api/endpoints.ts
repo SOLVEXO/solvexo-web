@@ -515,6 +515,8 @@ export const ENDPOINTS = {
     MY_BALANCE: (storeId: string) => `/api/loyalty/${storeId}/my-balance`,
     REDEEM:     (storeId: string) => `/api/loyalty/${storeId}/redeem`,
     MY_BIRTHDAY: (storeId: string) => `/api/loyalty/${storeId}/my-birthday`,
+    MY_REFERRAL_CODE: (storeId: string) => `/api/loyalty/${storeId}/my-referral-code`,
+    CLAIM_REFERRAL: (storeId: string) => `/api/loyalty/${storeId}/referral/claim`,
     MY_VOUCHERS: (storeId: string) => `/api/loyalty/${storeId}/my-vouchers`,
     VOUCHERS:   (storeId: string) => `/api/loyalty/${storeId}/vouchers`,
   },

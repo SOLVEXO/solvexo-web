@@ -11,6 +11,8 @@ export interface LoyaltyProgram {
   pointsPerReview: number;
   pointsPerReferral: number;
   pointsPerSignup?: number;
+  referralFriendDiscount?: number;
+  referralFriendDiscountType?: 'fixed_discount' | 'percentage_discount';
   birthdayBonusPoints: number;
   pointsExpiryMonths: number | null;
   tiers: LoyaltyTier[];
@@ -84,6 +86,8 @@ export interface EarningRules {
   pointsPerReview?: number;
   pointsPerReferral?: number;
   pointsPerSignup?: number;
+  referralFriendDiscount?: number;
+  referralFriendDiscountType?: 'fixed_discount' | 'percentage_discount';
   birthdayBonusPoints?: number;
 }
 
@@ -195,6 +199,7 @@ export interface LoyaltyBalance {
   nextTier: { name: string; pointsNeeded: number } | null;
   programEnabled?: boolean;
   tiers?: LoyaltyTier[];
+  referral?: { points: number; friendDiscount: number; friendDiscountType: 'fixed_discount' | 'percentage_discount'; code: string | null; friendsJoined: number } | null;
   /** 'MM-DD' */
   birthday?: string | null;
   earn?: { perCurrency: number; review: number; signup: number; birthday: number };
@@ -220,6 +225,14 @@ export function apiRedeemReward(storeId: string, rewardId: string, steps?: numbe
 
 export function apiSetMyBirthday(storeId: string, month: number, day: number) {
   return client.put<never, ApiResponse<{ birthday: string }>>(ENDPOINTS.LOYALTY.MY_BIRTHDAY(storeId), { month, day });
+}
+
+export function apiGetMyReferralCode(storeId: string) {
+  return client.post<never, ApiResponse<{ code: string }>>(ENDPOINTS.LOYALTY.MY_REFERRAL_CODE(storeId));
+}
+
+export function apiClaimReferral(storeId: string, code: string) {
+  return client.post<never, ApiResponse<{ voucherCode: string | null }>>(ENDPOINTS.LOYALTY.CLAIM_REFERRAL(storeId), { code }, { toast: false });
 }
 
 /** The signed-in customer's unused reward codes. */

@@ -42,6 +42,7 @@ import { captureAffiliateRef } from '@/utils/affiliateAttribution';
 import { setCurrentStorefrontStoreId, setStorefrontGuestCheckout, getStorefrontToken, setStorefrontToken } from '@/utils/currentStorefront';
 import { PublishedLiquidStorefront } from './PublishedLiquidStorefront';
 import { useAuthGate } from '@/contexts/AuthGateContext';
+import { ReferralWatcher } from '../storefront-themes/core/loyalty/ReferralWatcher';
 import { isLiquidStorefrontRoute } from './liquidStorefrontRouting';
 import { readBootSnapshot, writeBootSnapshot, clearBootSnapshot } from '@/utils/storefrontBootCache';
 import { preloadThemeShell } from '@/features/storefront-themes/preloadThemeShell';
@@ -497,6 +498,7 @@ export function StorefrontLayout() {
             : <Suspense fallback={<SsrSnapshot fallback={BootSkeleton ? <BootSkeleton theme={theme} /> : <div style={{ minHeight: '100vh' }} aria-busy="true" />} />}><Layout><Outlet /></Layout></Suspense>}
           <style>{globalTypographyCss((theme?.theme as { themeSettings?: Record<string, unknown> } | undefined)?.themeSettings)}</style>
           <HeaderExtras shadow={theme?.header?.headerShadow} line={theme?.header?.dividerColor} pad={theme?.header?.headerPadPx} padMobile={theme?.header?.headerPadPxMobile} bgMobile={theme?.header?.headerBgMobile} />
+          <ReferralWatcher storeId={store.storeId} />
           {impl.AuthGateModal && <ThemedAuthGateHost Gate={impl.AuthGateModal} />}
           {store.floatingContact?.enabled && (
             <FloatingContactBar config={store.floatingContact} brandColor={cfg.primaryColor} font={cfg.font} radius={cfg.buttonRadiusPx} />

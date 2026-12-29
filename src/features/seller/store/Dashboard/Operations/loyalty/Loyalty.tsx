@@ -619,6 +619,8 @@ function EarningRulesTab({ storeId, program, onSaved }: { storeId: string; progr
     pointsPerReview: String(program.pointsPerReview),
     pointsPerReferral: String(program.pointsPerReferral),
     pointsPerSignup: String(program.pointsPerSignup ?? 0),
+    referralFriendDiscount: String(program.referralFriendDiscount ?? 0),
+    referralFriendDiscountType: program.referralFriendDiscountType ?? 'fixed_discount',
     birthdayBonusPoints: String(program.birthdayBonusPoints),
   });
   const [saving, setSaving] = useState(false);
@@ -631,6 +633,8 @@ function EarningRulesTab({ storeId, program, onSaved }: { storeId: string; progr
         pointsPerReview: Number(form.pointsPerReview),
         pointsPerReferral: Number(form.pointsPerReferral),
         pointsPerSignup: Number(form.pointsPerSignup),
+        referralFriendDiscount: Number(form.referralFriendDiscount),
+        referralFriendDiscountType: form.referralFriendDiscountType as 'fixed_discount' | 'percentage_discount',
         birthdayBonusPoints: Number(form.birthdayBonusPoints),
       });
       onSaved(res.data);
@@ -643,6 +647,7 @@ function EarningRulesTab({ storeId, program, onSaved }: { storeId: string; progr
     { key: 'pointsPerDollar', label: 'Points per $1 spent', hint: 'Awarded automatically when an order is completed' },
     { key: 'pointsPerReview', label: 'Points per verified review', hint: 'Awarded automatically for a star rating on a verified purchase' },
     { key: 'pointsPerReferral', label: 'Points per referral', hint: 'Awarded manually from Member Activity until referrals are automated' },
+    { key: 'referralFriendDiscount', label: 'Referred friend gets (discount)', hint: 'Welcome discount for a new customer who joins through a referral link. 0 = none' },
     { key: 'pointsPerSignup', label: 'Points for creating an account', hint: 'Given once, when a new customer confirms their account' },
     { key: 'birthdayBonusPoints', label: 'Birthday bonus points', hint: 'Given once a year. The customer saves their birthday on the rewards page at least 30 days before' },
   ];
