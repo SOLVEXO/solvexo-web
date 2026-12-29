@@ -1,4 +1,5 @@
 import { OfferSaveChip } from '../../core/product/quantityOffers';
+import { useWholesaleGate } from '../../core/b2b/useWholesale';
 import { sendToPriceChoice } from '../../core/product/payWhatYouWant';
 import { useFilteredVariant } from '../../core/product/filteredVariant';
 import type { MouseEvent } from 'react';
@@ -42,6 +43,8 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
   const filtered = useFilteredVariant(product.variants);
   const to = `/product/${handleOf(product)}${filtered.variantId ? `?variant=${filtered.variantId}` : ''}`;
   const image = filtered.image ?? product.images?.[0];
+  // Wholesale-only store: prices are for approved company buyers only.
+  const priceLocked = useWholesaleGate().locked;
   const price = product.defaultVariantPrice;
   const hasPrice = typeof price === 'number' && price > 0;
   const inStock = product.inStock !== false;
@@ -80,7 +83,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
         <p data-sx-pname className="line-clamp-2 min-h-[2.6em] font-semibold leading-snug" style={{ color: t.colors.ink }}>{cased('product', p.name)}</p>
         <div className="mb-1 mt-2 flex min-h-10 items-center justify-between pe-12">
           <h5>
-            {hasPrice ? (
+            {priceLocked ? null : hasPrice ? (
               <>
                 {sale.onSale && <span className="me-2 text-red-700 line-through">{displayMoney({ currency: shown, convert, canConvert }, sale.compareAmount, base, { ...ref, compare: true })}</span>}
                 <span style={{ color: t.colors.ink }}>{displayMoney({ currency: shown, convert, canConvert }, price, base, ref)}</span>
@@ -109,7 +112,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
           />
         </span>
       )}
-      <button
+      {!priceLocked && <button
         type="button"
         onClick={quickAdd}
         disabled={!inStock || !product.variantId}
@@ -118,7 +121,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
         style={{ background: t.colors.accent, color: t.colors.accentInk }}
       >
         <Plus size={20} />
-      </button>
+      </button>}
     </div>
   );
 }

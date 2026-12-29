@@ -1,4 +1,5 @@
 import { OfferSaveChip } from '../../core/product/quantityOffers';
+import { useWholesaleGate } from '../../core/b2b/useWholesale';
 import { sendToPriceChoice } from '../../core/product/payWhatYouWant';
 import { useFilteredVariant } from '../../core/product/filteredVariant';
 import { useState, type MouseEvent } from 'react';
@@ -59,6 +60,8 @@ export function GravityProductCard({ product, currency, className = '', panel = 
   const to = `/product/${handleOf(product)}${filtered.variantId ? `?variant=${filtered.variantId}` : ''}`;
   const image = filtered.image ?? product.images?.[0];
   const hover = product.images && product.images.length > 1 ? product.images[1] : null;
+  // Wholesale-only store: prices are for approved company buyers only.
+  const priceLocked = useWholesaleGate().locked;
   const price = product.defaultVariantPrice;
   const hasPrice = typeof price === 'number' && price > 0;
   const inStock = product.inStock !== false;
@@ -81,7 +84,7 @@ export function GravityProductCard({ product, currency, className = '', panel = 
   };
 
   const money = (n: number | null | undefined, compare?: boolean) => displayMoney({ currency: shown, convert, canConvert }, n, base, compare ? { ...ref, compare: true } : ref);
-  const priceNode = hasPrice ? (
+  const priceNode = priceLocked ? null : hasPrice ? (
     <span className="gxc-price">
       {sale.onSale && <s>{money(sale.compareAmount, true)}</s>}
       <span>{money(price)}</span>
@@ -99,12 +102,12 @@ export function GravityProductCard({ product, currency, className = '', panel = 
 
       <div className="gxc-badges" data-sx-surface>
         {!inStock ? <span className="gxc-badge is-dark">{ts('pg.sold_out', 'Sold out')}</span>
-          : sale.onSale && sale.percentOff > 0 ? <span className="gxc-badge is-light">{sale.percentOff}% {ts('gv.off', 'OFF')}</span> : null}
+          : !priceLocked && sale.onSale && sale.percentOff > 0 ? <span className="gxc-badge is-light">{sale.percentOff}% {ts('gv.off', 'OFF')}</span> : null}
         {product.cardBadgeText && <span className="gxc-badge is-dark" style={product.cardBadgeColor ? { background: product.cardBadgeColor } : undefined}>{product.cardBadgeText}</span>}
       </div>
 
       <div className="gxc-actions" data-sx-surface>
-        {hasOptions
+        {priceLocked ? null : hasOptions
           ? <button type="button" className="gxc-act" aria-label={ts('gv.quickAdd', 'Quick Add')} onClick={e => { e.preventDefault(); e.stopPropagation(); setQuick(true); }}><Eye size={18} aria-hidden /></button>
           : <button type="button" className="gxc-act" onClick={quickAdd} disabled={!inStock || !product.variantId} aria-label={ts('ld.addToCart', 'Add to cart')}><ShoppingBag size={18} aria-hidden /></button>}
         {product.variantId && (

@@ -255,13 +255,17 @@ export function CartProvider({ storeId, sample, children }: { storeId?: string; 
         setLoading(true);
         for (const item of guestItems) {
           try {
-            await apiAddToCart(item.productId, item.productVariantId, storeId, 1, item.customAmount, item.giftRecipient);
-            for (let i = 1; i < item.quantity; i++) {
-              await apiUpdateCartQuantity(item.productId, item.productVariantId, 'increase', storeId);
-            }
+            await apiAddToCart(item.productId, item.productVariantId, storeId, item.quantity, item.customAmount, item.giftRecipient);
           } catch {
-            // Product may no longer be available — skip it rather than
-            // blocking the rest of the merge.
+            // The whole quantity was refused (e.g. not enough stock): keep as many as the store accepts.
+            try {
+              await apiAddToCart(item.productId, item.productVariantId, storeId, 1, item.customAmount, item.giftRecipient);
+              for (let i = 1; i < item.quantity; i++) {
+                await apiUpdateCartQuantity(item.productId, item.productVariantId, 'increase', storeId);
+              }
+            } catch {
+              // No longer available — skip it rather than blocking the rest of the merge.
+            }
           }
         }
         clearGuestCart();

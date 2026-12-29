@@ -1,6 +1,6 @@
 import { SeatPicker } from '../../core/product/SeatPicker';
 import { SvcPreview } from '../components/product/previewSkin';
-import { MembersOnlyNote, LicenceNote } from '../../core/product/payWhatYouWant';
+import { MembersOnlyNote, PayWhatYouWantField, usePayWhatYouWant, LicenceNote } from '../../core/product/payWhatYouWant';
 import { GiftRecipientFields } from '../../core/product/giftRecipientFields';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { BLOCK_STYLE_CSS, blockStyleProps } from '../../blockStyle';
@@ -125,6 +125,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
   // Wholesale: who is looking (approved company buyer / locked out of a wholesale-only store) and their server-computed price.
   const wholesale = useWholesaleGate();
   const wholesalePrice = useWholesalePrice(variant?._id, qty, wholesale.approved);
+  const pw = usePayWhatYouWant(detail?.product, variant, isDigital);
 
   // A shared link carries ?variant=<id>: start on that option (once per product).
   const linkedFor = useRef('');
@@ -200,7 +201,8 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
 
   const add = async (goCheckout = false) => {
     if (embedded) return; // the editor preview never touches a real cart
-    const ok = await addToCart(detail.product._id, variant._id, isDigital ? 'digital' : 'physical', safeQty);
+    if (pw.invalid) return;
+    const ok = await addToCart(detail.product._id, variant._id, isDigital ? 'digital' : 'physical', pw.enabled ? 1 : safeQty, pw.enabled ? pw.value : undefined);
     if (!ok) return;
     if (goCheckout) navigate('/checkout'); else if (drawerMounted) openDrawer();
   };
@@ -251,7 +253,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
       <div>
         <p className="m-0 mb-2 text-sm font-semibold">{ts('product.quantity', 'Quantity')}</p>
         <div className="flex flex-wrap items-center gap-4">
-          {!wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ accent: t.colors.ink, radius: 14 }} />}
+          {!pw.enabled && !wholesale.approved && !wholesale.locked && <QuantityOfferCards tiers={detail.product.quantityOffers} price={variant?.price ?? 0} qty={qty} onQty={(n) => setQty(clampQty(n, rules))} show={show} colors={{ accent: t.colors.ink, radius: 14 }} />}
           {stepper}
           <span className="text-sm font-medium" hidden={(!b.showStockStatus || isDigital) && state !== 'sold_out'} style={{ color: state === 'sold_out' ? t.colors.danger : state === 'low' ? t.colors.warning : t.colors.success }}>
             {state === 'preorder' ? ts('product.preorder', 'Pre-order') : state === 'sold_out' ? ts('product.soldOut', 'Sold out') : state === 'low' ? ts('product.onlyLeft', 'Only {{count}} left', { count: variantAvailable(variant, isDigital) }) : state === 'backorder' ? ts('product.backorder', 'Available on backorder') : ts('product.inStock', 'In stock')}
@@ -287,7 +289,8 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           <SeatPicker product={detail.product} variantId={variant?._id} storeId={String(store.storeId)} />
           <BundleIncludes bundle={detail.bundle} ink={t.colors.ink} inkMuted={t.colors.inkMuted} />
           <SubscribeBox productId={detail.product._id} variantId={variant?._id} quantity={qty} format={(n) => show(n)} tokens={{ ink: t.colors.ink, inkMuted: t.colors.inkMuted, border: t.colors.border, accent: t.colors.accent }} />
-          <SvcButton block disabled={!canBuy} loading={busy} onClick={() => add(false)}><ShoppingCart size={16} aria-hidden />{!canBuy ? (own('soldOutLabel') ?? addLabel) : pre ? (own('preorderLabel') ?? addLabel) : (own('addToCartLabel') ?? addLabel)}</SvcButton>
+          <PayWhatYouWantField pw={pw} currency={String(variant.currency ?? store.baseCurrency ?? '')} />
+          <SvcButton block disabled={!canBuy || pw.invalid} loading={busy} onClick={() => add(false)}><ShoppingCart size={16} aria-hidden />{!canBuy ? (own('soldOutLabel') ?? addLabel) : pre ? (own('preorderLabel') ?? addLabel) : (own('addToCartLabel') ?? addLabel)}</SvcButton>
         </div>
       );
     },
@@ -310,12 +313,12 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     <ProductPageContext.Provider value={{ productId: detail.product._id, categoryId: detail.product.categoryId ?? null, subCategoryId: detail.product.subCategoryId ?? null, complementaryProductIds: detail.product.complementaryProductIds ?? [], relatedProductIds: detail.product.relatedProductIds ?? [], relatedMode: detail.product.relatedMode }}>
       {before.length > 0 && <SvcSectionRenderer sections={before} />}
 
-      <div className="sticky top-0 z-30 hidden md:block" style={{ background: t.colors.bg, borderBottom: `1px solid ${t.colors.border}`, fontFamily: t.fonts.body }}>
+      <div hidden={wholesale.locked} className={`sticky top-0 z-30 ${wholesale.locked ? '' : 'hidden md:block'}`} style={{ background: t.colors.bg, borderBottom: `1px solid ${t.colors.border}`, fontFamily: t.fonts.body }}>
         <div className="mx-auto flex items-center gap-4" style={{ maxWidth: t.layout.maxWidth, padding: `10px ${t.layout.containerPadX}` }}>
           <p className="m-0 min-w-0 flex-1 truncate text-sm font-semibold">{product.name}</p>
           <span className="text-sm">{sale.onSale ? ts('product.onSaleFrom', 'On sale from') : ''} <b>{show(variant.price)}</b></span>
           {stepper}
-          <SvcButton small disabled={!canBuy} loading={busy} onClick={() => add(false)}>{addLabel}</SvcButton>
+          <SvcButton small disabled={!canBuy || pw.invalid} loading={busy} onClick={() => add(false)}>{addLabel}</SvcButton>
         </div>
       </div>
 
@@ -407,7 +410,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
         </div>
       </section>}
 
-      {b.stickyBuyBar && !embedded && <StickyBuyBar targetId="sv-buy" name={product.name} price={show(variant.price)} disabled={!canBuy} loading={busy} onAdd={() => add(false)} label={addLabel} />}
+      {b.stickyBuyBar && !embedded && !wholesale.locked && <StickyBuyBar targetId="sv-buy" name={product.name} price={show(variant.price)} disabled={!canBuy || pw.invalid} loading={busy} onAdd={() => add(false)} label={addLabel} />}
       {writingReview && (
         <ReviewEditDialog review={myReviews.get(product._id)} target={{ productId: product._id, productName: product.name, variantId: variant._id }}
           onClose={() => setWritingReview(false)} onSaved={() => { setWritingReview(false); reloadMyReviews(); refetchReviews(); }} />

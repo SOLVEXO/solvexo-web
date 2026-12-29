@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render as rtlRender, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 
 const calls: string[] = [];
 const rows = [
@@ -15,7 +15,10 @@ vi.mock('@/api/services/productQuestions', () => ({
   apiSetQuestionStatus: (_s: string, id: string, st: string) => { calls.push(`status:${id}:${st}`); return Promise.resolve({ data: { ok: true } }); },
   apiDeleteQuestion: (_s: string, id: string) => { calls.push(`delete:${id}`); return Promise.resolve({ data: { ok: true } }); },
 }));
+import { MemoryRouter } from 'react-router-dom';
 import ProductQuestionsPage from './ProductQuestionsPage';
+
+const render = (ui: React.ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 
 afterEach(() => { cleanup(); calls.length = 0; });
 

@@ -52,11 +52,12 @@ export const ledupReviewSkin: ReviewSkin = {
   List: ({ children, grid }) => (
     <ul className="m-0 grid list-none gap-5 p-0" style={{ gridTemplateColumns: grid ? 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))' : '1fr' }}>{children}</ul>
   ),
-  Card: ({ review: r, opts, colors }) => (
+  Card: ({ review: r, opts, colors, extra }) => (
     <li className="sx-card flex flex-col gap-4 bg-white" style={{ borderRadius: 28, boxShadow: soft, padding: 'clamp(22px, 3vw, 32px)' }}>
       <RatingDisplay value={r.rating} size={16} color={colors?.accent ?? t.colors.accent} emptyColor="#cfc9c3" />
       {r.comment && <p className="m-0 text-[17px] leading-[1.6]" style={{ fontWeight: 300 }}>{r.comment}</p>}
       {r.media.length > 0 && <div className="flex flex-wrap gap-2">{r.media.slice(0, 4).map(m => <img key={m} src={m} alt="" loading="lazy" className="size-16 rounded-2xl object-cover" />)}</div>}
+      {extra}
       <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-4 text-[13px]" style={{ borderColor: '#eeeae6', color: t.colors.inkMuted }}>
         <span className="font-medium" style={{ color: t.colors.ink }}>{reviewerName(r)}</span>
         {opts.showVerified && r.verified && <span>· {verifiedText()}</span>}

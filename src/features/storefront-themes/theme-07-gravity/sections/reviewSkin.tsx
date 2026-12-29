@@ -62,7 +62,7 @@ export const gravityReviewSkin: ReviewSkin = {
   List: ({ children, grid }) => (
     <ul className="m-0 grid list-none gap-5 p-0" style={{ gridTemplateColumns: grid ? 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))' : '1fr' }}>{children}</ul>
   ),
-  Card: ({ review: r, opts, colors }) => {
+  Card: ({ review: r, opts, colors, extra }) => {
     const ink = colors?.ink ?? t.colors.ink;
     const muted = colors?.inkMuted ?? t.colors.inkMuted;
     return (
@@ -70,6 +70,7 @@ export const gravityReviewSkin: ReviewSkin = {
         <Quote aria-hidden size={34} strokeWidth={1} style={{ opacity: 0.35 }} />
         {r.comment && <p className="m-0 text-[17px] leading-[1.65]" style={{ fontWeight: 300 }}>{r.comment}</p>}
         {r.media.length > 0 && <div className="flex flex-wrap gap-2">{r.media.slice(0, 4).map(m => <img key={m} src={m} alt="" loading="lazy" className="size-16 object-cover" />)}</div>}
+        {extra}
         <div className="mt-auto flex flex-col gap-2 border-t pt-4" style={{ borderColor: `color-mix(in srgb, ${ink} 16%, transparent)` }}>
           <div className="flex items-center justify-between gap-3">
             <span style={{ ...tracked, fontWeight: 600 }}>{reviewerName(r)}</span>
