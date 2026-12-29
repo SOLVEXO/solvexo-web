@@ -96,8 +96,8 @@ export function useCheckoutDiscounts({ checkout, setCheckout, resyncCredit }: Ar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checkout?._id]);
 
-  const applyCoupon = () => run(async () => {
-    const code = couponInput.trim();
+  const applyCoupon = (given?: string) => run(async () => {
+    const code = (typeof given === 'string' ? given : couponInput).trim();
     if (!checkout || !code) return;
     setCouponMsg(null);
     try {

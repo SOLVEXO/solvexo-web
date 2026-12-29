@@ -271,10 +271,25 @@ function TiersTab({ storeId, program, onSaved }: { storeId: string; program: Loy
 
 const emptyRewardForm = { name: '', description: '', pointsCost: '', type: 'fixed_discount' as RewardType, discountValue: '', productId: '', stockLimit: '' };
 
+/** Reward types that carry a number, and what that number is (amounts are in the store's currency). */
+const REWARD_VALUE_LABEL: Partial<Record<RewardType, string>> = {
+  fixed_discount: 'Amount off', percentage_discount: 'Percent off', store_credit: 'Store credit amount', incremental_discount: 'Amount off per step',
+};
+
+function describeReward(r: Reward): string {
+  if (r.type === 'fixed_discount') return `${r.discountValue} off`;
+  if (r.type === 'percentage_discount') return `${r.discountValue}% off`;
+  if (r.type === 'free_shipping') return 'Free shipping';
+  if (r.type === 'store_credit') return `${r.discountValue} store credit`;
+  if (r.type === 'incremental_discount') return `${r.discountValue} off per ${r.pointsCost} points`;
+  return 'Free product';
+}
+
 function RewardsTab({ storeId, showCreate, onCloseCreate }: { storeId: string; showCreate: boolean; onCloseCreate: () => void }) {
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(emptyRewardForm);
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
     if (!storeId) return;
@@ -282,19 +297,22 @@ function RewardsTab({ storeId, showCreate, onCloseCreate }: { storeId: string; s
   }, [storeId]);
 
   async function handleCreate() {
-    if (!form.name || !form.pointsCost) return;
-    const res = await apiCreateReward(storeId, {
-      name: form.name,
-      description: form.description || undefined,
-      pointsCost: Number(form.pointsCost),
-      type: form.type,
-      discountValue: form.discountValue ? Number(form.discountValue) : undefined,
-      productId: form.productId || undefined,
-      stockLimit: form.stockLimit ? Number(form.stockLimit) : undefined,
-    });
-    setRewards(prev => [res.data, ...prev]);
-    setForm(emptyRewardForm);
-    onCloseCreate();
+    if (!form.name || !form.pointsCost) { setFormError('Enter a name and a points cost'); return; }
+    setFormError('');
+    try {
+      const res = await apiCreateReward(storeId, {
+        name: form.name,
+        description: form.description || undefined,
+        pointsCost: Number(form.pointsCost),
+        type: form.type,
+        discountValue: REWARD_VALUE_LABEL[form.type] && form.discountValue ? Number(form.discountValue) : undefined,
+        productId: form.type === 'free_product' ? form.productId || undefined : undefined,
+        stockLimit: form.stockLimit ? Number(form.stockLimit) : undefined,
+      });
+      setRewards(prev => [res.data, ...prev]);
+      setForm(emptyRewardForm);
+      onCloseCreate();
+    } catch (e) { setFormError(e instanceof Error ? e.message : 'Could not create the reward'); }
   }
 
   async function toggleActive(r: Reward) {
@@ -338,7 +356,7 @@ function RewardsTab({ storeId, showCreate, onCloseCreate }: { storeId: string; s
               {r.description && <p className="text-xs text-slate mb-2">{r.description}</p>}
               <p className="text-[13px] font-bold text-brand-orange mb-3">{r.pointsCost} points</p>
               <p className="text-xs text-slate mb-3">
-                {r.type === 'fixed_discount' ? `$${r.discountValue} discount` : `Free product`}
+                {describeReward(r)}
                 {r.stockLimit != null && ` — ${r.redeemedCount}/${r.stockLimit} redeemed`}
               </p>
               <div className="flex gap-2">
@@ -373,23 +391,29 @@ function RewardsTab({ storeId, showCreate, onCloseCreate }: { storeId: string; s
             <div>
               <label className="text-xs font-medium text-graphite mb-[5px] block">Type</label>
               <Select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value as RewardType }))}>
-                <option value="fixed_discount">Fixed Discount</option>
-                <option value="free_product">Free Product</option>
+                <option value="fixed_discount">Amount off</option>
+                <option value="percentage_discount">Percentage off</option>
+                <option value="free_shipping">Free shipping</option>
+                <option value="free_product">Free product</option>
+                <option value="store_credit">Store credit</option>
+                <option value="incremental_discount">Customer chooses the amount</option>
               </Select>
             </div>
-            {form.type === 'fixed_discount' ? (
+            {form.type === 'incremental_discount' && <p className="m-0 text-xs text-slate">The customer spends this many points per step, as many steps as they like. Set the amount one step is worth.</p>}
+            {REWARD_VALUE_LABEL[form.type] ? (
               <div>
-                <label className="text-xs font-medium text-graphite mb-[5px] block">Discount Value ($)</label>
-                <input type="number" value={form.discountValue} onChange={e => setForm(f => ({ ...f, discountValue: e.target.value }))}
+                <label className="text-xs font-medium text-graphite mb-[5px] block">{REWARD_VALUE_LABEL[form.type]}</label>
+                <input type="number" min={0} aria-label={REWARD_VALUE_LABEL[form.type]} value={form.discountValue} onChange={e => setForm(f => ({ ...f, discountValue: e.target.value }))}
                   className={INPUT_CLS} />
               </div>
-            ) : (
+            ) : form.type === 'free_product' && (
               <div>
                 <label className="text-xs font-medium text-graphite mb-[5px] block">Product ID</label>
                 <input value={form.productId} onChange={e => setForm(f => ({ ...f, productId: e.target.value }))}
                   className={INPUT_CLS} />
               </div>
             )}
+            {formError && <p role="alert" className="m-0 text-xs text-error">{formError}</p>}
             <div>
               <label className="text-xs font-medium text-graphite mb-[5px] block">Stock Limit (optional)</label>
               <input type="number" value={form.stockLimit} onChange={e => setForm(f => ({ ...f, stockLimit: e.target.value }))}

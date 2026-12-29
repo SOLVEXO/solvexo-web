@@ -47,7 +47,10 @@ export interface LoyaltyTransaction {
   createdAt: string;
 }
 
-export type RewardType = 'fixed_discount' | 'free_product';
+export type RewardType = 'fixed_discount' | 'percentage_discount' | 'free_shipping' | 'free_product' | 'store_credit' | 'incremental_discount';
+
+/** An unused reward code of the signed-in customer. */
+export interface MyVoucher { code: string; type: RewardType; value: number | null; name: string; expiresAt: string }
 
 export interface Reward {
   _id: string;
@@ -188,6 +191,7 @@ export interface LoyaltyBalance {
   lifetimePoints: number;
   currentTier: string | null;
   nextTier: { name: string; pointsNeeded: number } | null;
+  programEnabled?: boolean;
 }
 
 /** GET /api/loyalty/:storeId/my-balance */
@@ -196,14 +200,19 @@ export function apiGetMyBalance(storeId: string) {
 }
 
 /** POST /api/loyalty/:storeId/redeem */
-export function apiRedeemReward(storeId: string, rewardId: string) {
+export function apiRedeemReward(storeId: string, rewardId: string, steps?: number) {
   return client.post<never, ApiResponse<{
     transaction: LoyaltyTransaction;
     remainingBalance: number;
-    /** Apply this at checkout (same "Promo code" field a Coupon uses) to actually claim the reward. */
-    voucherCode: string;
-    voucherExpiresAt: string;
+    /** Apply this at checkout (same "Promo code" field a Coupon uses) to claim the reward. Null for store credit. */
+    voucherCode: string | null;
+    voucherExpiresAt: string | null;
   }>>(
-    ENDPOINTS.LOYALTY.REDEEM(storeId), { rewardId },
+    ENDPOINTS.LOYALTY.REDEEM(storeId), steps && steps > 1 ? { rewardId, steps } : { rewardId },
   );
+}
+
+/** The signed-in customer's unused reward codes. */
+export function apiGetMyVouchers(storeId: string) {
+  return client.get<never, ApiResponse<MyVoucher[]>>(ENDPOINTS.LOYALTY.MY_VOUCHERS(storeId));
 }

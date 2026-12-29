@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import { ts, tsNodes } from '@/utils/tStatic';
+import { CheckoutRewards } from '../../../core/loyalty/CheckoutRewards';
 import type { Checkout } from '@/api/services/checkout';
 import { gravityTheme as t } from '../../theme.config';
 import { Field, PillButton, TextInput } from '../../ui/gravityForm';
@@ -53,6 +54,7 @@ interface Props { checkout: Checkout; discounts: Discounts; credit: Credit; curr
 export function DiscountPanel({ checkout, discounts: d, credit, currency, storeCreditShown }: Props) {
   return (
     <div className="flex flex-col gap-4">
+      <CheckoutRewards storeId={checkout.items[0]?.storeId ?? ''} applied={appliedDiscountCodes(checkout)} busy={d.busy} onApply={d.applyCoupon} />
       <CodeForm label={ts('checkout.discountCode', 'Discount code')} value={d.couponInput} onChange={d.setCouponInput} onApply={d.applyCoupon} busy={d.busy} msg={d.couponMsg} appliedCodes={appliedDiscountCodes(checkout)} allowMore onRemove={d.removeCoupon} />
       <CodeForm label={ts('checkout.giftCard', 'Gift card')} value={d.giftInput} onChange={d.setGiftInput} onApply={d.applyGiftCard} busy={d.busy} msg={d.giftMsg} appliedCodes={appliedGiftCardCodes(checkout)} allowMore onRemove={d.removeGiftCard} />
       {credit.available && (
