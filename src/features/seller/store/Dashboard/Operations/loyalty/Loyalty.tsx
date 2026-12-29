@@ -456,6 +456,9 @@ function VoucherStatusBadge({ voucher }: { voucher: RewardVoucher }) {
   if (voucher.status === 'used') {
     return <span className="px-2.5 py-[3px] rounded-[5px] text-[11px] font-semibold bg-[#F0EEE6] text-[#5A5852]">Used</span>;
   }
+  if (voucher.status === 'cancelled') {
+    return <span className="px-2.5 py-[3px] rounded-[5px] text-[11px] font-semibold bg-[#F0EEE6] text-[#5A5852]">Cancelled</span>;
+  }
   if (voucher.status === 'expired' || voucher.isExpired) {
     return <span className="px-2.5 py-[3px] rounded-[5px] text-[11px] font-semibold bg-error-bg text-error">Expired</span>;
   }
