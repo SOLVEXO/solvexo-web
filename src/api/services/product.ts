@@ -1051,6 +1051,8 @@ export interface SellerOrderDetail {
   isPaid:          boolean;
   paidAt:          string | null;
   shippingAddress: SellerOrderDetailShippingAddress | null;
+  /** Only when the buyer gave one that differs from the delivery address. */
+  billingAddress?: (SellerOrderDetailShippingAddress & { country?: string }) | null;
   /** 'pickup' orders have no shippingAddress; the pickup point is in `pickupLocation`. */
   fulfillmentMethod?: 'ship' | 'pickup';
   localDelivery?: boolean;

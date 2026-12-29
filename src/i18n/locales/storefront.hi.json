@@ -298,6 +298,14 @@
     "notFoundHint": "हो सकता है यह श्रेणी हटा दी गई हो या उसका नाम बदल दिया गया हो।"
   },
   "checkout": {
+    "billingAddress": "बिलिंग पता",
+    "billingSame": "डिलीवरी पते जैसा ही",
+    "billingNone": "कोई बिलिंग पता नहीं",
+    "billingDifferent": "अलग बिलिंग पता इस्तेमाल करें",
+    "saveBilling": "बिलिंग पता सेव करें",
+    "billingSaved": "बिलिंग पता सेव हो गया",
+    "billingError": "बिलिंग पता सेव नहीं हो सका।",
+    "saveBillingFirst": "भुगतान पर आगे बढ़ने के लिए अपना बिलिंग पता सेव करें।",
     "accentWord": "चेकआउट",
     "addAddress": "नया पता जोड़ें",
     "address": "पता",

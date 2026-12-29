@@ -777,6 +777,16 @@ export function StoreOrderDetail() {
               </Card>
             )}
 
+            {detail.billingAddress && (
+              <Card title="Billing Address" icon={MapPin}>
+                <p className="text-[12.5px] text-charcoal leading-relaxed">
+                  {[detail.billingAddress.recipientName, [detail.billingAddress.addressLine1, detail.billingAddress.addressLine2].filter(Boolean).join(', '),
+                    [detail.billingAddress.city, detail.billingAddress.state, detail.billingAddress.zipCode].filter(Boolean).join(', '), detail.billingAddress.country, detail.billingAddress.phoneNumber]
+                    .filter(Boolean).map((line, i) => <span key={i} className="block">{String(line)}</span>)}
+                </p>
+              </Card>
+            )}
+
             {detail.customerNote && (
               <Card title="Note from customer" icon={StickyNote}>
                 <p className="text-[13px] text-ink whitespace-pre-line m-0">{detail.customerNote}</p>

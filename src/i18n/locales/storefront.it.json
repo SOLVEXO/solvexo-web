@@ -299,6 +299,14 @@
     "notFoundHint": "Questa categoria potrebbe essere stata rimossa o rinominata."
   },
   "checkout": {
+    "billingAddress": "Indirizzo di fatturazione",
+    "billingSame": "Uguale all’indirizzo di consegna",
+    "billingNone": "Nessun indirizzo di fatturazione",
+    "billingDifferent": "Usa un altro indirizzo di fatturazione",
+    "saveBilling": "Salva indirizzo di fatturazione",
+    "billingSaved": "Indirizzo di fatturazione salvato",
+    "billingError": "Impossibile salvare l’indirizzo di fatturazione.",
+    "saveBillingFirst": "Salva l’indirizzo di fatturazione per procedere al pagamento.",
     "accentWord": "pagamento",
     "addAddress": "Aggiungi un nuovo indirizzo",
     "address": "Indirizzo",

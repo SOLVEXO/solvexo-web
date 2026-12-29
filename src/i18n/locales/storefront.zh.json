@@ -297,6 +297,14 @@
     "notFoundHint": "此分类可能已被删除或重命名。"
   },
   "checkout": {
+    "billingAddress": "账单地址",
+    "billingSame": "与收货地址相同",
+    "billingNone": "无账单地址",
+    "billingDifferent": "使用其他账单地址",
+    "saveBilling": "保存账单地址",
+    "billingSaved": "账单地址已保存",
+    "billingError": "无法保存账单地址。",
+    "saveBillingFirst": "请先保存账单地址再继续付款。",
     "accentWord": "结账",
     "addAddress": "添加新地址",
     "address": "地址",

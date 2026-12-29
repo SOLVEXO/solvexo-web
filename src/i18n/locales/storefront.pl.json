@@ -300,6 +300,14 @@
     "notFoundHint": "Ta kategoria mogła zostać usunięta lub zmienić nazwę."
   },
   "checkout": {
+    "billingAddress": "Adres rozliczeniowy",
+    "billingSame": "Taki sam jak adres dostawy",
+    "billingNone": "Bez adresu rozliczeniowego",
+    "billingDifferent": "Użyj innego adresu rozliczeniowego",
+    "saveBilling": "Zapisz adres rozliczeniowy",
+    "billingSaved": "Adres rozliczeniowy zapisany",
+    "billingError": "Nie udało się zapisać adresu rozliczeniowego.",
+    "saveBillingFirst": "Zapisz adres rozliczeniowy, aby przejść do płatności.",
     "accentWord": "kasy",
     "addAddress": "Dodaj nowy adres",
     "address": "Adres",

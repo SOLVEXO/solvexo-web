@@ -298,6 +298,14 @@
     "notFoundHint": "Bu kategori kaldırılmış veya yeniden adlandırılmış olabilir."
   },
   "checkout": {
+    "billingAddress": "Fatura adresi",
+    "billingSame": "Teslimat adresiyle aynı",
+    "billingNone": "Fatura adresi yok",
+    "billingDifferent": "Farklı bir fatura adresi kullan",
+    "saveBilling": "Fatura adresini kaydet",
+    "billingSaved": "Fatura adresi kaydedildi",
+    "billingError": "Fatura adresi kaydedilemedi.",
+    "saveBillingFirst": "Ödemeye geçmek için fatura adresinizi kaydedin.",
     "accentWord": "ödeme",
     "addAddress": "Yeni adres ekle",
     "address": "Adres",

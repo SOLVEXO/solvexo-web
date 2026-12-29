@@ -298,6 +298,14 @@
     "notFoundHint": "Diese Kategorie wurde möglicherweise entfernt oder umbenannt."
   },
   "checkout": {
+    "billingAddress": "Rechnungsadresse",
+    "billingSame": "Wie Lieferadresse",
+    "billingNone": "Keine Rechnungsadresse",
+    "billingDifferent": "Andere Rechnungsadresse verwenden",
+    "saveBilling": "Rechnungsadresse speichern",
+    "billingSaved": "Rechnungsadresse gespeichert",
+    "billingError": "Die Rechnungsadresse konnte nicht gespeichert werden.",
+    "saveBillingFirst": "Speichern Sie Ihre Rechnungsadresse, um zur Zahlung zu gelangen.",
     "accentWord": "Kasse",
     "addAddress": "Neue Adresse hinzufügen",
     "address": "Adresse",

@@ -297,6 +297,14 @@
     "notFoundHint": "Kategori ini mungkin telah dialih keluar atau dinamakan semula."
   },
   "checkout": {
+    "billingAddress": "Alamat bil",
+    "billingSame": "Sama seperti alamat penghantaran",
+    "billingNone": "Tiada alamat bil",
+    "billingDifferent": "Gunakan alamat bil lain",
+    "saveBilling": "Simpan alamat bil",
+    "billingSaved": "Alamat bil disimpan",
+    "billingError": "Alamat bil tidak dapat disimpan.",
+    "saveBillingFirst": "Simpan alamat bil anda untuk teruskan ke pembayaran.",
     "accentWord": "pembayaran",
     "addAddress": "Tambah alamat baharu",
     "address": "Alamat",

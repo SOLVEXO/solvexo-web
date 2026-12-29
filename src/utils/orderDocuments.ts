@@ -56,6 +56,8 @@ export interface DocumentOrder {
   customerName: string; customerEmail: string; customerPhone: string;
   isPickup: boolean; pickupLocation: string | null;
   shippingAddress: { recipientName: string; phoneNumber: string; addressLine1: string; addressLine2: string | null; city: string; state: string; zipCode: string } | null;
+  /** Only when it differs from the shipping address; the invoice's "Bill to" then prints it. */
+  billingAddress?: { recipientName: string; phoneNumber: string; addressLine1: string; addressLine2: string | null; city: string; state: string; zipCode: string; country?: string } | null;
   items: DocumentItem[];
   totals: DocumentTotals | null;
   customerNote: string | null;
@@ -96,6 +98,7 @@ export function toDocumentOrder(detail: SellerOrderDetail | null | undefined, fa
     isPickup: loose.fulfillmentMethod === 'pickup',
     pickupLocation: pickupName || null,
     shippingAddress: detail?.shippingAddress ?? null,
+    billingAddress: (loose.billingAddress as DocumentOrder['billingAddress']) ?? null,
     items,
     totals: (loose.totals as DocumentTotals | undefined) ?? null,
     customerNote: note || null,
@@ -222,8 +225,12 @@ function partiesHtml(kind: DocKind, o: DocumentOrder): string {
     shipTo = '<em>No shipping address</em>';
   }
   const customer = `<strong>${esc(o.customerName)}</strong>${o.customerEmail ? `<br>${esc(o.customerEmail)}` : ''}${o.customerPhone ? `<br>${esc(o.customerPhone)}` : ''}`;
+  const b = o.billingAddress;
+  const billTo = b
+    ? [`<strong>${esc(b.recipientName)}</strong>`, esc(b.addressLine1), b.addressLine2 ? esc(b.addressLine2) : '', esc([b.city, b.state, b.zipCode].filter(Boolean).join(', ')), b.country ? esc(b.country) : '', b.phoneNumber ? esc(b.phoneNumber) : '', o.customerEmail ? esc(o.customerEmail) : ''].filter(Boolean).join('<br>')
+    : customer;
   return kind === 'invoice'
-    ? `<div class="cols"><div><h2>Bill to</h2><p>${customer}</p></div><div><h2>${o.isPickup ? 'Pickup' : 'Ship to'}</h2><p>${shipTo}</p></div></div>`
+    ? `<div class="cols"><div><h2>Bill to</h2><p>${billTo}</p></div><div><h2>${o.isPickup ? 'Pickup' : 'Ship to'}</h2><p>${shipTo}</p></div></div>`
     : `<div class="cols"><div><h2>${o.isPickup ? 'Pickup' : 'Ship to'}</h2><p>${shipTo}</p></div><div><h2>Customer</h2><p>${customer}</p></div></div>`;
 }
 

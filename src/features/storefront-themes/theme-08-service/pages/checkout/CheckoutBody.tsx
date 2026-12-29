@@ -20,6 +20,8 @@ import { cartSignature, moneyText, placedPixelParams, reconcileSummary } from '.
 import { ContactStep } from './ContactStep';
 import { DiscountPanel } from './DiscountPanel';
 import { OrderNoteField } from './OrderNoteField';
+import { BillingAddressField } from './BillingAddressField';
+import { useBillingAddress } from '../../../core/checkout/useBillingAddress';
 import { CustomFieldsBlock } from './CustomFieldsBlock';
 import { OrderSummary, type SummaryLine } from './OrderSummary';
 import { checkoutPreorderNotes } from '../../../core/merchandising/purchaseNotes';
@@ -72,6 +74,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
     commitGuest: () => guestCommit(guestName), onCurrency: setZoneCurrency,
   });
   const { checkout, summary, setCheckout } = creation;
+  const billing = useBillingAddress(checkout);
 
   const credit = useStoreCredit({ storeId, checkout, setCheckout, loggedIn: loggedIn && !guest });
   // Nothing left to pay: store credit covers it, or the order is free (free download, 100% discount). The server decides which endpoint places it.
@@ -193,12 +196,13 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
           )}
           {!isDigital && <AddressStep step={addressStep} book={book} pickup={!!ship.pickupSelected} />}
           {!isDigital && <ShippingStep step={shippingStep} ship={ship} priceText={priceText} dutiesNotice={!!summary?.internationalDutiesNotice} addressReady={addressOk} />}
+          {checkout && <Card><BillingAddressField billing={billing} sameLabel={!isDigital && !ship.pickupSelected} /></Card>}
           {checkout && cf.show('orderNote') && <Card><OrderNoteField key={checkout._id} checkoutId={checkout._id} initial={checkout.customerNote} /></Card>}
 
           {checkout && cf.fields.length > 0 && <Card><CustomFieldsBlock key={checkout._id + 'cf'} checkoutId={checkout._id} fields={cf.fields} initial={checkout.customFields} /></Card>}
           <PaymentStep
             step={paymentStep} storeName={storeName} currency={currency} total={total} checkoutId={checkout?._id ?? null}
-            waitingFor={waitingFor} creating={creation.creating} createError={creation.error} restart={creation.restart}
+            waitingFor={waitingFor ?? (checkout ? billing.blocker : null)} creating={creation.creating} createError={creation.error} restart={creation.restart}
             creditCoversAll={creditCoversAll} credit={credit} creditPlacing={creditPlacing} onPlaceWithCredit={placeWithCredit}
             pay={pay} emailOffers={emailOffers} setEmailOffers={setEmailOffers}
           />

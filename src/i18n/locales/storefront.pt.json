@@ -299,6 +299,14 @@
     "notFoundHint": "Esta categoria pode ter sido removida ou renomeada."
   },
   "checkout": {
+    "billingAddress": "Morada de faturação",
+    "billingSame": "Igual à morada de entrega",
+    "billingNone": "Sem morada de faturação",
+    "billingDifferent": "Usar outra morada de faturação",
+    "saveBilling": "Guardar morada de faturação",
+    "billingSaved": "Morada de faturação guardada",
+    "billingError": "Não foi possível guardar a morada de faturação.",
+    "saveBillingFirst": "Guarde a morada de faturação para continuar para o pagamento.",
     "accentWord": "checkout",
     "addAddress": "Adicionar um novo endereço",
     "address": "Endereço",

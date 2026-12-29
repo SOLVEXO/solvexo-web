@@ -297,6 +297,14 @@
     "notFoundHint": "このカテゴリは削除または名称変更された可能性があります。"
   },
   "checkout": {
+    "billingAddress": "請求先住所",
+    "billingSame": "配送先住所と同じ",
+    "billingNone": "請求先住所なし",
+    "billingDifferent": "別の請求先住所を使う",
+    "saveBilling": "請求先住所を保存",
+    "billingSaved": "請求先住所を保存しました",
+    "billingError": "請求先住所を保存できませんでした。",
+    "saveBillingFirst": "お支払いに進むには請求先住所を保存してください。",
     "accentWord": "チェックアウト",
     "addAddress": "新しい住所を追加",
     "address": "住所",

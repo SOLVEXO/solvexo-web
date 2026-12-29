@@ -297,6 +297,14 @@
     "notFoundHint": "Danh mục này có thể đã bị xóa hoặc đổi tên."
   },
   "checkout": {
+    "billingAddress": "Địa chỉ thanh toán",
+    "billingSame": "Giống địa chỉ giao hàng",
+    "billingNone": "Không có địa chỉ thanh toán",
+    "billingDifferent": "Dùng địa chỉ thanh toán khác",
+    "saveBilling": "Lưu địa chỉ thanh toán",
+    "billingSaved": "Đã lưu địa chỉ thanh toán",
+    "billingError": "Không thể lưu địa chỉ thanh toán.",
+    "saveBillingFirst": "Lưu địa chỉ thanh toán để tiếp tục.",
     "accentWord": "thanh toán",
     "addAddress": "Thêm địa chỉ mới",
     "address": "Địa chỉ",

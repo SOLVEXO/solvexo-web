@@ -298,6 +298,14 @@
     "notFoundHint": "Den här kategorin kan ha tagits bort eller bytt namn."
   },
   "checkout": {
+    "billingAddress": "Faktureringsadress",
+    "billingSame": "Samma som leveransadressen",
+    "billingNone": "Ingen faktureringsadress",
+    "billingDifferent": "Använd en annan faktureringsadress",
+    "saveBilling": "Spara faktureringsadress",
+    "billingSaved": "Faktureringsadressen sparad",
+    "billingError": "Det gick inte att spara faktureringsadressen.",
+    "saveBillingFirst": "Spara din faktureringsadress för att gå vidare till betalningen.",
     "accentWord": "kassa",
     "addAddress": "Lägg till en ny adress",
     "address": "Adress",

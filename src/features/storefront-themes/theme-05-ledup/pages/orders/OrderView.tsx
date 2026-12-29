@@ -141,9 +141,10 @@ export function OrderView({ order, mode, actions }: { order: OrderDetail; mode: 
           </LedupPanel>
         )}
 
-        {((order.customFields && order.customFields.length > 0) || order.customerNote) && (
+        {((order.customFields && order.customFields.length > 0) || order.customerNote || order.billingAddress) && (
           <LedupPanel title={ts('orders.orderDetailsExtra', 'Order details')}>
             <dl className="m-0 flex flex-col gap-2 text-sm">
+              {order.billingAddress && <div><dt style={muted}>{ts('checkout.billingAddress', 'Billing address')}</dt><dd className="m-0">{[formatShippingAddress(order.billingAddress).name, ...formatShippingAddress(order.billingAddress).lines].filter(Boolean).map(l => <span key={l} className="block"><bdi>{l}</bdi></span>)}</dd></div>}
               {order.customerNote && <div><dt style={muted}>{ts('orders.yourNote', 'Your note')}</dt><dd className="m-0 whitespace-pre-line">{order.customerNote}</dd></div>}
               {(order.customFields ?? []).map(f => <div key={f.id}><dt style={muted}>{f.label}</dt><dd className="m-0 whitespace-pre-line">{f.value}</dd></div>)}
             </dl>

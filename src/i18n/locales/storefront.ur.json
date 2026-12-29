@@ -332,6 +332,14 @@
     "notFoundHint": "یہ زمرہ ہٹا دیا گیا ہو یا اس کا نام بدل گیا ہو۔"
   },
   "checkout": {
+    "billingAddress": "بلنگ ایڈریس",
+    "billingSame": "ڈیلیوری ایڈریس جیسا ہی",
+    "billingNone": "کوئی بلنگ ایڈریس نہیں",
+    "billingDifferent": "مختلف بلنگ ایڈریس استعمال کریں",
+    "saveBilling": "بلنگ ایڈریس محفوظ کریں",
+    "billingSaved": "بلنگ ایڈریس محفوظ ہو گیا",
+    "billingError": "بلنگ ایڈریس محفوظ نہیں ہو سکا۔",
+    "saveBillingFirst": "ادائیگی پر جانے کے لیے اپنا بلنگ ایڈریس محفوظ کریں۔",
     "accentWord": "چیک آؤٹ",
     "addAddress": "نیا پتہ شامل کریں",
     "address": "پتہ",

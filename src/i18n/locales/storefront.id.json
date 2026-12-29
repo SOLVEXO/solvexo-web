@@ -297,6 +297,14 @@
     "notFoundHint": "Kategori ini mungkin telah dihapus atau diganti namanya."
   },
   "checkout": {
+    "billingAddress": "Alamat penagihan",
+    "billingSame": "Sama dengan alamat pengiriman",
+    "billingNone": "Tanpa alamat penagihan",
+    "billingDifferent": "Gunakan alamat penagihan lain",
+    "saveBilling": "Simpan alamat penagihan",
+    "billingSaved": "Alamat penagihan disimpan",
+    "billingError": "Alamat penagihan tidak bisa disimpan.",
+    "saveBillingFirst": "Simpan alamat penagihan untuk lanjut ke pembayaran.",
     "accentWord": "checkout",
     "addAddress": "Tambah alamat baru",
     "address": "Alamat",

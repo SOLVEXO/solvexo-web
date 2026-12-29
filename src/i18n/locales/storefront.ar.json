@@ -302,6 +302,14 @@
     "notFoundHint": "ربما تمت إزالة هذه الفئة أو إعادة تسميتها."
   },
   "checkout": {
+    "billingAddress": "عنوان الفوترة",
+    "billingSame": "مطابق لعنوان التسليم",
+    "billingNone": "بدون عنوان فوترة",
+    "billingDifferent": "استخدام عنوان فوترة مختلف",
+    "saveBilling": "حفظ عنوان الفوترة",
+    "billingSaved": "تم حفظ عنوان الفوترة",
+    "billingError": "تعذر حفظ عنوان الفوترة.",
+    "saveBillingFirst": "احفظ عنوان الفوترة للمتابعة إلى الدفع.",
     "accentWord": "الدفع",
     "addAddress": "إضافة عنوان جديد",
     "address": "العنوان",

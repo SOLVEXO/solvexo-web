@@ -298,6 +298,14 @@
     "notFoundHint": "این دسته‌بندی ممکن است حذف یا تغییر نام داده شده باشد."
   },
   "checkout": {
+    "billingAddress": "نشانی صورتحساب",
+    "billingSame": "همان نشانی تحویل",
+    "billingNone": "بدون نشانی صورتحساب",
+    "billingDifferent": "استفاده از نشانی صورتحساب دیگر",
+    "saveBilling": "ذخیره نشانی صورتحساب",
+    "billingSaved": "نشانی صورتحساب ذخیره شد",
+    "billingError": "نشانی صورتحساب ذخیره نشد.",
+    "saveBillingFirst": "برای ادامه به پرداخت، نشانی صورتحساب را ذخیره کنید.",
     "accentWord": "پرداخت",
     "addAddress": "افزودن نشانی جدید",
     "address": "نشانی",

@@ -298,6 +298,14 @@
     "notFoundHint": "Deze categorie is mogelijk verwijderd of hernoemd."
   },
   "checkout": {
+    "billingAddress": "Factuuradres",
+    "billingSame": "Hetzelfde als het bezorgadres",
+    "billingNone": "Geen factuuradres",
+    "billingDifferent": "Een ander factuuradres gebruiken",
+    "saveBilling": "Factuuradres opslaan",
+    "billingSaved": "Factuuradres opgeslagen",
+    "billingError": "Het factuuradres kon niet worden opgeslagen.",
+    "saveBillingFirst": "Sla je factuuradres op om door te gaan naar de betaling.",
     "accentWord": "afrekenen",
     "addAddress": "Een nieuw adres toevoegen",
     "address": "Adres",

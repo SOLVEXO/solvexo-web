@@ -42,6 +42,7 @@ export interface Checkout {
   _id:               string;
   /** The buyer's note to the seller (Shopify cart note). */
   customerNote?:     string;
+  billingAddress?:   BillingAddress | null;
   customFields?:     Record<string, string>;
   userId:            string;
   addressId:         string;
@@ -302,6 +303,16 @@ export function apiRemoveGiftCard(checkoutId: string, code?: string) {
 /** Saves the buyer's note to the seller on the open checkout (copied onto the order when it is placed). */
 export function apiSetCheckoutNote(checkoutId: string, note: string) {
   return client.post<never, { success: boolean; data: { customerNote: string } }>(ENDPOINTS.CHECKOUT.CUSTOMER_NOTE, { checkoutId, note });
+}
+
+export interface BillingAddress {
+  recipientName: string; phoneNumber: string; addressLine1: string; addressLine2: string | null;
+  city: string; state: string; zipCode: string; country: string;
+}
+
+/** A billing address that differs from the delivery one; `null` = same as delivery. */
+export function apiSetBillingAddress(checkoutId: string, billingAddress: BillingAddress | null) {
+  return client.post<never, { success: boolean; data: { billingAddress: BillingAddress | null } }>(ENDPOINTS.CHECKOUT.BILLING_ADDRESS, { checkoutId, billingAddress });
 }
 
 /** Saves the buyer's answers to the seller's extra checkout questions. */
