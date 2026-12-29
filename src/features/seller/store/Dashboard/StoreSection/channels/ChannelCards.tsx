@@ -6,7 +6,7 @@ import { apiGetTrackingPixelSettings, type TrackingPixelSettings } from '@/api/s
 import { apiListSeoIntegrations, type SeoIntegrationRow } from '@/api/services/seo/seller/integrations.service';
 
 /** What one row on a channel card can be: a real fact, or "unknown" when the seller's role cannot read it. */
-export type RowState = 'done' | 'todo' | 'unknown';
+export type RowState = 'done' | 'todo' | 'unknown' | 'locked';
 
 export interface ChannelRow {
   id: string;
@@ -30,20 +30,24 @@ interface Facts {
   feedOn: boolean | null;
   pixels: TrackingPixelSettings | null;
   integrations: SeoIntegrationRow[] | null;
+  /** The store's plan does not include Search Console. */
+  searchConsoleLocked?: boolean;
 }
 
 const has = (v: string | null | undefined) => !!v && v.trim().length > 0;
 const fact = (known: boolean, value: boolean): RowState => (!known ? 'unknown' : value ? 'done' : 'todo');
 
 /** Pure: turns real facts into the three channel cards. `null` = could not be read (different from "not set"). */
-export function buildChannels({ feedOn, pixels, integrations }: Facts): Channel[] {
+export function buildChannels({ feedOn, pixels, integrations, searchConsoleLocked = false }: Facts): Channel[] {
   const gsc = integrations?.some(i => i.scope === 'store' && i.provider === 'gsc' && i.status === 'connected') ?? false;
   return [
     {
       id: 'google', name: 'Google', blurb: 'Show up in Google search and Google Shopping.',
       rows: [
         { id: 'feed', label: 'Product feed for Google Merchant Center', state: fact(feedOn !== null, feedOn === true), path: '#feed', cta: 'Open feed' },
-        { id: 'gsc', label: 'Search Console connected', state: fact(integrations !== null, gsc), path: 'seo/search', cta: 'Connect' },
+        searchConsoleLocked
+          ? { id: 'gsc', label: 'Search Console (needs the Advanced plan)', state: 'locked', path: 'plan-billing', cta: 'See plans' }
+          : { id: 'gsc', label: 'Search Console connected', state: fact(integrations !== null, gsc), path: 'seo/search', cta: 'Connect' },
         { id: 'ga4', label: 'Google Analytics (GA4) ID', state: fact(pixels !== null, has(pixels?.googleAnalyticsId)), path: 'marketing/pixels', cta: 'Add ID' },
         { id: 'ads', label: 'Google Ads tag (only if you run ads)', state: fact(pixels !== null, has(pixels?.googleAdsId)), path: 'marketing/pixels', cta: 'Add ID' },
       ],
@@ -66,15 +70,17 @@ export function buildChannels({ feedOn, pixels, integrations }: Facts): Channel[
 }
 
 export function channelStatus(c: Channel): { label: string; color: 'green' | 'yellow' | 'gray' } {
-  const known = c.rows.filter(r => r.state !== 'unknown');
+  // A step the plan does not include is not counted; a step that could not be read never lets the card say "Ready".
+  const rows = c.rows.filter(r => r.state !== 'locked');
+  const known = rows.filter(r => r.state !== 'unknown');
   const done = known.filter(r => r.state === 'done').length;
   if (known.length === 0) return { label: "Can't check", color: 'gray' };
-  if (done === known.length) return { label: 'Ready', color: 'green' };
+  if (done === known.length) return known.length < rows.length ? { label: `${done} of ${rows.length} set up`, color: 'yellow' } : { label: 'Ready', color: 'green' };
   if (done === 0) return { label: 'Not set up', color: 'gray' };
   return { label: `${done} of ${known.length} set up`, color: 'yellow' };
 }
 
-export function ChannelCards({ storeId, feedOn, onOpenFeed }: { storeId: string; feedOn: boolean | null; onOpenFeed: () => void }) {
+export function ChannelCards({ storeId, feedOn, onOpenFeed, searchConsoleLocked = false }: { storeId: string; feedOn: boolean | null; onOpenFeed: () => void; searchConsoleLocked?: boolean }) {
   const navigate = useNavigate();
   const [pixels, setPixels] = useState<TrackingPixelSettings | null>(null);
   const [integrations, setIntegrations] = useState<SeoIntegrationRow[] | null>(null);
@@ -93,7 +99,7 @@ export function ChannelCards({ storeId, feedOn, onOpenFeed }: { storeId: string;
   // eslint-disable-next-line react-hooks/set-state-in-effect -- same fetch-on-mount pattern as the other dashboard cards
   useEffect(() => { load(); }, [load]);
 
-  const channels = buildChannels({ feedOn, pixels, integrations });
+  const channels = buildChannels({ feedOn, pixels, integrations, searchConsoleLocked });
   const go = (path: string) => { if (path === '#feed') onOpenFeed(); else navigate(`/store/${storeId}/${path}`); };
 
   return (
@@ -120,7 +126,7 @@ export function ChannelCards({ storeId, feedOn, onOpenFeed }: { storeId: string;
                     <span className={r.state === 'done' ? 'text-success' : 'text-slate'} aria-hidden>{r.state === 'done' ? <Check size={14} /> : <Minus size={14} />}</span>
                     <span className="flex-1 min-w-0 text-carbon">
                       {r.label}
-                      <span className="sr-only">{r.state === 'done' ? ' (set up)' : r.state === 'unknown' ? " (can't check)" : ' (not set up)'}</span>
+                      <span className="sr-only">{r.state === 'done' ? ' (set up)' : r.state === 'unknown' ? " (can't check)" : r.state === 'locked' ? ' (not in your plan)' : ' (not set up)'}</span>
                     </span>
                     {r.state !== 'done' && <Button size="xs" variant="outline" onClick={() => go(r.path)}>{r.state === 'unknown' ? 'Open' : r.cta}</Button>}
                   </li>

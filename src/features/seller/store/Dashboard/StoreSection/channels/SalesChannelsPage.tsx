@@ -8,6 +8,7 @@ import { can } from '@/hooks/auth/useCan';
 import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import { Badge, Button, Card, CopyIconButton, EmptyState, Table } from '@/components/comman/ui';
+import { Modal } from '@/components/comman/ui/Modal';
 import type { TableColumn } from '@/components/comman/ui/Table';
 import { ErrorLine } from '../wholesale/ErrorLine';
 import { ChannelCards } from './ChannelCards';
@@ -20,23 +21,24 @@ interface Health { ready: number; withProblems: number; truncated: boolean; issu
 
 /** Product feeds for Google Merchant Center and the Meta (Facebook / Instagram) catalog. No key of ours is needed: paste the address into their dashboards. */
 export default function SalesChannelsPage() {
-  const { storeId } = useStoreWorkspace();
+  const { storeId, entitlements } = useStoreWorkspace();
   return (
     <>
       <StorePageHeader title="Sales channels" subtitle="Connect Google, Facebook, Instagram and TikTok" />
       <div className="flex w-full flex-col gap-4 px-4 pb-8 pt-5 lg:px-7">
-        {can('products.view' as StaffPermission) ? <Body storeId={storeId} /> : <EmptyState icon={<Lock size={22} />} title="No access" description="Your role cannot view product feeds." />}
+        {can('products.view' as StaffPermission) ? <Body storeId={storeId} searchConsoleLocked={entitlements?.searchConsoleIntegrationAllowed === false} /> : <EmptyState icon={<Lock size={22} />} title="No access" description="Your role cannot view product feeds." />}
       </div>
     </>
   );
 }
 
-function Body({ storeId }: { storeId: string }) {
+function Body({ storeId, searchConsoleLocked }: { storeId: string; searchConsoleLocked: boolean }) {
   const toast = useToast();
   const manage = can('marketing.manage' as StaffPermission);
   const s = useApi<Settings>(`/api/feeds/${storeId}`);
   const h = useApi<Health>(`/api/feeds/${storeId}/health`);
   const [busy, setBusy] = useState<string | null>(null);
+  const [confirmRotate, setConfirmRotate] = useState(false);
   const feedRef = useRef<HTMLDivElement>(null);
   const openFeed = () => feedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   async function act(key: string, fn: () => Promise<unknown>, ok: string) {
@@ -48,7 +50,7 @@ function Body({ storeId }: { storeId: string }) {
     { key: 'm', header: 'Missing', render: (i) => <div className="flex flex-wrap gap-1">{i.missing.map((m) => <Badge key={m} color="red" size="sm">{m}</Badge>)}</div> },
   ];
   const d = s.data;
-  const channels = <ChannelCards storeId={storeId} feedOn={d ? d.enabled : null} onOpenFeed={openFeed} />;
+  const channels = <ChannelCards storeId={storeId} feedOn={d ? d.enabled : null} onOpenFeed={openFeed} searchConsoleLocked={searchConsoleLocked} />;
   if (s.error) return <><ShareStoreCard />{channels}<ErrorLine message={errorMessage(s.error)} onRetry={s.reload} /></>;
   return (
     <>
@@ -68,10 +70,20 @@ function Body({ storeId }: { storeId: string }) {
               <div key={label}><dt className="font-semibold text-carbon">{label}</dt><dd className="m-0 flex items-center gap-2 break-all font-mono text-xs">{url}<CopyIconButton value={url} /></dd></div>
             ))}
             <div className="text-xs text-slate">{d.fetchCount > 0 ? `Read ${d.fetchCount} time(s), last ${new Date(d.lastFetchedAt ?? '').toLocaleString(undefined, inStoreZone(d.lastFetchedAt ?? ''))}` : 'Not read yet'}</div>
-            {manage && <div><Button size="xs" variant="outline" loading={busy === 'rotate'} onClick={() => void act('rotate', () => client.post(`/api/feeds/${storeId}/rotate`, {}), 'New address created. Update it in Google, Meta and TikTok.')}>Create a new address</Button></div>}
+            {manage && <div><Button size="xs" variant="outline" loading={busy === 'rotate'} onClick={() => setConfirmRotate(true)}>Create a new address</Button></div>}
           </dl>
         )}
       </Card>
+      {confirmRotate && (
+        <Modal title="Create a new feed address?" onClose={() => setConfirmRotate(false)} footer={(
+          <>
+            <Button variant="outline" onClick={() => setConfirmRotate(false)}>Keep current address</Button>
+            <Button variant="primary" loading={busy === 'rotate'} onClick={() => { setConfirmRotate(false); void act('rotate', () => client.post(`/api/feeds/${storeId}/rotate`, {}), 'New address created. Update it in Google, Meta and TikTok.'); }}>Create new address</Button>
+          </>
+        )}>
+          <p className="m-0 text-[13px] text-carbon">The current address stops working at once. Google, Meta and TikTok stop reading your products until you paste the new address into each of them.</p>
+        </Modal>
+      )}
       <Card padding="md">
         <h3 className="m-0 mb-2 text-[14px] font-semibold text-carbon">Feed health</h3>
         {h.error ? <ErrorLine message={errorMessage(h.error)} onRetry={h.reload} /> : h.data && (

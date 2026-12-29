@@ -318,8 +318,7 @@ function fireGoogleConversion(params: PixelEventParams, sendTo: string): void {
 export function trackPixelEvent(eventName: PixelEventName, params: PixelEventParams = {}): void {
   if (typeof window === 'undefined') return;
 
-  const ids = params.items?.map(i => i.id) ?? params.contentIds;
-  // Meta and TikTok match events to the catalog by the feed item id = the variant id. Google Analytics keeps the product id.
+  // Meta, TikTok and Google all match events to the catalog by the feed item id = the variant id.
   const catalogIds = params.items?.map(i => i.variantId || i.id) ?? params.contentIds;
 
   if (window.fbq) {
@@ -341,8 +340,8 @@ export function trackPixelEvent(eventName: PixelEventName, params: PixelEventPar
   if (window.gtag) {
     // GA4 wants item OBJECTS (item_id, item_name, price, quantity) — a list of bare id strings is ignored.
     const gaItems = params.items
-      ? params.items.map(i => ({ item_id: i.id, item_name: i.name, price: i.price, quantity: i.quantity ?? 1 }))
-      : ids?.map(id => ({ item_id: id }));
+      ? params.items.map(i => ({ item_id: i.variantId || i.id, item_name: i.name, price: i.price, quantity: i.quantity ?? 1 }))
+      : catalogIds?.map(id => ({ item_id: id }));
     window.gtag('event', GA_EVENT[eventName], {
       value: params.value,
       currency: params.currency,
