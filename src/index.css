@@ -440,6 +440,26 @@
   from { transform: translateX(100%); }
   to   { transform: translateX(0); }
 }
+/* Sidebar: a thin scrollbar that only shows while the pointer is over the list. */
+.sb-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.sb-scroll:hover { scrollbar-color: var(--sb-divider) transparent; }
+/* Showing / hiding the sidebar: text and header ease in behind the moving edge. */
+@keyframes sb-label-in { from { opacity: 0; transform: translateX(-8px); } }
+@keyframes sb-appear { from { opacity: 0; } }
+.sb-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: sb-label-in 360ms 80ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.sb-appear { animation: sb-appear 380ms 90ms ease backwards; }
+@media (prefers-reduced-motion: reduce) { .sb-label, .sb-appear { animation: none; } }
+/* Header popovers (store switcher, notifications): spring open from the button, rows follow one by one. */
+.pop-spring, .pop-row { --spring: linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017,1.077 22.5%,1.105,1.118 27.1%,1.1 31.4%,1.022 40.6%,.989 46.5%,.979 52.4%,1.002 66.8%,.999); }
+@keyframes pop-spring-in { from { transform: translateY(-14px) scale(0.86); } }
+@keyframes pop-clear-in { from { opacity: 0; filter: blur(10px); } }
+@keyframes pop-row-in { from { transform: translateX(24px); } }
+@keyframes pop-fade-in { from { opacity: 0; } }
+.pop-spring { animation: pop-spring-in 600ms var(--spring) backwards, pop-clear-in 260ms ease backwards; }
+.pop-row { animation: pop-row-in 600ms var(--spring) backwards, pop-fade-in 300ms ease backwards; }
+@keyframes badge-pulse { from { transform: scale(1); opacity: 0.6; } 70%, to { transform: scale(2.1); opacity: 0; } }
+.badge-pulse { animation: badge-pulse 2s ease-out infinite; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .pop-spring, .pop-row { animation: none; } .badge-pulse { animation: none; opacity: 0; } }
 .dropdown-enter { animation: dropdown-enter 180ms var(--ease-out); transform-origin: top right; }
 .drawer-enter-right { animation: drawer-enter-right 240ms var(--ease-out); }
 

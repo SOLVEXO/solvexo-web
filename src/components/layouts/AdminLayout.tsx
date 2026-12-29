@@ -19,6 +19,8 @@ import { TokenStorage, type AppRole } from '@/api/services/auth';
 import { CommandPalette } from '@/components/comman/ui/CommandPalette';
 import { Modal, Button, CopyIconButton } from '@/components/comman/ui';
 import { can, isTeamAdminSession } from '@/hooks/auth/useCan';
+import { useNavMotion } from './useNavMotion';
+import { NavCollapse } from './NavCollapse';
 
 interface AdminNavItem {
   id:    string;
@@ -359,6 +361,7 @@ function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
 
   // Single travelling-pill scope since there's only one list level.
   const navPillId = useId();
+  const { navProps, glowRef: navGlowRef, scrolled: navScrolled, revealGroup } = useNavMotion();
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(loadCollapsedAdminGroups);
   const toggleGroup = (label: string) => {
     setCollapsedGroups(prev => {
@@ -414,14 +417,14 @@ function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
     <>
       <aside className={clsx(
         'hidden lg:flex bg-admin-bg flex-col shrink-0',
-        'transition-[width] duration-300 ease-in-out',
+        'transition-[width] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
         'h-screen',
         open ? 'w-[220px]' : 'w-[60px]',
       )}>
 
         {/* Header: logo + toggle (mirrors StoreLayout/SellerLayout header) */}
         {open ? (
-          <div className="px-5 pt-5 pb-4 shrink-0 flex items-center gap-[9px]">
+          <div className="sb-appear px-5 pt-5 pb-4 shrink-0 flex items-center gap-[9px]">
             <div className="flex items-center flex-1 min-w-0">
               <img src="/brand/solvexo-logo-light.png" alt="Solvexo" className="h-[32px] w-auto max-w-full object-contain object-left" />
             </div>
@@ -429,7 +432,7 @@ function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
             {toggleBtn}
           </div>
         ) : (
-          <div className="pt-5 pb-4 flex flex-col items-center gap-[6px] shrink-0">
+          <div className="sb-appear pt-5 pb-4 flex flex-col items-center gap-[6px] shrink-0">
             <img src="/brand/solvexo-icon.png" alt="Solvexo" className="size-[30px] shrink-0" />
             {paletteHint}
             {toggleBtn}
@@ -440,7 +443,20 @@ function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
             bare single-item links (no heading, matching StoreLayout's rule
             that a 1-item group skips its own label); Commerce/People/Growth/
             Finance are collapsible accordion groups, closed by default. */}
-        <nav data-lenis-prevent className={clsx('relative flex-1 overflow-y-auto py-1', open ? 'px-3' : 'px-[10px] pt-1')}>
+        <nav
+          {...navProps}
+          data-lenis-prevent
+          className={clsx(
+            'sb-scroll relative flex-1 overflow-y-auto overscroll-contain py-1 border-t transition-colors duration-300',
+            navScrolled ? 'border-dark-active' : 'border-transparent',
+            open ? 'px-3' : 'px-[10px] pt-1',
+          )}
+        >
+          <span
+            ref={navGlowRef}
+            aria-hidden
+            className="pointer-events-none absolute left-0 top-0 rounded-md bg-white/[0.06] opacity-0 transition-[transform,opacity,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          />
           {ADMIN_MODULES.map(module => {
             const children = module.ids
               .map(id => findNav(id))
@@ -463,15 +479,16 @@ function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
                   ? (module.collapsible ? (
                       <button
                         type="button"
-                        onClick={() => toggleGroup(module.label)}
+                        onClick={e => { if (isCollapsed) revealGroup(e.currentTarget); toggleGroup(module.label); }}
                         aria-expanded={!isCollapsed}
-                        className="relative w-full flex items-center gap-[10px] py-[9px] px-[10px] rounded-md mb-0.5 cursor-pointer border-0 bg-transparent hover:bg-dark-active transition-colors duration-fast"
+                        data-nav-row
+                        className="group/row relative w-full flex items-center gap-[10px] py-[9px] px-[10px] rounded-md mb-0.5 cursor-pointer border-0 bg-transparent active:scale-[0.98] transition-transform"
                       >
-                        <ModuleIcon size={15} className="shrink-0 text-white/70" />
-                        <span className="text-[12.5px] flex-1 font-normal text-white/85 text-left">{module.label}</span>
+                        <ModuleIcon size={15} className="shrink-0 text-white/70 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/row:translate-x-0.5 group-hover/row:scale-110" />
+                        <span className="sb-label text-[12.5px] flex-1 font-normal text-white/85 text-left">{module.label}</span>
                         <ChevronDown
                           size={14}
-                          className={clsx('text-white/60 transition-transform duration-200 shrink-0', !isCollapsed && 'rotate-180')}
+                          className={clsx('text-white/60 transition-transform duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0', !isCollapsed && 'rotate-180')}
                         />
                       </button>
                     ) : (
@@ -482,47 +499,52 @@ function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
                   : <div className="h-px bg-dark-active mx-1 mb-2" />
                 }
                 <div className={clsx(open && module.collapsible && 'ml-[11px] pl-[10px] border-l border-dark-active')}>
-                  {!isCollapsed && children.map(item => {
+                <NavCollapse open={!isCollapsed}>
+                  {children.map((item, itemIndex) => {
                   const active = isActive(item.path);
                   return (
-                    <button
+                    <motion.button
                       key={item.id}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1], delay: Math.min(itemIndex, 8) * 0.015 }}
+                      data-nav-row
                       type="button"
                       onClick={() => goTo(item.path)}
                       title={!open ? item.label : undefined}
                       aria-label={item.label}
                       aria-current={active ? 'page' : undefined}
                       className={clsx(
-                        'relative w-full flex items-center gap-[10px] py-[9px] px-[10px] rounded-md mb-0.5 border-none text-left',
+                        'group/row relative w-full flex items-center gap-[10px] py-[9px] px-[10px] rounded-md mb-0.5 border-none text-left bg-transparent',
                         'cursor-pointer outline-none',
                         'focus-visible:ring-2 focus-visible:ring-brand-orange/40',
                         'active:scale-[0.98] active:duration-micro active:ease-spring',
                         !open && 'lg:justify-center lg:px-0',
-                        !active && 'hover:bg-dark-active transition-colors duration-fast',
                       )}
                     >
                       {active && (
                         <motion.div
                           layoutId={`admin-nav-pill-${navPillId}`}
                           className="absolute inset-0 rounded-md bg-dark-active"
-                          transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                         />
                       )}
                       <item.Icon
                         size={15}
-                        className={clsx('relative shrink-0 transition-opacity duration-150', active ? 'text-brand-orange' : 'text-white/70')}
+                        className={clsx('relative shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/row:translate-x-0.5 group-hover/row:scale-110', active ? 'text-brand-orange' : 'text-white/70')}
                       />
                       {open && (
                         <>
-                          <span className={clsx('relative text-[12.5px] flex-1 truncate', active ? 'font-semibold text-white' : 'font-normal text-white/85')}>
+                          <span className={clsx('sb-label relative text-[12.5px] flex-1 truncate', active ? 'font-semibold text-white' : 'font-normal text-white/85')}>
                             {item.label}
                           </span>
                           {active && <div className="relative w-[3px] h-3 rounded-[2px] bg-brand-orange shrink-0" />}
                         </>
                       )}
-                    </button>
+                    </motion.button>
                   );
                   })}
+                </NavCollapse>
                 </div>
               </div>
             );
@@ -532,7 +554,7 @@ function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
         {/* User footer — mirrors StoreLayout/SellerLayout's bottom profile
             card exactly (plain row, no dropdown): the row itself is a
             direct link to My Settings, plus a separate Logout button. */}
-        <div className="px-3 py-3 border-t border-dark-active shrink-0">
+        <div className="sb-appear px-3 py-3 border-t border-dark-active shrink-0">
           <div className={clsx('flex items-center gap-1', !open && 'flex-col gap-2')}>
             <button
               type="button"

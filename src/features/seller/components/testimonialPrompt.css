@@ -1,0 +1,29 @@
+/* Motion for the dashboard's "share your story" card (TestimonialPromptCard). Flat: no shadows. */
+.tp-card { animation: tp-rise 0.8s 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards; transform-origin: 100% 100%; }
+.tp-shell { transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s, visibility 0.55s; }
+.tp-panel { display: grid; transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, visibility 0.6s; }
+.tp-tab { transition: opacity 0.35s, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s; }
+.tp-pill { transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) 0.1s, opacity 0.3s 0.1s, visibility 0.55s; }
+.tp-up { animation: tp-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.tp-head { animation: tp-up 0.5s 0.05s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.tp-star svg { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.2s, stroke 0.2s; }
+.tp-star:hover svg { transform: scale(1.18) rotate(-8deg); }
+.tp-star-pop { display: block; animation: tp-star 0.45s both; }
+.tp-float { animation: tp-float 3.2s ease-in-out infinite; }
+.tp-ring { animation: tp-ring 2.4s ease-out infinite; }
+.tp-pop { animation: tp-popin 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.tp-draw { stroke-dasharray: 40; animation: tp-draw 0.6s 0.25s ease-out both; }
+.tp-bit { position: absolute; left: 50%; top: 52px; width: 8px; height: 8px; border-radius: 2px; animation: tp-burst 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@keyframes tp-rise { from { opacity: 0; transform: translateY(40px) scale(0.96); } }
+@keyframes tp-up { from { opacity: 0; transform: translateY(12px); } }
+@keyframes tp-star { 0% { transform: scale(0.6); } 60% { transform: scale(1.3) rotate(10deg); } 100% { transform: scale(1); } }
+@keyframes tp-popin { from { opacity: 0; transform: scale(0.4); } }
+@keyframes tp-ring { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes tp-float { 50% { transform: translateY(-4px) rotate(6deg); } }
+@keyframes tp-draw { from { stroke-dashoffset: 40; } }
+@keyframes tp-burst { from { opacity: 1; transform: translate(0, 0) rotate(0); } to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(260deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-root, .tp-root * { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
