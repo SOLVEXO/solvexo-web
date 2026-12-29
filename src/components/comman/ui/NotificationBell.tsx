@@ -1,6 +1,7 @@
 import { inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useNotification } from '@/contexts/NotificationContext';
 import { TokenStorage } from '@/api/services/auth';
@@ -78,9 +79,10 @@ export function NotificationBell() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const pos = useDropdownPosition(containerRef, isOpen && !sheet);
+  const pos = useDropdownPosition(containerRef, isOpen && !sheet, 'right', 10, 370);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -152,7 +154,8 @@ export function NotificationBell() {
     if (to) { setIsOpen(false); navigate(to); }
   };
 
-  const recentNotifications = notifications.slice(0, 5);
+  const matching = unreadOnly ? notifications.filter(n => !n.isRead) : notifications;
+  const listed = sheet ? matching : matching.slice(0, 5);
 
   return (
     <div ref={containerRef} className="relative z-[900]">
@@ -161,29 +164,45 @@ export function NotificationBell() {
         onClick={handleBellClick}
         aria-label="Notifications"
         className={clsx(
-          'group relative w-9 h-9 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full bg-brand-pale-orange/50 flex items-center justify-center cursor-pointer shrink-0 border-none transition-all duration-200 hover:bg-brand-pale-orange hover:scale-105 outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 focus-visible:ring-offset-1',
-          isOpen && 'bg-brand-pale-orange ring-2 ring-brand-orange/30'
+          'group relative w-11 h-11 rounded-full border flex items-center justify-center cursor-pointer shrink-0 transition-all duration-200 hover:border-brand-orange active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 focus-visible:ring-offset-1',
+          isOpen ? 'bg-brand-pale-orange border-brand-orange' : 'bg-brand-pale-orange/30 border-brand-pale-orange'
         )}
       >
-        <AnimatedBellIcon size={16} className="text-brand-orange" />
-        {unreadCount > 0 && (
-          <span className="absolute -top-[3px] -right-[3px] min-w-[15px] h-[15px] bg-[#c0392b] text-white text-[8px] font-bold rounded-full flex items-center justify-center px-[3px] border border-white leading-none">
-            {unreadCount > 99 ? '99+' : unreadCount}
-          </span>
-        )}
+        <AnimatedBellIcon size={19} className="text-brand-orange" />
+        <AnimatePresence>
+          {unreadCount > 0 && (
+            <motion.span
+              key={unreadCount}
+              initial={{ scale: 0.4 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 14 }}
+              className="absolute -top-[3px] -right-[3px] min-w-[18px] h-[18px] bg-[#c0392b] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-1 border-2 border-white leading-none"
+            >
+              <span aria-hidden className="badge-pulse absolute -inset-0.5 rounded-full border-2 border-[#c0392b]" />
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </motion.span>
+          )}
+        </AnimatePresence>
       </button>
 
       {/* Bell Dropdown Popup */}
-      {isOpen && createPortal(
-        <div
+      {typeof document !== 'undefined' && createPortal(
+        <MotionConfig reducedMotion="user">
+        <AnimatePresence>
+        {isOpen && (
+        <motion.div
+          key="notifications"
           ref={panelRef}
-          style={sheet ? { top: 0, left: 0, right: 0, bottom: 0 } : pos}
+          style={{ ...(sheet ? { top: 0, left: 0, right: 0, bottom: 0 } : pos), transformOrigin: '100% 0%' }}
+          initial={false}
+          exit={sheet ? { x: '100%', transition: { duration: 0.22 } } : { opacity: 0, scale: 0.92, y: -10, filter: 'blur(8px)', transition: { duration: 0.18 } }}
           className={clsx(
-            sheet ? 'drawer-enter-right' : 'dropdown-enter',
             'fixed z-[9999] bg-white overflow-hidden flex flex-col',
+            sheet ? 'drawer-enter-right' : 'pop-spring',
             sheet
               ? ''
-              : 'border border-bone rounded-[14px] w-[330px] md:w-[356px] max-w-[calc(100vw-2rem)]',
+              : 'border border-[#D8D5C9] rounded-2xl w-[370px] max-w-[calc(100vw-2rem)]',
           )}
         >
           {/* Header */}
@@ -215,24 +234,69 @@ export function NotificationBell() {
             )}
           </div>
 
+          {/* All / Unread */}
+          <div className="px-3.5 py-2 border-b border-fog">
+            <div className="relative flex rounded-[10px] border border-bone bg-cream p-[3px]">
+              <span
+                aria-hidden
+                className={clsx(
+                  'absolute top-[3px] bottom-[3px] left-[3px] w-[calc(50%-3px)] rounded-lg bg-carbon transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                  unreadOnly && 'translate-x-full',
+                )}
+              />
+              {([['All', false], ['Unread', true]] as const).map(([label, value]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={unreadOnly === value}
+                  onClick={() => setUnreadOnly(value)}
+                  className={clsx(
+                    'relative flex-1 h-7 border-none bg-transparent text-[12px] font-semibold cursor-pointer transition-colors duration-300',
+                    unreadOnly === value ? 'text-cream' : 'text-slate',
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* List content */}
-          <div className={clsx('overflow-y-auto overscroll-contain divide-y divide-fog', sheet ? 'flex-1' : 'max-h-[340px]')}>
-            {(sheet ? notifications : recentNotifications).length > 0 ? (
-              (sheet ? notifications : recentNotifications).map((notif) => (
-                <SwipeDismiss key={notif._id} enabled={sheet} onDismiss={() => deleteNotification(notif._id)}>
+          <div className={clsx('overflow-y-auto overflow-x-hidden overscroll-contain divide-y divide-fog', sheet ? 'flex-1' : 'max-h-[360px]')}>
+            <AnimatePresence initial={false}>
+              {listed.map((notif, index) => (
+                <motion.div
+                  key={notif._id}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                <div className="pop-row" style={{ animationDelay: `${0.05 + Math.min(index, 6) * 0.05}s` }}>
+                <SwipeDismiss enabled={sheet} onDismiss={() => deleteNotification(notif._id)}>
                 <div
                   onClick={() => openNotification(notif)}
                   className="group relative flex gap-3 px-3.5 py-3 cursor-pointer transition-colors duration-150 hover:bg-cream/50"
                 >
                   {/* Unread reads as an edge bar on the row, not a loose dot
                       floating in the corner of the card. */}
-                  {!notif.isRead && (
-                    <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-brand-orange" />
-                  )}
+                  <span
+                    aria-hidden
+                    className={clsx('absolute inset-y-0 left-0 w-[3px] bg-brand-orange transition-transform duration-300', notif.isRead && 'scale-y-0')}
+                  />
 
                   {/* The icon already carries its own type colour, so the
                       tinted chip behind it was only adding a second shape. */}
-                  <span aria-hidden className="shrink-0 mt-[2px]">{getNotificationIcon(notif.type, 15)}</span>
+                  <span
+                    aria-hidden
+                    className={clsx(
+                      'shrink-0 size-[34px] rounded-[10px] flex items-center justify-center transition-colors duration-300',
+                      notif.isRead ? 'bg-fog' : 'bg-brand-pale-orange',
+                    )}
+                  >
+                    {getNotificationIcon(notif.type, 16)}
+                  </span>
 
                   {/* Body text */}
                   <div className="flex-1 min-w-0 pr-6 pointer-coarse:pr-11">
@@ -265,13 +329,16 @@ export function NotificationBell() {
                   </button>
                 </div>
                 </SwipeDismiss>
-              ))
-            ) : (
-              <div className="py-9 px-4 text-center">
+                </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+            {listed.length === 0 && (
+              <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} className="py-9 px-4 text-center">
                 <Bell size={22} className="text-slate/35 mx-auto mb-2" />
                 <p className="text-[12.5px] font-semibold text-charcoal">All caught up</p>
-                <p className="text-[11px] text-slate mt-0.5">No new notifications.</p>
-              </div>
+                <p className="text-[11px] text-slate mt-0.5">{unreadOnly ? 'No unread notifications.' : 'No new notifications.'}</p>
+              </motion.div>
             )}
           </div>
 
@@ -285,7 +352,10 @@ export function NotificationBell() {
           >
             View all notification settings
           </button>
-        </div>,
+        </motion.div>
+        )}
+        </AnimatePresence>
+        </MotionConfig>,
         document.body,
       )}
 

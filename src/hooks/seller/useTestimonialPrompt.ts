@@ -14,8 +14,8 @@ const DISMISS_KEY = 'solvexo:testimonialPromptDismissed';
  *   the seller can still resubmit from Settings if it was rejected).
  * - Shows once, after a short delay so it never blocks the dashboard's own
  *   first paint.
- * - `dismiss()` (either "Maybe Later" or a successful submit) permanently
- *   suppresses it for this browser.
+ * - `remember()` (closed, or a successful submit) stops it coming back in this
+ *   browser; the card stays on screen until `dismiss()` or the page is left.
  */
 export function useTestimonialPrompt() {
   const [show, setShow] = useState(false);
@@ -38,10 +38,14 @@ export function useTestimonialPrompt() {
     return () => { cancelled = true; if (timer) clearTimeout(timer); };
   }, []);
 
-  function dismiss() {
+  function remember() {
     try { window.localStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignore */ }
+  }
+
+  function dismiss() {
+    remember();
     setShow(false);
   }
 
-  return { show, dismiss };
+  return { show, remember, dismiss };
 }

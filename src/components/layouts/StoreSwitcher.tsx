@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { clsx } from 'clsx';
 import { Check, ChevronDown, Plus, Search, Store as StoreIcon, X } from 'lucide-react';
 import { useDropdownPosition } from '@/hooks/useDropdownPosition';
@@ -179,17 +180,35 @@ export function StoreSwitcher({ stores, loading, currentStoreId, variant = 'dark
         <ChevronDown size={13} className={clsx('shrink-0 text-slate transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
       </button>
 
-      {open && createPortal(
-        <>
-        {sheet && <div aria-hidden onClick={() => setOpen(false)} className="dialog-overlay-enter fixed inset-0 z-[9998] bg-carbon/35" />}
-        <div
+      {typeof document !== 'undefined' && createPortal(
+        <MotionConfig reducedMotion="user">
+        <AnimatePresence>
+        {open && sheet && (
+          <motion.div
+            key="backdrop"
+            aria-hidden
+            onClick={() => setOpen(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[9998] bg-carbon/35"
+          />
+        )}
+        {open && (
+        <motion.div
+          key="panel"
           ref={panelRef}
           role="group"
           aria-label="Switch store"
-          style={sheet ? { top: 'auto', left: 0, right: 0, bottom: 0 } : { top: pos.top, left: pos.left }}
+          style={{
+            ...(sheet ? { top: 'auto', left: 0, right: 0, bottom: 0 } : { top: pos.top, left: pos.left }),
+            transformOrigin: variant === 'dark' ? '0% 0%' : '100% 0%',
+          }}
+          initial={false}
+          exit={sheet ? { y: '100%', transition: { duration: 0.22 } } : { opacity: 0, scale: 0.92, y: -10, filter: 'blur(8px)', transition: { duration: 0.18 } }}
           className={clsx(
-            sheet ? 'sheet-panel-enter' : 'dropdown-enter',
             'fixed z-[9999] flex flex-col overflow-hidden',
+            sheet ? 'sheet-panel-enter' : 'pop-spring',
             sheet
               ? 'w-full max-h-[76dvh] rounded-t-[18px] border-x border-t pb-[env(safe-area-inset-bottom)]'
               : 'w-[340px] max-w-[calc(100vw-24px)] rounded-[16px] border',
@@ -227,7 +246,7 @@ export function StoreSwitcher({ stores, loading, currentStoreId, variant = 'dark
             </button>
           </div>
 
-          <div ref={listRef} id={listId} className={clsx('overflow-y-auto overscroll-contain py-1', sheet ? 'flex-1 min-h-0' : 'max-h-[292px]')}>
+          <div ref={listRef} id={listId} className={clsx('overflow-y-auto overflow-x-hidden overscroll-contain py-1', sheet ? 'flex-1 min-h-0' : 'max-h-[292px]')}>
             {loading && [0, 1, 2].map(i => (
               <div key={i} className="flex items-center gap-[10px] px-[13px] py-[9px]">
                 <div className={clsx('size-[30px] rounded-[9px] shrink-0 animate-pulse', isLight ? 'bg-bone' : 'bg-charcoal')} />
@@ -248,7 +267,7 @@ export function StoreSwitcher({ stores, loading, currentStoreId, variant = 'dark
               const isCurrent = row.store._id === currentStoreId;
               const showGroup = i === 0 || rows[i - 1].group !== row.group;
               return (
-                <div key={row.store._id}>
+                <div key={row.store._id} className="pop-row" style={{ animationDelay: `${0.06 + Math.min(i, 6) * 0.05}s` }}>
                   {showGroup && (
                     <p className={clsx(
                       'px-[14px] pt-2 pb-1 text-[9px] pointer-coarse:text-[11px] font-semibold uppercase tracking-[0.08em]',
@@ -339,8 +358,10 @@ export function StoreSwitcher({ stores, loading, currentStoreId, variant = 'dark
               {stores.length} store{stores.length !== 1 ? 's' : ''}
             </span>
           </div>
-        </div>
-        </>,
+        </motion.div>
+        )}
+        </AnimatePresence>
+        </MotionConfig>,
         document.body,
       )}
     </div>

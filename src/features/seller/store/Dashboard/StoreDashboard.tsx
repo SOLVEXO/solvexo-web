@@ -640,7 +640,7 @@ export default function StoreDashboard() {
 
           {/* One-time nudge on first dashboard landing — see useTestimonialPrompt's own doc comment. */}
           {testimonialPrompt.show && !staff && (
-            <TestimonialPromptCard onClose={testimonialPrompt.dismiss} onSubmitted={testimonialPrompt.dismiss} />
+            <TestimonialPromptCard storeName={store?.name} onRemember={testimonialPrompt.remember} onClose={testimonialPrompt.dismiss} />
           )}
 
 
