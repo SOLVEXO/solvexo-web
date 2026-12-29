@@ -314,7 +314,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     <ProductPageContext.Provider value={{ productId: detail.product._id, categoryId: detail.product.categoryId ?? null, subCategoryId: detail.product.subCategoryId ?? null, complementaryProductIds: detail.product.complementaryProductIds ?? [], relatedProductIds: detail.product.relatedProductIds ?? [], relatedMode: detail.product.relatedMode }}>
       {before.length > 0 && <TechSectionRenderer sections={before} />}
 
-      <div className="sticky top-0 z-30 hidden md:block" style={{ background: t.colors.bg, borderBottom: `1px solid ${t.colors.border}`, fontFamily: t.fonts.body }}>
+      <div hidden={wholesale.locked} className={`sticky top-0 z-30 ${wholesale.locked ? '' : 'hidden md:block'}`} style={{ background: t.colors.bg, borderBottom: `1px solid ${t.colors.border}`, fontFamily: t.fonts.body }}>
         <div className="mx-auto flex items-center gap-4" style={{ maxWidth: t.layout.maxWidth, padding: `10px ${t.layout.containerPadX}` }}>
           <p className="m-0 min-w-0 flex-1 truncate text-sm font-semibold">{product.name}</p>
           <span className="text-sm">{sale.onSale ? ts('product.onSaleFrom', 'On sale from') : ''} <b>{show(variant.price)}</b></span>

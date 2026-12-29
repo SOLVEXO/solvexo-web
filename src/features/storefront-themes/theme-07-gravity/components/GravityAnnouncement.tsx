@@ -115,7 +115,7 @@ export function GravityAnnouncement({ storeId, bar, storeBar, home = false, full
   const half = Array.from({ length: reps }, (_, r) => (
     <Fragment key={r}>
       {messages.map(m => (
-        <span key={`${r}-${m.key}`} className="gx-ann-item" style={m.bg || m.fg ? { background: m.bg ?? undefined, color: m.fg ?? undefined, alignSelf: 'stretch', paddingInlineStart: 24 } : undefined}>{m.node}<i className="gx-ann-dot" aria-hidden /></span>
+        <span key={`${r}-${m.key}`} className="gx-ann-item" style={m.bg || m.fg ? { background: m.bg ?? undefined, color: m.fg ?? undefined, paddingBlock: 12, paddingInlineStart: 24, marginInlineEnd: 24 } : undefined}>{m.node}<i className="gx-ann-dot" aria-hidden /></span>
       ))}
     </Fragment>
   ));
@@ -123,7 +123,7 @@ export function GravityAnnouncement({ storeId, bar, storeBar, home = false, full
     <div className="gx-ann" role="region" aria-label={ts('pg.announcement', 'Announcement')}>
       <div className={`gx-ann-pill ${full ? 'is-full' : ''}`} style={{ ...style, position: 'relative' }}>
         <div className="gx-ann-track">{half}<span aria-hidden style={{ display: 'contents' }}>{half}</span></div>
-        {close && <span style={{ position: 'absolute', insetInlineEnd: 8, top: 0, bottom: 0, display: 'flex', alignItems: 'center', background: 'inherit' }}>{close}</span>}
+        {close && <span style={{ position: 'absolute', insetInlineEnd: 8, top: 0, bottom: 0, display: 'flex', alignItems: 'center', paddingInlineStart: 8, background: 'inherit' }}>{close}</span>}
       </div>
     </div>
   );
