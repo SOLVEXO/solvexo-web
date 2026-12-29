@@ -10,6 +10,7 @@ export interface LoyaltyProgram {
   pointsPerDollar: number;
   pointsPerReview: number;
   pointsPerReferral: number;
+  pointsPerSignup?: number;
   birthdayBonusPoints: number;
   pointsExpiryMonths: number | null;
   tiers: LoyaltyTier[];
@@ -82,6 +83,7 @@ export interface EarningRules {
   pointsPerDollar?: number;
   pointsPerReview?: number;
   pointsPerReferral?: number;
+  pointsPerSignup?: number;
   birthdayBonusPoints?: number;
 }
 
@@ -192,6 +194,9 @@ export interface LoyaltyBalance {
   currentTier: string | null;
   nextTier: { name: string; pointsNeeded: number } | null;
   programEnabled?: boolean;
+  /** 'MM-DD' */
+  birthday?: string | null;
+  earn?: { perCurrency: number; review: number; signup: number; birthday: number };
 }
 
 /** GET /api/loyalty/:storeId/my-balance */
@@ -210,6 +215,10 @@ export function apiRedeemReward(storeId: string, rewardId: string, steps?: numbe
   }>>(
     ENDPOINTS.LOYALTY.REDEEM(storeId), steps && steps > 1 ? { rewardId, steps } : { rewardId },
   );
+}
+
+export function apiSetMyBirthday(storeId: string, month: number, day: number) {
+  return client.put<never, ApiResponse<{ birthday: string }>>(ENDPOINTS.LOYALTY.MY_BIRTHDAY(storeId), { month, day });
 }
 
 /** The signed-in customer's unused reward codes. */

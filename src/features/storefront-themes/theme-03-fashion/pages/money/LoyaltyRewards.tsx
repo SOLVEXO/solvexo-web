@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ts, tsNodes } from '@/utils/tStatic';
 import { Award, Check, Copy, Gift } from 'lucide-react';
 import { StepsPicker } from '../../../core/loyalty/StepsPicker';
+import { WaysToEarn } from '../../../core/loyalty/WaysToEarn';
 import { apiRedeemReward, type LoyaltyBalance, type Reward } from '@/api/services/loyalty';
 import { fashionTheme as t } from '../../theme.config';
 import { Card, Notice, PillButton, SectionHeading } from '../../ui/primitives';
@@ -58,6 +59,8 @@ export function LoyaltyRewards({ storeId, balance, rewards }: { storeId: string;
           <p className="m-0 mt-1 font-mono text-base font-semibold">{voucher.code}</p>
         </Notice>
       )}
+
+      <WaysToEarn storeId={storeId} balance={balance} />
 
       <section aria-labelledby="loyalty-rewards">
         <SectionHeading><span id="loyalty-rewards">{ts('pg.available_rewards', 'Available rewards')}</span></SectionHeading>

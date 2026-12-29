@@ -607,6 +607,7 @@ function EarningRulesTab({ storeId, program, onSaved }: { storeId: string; progr
     pointsPerDollar: String(program.pointsPerDollar),
     pointsPerReview: String(program.pointsPerReview),
     pointsPerReferral: String(program.pointsPerReferral),
+    pointsPerSignup: String(program.pointsPerSignup ?? 0),
     birthdayBonusPoints: String(program.birthdayBonusPoints),
   });
   const [saving, setSaving] = useState(false);
@@ -618,6 +619,7 @@ function EarningRulesTab({ storeId, program, onSaved }: { storeId: string; progr
         pointsPerDollar: Number(form.pointsPerDollar),
         pointsPerReview: Number(form.pointsPerReview),
         pointsPerReferral: Number(form.pointsPerReferral),
+        pointsPerSignup: Number(form.pointsPerSignup),
         birthdayBonusPoints: Number(form.birthdayBonusPoints),
       });
       onSaved(res.data);
@@ -630,7 +632,8 @@ function EarningRulesTab({ storeId, program, onSaved }: { storeId: string; progr
     { key: 'pointsPerDollar', label: 'Points per $1 spent', hint: 'Awarded automatically when an order is completed' },
     { key: 'pointsPerReview', label: 'Points per verified review', hint: 'Awarded automatically for a star rating on a verified purchase' },
     { key: 'pointsPerReferral', label: 'Points per referral', hint: 'Awarded manually from Member Activity until referrals are automated' },
-    { key: 'birthdayBonusPoints', label: 'Birthday bonus points', hint: 'Awarded manually from Member Activity until birthdate collection is automated' },
+    { key: 'pointsPerSignup', label: 'Points for creating an account', hint: 'Given once, when a new customer confirms their account' },
+    { key: 'birthdayBonusPoints', label: 'Birthday bonus points', hint: 'Given once a year. The customer saves their birthday on the rewards page at least 30 days before' },
   ];
 
   return (
