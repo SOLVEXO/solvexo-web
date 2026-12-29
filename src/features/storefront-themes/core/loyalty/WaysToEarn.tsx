@@ -3,6 +3,7 @@ import { Cake, ShoppingBag, Star, UserPlus } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { errorMessage } from '@/api/errorMessage';
 import { ReferFriend } from './ReferFriend';
+import { SocialFollow } from './SocialFollow';
 import { apiSetMyBirthday, type LoyaltyBalance } from '@/api/services/loyalty';
 
 /** How this store gives points, and where the customer saves their birthday. Colours come from the surrounding theme. */
@@ -24,7 +25,7 @@ export function WaysToEarn({ storeId, balance }: { storeId: string; balance: Loy
     earn.birthday > 0 && { icon: Cake, label: ts('pg.earn_birthday', 'Celebrate your birthday'), value: points(earn.birthday) },
   ].filter(Boolean) as { icon: typeof Cake; label: string; value: string }[];
   const tiers = balance?.tiers ?? [];
-  if (!rows.length && !tiers.length && !balance?.referral) return null;
+  if (!rows.length && !tiers.length && !balance?.referral && !balance?.social) return null;
 
   const birthdayText = birthday
     ? new Date(2000, Number(birthday.slice(0, 2)) - 1, Number(birthday.slice(3))).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })
@@ -49,6 +50,7 @@ export function WaysToEarn({ storeId, balance }: { storeId: string; balance: Loy
           </li>
         ))}
       </ul>
+      {balance?.social && <SocialFollow storeId={storeId} social={balance.social} />}
       {balance?.referral && <ReferFriend storeId={storeId} referral={balance.referral} />}
       {tiers.length > 0 && (
         <div className="mt-6">
