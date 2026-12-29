@@ -1786,7 +1786,9 @@
       "received": "Mottagen",
       "refunded": "Återbetald",
       "requested": "Begärd"
-    }
+    },
+    "howMany": "Antal att returnera",
+    "partOf": "Returnerar {{qty}} av {{total}}"
   },
   "reviewLink": {
     "about": "Vad handlar din recension om?",

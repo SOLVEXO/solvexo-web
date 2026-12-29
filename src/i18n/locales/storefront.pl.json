@@ -1810,7 +1810,9 @@
       "received": "Otrzymano",
       "refunded": "Zwrócono pieniądze",
       "requested": "Zgłoszono"
-    }
+    },
+    "howMany": "Ilość do zwrotu",
+    "partOf": "Zwrot {{qty}} z {{total}}"
   },
   "reviewLink": {
     "about": "Czego dotyczy Twoja opinia?",

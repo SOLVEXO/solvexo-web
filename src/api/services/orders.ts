@@ -50,6 +50,8 @@ export interface OrderLineItem {
   totalPrice: number;
   status:     string;
   returnStatus?: ReturnStatus;
+  /** Units being sent back; null = the whole line. */
+  returnQuantity?: number | null;
   returnApprovedAt?: string | null;
   returnReceivedAt?: string | null;
   returnResolvedAt?: string | null;
@@ -174,7 +176,7 @@ interface CancelOrderResponse {
   data: { orderId: string; cancelledItems: number; refundProcessed: boolean };
 }
 
-export interface ReturnRequestPayload { reason: string; itemIds?: string[] }
+export interface ReturnRequestPayload { reason: string; itemIds?: string[]; /** Units per line id; absent = the whole line. */ quantities?: Record<string, number> }
 interface ReturnRequestResponse {
   success: boolean;
   message: string;
@@ -196,6 +198,7 @@ export interface SellerReturnItem {
   returnRejectReason: string | null;
   returnRequestedAt:  string;
   quantity:           number;
+  returnQuantity?:    number | null;
   returnApprovedAt?:  string | null;
   returnReceivedAt?:  string | null;
   returnResolvedAt?:  string | null;

@@ -1786,7 +1786,9 @@
       "received": "Ontvangen",
       "refunded": "Terugbetaald",
       "requested": "Aangevraagd"
-    }
+    },
+    "howMany": "Aantal om te retourneren",
+    "partOf": "{{qty}} van {{total}} retour"
   },
   "reviewLink": {
     "about": "Waar gaat je review over?",

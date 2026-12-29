@@ -1774,7 +1774,9 @@
       "received": "已收到",
       "refunded": "已退款",
       "requested": "已申请"
-    }
+    },
+    "howMany": "退货数量",
+    "partOf": "退回 {{total}} 件中的 {{qty}} 件"
   },
   "reviewLink": {
     "about": "您想评价什么？",

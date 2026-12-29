@@ -1786,7 +1786,9 @@
       "received": "تم الاستلام",
       "refunded": "مسترد",
       "requested": "تم الطلب"
-    }
+    },
+    "howMany": "الكمية المراد إرجاعها",
+    "partOf": "إرجاع {{qty}} من {{total}}"
   },
   "reviewLink": {
     "about": "ما موضوع تقييمك؟",

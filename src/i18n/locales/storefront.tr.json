@@ -1786,7 +1786,9 @@
       "received": "Alındı",
       "refunded": "İade edildi",
       "requested": "Talep edildi"
-    }
+    },
+    "howMany": "İade edilecek adet",
+    "partOf": "{{total}} adetten {{qty}} tanesi iade ediliyor"
   },
   "reviewLink": {
     "about": "Yorumunuz neyle ilgili?",

@@ -1774,7 +1774,9 @@
       "received": "접수됨",
       "refunded": "환불됨",
       "requested": "요청됨"
-    }
+    },
+    "howMany": "반품 수량",
+    "partOf": "{{total}}개 중 {{qty}}개 반품"
   },
   "reviewLink": {
     "about": "어떤 것에 대한 리뷰인가요?",

@@ -1774,7 +1774,9 @@
       "received": "受領済み",
       "refunded": "返金済み",
       "requested": "申請済み"
-    }
+    },
+    "howMany": "返品数量",
+    "partOf": "{{total}}点中{{qty}}点を返品"
   },
   "reviewLink": {
     "about": "何についてのレビューですか？",

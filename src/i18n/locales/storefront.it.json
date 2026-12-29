@@ -1798,7 +1798,9 @@
       "received": "Ricevuto",
       "refunded": "Rimborsato",
       "requested": "Richiesto"
-    }
+    },
+    "howMany": "Quantità da restituire",
+    "partOf": "Reso di {{qty}} su {{total}}"
   },
   "reviewLink": {
     "about": "Di cosa parla la tua recensione?",

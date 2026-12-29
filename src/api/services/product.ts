@@ -945,6 +945,8 @@ export interface SellerOrderDetailItem {
   refundedAmount: number;
   /** none | requested | approved | received | refunded | exchanged | rejected | closed (older approved+refunded lines read as refunded). */
   returnStatus: string;
+  /** Units being sent back; null = the whole line. */
+  returnQuantity?: number | null;
   returnReason: string | null;
   returnRejectReason?: string | null;
   returnApprovedAt?: string | null;

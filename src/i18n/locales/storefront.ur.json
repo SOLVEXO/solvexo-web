@@ -1828,7 +1828,9 @@
       "received": "موصول",
       "refunded": "ریفنڈ",
       "requested": "درخواست"
-    }
+    },
+    "howMany": "واپس کرنے کی تعداد",
+    "partOf": "{{total}} میں سے {{qty}} واپس"
   },
   "reviewLink": {
     "about": "آپ کا ریویو کس بارے میں ہے؟",

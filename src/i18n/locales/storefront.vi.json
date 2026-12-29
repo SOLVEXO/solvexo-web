@@ -1774,7 +1774,9 @@
       "received": "Đã nhận",
       "refunded": "Đã hoàn tiền",
       "requested": "Đã yêu cầu"
-    }
+    },
+    "howMany": "Số lượng trả lại",
+    "partOf": "Trả {{qty}} trong {{total}}"
   },
   "reviewLink": {
     "about": "Bạn muốn đánh giá về điều gì?",

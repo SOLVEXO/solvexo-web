@@ -1774,7 +1774,9 @@
       "received": "Diterima",
       "refunded": "Dana dikembalikan",
       "requested": "Diajukan"
-    }
+    },
+    "howMany": "Jumlah yang dikembalikan",
+    "partOf": "Mengembalikan {{qty}} dari {{total}}"
   },
   "reviewLink": {
     "about": "Ulasan Anda tentang apa?",

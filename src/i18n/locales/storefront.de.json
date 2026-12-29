@@ -1786,7 +1786,9 @@
       "received": "Eingegangen",
       "refunded": "Erstattet",
       "requested": "Angefordert"
-    }
+    },
+    "howMany": "Rücksendemenge",
+    "partOf": "{{qty}} von {{total}} werden zurückgesendet"
   },
   "reviewLink": {
     "about": "Worauf bezieht sich deine Bewertung?",

@@ -504,7 +504,7 @@ export function StoreOrderDetail() {
                         {!isPickup && (shippedQty[item._id] ?? 0) > 0 ? ` · ${Math.min(item.quantity, shippedQty[item._id])} shipped` : ''}
                       </p>
                       {item.cancelReason && <p className="text-[11px] text-error mt-0.5">Cancelled — {item.cancelReason}</p>}
-                      {item.returnStatus !== 'none' && <p className="text-[11px] text-warning mt-0.5">Return: {item.returnStatus.replace(/_/g, ' ')}</p>}
+                      {item.returnStatus !== 'none' && <p className="text-[11px] text-warning mt-0.5">Return: {item.returnStatus.replace(/_/g, ' ')}{item.returnQuantity && item.returnQuantity < item.quantity ? ` (${item.returnQuantity} of ${item.quantity})` : ''}</p>}
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-[13px] font-bold text-charcoal">{money(item.totalPrice)}</p>
@@ -1023,7 +1023,11 @@ export function StoreOrderDetail() {
           storeId={storeId}
           orderId={orderId}
           orderNumber={detail.orderNumber}
-          lines={exchangeCandidates.filter(i => exchangeIds.length === 0 || exchangeIds.includes(i._id))}
+          lines={exchangeCandidates.filter(i => exchangeIds.length === 0 || exchangeIds.includes(i._id)).map(i => {
+            // Only the units being returned are exchanged.
+            const back = i.returnQuantity ?? i.quantity;
+            return back < i.quantity ? { ...i, quantity: back, totalPrice: (i.totalPrice / i.quantity) * back } : i;
+          })}
           symbol={symbol}
           currency={detail.currency}
           isPaid={detail.isPaid}
