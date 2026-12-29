@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Wyloguj na wszystkich urządzeniach",
+    "logoutAllConfirm": "Naciśnij ponownie, aby wylogować się wszędzie",
     "addresses": "Adresy",
     "confirmNewPassword": "Potwierdź nowe hasło",
     "currentPassword": "Obecne hasło",
@@ -1021,6 +1023,7 @@
     "noContent": "Ta strona nie ma jeszcze treści."
   },
   "pg": {
+    "skip_to_content": "Przejdź do treści",
     "add": "Dodaj",
     "add_photos": "Dodaj zdjęcia",
     "add_to_bag": "Dodaj do koszyka",

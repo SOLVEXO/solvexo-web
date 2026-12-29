@@ -10,6 +10,7 @@ import { LedupCartProvider } from '../components/LedupCart';
 import { LedupPreloader } from '../components/LedupPreloader';
 import { LedupToaster } from '../components/LedupToaster';
 import { ledupTheme as t, applyMerchantThemeOverrides } from '../theme.config';
+import { SkipToContent } from '../../core/SkipToContent';
 import { ledupCssVars } from '../ui/ledupStyle';
 import '../ledup.css';
 import { ledupCssVars as txCssVars } from '../ui/ledupStylePort';
@@ -41,13 +42,14 @@ export function LedupLayout({ children }: { children: ReactNode }) {
           fontFamily: t.fonts.body,
         }}
       >
+        <SkipToContent background={t.colors.ink} color={t.colors.bg} radius={t.buttonRadiusPx} />
         <PageBgLayer bg={t.colors.bg} p={baseTheme.pageBg} />
         <style>{baseTypographyCss('main')}{cardBorderCss('.ld-product-card', baseTheme.cardBorder, t.colors.border)}</style>
         <LedupPreloader />
         {store.announcementBar?.message && store.announcementBar.placement === 'above' && <LedupAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
         <LedupNavbar />
         {store.announcementBar?.message && store.announcementBar.placement !== 'above' && <div className="ld-annbelow"><LedupAnnouncementBar {...store.announcementBar} storeId={store.storeId} /></div>}
-        <main className="min-h-[100svh] flex-1 w-full">{children}</main>
+        <main id="main-content" tabIndex={-1} className="min-h-[100svh] flex-1 w-full">{children}</main>
         <LedupFooter />
       </div>
       <LedupToaster />

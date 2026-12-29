@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Uitloggen op alle apparaten",
+    "logoutAllConfirm": "Druk nogmaals om overal uit te loggen",
     "addresses": "Adressen",
     "confirmNewPassword": "Nieuw wachtwoord bevestigen",
     "currentPassword": "Huidig wachtwoord",
@@ -1011,6 +1013,7 @@
     "noContent": "Deze pagina heeft nog geen inhoud."
   },
   "pg": {
+    "skip_to_content": "Naar de inhoud",
     "add": "Toevoegen",
     "add_photos": "Foto's toevoegen",
     "add_to_bag": "In winkelwagen",

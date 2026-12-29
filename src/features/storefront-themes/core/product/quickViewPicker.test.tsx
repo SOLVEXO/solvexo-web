@@ -25,6 +25,8 @@ vi.mock('../pageHooks', async importOriginal => ({ ...(await importOriginal<type
 import { FashionQuickView } from '../../theme-03-fashion/components/product/FashionQuickView';
 import { TechQuickView } from '../../theme-04-tech/components/product/TechQuickView';
 import { pickerSettingsOf } from './pickerSettings';
+import { LedupQuickView } from '../../theme-05-ledup/components/LedupQuickView';
+import { FreshcartQuickView } from '../../theme-06-freshcart/components/FreshcartQuickView';
 
 afterEach(() => { cleanup(); state.sections = []; });
 const withPicker = (settings: Record<string, unknown>) => [{ _id: 'm', type: 'product_main', settings: {}, blocks: [{ _id: 'b', type: 'product_variant_picker', settings }] }];
@@ -34,7 +36,7 @@ describe('pickerSettingsOf', () => {
   it('reads the seller choice', () => { expect(pickerSettingsOf(withPicker({ pickerStyle: 'swatches', swatchShape: 'square', swatchSize: 'lg' }) as never)).toEqual({ pickerStyle: 'swatches', shape: 'square', size: 'lg' }); });
 });
 
-describe.each([['Maison', FashionQuickView], ['Tech', TechQuickView]] as const)('%s quick view', (_n, Quick) => {
+describe.each([['Maison', FashionQuickView], ['Tech', TechQuickView], ['Ledup', LedupQuickView], ['FreshCart', FreshcartQuickView]] as const)('%s quick view', (_n, Quick) => {
   const show = () => render(<MemoryRouter><Quick slug="tee" onClose={() => {}} /></MemoryRouter>);
   it('shows buttons until the seller chose another look', () => {
     show(); const container = document.body;

@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "تمام ڈیوائسز سے لاگ آؤٹ کریں",
+    "logoutAllConfirm": "ہر جگہ سے لاگ آؤٹ کرنے کے لیے دوبارہ دبائیں",
     "addresses": "پتے",
     "confirmNewPassword": "نئے پاس ورڈ کی تصدیق کریں",
     "currentPassword": "موجودہ پاس ورڈ",
@@ -1045,6 +1047,7 @@
     "noContent": "اس صفحے پر ابھی کوئی مواد نہیں۔"
   },
   "pg": {
+    "skip_to_content": "سیدھا مواد پر جائیں",
     "add": "شامل کریں",
     "add_audio": "آڈیو شامل کریں",
     "add_photos": "تصاویر شامل کریں",

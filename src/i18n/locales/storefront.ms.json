@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Log keluar daripada semua peranti",
+    "logoutAllConfirm": "Tekan sekali lagi untuk log keluar di semua tempat",
     "addresses": "Alamat",
     "confirmNewPassword": "Sahkan kata laluan baharu",
     "currentPassword": "Kata laluan semasa",
@@ -1006,6 +1008,7 @@
     "noContent": "Halaman ini belum mempunyai kandungan."
   },
   "pg": {
+    "skip_to_content": "Langkau ke kandungan",
     "add": "Tambah",
     "add_photos": "Tambah foto",
     "add_to_bag": "Tambah ke troli",

@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "ออกจากระบบทุกอุปกรณ์",
+    "logoutAllConfirm": "กดอีกครั้งเพื่อออกจากระบบทุกที่",
     "addresses": "ที่อยู่",
     "confirmNewPassword": "ยืนยันรหัสผ่านใหม่",
     "currentPassword": "รหัสผ่านปัจจุบัน",
@@ -1006,6 +1008,7 @@
     "noContent": "หน้านี้ยังไม่มีเนื้อหา"
   },
   "pg": {
+    "skip_to_content": "ข้ามไปยังเนื้อหา",
     "add": "เพิ่ม",
     "add_photos": "เพิ่มรูปภาพ",
     "add_to_bag": "เพิ่มลงในตะกร้า",

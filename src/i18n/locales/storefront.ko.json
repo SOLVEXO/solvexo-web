@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "모든 기기에서 로그아웃",
+    "logoutAllConfirm": "다시 누르면 모든 곳에서 로그아웃됩니다",
     "addresses": "주소",
     "confirmNewPassword": "새 비밀번호 확인",
     "currentPassword": "현재 비밀번호",
@@ -1006,6 +1008,7 @@
     "noContent": "이 페이지에는 아직 콘텐츠가 없습니다."
   },
   "pg": {
+    "skip_to_content": "본문으로 건너뛰기",
     "add": "추가",
     "add_photos": "사진 추가",
     "add_to_bag": "백에 담기",

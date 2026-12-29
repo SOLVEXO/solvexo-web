@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "خروج از همه دستگاه‌ها",
+    "logoutAllConfirm": "برای خروج از همه‌جا دوباره بزنید",
     "addresses": "نشانی‌ها",
     "confirmNewPassword": "تأیید گذرواژه جدید",
     "currentPassword": "گذرواژه فعلی",
@@ -1011,6 +1013,7 @@
     "noContent": "این صفحه هنوز محتوایی ندارد."
   },
   "pg": {
+    "skip_to_content": "پرش به محتوا",
     "add": "افزودن",
     "add_photos": "افزودن عکس",
     "add_to_bag": "افزودن به کیف",

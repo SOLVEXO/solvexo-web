@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Đăng xuất khỏi mọi thiết bị",
+    "logoutAllConfirm": "Nhấn lần nữa để đăng xuất ở mọi nơi",
     "addresses": "Địa chỉ",
     "confirmNewPassword": "Xác nhận mật khẩu mới",
     "currentPassword": "Mật khẩu hiện tại",
@@ -1006,6 +1008,7 @@
     "noContent": "Trang này chưa có nội dung."
   },
   "pg": {
+    "skip_to_content": "Chuyển đến nội dung",
     "add": "Thêm",
     "add_photos": "Thêm ảnh",
     "add_to_bag": "Thêm vào giỏ hàng",

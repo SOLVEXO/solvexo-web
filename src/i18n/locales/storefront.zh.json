@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "退出所有设备",
+    "logoutAllConfirm": "再次点击即可在所有设备上退出",
     "addresses": "地址",
     "confirmNewPassword": "确认新密码",
     "currentPassword": "当前密码",
@@ -1006,6 +1008,7 @@
     "noContent": "此页面暂无内容。"
   },
   "pg": {
+    "skip_to_content": "跳到主要内容",
     "add": "添加",
     "add_photos": "添加照片",
     "add_to_bag": "加入购物袋",

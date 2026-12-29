@@ -193,6 +193,7 @@ export const ENDPOINTS = {
     EDIT_PROFILE: '/api/auth/edit-profile',
     RESEND_OTP: '/api/auth/resend-otp',
     LOGOUT: '/api/auth/logout',
+    LOGOUT_ALL: '/api/auth/logout-all',
     DETECT_COUNTRY: '/api/auth/detect-country',
   },
 

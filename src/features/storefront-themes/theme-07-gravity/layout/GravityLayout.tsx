@@ -15,6 +15,7 @@ import { GravityFooter } from '../components/GravityFooter';
 import { GravityCartProvider } from '../components/GravityCart';
 import { GravityToaster } from '../components/GravityToaster';
 import { gravityTheme as t, applyMerchantThemeOverrides } from '../theme.config';
+import { SkipToContent } from '../../core/SkipToContent';
 import { gravityCssVars } from '../ui/gravityStyle';
 import '../gravity.css';
 import { gravityCssVars as txCssVars } from '../ui/gravityStylePort';
@@ -49,13 +50,14 @@ export function GravityLayout({ children }: { children: ReactNode }) {
           fontFamily: t.fonts.body,
         }}
       >
+        <SkipToContent background={t.colors.ink} color={t.colors.bg} radius={t.buttonRadiusPx} />
         <PageBgLayer bg={t.colors.bg} p={baseTheme.pageBg} />
         <style>{gravitySettingsCss(gravityCfg)}{baseTypographyCss('main')}{cardBorderCss('.gv-product-card', baseTheme.cardBorder, t.colors.border)}</style>
         <GravityPageTitleProvider>
           <GravityNavbar />
           <GravityPageBanner />
           {/* The header floats over the page: the home page starts with its hero and inner pages with the banner; checkout and the password page need room for the bar. */}
-          <main className={isHome ? 'min-h-[100svh] w-full flex-1' : `min-h-[100svh] mx-auto w-full max-w-[1720px] flex-1 [--gx-box-padx:0px] px-[50px] pb-16 max-[1299px]:px-[30px] max-[640px]:px-[15px] ${banner ? 'pt-10' : 'pt-[140px]'}`}>{children}</main>
+          <main id="main-content" tabIndex={-1} className={isHome ? 'min-h-[100svh] w-full flex-1' : `min-h-[100svh] mx-auto w-full max-w-[1720px] flex-1 [--gx-box-padx:0px] px-[50px] pb-16 max-[1299px]:px-[30px] max-[640px]:px-[15px] ${banner ? 'pt-10' : 'pt-[140px]'}`}>{children}</main>
         </GravityPageTitleProvider>
         <GravityFooter />
       </div>

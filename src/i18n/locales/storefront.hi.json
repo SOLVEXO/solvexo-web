@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "सभी डिवाइस से लॉग आउट करें",
+    "logoutAllConfirm": "हर जगह से लॉग आउट करने के लिए फिर दबाएँ",
     "addresses": "पते",
     "confirmNewPassword": "नए पासवर्ड की पुष्टि करें",
     "currentPassword": "मौजूदा पासवर्ड",
@@ -1011,6 +1013,7 @@
     "noContent": "इस पेज पर अभी कोई सामग्री नहीं है।"
   },
   "pg": {
+    "skip_to_content": "सीधे सामग्री पर जाएँ",
     "add": "जोड़ें",
     "add_photos": "फ़ोटो जोड़ें",
     "add_to_bag": "बैग में डालें",

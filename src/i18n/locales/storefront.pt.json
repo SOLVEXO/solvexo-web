@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Sair de todos os dispositivos",
+    "logoutAllConfirm": "Prima novamente para sair em todo o lado",
     "addresses": "Endereços",
     "confirmNewPassword": "Confirmar nova senha",
     "currentPassword": "Senha atual",
@@ -1016,6 +1018,7 @@
     "noContent": "Esta página ainda não tem conteúdo."
   },
   "pg": {
+    "skip_to_content": "Saltar para o conteúdo",
     "add": "Adicionar",
     "add_photos": "Adicionar fotos",
     "add_to_bag": "Adicionar à sacola",

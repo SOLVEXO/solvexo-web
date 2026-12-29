@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Keluar dari semua perangkat",
+    "logoutAllConfirm": "Tekan lagi untuk keluar di semua tempat",
     "addresses": "Alamat",
     "confirmNewPassword": "Konfirmasi kata sandi baru",
     "currentPassword": "Kata sandi saat ini",
@@ -1006,6 +1008,7 @@
     "noContent": "Halaman ini belum memiliki konten."
   },
   "pg": {
+    "skip_to_content": "Lewati ke konten",
     "add": "Tambah",
     "add_photos": "Tambah foto",
     "add_to_bag": "Tambah ke tas",

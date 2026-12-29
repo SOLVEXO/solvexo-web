@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { ArrowLeft, Bell, BookOpen, CalendarClock, CreditCard, Gift, GraduationCap, Heart, LogOut, MapPin, Menu, MessageSquare, RotateCcw, Settings, ShoppingBag, Star, Ticket, Wallet, X } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { useLogout } from '@/hooks/auth/useLogout';
+import { useLogoutAll } from '@/hooks/auth/useLogoutAll';
 import { useRequireRealAccount } from '@/hooks/auth/useRequireRealAccount';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import type { BadgeTone, OrderBadgeInfo } from '../../orderUi';
@@ -48,6 +49,7 @@ const PILL_ON = ' bg-[#21313C] text-white';
 export function FreshcartAccountLayout({ title, crumb, subtitle, actions, children }: { title: string; crumb?: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const { store } = useStorefront();
   const logout = useLogout();
+  const everywhere = useLogoutAll();
   const groups = buildGroups(!!store.sellsDigital, !!store.sellsBookings);
   const [open, setOpen] = useState(false);
   const heading = crumb ?? title;
@@ -89,6 +91,9 @@ export function FreshcartAccountLayout({ title, crumb, subtitle, actions, childr
                     <li className="nav-item">
                       <button type="button" onClick={() => void logout('/')} className={`${PILL_BASE} w-full cursor-pointer border-0 bg-transparent text-start${PILL_OFF}`}>
                         <LogOut size={18} aria-hidden />{ts('account.logout', 'Log out')}
+                      </button>
+                      <button type="button" disabled={everywhere.busy} onClick={() => void everywhere.press('/')} className={`${PILL_BASE} w-full cursor-pointer border-0 bg-transparent text-start${PILL_OFF}`}>
+                        {everywhere.armed ? ts('account.logoutAllConfirm', 'Press again to log out everywhere') : ts('account.logoutAll', 'Log out of all devices')}
                       </button>
                     </li>
                   </ul>

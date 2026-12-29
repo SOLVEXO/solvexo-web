@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Cerrar sesión en todos los dispositivos",
+    "logoutAllConfirm": "Pulsa de nuevo para cerrar sesión en todas partes",
     "addresses": "Direcciones",
     "confirmNewPassword": "Confirmar nueva contraseña",
     "currentPassword": "Contraseña actual",
@@ -1016,6 +1018,7 @@
     "noContent": "Esta página aún no tiene contenido."
   },
   "pg": {
+    "skip_to_content": "Saltar al contenido",
     "add": "Añadir",
     "add_photos": "Añadir fotos",
     "add_to_bag": "Añadir a la bolsa",

@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Logga ut från alla enheter",
+    "logoutAllConfirm": "Tryck igen för att logga ut överallt",
     "addresses": "Adresser",
     "confirmNewPassword": "Bekräfta nytt lösenord",
     "currentPassword": "Nuvarande lösenord",
@@ -1011,6 +1013,7 @@
     "noContent": "Den här sidan har inget innehåll än."
   },
   "pg": {
+    "skip_to_content": "Hoppa till innehållet",
     "add": "Lägg till",
     "add_photos": "Lägg till foton",
     "add_to_bag": "Lägg i varukorgen",

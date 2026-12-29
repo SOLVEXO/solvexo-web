@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Se déconnecter de tous les appareils",
+    "logoutAllConfirm": "Appuyez à nouveau pour vous déconnecter partout",
     "addresses": "Adresses",
     "confirmNewPassword": "Confirmer le nouveau mot de passe",
     "currentPassword": "Mot de passe actuel",
@@ -1016,6 +1018,7 @@
     "noContent": "Cette page n'a pas encore de contenu."
   },
   "pg": {
+    "skip_to_content": "Aller au contenu",
     "add": "Ajouter",
     "add_photos": "Ajouter des photos",
     "add_to_bag": "Ajouter au panier",

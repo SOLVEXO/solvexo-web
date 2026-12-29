@@ -5,6 +5,7 @@ import client from '@/api/client';
 import { errorMessage } from '@/api/errorMessage';
 import { ENDPOINTS } from '@/api/endpoints';
 import { isStaffSession } from '@/hooks/auth/useCan';
+import { useLogoutAll } from '@/hooks/auth/useLogoutAll';
 import { useToast } from '@/contexts/ToastContext';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import { Badge, Button, Card, CopyIconButton, Input, Toggle } from '@/components/comman/ui';
@@ -20,6 +21,7 @@ const M = ENDPOINTS.MEMBER_TWO_FACTOR;
 export default function SecurityPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { storeId } = useStoreWorkspace();
   const toast = useToast();
+  const everywhere = useLogoutAll();
   const status = useApi<Status>(M.ME);
   const [setup, setSetup] = useState<Setup['data'] | null>(null);
   const [code, setCode] = useState('');
@@ -87,6 +89,11 @@ export default function SecurityPage({ embedded = false }: { embedded?: boolean 
             )}
           </Card>
         )}
+        <Card padding="md">
+          <h3 className="m-0 text-[15px] font-semibold text-carbon">Devices</h3>
+          <p className="mt-1 text-[13px] text-slate">Lost a phone or used a shared computer? This signs your account out everywhere, including here.</p>
+          <Button variant="outline" loading={everywhere.busy} onClick={() => void everywhere.press(owner ? '/login' : `/staff-login/${storeId}`)}>{everywhere.armed ? 'Press again to log out everywhere' : 'Log out of all devices'}</Button>
+        </Card>
         {owner && (
           <Card padding="md">
             <div className="mb-1 flex items-center gap-2"><h3 className="m-0 text-[15px] font-semibold text-carbon">Staff</h3><Badge color={policyOn ? 'green' : 'gray'} size="sm">{policyOn ? 'Required' : 'Optional'}</Badge></div>

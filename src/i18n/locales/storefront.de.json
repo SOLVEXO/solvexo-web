@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Auf allen Geräten abmelden",
+    "logoutAllConfirm": "Zum Abmelden überall erneut drücken",
     "addresses": "Adressen",
     "confirmNewPassword": "Neues Passwort bestätigen",
     "currentPassword": "Aktuelles Passwort",
@@ -1011,6 +1013,7 @@
     "noContent": "Diese Seite hat noch keinen Inhalt."
   },
   "pg": {
+    "skip_to_content": "Zum Inhalt springen",
     "add": "Hinzufügen",
     "add_photos": "Fotos hinzufügen",
     "add_to_bag": "In den Warenkorb",
