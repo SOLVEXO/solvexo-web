@@ -660,7 +660,7 @@ function ProgramSettingsModal({ storeId, program, onClose, onSaved }: { storeId:
         </label>
         <div>
           <label className="text-xs font-medium text-graphite mb-[5px] block">Points expire after (months)</label>
-          <input type="number" placeholder="Leave blank for never" value={expiry} onChange={e => setExpiry(e.target.value)}
+          <input type="number" min={1} step={1} aria-label="Points expire after (months)" placeholder="Leave blank for never" value={expiry} onChange={e => setExpiry(e.target.value)}
             className={INPUT_CLS} />
         </div>
       </div>
