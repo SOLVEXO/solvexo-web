@@ -220,7 +220,7 @@ function TiersTab({ storeId, program, onSaved }: { storeId: string; program: Loy
     }
     setSaving(true);
     try {
-      const res = await apiUpdateTiers(storeId, tiers);
+      const res = await apiUpdateTiers(storeId, tiers.map(t => ({ ...t, benefits: t.benefits.map(b => b.trim()).filter(Boolean) })));
       onSaved(res.data);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to save tiers.');
@@ -233,7 +233,7 @@ function TiersTab({ storeId, program, onSaved }: { storeId: string; program: Loy
     <div className="bg-white border border-bone rounded-[10px] px-[22px] py-5 flex flex-col gap-4">
       <p className="text-[14px] font-bold text-carbon">Tier Thresholds</p>
       {tiers.map((tier, i) => (
-        <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_140px_1fr_32px] gap-2.5 items-end">
+        <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_110px_110px_120px_1fr_32px] gap-2.5 items-end">
           <div>
             <label className="text-xs font-medium text-graphite mb-[5px] block">Tier Name</label>
             <input value={tier.name} onChange={e => update(i, { name: e.target.value })}
@@ -245,8 +245,18 @@ function TiersTab({ storeId, program, onSaved }: { storeId: string; program: Loy
               className={INPUT_CLS} />
           </div>
           <div>
-            <label className="text-xs font-medium text-graphite mb-[5px] block">Benefits (comma-separated)</label>
-            <input value={tier.benefits.join(', ')} onChange={e => update(i, { benefits: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
+            <label className="text-xs font-medium text-graphite mb-[5px] block">Points multiplier</label>
+            <input type="number" min={1} max={10} step={0.25} aria-label="Points multiplier" value={tier.pointsMultiplier ?? 1} onChange={e => update(i, { pointsMultiplier: Number(e.target.value) })}
+              className={INPUT_CLS} />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-graphite mb-[5px] block">Entry bonus points</label>
+            <input type="number" min={0} aria-label="Entry bonus points" value={tier.entryBonusPoints ?? 0} onChange={e => update(i, { entryBonusPoints: Number(e.target.value) })}
+              className={INPUT_CLS} />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-graphite mb-[5px] block">Other perks (comma-separated)</label>
+            <input value={tier.benefits.join(',')} onChange={e => update(i, { benefits: e.target.value.split(',') })}
               className={INPUT_CLS} />
           </div>
           <button onClick={() => setTiers(prev => prev.filter((_, idx) => idx !== i))} className="w-8 h-8 flex items-center justify-center bg-white border border-bone rounded-lg text-error cursor-pointer transition-colors duration-150 hover:bg-error hover:text-white hover:border-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50">
@@ -254,6 +264,7 @@ function TiersTab({ storeId, program, onSaved }: { storeId: string; program: Loy
           </button>
         </div>
       ))}
+      <p className="text-[12px] text-slate">The multiplier applies to points earned on orders (1 = no change). The entry bonus is given once, when a member reaches the level. Other perks are text your customers see; you deliver them yourself.</p>
       {error && <p role="alert" className="text-[12.5px] text-error">{error}</p>}
       <div className="flex gap-2">
         <button onClick={() => setTiers(prev => [...prev, { name: '', minPoints: 0, benefits: [] }])} className="px-3.5 py-[7px] bg-white border border-bone rounded-lg text-xs font-medium text-graphite cursor-pointer transition-colors duration-150 hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50">

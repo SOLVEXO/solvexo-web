@@ -22,7 +22,8 @@ export function WaysToEarn({ storeId, balance }: { storeId: string; balance: Loy
     earn.review > 0 && { icon: Star, label: ts('pg.earn_review', 'Review a product you bought'), value: points(earn.review) },
     earn.birthday > 0 && { icon: Cake, label: ts('pg.earn_birthday', 'Celebrate your birthday'), value: points(earn.birthday) },
   ].filter(Boolean) as { icon: typeof Cake; label: string; value: string }[];
-  if (!rows.length) return null;
+  const tiers = balance?.tiers ?? [];
+  if (!rows.length && !tiers.length) return null;
 
   const birthdayText = birthday
     ? new Date(2000, Number(birthday.slice(0, 2)) - 1, Number(birthday.slice(3))).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })
@@ -47,6 +48,30 @@ export function WaysToEarn({ storeId, balance }: { storeId: string; balance: Loy
           </li>
         ))}
       </ul>
+      {tiers.length > 0 && (
+        <div className="mt-6">
+          <h2 className="m-0 mb-3 text-lg font-semibold">{ts('pg.vip_levels', 'VIP levels')}</h2>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {tiers.map(tier => {
+              const current = tier.name === balance?.currentTier;
+              const perks = [
+                (tier.pointsMultiplier ?? 1) > 1 && ts('pg.tier_multiplier', '{{times}}x points on orders', { times: tier.pointsMultiplier }),
+                (tier.entryBonusPoints ?? 0) > 0 && ts('pg.tier_bonus', '{{points}} bonus points when you reach it', { points: tier.entryBonusPoints?.toLocaleString() }),
+                ...tier.benefits,
+              ].filter(Boolean) as string[];
+              return (
+                <li key={tier.name} className="rounded-lg p-3 text-[14px]" style={{ border: `${current ? 2 : 1}px solid currentColor` }} aria-current={current ? 'true' : undefined}>
+                  <div className="flex flex-wrap justify-between gap-2 font-semibold">
+                    <span>{tier.name}{current && <> · {ts('pg.your_level', 'Your level')}</>}</span>
+                    <span>{ts('pg.tier_from', 'From {{points}} points', { points: tier.minPoints.toLocaleString() })}</span>
+                  </div>
+                  {perks.length > 0 && <p className="m-0 mt-1 opacity-80">{perks.join(' · ')}</p>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
       {earn.birthday > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
           {birthday && <span>{ts('pg.your_birthday_is', 'Your birthday: {{date}}', { date: birthdayText })}</span>}

@@ -1,7 +1,7 @@
 import client from '../client';
 import { ENDPOINTS } from '../endpoints';
 
-export interface LoyaltyTier { name: string; minPoints: number; benefits: string[] }
+export interface LoyaltyTier { name: string; minPoints: number; benefits: string[]; pointsMultiplier?: number; entryBonusPoints?: number }
 
 export interface LoyaltyProgram {
   _id: string;
@@ -194,6 +194,7 @@ export interface LoyaltyBalance {
   currentTier: string | null;
   nextTier: { name: string; pointsNeeded: number } | null;
   programEnabled?: boolean;
+  tiers?: LoyaltyTier[];
   /** 'MM-DD' */
   birthday?: string | null;
   earn?: { perCurrency: number; review: number; signup: number; birthday: number };
