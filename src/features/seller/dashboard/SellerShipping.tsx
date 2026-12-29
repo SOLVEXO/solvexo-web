@@ -12,7 +12,7 @@ import { Button, SkeletonBox, EmptyState, Modal, Field, Input, Select, Toggle, A
 import { ConfirmDialog } from '@/features/seller/store/Dashboard/OnlineStore/builder/ConfirmDialog';
 import type { ShippingZone, ShippingCarrier, ShippingZoneType, ShippingRateType } from '@/api/services/shipping';
 import { currencySymbol, fmt2, markAmount } from '@/utils/currency';
-import { COUNTRY_OPTIONS } from '@/utils/countries';
+import { COUNTRY_OPTIONS, REST_OF_WORLD } from '@/utils/countries';
 import { useUrlKeepAliveTabs } from '@/hooks/useUrlKeepAliveTabs';
 import { BulkImportButton } from '@/components/comman/bulk-import/BulkImportButton';
 
@@ -65,11 +65,12 @@ function ZoneFormModal({ storeId, zoneType, zone, profileRef, prefill, onClose, 
   const [status, setStatus] = useState<'active' | 'inactive'>(zone?.status ?? 'active');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const isRest = !isLocal && !isPickup && country === REST_OF_WORLD;
 
   const handleSave = async () => {
     if (!isLocal && !isPickup && !country.trim()) { setError('Country is required.'); return; }
     if (isPickup && !pickupAddress.trim()) { setError('Pickup address is required.'); return; }
-    if (!isPickup && !city.trim()) { setError(isLocal ? 'Delivery area is required.' : 'City is required.'); return; }
+    if (!isPickup && !isRest && !city.trim()) { setError(isLocal ? 'Delivery area is required.' : 'City is required.'); return; }
     const tiered = !isPickup && !isLocal && rateType !== 'flat';
     const priceNum = isPickup || tiered ? 0 : Number(price);
     if (!isPickup && !tiered && (!price.trim() || Number.isNaN(priceNum) || priceNum < 0)) { setError('Enter a valid price.'); return; }
@@ -106,8 +107,8 @@ function ZoneFormModal({ storeId, zoneType, zone, profileRef, prefill, onClose, 
         minOrderAmount: isPickup ? null : minOrderNum,
         ...(isLocal ? { postalCodes: postcodes.split(/[,\n]/).map(p => p.trim()).filter(Boolean) } : {}),
         country: isLocal ? 'Local Delivery' : isPickup ? 'Local Pickup' : country.trim(),
-        province: isLocal || isPickup ? undefined : (province.trim() || undefined),
-        city: isPickup ? undefined : city.trim(),
+        province: isLocal || isPickup || isRest ? undefined : (province.trim() || undefined),
+        city: isPickup || isRest ? undefined : city.trim(),
         shippingPrice: priceNum,
         estimatedDeliveryTime: eta.trim() || undefined,
         status,
@@ -154,11 +155,12 @@ function ZoneFormModal({ storeId, zoneType, zone, profileRef, prefill, onClose, 
         <Field label="Country" required hint="Picked from a real list — checkout matches this exactly against a buyer's own country, so a typo here would silently hide this zone from every buyer.">
           <Select value={country} onChange={e => setCountry(e.target.value)}>
             <option value="" disabled>Select country</option>
+            <option value={REST_OF_WORLD}>Rest of world (countries no other zone covers)</option>
             {COUNTRY_OPTIONS.map(c => <option key={c.code} value={c.name}>{c.name}</option>)}
           </Select>
         </Field>
       )}
-      {!isLocal && !isPickup && (
+      {!isLocal && !isPickup && !isRest && (
         <Field label="Province / State" hint="Optional">
           <Input value={province} onChange={e => setProvince(e.target.value)} placeholder="Sindh" />
         </Field>
@@ -168,7 +170,7 @@ function ZoneFormModal({ storeId, zoneType, zone, profileRef, prefill, onClose, 
           <Input value={regionName} onChange={e => setRegionName(e.target.value)} maxLength={80} placeholder="Domestic" />
         </Field>
       )}
-      {!isPickup && (
+      {!isPickup && !isRest && (
         <Field label={isLocal ? 'Delivery area' : 'City'} required>
           <Input value={city} onChange={e => setCity(e.target.value)} placeholder={isLocal ? 'e.g. DHA Phase 6' : 'Karachi'} />
         </Field>
@@ -341,7 +343,7 @@ function ZoneList({ storeId, zoneType, profileRef }: { storeId: string; zoneType
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-carbon mb-[3px]">
-                      {zone.name ? `${zone.name} · ` : ''}{isPickup ? (zone.pickupAddress ?? '') : isLocal ? zone.city : `${zone.city}${zone.province ? `, ${zone.province}` : ''}`}
+                      {zone.name ? `${zone.name} · ` : ''}{isPickup ? (zone.pickupAddress ?? '') : isLocal ? zone.city : zone.country === REST_OF_WORLD ? 'All other countries' : `${zone.city}${zone.province ? `, ${zone.province}` : ''}`}
                     </p>
                     <p className="text-xs text-slate">
                       {!isLocal && !isPickup && `${zone.country} · `}
@@ -455,7 +457,7 @@ function ZoneList({ storeId, zoneType, profileRef }: { storeId: string; zoneType
       {deleteZone && (
         <ConfirmDialog
           title={`Delete ${noun}`}
-          message={`Remove "${deleteZone.name || deleteZone.city || deleteZone.pickupAddress}"? Buyers will no longer be able to select this ${isPickup ? 'pickup location' : isLocal ? 'delivery area' : 'shipping option'} at checkout.`}
+          message={`Remove "${deleteZone.name || deleteZone.city || deleteZone.pickupAddress || deleteZone.country}"? Buyers will no longer be able to select this ${isPickup ? 'pickup location' : isLocal ? 'delivery area' : 'shipping option'} at checkout.`}
           onConfirm={handleDelete}
           onCancel={() => setDeleteZone(null)}
           loading={deleting}
