@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, type RefObject } from 'react';
+import { useState, useCallback, useLayoutEffect, type RefObject } from 'react';
 
 interface DropdownPos {
   top: number;
@@ -54,7 +54,7 @@ export function useDropdownPosition(
     setPos({ top: rect.bottom + gap, left, arrowLeft });
   }, [triggerRef, align, gap, panelWidth]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     calc();
     window.addEventListener('resize', calc);

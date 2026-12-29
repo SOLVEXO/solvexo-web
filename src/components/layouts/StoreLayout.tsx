@@ -24,6 +24,8 @@ import { useNotificationStoreScope } from '@/contexts/NotificationContext';
 import { useNavBadgeCounts, useClearViewedBadges, useRefreshServerBadges } from '@/hooks/useNavBadges';
 import { CommandPalette, type CommandPaletteItem } from '@/components/comman/ui/CommandPalette';
 import { planGateFor } from './planGate';
+import { useNavMotion } from './useNavMotion';
+import { NavCollapse } from './NavCollapse';
 import { PlanUpgradeNeeded } from './PlanUpgradeNeeded';
 import { ViewAsBanner } from './ViewAsBanner';import { StoreSwitcher } from '@/components/layouts/StoreSwitcher';
 import { SidebarThemePicker } from './SidebarThemePicker';
@@ -422,6 +424,7 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
   // toggle re-persists so the seller's open/closed choice survives a reload.
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(loadCollapsedGroups);
   const nav = visibleNavForUser(TokenStorage.getUser(), entitlements, hiddenNavIds(badges));
+  const { navProps, glowRef: navGlowRef, scrolled: navScrolled, revealGroup } = useNavMotion();
   const toggleGroup = (group: string) => {
     setCollapsedGroups(prev => {
       const next = new Set(prev);
@@ -583,7 +586,7 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
     <>
       <aside className={clsx(
         'hidden lg:flex flex-col shrink-0',
-        'transition-[width] duration-300 ease-in-out',
+        'transition-[width] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
         'h-screen',
         open ? 'w-[220px]' : 'w-[60px]',
       )} style={{ ...sbTheme.vars, backgroundColor: 'var(--sb-bg)', borderRight: '1px solid var(--sb-edge)' }}>
@@ -591,7 +594,7 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
         {/* Solvexo's logo + collapse toggle (same as the admin panel). The store's own identity (its logo, else the
            store icon, and its name) is in the store switcher in the top navbar and in the dashboard greeting card. */}
         {open ? (
-          <div className="px-4 pt-[14px] pb-3 shrink-0">
+          <div className="sb-appear px-4 pt-[14px] pb-3 shrink-0">
             <div className="flex items-center gap-[10px] h-11">
               <div className="flex-1 min-w-0 flex items-center">
                 <img src={sbTheme.isLight ? '/brand/solvexo-logo.png' : '/brand/solvexo-logo-light.png'} alt="Solvexo" className="h-[32px] w-auto max-w-full object-contain object-left" />
@@ -611,7 +614,20 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
         <div className="h-px bg-[var(--sb-divider)] mx-3 mb-[6px]" />
 
         {/* Nav */}
-        <nav data-lenis-prevent className={clsx('relative flex-1 overflow-y-auto', open ? 'px-[10px] pt-1' : 'px-[10px] pt-2')}>
+        <nav
+          {...navProps}
+          data-lenis-prevent
+          className={clsx(
+            'sb-scroll relative flex-1 overflow-y-auto overscroll-contain border-t transition-colors duration-300',
+            navScrolled ? 'border-[color:var(--sb-divider)]' : 'border-transparent',
+            open ? 'px-[10px] pt-1' : 'px-[10px] pt-2',
+          )}
+        >
+          <span
+            ref={navGlowRef}
+            aria-hidden
+            className="pointer-events-none absolute left-0 top-0 rounded-md bg-[var(--sb-hover)] opacity-0 transition-[transform,opacity,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          />
           {nav.map((section, sectionIdx) => {
             // A collapsed group whose own page is currently open still shows
             // its items — collapse state is a tidiness preference, never a
@@ -646,21 +662,19 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                     // when collapsed (a plain label with nothing under it).
                     <button
                       type="button"
-                      onClick={() => toggleGroup(section.group)}
+                      onClick={e => { if (isCollapsed) revealGroup(e.currentTarget); toggleGroup(section.group); }}
                       aria-expanded={!isCollapsed}
-                      className={clsx(
-                        'relative w-full flex items-center gap-[10px] py-[9px] px-[10px] rounded-md mb-0.5 cursor-pointer border-0 bg-transparent',
-                        'hover:bg-[var(--sb-hover)] transition-colors duration-fast',
-                      )}
+                      data-nav-row
+                      className="group/row relative w-full flex items-center gap-[10px] py-[9px] px-[10px] rounded-md mb-0.5 cursor-pointer border-0 bg-transparent active:scale-[0.98] transition-transform"
                     >
-                      <GroupIcon size={15} className="shrink-0 text-[color:var(--sb-text-muted)]" />
-                      <span className="text-[13px] flex-1 font-normal text-[color:var(--sb-text)] text-left">{section.group}</span>
+                      <GroupIcon size={15} className="shrink-0 text-[color:var(--sb-text-muted)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/row:translate-x-0.5 group-hover/row:scale-110" />
+                      <span className="sb-label text-[13px] flex-1 font-normal text-[color:var(--sb-text)] text-left">{section.group}</span>
                       {isCollapsed && section.items.reduce((sum, it) => sum + (badges[it.id] ?? 0), 0) > 0 && (
                         <NavCountBadge count={section.items.reduce((sum, it) => sum + (badges[it.id] ?? 0), 0)} />
                       )}
                       <ChevronDown
                         size={14}
-                        className={clsx('text-[color:var(--sb-text-faint)] transition-transform duration-200 shrink-0', !isCollapsed && 'rotate-180')}
+                        className={clsx('text-[color:var(--sb-text-faint)] transition-transform duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0', !isCollapsed && 'rotate-180')}
                       />
                     </button>
                   ) : (
@@ -678,12 +692,17 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                 : <div className="h-px bg-[var(--sb-divider)] mx-1 mb-2" />
               }
               <div className={clsx(open && section.collapsible && 'ml-[11px] pl-[10px] border-l border-[color:var(--sb-divider)]')}>
-                {!isCollapsed && section.items.map(item => {
+                <NavCollapse open={!isCollapsed}>
+                {section.items.map((item, itemIndex) => {
                   const active = isActive(item.path);
                   const goToItem = () => navigate(item.path.startsWith('/') ? item.path : `/store/${storeId}/${item.path}`);
                   return (
-                    <div
+                    <motion.div
                       key={item.id}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1], delay: Math.min(itemIndex, 8) * 0.015 }}
+                      data-nav-row
                       role="button"
                       tabIndex={0}
                       onClick={goToItem}
@@ -692,25 +711,24 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                       aria-label={item.label}
                       aria-current={active ? 'page' : undefined}
                       className={clsx(
-                        'relative flex items-center gap-[10px] py-[9px] px-[10px] rounded-md mb-0.5 cursor-pointer',
+                        'group/row relative flex items-center gap-[10px] py-[9px] px-[10px] rounded-md mb-0.5 cursor-pointer',
                         !open && 'lg:justify-center lg:px-0',
-                        !active && 'hover:bg-[var(--sb-hover)] transition-colors duration-fast',
                       )}
                     >
                       {active && (
                         <motion.div
                           layoutId={`store-nav-pill-${navPillId}`}
                           className="absolute inset-0 rounded-md bg-[var(--sb-active)]"
-                          transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                         />
                       )}
                       <item.Icon
                         size={15}
-                        className={clsx('relative shrink-0', active ? 'text-[color:var(--sb-accent)]' : 'text-[color:var(--sb-text-muted)]')}
+                        className={clsx('relative shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/row:translate-x-0.5 group-hover/row:scale-110', active ? 'text-[color:var(--sb-accent)]' : 'text-[color:var(--sb-text-muted)]')}
                       />
                       {open && (
                         <>
-                          <span className={clsx('relative text-[13px] flex-1', active ? 'font-semibold text-[color:var(--sb-text-strong)]' : 'font-normal text-[color:var(--sb-text)]')}>
+                          <span className={clsx('sb-label relative text-[13px] flex-1', active ? 'font-semibold text-[color:var(--sb-text-strong)]' : 'font-normal text-[color:var(--sb-text)]')}>
                             {item.label}
                           </span>
                           {(badges[item.id] ?? 0) > 0 && <NavCountBadge count={badges[item.id]} />}
@@ -720,9 +738,10 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                         </>
                       )}
                       {!open && (badges[item.id] ?? 0) > 0 && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-[var(--sb-accent)]" />}
-                    </div>
+                    </motion.div>
                   );
                 })}
+                </NavCollapse>
               </div>
             </div>
             );
@@ -736,22 +755,25 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
            in this store's sidebar (clicking it opens the per-store Account
            page). */}
         {open ? (
-          <div className="px-4 py-3 border-t border-[color:var(--sb-divider)] shrink-0">
-            <AnimatePresence initial={false} mode="wait">
+          <div className="sb-appear px-4 py-3 border-t border-[color:var(--sb-divider)] shrink-0">
+            <AnimatePresence initial={false}>
               {(isTrialing || isTrialEndedSidebar) && (trialCardDismissed ? (
                 // Collapsed state — same row/chevron language as a collapsed
                 // nav group above (see `isCollapsed` in the nav section):
                 // dismissing never loses the card for good, it just shrinks
                 // to this one-line summary, and clicking it re-expands the
                 // full card below.
-                <motion.button
+                <motion.div
                   key="trial-pill"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                <button
                   type="button"
                   onClick={() => { if (storeId) showTrialCard(storeId); setTrialCardDismissed(false); }}
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                   title="Show trial card"
                   className={clsx(
                     'w-full flex items-center gap-2 mt-[8px] mb-[10px] pl-[6px] pr-3 py-[6px] rounded-full border-0 cursor-pointer text-left',
@@ -777,7 +799,8 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                   <span className="size-[16px] rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
                     <ChevronDown size={11} className="text-brand-deep-orange rotate-180" />
                   </span>
-                </motion.button>
+                </button>
+                </motion.div>
               ) : (
                 // Same card before AND after the trial ends — only the words
                 // change: badge "Trial" → "Trial Ended", "N days left" → "0 days
@@ -788,18 +811,19 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                 // handle both the enter and the exit transition here.
                 <motion.div
                   key="trial-card"
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 16 }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative mt-[8px] mb-[10px]"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  // Padding, not margin: the floating badge must stay inside the clipped box.
+                  className="relative overflow-hidden pt-[8px] mb-[10px]"
                 >
                   {/* Badge floats half-in/half-out over the card's top-left
                      corner — the wrapper reserves real space above the card
                      (`mt-[8px]`) for it, instead of relying on the outer
                      footer's own padding (which the sidebar's container was
                      clipping into). Days-left stays a normal pill inside. */}
-                  <span className="absolute -top-[7px] left-[10px] z-10 inline-flex items-center px-[7px] py-[3px] rounded-full bg-white text-brand-deep-orange text-[8px] font-extrabold uppercase tracking-[0.05em] shadow-sm">
+                  <span className="absolute top-[1px] left-[10px] z-10 inline-flex items-center px-[7px] py-[3px] rounded-full bg-white text-brand-deep-orange text-[8px] font-extrabold uppercase tracking-[0.05em] shadow-sm">
                     {isTrialing ? 'Trial' : 'Trial Ended'}
                   </span>
                   {/* Collapse — same chevron-toggle language as the nav
@@ -813,7 +837,7 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                     onClick={() => { if (storeId) dismissTrialCard(storeId); setTrialCardDismissed(true); }}
                     title="Collapse"
                     aria-label="Collapse trial card"
-                    className="absolute -top-[7px] right-[6px] z-10 size-[16px] rounded-full bg-white flex items-center justify-center text-brand-deep-orange hover:text-charcoal shadow-sm cursor-pointer border-0"
+                    className="absolute top-[1px] right-[6px] z-10 size-[16px] rounded-full bg-white flex items-center justify-center text-brand-deep-orange hover:text-charcoal shadow-sm cursor-pointer border-0"
                   >
                     <ChevronDown size={11} />
                   </button>
@@ -851,17 +875,20 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                 </motion.div>
               ))}
             </AnimatePresence>
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence initial={false}>
               {!(isTrialing || isTrialEndedSidebar) && currentPlanLabel && (trialCardDismissed ? (
                 // Collapsed pill — same look + same per-store remembered
                 // choice as the trial card's pill.
-                <motion.button
+                <motion.div
                   key="plan-pill"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                <button
                   onClick={() => { if (storeId) showTrialCard(storeId); setTrialCardDismissed(false); }}
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                   title="Show plan card"
                   className={clsx(
                     'w-full flex items-center gap-2 mt-[8px] mb-[10px] pl-[6px] pr-3 py-[6px] rounded-full border-0 cursor-pointer text-left',
@@ -880,24 +907,26 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
                   <span className="size-[16px] rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
                     <ChevronDown size={11} className="text-brand-deep-orange rotate-180" />
                   </span>
-                </motion.button>
+                </button>
+                </motion.div>
               ) : (
                 <motion.div
                   key="plan-card"
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 16 }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative mt-[8px] mb-[10px]"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  // Padding, not margin: the floating badge must stay inside the clipped box.
+                  className="relative overflow-hidden pt-[8px] mb-[10px]"
                 >
-                  <span className="absolute -top-[7px] left-[10px] z-10 inline-flex items-center px-[7px] py-[3px] rounded-full bg-white text-brand-deep-orange text-[8px] font-extrabold uppercase tracking-[0.05em] shadow-sm whitespace-nowrap">
+                  <span className="absolute top-[1px] left-[10px] z-10 inline-flex items-center px-[7px] py-[3px] rounded-full bg-white text-brand-deep-orange text-[8px] font-extrabold uppercase tracking-[0.05em] shadow-sm whitespace-nowrap">
                     {currentPlanLabel}
                   </span>
                   <button
                     onClick={() => { if (storeId) dismissTrialCard(storeId); setTrialCardDismissed(true); }}
                     title="Collapse"
                     aria-label="Collapse plan card"
-                    className="absolute -top-[7px] right-[6px] z-10 size-[16px] rounded-full bg-white flex items-center justify-center text-brand-deep-orange hover:text-charcoal shadow-sm cursor-pointer border-0"
+                    className="absolute top-[1px] right-[6px] z-10 size-[16px] rounded-full bg-white flex items-center justify-center text-brand-deep-orange hover:text-charcoal shadow-sm cursor-pointer border-0"
                   >
                     <ChevronDown size={11} />
                   </button>
@@ -1121,14 +1150,14 @@ export function StorePageHeader({ title, subtitle, actions, titleContext = 'stor
           onClick={() => navigate(`/store/${storeId}/account`)}
           title="Account settings"
           aria-label="Account settings"
-          className="size-8 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full shrink-0 overflow-hidden border-2 border-bone bg-brand-pale-orange flex items-center justify-center cursor-pointer hover:border-brand-orange/60 transition-colors"
+          className="size-11 rounded-full shrink-0 overflow-hidden border border-bone bg-brand-pale-orange flex items-center justify-center cursor-pointer hover:border-brand-orange/60 transition-colors"
         >
           {profileLoading ? (
             <div className="w-full h-full bg-bone animate-pulse" />
           ) : profile?.profileImage ? (
             <img loading="lazy" decoding="async" src={profile.profileImage} alt={profile.name} className="w-full h-full object-cover" />
           ) : (
-            <span className="text-[10px] font-bold text-brand-deep-orange">
+            <span className="text-[13px] font-bold text-brand-deep-orange">
               {profile?.name?.slice(0, 2).toUpperCase() ?? '--'}
             </span>
           )}
