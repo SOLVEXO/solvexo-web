@@ -989,6 +989,8 @@ export interface StoreCustomer {
   tags:           string[];
   notes:          string;
   isArchived:     boolean;
+  /** Checkout collects no tax from this customer. */
+  taxExempt?:     boolean;
   marketingOptIn: boolean;
   marketingStatus: StoreCustomerMarketingStatus;
   marketingSource?: string;
@@ -1037,6 +1039,7 @@ export interface UpdateStoreCustomerMetaPayload {
   tags?:           string[];
   notes?:          string;
   marketingOptIn?: boolean;
+  taxExempt?:      boolean;
 }
 
 export interface BulkTagCustomersPayload {
@@ -1136,7 +1139,7 @@ export function apiUpdateStoreCustomer(storeId: string, customerId: string, payl
 
 /** PATCH /api/store/:storeId/customers/:customerId/meta  (seller only) — tags/notes/marketing opt-in, private to this store. */
 export function apiUpdateStoreCustomerMeta(storeId: string, customerId: string, payload: UpdateStoreCustomerMetaPayload) {
-  return client.patch<never, ApiResponse<{ tags: string[]; notes: string; marketingOptIn: boolean; marketingStatus?: StoreCustomerMarketingStatus }>>(
+  return client.patch<never, ApiResponse<{ tags: string[]; notes: string; taxExempt?: boolean; marketingOptIn: boolean; marketingStatus?: StoreCustomerMarketingStatus }>>(
     ENDPOINTS.STORE.CUSTOMERS.UPDATE_META(storeId, customerId), payload,
   );
 }
