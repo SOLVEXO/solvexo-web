@@ -9,7 +9,7 @@ import { CurrencyPreferenceProvider } from '@/contexts/CurrencyPreferenceContext
 import { AuthGateProvider } from '@/contexts/AuthGateContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { captureSellerAcquisitionAttribution } from '@/utils/sellerAcquisitionAttribution';
-import { reloadOnceForChunkError } from '@/components/comman/ErrorBoundary';
+import { recoverFromChunkError } from '@/utils/chunkRecovery';
 import { i18nReady } from './i18n';
 import { HOME_HERO_SHELL_ID } from '@/seo/homeHeroShell';
 import { captureSsrSnapshot } from '@/utils/ssrSnapshot';
@@ -35,8 +35,9 @@ if (hostMode() === 'seller') setPwaManifest({ name: 'Solvexo Seller', shortName:
 if (hostMode() === 'superadmin') setPwaManifest({ name: 'Solvexo Admin', shortName: 'Admin', themeColor: '#ffffff' });
 
 // Vite fires this when a lazy chunk/CSS fails to load (typically right after a deploy replaced the old files).
+// The error is deliberately NOT swallowed: the failed import must reject, so the screen can say "updating".
 window.addEventListener('vite:preloadError', (e) => {
-  if (reloadOnceForChunkError()) e.preventDefault();
+  recoverFromChunkError((e as Event & { payload?: unknown }).payload);
 });
 
 // The home page's pre-built hero (homeHeroShell.ts) normally gives way when the real hero mounts. If this visit ends up
