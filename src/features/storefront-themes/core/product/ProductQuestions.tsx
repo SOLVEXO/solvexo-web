@@ -13,6 +13,10 @@ export function ProductQuestions({ storeId, productId, settings, tokens: t, prev
   const [error, setError] = useState('');
   const heading = typeof settings.heading === 'string' && settings.heading.trim() ? settings.heading.trim() : ts('product.qaHeading', 'Questions & answers');
   const showForm = settings.showForm !== false;
+  const text = (key: string) => { const v = settings[key]; return typeof v === 'string' ? v.trim() : ''; };
+  const askLabel = text('askLabel') || ts('product.qaAsk', 'Ask a question');
+  // A text colour picked in the Style panel wraps this section, so it must not be overridden here.
+  const styledText = !!(settings.style as { textColor?: string } | undefined)?.textColor;
 
   useEffect(() => {
     let off = false;
@@ -38,7 +42,7 @@ export function ProductQuestions({ storeId, productId, settings, tokens: t, prev
   if (items && items.length === 0 && !showForm) return null;
   const field = { border: `1px solid ${t.border}`, borderRadius: t.radius, padding: '10px 12px', fontFamily: t.fontBody, color: t.ink, background: 'transparent', width: '100%' } as const;
   return (
-    <section data-product-questions aria-label={heading} style={{ fontFamily: t.fontBody, color: t.ink }}>
+    <section data-product-questions aria-label={heading} style={{ fontFamily: t.fontBody, color: styledText ? 'inherit' : t.ink }}>
       <h2 className="m-0 mb-4 text-lg font-semibold">{heading}</h2>
       {items === null && <p className="m-0 text-sm" style={{ color: t.inkMuted }}>{ts('common.loading', 'Loading…')}</p>}
       {items && items.length === 0 && <p className="m-0 mb-4 text-sm" style={{ color: t.inkMuted }}>{ts('product.qaEmpty', 'No questions yet. Be the first to ask.')}</p>}
@@ -56,8 +60,8 @@ export function ProductQuestions({ storeId, productId, settings, tokens: t, prev
       {showForm && (status === 'done'
         ? <p role="status" className="m-0 text-sm" style={{ color: t.ink }}>{ts('product.qaThanks', 'Thanks! Your question was sent. It will appear here once the seller answers.')}</p>
         : (
-          <form onSubmit={submit} className="flex flex-col gap-3" aria-label={ts('product.qaAsk', 'Ask a question')}>
-            <p className="m-0 text-sm font-medium">{ts('product.qaAsk', 'Ask a question')}</p>
+          <form onSubmit={submit} className="flex flex-col gap-3" aria-label={askLabel}>
+            <p className="m-0 text-sm font-medium">{askLabel}</p>
             <textarea aria-label={ts('product.qaQuestion', 'Your question')} placeholder={ts('product.qaQuestion', 'Your question')} required minLength={5} maxLength={500} rows={3} value={form.question} onChange={e => setForm({ ...form, question: e.target.value })} style={field} />
             <div className="grid gap-3 sm:grid-cols-2">
               <input aria-label={ts('product.qaName', 'Your name')} placeholder={ts('product.qaName', 'Your name')} required minLength={2} maxLength={60} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} style={field} />
@@ -66,8 +70,8 @@ export function ProductQuestions({ storeId, productId, settings, tokens: t, prev
             {/* hidden field: only bots fill it */}
             <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
             {error && <p role="alert" className="m-0 text-sm" style={{ color: '#b91c1c' }}>{error}</p>}
-            <button type="submit" disabled={status === 'sending'} className="cursor-pointer self-start border-0 px-5 py-2.5 text-sm font-medium" style={{ background: t.accent, color: t.accentInk, borderRadius: t.radius, opacity: status === 'sending' ? 0.6 : 1 }}>
-              {status === 'sending' ? ts('product.qaSending', 'Sending…') : ts('product.qaSend', 'Send question')}
+            <button type="submit" disabled={status === 'sending'} className="cursor-pointer self-start border-0 px-5 py-2.5 text-sm font-medium" style={{ background: text('buttonColor') || t.accent, color: text('buttonTextColor') || t.accentInk, borderRadius: t.radius, opacity: status === 'sending' ? 0.6 : 1 }}>
+              {status === 'sending' ? ts('product.qaSending', 'Sending…') : text('buttonLabel') || ts('product.qaSend', 'Send question')}
             </button>
           </form>
         ))}

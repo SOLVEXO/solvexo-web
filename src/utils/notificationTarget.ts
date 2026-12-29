@@ -63,6 +63,8 @@ export function notificationTarget(n: Pick<NotificationItem, 'type' | 'storeId' 
       return own('payment-proofs');
     case 'new_message':
       return own('messages');
+    case 'product_question':
+      return own('product-questions');
     case 'contact_form_message':
       return own('online-store/contact-messages');
     case 'support_reply':

@@ -1493,6 +1493,10 @@ export const BLOCK_SCHEMAS: Record<string, FieldSchema[]> = {
   product_questions: [
     { key: 'heading', kind: 'text', label: 'Heading', maxLength: 60, placeholder: 'Questions & answers' },
     { key: 'showForm', kind: 'checkbox', label: 'Let shoppers ask questions', hint: 'A new question waits in Customers > Product questions until you answer it. Only answered questions show on the page.' },
+    { key: 'askLabel', kind: 'text', label: 'Form title', maxLength: 60, placeholder: 'Ask a question' },
+    { key: 'buttonLabel', kind: 'text', label: 'Button text', maxLength: 30, placeholder: 'Send question' },
+    { key: 'buttonColor', kind: 'color', label: 'Button colour' },
+    { key: 'buttonTextColor', kind: 'color', label: 'Button text colour' },
   ],
   product_frequently_bought: [
     { key: 'heading', kind: 'text', label: 'Heading', maxLength: 60, placeholder: 'Frequently bought together' },
