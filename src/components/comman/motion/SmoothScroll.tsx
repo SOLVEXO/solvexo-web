@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { scrollRootRef, lenisRef } from '@/utils/scrollRoot';
+import { hideLibraryMarkers } from '@/utils/hideLibraryMarkers';
 
 // Lenis smooth scrolling — eases raw wheel/touch deltas instead of letting
 // them jump the scroll position instantly, the same fluid feel the
@@ -50,6 +51,7 @@ export function SmoothScroll() {
         },
       });
       lenisRef.current = instance;
+      hideLibraryMarkers();
       // `wrapper`'s own box is pinned by `fixed ... top-0 bottom-0` (see
       // RootLayout.tsx), so it never changes size — Lenis's internal
       // resize-detection (and the one-off `.resize()` calls RootLayout makes

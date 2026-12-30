@@ -19,6 +19,7 @@ import '@/utils/offlineQueue';
 import '@/hooks/useInstallPrompt'; // starts listening for the browser's install event right away
 import { setPwaManifest } from '@/utils/pwaManifest';
 import { hostMode } from '@/utils/platformHost';
+import { hideLibraryMarkers } from '@/utils/hideLibraryMarkers';
 import './index.css';
 
 // Phase 9 — Merchant Acquisition Tracking. Must run here, once, on the
@@ -80,3 +81,4 @@ void Promise.all([i18nReady, serverRenderedPageReady()]).then(() => createRoot(d
     </ToastProvider>
   </StrictMode>,
 ));
+hideLibraryMarkers();
