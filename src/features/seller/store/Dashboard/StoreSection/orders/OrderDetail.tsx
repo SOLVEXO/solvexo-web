@@ -331,13 +331,18 @@ export function StoreOrderDetail() {
   // Old shipped orders (no shipments[]) keep a single editable tracking record.
   const canEditLegacyTracking = !isPickup && shipments.length === 0 && ['shipped', 'delivered', 'completed'].includes(so.status) && so.fulfillmentType !== 'digital' && canFulfilPerm;
   // Return labels: approved physical lines that have no label yet.
-  const returnLabelCandidates = !isPickup ? so.items.filter(i => i.type === 'physical' && i.returnStatus === 'approved' && !i.returnLabel) : [];
-  const labelledReturns = so.items.filter(i => i.returnLabel);
+  // Every return panel counts only the units coming back, not the whole line.
+  const returnItems = so.items.map(i => {
+    const back = i.returnQuantity ?? i.quantity;
+    return back < i.quantity ? { ...i, quantity: back, totalPrice: (i.totalPrice / i.quantity) * back } : i;
+  });
+  const returnLabelCandidates = !isPickup ? returnItems.filter(i => i.type === 'physical' && i.returnStatus === 'approved' && !i.returnLabel) : [];
+  const labelledReturns = returnItems.filter(i => i.returnLabel);
   const canBuyReturnLabel = canBuyLabelPerm && returnLabelCandidates.length > 0;
   // Returns (Shopify flow: requested -> approved -> received -> refunded | exchanged). Exchanges can resolve any open physical line.
-  const returnLines = so.items.filter(i => i.returnStatus && i.returnStatus !== 'none');
-  const exchangeCandidates = so.items.filter(i => i.type === 'physical' && ['requested', 'approved', 'received'].includes(i.returnStatus) && !i.exchangeOrderId);
-  const exchangedLines = so.items.filter(i => i.exchangeOrderId);
+  const returnLines = returnItems.filter(i => i.returnStatus && i.returnStatus !== 'none');
+  const exchangeCandidates = returnItems.filter(i => i.type === 'physical' && ['requested', 'approved', 'received'].includes(i.returnStatus) && !i.exchangeOrderId);
+  const exchangedLines = returnItems.filter(i => i.exchangeOrderId);
   const canCreateExchange = canReturnPerm && exchangeCandidates.length > 0 && !detail.exchangeOf;
   const canMarkDelivered  = !isPickup && so.status === 'shipped' && shipments.length === 0;
   const canComplete = !goodsGone && so.status !== 'completed' && so.status !== 'cancelled' && so.status !== 'refunded';
@@ -1028,11 +1033,7 @@ export function StoreOrderDetail() {
           storeId={storeId}
           orderId={orderId}
           orderNumber={detail.orderNumber}
-          lines={exchangeCandidates.filter(i => exchangeIds.length === 0 || exchangeIds.includes(i._id)).map(i => {
-            // Only the units being returned are exchanged.
-            const back = i.returnQuantity ?? i.quantity;
-            return back < i.quantity ? { ...i, quantity: back, totalPrice: (i.totalPrice / i.quantity) * back } : i;
-          })}
+          lines={exchangeCandidates.filter(i => exchangeIds.length === 0 || exchangeIds.includes(i._id))}
           symbol={symbol}
           currency={detail.currency}
           isPaid={detail.isPaid}
