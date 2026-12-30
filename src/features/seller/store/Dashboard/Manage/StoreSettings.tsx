@@ -776,20 +776,22 @@ export function DomainSettingsTab() {
 // for that real, different feature) ─────────────────────────────────────────
 function StoreVisibilityCard({ storeId, store, refetch }: {
   storeId: string;
-  store: { privacyMode: StorePrivacyMode } | null;
+  store: { privacyMode: StorePrivacyMode; passwordMessage?: string | null } | null;
   refetch: () => void;
 }) {
   const [mode, setMode] = useState<StorePrivacyMode>('public');
   const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => { setMode(store?.privacyMode ?? 'public'); setPassword(''); setMsg(null); }, [store?.privacyMode]);
+  useEffect(() => { setMessage(store?.passwordMessage ?? ''); }, [store?.passwordMessage]);
 
   async function save() {
     setSaving(true); setMsg(null);
     try {
-      await apiUpdateStorePrivacy(storeId, { privacyMode: mode, password: password.trim() || undefined });
+      await apiUpdateStorePrivacy(storeId, { privacyMode: mode, password: password.trim() || undefined, passwordMessage: message.trim() });
       setPassword('');
       refetch();
       setMsg({ ok: true, text: 'Storefront visibility updated.' });
@@ -800,7 +802,7 @@ function StoreVisibilityCard({ storeId, store, refetch }: {
     }
   }
 
-  const isDirty = mode !== (store?.privacyMode ?? 'public') || password.trim().length > 0;
+  const isDirty = mode !== (store?.privacyMode ?? 'public') || password.trim().length > 0 || message.trim() !== (store?.passwordMessage ?? '');
 
   const OPTIONS: { value: StorePrivacyMode; label: string; description: string; icon: typeof Globe }[] = [
     { value: 'public', label: 'Public', description: 'Anyone can view this store.', icon: Globe },
@@ -836,6 +838,21 @@ function StoreVisibilityCard({ storeId, store, refetch }: {
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder={store?.privacyMode === 'password' ? 'Leave blank to keep current password' : 'Set a password'}
+              className={inputCls}
+            />
+          </Field>
+        </div>
+      )}
+
+      {mode !== 'public' && (
+        <div className="mt-4">
+          <Field label="Message for visitors (optional)">
+            <textarea
+              value={message}
+              onChange={e => setMessage(e.target.value)}
+              maxLength={500}
+              rows={3}
+              placeholder="For example: We open on Friday. Come back soon!"
               className={inputCls}
             />
           </Field>
@@ -1075,7 +1092,7 @@ export function PrivacyTab() {
   return (
     <div className="px-4 lg:px-7 py-6">
       <div className="flex flex-col gap-5">
-        {storeId && <StoreVisibilityCard storeId={storeId} store={store ? { privacyMode: store.privacyMode } : null} refetch={refetch} />}
+        {storeId && <StoreVisibilityCard storeId={storeId} store={store ? { privacyMode: store.privacyMode, passwordMessage: store.passwordMessage } : null} refetch={refetch} />}
         {storeId && (
           <CustomerPrivacyCard
             storeId={storeId}

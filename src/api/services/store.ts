@@ -321,6 +321,8 @@ export interface StoreData {
   /** Real storefront access gate — see `apiUpdateStorePrivacy`. Never
    *  includes the password itself (bcrypt hash, `select:false` server-side). */
   privacyMode: 'public' | 'password' | 'coming_soon';
+  /** The seller's own words on the password / coming-soon page. */
+  passwordMessage?: string | null;
   /** Real Shopify-equivalent "Customer Privacy" — cookie-consent banner
    *  (gates tracking-pixel script injection on the storefront, see
    *  `StorefrontLayout.tsx`) + a CCPA-style disclosure link. Both default
@@ -512,7 +514,7 @@ export function apiUpdateSidebarTheme(storeId: string, payload: StoredSidebarThe
 /** PATCH /api/store/:storeId/privacy — seller-facing storefront gate control
  *  (Settings). `password` is only read when switching into 'password' mode
  *  with a NEW password typed — see the backend's own doc comment. */
-export function apiUpdateStorePrivacy(storeId: string, payload: { privacyMode: StorePrivacyMode; password?: string }) {
+export function apiUpdateStorePrivacy(storeId: string, payload: { privacyMode: StorePrivacyMode; password?: string; passwordMessage?: string }) {
   return client.patch<never, ApiResponse<{ privacyMode: StorePrivacyMode }>>(ENDPOINTS.STORE.PRIVACY(storeId), payload);
 }
 
@@ -705,6 +707,9 @@ export interface PublicStoreData {
   privacyMode: 'public' | 'password' | 'coming_soon';
   /** True when visitors need the storefront password (server-enforced via `x-storefront-token`). */
   passwordProtected?: boolean;
+  /** Only on a locked store: the seller's message and the live theme's look, for the password page. */
+  passwordMessage?: string | null;
+  gateTheme?: { themeDefinitionId: string | null; theme: Record<string, unknown> } | null;
   /** Customer Privacy — see `StoreData`'s identical fields for the full doc
    *  comment. `cookieBannerEnabled`/`showDoNotSellLink` default false. */
   cookieBannerEnabled: boolean;

@@ -8,7 +8,7 @@ import { gravityTheme as t, applyMerchantThemeOverrides } from '../theme.config'
 import '../gravity.css';
 
 export function GravityStorefrontGate({ store, onUnlocked }: { store: PublicStoreData; onUnlocked: () => void }) {
-  applyMerchantThemeOverrides(null);
+  applyMerchantThemeOverrides(store.gateTheme?.theme as Parameters<typeof applyMerchantThemeOverrides>[0]);
   const comingSoon = store.privacyMode === 'coming_soon';
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,7 +44,7 @@ export function GravityStorefrontGate({ store, onUnlocked }: { store: PublicStor
           {comingSoon ? ts('pg.opening_soon', 'Opening soon') : ts('pg.store_password_protected', 'This store is password protected')}
         </h1>
         <p className="mt-2 text-sm text-gray-500 leading-relaxed">
-          {comingSoon ? ts('pg.we_are_getting_ready_check_back_soon', 'We are getting ready. Please check back soon.') : ts('pg.enter_the_password_to_visit', 'Enter the password to visit the store.')}
+          {store.passwordMessage ? store.passwordMessage : comingSoon ? ts('pg.we_are_getting_ready_check_back_soon', 'We are getting ready. Please check back soon.') : ts('pg.enter_the_password_to_visit', 'Enter the password to visit the store.')}
         </p>
 
         {!comingSoon && (
@@ -60,7 +60,8 @@ export function GravityStorefrontGate({ store, onUnlocked }: { store: PublicStor
             <button
               type="submit"
               disabled={busy || !password}
-              className="mt-2 flex h-12 w-full items-center justify-center rounded-none bg-[#252525] text-sm font-medium text-white transition hover:bg-black disabled:opacity-50"
+              className="mt-2 flex h-12 w-full items-center justify-center rounded-none text-sm font-medium transition hover:brightness-90 disabled:opacity-50"
+              style={{ background: t.colors.accent, color: t.colors.accentInk }}
             >
               {busy ? ts('pg.checking', 'Checking…') : ts('pg.enter_store', 'Enter store')}
             </button>

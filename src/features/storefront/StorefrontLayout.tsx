@@ -445,7 +445,8 @@ export function StorefrontLayout() {
   // context (real store data + cart are legitimate shared infra) for any
   // theme that wants them, but nothing about this component's own rendering
   // reaches the page any more.
-  const themeId = theme?.themeDefinitionId;
+  // A locked store's theme stays on the server; only its name and look come with the store, for the password page.
+  const themeId = theme?.themeDefinitionId ?? (store.privacyMode !== 'public' && !unlocked ? store.gateTheme?.themeDefinitionId : undefined) ?? undefined;
   const impl = (themeId && NEW_THEME_REGISTRY[themeId]) || NEW_THEME_REGISTRY[DEFAULT_THEME_ID];
   const Layout = impl.Layout;
   const BootSkeleton = impl.BootSkeleton;

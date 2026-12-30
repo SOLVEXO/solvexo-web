@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { Lock } from 'lucide-react';
 import type { PublicStoreData } from '@/api/services/store';
 import { apiVerifyStorePassword } from '@/api/services/store';
@@ -8,7 +8,7 @@ import { freshcartTheme as t, applyMerchantThemeOverrides } from '../theme.confi
 import '../freshcart.css';
 
 export function FreshcartStorefrontGate({ store, onUnlocked }: { store: PublicStoreData; onUnlocked: () => void }) {
-  applyMerchantThemeOverrides(null);
+  applyMerchantThemeOverrides(store.gateTheme?.theme as Parameters<typeof applyMerchantThemeOverrides>[0]);
   const comingSoon = store.privacyMode === 'coming_soon';
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -35,7 +35,7 @@ export function FreshcartStorefrontGate({ store, onUnlocked }: { store: PublicSt
   };
 
   return (
-    <main className="grid min-h-screen place-items-center px-6 py-16 bg-[#F9FAFB] text-gray-900" style={{ fontFamily: t.fonts.body }}>
+    <main className="grid min-h-screen place-items-center px-6 py-16 bg-[#F9FAFB] text-gray-900" style={{ fontFamily: t.fonts.body, '--fc-accent': t.colors.accent, '--fc-accent-hover': `color-mix(in srgb, ${t.colors.accent} 82%, #000)` } as CSSProperties}>
       <div className="w-full max-w-[460px] rounded-3xl bg-white p-8 md:p-12 text-center shadow-xl border border-stone-200/80">
         <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--fc-accent)]/10 text-[var(--fc-accent)]">
           <Lock size={24} />
@@ -44,7 +44,7 @@ export function FreshcartStorefrontGate({ store, onUnlocked }: { store: PublicSt
           {comingSoon ? ts('pg.opening_soon', 'Opening soon') : ts('pg.store_password_protected', 'This store is password protected')}
         </h1>
         <p className="mt-2 text-sm text-gray-500 leading-relaxed">
-          {comingSoon ? ts('pg.we_are_getting_ready_check_back_soon', 'We are getting ready. Please check back soon.') : ts('pg.enter_the_password_to_visit', 'Enter the password to visit the store.')}
+          {store.passwordMessage ? store.passwordMessage : comingSoon ? ts('pg.we_are_getting_ready_check_back_soon', 'We are getting ready. Please check back soon.') : ts('pg.enter_the_password_to_visit', 'Enter the password to visit the store.')}
         </p>
 
         {!comingSoon && (
