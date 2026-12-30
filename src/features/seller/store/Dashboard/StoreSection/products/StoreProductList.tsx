@@ -171,7 +171,7 @@ export default function StoreProductList() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${kind === 'digital' ? 'digital-products' : 'products'}-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = `${kind === 'digital' ? 'digital-products' : 'products'}-${new Date().toISOString().slice(0, 10)}.${blob.type.includes('spreadsheetml') ? 'xlsx' : 'csv'}`;
         document.body.appendChild(a);
         a.click();
         a.remove();

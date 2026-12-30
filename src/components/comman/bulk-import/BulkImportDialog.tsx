@@ -295,7 +295,7 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
         )}
         <ol className="text-[13px] text-charcoal flex flex-col gap-1.5 list-decimal pl-5">
           <li>Download the template (Simple is enough for most stores) and fill in your {entityLabel}.</li>
-          <li>Choose the CSV file, then click <b>Preview</b> to see new / update / errors before anything is saved.</li>
+          <li>Choose the {xlsxOn ? 'CSV or Excel' : 'CSV'} file, then click <b>Preview</b> to see new / update / errors before anything is saved.</li>
           <li>Click <b>Import</b>. Fix only the failed rows and upload again — saved rows are not duplicated.</li>
         </ol>
 

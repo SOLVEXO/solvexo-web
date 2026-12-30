@@ -479,13 +479,14 @@ export function apiDuplicateProduct(id: string) {
  *  (found during the Catalog audit). */
 export function apiExportProductsCsv(storeId: string) {
   return client.get<never, Blob>(ENDPOINTS.PRODUCT.EXPORT_CSV(storeId), {
+    params: { format: 'xlsx' },
     responseType: 'blob',
   });
 }
 
 /** GET /api/products/store-products/:storeId/digital-export — the digital products in the same columns the digital import reads. */
 export function apiExportDigitalProductsCsv(storeId: string) {
-  return client.get<never, Blob>(`/api/products/store-products/${storeId}/digital-export`, { responseType: 'blob' });
+  return client.get<never, Blob>(`/api/products/store-products/${storeId}/digital-export`, { params: { format: 'xlsx' }, responseType: 'blob' });
 }
 
 // ── Variant CRUD (physical products only, seller-owned) ────────────────────────
