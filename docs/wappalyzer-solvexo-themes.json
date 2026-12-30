@@ -1,0 +1,60 @@
+{
+  "_how_to_use": "Second pull request to https://github.com/enthec/webappanalyzer, after the 'Solvexo' technology was merged. (1) Add the 'category' block below to src/categories.json (the next free id: check the last id in that file first, 113 was free on 2026-12-30). (2) Add each entry of 'technologies' to src/technologies/ in the file that matches its first letter (f.json Freshcart, g.json Gravity, l.json Ledup, m.json Maison, s.json Service, t.json Tech Store). Each rule reads window.Solvexo.themeName, which every public Solvexo store sets in its page (see solvexo-web/api/storefront-document.js THEME_LABELS), the same way Shopify's rules read Shopify.theme.name. 'requires: Solvexo' keeps a theme from showing without the platform. Run python3 scripts/check.py in the fork before opening the PR. Reuse the Solvexo icon (src/images/icons/Solvexo.png). Keep the version number in the label in sync when a theme gets a new major look.",
+  "category": {
+    "113": {
+      "groups": [15],
+      "name": "Solvexo themes",
+      "priority": 7
+    }
+  },
+  "technologies": {
+    "Maison": {
+      "cats": [113],
+      "description": "Maison is a fashion and lifestyle store theme for Solvexo.",
+      "js": { "Solvexo.themeName": "^Maison (\\d[\\d.]*)$\\;version:\\1" },
+      "requires": ["Solvexo"],
+      "icon": "Solvexo.png",
+      "website": "https://www.solvexo.store"
+    },
+    "Tech Store": {
+      "cats": [113],
+      "description": "Tech Store is an electronics and gadgets store theme for Solvexo.",
+      "js": { "Solvexo.themeName": "^Tech Store (\\d[\\d.]*)$\\;version:\\1" },
+      "requires": ["Solvexo"],
+      "icon": "Solvexo.png",
+      "website": "https://www.solvexo.store"
+    },
+    "Ledup": {
+      "cats": [113],
+      "description": "Ledup is a lighting and product showcase store theme for Solvexo.",
+      "js": { "Solvexo.themeName": "^Ledup (\\d[\\d.]*)$\\;version:\\1" },
+      "requires": ["Solvexo"],
+      "icon": "Solvexo.png",
+      "website": "https://www.solvexo.store"
+    },
+    "Freshcart": {
+      "cats": [113],
+      "description": "Freshcart is a grocery and everyday shopping store theme for Solvexo.",
+      "js": { "Solvexo.themeName": "^Freshcart (\\d[\\d.]*)$\\;version:\\1" },
+      "requires": ["Solvexo"],
+      "icon": "Solvexo.png",
+      "website": "https://www.solvexo.store"
+    },
+    "Gravity": {
+      "cats": [113],
+      "description": "Gravity is a bold editorial store theme for Solvexo.",
+      "js": { "Solvexo.themeName": "^Gravity (\\d[\\d.]*)$\\;version:\\1" },
+      "requires": ["Solvexo"],
+      "icon": "Solvexo.png",
+      "website": "https://www.solvexo.store"
+    },
+    "Service": {
+      "cats": [113],
+      "description": "Service is a booking and appointments theme for service businesses on Solvexo.",
+      "js": { "Solvexo.themeName": "^Service (\\d[\\d.]*)$\\;version:\\1" },
+      "requires": ["Solvexo"],
+      "icon": "Solvexo.png",
+      "website": "https://www.solvexo.store"
+    }
+  }
+}

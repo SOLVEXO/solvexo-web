@@ -157,6 +157,20 @@ function heroPreloadTag(home) {
  * `window.Solvexo` object (merged into the one set by the fixed /_solvexo/storefront.js script) and a few meta tags. Only public
  * facts (they are already in the bootstrap response). Built from validated values, never from free text.
  */
+/**
+ * Public name + version of the built-in themes, like Shopify's `Shopify.theme.name` ("Dawn 16.2.0"), so a technology detector can
+ * list the theme. Bump the version of a theme here when its look changes in a way worth naming. An imported (Liquid) theme runs
+ * on a base theme id but is a different design: it gets no label.
+ */
+const THEME_LABELS = {
+  'theme-03-fashion': 'Maison 1.0',
+  'theme-04-tech': 'Tech Store 1.0',
+  'theme-05-ledup': 'Ledup 1.0',
+  'theme-06-freshcart': 'Freshcart 1.0',
+  'theme-07-gravity': 'Gravity 1.0',
+  'theme-08-service': 'Service 1.0',
+};
+
 function platformMarkers(store, theme) {
   const id = /^[a-f0-9]{24}$/i.test(String(store.storeId)) ? String(store.storeId) : '';
   const clean = (value, max = 80) => String(value ?? '').replace(/[^\w .@/:-]/g, '').slice(0, max);
@@ -165,6 +179,7 @@ function platformMarkers(store, theme) {
     shopId: id,
     currency: /^[A-Za-z]{3}$/.test(String(store.baseCurrency ?? '')) ? String(store.baseCurrency).toUpperCase() : undefined,
     theme: clean(theme?.themeDefinitionId, 60) || undefined,
+    themeName: theme?.sourcePackageVersion ? undefined : THEME_LABELS[theme?.themeDefinitionId],
   };
   const meta = id ? `<meta name="solvexo-shop-id" content="${id}">\n    ` : '';
   return `${meta}<script>window.Solvexo=Object.assign(window.Solvexo||{},${safeJson(info)});</script>`;
