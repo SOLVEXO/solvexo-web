@@ -108,18 +108,24 @@ export function GravityTestimonials({ settings, blocks }: { settings: Record<str
           <figure className="gxts-card" key={idx}>
             <div className="gxts-stars" role="img" aria-label={`${stars} / 5`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} size={18} fill={i < stars ? 'currentColor' : 'none'} aria-hidden />)}</div>
             <blockquote>{text(s.text)}</blockquote>
-            <figcaption><b>{text(s.author)}</b>{text(s.location) && <span>{text(s.location)}</span>}</figcaption>
           </figure>
         </PreviewBlock>
-        <div className="gxts-nav">
-          {settings.arrows !== 'no' && <button type="button" disabled={idx === 0} onClick={() => setCur(idx - 1)} aria-label={ts('gv.prev', 'Previous')}><ChevronLeft size={18} aria-hidden /></button>}
-          <div className="gxts-people">
-            {items.map((b, i) => {
-              const bs = (b.settings ?? {}) as Record<string, any>;
-              return <button key={String(b._id ?? i)} type="button" className={i === idx ? 'is-on' : ''} onClick={() => setCur(i)}>{text(bs.author) || `${i + 1}`}</button>;
-            })}
-          </div>
-          {settings.arrows !== 'no' && <button type="button" disabled={idx === items.length - 1} onClick={() => setCur(idx + 1)} aria-label={ts('gv.next', 'Next')}><ChevronRight size={18} aria-hidden /></button>}
+        {settings.arrows !== 'no' && items.length > 1 && (
+          <>
+            <button type="button" className="gxts-arrow is-prev" disabled={idx === 0} onClick={() => setCur(idx - 1)} aria-label={ts('gv.prev', 'Previous')}><ChevronLeft size={22} aria-hidden /></button>
+            <button type="button" className="gxts-arrow is-next" disabled={idx === items.length - 1} onClick={() => setCur(idx + 1)} aria-label={ts('gv.next', 'Next')}><ChevronRight size={22} aria-hidden /></button>
+          </>
+        )}
+        <div className="gxts-people">
+          {items.map((b, i) => {
+            const bs = (b.settings ?? {}) as Record<string, any>;
+            return (
+              <button key={String(b._id ?? i)} type="button" className={i === idx ? 'is-on' : ''} aria-pressed={i === idx} onClick={() => setCur(i)}>
+                <b>{text(bs.author) || `${i + 1}`}</b>
+                {text(bs.location) && <span>{text(bs.location)}</span>}
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -193,7 +199,7 @@ export function GravityGallery({ settings, blocks }: { settings: Record<string, 
           </div>
           {slider && items.length > cols && (
             <div className="gxg-nav">
-              <button type="button" disabled={start === 0} onClick={() => setStart(s => Math.max(0, s - 1))} aria-label={ts('gv.prev', 'Previous')}><ChevronLeft size={18} aria-hidden /></button>
+              <button type="button" className="is-prev" disabled={start === 0} onClick={() => setStart(s => Math.max(0, s - 1))} aria-label={ts('gv.prev', 'Previous')}><ChevronLeft size={18} aria-hidden /></button>
               <button type="button" disabled={start >= max} onClick={() => setStart(s => Math.min(max, s + 1))} aria-label={ts('gv.next', 'Next')}><ChevronRight size={18} aria-hidden /></button>
             </div>
           )}

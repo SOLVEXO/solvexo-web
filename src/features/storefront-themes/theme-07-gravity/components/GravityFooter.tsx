@@ -10,6 +10,7 @@ import { expandCopyright, readFooterOptions, visibleFooterBlocks } from '../../n
 import { hasSocialTarget } from '../../navigation/socialLinks';
 import { gravityCfg } from '../gravitySettings';
 import { FitWordmark } from './FitWordmark';
+import { GravityCountrySwitcher, GravityLanguageSwitcher } from './GravityLocaleControls';
 import { FooterColumns, FooterNewsletterStrip, SocialRow, type FooterColumnTokens } from './nav/FooterColumns';
 import { PaymentBadges } from './nav/FooterParts';
 import { gravityTheme as t } from '../theme.config';
@@ -84,6 +85,7 @@ export function GravityFooter() {
               <div className="gx-ft-news" data-gv-dark><FooterNewsletterStrip tokens={darkTokens} maxWidth="100%" padX="0px" line="rgba(255,255,255,.18)" /></div>
             </div>
             <div className="gx-ft-bottom" style={{ borderTop: fc.border ? '1px solid #e5e5e5' : 'none' }}>
+              <div className="gx-ft-locale"><GravityCountrySwitcher /><GravityLanguageSwitcher /></div>
               <p style={{ margin: 0 }}>
                 {copyright ? expandCopyright(copyright) : tsNodes('pg.year_store_all_rights_reserved', '© {{year}} {{store}}. All rights reserved.', { store: <bdi>{store.name}</bdi> }, { year: new Date().getFullYear() })}
                 <VerifiedBusinessBadge badges={store.badges} className="ms-2" />

@@ -90,8 +90,10 @@
   .gxk-page h1 { font-size: 30px; }
   .gxk-head { display: none; }
   .gxk-row { grid-template-columns: 1fr; gap: 10px; }
-  .gxk-row .gxk-cell { text-align: left; }
+  /* phones: price sits under the name and the quantity under the photo; no separate price and total rows */
+  .gxk-row .gxk-cell:not(.gxk-cell-qty) { display: none; }
   .gxk-row .gxk-cell-qty { justify-content: flex-start; }
+  .gxk-row .gxk-line.is-page .gxk-price { display: block; }
   .gxk-ship-row { grid-template-columns: 1fr; }
   .gxk-btns { grid-template-columns: 1fr; }
 }

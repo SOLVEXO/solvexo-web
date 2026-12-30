@@ -1,9 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown, Languages, Search } from 'lucide-react';
+import { Check, ChevronDown, Languages, MapPin, Search } from 'lucide-react';
 import { useStorefrontMarketOptional } from '@/features/storefront/storefrontMarket';
 import { LOCALE_NAMES } from '@/i18n';
+import { resolveMarket } from '@/api/services/markets';
+import { activeLocale } from '../../core/locale';
+import { localizedCountryOptions } from '../../core/countryOptions';
 import { gravityTheme as t } from '../theme.config';
 
 interface Option { value: string; label: string; hint?: string; search: string }
@@ -12,8 +15,8 @@ const SEARCH_AFTER = 8;
 const PANEL_MAX_H = 320;
 
 /** Pill trigger + portal popover listbox. Keyboard: Enter/Space/Arrow opens, Arrows move, Enter picks, Esc closes. */
-function LocaleMenu({ code, ariaLabel, options, value, onPick, searchPlaceholder }: {
-  code: string; ariaLabel: string; options: Option[]; value: string | null; onPick: (value: string) => void; searchPlaceholder: string;
+function LocaleMenu({ icon = <Languages size={15} aria-hidden />, code, ariaLabel, options, value, onPick, searchPlaceholder }: {
+  icon?: ReactNode; code: string; ariaLabel: string; options: Option[]; value: string | null; onPick: (value: string) => void; searchPlaceholder: string;
 }) {
   const { t: tr } = useTranslation('storefront');
   const [open, setOpen] = useState(false);
@@ -79,9 +82,9 @@ function LocaleMenu({ code, ariaLabel, options, value, onPick, searchPlaceholder
       <button ref={btnRef} id={triggerId} type="button" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} aria-label={ariaLabel}
         onClick={() => (open ? close() : show())}
         onKeyDown={e => { if (!open && e.key === 'ArrowDown') { e.preventDefault(); show(); } }}
-        className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-3 text-[13px] font-medium text-white transition-colors hover:bg-white/15"
-        style={{ fontFamily: t.fonts.body }}>
-        <Languages size={15} aria-hidden /><span className="max-w-[160px] truncate">{code}</span><ChevronDown size={13} style={{ transform: open ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} aria-hidden />
+        className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-3 text-[13px] font-medium transition-opacity hover:opacity-70"
+        style={{ fontFamily: t.fonts.body, color: 'inherit' }}>
+        {icon}<span className="max-w-[200px] truncate">{code}</span><ChevronDown size={13} style={{ transform: open ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} aria-hidden />
       </button>
       {open && createPortal(
         // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keyboard handling for the popover lives on its container
@@ -117,6 +120,28 @@ function LocaleMenu({ code, ariaLabel, options, value, onPick, searchPlaceholder
         document.body,
       )}
     </>
+  );
+}
+
+/** Country/region (the currency follows its market). Hidden unless the store has markets with named countries. */
+export function GravityCountrySwitcher() {
+  const { t: tr } = useTranslation('storefront');
+  const market = useStorefrontMarketOptional();
+  const options = useMemo<Option[]>(() => (market?.countries ?? [])
+    .map(code => {
+      const name = localizedCountryOptions().find(c => c.code === code)?.label ?? code;
+      const currency = resolveMarket(market?.markets ?? [], code)?.currency;
+      return { value: code, label: currency ? `${name} (${currency})` : name, search: `${code} ${name} ${currency ?? ''}` };
+    })
+    .sort((a, b) => a.label.localeCompare(b.label, activeLocale())), [market?.countries, market?.markets]);
+  if (!market || options.length === 0) return null;
+  const active = options.find(o => o.value === market.country)
+    ?? options.find(o => o.value === market.market?.countries?.[0]?.toUpperCase());
+  const name = active?.label ?? tr('locale.country', 'Country/region');
+  return (
+    <LocaleMenu icon={<MapPin size={15} aria-hidden />} code={name} value={active?.value ?? market.country} options={options} onPick={market.setCountry}
+      ariaLabel={tr('locale.countryAria', 'Country/region: {{name}}. Change country/region', { name })}
+      searchPlaceholder={tr('locale.searchCountries', 'Search countries…')} />
   );
 }
 
