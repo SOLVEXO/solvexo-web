@@ -77,7 +77,7 @@ export function ProductImportButton({ storeId, onImported }: { storeId: string; 
           entityLabel="products"
           title="Import physical products"
           basePath={basePath}
-          allowSimpleTemplate
+          allowXlsx
           maxMb={10}
           backgroundFromRows={500}
           onImported={onImported}

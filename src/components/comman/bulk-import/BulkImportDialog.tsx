@@ -23,7 +23,7 @@ export interface BulkImportDialogProps {
   /** Route names under basePath (defaults: import-template / import). */
   templatePath?: string;
   importPath?: string;
-  /** Offer an Excel (.xlsx) template + accept .xlsx uploads (products already do via allowSimpleTemplate). */
+  /** The template is an Excel file (.xlsx) and .xlsx uploads are accepted. */
   allowXlsx?: boolean;
   xlsxTemplatePath?: string;
   onClose: () => void;
@@ -31,8 +31,6 @@ export interface BulkImportDialogProps {
   onImported?: (data: BulkImportData) => void;
   /** Extra one-line rules for this module, shown above the file picker. */
   notes?: string[];
-  /** Show the Simple / Advanced template switch (only modules whose backend supports a `?simple=1` template, e.g. products). */
-  allowSimpleTemplate?: boolean;
   /** When set, a required checkbox gates the Import button and `consentConfirmed=true` is sent as an extra form field.
    *  `optional`: the box does not gate the import — `consentConfirmed=true` is sent only when it is ticked. */
   consent?: { label: string; optional?: boolean };
@@ -50,14 +48,12 @@ const MAX_SHOWN_FAILURES = 100;
  * downloaded as a corrected-ready file (only the failed rows + an Error column)
  * so the seller fixes just those and uploads the same file again.
  */
-export function BulkImportDialog({ title, entityLabel, basePath, templatePath, importPath, allowXlsx = false, xlsxTemplatePath, onClose, onImported, notes, consent, allowSimpleTemplate = false, maxMb = 5, backgroundFromRows }: BulkImportDialogProps) {
-  const xlsxOn = allowSimpleTemplate || allowXlsx;
+export function BulkImportDialog({ title, entityLabel, basePath, templatePath, importPath, allowXlsx = false, xlsxTemplatePath, onClose, onImported, notes, consent, maxMb = 5, backgroundFromRows }: BulkImportDialogProps) {
+  const xlsxOn = allowXlsx;
   const [consentChecked, setConsentChecked] = useState(false);
   const consentBlocks = !!consent && !consent.optional && !consentChecked;
   const [template, setTemplate] = useState<BulkTemplate | null>(null);
   const [templateError, setTemplateError] = useState('');
-  // Beginner template (few columns) is the default; the full template is one click away.
-  const [simpleTemplate, setSimpleTemplate] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   /** Set while a big file is imported in the background. */
@@ -72,18 +68,18 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
   const [templateTry, setTemplateTry] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    apiGetImportTemplate(basePath, allowSimpleTemplate && simpleTemplate, templatePath)
+    apiGetImportTemplate(basePath, false, templatePath)
       .then(res => { if (!cancelled) { setTemplate(res.data); setTemplateError(''); } })
       .catch((err: unknown) => {
         if (!cancelled) setTemplateError(err instanceof Error ? err.message : 'Could not load the template.');
       });
     return () => { cancelled = true; };
-  }, [basePath, templatePath, templateTry, simpleTemplate, allowSimpleTemplate]);
+  }, [basePath, templatePath, templateTry]);
   const loadTemplate = () => setTemplateTry(n => n + 1);
 
   const downloadXlsxTemplate = async () => {
     try {
-      const res = await apiGetImportTemplateXlsx(basePath, allowSimpleTemplate && simpleTemplate, xlsxTemplatePath);
+      const res = await apiGetImportTemplateXlsx(basePath, false, xlsxTemplatePath);
       const bin = atob(res.data.xlsxBase64);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -294,38 +290,16 @@ export function BulkImportDialog({ title, entityLabel, basePath, templatePath, i
           </p>
         )}
         <ol className="text-[13px] text-charcoal flex flex-col gap-1.5 list-decimal pl-5">
-          <li>Download the template (Simple is enough for most stores) and fill in your {entityLabel}.</li>
+          <li>Download the template and fill in your {entityLabel}.</li>
           <li>Choose the {xlsxOn ? 'CSV or Excel' : 'CSV'} file, then click <b>Preview</b> to see new / update / errors before anything is saved.</li>
           <li>Click <b>Import</b>. Fix only the failed rows and upload again — saved rows are not duplicated.</li>
         </ol>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" icon={<Download size={14} />} onClick={downloadTemplate} disabled={!template}>
-            {template ? 'Download template' : templateError ? 'Template unavailable' : 'Loading template…'}
+          {/* One template only: Excel where the module supports it, CSV otherwise. */}
+          <Button variant="outline" size="sm" icon={<Download size={14} />} onClick={xlsxOn ? downloadXlsxTemplate : downloadTemplate} disabled={!xlsxOn && !template}>
+            {xlsxOn || template ? 'Download template' : templateError ? 'Template unavailable' : 'Loading template…'}
           </Button>
-          {xlsxOn && (
-            <Button variant="outline" size="sm" icon={<Download size={14} />} onClick={downloadXlsxTemplate}>
-              Excel template
-            </Button>
-          )}
-          <div className="inline-flex rounded-[8px] border border-bone overflow-hidden text-[12px]" role="group" aria-label="Template type" style={{ display: allowSimpleTemplate ? undefined : 'none' }}>
-            <button
-              type="button"
-              onClick={() => setSimpleTemplate(true)}
-              aria-pressed={simpleTemplate}
-              className={`px-2.5 py-1.5 cursor-pointer border-0 ${simpleTemplate ? 'bg-brand-orange text-white' : 'bg-white text-charcoal hover:bg-cream'}`}
-            >
-              Simple
-            </button>
-            <button
-              type="button"
-              onClick={() => setSimpleTemplate(false)}
-              aria-pressed={!simpleTemplate}
-              className={`px-2.5 py-1.5 cursor-pointer border-0 border-l border-bone ${!simpleTemplate ? 'bg-brand-orange text-white' : 'bg-white text-charcoal hover:bg-cream'}`}
-            >
-              Advanced
-            </button>
-          </div>
           {template && (
             <button
               type="button"
