@@ -2,7 +2,7 @@
 import { Quote, ShieldCheck } from 'lucide-react';
 import { tt } from '@/utils/tStatic';
 import { Field, PillButton, SelectInput, TextArea, TextInput } from '../ui/svcForm';
-import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, RatingDisplay, StarPicker, SubmitButton, initialOf } from '../../core/reviews/reviewParts';
+import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, SellerFields, RatingDisplay, StarPicker, SubmitButton, initialOf } from '../../core/reviews/reviewParts';
 import { basedOnText, replyLabel, reviewDate, reviewerName, verifiedText, type ReviewSkin } from '../../core/reviews/reviewSkin';
 
 /**
@@ -20,19 +20,21 @@ export const serviceReviewSkin: ReviewSkin = {
   Form: ({ f, data, preview }) => (
     <form onSubmit={f.submit} noValidate className="mx-auto grid w-full max-w-[940px] gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-start">
       <div className="flex flex-col gap-4 p-7 text-white md:sticky md:top-6" style={{ background: INK, borderRadius: R }}>
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: LIME, color: LIME_INK }}>★ {tt('reviewLink.rating', 'Your rating')}</span>
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: LIME, color: LIME_INK }}>★ {f.ratingLabel}</span>
         <StarPicker value={f.rating} onChange={f.setRating} color={LIME} emptyColor="rgba(255,255,255,.4)" size={36} gap={4} />
-        {!data.order && <p className="m-0 mt-2 flex items-start gap-2 text-[13px]" style={{ color: 'rgba(255,255,255,.75)' }}><ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden />{tt('reviewLink.contactNote', 'Only the store sees this. It is not shown with your review.')}</p>}
+        {!data.order && (!f.fields || f.fields.some(q => q.id === 'rv_contact')) && <p className="m-0 mt-2 flex items-start gap-2 text-[13px]" style={{ color: 'rgba(255,255,255,.75)' }}><ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden />{tt('reviewLink.contactNote', 'Only the store sees this. It is not shown with your review.')}</p>}
       </div>
       <div className="flex flex-col gap-4 border bg-white p-7" style={{ borderRadius: R, borderColor: 'rgba(11,27,58,.12)' }}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <NameField kit={kit} f={f} />
-          <ContactField kit={kit} f={f} data={data} />
-        </div>
-        <AboutField kit={kit} f={f} data={data} />
-        <CommentField kit={kit} f={f} data={data} minHeight={120} />
-        <ExtraFields kit={kit} f={f} data={data} />
-        <PhotosField f={f} data={data} muted="#5b6783" line="rgba(11,27,58,.2)" radius={14} />
+        {f.fields ? <SellerFields kit={kit} f={f} data={data} photo={{ muted: '#5b6783', line: 'rgba(11,27,58,.2)', radius: 14 }} /> : <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <NameField kit={kit} f={f} />
+            <ContactField kit={kit} f={f} data={data} />
+          </div>
+          <AboutField kit={kit} f={f} data={data} />
+          <CommentField kit={kit} f={f} data={data} minHeight={120} />
+          <ExtraFields kit={kit} f={f} data={data} />
+          <PhotosField f={f} data={data} muted="#5b6783" line="rgba(11,27,58,.2)" radius={14} />
+        </>}
         <HoneyPot f={f} />
         <FormError f={f} />
         <SubmitButton kit={kit} f={f} data={data} />

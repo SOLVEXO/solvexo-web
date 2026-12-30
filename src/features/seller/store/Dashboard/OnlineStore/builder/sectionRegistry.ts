@@ -711,13 +711,14 @@ export const SECTION_META: SectionMeta[] = [
     ]),
   },
   {
-    type: 'review_form', label: 'Review form', description: 'Lets anyone review your store or a product without an account. What it asks is set in Reviews → Collect reviews. Every review waits for your approval.',
+    type: 'review_form', label: 'Review form', description: 'Lets anyone review your store or a product without an account. Edit its fields here, or in Reviews → Collect reviews. Every review waits for your approval.',
     Icon: ListChecks, color: '#F59E0B',
     defaultSettings: { heading: 'Tell us how we did', intro: 'It takes a minute. Your review helps other shoppers.' },
     allowedBlockTypes: [], blockLabel: '',
     defaultBlockSettings: {},
     settingsSchema: withHeading([
       { key: 'intro', kind: 'textarea', label: 'Text under the heading', rows: 2, maxLength: 300 },
+      { key: 'fields', kind: 'reviewFields', label: 'Form fields' },
     ]),
   },
   {

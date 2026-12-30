@@ -1,9 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- section colours come from the editor */
 import { BadgeCheck, CheckCircle2 } from 'lucide-react';
-import { tt } from '@/utils/tStatic';
 import { freshcartTheme as t } from '../theme.config';
 import { Field, PillButton, SelectInput, TextArea, TextInput } from '../ui/freshcartForm';
-import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, RatingDisplay, StarPicker, SubmitButton, initialOf } from '../../core/reviews/reviewParts';
+import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, SellerFields, RatingDisplay, StarPicker, SubmitButton, initialOf } from '../../core/reviews/reviewParts';
 import { basedOnText, replyLabel, reviewDate, reviewerName, verifiedText, type ReviewSkin } from '../../core/reviews/reviewSkin';
 
 /**
@@ -20,16 +19,18 @@ export const freshcartReviewSkin: ReviewSkin = {
     return (
       <form onSubmit={f.submit} noValidate className="mx-auto w-full max-w-[760px] overflow-hidden rounded-lg border bg-white" style={{ borderColor: t.colors.border }}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4" style={{ borderColor: t.colors.border, background: `color-mix(in srgb, ${accent} 8%, white)` }}>
-          <span className="text-[15px] font-semibold">{tt('reviewLink.rating', 'Your rating')}</span>
+          <span className="text-[15px] font-semibold">{f.ratingLabel}</span>
           <StarPicker value={f.rating} onChange={f.setRating} color={star} emptyColor="#cbd5e1" size={30} gap={2} />
         </div>
         <div className="grid gap-5 p-5 sm:grid-cols-2">
-          <NameField kit={kit} f={f} />
-          <ContactField kit={kit} f={f} data={data} />
-          <div className="sm:col-span-2"><AboutField kit={kit} f={f} data={data} /></div>
-          <div className="sm:col-span-2"><CommentField kit={kit} f={f} data={data} minHeight={120} /></div>
-          <ExtraFields kit={kit} f={f} data={data} />
-          <div className="sm:col-span-2"><PhotosField f={f} data={data} muted={t.colors.inkMuted} line={t.colors.border} radius={8} /></div>
+          {f.fields ? <div className="sm:col-span-2"><SellerFields kit={kit} f={f} data={data} photo={{ muted: t.colors.inkMuted, line: t.colors.border, radius: 8 }} /></div> : <>
+            <NameField kit={kit} f={f} />
+            <ContactField kit={kit} f={f} data={data} />
+            <div className="sm:col-span-2"><AboutField kit={kit} f={f} data={data} /></div>
+            <div className="sm:col-span-2"><CommentField kit={kit} f={f} data={data} minHeight={120} /></div>
+            <ExtraFields kit={kit} f={f} data={data} />
+            <div className="sm:col-span-2"><PhotosField f={f} data={data} muted={t.colors.inkMuted} line={t.colors.border} radius={8} /></div>
+          </>}
           <HoneyPot f={f} />
           <div className="flex flex-col gap-3 sm:col-span-2">
             <FormError f={f} />

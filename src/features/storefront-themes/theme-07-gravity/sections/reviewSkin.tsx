@@ -1,10 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- section colours come from the editor */
 import type { CSSProperties } from 'react';
 import { Quote } from 'lucide-react';
-import { tt } from '@/utils/tStatic';
 import { gravityTheme as t } from '../theme.config';
 import { Field, PillButton, SelectInput, TextArea, TextInput } from '../ui/gravityForm';
-import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, RatingDisplay, StarPicker, SubmitButton } from '../../core/reviews/reviewParts';
+import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, SellerFields, RatingDisplay, StarPicker, SubmitButton } from '../../core/reviews/reviewParts';
 import { basedOnText, replyLabel, reviewDate, reviewerName, verifiedText, type ReviewSkin } from '../../core/reviews/reviewSkin';
 
 /**
@@ -25,17 +24,19 @@ export const gravityReviewSkin: ReviewSkin = {
     return (
       <form onSubmit={f.submit} noValidate className="mx-auto flex w-full max-w-[780px] flex-col gap-6" style={{ ...glass(ink), padding: 'clamp(22px, 4vw, 52px)' }}>
         <div className="flex flex-col gap-3">
-          <span style={{ ...tracked, color: colors?.inkMuted ?? t.colors.inkMuted }}>{tt('reviewLink.rating', 'Your rating')}</span>
+          <span style={{ ...tracked, color: colors?.inkMuted ?? t.colors.inkMuted }}>{f.ratingLabel}</span>
           <StarPicker value={f.rating} onChange={f.setRating} color={colors?.accent ?? ink} emptyColor={`color-mix(in srgb, ${ink} 35%, transparent)`} variant="boxes" size={38} radius={0} gap={8} ink={colors?.accentInk ?? t.colors.accentInk} />
         </div>
-        <div className="grid gap-6 sm:grid-cols-2">
-          <NameField kit={kit} f={f} />
-          <ContactField kit={kit} f={f} data={data} />
-        </div>
-        <AboutField kit={kit} f={f} data={data} />
-        <CommentField kit={kit} f={f} data={data} minHeight={130} />
-        <ExtraFields kit={kit} f={f} data={data} />
-        <PhotosField f={f} data={data} muted={t.colors.inkMuted} line={`color-mix(in srgb, ${ink} 25%, transparent)`} radius={0} />
+        {f.fields ? <SellerFields kit={kit} f={f} data={data} photo={{ muted: t.colors.inkMuted, line: `color-mix(in srgb, ${ink} 25%, transparent)`, radius: 0 }} /> : <>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <NameField kit={kit} f={f} />
+            <ContactField kit={kit} f={f} data={data} />
+          </div>
+          <AboutField kit={kit} f={f} data={data} />
+          <CommentField kit={kit} f={f} data={data} minHeight={130} />
+          <ExtraFields kit={kit} f={f} data={data} />
+          <PhotosField f={f} data={data} muted={t.colors.inkMuted} line={`color-mix(in srgb, ${ink} 25%, transparent)`} radius={0} />
+        </>}
         <HoneyPot f={f} />
         <FormError f={f} />
         <SubmitButton kit={kit} f={f} data={data} />

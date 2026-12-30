@@ -9,6 +9,8 @@ import {
 interface Props {
   storeId: string;
   initial: ReviewFormSettings;
+  /** The seller built the fields in Customize: the question switches here no longer drive the review page. */
+  customFields?: boolean;
   onClose: () => void;
   onSaved: (form: ReviewFormSettings) => void;
 }
@@ -26,7 +28,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 }
 
 /** What the customer sees on the review-link form. The contact (email or phone) and the spam checks are always on: they are not options. */
-export function ReviewFormSettingsModal({ storeId, initial, onClose, onSaved }: Props) {
+export function ReviewFormSettingsModal({ storeId, initial, customFields, onClose, onSaved }: Props) {
   const [f, setF] = useState<ReviewFormSettings>(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -64,7 +66,9 @@ export function ReviewFormSettingsModal({ storeId, initial, onClose, onSaved }: 
       }
     >
       <p className="m-0 mb-3 text-[12.5px] leading-[1.5] text-slate">
-        Choose what customers are asked. Their email or phone number is always asked, so the same person cannot review twice.
+        {customFields
+          ? 'Your form fields are edited in Online Store → Customize → your review page. Here you set the contact type and what happens after sending.'
+          : 'Choose what customers are asked. To rename, reorder or add fields, open your review page in Customize.'}
       </p>
 
       <div className="divide-y divide-bone">
@@ -75,6 +79,7 @@ export function ReviewFormSettingsModal({ storeId, initial, onClose, onSaved }: 
             <option value="phone">Phone only</option>
           </Select>
         </Row>
+        {!customFields && <>
         <Row label="Ask for a comment">
           <Toggle checked={f.askComment} onChange={v => setF(p => ({ ...p, askComment: v, commentRequired: v ? p.commentRequired : false }))} ariaLabel="Ask for a comment" />
         </Row>
@@ -89,9 +94,10 @@ export function ReviewFormSettingsModal({ storeId, initial, onClose, onSaved }: 
         <Row label="Let them choose a product or service" hint="Off = every review is about your store">
           <Toggle checked={f.askProduct} onChange={v => set('askProduct', v)} ariaLabel="Let them choose a product or service" />
         </Row>
+        </>}
       </div>
 
-      <div className="mt-4">
+      {!customFields && <div className="mt-4">
         <p className="m-0 mb-1.5 text-[13px] font-semibold text-charcoal">Extra questions</p>
         {f.extraQuestions.length === 0 && <p className="m-0 mb-2 text-[12px] text-slate">None. For example: “How did you find us?”</p>}
         <div className="flex flex-col gap-2">
@@ -123,7 +129,7 @@ export function ReviewFormSettingsModal({ storeId, initial, onClose, onSaved }: 
             <Plus size={13} /> Add a question
           </button>
         )}
-      </div>
+      </div>}
 
       <div className="mt-4 grid grid-cols-1 gap-3">
         <Input label="Button text" value={f.buttonText} maxLength={30} onChange={e => set('buttonText', e.target.value)} />

@@ -29,7 +29,7 @@ interface ApiResponse<T> { success: boolean; message?: string; data: T }
 
 /** GET /api/store-reviews/:storeId/settings — the form settings plus the common link the seller shares. */
 export function apiGetReviewLinkSettings(storeId: string) {
-  return client.get<never, ApiResponse<{ form: ReviewFormSettings; link: { url: string }; page: ReviewPageInfo }>>(ENDPOINTS.REVIEW_LINK.SETTINGS(storeId));
+  return client.get<never, ApiResponse<{ form: ReviewFormSettings; link: { url: string }; page: ReviewPageInfo; customFields?: boolean }>>(ENDPOINTS.REVIEW_LINK.SETTINGS(storeId));
 }
 
 /** POST /api/store-reviews/:storeId/page — makes the review page once (an existing page with that address is left alone). */

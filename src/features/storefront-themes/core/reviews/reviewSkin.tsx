@@ -5,7 +5,7 @@ import type { PublicReview } from '@/api/services/publicReviews';
 import { activeLocale } from '../locale';
 import { tt } from '@/utils/tStatic';
 import { neutralKit, type FormKit } from './reviewKit';
-import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, RatingDisplay, StarPicker, SubmitButton, type ReadyData, type ReviewFormApi } from './reviewParts';
+import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, SellerFields, RatingDisplay, StarPicker, SubmitButton, type ReadyData, type ReviewFormApi } from './reviewParts';
 
 /**
  * A review skin = how ONE theme lays out the review form and the review cards. The rules, wording and data are shared; the skin
@@ -41,15 +41,17 @@ export const neutralSkin: ReviewSkin = {
   Form: ({ f, data, colors, preview, kit }) => (
     <form onSubmit={f.submit} noValidate className="mx-auto flex w-full max-w-[560px] flex-col gap-4">
       <div>
-        <span style={{ display: 'block', marginBottom: 6, fontSize: 14, fontWeight: 600, color: INK(colors) }}>{tt('reviewLink.rating', 'Your rating')}</span>
+        <span style={{ display: 'block', marginBottom: 6, fontSize: 14, fontWeight: 600, color: INK(colors) }}>{f.ratingLabel}</span>
         <StarPicker value={f.rating} onChange={f.setRating} color={colors?.accent ?? '#111'} />
       </div>
-      <NameField kit={kit} f={f} />
-      <ContactField kit={kit} f={f} data={data} />
-      <AboutField kit={kit} f={f} data={data} />
-      <CommentField kit={kit} f={f} data={data} />
-      <ExtraFields kit={kit} f={f} data={data} />
-      <PhotosField f={f} data={data} color={INK(colors)} muted={MUTED(colors)} line={LINE(colors)} />
+      {f.fields ? <SellerFields kit={kit} f={f} data={data} photo={{ color: INK(colors), muted: MUTED(colors), line: LINE(colors) }} /> : <>
+        <NameField kit={kit} f={f} />
+        <ContactField kit={kit} f={f} data={data} />
+        <AboutField kit={kit} f={f} data={data} />
+        <CommentField kit={kit} f={f} data={data} />
+        <ExtraFields kit={kit} f={f} data={data} />
+        <PhotosField f={f} data={data} color={INK(colors)} muted={MUTED(colors)} line={LINE(colors)} />
+      </>}
       <HoneyPot f={f} />
       <FormError f={f} />
       <SubmitButton kit={kit} f={f} data={data} />

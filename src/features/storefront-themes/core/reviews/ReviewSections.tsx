@@ -10,6 +10,7 @@ import type { SectionShellComponent } from '../contact/ContactSections';
 import { NeutralColorsCtx } from './reviewKit';
 import { neutralSkin, type ReviewSkin } from './reviewSkin';
 import { useReviewLinkForm } from './useReviewLinkForm';
+import { sellerFields } from './reviewFields';
 
 /**
  * The two review sections. The loading, closed, error, thank-you and redirect behaviour and the data are the same everywhere;
@@ -26,8 +27,8 @@ export function makeReviewSections(skin: ReviewSkin) {
   function ReviewFormSection({ section, colors, Shell, displayFont }: Props) {
     const { store } = useStorefront();
     const preview = useInlineEditActive();
-    const f = useReviewLinkForm(store.storeId, preview);
     const s = section.settings ?? {};
+    const f = useReviewLinkForm(store.storeId, preview, section._id ? String(section._id) : undefined, sellerFields(s));
 
     // After sending, a seller can send the person on to another page (an https address checked by the server).
     const redirect = f.result?.redirectUrl;

@@ -67,6 +67,25 @@ describe('ReviewFormSection', () => {
     expect(api.submit).not.toHaveBeenCalled();
   });
 
+  it('draws the fields the seller built, with their words, in their order', async () => {
+    api.form.mockResolvedValue(formData());
+    api.submit.mockResolvedValue({ data: { thankYouTitle: 'Thanks', thankYouText: 'x', redirectUrl: null } });
+    render(<ReviewFormSection section={section({ fields: [
+      { id: 'rv_rating', type: 'rating', label: 'Your rating' },
+      { id: 'rv_name', type: 'name', label: 'Aap ka naam', required: true },
+      { id: 'q_city', type: 'radio', label: 'City', required: true, options: ['Lahore', 'Karachi'] },
+    ] })} colors={colors} Shell={Shell as never} />);
+    fireEvent.change(await screen.findByLabelText('Aap ka naam'), { target: { value: 'Ali' } });
+    expect(screen.queryByLabelText(/Email or phone/)).not.toBeInTheDocument();
+    stars(5);
+    fireEvent.click(screen.getByRole('button', { name: 'Submit review' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('City');
+    fireEvent.click(screen.getByLabelText('Lahore'));
+    fireEvent.click(screen.getByRole('button', { name: 'Submit review' }));
+    await waitFor(() => expect(api.submit).toHaveBeenCalledTimes(1));
+    expect(api.submit.mock.calls[0][1]).toMatchObject({ name: 'Ali', rating: 5, sectionId: 'sec1', answers: [{ questionId: 'q_city', value: 'Lahore' }] });
+  });
+
   it('sends the cleaned answers, then shows the seller\'s thank-you text', async () => {
     api.form.mockResolvedValue(formData({ form: { extraQuestions: [{ id: 'q1', label: 'How did you find us?', required: true }] } }));
     api.submit.mockResolvedValue({ data: { thankYouTitle: 'Shukriya', thankYouText: 'Review mil gaya', redirectUrl: null } });
@@ -82,7 +101,7 @@ describe('ReviewFormSection', () => {
     await waitFor(() => expect(api.submit).toHaveBeenCalledTimes(1));
     expect(api.submit).toHaveBeenCalledWith('s1', {
       name: 'Ayesha', contact: 'ayesha@x.com', rating: 5, comment: 'Lovely', productId: 'p1', media: [],
-      answers: [{ questionId: 'q1', value: 'Instagram' }], orderToken: undefined, website: '',
+      answers: [{ questionId: 'q1', value: 'Instagram' }], orderToken: undefined, website: '', sectionId: 'sec1',
     });
     expect(await screen.findByText('Shukriya')).toBeInTheDocument();
     expect(screen.getByText('Review mil gaya')).toBeInTheDocument();
@@ -107,7 +126,7 @@ describe('ReviewFormSection', () => {
     api.submit.mockResolvedValue({ data: { thankYouTitle: 'Thanks', thankYouText: 'x', redirectUrl: null } });
     renderForm();
     expect(await screen.findByDisplayValue('Bilal')).toBeInTheDocument();
-    expect(api.form).toHaveBeenCalledWith('s1', 'tok123');
+    expect(api.form).toHaveBeenCalledWith('s1', 'tok123', false);
     expect(screen.queryByLabelText(/Email|Phone/)).not.toBeInTheDocument();
     expect(screen.getByRole('option', { name: /Mug — already reviewed/ })).toBeDisabled();
     stars(4);

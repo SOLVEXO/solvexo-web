@@ -14,7 +14,7 @@ export function CollectReviewsCard() {
   const storeName = (store as { name?: string } | null)?.name ?? '';
   const storeSlug = (store as { slug?: string } | null)?.slug ?? 'store';
 
-  const [data, setData] = useState<{ form: ReviewFormSettings; link: { url: string }; page: ReviewPageInfo } | null>(null);
+  const [data, setData] = useState<{ form: ReviewFormSettings; link: { url: string }; page: ReviewPageInfo; customFields?: boolean } | null>(null);
   const [pageError, setPageError] = useState('');
   const [pageTries, setPageTries] = useState(0);
   const askedPage = useRef(0);
@@ -156,6 +156,7 @@ export function CollectReviewsCard() {
         <ReviewFormSettingsModal
           storeId={storeId}
           initial={data.form}
+          customFields={data.customFields}
           onClose={() => setEditing(false)}
           onSaved={form => { setData({ ...data, form: { ...form, enabled: data.form.enabled } }); setEditing(false); }}
         />

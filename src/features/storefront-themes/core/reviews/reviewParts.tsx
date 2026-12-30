@@ -5,6 +5,7 @@ import { tt } from '@/utils/tStatic';
 import type { PublicReviewForm } from '@/api/services/publicReviews';
 import { MAX_REVIEW_PHOTOS, type useReviewLinkForm } from './useReviewLinkForm';
 import type { FormKit } from './reviewKit';
+import { CORE_DEFAULTS, isCoreField, type ReviewField } from './reviewFields';
 
 /**
  * Building blocks every theme's review skin arranges in its OWN layout: the rating picker, each question, the photo picker, the bot
@@ -62,15 +63,15 @@ export function RatingDisplay({ value, color, emptyColor, size = 16, variant = '
 
 const opt = () => ` (${tt('reviewLink.optional', 'optional')})`;
 
-export function NameField({ kit, f }: { kit: FormKit; f: ReviewFormApi }) {
-  return <kit.Field label={tt('reviewLink.name', 'Your name')}>{p => <kit.TextInput {...p} value={f.name} maxLength={60} autoComplete="name" onChange={e => f.setName(e.target.value)} />}</kit.Field>;
+export function NameField({ kit, f, label }: { kit: FormKit; f: ReviewFormApi; label?: string }) {
+  return <kit.Field label={label ?? tt('reviewLink.name', 'Your name')}>{p => <kit.TextInput {...p} value={f.name} maxLength={60} autoComplete="name" onChange={e => f.setName(e.target.value)} />}</kit.Field>;
 }
 
 /** Nothing for an order link: the order already says who it is. */
-export function ContactField({ kit, f, data }: { kit: FormKit; f: ReviewFormApi; data: ReadyData }) {
+export function ContactField({ kit, f, data, label: own }: { kit: FormKit; f: ReviewFormApi; data: ReadyData; label?: string }) {
   if (data.order) return null;
   const mode = data.form.contactMode;
-  const label = mode === 'email' ? tt('reviewLink.email', 'Email') : mode === 'phone' ? tt('reviewLink.phone', 'Phone number') : tt('reviewLink.emailOrPhone', 'Email or phone number');
+  const label = own ?? (mode === 'email' ? tt('reviewLink.email', 'Email') : mode === 'phone' ? tt('reviewLink.phone', 'Phone number') : tt('reviewLink.emailOrPhone', 'Email or phone number'));
   return (
     <kit.Field label={label} hint={tt('reviewLink.contactNote', 'Only the store sees this. It is not shown with your review.')}>
       {p => <kit.TextInput {...p} value={f.contact} maxLength={120} autoComplete={mode === 'phone' ? 'tel' : 'email'} inputMode={mode === 'phone' ? 'tel' : 'email'} onChange={e => f.setContact(e.target.value)} />}
@@ -78,12 +79,12 @@ export function ContactField({ kit, f, data }: { kit: FormKit; f: ReviewFormApi;
   );
 }
 
-export function AboutField({ kit, f, data }: { kit: FormKit; f: ReviewFormApi; data: ReadyData }) {
+export function AboutField({ kit, f, data, label }: { kit: FormKit; f: ReviewFormApi; data: ReadyData; label?: string }) {
   const { form, products, order } = data;
-  if (!(products.length > 0 && (form.askProduct || !!order))) return null;
+  if (!(products.length > 0 && (f.fields ? true : form.askProduct || !!order))) return null;
   const reviewedHere = new Set(order?.reviewedProductIds ?? []);
   return (
-    <kit.Field label={tt('reviewLink.about', 'What is your review about?')}>
+    <kit.Field label={label ?? tt('reviewLink.about', 'What is your review about?')}>
       {p => (
         <kit.SelectInput {...p} value={f.productId} onChange={e => f.setProductId(e.target.value)}>
           <option value="">{tt('reviewLink.aboutStore', 'The store')}</option>
@@ -94,10 +95,10 @@ export function AboutField({ kit, f, data }: { kit: FormKit; f: ReviewFormApi; d
   );
 }
 
-export function CommentField({ kit, f, data, minHeight }: { kit: FormKit; f: ReviewFormApi; data: ReadyData; minHeight?: number }) {
+export function CommentField({ kit, f, data, minHeight, label }: { kit: FormKit; f: ReviewFormApi; data: ReadyData; minHeight?: number; label?: string }) {
   if (!data.form.askComment) return null;
   return (
-    <kit.Field label={`${tt('reviewLink.comment', 'Your review')}${data.form.commentRequired ? '' : opt()}`}>
+    <kit.Field label={`${label ?? tt('reviewLink.comment', 'Your review')}${data.form.commentRequired ? '' : opt()}`}>
       {p => <kit.TextArea {...p} style={minHeight ? { minHeight } : undefined} value={f.comment} maxLength={2000} onChange={e => f.setComment(e.target.value)} />}
     </kit.Field>
   );
@@ -115,13 +116,13 @@ export function ExtraFields({ kit, f, data }: { kit: FormKit; f: ReviewFormApi; 
   );
 }
 
-export function PhotosField({ f, data, color, muted, line, radius = 10, labelStyle }: { f: ReviewFormApi; data: ReadyData; color?: string; muted?: string; line?: string; radius?: number; labelStyle?: CSSProperties }) {
+export function PhotosField({ f, data, color, muted, line, radius = 10, labelStyle, label, required }: { f: ReviewFormApi; data: ReadyData; color?: string; muted?: string; line?: string; radius?: number; labelStyle?: CSSProperties; label?: string; required?: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
   if (!data.form.askPhotos) return null;
   const border = line ?? 'rgba(127,127,127,.35)';
   return (
     <div>
-      <span style={{ display: 'block', marginBottom: 6, fontSize: 14, fontWeight: 600, color, ...labelStyle }}>{tt('reviewLink.photos', 'Photos')}{opt()}</span>
+      <span style={{ display: 'block', marginBottom: 6, fontSize: 14, fontWeight: 600, color, ...labelStyle }}>{label ?? tt('reviewLink.photos', 'Photos')}{required ? '' : opt()}</span>
       <div className="flex flex-wrap gap-2">
         {f.photos.map(p => (
           <div key={p.id} className="relative size-[72px] overflow-hidden border" style={{ borderColor: border, borderRadius: radius }}>
@@ -140,6 +141,65 @@ export function PhotosField({ f, data, color, muted, line, radius = 10, labelSty
         )}
       </div>
       <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={e => { if (e.target.files) void f.addPhotos(e.target.files); e.target.value = ''; }} />
+    </div>
+  );
+}
+
+interface PhotoLook { color?: string; muted?: string; line?: string; radius?: number }
+
+/** One of the seller's own questions, drawn with the theme's controls. */
+function SellerQuestion({ kit, f, q }: { kit: FormKit; f: ReviewFormApi; q: ReviewField }) {
+  const label = `${q.label}${q.required ? '' : opt()}`;
+  const value = f.answers[q.id] ?? '';
+  const set = (v: string) => f.setAnswer(q.id, v);
+  if (q.type === 'radio' || q.type === 'checkbox') {
+    const picked = value ? value.split(', ') : [];
+    const toggle = (o: string) => set(q.type === 'radio' ? o : (picked.includes(o) ? picked.filter(x => x !== o) : [...picked, o]).join(', '));
+    const boxes = q.options?.length ? q.options : [tt('reviewLink.yes', 'Yes')];
+    return (
+      <fieldset className="m-0 border-0 p-0">
+        <legend className="mb-1.5 p-0 text-[14px] font-semibold">{label}</legend>
+        <div className="flex flex-col gap-1.5">
+          {boxes.map(o => (
+            <label key={o} className="flex cursor-pointer items-center gap-2 text-[14px]">
+              <input type={q.type === 'radio' ? 'radio' : 'checkbox'} name={q.id} checked={picked.includes(o)} onChange={() => toggle(o)} />
+              {o}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
+  return (
+    <kit.Field label={label} hint={q.helpText}>
+      {p => q.type === 'textarea' ? <kit.TextArea {...p} value={value} placeholder={q.placeholder} maxLength={2000} onChange={e => set(e.target.value)} />
+        : q.type === 'dropdown' ? (
+          <kit.SelectInput {...p} value={value} onChange={e => set(e.target.value)}>
+            <option value="">{q.placeholder || tt('reviewLink.choose', 'Choose')}</option>
+            {(q.options ?? []).map(o => <option key={o} value={o}>{o}</option>)}
+          </kit.SelectInput>
+        ) : <kit.TextInput {...p} type={q.type === 'number' ? 'number' : q.type === 'date' ? 'date' : 'text'} value={value} placeholder={q.placeholder} maxLength={300} onChange={e => set(e.target.value)} />}
+    </kit.Field>
+  );
+}
+
+/**
+ * The fields in the order the seller put them (the stars are drawn by the skin itself). Every theme uses this for a
+ * seller-built form, with its own controls; a built-in field keeps its translated words until the seller renames it.
+ */
+export function SellerFields({ kit, f, data, photo }: { kit: FormKit; f: ReviewFormApi; data: ReadyData; photo?: PhotoLook }) {
+  return (
+    <div className="grid gap-5 sm:grid-cols-2">
+      {(f.fields ?? []).filter(q => q.id !== 'rv_rating').map(q => {
+        const own = isCoreField(q.id) && q.label !== CORE_DEFAULTS[q.id].label ? q.label : undefined;
+        const node = q.id === 'rv_name' ? <NameField kit={kit} f={f} label={own ?? (q.required ? undefined : `${tt('reviewLink.name', 'Your name')}${opt()}`)} />
+          : q.id === 'rv_contact' ? (data.order ? null : <ContactField kit={kit} f={f} data={data} label={own} />)
+          : q.id === 'rv_about' ? <AboutField kit={kit} f={f} data={data} label={own} />
+          : q.id === 'rv_comment' ? <CommentField kit={kit} f={f} data={{ ...data, form: { ...data.form, askComment: true, commentRequired: !!q.required } }} label={own} />
+          : q.id === 'rv_photos' ? <PhotosField f={f} data={{ ...data, form: { ...data.form, askPhotos: true } }} {...photo} label={own} required={q.required} />
+          : <SellerQuestion kit={kit} f={f} q={q} />;
+        return node && <div key={q.id} className={q.width === 'half' ? 'min-w-0' : 'min-w-0 sm:col-span-2'}>{node}</div>;
+      })}
     </div>
   );
 }

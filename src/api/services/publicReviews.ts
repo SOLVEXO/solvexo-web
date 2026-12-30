@@ -36,6 +36,8 @@ export interface SubmitLinkReviewBody {
   media?: string[];
   answers?: { questionId: string; value: string }[];
   orderToken?: string;
+  /** The Review form section used (the seller may have built its fields there). */
+  sectionId?: string;
   /** The bot trap: must stay empty. */
   website?: string;
 }
@@ -57,14 +59,14 @@ export interface PublicReview {
 export interface PublicReviewsQuery { mode?: 'selected' | 'all'; kind?: 'all' | 'store' | 'product'; minRating?: number; limit?: number }
 
 /** GET /api/public/store-reviews/:storeId/form[?o=token] */
-export const apiGetPublicReviewForm = (storeId: string, orderToken?: string) =>
-  client.get<never, ApiResponse<PublicReviewForm>>(`/api/public/store-reviews/${storeId}/form`, { params: orderToken ? { o: orderToken } : undefined });
+export const apiGetPublicReviewForm = (storeId: string, orderToken?: string, about?: boolean) =>
+  client.get<never, ApiResponse<PublicReviewForm>>(`/api/public/store-reviews/${storeId}/form`, { params: orderToken || about ? { o: orderToken, about: about ? '1' : undefined } : undefined });
 
 /** POST /api/public/store-reviews/:storeId/photo — one photo (image only, 5 MB); returns the address to send back with the review. */
-export const apiUploadReviewPhoto = (storeId: string, file: File) => {
+export const apiUploadReviewPhoto = (storeId: string, file: File, sectionId?: string) => {
   const fd = new FormData();
   fd.append('file', file);
-  return client.post<never, ApiResponse<{ url: string }>>(`/api/public/store-reviews/${storeId}/photo`, fd, { timeout: 60_000 });
+  return client.post<never, ApiResponse<{ url: string }>>(`/api/public/store-reviews/${storeId}/photo`, fd, { timeout: 60_000, params: sectionId ? { s: sectionId } : undefined });
 };
 
 /** POST /api/public/store-reviews/:storeId */

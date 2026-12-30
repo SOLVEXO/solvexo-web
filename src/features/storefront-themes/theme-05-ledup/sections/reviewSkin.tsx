@@ -1,9 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- section colours come from the editor */
 import { Check } from 'lucide-react';
-import { tt } from '@/utils/tStatic';
 import { ledupTheme as t } from '../theme.config';
 import { Field, PillButton, SelectInput, TextArea, TextInput } from '../ui/ledupForm';
-import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, RatingDisplay, StarPicker, SubmitButton } from '../../core/reviews/reviewParts';
+import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, SellerFields, RatingDisplay, StarPicker, SubmitButton } from '../../core/reviews/reviewParts';
 import { basedOnText, replyLabel, reviewDate, reviewerName, verifiedText, type ReviewSkin } from '../../core/reviews/reviewSkin';
 
 /**
@@ -19,17 +18,19 @@ export const ledupReviewSkin: ReviewSkin = {
   Form: ({ f, data, colors, preview }) => (
     <form onSubmit={f.submit} noValidate className="mx-auto flex w-full max-w-[640px] flex-col gap-5 bg-white" style={{ borderRadius: 32, boxShadow: soft, padding: 'clamp(22px, 4vw, 44px)' }}>
       <div className="flex flex-col items-center gap-2 rounded-full px-6 py-4" style={{ background: grey }}>
-        <span className="text-[13px]" style={{ color: t.colors.inkMuted }}>{tt('reviewLink.rating', 'Your rating')}</span>
+        <span className="text-[13px]" style={{ color: t.colors.inkMuted }}>{f.ratingLabel}</span>
         <StarPicker value={f.rating} onChange={f.setRating} color={colors?.accent ?? t.colors.accent} emptyColor="#cfc9c3" size={32} gap={6} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <NameField kit={kit} f={f} />
-        <ContactField kit={kit} f={f} data={data} />
-      </div>
-      <AboutField kit={kit} f={f} data={data} />
-      <CommentField kit={kit} f={f} data={data} minHeight={120} />
-      <ExtraFields kit={kit} f={f} data={data} />
-      <PhotosField f={f} data={data} muted={t.colors.inkMuted} line="#e4e0dc" radius={18} />
+      {f.fields ? <SellerFields kit={kit} f={f} data={data} photo={{ muted: t.colors.inkMuted, line: '#e4e0dc', radius: 18 }} /> : <>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <NameField kit={kit} f={f} />
+          <ContactField kit={kit} f={f} data={data} />
+        </div>
+        <AboutField kit={kit} f={f} data={data} />
+        <CommentField kit={kit} f={f} data={data} minHeight={120} />
+        <ExtraFields kit={kit} f={f} data={data} />
+        <PhotosField f={f} data={data} muted={t.colors.inkMuted} line="#e4e0dc" radius={18} />
+      </>}
       <HoneyPot f={f} />
       <FormError f={f} />
       <SubmitButton kit={kit} f={f} data={data} />

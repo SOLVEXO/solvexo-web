@@ -16,6 +16,7 @@ import { apiListMetafieldDefinitions, type MetafieldDefinition, type MetafieldOw
 import { FOCAL_POINTS } from '@/features/storefront-themes/imageFit';
 import { ProductRichEditor } from '@/features/seller/store/Dashboard/StoreSection/products/ProductContentFields';
 import { FormFieldsEditor } from './FormFieldsEditor';
+import { ReviewFieldsEditor } from './ReviewFieldsEditor';
 import { SocialIcon } from '@/features/storefront-themes/navigation/FooterParts';
 import { ChromeIcon } from '@/features/storefront/chrome/ChromeIcon';
 import { BrandIconSearch } from './BrandIconSearch';
@@ -54,7 +55,7 @@ export type FieldKind =
   | 'image' | 'images' | 'video' | 'videoRange' | 'url' | 'link' | 'datetime' | 'color' | 'focalPoint'
   | 'categoryPicker' | 'collectionPicker' | 'categoryMultiPicker' | 'collectionMultiPicker' | 'categoryTiles' | 'productMultiPicker' | 'serviceMultiPicker'
   | 'metaobjectTypePicker' | 'metafieldKeyPicker'
-  | 'itemList' | 'shareNetworks' | 'formFields'
+  | 'itemList' | 'shareNetworks' | 'formFields' | 'reviewFields'
   /** A short list of tags / vendors as chips (`listSource`), and a live "N products match" line for a section's product rules. */
   | 'valueList' | 'productRulesPreview';
 
@@ -507,6 +508,9 @@ function renderField(field: FieldSchema, settings: Record<string, any>, setRaw: 
 
     case 'shareNetworks':
       return <ShareNetworksField settings={settings} set={set} />;
+
+    case 'reviewFields':
+      return <ReviewFieldsEditor settings={settings} set={set} storeId={storeId} />;
 
     case 'formFields':
       return <FormFieldsEditor settings={settings} set={set} storeId={storeId} />;

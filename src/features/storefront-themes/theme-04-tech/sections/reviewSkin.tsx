@@ -1,9 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- section colours come from the editor */
 import { BadgeCheck } from 'lucide-react';
-import { tt } from '@/utils/tStatic';
 import { techTheme as t } from '../theme.config';
 import { Card, Field, PillButton, SelectInput, TextArea, TextInput } from '../ui/techForm';
-import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, RatingDisplay, StarPicker, SubmitButton } from '../../core/reviews/reviewParts';
+import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, SellerFields, RatingDisplay, StarPicker, SubmitButton } from '../../core/reviews/reviewParts';
 import { basedOnText, replyLabel, reviewDate, reviewerName, verifiedText, type ReviewSkin } from '../../core/reviews/reviewSkin';
 
 /**
@@ -21,17 +20,21 @@ export const techReviewSkin: ReviewSkin = {
       <form onSubmit={f.submit} noValidate className="mx-auto grid w-full max-w-[920px] items-start gap-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Card tone="soft" className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <span style={{ ...mono, fontSize: 11, textTransform: 'uppercase', color: colors?.inkMuted ?? t.colors.inkMuted }}>{tt('reviewLink.rating', 'Your rating')}</span>
+            <span style={{ ...mono, fontSize: 11, textTransform: 'uppercase', color: colors?.inkMuted ?? t.colors.inkMuted }}>{f.ratingLabel}</span>
             <StarPicker value={f.rating} onChange={f.setRating} color={accent} emptyColor={colors?.border ?? t.colors.border} variant="boxes" size={34} radius={8} gap={6} ink={colors?.accentInk ?? t.colors.accentInk} />
           </div>
-          <NameField kit={kit} f={f} />
-          <ContactField kit={kit} f={f} data={data} />
+          {!f.fields && <>
+            <NameField kit={kit} f={f} />
+            <ContactField kit={kit} f={f} data={data} />
+          </>}
         </Card>
         <div className="flex flex-col gap-5">
-          <AboutField kit={kit} f={f} data={data} />
-          <CommentField kit={kit} f={f} data={data} minHeight={130} />
-          <ExtraFields kit={kit} f={f} data={data} />
-          <PhotosField f={f} data={data} muted={t.colors.inkMuted} line={t.colors.border} radius={8} />
+          {f.fields ? <SellerFields kit={kit} f={f} data={data} photo={{ muted: t.colors.inkMuted, line: t.colors.border, radius: 8 }} /> : <>
+            <AboutField kit={kit} f={f} data={data} />
+            <CommentField kit={kit} f={f} data={data} minHeight={130} />
+            <ExtraFields kit={kit} f={f} data={data} />
+            <PhotosField f={f} data={data} muted={t.colors.inkMuted} line={t.colors.border} radius={8} />
+          </>}
           <HoneyPot f={f} />
           <FormError f={f} />
           <SubmitButton kit={kit} f={f} data={data} />

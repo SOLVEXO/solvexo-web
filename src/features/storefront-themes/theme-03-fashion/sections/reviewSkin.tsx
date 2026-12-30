@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- section colours come from the editor */
-import { tt } from '@/utils/tStatic';
 import { fashionTheme as t } from '../theme.config';
 import { Field, PillButton, SelectInput, TextArea, TextInput } from '../ui/primitives';
-import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, RatingDisplay, StarPicker, SubmitButton } from '../../core/reviews/reviewParts';
+import { AboutField, CommentField, ContactField, ExtraFields, FormError, HoneyPot, NameField, PhotosField, PreviewNote, SellerFields, RatingDisplay, StarPicker, SubmitButton } from '../../core/reviews/reviewParts';
 import { basedOnText, replyLabel, reviewDate, reviewerName, verifiedText, type ReviewSkin } from '../../core/reviews/reviewSkin';
 
 /**
@@ -17,17 +16,19 @@ export const maisonReviewSkin: ReviewSkin = {
   Form: ({ f, data, colors, preview }) => (
     <form onSubmit={f.submit} noValidate className="mx-auto flex w-full max-w-[540px] flex-col gap-6">
       <div className="flex flex-col items-center gap-2 rounded-[20px] px-6 py-7 text-center" style={{ background: colors?.bgAlt ?? t.colors.bgAlt }}>
-        <span style={{ ...kicker, color: colors?.inkMuted ?? t.colors.inkMuted }}>{tt('reviewLink.rating', 'Your rating')}</span>
+        <span style={{ ...kicker, color: colors?.inkMuted ?? t.colors.inkMuted }}>{f.ratingLabel}</span>
         <StarPicker value={f.rating} onChange={f.setRating} color={colors?.accent ?? t.colors.accent} size={40} thin gap={6} />
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <NameField kit={kit} f={f} />
-        <ContactField kit={kit} f={f} data={data} />
-      </div>
-      <AboutField kit={kit} f={f} data={data} />
-      <CommentField kit={kit} f={f} data={data} minHeight={140} />
-      <ExtraFields kit={kit} f={f} data={data} />
-      <PhotosField f={f} data={data} muted={t.colors.inkMuted} line={t.colors.border} radius={16} />
+      {f.fields ? <SellerFields kit={kit} f={f} data={data} photo={{ muted: t.colors.inkMuted, line: t.colors.border, radius: 16 }} /> : <>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <NameField kit={kit} f={f} />
+          <ContactField kit={kit} f={f} data={data} />
+        </div>
+        <AboutField kit={kit} f={f} data={data} />
+        <CommentField kit={kit} f={f} data={data} minHeight={140} />
+        <ExtraFields kit={kit} f={f} data={data} />
+        <PhotosField f={f} data={data} muted={t.colors.inkMuted} line={t.colors.border} radius={16} />
+      </>}
       <HoneyPot f={f} />
       <FormError f={f} />
       <SubmitButton kit={kit} f={f} data={data} />
