@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { handleOf } from '@/utils/activeStoreText';
 import { apiGetPublicStoreProducts, type PublicStoreProduct } from '@/api/services/store';
@@ -10,7 +10,7 @@ import { displayMoney } from '../../core/money';
 import { GravityDrawer } from '../ui/GravityDrawer';
 import { gravityCfg } from '../gravitySettings';
 
-/** The search drawer: one underlined field, quick links from the menu, and live results after 300ms of typing. */
+/** The search drawer: one rounded field, quick links from the menu, and live results after 300ms of typing. */
 export function GravitySearchPanel({ open, onClose, suggestions }: { open: boolean; onClose: () => void; suggestions: ResolvedStorefrontNavItem[] }) {
   const { store } = useStorefront();
   const { convert, canConvert, currency } = useCurrencyPreference();
@@ -52,11 +52,29 @@ export function GravitySearchPanel({ open, onClose, suggestions }: { open: boole
   };
 
   const base = String(store.baseCurrency ?? currency);
+  const money = (amount: number, p: PublicStoreProduct) => displayMoney({ currency, convert, canConvert }, amount, base, { productId: p._id, variantId: p.variantId });
+  const row = (p: PublicStoreProduct) => (
+    <li key={p._id}>
+      <Link to={`/product/${handleOf(p)}`} onClick={onClose}>
+        {p.images?.[0] ? <img src={p.images[0]} alt="" loading="lazy" /> : <span className="gx-search-ph" />}
+        <span>
+          <b>{p.name}</b>
+          {typeof p.defaultVariantPrice === 'number' && (
+            <span className="gx-search-price">
+              {money(p.defaultVariantPrice, p)}
+              {typeof p.compareAtPrice === 'number' && p.compareAtPrice > p.defaultVariantPrice && <s>{money(p.compareAtPrice, p)}</s>}
+            </span>
+          )}
+          <span className="gx-search-view">{ts('pg.view_product', 'View product')}</span>
+        </span>
+      </Link>
+    </li>
+  );
   return (
     <GravityDrawer open={open} onClose={onClose} title={ts('nav.search', 'Search')}>
       <form onSubmit={submit} role="search" className="gx-search-form">
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={ts('gv.searchPlaceholder', 'Search for products')} aria-label={ts('nav.search', 'Search')} autoComplete="off" />
-        <button type="submit" aria-label={ts('nav.search', 'Search')}><ArrowUpRight size={22} aria-hidden /></button>
+        <button type="submit" aria-label={ts('nav.search', 'Search')}><Search size={20} aria-hidden /></button>
       </form>
 
       {results === null && gravityCfg.search.keywordsShow && (gravityCfg.search.keywords.length > 0 || suggestions.length > 0) && (
@@ -75,14 +93,7 @@ export function GravitySearchPanel({ open, onClose, suggestions }: { open: boole
         <>
           <p className="gx-search-h">{gravityCfg.search.productsHeading}</p>
           <ul className="gx-search-res">
-            {popular.map(p => (
-              <li key={p._id}>
-                <Link to={`/product/${handleOf(p)}`} onClick={onClose}>
-                  {p.images?.[0] ? <img src={p.images[0]} alt="" loading="lazy" /> : <span style={{ width: 64, height: 86, background: '#f5f5f5' }} />}
-                  <span><b>{p.name}</b><small>{typeof p.defaultVariantPrice === 'number' ? displayMoney({ currency, convert, canConvert }, p.defaultVariantPrice, base, { productId: p._id, variantId: p.variantId }) : ''}</small></span>
-                </Link>
-              </li>
-            ))}
+            {popular.map(row)}
           </ul>
         </>
       )}
@@ -92,14 +103,7 @@ export function GravitySearchPanel({ open, onClose, suggestions }: { open: boole
       {!busy && results && results.length > 0 && (
         <>
           <ul className="gx-search-res">
-            {results.map(p => (
-              <li key={p._id}>
-                <Link to={`/product/${handleOf(p)}`} onClick={onClose}>
-                  {p.images?.[0] ? <img src={p.images[0]} alt="" loading="lazy" /> : <span style={{ width: 64, height: 86, background: '#f5f5f5' }} />}
-                  <span><b>{p.name}</b><small>{typeof p.defaultVariantPrice === 'number' ? displayMoney({ currency, convert, canConvert }, p.defaultVariantPrice, base, { productId: p._id, variantId: p.variantId }) : ''}</small></span>
-                </Link>
-              </li>
-            ))}
+            {results.map(row)}
           </ul>
           <Link to={`/search?q=${encodeURIComponent(query.trim())}`} onClick={onClose} className="gx-search-all" style={{ display: 'inline-block', marginTop: 22, fontSize: 14, color: '#252525', textDecoration: 'underline', textUnderlineOffset: 4 }}>
             {ts('gv.viewAllResults', 'View all results')}

@@ -9,6 +9,7 @@ import { PoweredBySolvexo } from '../../PoweredBySolvexo';
 import { expandCopyright, readFooterOptions, visibleFooterBlocks } from '../../navigation/headerOptions';
 import { hasSocialTarget } from '../../navigation/socialLinks';
 import { gravityCfg } from '../gravitySettings';
+import { FitWordmark } from './FitWordmark';
 import { FooterColumns, FooterNewsletterStrip, SocialRow, type FooterColumnTokens } from './nav/FooterColumns';
 import { PaymentBadges } from './nav/FooterParts';
 import { gravityTheme as t } from '../theme.config';
@@ -96,7 +97,7 @@ export function GravityFooter() {
           </div>
 
         </div>
-        <div className="gx-ft-mark" aria-hidden>{fc.bottomLogo ? <img src={fc.bottomLogo} alt="" style={{ width: '100%', maxWidth: 1600, display: 'block', margin: '0 auto' }} /> : <bdi>{store.name}</bdi>}</div>
+        <div className="gx-ft-mark" aria-hidden>{fc.bottomLogo ? <img src={fc.bottomLogo} alt="" style={{ width: '100%', maxWidth: 1600, display: 'block', margin: '0 auto' }} /> : <FitWordmark text={store.name} />}</div>
       </footer>
       {splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below.length > 0 && <GravitySectionRenderer sections={splitAtBar(theme?.footer?.sections, theme?.footer?.sectionsPosition, 'footer').below} />}
     </>

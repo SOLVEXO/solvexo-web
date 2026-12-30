@@ -5,20 +5,24 @@
 .gv-root .gxst .gxh-head h3 { color: #fff; }
 .gv-root .gxst-view { overflow: hidden; padding-bottom: 8px; }
 .gv-root .gxst-track { display: flex; gap: 17px; align-items: flex-start; transition: transform .8s ease; --gxst-w: calc((1340px - 17px * 3) / 4.2); }
-.gv-root .gxst-card { position: relative; flex: 0 0 var(--gxst-w); min-width: 0; overflow: hidden; display: block; color: #fff; text-decoration: none; background: #3a3a3a; transition: margin-top .8s ease; }
+.gv-root .gxst-card { position: relative; flex: 0 0 var(--gxst-w); min-width: 0; overflow: hidden; display: block; color: #fff; text-decoration: none; background: #3a3a3a; transition: margin-top .4s ease; }
 .gv-root .gxst-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.gv-root .gxst-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, rgba(0,0,0,.6)); pointer-events: none; }
 .gv-root .gxst-card:hover img { transform: scale(1.05); }
-.gv-root .gxst-cap { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 16px 56px 16px 16px; display: flex; flex-direction: column; gap: 6px; background: color-mix(in srgb, #252525 58%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.gv-root .gxst-cap b { font-size: 20px; line-height: 28px; font-weight: 500; text-transform: uppercase; }
-.gv-root .gxst-cap span { font-size: 14px; line-height: 20px; opacity: .85; }
-.gv-root .gxst-cap i { position: absolute; right: 12px; bottom: 14px; width: 34px; height: 34px; border: 1px solid #fff; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: background .3s, color .3s; }
-.gv-root .gxst-card:hover .gxst-cap i { background: #fff; color: #252525; }
-.gv-root .gxst-nav { display: flex; gap: 10px; justify-content: center; margin-top: 28px; }
-.gv-root .gxst-nav button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #fff; background: transparent; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .3s, color .3s; }
-.gv-root .gxst-nav button:hover { background: #fff; color: #252525; }
+.gv-root .gxst-cap { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 24px; display: flex; flex-direction: column; gap: 10px; }
+.gv-root .gxst-cap b { font-size: 30px; line-height: 39px; font-weight: 500; }
+.gv-root .gxst-cap span { font-size: 14px; line-height: 22px; }
+.gv-root .gxst-go { position: absolute; z-index: 2; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: #fff; color: #252525; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0); transition: opacity .8s ease, transform .3s ease; }
+.gv-root .gxst-card:hover .gxst-go, .gv-root .gxst-card:focus-visible .gxst-go { opacity: 1; transform: scale(1); }
+.gv-root .gxst-dots { display: flex; gap: 18px; justify-content: center; margin-top: 34px; }
+.gv-root .gxst-dots button { width: 24px; height: 24px; min-width: 0; min-height: 0; padding: 0; border: 0; background: transparent; color: #fff; cursor: pointer; }
+.gv-root .gxst-dots svg { display: block; transform: rotate(-90deg); }
+.gv-root .gxst-dots .is-ring { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 44; }
+.gv-root .gxst-dots .is-ring.is-run { animation: gxst-ring var(--gxst-dur, 3s) linear forwards; }
+@keyframes gxst-ring { from { stroke-dashoffset: 44; } to { stroke-dashoffset: 0; } }
 @media (max-width: 1199px) { .gv-root .gxst-track { --gxst-w: calc((100vw - 60px - 17px * 2) / 3); } }
 @media (max-width: 899px) { .gv-root .gxst-track { --gxst-w: calc((100vw - 60px - 17px) / 2); } }
-@media (max-width: 640px) { .gv-root .gxst-track { --gxst-w: 80vw; } .gv-root .gxst-card { margin-top: 0 !important; } .gv-root .gxst-cap b { font-size: 16px; } }
+@media (max-width: 640px) { .gv-root .gxst-track { --gxst-w: 80vw; } .gv-root .gxst-card { margin-top: 0 !important; } .gv-root .gxst-cap b { font-size: 20px; line-height: 28px; } .gv-root .gxst-cap { left: 16px; right: 16px; bottom: 16px; } }
 
 /* ---------- Product grids (featured collection, tabs) ---------- */
 .gv-root .gxfc-grid { display: grid; grid-template-columns: repeat(var(--gxfc-cols, 4), minmax(0, 1fr)); gap: 17px; }

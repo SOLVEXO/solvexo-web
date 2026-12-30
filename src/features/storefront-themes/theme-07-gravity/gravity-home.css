@@ -101,10 +101,10 @@
 .gv-root .gxt-badge { position: absolute; top: 10px; padding: 6px 20px; font-size: 12px; text-transform: uppercase; background: color-mix(in srgb, #252525 58%, transparent); color: #fff; -webkit-backdrop-filter: blur(10.4px); backdrop-filter: blur(10.4px); }
 .gv-root .gxt-badge.is-left { left: 10px; } .gv-root .gxt-badge.is-right { right: 10px; }
 .gv-root .gxt-badge.is-light { background: #fff; color: #252525; }
+.gv-root .gxt-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 70%, rgba(0,0,0,.55)); pointer-events: none; }
 .gv-root .gxt-title {
-  position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 16px; color: #fff; font-size: 16px; line-height: 25.6px;
-  background: color-mix(in srgb, #252525 58%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 25px; color: #fff; font-size: 16px; line-height: 26px; font-weight: 500;
+  text-transform: uppercase; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px rgba(0,0,0,.45);
 }
 .gv-root .gxt-foot { display: flex; gap: 0; margin-top: 12px; }
 .gv-root .gxt-add {
@@ -130,15 +130,18 @@
 .gv-root .gxd { overflow: hidden; background: #fff; color: #252525; }
 .gv-root .gxd.is-dark { background: #252525; color: #fff; }
 .gv-root .gxd-in { display: grid; grid-template-columns: minmax(0, 880px) minmax(0, 1fr); gap: 40px; align-items: center; min-height: 632px; }
-.gv-root .gxd-copy h2 { margin: 0 0 14px; font-size: 40px; line-height: 46px; font-weight: 500; text-transform: uppercase; }
+.gv-root .gxd-copy h2 { margin: 0 0 24px; font-size: 60px; line-height: 72px; font-weight: 300; }
 .gv-root .gxd-copy p { margin: 0 0 32px; max-width: 560px; font-size: 16px; line-height: 24px; opacity: .85; }
 .gv-root .gxd-boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 200px)); gap: 17px; margin-bottom: 36px; }
-.gv-root .gxd-box { container-type: inline-size; aspect-ratio: 200 / 234; border: 1px solid currentColor; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
-.gv-root .gxd-num { font-size: 55cqw; line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums; opacity: 1; transition: opacity .35s ease; }
+.gv-root .gxd-box { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; }
+.gv-root .gxd-num { aspect-ratio: 200 / 170; display: flex; align-items: center; justify-content: center; background: #fff; color: #252525; font-size: 55cqw; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; opacity: 1; transition: opacity .35s ease; }
 .gv-root .gxd-num.is-3 { font-size: 38cqw; }
 .gv-root .gxd-num.is-updating { opacity: 0; }
-.gv-root .gxd-lab { font-size: 14px; text-transform: uppercase; opacity: .8; }
-.gv-root .gxd.is-dark .gxh-btn { background: #fff; color: #252525; border-color: #fff; }
+.gv-root .gxd-lab { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 12px 4px; background: rgba(255,255,255,.2); font-size: 16px; text-align: center; }
+.gv-root .gxd:not(.is-dark) .gxd-num { background: #f5f5f5; }
+.gv-root .gxd:not(.is-dark) .gxd-lab { background: rgba(37,37,37,.08); }
+.gv-root .gxd.is-dark .gxh-btn { background: #1d1d1d; color: #fff; border-color: #1d1d1d; }
+.gv-root .gxd.is-dark .gxh-btn:hover { background: #fff; color: #252525; border-color: #fff; }
 .gv-root .gxd:not(.is-dark) .gxh-btn { background: #252525; color: #fff; border-color: #252525; }
 .gv-root .gxd:not(.is-dark) .gxh-btn:hover { background: transparent; color: #252525; }
 .gv-root .gxd-cols { display: flex; gap: 17px; justify-content: center; height: 632px; transform: rotate(15deg); transform-origin: center; overflow: hidden; }
@@ -153,7 +156,7 @@
   .gv-root .gxd-cols { display: none; }
   .gv-root .gxd-copy h2 { font-size: 30px; line-height: 36px; }
 }
-@media (max-width: 640px) { .gv-root .gxd-boxes { gap: 8px; } .gv-root .gxd-lab { font-size: 11px; } }
+@media (max-width: 640px) { .gv-root .gxd-boxes { gap: 8px; } .gv-root .gxd-lab { font-size: 11px; min-height: 40px; } }
 @media (prefers-reduced-motion: reduce) { .gv-root .gxd-track { animation: none; } }
 /* Gravity halves every section's top/bottom spacing on phones */
 @media (max-width: 640px) { .gv-root .gxh-sec { padding-top: calc(var(--gxh-pt, 80px) / 2) !important; padding-bottom: calc(var(--gxh-pb, 80px) / 2) !important; } }

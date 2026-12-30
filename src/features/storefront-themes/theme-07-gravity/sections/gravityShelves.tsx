@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- section settings are seller-authored JSON */
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import type { Block } from '@/api/services/storefrontTypes';
 import { ts } from '@/utils/tStatic';
 import { apiGetPublicStoreProducts } from '@/api/services/store';
@@ -44,6 +44,7 @@ export function GravityStairSlider({ settings, blocks }: { settings: Record<stri
   }).filter(c => c.image || c.title);
   const [start, setStart] = useState(0);
   const [hover, setHover] = useState(false);
+  const touchX = useRef<number | null>(null);
   const perView = 4;
   const max = Math.max(0, cards.length - perView);
   const auto = settings.autoplay !== 'no';
@@ -55,15 +56,27 @@ export function GravityStairSlider({ settings, blocks }: { settings: Record<stri
   }, [auto, hover, delay, max, cards.length]);
   if (cards.length === 0) return null;
   const align = String(settings.headingAlign || 'center');
-  const ratio = ({ square: '1 / 1', landscape: '4 / 3' } as Record<string, string>)[String(settings.ratio)] ?? '3 / 4';
+  const ratio = ({ square: '1 / 1', landscape: '4 / 3' } as Record<string, string>)[String(settings.ratio)] ?? '4 / 5';
+  const current = Math.min(start, max);
   return (
     <section className="gxh-sec gxst" style={{ ['--gxh-pt' as string]: `${num(settings.spacingTop, 72, 0, 300)}px`, ['--gxh-pb' as string]: `${num(settings.spacingBottom, 72, 0, 300)}px`, paddingTop: 'var(--gxh-pt)', paddingBottom: 'var(--gxh-pb)' }} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <div className="gxh-wrap">
         <GxHead heading={text(settings.heading) || 'THIS SEASON // MUST HAVE'} align={align} />
-        <div className="gxst-view">
+        <div
+          className="gxst-view"
+          onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
+          onTouchEnd={e => {
+            const from = touchX.current;
+            touchX.current = null;
+            if (from === null) return;
+            const moved = e.changedTouches[0].clientX - from;
+            const forward = document.documentElement.dir === 'rtl' ? moved > 40 : moved < -40;
+            if (Math.abs(moved) > 40) setStart(Math.min(cards.length - 1, Math.max(0, current + (forward ? 1 : -1))));
+          }}
+        >
           <div className="gxst-track" style={{ transform: `translateX(calc(${-start} * (var(--gxst-w) + 17px)))` }}>
             {cards.map((c, i) => {
-              const step = Math.min(3, Math.max(0, i - start)) * 56;
+              const step = Math.min(4, Math.max(0, i - start)) * 58;
               return (
                 <PreviewBlock key={c.id} blockId={c.id}>
                   {applyBlockStyle(
@@ -72,8 +85,8 @@ export function GravityStairSlider({ settings, blocks }: { settings: Record<stri
                       <span className="gxst-cap">
                         {c.title && <b>{cased('heading', c.title)}</b>}
                         {c.text && <span>{c.text}</span>}
-                        <i><ArrowUpRight size={18} aria-hidden /></i>
                       </span>
+                      <span className="gxst-go" aria-hidden><ArrowUpRight size={24} /></span>
                     </GxLink>,
                     c.style,
                   )}
@@ -83,9 +96,15 @@ export function GravityStairSlider({ settings, blocks }: { settings: Record<stri
           </div>
         </div>
         {cards.length > perView && (
-          <div className="gxst-nav">
-            <button type="button" onClick={() => setStart(s => Math.max(0, s - 1))} aria-label={ts('gv.prev', 'Previous')}><ChevronLeft size={18} aria-hidden /></button>
-            <button type="button" onClick={() => setStart(s => (s >= max ? 0 : s + 1))} aria-label={ts('gv.next', 'Next')}><ChevronRight size={18} aria-hidden /></button>
+          <div className="gxst-dots" style={{ ['--gxst-dur' as string]: `${delay}ms` }}>
+            {Array.from({ length: max + 1 }, (_, i) => (
+              <button key={i} type="button" onClick={() => setStart(i)} aria-label={`${i + 1} / ${max + 1}`} aria-current={i === current}>
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+                  <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+                  {i === current && <circle cx="12" cy="12" r="7" className={`is-ring ${auto && !hover ? 'is-run' : ''}`} />}
+                </svg>
+              </button>
+            ))}
           </div>
         )}
       </div>
