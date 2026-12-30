@@ -30,7 +30,7 @@ describe('CollectReviewsCard', () => {
     api.get.mockResolvedValue(loaded());
     render(<CollectReviewsCard />);
     expect(await screen.findByText('https://amara.solvexo.store/review')).toBeInTheDocument();
-    const wa = screen.getByRole('link', { name: /Send on WhatsApp/ });
+    const wa = screen.getByRole('link', { name: /WhatsApp/ });
     expect(decodeURIComponent(wa.getAttribute('href') ?? '')).toContain('https://amara.solvexo.store/review');
     expect(await screen.findByAltText(/QR code that opens the review form of Amara/)).toBeInTheDocument();
     expect(screen.getByText(/waits for your approval/)).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe('CollectReviewsCard', () => {
     api.get.mockResolvedValue(loaded());
     api.save.mockResolvedValue({ data: { form: form({ extraQuestions: [{ id: 'q1', label: 'How did you find us?', required: true }] }) } });
     render(<CollectReviewsCard />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Customize questions' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Questions' }));
     fireEvent.click(screen.getByRole('button', { name: /Add a question/ }));
     // an empty question is refused before anything is sent
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -79,7 +79,7 @@ describe('CollectReviewsCard', () => {
   it('turning comments off also drops the "required" option', async () => {
     api.get.mockResolvedValue(loaded({ commentRequired: true }));
     render(<CollectReviewsCard />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Customize questions' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Questions' }));
     expect(screen.getByRole('switch', { name: 'The comment is required' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('switch', { name: 'Ask for a comment' }));
     expect(screen.queryByRole('switch', { name: 'The comment is required' })).not.toBeInTheDocument();

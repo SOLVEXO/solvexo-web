@@ -86,8 +86,8 @@ export function ReviewFormSettingsModal({ storeId, initial, onClose, onSaved }: 
         <Row label="Allow photos" hint="Up to 4 photos per review">
           <Toggle checked={f.askPhotos} onChange={v => set('askPhotos', v)} ariaLabel="Allow photos" />
         </Row>
-        <Row label="Let them choose a product" hint="Off = every review is about your store">
-          <Toggle checked={f.askProduct} onChange={v => set('askProduct', v)} ariaLabel="Let them choose a product" />
+        <Row label="Let them choose a product or service" hint="Off = every review is about your store">
+          <Toggle checked={f.askProduct} onChange={v => set('askProduct', v)} ariaLabel="Let them choose a product or service" />
         </Row>
       </div>
 

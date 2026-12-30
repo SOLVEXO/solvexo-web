@@ -74,15 +74,15 @@ export function CollectReviewsCard() {
 
   return (
     <Card padding="md">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <h3 className="m-0 text-[14px] font-semibold text-carbon">Collect reviews with a link</h3>
           <p className="m-0 mt-1 max-w-[560px] text-[12px] leading-[1.5] text-slate">
             Customers review without an account. Every review waits for your approval before it counts.
           </p>
         </div>
         {data && (
-          <label className="flex items-center gap-2 text-[12.5px] text-graphite">
+          <label className="flex shrink-0 items-center gap-2 text-[12.5px] text-graphite">
             <Toggle checked={data.form.enabled} onChange={toggleEnabled} disabled={switching} size="sm" ariaLabel="Accept reviews through the link" />
             {data.form.enabled ? 'On' : 'Off'}
           </label>
@@ -108,47 +108,46 @@ export function CollectReviewsCard() {
       )}
 
       {data && data.page.exists && (
-        <div className="mt-3 flex flex-wrap gap-4">
-          <div className="min-w-0 flex-[1_1_230px]">
-            <div className="flex items-center gap-2 rounded-lg border border-bone bg-cream px-3 py-2">
-              <span className="min-w-0 flex-1 break-all font-mono text-[12px] text-carbon">{url}</span>
-              <CopyIconButton value={url} />
-            </div>
-            {!data.form.enabled && (
-              <p className="m-0 mt-2 text-[12px] text-warning">The link is off: customers who open it see a “closed” message.</p>
-            )}
-            {switchError && <p role="alert" className="m-0 mt-2 text-[12px] text-error">{switchError}</p>}
-            <div className="mt-3 flex flex-wrap gap-2">
-              <a href={reviewWhatsappUrl(url, storeName)} target="_blank" rel="noopener noreferrer" className="no-underline">
-                <Button size="sm" variant="secondary">Send on WhatsApp</Button>
-              </a>
-              <a href={url} target="_blank" rel="noopener noreferrer" className="no-underline">
-                <Button size="sm" variant="outline" icon={<ExternalLink size={13} />}>Open the form</Button>
-              </a>
-              <Button size="sm" variant="outline" onClick={() => setEditing(true)}>Customize questions</Button>
-            </div>
-            {!data.page.published && (
-              <p className="m-0 mt-2 text-[12px] text-warning">Your review page is not published, so the link does not open yet. Publish it under Online Store → Pages.</p>
-            )}
-            <p className="m-0 mt-3 text-[11.5px] text-slate">
-              {data.page.pageId && <Link to={`/store/${storeId}/online-store/pages?page=${data.page.pageId}`} className="font-semibold text-brand-orange">Edit the review page</Link>}
-            </p>
+        <div className="mt-3">
+          <div className="flex items-center gap-2 rounded-lg border border-bone bg-cream px-3 py-2">
+            <span className="min-w-0 flex-1 break-all font-mono text-[12px] text-carbon">{url}</span>
+            <CopyIconButton value={url} />
           </div>
+          {!data.form.enabled && (
+            <p className="m-0 mt-2 text-[12px] text-warning">The link is off: customers who open it see a “closed” message.</p>
+          )}
+          {switchError && <p role="alert" className="m-0 mt-2 text-[12px] text-error">{switchError}</p>}
 
-          <div className="mx-auto flex flex-col items-center gap-2">
+          <div className="mt-3 flex gap-1.5 [&>*]:flex-auto [&_button]:w-full [&_button]:justify-center [&_button]:whitespace-nowrap [&_button]:px-2">
+            <a href={reviewWhatsappUrl(url, storeName)} target="_blank" rel="noopener noreferrer" className="no-underline">
+              <Button size="xs" variant="secondary">WhatsApp</Button>
+            </a>
+            <a href={url} target="_blank" rel="noopener noreferrer" className="no-underline">
+              <Button size="xs" variant="outline" icon={<ExternalLink size={11} />}>Open form</Button>
+            </a>
+            <Button size="xs" variant="outline" onClick={() => setEditing(true)}>Questions</Button>
+          </div>
+          {!data.page.published && (
+            <p className="m-0 mt-2 text-[12px] text-warning">Your review page is not published, so the link does not open yet. Publish it under Online Store → Pages.</p>
+          )}
+
+          <div className="mt-3 flex items-center gap-3">
             {qr ? (
-              <img src={qr} alt={`QR code that opens the review form of ${storeName || 'your store'}`} width={108} height={108} className="rounded-lg border border-bone" />
+              <img src={qr} alt={`QR code that opens the review form of ${storeName || 'your store'}`} width={88} height={88} className="shrink-0 rounded-lg border border-bone" />
             ) : (
-              <div className="flex size-[108px] items-center justify-center rounded-lg border border-dashed border-bone p-2 text-center text-[11.5px] text-slate">Making QR code…</div>
+              <div className="flex size-[88px] shrink-0 items-center justify-center rounded-lg border border-dashed border-bone p-2 text-center text-[11.5px] text-slate">Making QR code…</div>
             )}
-            {qr && (
-              <div className="flex gap-1.5">
-                <a href={qr} download={`${storeSlug}-review-qr.png`} className="no-underline">
-                  <Button size="xs" variant="outline" icon={<Download size={11} />}>Download</Button>
-                </a>
-                <Button size="xs" variant="outline" icon={<Printer size={11} />} onClick={() => printReviewQr(qr, storeName)}>Print</Button>
-              </div>
-            )}
+            <div className="flex min-w-0 flex-col items-start gap-2">
+              {qr && (
+                <div className="flex flex-wrap gap-1.5">
+                  <a href={qr} download={`${storeSlug}-review-qr.png`} className="no-underline">
+                    <Button size="xs" variant="outline" icon={<Download size={11} />}>Download</Button>
+                  </a>
+                  <Button size="xs" variant="outline" icon={<Printer size={11} />} onClick={() => printReviewQr(qr, storeName)}>Print</Button>
+                </div>
+              )}
+              {data.page.pageId && <Link to={`/store/${storeId}/online-store/pages?page=${data.page.pageId}`} className="text-[11.5px] font-semibold text-brand-orange">Edit the review page</Link>}
+            </div>
           </div>
         </div>
       )}

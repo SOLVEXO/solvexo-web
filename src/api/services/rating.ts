@@ -92,13 +92,15 @@ export interface ProductReviewStats {
   ratingBreakdown: Record<'1' | '2' | '3' | '4' | '5', number>;
 }
 
-export type ReviewKind = 'product' | 'store';
+export type ReviewKind = 'product' | 'store' | 'service';
 export type ReviewSource = 'product_page' | 'link' | 'order_link';
 
 export interface StoreReviewEntry {
   reviewId:           string;
   /** A review of one product, or of the whole store (sent through the review link). */
   kind:               ReviewKind;
+  /** Set on a review of a bookable service (sent through the review link). */
+  serviceName?:       string | null;
   source:             ReviewSource;
   /** The seller's own switch: show it in the site's "Customer reviews" section. */
   showOnSite:         boolean;

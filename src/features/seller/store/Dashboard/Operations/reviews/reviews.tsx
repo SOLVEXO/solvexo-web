@@ -204,7 +204,7 @@ export function StoreReviews() {
       render: r => (
         <div className="max-w-[360px]">
           <p className="m-0 mb-0.5 text-[11px] font-medium text-slate truncate">
-            {r.kind === 'store' ? 'About your store' : (productNames.get(r.productId ?? '') ?? 'Product review')}
+            {r.kind === 'store' ? 'About your store' : r.kind === 'service' ? (r.serviceName ?? 'Service review') : (productNames.get(r.productId ?? '') ?? 'Product review')}
           </p>
           {(r.comments ?? []).length > 0 ? (
             <p className="text-[13px] text-charcoal leading-[1.5] line-clamp-2">{r.comments[0].text}</p>
@@ -351,7 +351,7 @@ export function StoreReviews() {
           </Card>
 
           {canManage && (
-            <div className="flex min-w-0 flex-[1.5_1_420px] flex-col [&>*]:flex-1">
+            <div className="flex min-w-0 flex-[1_1_230px] flex-col [&>*]:flex-1">
               <CollectReviewsCard />
             </div>
           )}
