@@ -102,6 +102,10 @@ export interface OrderSummary {
   isPaid:           boolean;
   subtotal:         number;
   shippingFee:      number;
+
+  /** The buyer's tip, part of totalAmount. */
+
+  tipAmount?: number;
   taxAmount:        number;
   totalAmount:      number;
   currency:         string;
@@ -142,6 +146,10 @@ export interface OrderDetail {
   isPaid:          boolean;
   subtotal:        number;
   shippingFee:     number;
+
+  /** The buyer's tip, part of totalAmount. */
+
+  tipAmount?: number;
   taxAmount:       number;
   /** Tax already inside the prices (tax-inclusive store); informational, not added to totalAmount. */
   includedTaxAmount?: number;

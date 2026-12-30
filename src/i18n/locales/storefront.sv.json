@@ -468,7 +468,15 @@
     "varies": "Varierar",
     "viewOrderStatus": "Visa orderstatus",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Postnummer"
+    "zip": "Postnummer",
+    "addTip": "Lägg till dricks",
+    "tipNone": "Ingen dricks",
+    "tipCustom": "Annat belopp",
+    "tipAmount": "Drickssumma",
+    "tipApply": "Lägg till dricks",
+    "tipError": "Det gick inte att lägga till dricks.",
+    "tipSaving": "Uppdaterar totalsumman…",
+    "tip": "Dricks"
   },
   "collection": {
     "notFound": "Kollektionen hittades inte",

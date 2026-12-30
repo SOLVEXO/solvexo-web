@@ -480,7 +480,15 @@
     "varies": "يختلف",
     "viewOrderStatus": "عرض حالة الطلب",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "الرمز البريدي"
+    "zip": "الرمز البريدي",
+    "addTip": "أضف إكرامية",
+    "tipNone": "بدون إكرامية",
+    "tipCustom": "مبلغ آخر",
+    "tipAmount": "مبلغ الإكرامية",
+    "tipApply": "إضافة الإكرامية",
+    "tipError": "تعذرت إضافة الإكرامية.",
+    "tipSaving": "جارٍ تحديث المجموع…",
+    "tip": "إكرامية"
   },
   "collection": {
     "notFound": "المجموعة غير موجودة",

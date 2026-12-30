@@ -471,7 +471,15 @@
     "varies": "Variabile",
     "viewOrderStatus": "Vedi lo stato dell'ordine",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "CAP"
+    "zip": "CAP",
+    "addTip": "Aggiungi una mancia",
+    "tipNone": "Nessuna mancia",
+    "tipCustom": "Altro importo",
+    "tipAmount": "Importo della mancia",
+    "tipApply": "Aggiungi mancia",
+    "tipError": "Impossibile aggiungere la mancia.",
+    "tipSaving": "Aggiornamento del totale…",
+    "tip": "Mancia"
   },
   "collection": {
     "notFound": "Collezione non trovata",

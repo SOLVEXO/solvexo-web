@@ -465,7 +465,15 @@
     "varies": "변동",
     "viewOrderStatus": "주문 상태 보기",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "우편번호"
+    "zip": "우편번호",
+    "addTip": "팁 추가",
+    "tipNone": "팁 없음",
+    "tipCustom": "다른 금액",
+    "tipAmount": "팁 금액",
+    "tipApply": "팁 추가하기",
+    "tipError": "팁을 추가할 수 없습니다.",
+    "tipSaving": "합계를 업데이트하는 중…",
+    "tip": "팁"
   },
   "collection": {
     "notFound": "컬렉션을 찾을 수 없습니다",

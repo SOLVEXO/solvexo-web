@@ -102,6 +102,7 @@ export function OrderView({ order, mode, actions }: { order: OrderDetail; mode: 
             {discounts.map(d => row(d.label, `-${money(d.amount)}`))}
             {row(ts('checkout.shipping', 'Shipping'), money(order.shippingFee))}
             {row(ts('checkout.tax', 'Tax'), money(order.taxAmount))}
+            {(order.tipAmount ?? 0) > 0 && row(ts('checkout.tip', 'Tip'), money(order.tipAmount ?? 0))}
             {(order.includedTaxAmount ?? 0) > 0 && row(ts('checkout.includingTaxes', 'Including taxes'), money(order.includedTaxAmount ?? 0))}
           </dl>
           <div className="my-4" style={{ borderTop: `1px solid ${t.colors.border}` }} />

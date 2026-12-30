@@ -15,6 +15,7 @@ export function roundMoney(amount: number, currency?: string | null): number {
 
 export interface SummaryInput {
   currency: string;
+  tip?: number;
   subtotal: number;
   shipping: number;
   tax: number;
@@ -41,7 +42,7 @@ export interface SummaryRows {
  */
 export function reconcileSummary(s: SummaryInput): SummaryRows {
   const unit = 1 / 10 ** getCurrencyDecimals(s.currency);
-  const expected = s.subtotal + s.shipping + s.tax - s.coupon - s.giftCard - s.storeCredit - (s.autoDiscount ?? 0);
+  const expected = s.subtotal + s.shipping + s.tax - s.coupon - s.giftCard - s.storeCredit - (s.autoDiscount ?? 0) + (s.tip ?? 0);
   const residual = roundMoney(s.total - expected, s.currency);
   if (Math.abs(residual) < unit - 1e-9) return { tax: s.tax, adjustment: 0 };
   if (s.tax > 0 && s.tax + residual >= 0) return { tax: roundMoney(s.tax + residual, s.currency), adjustment: 0 };

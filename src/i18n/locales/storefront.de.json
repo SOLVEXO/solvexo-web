@@ -468,7 +468,15 @@
     "varies": "Variiert",
     "viewOrderStatus": "Bestellstatus anzeigen",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Postleitzahl"
+    "zip": "Postleitzahl",
+    "addTip": "Trinkgeld geben",
+    "tipNone": "Kein Trinkgeld",
+    "tipCustom": "Anderer Betrag",
+    "tipAmount": "Trinkgeldbetrag",
+    "tipApply": "Trinkgeld hinzufügen",
+    "tipError": "Das Trinkgeld konnte nicht hinzugefügt werden.",
+    "tipSaving": "Gesamtsumme wird aktualisiert…",
+    "tip": "Trinkgeld"
   },
   "collection": {
     "notFound": "Kollektion nicht gefunden",

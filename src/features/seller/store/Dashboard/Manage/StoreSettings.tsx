@@ -1,5 +1,6 @@
 import { automaticTimeZoneLabel, inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect } from 'react';
+import { TippingSettings, tippingFromStore, tippingToPayload, type TippingValue } from './TippingSettings';
 import { CheckoutFormSection, type CheckoutFormValue, type CheckoutLabels, type CheckoutFieldDef } from './CheckoutFormSection';
 import { Store, CreditCard, Globe, Lock, Clock, EyeOff, ShieldCheck, MapPin, Languages, Landmark, Boxes, Info, Palette } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
@@ -531,6 +532,7 @@ export function CustomerAccountsTab() {
   const [checkoutLabels, setCheckoutLabels] = useState<CheckoutLabels>({});
   const [checkoutFields, setCheckoutFields] = useState<CheckoutFieldDef[]>([]);
   const [thankYou, setThankYou] = useState('');
+  const [tipping, setTipping] = useState<TippingValue>(() => tippingFromStore(null));
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -541,14 +543,17 @@ export function CustomerAccountsTab() {
     setCheckoutLabels(store.checkoutLabels ?? {});
     setCheckoutFields(store.checkoutFields ?? []);
     setThankYou(store.checkoutThankYou ?? '');
+    setTipping(tippingFromStore(store.tipping));
   }, [store]);
 
   const handleSave = async () => {
     if (!storeId || saving) return;
+    const tips = tippingToPayload(tipping);
+    if (!tips) { setSaveMsg({ ok: false, text: 'Tip options must be percentages between 1 and 100.' }); return; }
     setSaving(true);
     setSaveMsg(null);
     try {
-      await apiUpdateStore({ storeId, customerAccounts, checkoutForm, checkoutLabels, checkoutFields, checkoutThankYou: thankYou });
+      await apiUpdateStore({ storeId, customerAccounts, checkoutForm, checkoutLabels, checkoutFields, checkoutThankYou: thankYou, ...(tippingChanged ? { tipping: tips } : {}) });
       refetch();
       setSaveMsg({ ok: true, text: 'Checkout settings updated successfully.' });
     } catch (err) {
@@ -558,11 +563,13 @@ export function CustomerAccountsTab() {
     }
   };
 
+  const tippingChanged = !!store && JSON.stringify(tipping) !== JSON.stringify(tippingFromStore(store.tipping));
   const isDirty = !!store && (customerAccounts !== (store.customerAccounts === 'required' ? 'required' : 'optional')
     || JSON.stringify(checkoutForm) !== JSON.stringify(store.checkoutForm ?? {})
     || JSON.stringify(checkoutLabels) !== JSON.stringify(store.checkoutLabels ?? {})
     || JSON.stringify(checkoutFields) !== JSON.stringify(store.checkoutFields ?? [])
-    || thankYou !== (store.checkoutThankYou ?? ''));
+    || thankYou !== (store.checkoutThankYou ?? '')
+    || tippingChanged);
 
   if (loading) return null;
 
@@ -571,6 +578,7 @@ export function CustomerAccountsTab() {
       <div className="flex flex-col gap-5">
         {storeId && <CustomerAccountsSection storeId={storeId} mode={customerAccounts} onMode={setCustomerAccounts} />}
         <CheckoutFormSection value={checkoutForm} onChange={setCheckoutForm} labels={checkoutLabels} onLabels={setCheckoutLabels} fields={checkoutFields} onFields={setCheckoutFields} thankYou={thankYou} onThankYou={setThankYou} />
+        <TippingSettings value={tipping} onChange={setTipping} />
       </div>
 
       <SaveBar isDirty={isDirty} saving={saving} onSave={handleSave} saveMsg={saveMsg} />

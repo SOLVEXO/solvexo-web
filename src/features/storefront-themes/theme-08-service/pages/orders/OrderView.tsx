@@ -122,6 +122,7 @@ export function OrderView({ order, mode, actions }: { order: OrderDetail; mode: 
             {discounts.map(d => row(d.label, `-${money(d.amount)}`))}
             {row(ts('checkout.shipping', 'Shipping'), money(order.shippingFee))}
             {row(ts('checkout.tax', 'Tax'), money(order.taxAmount))}
+            {(order.tipAmount ?? 0) > 0 && row(ts('checkout.tip', 'Tip'), money(order.tipAmount ?? 0))}
             {(order.includedTaxAmount ?? 0) > 0 && row(ts('checkout.includingTaxes', 'Including taxes'), money(order.includedTaxAmount ?? 0))}
           </dl>
           <div className="mt-4 flex items-baseline justify-between gap-4 px-5 py-4" style={{ background: t.colors.highlight, color: t.colors.highlightInk, borderRadius: 'var(--sv-r-md)' }}>

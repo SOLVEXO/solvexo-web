@@ -39,7 +39,7 @@ export const DEFAULT_DOCUMENT_SETTINGS: OrderDocumentSettings = {
 };
 
 export interface DocumentTotals {
-  currency: string; subtotal: number; discount: number; shipping: number | null; tax: number; includedTax: number;
+  currency: string; subtotal: number; discount: number; shipping: number | null; tax: number; includedTax: number; tip?: number;
   total: number; giftCard: number; storeCredit: number; payable: number; couponCode: string | null;
 }
 
@@ -262,6 +262,7 @@ function totalsHtml(o: DocumentOrder): string {
   if (t.discount > 0) parts.push(row(t.couponCode ? `Discount (${t.couponCode})` : 'Discount', `- ${money(t.discount, t.currency)}`));
   if (t.shipping !== null) parts.push(row(o.isPickup ? 'Pickup' : 'Shipping', t.shipping > 0 ? money(t.shipping, t.currency) : 'Free'));
   if (t.tax > 0) parts.push(row('Tax', money(t.tax, t.currency)));
+  if ((t.tip ?? 0) > 0) parts.push(row('Tip', money(t.tip ?? 0, t.currency)));
   parts.push(row('Total', money(t.total, t.currency), 'grand'));
   if (t.includedTax > 0) parts.push(row('Includes tax', money(t.includedTax, t.currency), 'soft'));
   if (t.giftCard > 0) parts.push(row('Paid with gift card', `- ${money(t.giftCard, t.currency)}`));

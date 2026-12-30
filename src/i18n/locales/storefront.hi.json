@@ -468,7 +468,15 @@
     "varies": "अलग-अलग",
     "viewOrderStatus": "ऑर्डर स्थिति देखें",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "पिन कोड"
+    "zip": "पिन कोड",
+    "addTip": "टिप जोड़ें",
+    "tipNone": "कोई टिप नहीं",
+    "tipCustom": "अन्य राशि",
+    "tipAmount": "टिप की राशि",
+    "tipApply": "टिप जोड़ें",
+    "tipError": "टिप नहीं जोड़ी जा सकी।",
+    "tipSaving": "आपका कुल अपडेट हो रहा है…",
+    "tip": "टिप"
   },
   "collection": {
     "notFound": "कलेक्शन नहीं मिला",

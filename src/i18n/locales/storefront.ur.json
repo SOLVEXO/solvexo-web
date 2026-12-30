@@ -502,7 +502,15 @@
     "varies": "مختلف",
     "viewOrderStatus": "آرڈر کی صورتحال دیکھیں",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "زپ کوڈ"
+    "zip": "زپ کوڈ",
+    "addTip": "ٹِپ دیں",
+    "tipNone": "کوئی ٹِپ نہیں",
+    "tipCustom": "دوسری رقم",
+    "tipAmount": "ٹِپ کی رقم",
+    "tipApply": "ٹِپ شامل کریں",
+    "tipError": "ٹِپ شامل نہیں ہو سکی۔",
+    "tipSaving": "کل رقم اپ ڈیٹ ہو رہی ہے…",
+    "tip": "ٹِپ"
   },
   "collection": {
     "notFound": "کلیکشن نہیں ملی",

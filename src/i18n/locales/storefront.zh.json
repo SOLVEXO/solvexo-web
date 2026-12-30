@@ -465,7 +465,15 @@
     "varies": "视情况而定",
     "viewOrderStatus": "查看订单状态",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "邮政编码"
+    "zip": "邮政编码",
+    "addTip": "添加小费",
+    "tipNone": "不给小费",
+    "tipCustom": "其他金额",
+    "tipAmount": "小费金额",
+    "tipApply": "添加小费",
+    "tipError": "无法添加小费。",
+    "tipSaving": "正在更新总额…",
+    "tip": "小费"
   },
   "collection": {
     "notFound": "未找到系列",

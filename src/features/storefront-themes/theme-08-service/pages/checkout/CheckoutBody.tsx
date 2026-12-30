@@ -22,6 +22,8 @@ import { DiscountPanel } from './DiscountPanel';
 import { OrderNoteField } from './OrderNoteField';
 import { BillingAddressField } from './BillingAddressField';
 import { useBillingAddress } from '../../../core/checkout/useBillingAddress';
+import { TipField } from './TipField';
+import { useTip } from '../../../core/checkout/useTip';
 import { CustomFieldsBlock } from './CustomFieldsBlock';
 import { OrderSummary, type SummaryLine } from './OrderSummary';
 import { checkoutPreorderNotes } from '../../../core/merchandising/purchaseNotes';
@@ -75,6 +77,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
   });
   const { checkout, summary, setCheckout } = creation;
   const billing = useBillingAddress(checkout);
+  const tip = useTip(checkout, setCheckout);
 
   const credit = useStoreCredit({ storeId, checkout, setCheckout, loggedIn: loggedIn && !guest });
   // Nothing left to pay: store credit covers it, or the order is free (free download, 100% discount). The server decides which endpoint places it.
@@ -150,7 +153,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
   const shippingFee = checkout?.shippingFee ?? 0;
   const total = checkout ? checkout.totalAmount : subtotal;
   const rows = checkout
-    ? reconcileSummary({ currency, subtotal, shipping: isDigital ? 0 : shippingFee, tax: checkout.taxAmount ?? 0, coupon, giftCard, storeCredit, autoDiscount, total })
+    ? reconcileSummary({ currency, subtotal, shipping: isDigital ? 0 : shippingFee, tax: checkout.taxAmount ?? 0, coupon, giftCard, storeCredit, autoDiscount, tip: checkout.tipAmount ?? 0, total })
     : { tax: 0, adjustment: 0 };
   const shippingText = isDigital ? null : checkout ? (shippingFee === 0 ? ts('checkout.free', 'Free') : moneyText(shippingFee, currency)) : ts('checkout.calculatedNext', 'Calculated next');
 
@@ -197,12 +200,13 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
           {!isDigital && <AddressStep step={addressStep} book={book} pickup={!!ship.pickupSelected} />}
           {!isDigital && <ShippingStep step={shippingStep} ship={ship} priceText={priceText} dutiesNotice={!!summary?.internationalDutiesNotice} addressReady={addressOk} />}
           {checkout && <Card><BillingAddressField billing={billing} sameLabel={!isDigital && !ship.pickupSelected} /></Card>}
+          {tip.show && <Card><TipField tip={tip} money={n => moneyText(n, currency)} /></Card>}
           {checkout && cf.show('orderNote') && <Card><OrderNoteField key={checkout._id} checkoutId={checkout._id} initial={checkout.customerNote} /></Card>}
 
           {checkout && cf.fields.length > 0 && <Card><CustomFieldsBlock key={checkout._id + 'cf'} checkoutId={checkout._id} fields={cf.fields} initial={checkout.customFields} /></Card>}
           <PaymentStep
             step={paymentStep} storeName={storeName} currency={currency} total={total} checkoutId={checkout?._id ?? null}
-            waitingFor={waitingFor ?? (checkout ? billing.blocker : null)} creating={creation.creating} createError={creation.error} restart={creation.restart}
+            waitingFor={waitingFor ?? (checkout ? billing.blocker ?? tip.blocker : null)} creating={creation.creating} createError={creation.error} restart={creation.restart}
             creditCoversAll={creditCoversAll} credit={credit} creditPlacing={creditPlacing} onPlaceWithCredit={placeWithCredit}
             pay={pay} emailOffers={emailOffers} setEmailOffers={setEmailOffers}
           />
@@ -219,7 +223,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
           <OrderSummary
             currency={currency} lines={lines} itemCount={itemCount} storeName={storeName} subtotal={subtotal} shippingText={shippingText}
             tax={rows.tax} includedTax={summary?.includedTaxAmount ?? 0} coupon={coupon} giftCard={giftCard} storeCredit={storeCredit}
-            autoDiscount={autoDiscount} adjustment={rows.adjustment} total={total} estimate={!checkout}
+            autoDiscount={autoDiscount} tip={checkout?.tipAmount ?? 0} adjustment={rows.adjustment} total={total} estimate={!checkout}
           >
             {checkout && cf.show('discountBox') ? <DiscountPanel checkout={checkout} discounts={discounts} credit={credit} currency={currency} storeCreditShown={storeCredit} /> : null}
           </OrderSummary>

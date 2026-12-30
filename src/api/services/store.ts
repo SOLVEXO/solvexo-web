@@ -185,6 +185,8 @@ export interface UpdateStorePayload {
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   /** Only approved wholesale (B2B) buyers may buy (wholesale-only store). */
   wholesaleOnly?: boolean;
+  /** Tip options at checkout; absent or null = the store takes no tips. */
+  tipping?: { enabled: boolean; presets: number[] } | null;
   dashboardMetrics?: string[] | null;
   reviewModerationEnabled?: boolean;
   lowStockThreshold?: number;
@@ -298,6 +300,8 @@ export interface StoreData {
 
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   wholesaleOnly?: boolean;
+  /** Tip options at checkout; absent or null = the store takes no tips. */
+  tipping?: { enabled: boolean; presets: number[] } | null;
   /** Real Shopify-equivalent "customize your dashboard metrics" — which
    *  metric cards the seller's own Store Dashboard shows, and in what
    *  order. `null` (every pre-existing store) means "show the default 4"
@@ -736,6 +740,8 @@ export interface PublicStoreData {
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   /** Only approved wholesale (B2B) buyers may buy; everyone else sees no prices or buy buttons. */
   wholesaleOnly?: boolean;
+  /** Tip options at checkout; absent or null = the store takes no tips. */
+  tipping?: { enabled: boolean; presets: number[] } | null;
   /** The store's primary custom domain (null when the free address is primary). */
   primaryDomain: string | null;
   /** Host every other domain redirects to (null = no redirect configured). */

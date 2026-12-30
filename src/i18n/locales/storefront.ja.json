@@ -465,7 +465,15 @@
     "varies": "変動",
     "viewOrderStatus": "注文状況を見る",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "郵便番号"
+    "zip": "郵便番号",
+    "addTip": "チップを追加",
+    "tipNone": "チップなし",
+    "tipCustom": "その他の金額",
+    "tipAmount": "チップの金額",
+    "tipApply": "チップを追加する",
+    "tipError": "チップを追加できませんでした。",
+    "tipSaving": "合計を更新しています…",
+    "tip": "チップ"
   },
   "collection": {
     "notFound": "コレクションが見つかりません",

@@ -471,7 +471,15 @@
     "varies": "Varia",
     "viewOrderStatus": "Ver status do pedido",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "CEP"
+    "zip": "CEP",
+    "addTip": "Adicionar gorjeta",
+    "tipNone": "Sem gorjeta",
+    "tipCustom": "Outro valor",
+    "tipAmount": "Valor da gorjeta",
+    "tipApply": "Adicionar gorjeta",
+    "tipError": "Não foi possível adicionar a gorjeta.",
+    "tipSaving": "Atualizando o total…",
+    "tip": "Gorjeta"
   },
   "collection": {
     "notFound": "Coleção não encontrada",

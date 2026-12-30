@@ -43,6 +43,9 @@ export interface Checkout {
   /** The buyer's note to the seller (Shopify cart note). */
   customerNote?:     string;
   billingAddress?:   BillingAddress | null;
+  /** Part of totalAmount; percent is set when one of the store's options was picked. */
+  tipAmount?:        number;
+  tipPercent?:       number | null;
   customFields?:     Record<string, string>;
   userId:            string;
   addressId:         string;
@@ -308,6 +311,10 @@ export function apiSetCheckoutNote(checkoutId: string, note: string) {
 export interface BillingAddress {
   recipientName: string; phoneNumber: string; addressLine1: string; addressLine2: string | null;
   city: string; state: string; zipCode: string; country: string;
+}
+
+export function apiSetCheckoutTip(checkoutId: string, tip: { percent: number } | { amount: number }) {
+  return client.post<never, { success: boolean; data: { tipAmount: number; tipPercent: number | null; totalAmount: number } }>(ENDPOINTS.CHECKOUT.TIP, { checkoutId, ...tip });
 }
 
 /** A billing address that differs from the delivery one; `null` = same as delivery. */

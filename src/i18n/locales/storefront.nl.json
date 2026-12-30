@@ -468,7 +468,15 @@
     "varies": "Varieert",
     "viewOrderStatus": "Bestelstatus bekijken",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Postcode"
+    "zip": "Postcode",
+    "addTip": "Fooi toevoegen",
+    "tipNone": "Geen fooi",
+    "tipCustom": "Ander bedrag",
+    "tipAmount": "Fooibedrag",
+    "tipApply": "Fooi toevoegen",
+    "tipError": "De fooi kon niet worden toegevoegd.",
+    "tipSaving": "Totaal wordt bijgewerkt…",
+    "tip": "Fooi"
   },
   "collection": {
     "notFound": "Collectie niet gevonden",

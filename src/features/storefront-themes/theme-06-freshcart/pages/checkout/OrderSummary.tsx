@@ -21,6 +21,7 @@ interface Props {
   storeCredit: number;
   /** Automatic (no-code) discount; `subtotal` is the price before it. */
   autoDiscount: number;
+  tip: number;
   adjustment: number;
   total: number;
   /** Before the checkout exists the figures are a cart estimate. */
@@ -38,7 +39,7 @@ function Row({ label, value, tone }: { label: string; value: string; tone?: 'goo
 }
 
 /** Sticky on desktop, collapsible on mobile. Every amount is already in `currency`. */
-export function OrderSummary({ currency, lines, itemCount, storeName, subtotal, shippingText, tax, includedTax, coupon, giftCard, storeCredit, autoDiscount, adjustment, total, estimate, children }: Props) {
+export function OrderSummary({ currency, lines, itemCount, storeName, subtotal, shippingText, tax, includedTax, coupon, giftCard, storeCredit, autoDiscount, tip, adjustment, total, estimate, children }: Props) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
   const m = (n: number) => moneyText(n, currency);
@@ -71,6 +72,7 @@ export function OrderSummary({ currency, lines, itemCount, storeName, subtotal, 
         <dl className="m-0 mt-5 flex flex-col gap-2.5 text-sm">
           <Row label={ts('checkout.subtotalItems', 'Subtotal ({{count}} items)', { count: itemCount })} value={m(subtotal)} />
           {autoDiscount > 0 && <Row label={ts('checkout.automaticDiscount', 'Automatic discount')} value={`-${m(autoDiscount)}`} tone="good" />}
+          {tip > 0 && <Row label={ts('checkout.tip', 'Tip')} value={m(tip)} />}
           {coupon > 0 && <Row label={ts('checkout.discountCode', 'Discount code')} value={`-${m(coupon)}`} tone="good" />}
           {giftCard > 0 && <Row label={ts('checkout.giftCard', 'Gift card')} value={`-${m(giftCard)}`} tone="good" />}
           {storeCredit > 0 && <Row label={ts('checkout.storeCredit', 'Store credit')} value={`-${m(storeCredit)}`} tone="good" />}

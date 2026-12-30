@@ -471,7 +471,15 @@
     "varies": "Variable",
     "viewOrderStatus": "Voir le suivi de la commande",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Code postal"
+    "zip": "Code postal",
+    "addTip": "Ajouter un pourboire",
+    "tipNone": "Sans pourboire",
+    "tipCustom": "Autre montant",
+    "tipAmount": "Montant du pourboire",
+    "tipApply": "Ajouter le pourboire",
+    "tipError": "Impossible d’ajouter le pourboire.",
+    "tipSaving": "Mise à jour du total…",
+    "tip": "Pourboire"
   },
   "collection": {
     "notFound": "Collection introuvable",

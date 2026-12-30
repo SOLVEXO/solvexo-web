@@ -535,6 +535,11 @@ export function StoreOrderDetail() {
                       <span>Tax</span><span>{money(detail.totals.tax)}</span>
                     </div>
                   )}
+                  {(detail.totals.tip ?? 0) > 0 && (
+                    <div className="flex items-center justify-between text-[12px] text-slate">
+                      <span>Tip</span><span>{money(detail.totals.tip ?? 0)}</span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between pt-1.5 mt-0.5 border-t border-bone">
                     <span className="text-[12.5px] font-semibold text-charcoal">Total</span>
                     <span className="text-[14px] font-bold text-charcoal">{money(detail.totals.total)} <span className="text-[11px] font-medium text-slate">{orderCurrency}</span></span>

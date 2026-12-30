@@ -474,7 +474,15 @@
     "varies": "Różne",
     "viewOrderStatus": "Zobacz status zamówienia",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Kod pocztowy"
+    "zip": "Kod pocztowy",
+    "addTip": "Dodaj napiwek",
+    "tipNone": "Bez napiwku",
+    "tipCustom": "Inna kwota",
+    "tipAmount": "Kwota napiwku",
+    "tipApply": "Dodaj napiwek",
+    "tipError": "Nie udało się dodać napiwku.",
+    "tipSaving": "Aktualizowanie sumy…",
+    "tip": "Napiwek"
   },
   "collection": {
     "notFound": "Nie znaleziono kolekcji",

@@ -468,7 +468,15 @@
     "varies": "متغیر",
     "viewOrderStatus": "مشاهده وضعیت سفارش",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "کد پستی"
+    "zip": "کد پستی",
+    "addTip": "افزودن انعام",
+    "tipNone": "بدون انعام",
+    "tipCustom": "مبلغ دیگر",
+    "tipAmount": "مبلغ انعام",
+    "tipApply": "افزودن انعام",
+    "tipError": "افزودن انعام ممکن نشد.",
+    "tipSaving": "در حال به‌روزرسانی مبلغ کل…",
+    "tip": "انعام"
   },
   "collection": {
     "notFound": "مجموعه یافت نشد",

@@ -465,7 +465,15 @@
     "varies": "Bervariasi",
     "viewOrderStatus": "Lihat status pesanan",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Kode pos"
+    "zip": "Kode pos",
+    "addTip": "Tambahkan tip",
+    "tipNone": "Tanpa tip",
+    "tipCustom": "Jumlah lain",
+    "tipAmount": "Jumlah tip",
+    "tipApply": "Tambahkan tip",
+    "tipError": "Tip tidak dapat ditambahkan.",
+    "tipSaving": "Memperbarui total…",
+    "tip": "Tip"
   },
   "collection": {
     "notFound": "Koleksi tidak ditemukan",

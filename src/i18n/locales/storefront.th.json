@@ -465,7 +465,15 @@
     "varies": "แตกต่างกันไป",
     "viewOrderStatus": "ดูสถานะคำสั่งซื้อ",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "รหัสไปรษณีย์"
+    "zip": "รหัสไปรษณีย์",
+    "addTip": "เพิ่มทิป",
+    "tipNone": "ไม่ให้ทิป",
+    "tipCustom": "จำนวนอื่น",
+    "tipAmount": "จำนวนทิป",
+    "tipApply": "เพิ่มทิป",
+    "tipError": "ไม่สามารถเพิ่มทิปได้",
+    "tipSaving": "กำลังอัปเดตยอดรวม…",
+    "tip": "ทิป"
   },
   "collection": {
     "notFound": "ไม่พบคอลเลกชัน",

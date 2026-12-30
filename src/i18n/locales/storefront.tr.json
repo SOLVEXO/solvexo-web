@@ -468,7 +468,15 @@
     "varies": "Değişir",
     "viewOrderStatus": "Sipariş durumunu görüntüle",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Posta kodu"
+    "zip": "Posta kodu",
+    "addTip": "Bahşiş ekle",
+    "tipNone": "Bahşiş yok",
+    "tipCustom": "Başka tutar",
+    "tipAmount": "Bahşiş tutarı",
+    "tipApply": "Bahşiş ekle",
+    "tipError": "Bahşiş eklenemedi.",
+    "tipSaving": "Toplam güncelleniyor…",
+    "tip": "Bahşiş"
   },
   "collection": {
     "notFound": "Koleksiyon bulunamadı",

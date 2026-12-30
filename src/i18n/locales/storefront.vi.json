@@ -465,7 +465,15 @@
     "varies": "Thay đổi",
     "viewOrderStatus": "Xem trạng thái đơn hàng",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Mã bưu chính"
+    "zip": "Mã bưu chính",
+    "addTip": "Thêm tiền boa",
+    "tipNone": "Không boa",
+    "tipCustom": "Số tiền khác",
+    "tipAmount": "Số tiền boa",
+    "tipApply": "Thêm tiền boa",
+    "tipError": "Không thể thêm tiền boa.",
+    "tipSaving": "Đang cập nhật tổng tiền…",
+    "tip": "Tiền boa"
   },
   "collection": {
     "notFound": "Không tìm thấy bộ sưu tập",

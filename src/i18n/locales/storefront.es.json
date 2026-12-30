@@ -471,7 +471,15 @@
     "varies": "Variable",
     "viewOrderStatus": "Ver el estado del pedido",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Código postal"
+    "zip": "Código postal",
+    "addTip": "Añadir propina",
+    "tipNone": "Sin propina",
+    "tipCustom": "Otro importe",
+    "tipAmount": "Importe de la propina",
+    "tipApply": "Añadir propina",
+    "tipError": "No se pudo añadir la propina.",
+    "tipSaving": "Actualizando el total…",
+    "tip": "Propina"
   },
   "collection": {
     "notFound": "Colección no encontrada",
