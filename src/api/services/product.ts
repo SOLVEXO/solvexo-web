@@ -945,6 +945,8 @@ export interface SellerOrderDetailItem {
   refundedAmount: number;
   /** none | requested | approved | received | refunded | exchanged | rejected | closed (older approved+refunded lines read as refunded). */
   returnStatus: string;
+  /** Units being sent back; null = the whole line. */
+  returnQuantity?: number | null;
   returnReason: string | null;
   returnRejectReason?: string | null;
   returnApprovedAt?: string | null;
@@ -1051,6 +1053,8 @@ export interface SellerOrderDetail {
   isPaid:          boolean;
   paidAt:          string | null;
   shippingAddress: SellerOrderDetailShippingAddress | null;
+  /** Only when the buyer gave one that differs from the delivery address. */
+  billingAddress?: (SellerOrderDetailShippingAddress & { country?: string }) | null;
   /** 'pickup' orders have no shippingAddress; the pickup point is in `pickupLocation`. */
   fulfillmentMethod?: 'ship' | 'pickup';
   localDelivery?: boolean;
@@ -1071,7 +1075,7 @@ export interface SellerOrderDetail {
   /** Print-ready money lines (server computed; this store's part of the order). */
   /** Missing on an older API. */
   refund?:         { refunded: number; remaining: number; status: 'none' | 'partially_refunded' | 'refunded'; goodsRefunded: boolean };
-  totals?:         { currency: string; subtotal: number; discount: number; shipping: number | null; tax: number; includedTax: number; total: number; giftCard: number; storeCredit: number; payable: number; couponCode: string | null };
+  totals?:         { currency: string; subtotal: number; discount: number; shipping: number | null; tax: number; includedTax: number; tip?: number; total: number; giftCard: number; storeCredit: number; payable: number; couponCode: string | null };
   /** Seller-defined manual payment method name the buyer picked, if any. */
   paymentMethodName?: string | null;
 }

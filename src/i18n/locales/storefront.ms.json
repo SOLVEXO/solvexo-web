@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Log keluar daripada semua peranti",
+    "logoutAllConfirm": "Tekan sekali lagi untuk log keluar di semua tempat",
     "addresses": "Alamat",
     "confirmNewPassword": "Sahkan kata laluan baharu",
     "currentPassword": "Kata laluan semasa",
@@ -295,6 +297,14 @@
     "notFoundHint": "Kategori ini mungkin telah dialih keluar atau dinamakan semula."
   },
   "checkout": {
+    "billingAddress": "Alamat bil",
+    "billingSame": "Sama seperti alamat penghantaran",
+    "billingNone": "Tiada alamat bil",
+    "billingDifferent": "Gunakan alamat bil lain",
+    "saveBilling": "Simpan alamat bil",
+    "billingSaved": "Alamat bil disimpan",
+    "billingError": "Alamat bil tidak dapat disimpan.",
+    "saveBillingFirst": "Simpan alamat bil anda untuk teruskan ke pembayaran.",
     "accentWord": "pembayaran",
     "addAddress": "Tambah alamat baharu",
     "address": "Alamat",
@@ -455,7 +465,15 @@
     "varies": "Berbeza-beza",
     "viewOrderStatus": "Lihat status pesanan",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Poskod"
+    "zip": "Poskod",
+    "addTip": "Tambah tip",
+    "tipNone": "Tiada tip",
+    "tipCustom": "Jumlah lain",
+    "tipAmount": "Jumlah tip",
+    "tipApply": "Tambah tip",
+    "tipError": "Tip tidak dapat ditambah.",
+    "tipSaving": "Mengemas kini jumlah…",
+    "tip": "Tip"
   },
   "collection": {
     "notFound": "Koleksi tidak ditemui",
@@ -1006,6 +1024,7 @@
     "noContent": "Halaman ini belum mempunyai kandungan."
   },
   "pg": {
+    "skip_to_content": "Langkau ke kandungan",
     "add": "Tambah",
     "add_photos": "Tambah foto",
     "add_to_bag": "Tambah ke troli",
@@ -1624,7 +1643,48 @@
     "your_coupon_was_removed_with_the_gift": "Kupon anda telah dialih keluar bersama kad hadiah - gunakan semula jika anda masih mahu menggunakannya.",
     "your_gift_card_was_removed_with_the": "Kad hadiah anda telah dialih keluar bersama kupon - gunakan semula jika anda masih mahu menggunakannya.",
     "your_profile_is_not_available": "Profil anda tidak tersedia.",
-    "your_review": "Ulasan anda"
+    "your_review": "Ulasan anda",
+    "your_rewards": "Ganjaran anda",
+    "apply_reward_name": "Guna {{name}}",
+    "use_points_for_name": "Guna {{points}} mata: {{name}}",
+    "copy_failed": "Salin pautan secara manual.",
+    "friend_gets_percent": "Rakan anda mendapat diskaun {{value}}% untuk pesanan pertama.",
+    "friend_gets_amount": "Rakan anda mendapat diskaun {{value}} untuk pesanan pertama.",
+    "refer_a_friend": "Ajak rakan",
+    "you_get_points": "Anda mendapat {{points}} mata selepas pesanan pertamanya selesai.",
+    "your_referral_link": "Pautan rujukan anda",
+    "copied": "Disalin",
+    "get_my_link": "Dapatkan pautan saya",
+    "friends_joined": "Rakan yang menyertai: {{total}}",
+    "referral_sign_up": "Seorang rakan menghantar anda ke sini. Cipta akaun untuk mendapat ganjaran alu-aluan.",
+    "referral_reward_ready": "Ganjaran alu-aluan anda sudah sedia. Gunakannya semasa pembayaran.",
+    "plus_points": "+{{points}} mata",
+    "earn_shop": "Buat pesanan",
+    "points_per_unit": "{{points}} mata bagi setiap 1 dibelanjakan",
+    "earn_signup": "Cipta akaun",
+    "earn_review": "Ulas produk yang anda beli",
+    "earn_birthday": "Raikan hari lahir anda",
+    "rewards": "Ganjaran",
+    "view_my_rewards": "Lihat ganjaran saya",
+    "sign_in_to_earn": "Log masuk untuk mula mengumpul",
+    "follow_us": "Ikuti kami",
+    "points_received": "Mata diterima",
+    "points_to_use": "Mata untuk digunakan",
+    "ways_to_earn": "Cara mengumpul",
+    "vip_levels": "Tahap VIP",
+    "tier_multiplier": "{{times}}x mata untuk pesanan",
+    "tier_bonus": "{{points}} mata bonus apabila mencapainya",
+    "your_level": "Tahap anda",
+    "tier_from": "Dari {{points}} mata",
+    "your_birthday_is": "Hari lahir anda: {{date}}",
+    "birthday_month": "Bulan lahir",
+    "month": "Bulan",
+    "birthday_day": "Hari lahir",
+    "day": "Hari",
+    "change_birthday": "Tukar",
+    "save_birthday": "Simpan hari lahir",
+    "birthday_rule": "Simpan sekurang-kurangnya 30 hari sebelum hari lahir untuk mendapat mata tahun ini.",
+    "reward_added_to_store_credit": "{{name}} telah ditambah ke kredit kedai anda dan digunakan semasa pembayaran."
   },
   "product": {
     "addToCart": "Tambah ke troli",
@@ -1763,7 +1823,9 @@
       "received": "Diterima",
       "refunded": "Dikembalikan wang",
       "requested": "Dimohon"
-    }
+    },
+    "howMany": "Kuantiti untuk dipulangkan",
+    "partOf": "Memulangkan {{qty}} daripada {{total}}"
   },
   "reviewLink": {
     "about": "Ulasan anda tentang apa?",

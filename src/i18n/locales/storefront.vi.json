@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Đăng xuất khỏi mọi thiết bị",
+    "logoutAllConfirm": "Nhấn lần nữa để đăng xuất ở mọi nơi",
     "addresses": "Địa chỉ",
     "confirmNewPassword": "Xác nhận mật khẩu mới",
     "currentPassword": "Mật khẩu hiện tại",
@@ -295,6 +297,14 @@
     "notFoundHint": "Danh mục này có thể đã bị xóa hoặc đổi tên."
   },
   "checkout": {
+    "billingAddress": "Địa chỉ thanh toán",
+    "billingSame": "Giống địa chỉ giao hàng",
+    "billingNone": "Không có địa chỉ thanh toán",
+    "billingDifferent": "Dùng địa chỉ thanh toán khác",
+    "saveBilling": "Lưu địa chỉ thanh toán",
+    "billingSaved": "Đã lưu địa chỉ thanh toán",
+    "billingError": "Không thể lưu địa chỉ thanh toán.",
+    "saveBillingFirst": "Lưu địa chỉ thanh toán để tiếp tục.",
     "accentWord": "thanh toán",
     "addAddress": "Thêm địa chỉ mới",
     "address": "Địa chỉ",
@@ -455,7 +465,15 @@
     "varies": "Thay đổi",
     "viewOrderStatus": "Xem trạng thái đơn hàng",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Mã bưu chính"
+    "zip": "Mã bưu chính",
+    "addTip": "Thêm tiền boa",
+    "tipNone": "Không boa",
+    "tipCustom": "Số tiền khác",
+    "tipAmount": "Số tiền boa",
+    "tipApply": "Thêm tiền boa",
+    "tipError": "Không thể thêm tiền boa.",
+    "tipSaving": "Đang cập nhật tổng tiền…",
+    "tip": "Tiền boa"
   },
   "collection": {
     "notFound": "Không tìm thấy bộ sưu tập",
@@ -1006,6 +1024,7 @@
     "noContent": "Trang này chưa có nội dung."
   },
   "pg": {
+    "skip_to_content": "Chuyển đến nội dung",
     "add": "Thêm",
     "add_photos": "Thêm ảnh",
     "add_to_bag": "Thêm vào giỏ hàng",
@@ -1624,7 +1643,48 @@
     "your_coupon_was_removed_with_the_gift": "Mã giảm giá của bạn đã bị gỡ cùng với thẻ quà tặng - hãy áp dụng lại nếu bạn vẫn muốn dùng.",
     "your_gift_card_was_removed_with_the": "Thẻ quà tặng của bạn đã bị gỡ cùng với mã giảm giá - hãy áp dụng lại nếu bạn vẫn muốn dùng.",
     "your_profile_is_not_available": "Không tìm thấy hồ sơ của bạn.",
-    "your_review": "Đánh giá của bạn"
+    "your_review": "Đánh giá của bạn",
+    "your_rewards": "Phần thưởng của bạn",
+    "apply_reward_name": "Áp dụng {{name}}",
+    "use_points_for_name": "Dùng {{points}} điểm: {{name}}",
+    "copy_failed": "Hãy sao chép liên kết thủ công.",
+    "friend_gets_percent": "Bạn của bạn được giảm {{value}}% cho đơn đầu tiên.",
+    "friend_gets_amount": "Bạn của bạn được giảm {{value}} cho đơn đầu tiên.",
+    "refer_a_friend": "Giới thiệu bạn bè",
+    "you_get_points": "Bạn nhận {{points}} điểm sau khi đơn đầu tiên của họ hoàn tất.",
+    "your_referral_link": "Liên kết giới thiệu của bạn",
+    "copied": "Đã sao chép",
+    "get_my_link": "Lấy liên kết của tôi",
+    "friends_joined": "Bạn bè đã tham gia: {{total}}",
+    "referral_sign_up": "Một người bạn đã mời bạn đến đây. Tạo tài khoản để nhận quà chào mừng.",
+    "referral_reward_ready": "Quà chào mừng đã sẵn sàng. Dùng khi thanh toán.",
+    "plus_points": "+{{points}} điểm",
+    "earn_shop": "Đặt hàng",
+    "points_per_unit": "{{points}} điểm cho mỗi 1 chi tiêu",
+    "earn_signup": "Tạo tài khoản",
+    "earn_review": "Đánh giá sản phẩm đã mua",
+    "earn_birthday": "Mừng sinh nhật",
+    "rewards": "Phần thưởng",
+    "view_my_rewards": "Xem phần thưởng của tôi",
+    "sign_in_to_earn": "Đăng nhập để bắt đầu tích điểm",
+    "follow_us": "Theo dõi chúng tôi",
+    "points_received": "Đã nhận điểm",
+    "points_to_use": "Số điểm muốn dùng",
+    "ways_to_earn": "Cách tích điểm",
+    "vip_levels": "Hạng VIP",
+    "tier_multiplier": "Nhân {{times}} điểm cho đơn hàng",
+    "tier_bonus": "Thưởng {{points}} điểm khi đạt hạng",
+    "your_level": "Hạng của bạn",
+    "tier_from": "Từ {{points}} điểm",
+    "your_birthday_is": "Sinh nhật của bạn: {{date}}",
+    "birthday_month": "Tháng sinh",
+    "month": "Tháng",
+    "birthday_day": "Ngày sinh",
+    "day": "Ngày",
+    "change_birthday": "Thay đổi",
+    "save_birthday": "Lưu sinh nhật",
+    "birthday_rule": "Lưu trước sinh nhật ít nhất 30 ngày để nhận điểm trong năm nay.",
+    "reward_added_to_store_credit": "{{name}} đã được thêm vào tín dụng cửa hàng và sẽ dùng khi thanh toán."
   },
   "product": {
     "addToCart": "Thêm vào giỏ hàng",
@@ -1763,7 +1823,9 @@
       "received": "Đã nhận",
       "refunded": "Đã hoàn tiền",
       "requested": "Đã yêu cầu"
-    }
+    },
+    "howMany": "Số lượng trả lại",
+    "partOf": "Trả {{qty}} trong {{total}}"
   },
   "reviewLink": {
     "about": "Bạn muốn đánh giá về điều gì?",

@@ -8,6 +8,7 @@ import { SkeletonBox, Badge } from '@/components/comman/ui';
 import { TokenStorage } from '@/api/services/auth';
 import { useGetProfile, invalidateProfileCache } from '@/hooks/auth/useGetProfile';
 import { useLogout } from '@/hooks/auth/useLogout';
+import { useLogoutAll } from '@/hooks/auth/useLogoutAll';
 import { useUpload } from '@/hooks/upload/useUpload';
 import { useToast } from '@/contexts/ToastContext';
 import {
@@ -62,6 +63,7 @@ function StaffAccountPage() {
   const { profile, loading, error, refetch } = useGetProfile();
   const toast = useToast();
   const logout = useLogout();
+  const everywhere = useLogoutAll();
 
   // Unsaved edits only - what is shown is the edit if there is one, else the saved profile value.
   const [edits, setEdits] = useState<{ name?: string; phone?: string; image?: string }>({});
@@ -186,6 +188,7 @@ function StaffAccountPage() {
                 </div>
               </div>
               <Button variant="outline" size="sm" icon={<LogOut size={13} />} onClick={() => logout(`/staff-login/${storeId}`)}>Log out</Button>
+              <Button variant="outline" size="sm" loading={everywhere.busy} onClick={() => void everywhere.press(`/staff-login/${storeId}`)}>{everywhere.armed ? 'Press again to log out everywhere' : 'Log out of all devices'}</Button>
             </>
           )}
         </div>

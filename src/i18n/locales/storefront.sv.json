@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Logga ut från alla enheter",
+    "logoutAllConfirm": "Tryck igen för att logga ut överallt",
     "addresses": "Adresser",
     "confirmNewPassword": "Bekräfta nytt lösenord",
     "currentPassword": "Nuvarande lösenord",
@@ -296,6 +298,14 @@
     "notFoundHint": "Den här kategorin kan ha tagits bort eller bytt namn."
   },
   "checkout": {
+    "billingAddress": "Faktureringsadress",
+    "billingSame": "Samma som leveransadressen",
+    "billingNone": "Ingen faktureringsadress",
+    "billingDifferent": "Använd en annan faktureringsadress",
+    "saveBilling": "Spara faktureringsadress",
+    "billingSaved": "Faktureringsadressen sparad",
+    "billingError": "Det gick inte att spara faktureringsadressen.",
+    "saveBillingFirst": "Spara din faktureringsadress för att gå vidare till betalningen.",
     "accentWord": "kassa",
     "addAddress": "Lägg till en ny adress",
     "address": "Adress",
@@ -458,7 +468,15 @@
     "varies": "Varierar",
     "viewOrderStatus": "Visa orderstatus",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Postnummer"
+    "zip": "Postnummer",
+    "addTip": "Lägg till dricks",
+    "tipNone": "Ingen dricks",
+    "tipCustom": "Annat belopp",
+    "tipAmount": "Drickssumma",
+    "tipApply": "Lägg till dricks",
+    "tipError": "Det gick inte att lägga till dricks.",
+    "tipSaving": "Uppdaterar totalsumman…",
+    "tip": "Dricks"
   },
   "collection": {
     "notFound": "Kollektionen hittades inte",
@@ -1011,6 +1029,7 @@
     "noContent": "Den här sidan har inget innehåll än."
   },
   "pg": {
+    "skip_to_content": "Hoppa till innehållet",
     "add": "Lägg till",
     "add_photos": "Lägg till foton",
     "add_to_bag": "Lägg i varukorgen",
@@ -1636,7 +1655,48 @@
     "your_coupon_was_removed_with_the_gift": "Din kupong togs bort tillsammans med presentkortet – använd den igen om du fortfarande vill ha den.",
     "your_gift_card_was_removed_with_the": "Ditt presentkort togs bort tillsammans med kupongen – använd det igen om du fortfarande vill ha det.",
     "your_profile_is_not_available": "Din profil är inte tillgänglig.",
-    "your_review": "Din recension"
+    "your_review": "Din recension",
+    "your_rewards": "Dina belöningar",
+    "apply_reward_name": "Använd {{name}}",
+    "use_points_for_name": "Använd {{points}} poäng: {{name}}",
+    "copy_failed": "Kopiera länken för hand.",
+    "friend_gets_percent": "Din vän får {{value}} % rabatt på sin första order.",
+    "friend_gets_amount": "Din vän får {{value}} rabatt på sin första order.",
+    "refer_a_friend": "Bjud in en vän",
+    "you_get_points": "Du får {{points}} poäng när vännens första order är klar.",
+    "your_referral_link": "Din värvningslänk",
+    "copied": "Kopierad",
+    "get_my_link": "Hämta min länk",
+    "friends_joined": "Vänner som gått med: {{total}}",
+    "referral_sign_up": "En vän skickade dig hit. Skapa ett konto för att få din välkomstbelöning.",
+    "referral_reward_ready": "Din välkomstbelöning är klar. Använd den i kassan.",
+    "plus_points": "+{{points}} poäng",
+    "earn_shop": "Lägg en order",
+    "points_per_unit": "{{points}} poäng för varje spenderad 1",
+    "earn_signup": "Skapa ett konto",
+    "earn_review": "Recensera en köpt produkt",
+    "earn_birthday": "Fira din födelsedag",
+    "rewards": "Belöningar",
+    "view_my_rewards": "Visa mina belöningar",
+    "sign_in_to_earn": "Logga in för att börja samla",
+    "follow_us": "Följ oss",
+    "points_received": "Poäng mottagna",
+    "points_to_use": "Poäng att använda",
+    "ways_to_earn": "Sätt att samla",
+    "vip_levels": "VIP-nivåer",
+    "tier_multiplier": "{{times}}x poäng på ordrar",
+    "tier_bonus": "{{points}} bonuspoäng när du når den",
+    "your_level": "Din nivå",
+    "tier_from": "Från {{points}} poäng",
+    "your_birthday_is": "Din födelsedag: {{date}}",
+    "birthday_month": "Födelsemånad",
+    "month": "Månad",
+    "birthday_day": "Födelsedag (dag)",
+    "day": "Dag",
+    "change_birthday": "Ändra",
+    "save_birthday": "Spara födelsedag",
+    "birthday_rule": "Spara den minst 30 dagar före din födelsedag för att få poängen i år.",
+    "reward_added_to_store_credit": "{{name}} lades till i ditt butikstillgodo och används i kassan."
   },
   "product": {
     "addToCart": "Lägg i varukorgen",
@@ -1775,7 +1835,9 @@
       "received": "Mottagen",
       "refunded": "Återbetald",
       "requested": "Begärd"
-    }
+    },
+    "howMany": "Antal att returnera",
+    "partOf": "Returnerar {{qty}} av {{total}}"
   },
   "reviewLink": {
     "about": "Vad handlar din recension om?",

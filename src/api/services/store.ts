@@ -185,6 +185,8 @@ export interface UpdateStorePayload {
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   /** Only approved wholesale (B2B) buyers may buy (wholesale-only store). */
   wholesaleOnly?: boolean;
+  /** Tip options at checkout; absent or null = the store takes no tips. */
+  tipping?: { enabled: boolean; presets: number[] } | null;
   dashboardMetrics?: string[] | null;
   reviewModerationEnabled?: boolean;
   lowStockThreshold?: number;
@@ -298,6 +300,8 @@ export interface StoreData {
 
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   wholesaleOnly?: boolean;
+  /** Tip options at checkout; absent or null = the store takes no tips. */
+  tipping?: { enabled: boolean; presets: number[] } | null;
   /** Real Shopify-equivalent "customize your dashboard metrics" — which
    *  metric cards the seller's own Store Dashboard shows, and in what
    *  order. `null` (every pre-existing store) means "show the default 4"
@@ -321,6 +325,8 @@ export interface StoreData {
   /** Real storefront access gate — see `apiUpdateStorePrivacy`. Never
    *  includes the password itself (bcrypt hash, `select:false` server-side). */
   privacyMode: 'public' | 'password' | 'coming_soon';
+  /** The seller's own words on the password / coming-soon page. */
+  passwordMessage?: string | null;
   /** Real Shopify-equivalent "Customer Privacy" — cookie-consent banner
    *  (gates tracking-pixel script injection on the storefront, see
    *  `StorefrontLayout.tsx`) + a CCPA-style disclosure link. Both default
@@ -512,7 +518,7 @@ export function apiUpdateSidebarTheme(storeId: string, payload: StoredSidebarThe
 /** PATCH /api/store/:storeId/privacy — seller-facing storefront gate control
  *  (Settings). `password` is only read when switching into 'password' mode
  *  with a NEW password typed — see the backend's own doc comment. */
-export function apiUpdateStorePrivacy(storeId: string, payload: { privacyMode: StorePrivacyMode; password?: string }) {
+export function apiUpdateStorePrivacy(storeId: string, payload: { privacyMode: StorePrivacyMode; password?: string; passwordMessage?: string }) {
   return client.patch<never, ApiResponse<{ privacyMode: StorePrivacyMode }>>(ENDPOINTS.STORE.PRIVACY(storeId), payload);
 }
 
@@ -705,6 +711,9 @@ export interface PublicStoreData {
   privacyMode: 'public' | 'password' | 'coming_soon';
   /** True when visitors need the storefront password (server-enforced via `x-storefront-token`). */
   passwordProtected?: boolean;
+  /** Only on a locked store: the seller's message and the live theme's look, for the password page. */
+  passwordMessage?: string | null;
+  gateTheme?: { themeDefinitionId: string | null; theme: Record<string, unknown> } | null;
   /** Customer Privacy — see `StoreData`'s identical fields for the full doc
    *  comment. `cookieBannerEnabled`/`showDoNotSellLink` default false. */
   cookieBannerEnabled: boolean;
@@ -731,6 +740,8 @@ export interface PublicStoreData {
   checkoutFields?: { id: string; label: string; type: 'text' | 'select' | 'checkbox'; options: string[]; required: boolean }[];
   /** Only approved wholesale (B2B) buyers may buy; everyone else sees no prices or buy buttons. */
   wholesaleOnly?: boolean;
+  /** Tip options at checkout; absent or null = the store takes no tips. */
+  tipping?: { enabled: boolean; presets: number[] } | null;
   /** The store's primary custom domain (null when the free address is primary). */
   primaryDomain: string | null;
   /** Host every other domain redirects to (null = no redirect configured). */
@@ -989,6 +1000,8 @@ export interface StoreCustomer {
   tags:           string[];
   notes:          string;
   isArchived:     boolean;
+  /** Checkout collects no tax from this customer. */
+  taxExempt?:     boolean;
   marketingOptIn: boolean;
   marketingStatus: StoreCustomerMarketingStatus;
   marketingSource?: string;
@@ -1037,6 +1050,7 @@ export interface UpdateStoreCustomerMetaPayload {
   tags?:           string[];
   notes?:          string;
   marketingOptIn?: boolean;
+  taxExempt?:      boolean;
 }
 
 export interface BulkTagCustomersPayload {
@@ -1136,7 +1150,7 @@ export function apiUpdateStoreCustomer(storeId: string, customerId: string, payl
 
 /** PATCH /api/store/:storeId/customers/:customerId/meta  (seller only) — tags/notes/marketing opt-in, private to this store. */
 export function apiUpdateStoreCustomerMeta(storeId: string, customerId: string, payload: UpdateStoreCustomerMetaPayload) {
-  return client.patch<never, ApiResponse<{ tags: string[]; notes: string; marketingOptIn: boolean; marketingStatus?: StoreCustomerMarketingStatus }>>(
+  return client.patch<never, ApiResponse<{ tags: string[]; notes: string; taxExempt?: boolean; marketingOptIn: boolean; marketingStatus?: StoreCustomerMarketingStatus }>>(
     ENDPOINTS.STORE.CUSTOMERS.UPDATE_META(storeId, customerId), payload,
   );
 }

@@ -35,6 +35,8 @@ export interface ShippingZone {
   originLatitude?: number | null;
   originLongitude?: number | null;
   country: string;
+  /** "Rest of world" zones only (storefront endpoint): countries the store's other zones already serve. */
+  excludedCountries?: string[];
   province: string;
   city: string;
   shippingPrice: number;

@@ -10,6 +10,7 @@ import { FreshcartCartProvider } from '../components/FreshcartCart';
 import { FreshcartPreloader } from '../components/FreshcartPreloader';
 import { FreshcartToaster } from '../components/FreshcartToaster';
 import { freshcartTheme as t, applyMerchantThemeOverrides } from '../theme.config';
+import { SkipToContent } from '../../core/SkipToContent';
 import { freshcartCssVars } from '../ui/freshcartStyle';
 import '../freshcart.css';
 import '../freshcart-base.css';
@@ -38,13 +39,14 @@ export function FreshcartLayout({ children }: { children: ReactNode }) {
           fontFamily: t.fonts.body,
         }}
       >
+        <SkipToContent background={t.colors.ink} color={t.colors.bg} radius={t.buttonRadiusPx} />
         <PageBgLayer bg={t.colors.bg} p={baseTheme.pageBg} />
         <style>{baseTypographyCss('main')}{cardBorderCss('.fc-product-card', baseTheme.cardBorder, t.colors.border)}</style>
         <FreshcartPreloader />
         {store.announcementBar?.message && store.announcementBar.placement === 'above' && <FreshcartAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
         <FreshcartNavbar />
         {store.announcementBar?.message && store.announcementBar.placement !== 'above' && <FreshcartAnnouncementBar {...store.announcementBar} storeId={store.storeId} />}
-        <main className="min-h-[100svh] mx-auto my-8 w-full max-w-screen-xl flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="min-h-[100svh] mx-auto my-8 w-full max-w-screen-xl flex-1">{children}</main>
         <FreshcartFooter />
       </div>
       <FreshcartToaster />

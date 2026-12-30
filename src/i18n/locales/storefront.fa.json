@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "خروج از همه دستگاه‌ها",
+    "logoutAllConfirm": "برای خروج از همه‌جا دوباره بزنید",
     "addresses": "نشانی‌ها",
     "confirmNewPassword": "تأیید گذرواژه جدید",
     "currentPassword": "گذرواژه فعلی",
@@ -296,6 +298,14 @@
     "notFoundHint": "این دسته‌بندی ممکن است حذف یا تغییر نام داده شده باشد."
   },
   "checkout": {
+    "billingAddress": "نشانی صورتحساب",
+    "billingSame": "همان نشانی تحویل",
+    "billingNone": "بدون نشانی صورتحساب",
+    "billingDifferent": "استفاده از نشانی صورتحساب دیگر",
+    "saveBilling": "ذخیره نشانی صورتحساب",
+    "billingSaved": "نشانی صورتحساب ذخیره شد",
+    "billingError": "نشانی صورتحساب ذخیره نشد.",
+    "saveBillingFirst": "برای ادامه به پرداخت، نشانی صورتحساب را ذخیره کنید.",
     "accentWord": "پرداخت",
     "addAddress": "افزودن نشانی جدید",
     "address": "نشانی",
@@ -458,7 +468,15 @@
     "varies": "متغیر",
     "viewOrderStatus": "مشاهده وضعیت سفارش",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "کد پستی"
+    "zip": "کد پستی",
+    "addTip": "افزودن انعام",
+    "tipNone": "بدون انعام",
+    "tipCustom": "مبلغ دیگر",
+    "tipAmount": "مبلغ انعام",
+    "tipApply": "افزودن انعام",
+    "tipError": "افزودن انعام ممکن نشد.",
+    "tipSaving": "در حال به‌روزرسانی مبلغ کل…",
+    "tip": "انعام"
   },
   "collection": {
     "notFound": "مجموعه یافت نشد",
@@ -1011,6 +1029,7 @@
     "noContent": "این صفحه هنوز محتوایی ندارد."
   },
   "pg": {
+    "skip_to_content": "پرش به محتوا",
     "add": "افزودن",
     "add_photos": "افزودن عکس",
     "add_to_bag": "افزودن به کیف",
@@ -1636,7 +1655,48 @@
     "your_coupon_was_removed_with_the_gift": "کوپن شما همراه با کارت هدیه حذف شد - اگر هنوز می‌خواهید از آن استفاده کنید، دوباره اعمالش کنید.",
     "your_gift_card_was_removed_with_the": "کارت هدیه شما همراه با کوپن حذف شد - اگر هنوز می‌خواهید از آن استفاده کنید، دوباره اعمالش کنید.",
     "your_profile_is_not_available": "نمایه شما در دسترس نیست.",
-    "your_review": "نظر شما"
+    "your_review": "نظر شما",
+    "your_rewards": "جایزه‌های شما",
+    "apply_reward_name": "اعمال {{name}}",
+    "use_points_for_name": "استفاده از {{points}} امتیاز: {{name}}",
+    "copy_failed": "پیوند را دستی کپی کنید.",
+    "friend_gets_percent": "دوست شما در اولین سفارش {{value}}% تخفیف می‌گیرد.",
+    "friend_gets_amount": "دوست شما در اولین سفارش {{value}} تخفیف می‌گیرد.",
+    "refer_a_friend": "معرفی دوست",
+    "you_get_points": "پس از تکمیل اولین سفارش او، {{points}} امتیاز می‌گیرید.",
+    "your_referral_link": "پیوند معرفی شما",
+    "copied": "کپی شد",
+    "get_my_link": "دریافت پیوند من",
+    "friends_joined": "دوستانی که پیوستند: {{total}}",
+    "referral_sign_up": "یک دوست شما را به اینجا فرستاده است. برای دریافت جایزه خوش‌آمدگویی حساب بسازید.",
+    "referral_reward_ready": "جایزه خوش‌آمدگویی شما آماده است. هنگام پرداخت از آن استفاده کنید.",
+    "plus_points": "+{{points}} امتیاز",
+    "earn_shop": "ثبت سفارش",
+    "points_per_unit": "{{points}} امتیاز به ازای هر 1 خرید",
+    "earn_signup": "ساخت حساب",
+    "earn_review": "نظر دادن درباره کالایی که خریده‌اید",
+    "earn_birthday": "جشن تولد",
+    "rewards": "جایزه‌ها",
+    "view_my_rewards": "دیدن جایزه‌های من",
+    "sign_in_to_earn": "برای شروع امتیازگیری وارد شوید",
+    "follow_us": "ما را دنبال کنید",
+    "points_received": "امتیاز دریافت شد",
+    "points_to_use": "امتیاز مورد استفاده",
+    "ways_to_earn": "راه‌های کسب امتیاز",
+    "vip_levels": "سطح‌های VIP",
+    "tier_multiplier": "{{times}}x امتیاز برای سفارش‌ها",
+    "tier_bonus": "{{points}} امتیاز هدیه هنگام رسیدن به آن",
+    "your_level": "سطح شما",
+    "tier_from": "از {{points}} امتیاز",
+    "your_birthday_is": "تولد شما: {{date}}",
+    "birthday_month": "ماه تولد",
+    "month": "ماه",
+    "birthday_day": "روز تولد",
+    "day": "روز",
+    "change_birthday": "تغییر",
+    "save_birthday": "ذخیره تاریخ تولد",
+    "birthday_rule": "برای دریافت امتیاز امسال، دست‌کم 30 روز پیش از تولدتان آن را ذخیره کنید.",
+    "reward_added_to_store_credit": "{{name}} به اعتبار فروشگاهی شما افزوده شد و هنگام پرداخت استفاده می‌شود."
   },
   "product": {
     "addToCart": "افزودن به سبد خرید",
@@ -1775,7 +1835,9 @@
       "received": "دریافت شد",
       "refunded": "بازپرداخت شد",
       "requested": "درخواست شد"
-    }
+    },
+    "howMany": "تعداد برای مرجوعی",
+    "partOf": "مرجوع کردن {{qty}} از {{total}}"
   },
   "reviewLink": {
     "about": "نظر شما درباره چیست؟",

@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { ArrowLeft, LogOut } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { useLogout } from '@/hooks/auth/useLogout';
+import { useLogoutAll } from '@/hooks/auth/useLogoutAll';
 import { useRequireRealAccount } from '@/hooks/auth/useRequireRealAccount';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import type { BadgeTone, OrderBadgeInfo } from '../../orderUi';
@@ -47,6 +48,7 @@ function buildGroups(digital: boolean, bookings = false): NavItem[][] {
 export function GravityAccountLayout({ title, subtitle, actions, children }: { title: string; crumb?: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const { store } = useStorefront();
   const logout = useLogout();
+  const everywhere = useLogoutAll();
   const groups = buildGroups(!!store.sellsDigital, !!store.sellsBookings);
   const flat = groups.flat();
   useGravityPageTitle(title);
@@ -69,6 +71,7 @@ export function GravityAccountLayout({ title, subtitle, actions, children }: { t
             ))}
             <li className="ms-auto shrink-0">
               <button type="button" onClick={() => void logout('/')} className="gxl-chip flex cursor-pointer items-center gap-2 border-0"><LogOut size={14} aria-hidden />{ts('account.logout', 'Log out')}</button>
+              <button type="button" onClick={() => void everywhere.press('/')} disabled={everywhere.busy} className="gxl-chip flex cursor-pointer items-center gap-2 border-0">{everywhere.armed ? ts('account.logoutAllConfirm', 'Press again to log out everywhere') : ts('account.logoutAll', 'Log out of all devices')}</button>
             </li>
           </ul>
         </nav>

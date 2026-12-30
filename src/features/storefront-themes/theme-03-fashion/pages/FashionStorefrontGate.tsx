@@ -10,7 +10,7 @@ import '../fashion.css';
 
 /** Shown instead of the whole store while it is password-protected or "coming soon". */
 export function FashionStorefrontGate({ store, onUnlocked }: { store: PublicStoreData; onUnlocked: () => void }) {
-  applyMerchantThemeOverrides(null);
+  applyMerchantThemeOverrides(store.gateTheme?.theme as Parameters<typeof applyMerchantThemeOverrides>[0]);
   const comingSoon = store.privacyMode === 'coming_soon';
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,7 @@ export function FashionStorefrontGate({ store, onUnlocked }: { store: PublicStor
         <span className="mx-auto mb-5 grid size-12 place-items-center rounded-full" style={{ background: t.colors.bgAlt }}><Lock size={20} /></span>
         <h1 className="m-0 text-2xl font-semibold tracking-tight">{comingSoon ? <AccentText text={ts('h.opening_soon', 'Opening *soon*')} size="1em" /> : ts('gate.passwordProtected', 'This store is password protected')}</h1>
         <p className="m-0 mt-3 text-[15px] leading-relaxed" style={{ color: t.colors.inkMuted }}>
-          {comingSoon ? (store.tagline || ts('pg.we_are_putting_the_finishing_touches_on', 'We are putting the finishing touches on the store. Please check back shortly.')) : ts('pg.enter_the_password_to_visit_the_store', 'Enter the password to visit the store.')}
+          {store.passwordMessage ? store.passwordMessage : comingSoon ? (store.tagline || ts('pg.we_are_putting_the_finishing_touches_on', 'We are putting the finishing touches on the store. Please check back shortly.')) : ts('pg.enter_the_password_to_visit_the_store', 'Enter the password to visit the store.')}
         </p>
         {!comingSoon && (
           <form onSubmit={submit} className="mt-7 flex flex-col gap-3 text-left">

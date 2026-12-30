@@ -1,4 +1,5 @@
 import type { ShippingZone } from '@/api/services/shipping';
+import { REST_OF_WORLD, countryKey } from '@/utils/countries';
 import { ts } from '@/utils/tStatic';
 
 const norm = (v?: string | null) => (v ?? '').trim().toLowerCase();
@@ -37,6 +38,10 @@ export function zoneMatchesAddress(
     if (codes.length > 0) return !!addr.zipCode && codes.includes(normPostcode(addr.zipCode));
     const area = norm(z.city);
     return !!area && (norm(addr.city) === area || norm(addr.addressLine1).includes(area));
+  }
+  if (norm(z.country) === norm(REST_OF_WORLD)) {
+    const got = countryKey(addr.country);
+    return !!got && !(z.excludedCountries ?? []).includes(got);
   }
   return sameCountry(z.country, addr.country ?? '');
 }

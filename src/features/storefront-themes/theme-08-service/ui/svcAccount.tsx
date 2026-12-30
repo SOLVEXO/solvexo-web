@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { ArrowLeft, LogOut } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { useLogout } from '@/hooks/auth/useLogout';
+import { useLogoutAll } from '@/hooks/auth/useLogoutAll';
 import { useRequireRealAccount } from '@/hooks/auth/useRequireRealAccount';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import type { BadgeTone, OrderBadgeInfo } from '../../orderUi';
@@ -45,6 +46,7 @@ function buildGroups(digital: boolean, bookings = false): NavItem[][] {
 export function SvcAccountLayout({ title, crumb, subtitle, actions, children }: { title: string; crumb?: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const { store } = useStorefront();
   const logout = useLogout();
+  const everywhere = useLogoutAll();
   const groups = buildGroups(!!store.sellsDigital, !!store.sellsBookings);
   const flat = groups.flat();
   const linkBase = 'sv-acc-link block whitespace-nowrap px-4 py-2.5 text-sm no-underline';
@@ -77,6 +79,7 @@ export function SvcAccountLayout({ title, crumb, subtitle, actions, children }: 
             ))}
             <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${t.colors.border}` }}>
               <button type="button" onClick={() => void logout('/')} className="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-4 py-2.5 text-start text-sm" style={{ color: t.colors.inkMuted }}><LogOut size={15} aria-hidden />{ts('account.logout', 'Log out')}</button>
+              <button type="button" onClick={() => void everywhere.press('/')} disabled={everywhere.busy} className="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-4 py-2.5 text-start text-sm" style={{ color: t.colors.inkMuted }}>{everywhere.armed ? ts('account.logoutAllConfirm', 'Press again to log out everywhere') : ts('account.logoutAll', 'Log out of all devices')}</button>
             </div>
           </div>
         </nav>

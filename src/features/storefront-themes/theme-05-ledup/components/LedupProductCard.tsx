@@ -3,13 +3,15 @@ import { useWholesaleGate } from '../../core/b2b/useWholesale';
 import { sendToPriceChoice } from '../../core/product/payWhatYouWant';
 import { useFilteredVariant } from '../../core/product/filteredVariant';
 import { useCardOverrides } from '../../core/product/cardOverrides';
-import type { MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
+import { imgProps } from './imgProps';
+import { LedupQuickView } from './LedupQuickView';
 import { cased } from '../../textCase';
 import { Link } from 'react-router-dom';
 import { cardBadgeBox, cardBadgeOf, cardInfoText } from '../../productCardExtras';
 import { badgeAccent } from '../../cardBadgeTheme';
 import { VendorLink } from '@/features/storefront-themes/core/VendorLink';
-import { Heart, ShoppingBag, Star } from 'lucide-react';
+import { Eye, Heart, ShoppingBag, Star } from 'lucide-react';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { ts } from '@/utils/tStatic';
 import { handleOf } from '@/utils/activeStoreText';
@@ -49,6 +51,7 @@ export function LedupProductCard({ product, currency, className = '' }: LedupPro
   const { isWishlisted, toggleWishlist } = useWishlistContext();
   const localize = useLocalize();
   const p = localize.product(product);
+  const [quick, setQuick] = useState(false);
 
   const shown = currency ?? prefCurrency;
   const base = String(store.baseCurrency ?? shown);
@@ -105,10 +108,17 @@ export function LedupProductCard({ product, currency, className = '' }: LedupPro
           <Heart size={14} fill={wished ? 'currentColor' : 'none'} style={wished ? { color: t.colors.danger } : undefined} />
         </button>
       )}
+      {b.quickView && product.type !== 'digital' && !priceLocked && (
+        <button type="button" onClick={() => setQuick(true)} aria-haspopup="dialog" aria-label={ts('pg.quick_view', 'Quick view')}
+          className={`absolute right-3 z-[1] flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-600 opacity-0 transition hover:border-[var(--ld-accent)] focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${(ov.wishlist ?? b.cardWishlist) && product.variantId ? 'top-[52px]' : 'top-3'}`}>
+          <Eye size={14} aria-hidden />
+        </button>
+      )}
+      {quick && <LedupQuickView slug={handleOf(product)} onClose={() => setQuick(false)} />}
       <Link to={to} className="relative mx-auto mb-4 block aspect-square w-full max-w-[150px] overflow-hidden">
         {image ? (
           <img
-            src={image}
+            {...imgProps(image, [160, 320, 480], '150px')}
             alt={p.name}
             loading="lazy"
             className="h-full w-full object-contain transition-transform duration-[350ms] ease-out group-hover:scale-[1.03]"

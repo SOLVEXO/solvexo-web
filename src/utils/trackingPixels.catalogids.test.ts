@@ -41,12 +41,12 @@ describe('catalog ids in pixel events', () => {
     expect(data.contents[0].content_id).toBe('v1');
   });
 
-  it('Google Analytics keeps the product id', async () => {
+  it('Google Analytics and Ads use the variant id too (the Google feed item id)', async () => {
     const m = await load();
     m.loadPixelScripts(PIXEL, { analytics: true, marketing: true }, 's1');
     m.trackPixelEvent('AddToCart', { value: 200, currency: 'PKR', items: [ITEM] });
     const call = gtag.mock.calls.find(c => c[0] === 'event' && c[1] === 'add_to_cart')!;
-    expect(call[2].items[0].item_id).toBe('p1');
+    expect(call[2].items[0].item_id).toBe('v1');
   });
 
   it('a line with no variant id falls back to the product id (older data keeps working)', async () => {

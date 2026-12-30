@@ -39,7 +39,7 @@ export const DEFAULT_DOCUMENT_SETTINGS: OrderDocumentSettings = {
 };
 
 export interface DocumentTotals {
-  currency: string; subtotal: number; discount: number; shipping: number | null; tax: number; includedTax: number;
+  currency: string; subtotal: number; discount: number; shipping: number | null; tax: number; includedTax: number; tip?: number;
   total: number; giftCard: number; storeCredit: number; payable: number; couponCode: string | null;
 }
 
@@ -56,6 +56,8 @@ export interface DocumentOrder {
   customerName: string; customerEmail: string; customerPhone: string;
   isPickup: boolean; pickupLocation: string | null;
   shippingAddress: { recipientName: string; phoneNumber: string; addressLine1: string; addressLine2: string | null; city: string; state: string; zipCode: string } | null;
+  /** Only when it differs from the shipping address; the invoice's "Bill to" then prints it. */
+  billingAddress?: { recipientName: string; phoneNumber: string; addressLine1: string; addressLine2: string | null; city: string; state: string; zipCode: string; country?: string } | null;
   items: DocumentItem[];
   totals: DocumentTotals | null;
   customerNote: string | null;
@@ -96,6 +98,7 @@ export function toDocumentOrder(detail: SellerOrderDetail | null | undefined, fa
     isPickup: loose.fulfillmentMethod === 'pickup',
     pickupLocation: pickupName || null,
     shippingAddress: detail?.shippingAddress ?? null,
+    billingAddress: (loose.billingAddress as DocumentOrder['billingAddress']) ?? null,
     items,
     totals: (loose.totals as DocumentTotals | undefined) ?? null,
     customerNote: note || null,
@@ -222,8 +225,12 @@ function partiesHtml(kind: DocKind, o: DocumentOrder): string {
     shipTo = '<em>No shipping address</em>';
   }
   const customer = `<strong>${esc(o.customerName)}</strong>${o.customerEmail ? `<br>${esc(o.customerEmail)}` : ''}${o.customerPhone ? `<br>${esc(o.customerPhone)}` : ''}`;
+  const b = o.billingAddress;
+  const billTo = b
+    ? [`<strong>${esc(b.recipientName)}</strong>`, esc(b.addressLine1), b.addressLine2 ? esc(b.addressLine2) : '', esc([b.city, b.state, b.zipCode].filter(Boolean).join(', ')), b.country ? esc(b.country) : '', b.phoneNumber ? esc(b.phoneNumber) : '', o.customerEmail ? esc(o.customerEmail) : ''].filter(Boolean).join('<br>')
+    : customer;
   return kind === 'invoice'
-    ? `<div class="cols"><div><h2>Bill to</h2><p>${customer}</p></div><div><h2>${o.isPickup ? 'Pickup' : 'Ship to'}</h2><p>${shipTo}</p></div></div>`
+    ? `<div class="cols"><div><h2>Bill to</h2><p>${billTo}</p></div><div><h2>${o.isPickup ? 'Pickup' : 'Ship to'}</h2><p>${shipTo}</p></div></div>`
     : `<div class="cols"><div><h2>${o.isPickup ? 'Pickup' : 'Ship to'}</h2><p>${shipTo}</p></div><div><h2>Customer</h2><p>${customer}</p></div></div>`;
 }
 
@@ -255,6 +262,7 @@ function totalsHtml(o: DocumentOrder): string {
   if (t.discount > 0) parts.push(row(t.couponCode ? `Discount (${t.couponCode})` : 'Discount', `- ${money(t.discount, t.currency)}`));
   if (t.shipping !== null) parts.push(row(o.isPickup ? 'Pickup' : 'Shipping', t.shipping > 0 ? money(t.shipping, t.currency) : 'Free'));
   if (t.tax > 0) parts.push(row('Tax', money(t.tax, t.currency)));
+  if ((t.tip ?? 0) > 0) parts.push(row('Tip', money(t.tip ?? 0, t.currency)));
   parts.push(row('Total', money(t.total, t.currency), 'grand'));
   if (t.includedTax > 0) parts.push(row('Includes tax', money(t.includedTax, t.currency), 'soft'));
   if (t.giftCard > 0) parts.push(row('Paid with gift card', `- ${money(t.giftCard, t.currency)}`));

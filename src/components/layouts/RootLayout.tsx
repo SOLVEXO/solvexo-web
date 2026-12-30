@@ -9,6 +9,7 @@ import { AuthGateModal } from '@/components/comman/ui/AuthGateModal';
 import { ToastContainer } from '@/components/comman/ui/ToastContainer';
 import { NetStatusBanner } from '@/components/comman/NetStatusBanner';
 import { OfflineSaveChip } from '@/components/comman/OfflineSaveChip';
+import { SessionEndedGate } from '@/components/comman/status/SessionEndedGate';
 import { GoogleOneTapPrompt } from '@/components/comman/ui/GoogleOneTapPrompt';
 import { SiteAnalyticsTracker } from '@/components/comman/SiteAnalyticsTracker';
 import { SeoHead } from '@/components/comman/SeoHead';
@@ -73,6 +74,7 @@ export function RootLayout() {
       <AuthGateModal />
       <ToastContainer />
       <NetStatusBanner />
+      {!ON_STORE_HOST && <SessionEndedGate />}
       {ON_STORE_HOST && <OfflineSaveChip />}
       <GoogleOneTapPrompt />
       <SiteAnalyticsTracker />

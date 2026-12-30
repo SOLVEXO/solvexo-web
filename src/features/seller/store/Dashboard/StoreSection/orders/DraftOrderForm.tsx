@@ -12,10 +12,12 @@ import client from '@/api/client';
 import { currencySymbol, markAmount } from '@/utils/currency';
 import { apiGetMyProductById, type ProductVariant, type StoreProduct } from '@/api/services/product';
 import { VariantPickModal } from './VariantPickModal';
+import { CustomItemModal } from './CustomItemModal';
+import { COUNTRY_OPTIONS } from '@/utils/countries';
 import {
   apiSearchDraftOrderCustomers, apiCreateDraftOrder, apiGetDraftOrder, apiUpdateDraftOrder,
   apiCancelDraftOrder, apiCompleteDraftOrder, apiMarkDraftOrderPaid,
-  apiDuplicateDraftOrder, apiDeleteDraftOrderPermanently, apiSendDraftOrderInvoice,
+  apiDuplicateDraftOrder, apiDeleteDraftOrderPermanently, apiSendDraftOrderInvoice, apiPreviewDraftOrderTax,
   type DraftOrder, type DraftOrderItem, type DraftOrderCustomer,
   type DraftOrderPaymentTerms,
 } from '@/api/services/draftOrders';
@@ -123,6 +125,12 @@ export default function DraftOrderForm() {
   const [discountValue, setDiscountValue] = useState(0);
   const [shippingAmount, setShippingAmount] = useState(0);
   const [taxAmount, setTaxAmount] = useState(0);
+  // Shopify's default for a new draft: the store's tax settings work the tax out.
+  const [autoTax, setAutoTax] = useState(isNew);
+  const [preview, setPreview] = useState<{ taxAmount: number; includedTaxAmount: number } | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [shipCountry, setShipCountry] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -166,6 +174,8 @@ export default function DraftOrderForm() {
       setDiscountValue(d.discountValue);
       setShippingAmount(d.shippingAmount);
       setTaxAmount(d.taxAmount);
+      setAutoTax(!!d.autoTax);
+      setPreview({ taxAmount: d.taxAmount, includedTaxAmount: d.includedTaxAmount ?? 0 });
       setNotes(d.notes);
       setNeedsShipping(!!d.shippingAddress);
       setShipRecipientName(d.shippingAddress?.recipientName ?? '');
@@ -175,6 +185,7 @@ export default function DraftOrderForm() {
       setShipState(d.shippingAddress?.state ?? '');
       setShipZip(d.shippingAddress?.zipCode ?? '');
       setShipPhone(d.shippingAddress?.phoneNumber ?? '');
+      setShipCountry(d.shippingAddress?.country ?? '');
       setPaymentTerms(d.paymentTerms ?? '');
     }).finally(() => setLoading(false));
   }, [storeId, draftId, isNew]);
@@ -232,7 +243,10 @@ export default function DraftOrderForm() {
 
   const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
   const discountAmount = discountType === 'percentage' ? subtotal * (discountValue / 100) : discountType === 'fixed' ? Math.min(discountValue, subtotal) : 0;
-  const total = Math.max(0, subtotal - discountAmount + shippingAmount + taxAmount);
+  const shownTax = autoTax ? preview?.taxAmount ?? 0 : taxAmount;
+  const total = Math.max(0, subtotal - discountAmount + shippingAmount + shownTax);
+
+  const taxKey = JSON.stringify([items.map(i => [i.variantId, i.productId, i.quantity, i.unitPrice, i.taxable]), discountType, discountValue, shippingAmount, customerId, shipCountry, shipState, needsShipping]);
 
   const companyName = () => (companyId ? companies.find(c => c._id === companyId)?.name ?? customerName : customerName);
 
@@ -243,17 +257,34 @@ export default function DraftOrderForm() {
     customerEmail: customerEmail || undefined,
     customerPhone: customerPhone || undefined,
     // For a company the server prices each line from its catalog; only a price the seller typed is sent.
-    items: items.map(i => ({ productId: i.productId, variantId: i.variantId, quantity: i.quantity, ...(!companyId || editedPrices.includes(i.variantId) ? { unitPrice: i.unitPrice } : {}) })),
+    items: items.map(i => i.custom
+      ? { custom: true as const, productId: i.productId || undefined, name: i.name, unitPrice: i.unitPrice, quantity: i.quantity, taxable: i.taxable !== false, requiresShipping: i.type === 'physical' }
+      : { productId: i.productId, variantId: i.variantId, quantity: i.quantity, ...(!companyId || editedPrices.includes(i.variantId) ? { unitPrice: i.unitPrice } : {}) }),
+    autoTax,
     discountType: discountType || undefined,
     discountValue,
     shippingAmount,
     taxAmount,
     notes,
     shippingAddress: needsShipping && shipRecipientName.trim() && shipAddressLine1.trim() && shipCity.trim() && shipPhone.trim()
-      ? { recipientName: shipRecipientName.trim(), addressLine1: shipAddressLine1.trim(), addressLine2: shipAddressLine2.trim() || undefined, city: shipCity.trim(), state: shipState.trim() || undefined, zipCode: shipZip.trim() || undefined, phoneNumber: shipPhone.trim() }
+      ? { recipientName: shipRecipientName.trim(), addressLine1: shipAddressLine1.trim(), addressLine2: shipAddressLine2.trim() || undefined, city: shipCity.trim(), state: shipState.trim() || undefined, zipCode: shipZip.trim() || undefined, phoneNumber: shipPhone.trim(), country: shipCountry || undefined }
       : undefined,
     paymentTerms: paymentTerms || undefined,
   });
+
+  useEffect(() => {
+    if (!autoTax || !isEditable || items.length === 0) return;
+    let off = false;
+    const timer = setTimeout(() => {
+      const payload = buildPayload();
+      // The address counts for tax as soon as a country is chosen, even before the rest of it is typed.
+      apiPreviewDraftOrderTax(storeId, { ...payload, shippingAddress: needsShipping && shipCountry ? { recipientName: '-', addressLine1: '-', city: '-', phoneNumber: '-', state: shipState.trim() || undefined, country: shipCountry } : undefined })
+        .then(res => { if (!off) { setPreview(res.data); setPreviewFailed(false); } })
+        .catch(() => { if (!off) setPreviewFailed(true); });
+    }, 400);
+    return () => { off = true; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `taxKey` holds everything the tax depends on
+  }, [taxKey, autoTax, isEditable, storeId]);
 
   /** Saves what is on screen (an existing draft only) so Send Invoice / Complete Order never act on stale saved data.
    *  Returns false (after showing why) when it could not be saved. */
@@ -433,7 +464,12 @@ export default function DraftOrderForm() {
           <div className="bg-white rounded-xl border border-bone p-4">
             <div className="flex items-center justify-between mb-3">
               <p className="text-[13px] font-bold text-charcoal">Items</p>
-              {isEditable && <Button size="xs" variant="outline" icon={<Plus size={12} />} onClick={() => setPickerOpen(true)}>Add product</Button>}
+              {isEditable && (
+                <div className="flex flex-wrap gap-2 justify-end">
+                  <Button size="xs" variant="outline" icon={<Plus size={12} />} onClick={() => setCustomOpen(true)}>Add custom item</Button>
+                  <Button size="xs" variant="outline" icon={<Plus size={12} />} onClick={() => setPickerOpen(true)}>Add product</Button>
+                </div>
+              )}
             </div>
             {items.length === 0 ? (
               <p className="text-[12.5px] text-slate py-4 text-center">No items yet.</p>
@@ -446,6 +482,7 @@ export default function DraftOrderForm() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-[12.5px] font-semibold text-charcoal truncate">{item.name}</p>
+                      {item.custom && <p className="text-[11px] text-slate">Custom item{item.taxable === false ? ' · no tax' : ''}</p>}
                       {item.options.length > 0 && <p className="text-[11px] text-slate truncate">{item.options.map(o => o.value).join(' / ')}</p>}
                     </div>
                     {isEditable ? (
@@ -488,6 +525,10 @@ export default function DraftOrderForm() {
                   <input className={inp} placeholder="State" value={shipState} onChange={e => setShipState(e.target.value)} disabled={!isEditable} />
                   <input className={inp} placeholder="ZIP" value={shipZip} onChange={e => setShipZip(e.target.value)} disabled={!isEditable} />
                 </div>
+                <Select value={shipCountry} onChange={e => setShipCountry(e.target.value)} disabled={!isEditable} aria-label="Country">
+                  <option value="">Country (store's country)</option>
+                  {COUNTRY_OPTIONS.map(c => <option key={c.code} value={c.name}>{c.name}</option>)}
+                </Select>
                 <input className={inp} placeholder="Phone number" value={shipPhone} onChange={e => setShipPhone(e.target.value)} disabled={!isEditable} />
               </div>
             )}
@@ -535,9 +576,17 @@ export default function DraftOrderForm() {
           </div>
           <div className="flex items-center justify-between gap-2">
             <label className="text-[12px] text-slate">Tax</label>
-            <input type="number" min={0} className="w-24 px-2 py-1.5 text-[12.5px] border border-bone rounded-lg text-right" value={taxAmount}
-              onChange={e => setTaxAmount(Math.max(0, Number(e.target.value)))} disabled={!isEditable} />
+            {autoTax
+              ? <span className="text-[12.5px] text-charcoal font-medium">{markAmount(shownTax.toFixed(2), currency)}</span>
+              : <input type="number" min={0} aria-label="Tax amount" className="w-24 px-2 py-1.5 text-[12.5px] border border-bone rounded-lg text-right" value={taxAmount}
+                  onChange={e => setTaxAmount(Math.max(0, Number(e.target.value)))} disabled={!isEditable} />}
           </div>
+          <label className="flex items-center gap-1.5 text-[11.5px] text-slate cursor-pointer">
+            <input type="checkbox" checked={autoTax} onChange={e => { if (!e.target.checked) setTaxAmount(shownTax); setAutoTax(e.target.checked); }} disabled={!isEditable} />
+            Calculate tax automatically
+          </label>
+          {autoTax && !!preview?.includedTaxAmount && <p className="text-[11px] text-slate">Includes {markAmount(preview.includedTaxAmount.toFixed(2), currency)} tax already in the prices.</p>}
+          {autoTax && previewFailed && <p className="text-[11px] text-error" role="alert">Could not work out the tax. It will be calculated when you save.</p>}
 
           <div className="h-px bg-bone" />
           <div className="flex justify-between text-[16px] font-bold text-charcoal"><span>Total</span><span>{markAmount(total.toFixed(2), currency)}</span></div>
@@ -547,6 +596,8 @@ export default function DraftOrderForm() {
       {pickerOpen && (
         <EntityPickerModal open={pickerOpen} onClose={() => setPickerOpen(false)} mode="products" storeId={storeId} multiple initialSelectedIds={[]} onConfirm={addProduct} title="Add a product" currencySymbol={symbol} />
       )}
+
+      {customOpen && <CustomItemModal currencySymbol={symbol} onClose={() => setCustomOpen(false)} onAdd={item => { setItems(prev => [...prev, item]); setCustomOpen(false); }} />}
 
       {pickQueue.length > 0 && (
         <VariantPickModal key={pickQueue[0].product._id} productName={pickQueue[0].product.name} variants={pickQueue[0].variants} currencySymbol={symbol}

@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Wyloguj na wszystkich urządzeniach",
+    "logoutAllConfirm": "Naciśnij ponownie, aby wylogować się wszędzie",
     "addresses": "Adresy",
     "confirmNewPassword": "Potwierdź nowe hasło",
     "currentPassword": "Obecne hasło",
@@ -298,6 +300,14 @@
     "notFoundHint": "Ta kategoria mogła zostać usunięta lub zmienić nazwę."
   },
   "checkout": {
+    "billingAddress": "Adres rozliczeniowy",
+    "billingSame": "Taki sam jak adres dostawy",
+    "billingNone": "Bez adresu rozliczeniowego",
+    "billingDifferent": "Użyj innego adresu rozliczeniowego",
+    "saveBilling": "Zapisz adres rozliczeniowy",
+    "billingSaved": "Adres rozliczeniowy zapisany",
+    "billingError": "Nie udało się zapisać adresu rozliczeniowego.",
+    "saveBillingFirst": "Zapisz adres rozliczeniowy, aby przejść do płatności.",
     "accentWord": "kasy",
     "addAddress": "Dodaj nowy adres",
     "address": "Adres",
@@ -464,7 +474,15 @@
     "varies": "Różne",
     "viewOrderStatus": "Zobacz status zamówienia",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Kod pocztowy"
+    "zip": "Kod pocztowy",
+    "addTip": "Dodaj napiwek",
+    "tipNone": "Bez napiwku",
+    "tipCustom": "Inna kwota",
+    "tipAmount": "Kwota napiwku",
+    "tipApply": "Dodaj napiwek",
+    "tipError": "Nie udało się dodać napiwku.",
+    "tipSaving": "Aktualizowanie sumy…",
+    "tip": "Napiwek"
   },
   "collection": {
     "notFound": "Nie znaleziono kolekcji",
@@ -1021,6 +1039,7 @@
     "noContent": "Ta strona nie ma jeszcze treści."
   },
   "pg": {
+    "skip_to_content": "Przejdź do treści",
     "add": "Dodaj",
     "add_photos": "Dodaj zdjęcia",
     "add_to_bag": "Dodaj do koszyka",
@@ -1660,7 +1679,48 @@
     "your_coupon_was_removed_with_the_gift": "Kupon został usunięty razem z kartą podarunkową — zastosuj go ponownie, jeśli nadal chcesz go użyć.",
     "your_gift_card_was_removed_with_the": "Karta podarunkowa została usunięta razem z kuponem — zastosuj ją ponownie, jeśli nadal chcesz jej użyć.",
     "your_profile_is_not_available": "Twój profil jest niedostępny.",
-    "your_review": "Twoja opinia"
+    "your_review": "Twoja opinia",
+    "your_rewards": "Twoje nagrody",
+    "apply_reward_name": "Zastosuj {{name}}",
+    "use_points_for_name": "Użyj {{points}} pkt: {{name}}",
+    "copy_failed": "Skopiuj link ręcznie.",
+    "friend_gets_percent": "Twój znajomy dostaje {{value}}% zniżki na pierwsze zamówienie.",
+    "friend_gets_amount": "Twój znajomy dostaje {{value}} zniżki na pierwsze zamówienie.",
+    "refer_a_friend": "Poleć znajomemu",
+    "you_get_points": "Otrzymasz {{points}} pkt po zrealizowaniu jego pierwszego zamówienia.",
+    "your_referral_link": "Twój link polecający",
+    "copied": "Skopiowano",
+    "get_my_link": "Pobierz mój link",
+    "friends_joined": "Znajomi, którzy dołączyli: {{total}}",
+    "referral_sign_up": "Znajomy przysłał Cię tutaj. Załóż konto, aby otrzymać nagrodę powitalną.",
+    "referral_reward_ready": "Twoja nagroda powitalna jest gotowa. Użyj jej przy kasie.",
+    "plus_points": "+{{points}} pkt",
+    "earn_shop": "Złóż zamówienie",
+    "points_per_unit": "{{points}} pkt za każde wydane 1",
+    "earn_signup": "Załóż konto",
+    "earn_review": "Oceń kupiony produkt",
+    "earn_birthday": "Świętuj urodziny",
+    "rewards": "Nagrody",
+    "view_my_rewards": "Zobacz moje nagrody",
+    "sign_in_to_earn": "Zaloguj się, aby zbierać punkty",
+    "follow_us": "Obserwuj nas",
+    "points_received": "Punkty przyznane",
+    "points_to_use": "Punkty do użycia",
+    "ways_to_earn": "Jak zbierać punkty",
+    "vip_levels": "Poziomy VIP",
+    "tier_multiplier": "{{times}}x punkty za zamówienia",
+    "tier_bonus": "{{points}} pkt bonusu po osiągnięciu",
+    "your_level": "Twój poziom",
+    "tier_from": "Od {{points}} pkt",
+    "your_birthday_is": "Twoje urodziny: {{date}}",
+    "birthday_month": "Miesiąc urodzenia",
+    "month": "Miesiąc",
+    "birthday_day": "Dzień urodzenia",
+    "day": "Dzień",
+    "change_birthday": "Zmień",
+    "save_birthday": "Zapisz urodziny",
+    "birthday_rule": "Zapisz je co najmniej 30 dni przed urodzinami, aby dostać punkty w tym roku.",
+    "reward_added_to_store_credit": "{{name}} dodano do Twojego salda w sklepie. Zostanie użyte przy kasie."
   },
   "product": {
     "addToCart": "Dodaj do koszyka",
@@ -1799,7 +1859,9 @@
       "received": "Otrzymano",
       "refunded": "Zwrócono pieniądze",
       "requested": "Zgłoszono"
-    }
+    },
+    "howMany": "Ilość do zwrotu",
+    "partOf": "Zwrot {{qty}} z {{total}}"
   },
   "reviewLink": {
     "about": "Czego dotyczy Twoja opinia?",

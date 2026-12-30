@@ -7,7 +7,7 @@ import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'motion/react';
 import type { LucideIcon } from 'lucide-react';
 import {
-  LayoutDashboard, Package, ShoppingBag, ChevronLeft, ChevronRight, ChevronDown, MessageSquare, PanelLeftClose, PanelLeftOpen, AlertTriangle, AlertCircle, XCircle, Clock, LogOut, Layers, MoreHorizontal, ShieldOff,
+  LayoutDashboard, Package, ShoppingBag, ChevronLeft, ChevronRight, ChevronDown, MessageSquare, PanelLeftClose, PanelLeftOpen, AlertTriangle, XCircle, Clock, LogOut, Layers, MoreHorizontal,
 } from 'lucide-react';
 import { apiGetStoreById, type StoreData } from '@/api/services/store';
 import { apiGetStorePlatformPlan, apiBrowsePlatformPlans, apiGetStoreEntitlements, type StorePlatformSubscription, type EntitlementsSummary } from '@/api/services/platformPlans';
@@ -27,6 +27,9 @@ import { planGateFor } from './planGate';
 import { useNavMotion } from './useNavMotion';
 import { NavCollapse } from './NavCollapse';
 import { PlanUpgradeNeeded } from './PlanUpgradeNeeded';
+import { SuspendedStoreStrip } from './SuspendedStoreStrip';
+import { ErrorBoundary } from '@/components/comman/ErrorBoundary';
+import { StatusScreen } from '@/components/comman/status/StatusScreen';
 import { ViewAsBanner } from './ViewAsBanner';import { StoreSwitcher } from '@/components/layouts/StoreSwitcher';
 import { SidebarThemePicker } from './SidebarThemePicker';
 import { resolveSidebarTheme, type StoredSidebarThemeValue } from './sidebarThemes';
@@ -1480,17 +1483,17 @@ export function TrialBillingPill() {
 // still null). Mirrors `MyStoreCard`'s error state on the top-level seller
 // dashboard rather than inventing a second error-state design.
 function StoreWorkspaceError({ error, onRetry }: { error: string; onRetry: () => void }) {
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const missing = /not found/i.test(error);
   return (
-    <div className="flex flex-col items-center text-center gap-4 px-6 py-16 max-w-[440px] mx-auto">
-      <div className="size-14 rounded-full bg-error-bg flex items-center justify-center">
-        <AlertCircle size={22} className="text-error" />
-      </div>
-      <div>
-        <p className="text-[16px] font-bold text-carbon mb-1.5">Couldn't load your store</p>
-        <p className="text-[13px] text-slate leading-[1.6]">{error}</p>
-      </div>
-      <Button variant="primary" size="md" onClick={onRetry}>Try Again</Button>
-    </div>
+    <StatusScreen
+      variant="inline"
+      kind={offline ? 'offline' : missing ? 'notFound' : 'server'}
+      title={offline || !missing ? undefined : 'We can’t find this store'}
+      message={offline || !missing ? undefined : 'Check the address, or open one of your own stores.'}
+      primary={missing ? { label: 'Go to my stores', onClick: () => window.location.assign('/seller') } : { label: 'Try again', onClick: onRetry }}
+      links={missing ? [] : undefined}
+    />
   );
 }
 
@@ -1555,13 +1558,19 @@ function NoAccess({ storeId }: { storeId: string }) {
   const navigate = useNavigate();
   const target = firstAllowedPath(TokenStorage.getUser<{ role?: AppRole; permissions?: string[] }>(), storeId);
   return (
-    <div role="alert" className="px-4 lg:px-7 py-16 flex flex-col items-center text-center gap-3">
-      <div className="size-12 rounded-full bg-brand-pale-orange flex items-center justify-center"><ShieldOff size={22} className="text-brand-orange" /></div>
-      <h2 className="text-[17px] font-bold text-charcoal">You don't have access to this page</h2>
-      <p className="text-[13px] text-slate max-w-[420px]">Your role doesn't include it. If you need it, ask the store owner to update your role.</p>
-      <Button variant="outline" size="sm" onClick={() => navigate(target)}>{target.endsWith('/account') ? 'Go to my account' : 'Go to a page you can use'}</Button>
-    </div>
+    <StatusScreen
+      variant="inline"
+      kind="noAccess"
+      message="Your role doesn’t include it. If you need it, ask the store owner to update your role."
+      primary={{ label: target.endsWith('/account') ? 'Go to my account' : 'Go to a page you can use', onClick: () => navigate(target) }}
+      links={[]}
+    />
   );
+}
+
+function SuspendedStoreNotice() {
+  const { store, storeId } = useStoreWorkspace();
+  return <SuspendedStoreStrip status={store?.status} storeId={storeId} />;
 }
 
 function GatedOutlet() {
@@ -1662,6 +1671,7 @@ export function StoreLayout() {
              (see AdminAnnouncementsService.broadcast) — the seller sees them
              in the bell above, not a separate dismissable banner here. */}
           <ViewAsBanner />
+          <SuspendedStoreNotice />
           <PlatformBillingBanner key={routeStoreId} />
           {/* pb clears the whole tab bar: 62px flush bar + the ~31px the active
               bubble protrudes above it. */}
@@ -1671,7 +1681,10 @@ export function StoreLayout() {
                 inside this key — the sidebar and tab bar above/below it keep
                 their state, so the chrome stays put while the screen turns. */}
             <div key={currentPath} className={goingBack ? 'page-route-enter page-route-enter-back' : 'page-route-enter'}>
-              <GatedOutlet />
+              {/* A page that breaks is replaced inside the content area: the sidebar and header keep working. */}
+              <ErrorBoundary inline resetKey={currentPath}>
+                <GatedOutlet />
+              </ErrorBoundary>
             </div>
           </div>
         </div>

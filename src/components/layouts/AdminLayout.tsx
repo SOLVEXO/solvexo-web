@@ -14,6 +14,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useGetProfile } from '@/hooks/auth/useGetProfile';
 import { useLogout } from '@/hooks/auth/useLogout';
+import { ErrorBoundary } from '@/components/comman/ErrorBoundary';
 import { useCommandPalette } from '@/hooks/useCommandPalette';
 import { TokenStorage, type AppRole } from '@/api/services/auth';
 import { CommandPalette } from '@/components/comman/ui/CommandPalette';
@@ -644,7 +645,7 @@ export function AdminLayout() {
       <AdminSidebar open={sidebarOpen} onToggle={toggle} />
       <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden">
         <div data-lenis-prevent className="relative flex-1 overflow-y-auto pb-[84px] lg:pb-0">
-          <Outlet />
+          <ErrorBoundary inline resetKey={currentPath}><Outlet /></ErrorBoundary>
         </div>
       </div>
       <AdminBottomNav />

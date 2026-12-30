@@ -16,18 +16,20 @@ describe('ErrorBoundary with a section', () => {
         <ErrorBoundary section="Two-factor sign-in"><p>2FA pane works</p></ErrorBoundary>
       </div>,
     );
-    expect(screen.getByRole('alert')).toHaveTextContent("My Account couldn't be shown");
-    expect(screen.getByRole('alert')).toHaveTextContent('profile.name is undefined');
+    expect(screen.getByRole('alert')).toHaveTextContent('My Account couldn’t be shown');
+    expect(screen.getByRole('alert')).not.toHaveTextContent('profile.name is undefined');
     expect(screen.getByText('2FA pane works')).toBeInTheDocument();
     expect(screen.queryByText('Something went wrong')).toBeNull();
+    expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument();
   });
 });
 
 describe('ErrorBoundary full page', () => {
-  it('shows the error message so a screenshot is enough to diagnose it', () => {
+  it('shows a plain screen with no technical details', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<ErrorBoundary><Boom /></ErrorBoundary>);
     expect(screen.getByText('Something went wrong')).toBeInTheDocument();
-    expect(screen.getByText(/Details: profile.name is undefined/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'This page didn’t load properly' })).toBeInTheDocument();
+    expect(screen.queryByText(/profile.name is undefined/)).toBeNull();
   });
 });

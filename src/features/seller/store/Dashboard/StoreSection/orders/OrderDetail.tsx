@@ -331,13 +331,18 @@ export function StoreOrderDetail() {
   // Old shipped orders (no shipments[]) keep a single editable tracking record.
   const canEditLegacyTracking = !isPickup && shipments.length === 0 && ['shipped', 'delivered', 'completed'].includes(so.status) && so.fulfillmentType !== 'digital' && canFulfilPerm;
   // Return labels: approved physical lines that have no label yet.
-  const returnLabelCandidates = !isPickup ? so.items.filter(i => i.type === 'physical' && i.returnStatus === 'approved' && !i.returnLabel) : [];
-  const labelledReturns = so.items.filter(i => i.returnLabel);
+  // Every return panel counts only the units coming back, not the whole line.
+  const returnItems = so.items.map(i => {
+    const back = i.returnQuantity ?? i.quantity;
+    return back < i.quantity ? { ...i, quantity: back, totalPrice: (i.totalPrice / i.quantity) * back } : i;
+  });
+  const returnLabelCandidates = !isPickup ? returnItems.filter(i => i.type === 'physical' && i.returnStatus === 'approved' && !i.returnLabel) : [];
+  const labelledReturns = returnItems.filter(i => i.returnLabel);
   const canBuyReturnLabel = canBuyLabelPerm && returnLabelCandidates.length > 0;
   // Returns (Shopify flow: requested -> approved -> received -> refunded | exchanged). Exchanges can resolve any open physical line.
-  const returnLines = so.items.filter(i => i.returnStatus && i.returnStatus !== 'none');
-  const exchangeCandidates = so.items.filter(i => i.type === 'physical' && ['requested', 'approved', 'received'].includes(i.returnStatus) && !i.exchangeOrderId);
-  const exchangedLines = so.items.filter(i => i.exchangeOrderId);
+  const returnLines = returnItems.filter(i => i.returnStatus && i.returnStatus !== 'none');
+  const exchangeCandidates = returnItems.filter(i => i.type === 'physical' && ['requested', 'approved', 'received'].includes(i.returnStatus) && !i.exchangeOrderId);
+  const exchangedLines = returnItems.filter(i => i.exchangeOrderId);
   const canCreateExchange = canReturnPerm && exchangeCandidates.length > 0 && !detail.exchangeOf;
   const canMarkDelivered  = !isPickup && so.status === 'shipped' && shipments.length === 0;
   const canComplete = !goodsGone && so.status !== 'completed' && so.status !== 'cancelled' && so.status !== 'refunded';
@@ -504,7 +509,7 @@ export function StoreOrderDetail() {
                         {!isPickup && (shippedQty[item._id] ?? 0) > 0 ? ` · ${Math.min(item.quantity, shippedQty[item._id])} shipped` : ''}
                       </p>
                       {item.cancelReason && <p className="text-[11px] text-error mt-0.5">Cancelled — {item.cancelReason}</p>}
-                      {item.returnStatus !== 'none' && <p className="text-[11px] text-warning mt-0.5">Return: {item.returnStatus.replace(/_/g, ' ')}</p>}
+                      {item.returnStatus !== 'none' && <p className="text-[11px] text-warning mt-0.5">Return: {item.returnStatus.replace(/_/g, ' ')}{item.returnQuantity && item.returnQuantity < item.quantity ? ` (${item.returnQuantity} of ${item.quantity})` : ''}</p>}
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-[13px] font-bold text-charcoal">{money(item.totalPrice)}</p>
@@ -533,6 +538,11 @@ export function StoreOrderDetail() {
                   {detail.totals.tax > 0 && (
                     <div className="flex items-center justify-between text-[12px] text-slate">
                       <span>Tax</span><span>{money(detail.totals.tax)}</span>
+                    </div>
+                  )}
+                  {(detail.totals.tip ?? 0) > 0 && (
+                    <div className="flex items-center justify-between text-[12px] text-slate">
+                      <span>Tip</span><span>{money(detail.totals.tip ?? 0)}</span>
                     </div>
                   )}
                   <div className="flex items-center justify-between pt-1.5 mt-0.5 border-t border-bone">
@@ -773,6 +783,16 @@ export function StoreOrderDetail() {
                   {detail.shippingAddress.addressLine2 ? `, ${detail.shippingAddress.addressLine2}` : ''}<br />
                   {detail.shippingAddress.city}, {detail.shippingAddress.state} {detail.shippingAddress.zipCode}<br />
                   {detail.shippingAddress.phoneNumber}
+                </p>
+              </Card>
+            )}
+
+            {detail.billingAddress && (
+              <Card title="Billing Address" icon={MapPin}>
+                <p className="text-[12.5px] text-charcoal leading-relaxed">
+                  {[detail.billingAddress.recipientName, [detail.billingAddress.addressLine1, detail.billingAddress.addressLine2].filter(Boolean).join(', '),
+                    [detail.billingAddress.city, detail.billingAddress.state, detail.billingAddress.zipCode].filter(Boolean).join(', '), detail.billingAddress.country, detail.billingAddress.phoneNumber]
+                    .filter(Boolean).map((line, i) => <span key={i} className="block">{String(line)}</span>)}
                 </p>
               </Card>
             )}

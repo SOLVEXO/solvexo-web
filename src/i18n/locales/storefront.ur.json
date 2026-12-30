@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "تمام ڈیوائسز سے لاگ آؤٹ کریں",
+    "logoutAllConfirm": "ہر جگہ سے لاگ آؤٹ کرنے کے لیے دوبارہ دبائیں",
     "addresses": "پتے",
     "confirmNewPassword": "نئے پاس ورڈ کی تصدیق کریں",
     "currentPassword": "موجودہ پاس ورڈ",
@@ -330,6 +332,14 @@
     "notFoundHint": "یہ زمرہ ہٹا دیا گیا ہو یا اس کا نام بدل گیا ہو۔"
   },
   "checkout": {
+    "billingAddress": "بلنگ ایڈریس",
+    "billingSame": "ڈیلیوری ایڈریس جیسا ہی",
+    "billingNone": "کوئی بلنگ ایڈریس نہیں",
+    "billingDifferent": "مختلف بلنگ ایڈریس استعمال کریں",
+    "saveBilling": "بلنگ ایڈریس محفوظ کریں",
+    "billingSaved": "بلنگ ایڈریس محفوظ ہو گیا",
+    "billingError": "بلنگ ایڈریس محفوظ نہیں ہو سکا۔",
+    "saveBillingFirst": "ادائیگی پر جانے کے لیے اپنا بلنگ ایڈریس محفوظ کریں۔",
     "accentWord": "چیک آؤٹ",
     "addAddress": "نیا پتہ شامل کریں",
     "address": "پتہ",
@@ -492,7 +502,15 @@
     "varies": "مختلف",
     "viewOrderStatus": "آرڈر کی صورتحال دیکھیں",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "زپ کوڈ"
+    "zip": "زپ کوڈ",
+    "addTip": "ٹِپ دیں",
+    "tipNone": "کوئی ٹِپ نہیں",
+    "tipCustom": "دوسری رقم",
+    "tipAmount": "ٹِپ کی رقم",
+    "tipApply": "ٹِپ شامل کریں",
+    "tipError": "ٹِپ شامل نہیں ہو سکی۔",
+    "tipSaving": "کل رقم اپ ڈیٹ ہو رہی ہے…",
+    "tip": "ٹِپ"
   },
   "collection": {
     "notFound": "کلیکشن نہیں ملی",
@@ -1045,6 +1063,7 @@
     "noContent": "اس صفحے پر ابھی کوئی مواد نہیں۔"
   },
   "pg": {
+    "skip_to_content": "سیدھا مواد پر جائیں",
     "add": "شامل کریں",
     "add_audio": "آڈیو شامل کریں",
     "add_photos": "تصاویر شامل کریں",
@@ -1678,7 +1697,48 @@
     "your_coupon_was_removed_with_the_gift": "آپ کا کوپن گفٹ کارڈ کے ساتھ ہٹا دیا گیا - اگر اب بھی استعمال کرنا چاہتے ہیں تو دوبارہ لاگو کریں۔",
     "your_gift_card_was_removed_with_the": "آپ کا گفٹ کارڈ کوپن کے ساتھ ہٹا دیا گیا - اگر اب بھی استعمال کرنا چاہتے ہیں تو دوبارہ لاگو کریں۔",
     "your_profile_is_not_available": "آپ کا پروفائل دستیاب نہیں ہے۔",
-    "your_review": "آپ کا جائزہ"
+    "your_review": "آپ کا جائزہ",
+    "your_rewards": "آپ کے انعامات",
+    "apply_reward_name": "{{name}} لگائیں",
+    "use_points_for_name": "{{points}} پوائنٹس استعمال کریں: {{name}}",
+    "copy_failed": "لنک خود کاپی کریں۔",
+    "friend_gets_percent": "آپ کے دوست کو پہلے آرڈر پر {{value}}% رعایت ملتی ہے۔",
+    "friend_gets_amount": "آپ کے دوست کو پہلے آرڈر پر {{value}} رعایت ملتی ہے۔",
+    "refer_a_friend": "دوست کو دعوت دیں",
+    "you_get_points": "ان کا پہلا آرڈر مکمل ہونے پر آپ کو {{points}} پوائنٹس ملتے ہیں۔",
+    "your_referral_link": "آپ کا دعوتی لنک",
+    "copied": "کاپی ہو گیا",
+    "get_my_link": "میرا لنک حاصل کریں",
+    "friends_joined": "شامل ہونے والے دوست: {{total}}",
+    "referral_sign_up": "ایک دوست نے آپ کو یہاں بھیجا ہے۔ خوش آمدید انعام کے لیے اکاؤنٹ بنائیں۔",
+    "referral_reward_ready": "آپ کا خوش آمدید انعام تیار ہے۔ چیک آؤٹ پر استعمال کریں۔",
+    "plus_points": "+{{points}} پوائنٹس",
+    "earn_shop": "آرڈر کریں",
+    "points_per_unit": "ہر 1 خرچ پر {{points}} پوائنٹس",
+    "earn_signup": "اکاؤنٹ بنائیں",
+    "earn_review": "خریدی ہوئی چیز پر رائے دیں",
+    "earn_birthday": "اپنی سالگرہ منائیں",
+    "rewards": "انعامات",
+    "view_my_rewards": "میرے انعامات دیکھیں",
+    "sign_in_to_earn": "پوائنٹس کمانے کے لیے سائن ان کریں",
+    "follow_us": "ہمیں فالو کریں",
+    "points_received": "پوائنٹس مل گئے",
+    "points_to_use": "استعمال کرنے والے پوائنٹس",
+    "ways_to_earn": "کمانے کے طریقے",
+    "vip_levels": "VIP درجے",
+    "tier_multiplier": "آرڈرز پر {{times}}x پوائنٹس",
+    "tier_bonus": "اس درجے پر پہنچنے پر {{points}} بونس پوائنٹس",
+    "your_level": "آپ کا درجہ",
+    "tier_from": "{{points}} پوائنٹس سے",
+    "your_birthday_is": "آپ کی سالگرہ: {{date}}",
+    "birthday_month": "پیدائش کا مہینہ",
+    "month": "مہینہ",
+    "birthday_day": "پیدائش کا دن",
+    "day": "دن",
+    "change_birthday": "تبدیل کریں",
+    "save_birthday": "سالگرہ محفوظ کریں",
+    "birthday_rule": "اس سال پوائنٹس کے لیے سالگرہ سے کم از کم 30 دن پہلے محفوظ کریں۔",
+    "reward_added_to_store_credit": "{{name}} آپ کے اسٹور کریڈٹ میں شامل کر دیا گیا۔ یہ چیک آؤٹ پر استعمال ہوتا ہے۔"
   },
   "product": {
     "addToCart": "کارٹ میں شامل کریں",
@@ -1817,7 +1877,9 @@
       "received": "موصول",
       "refunded": "ریفنڈ",
       "requested": "درخواست"
-    }
+    },
+    "howMany": "واپس کرنے کی تعداد",
+    "partOf": "{{total}} میں سے {{qty}} واپس"
   },
   "reviewLink": {
     "about": "آپ کا ریویو کس بارے میں ہے؟",

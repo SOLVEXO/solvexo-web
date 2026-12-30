@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Tüm cihazlardan çıkış yap",
+    "logoutAllConfirm": "Her yerden çıkmak için tekrar basın",
     "addresses": "Adresler",
     "confirmNewPassword": "Yeni şifreyi onayla",
     "currentPassword": "Mevcut şifre",
@@ -296,6 +298,14 @@
     "notFoundHint": "Bu kategori kaldırılmış veya yeniden adlandırılmış olabilir."
   },
   "checkout": {
+    "billingAddress": "Fatura adresi",
+    "billingSame": "Teslimat adresiyle aynı",
+    "billingNone": "Fatura adresi yok",
+    "billingDifferent": "Farklı bir fatura adresi kullan",
+    "saveBilling": "Fatura adresini kaydet",
+    "billingSaved": "Fatura adresi kaydedildi",
+    "billingError": "Fatura adresi kaydedilemedi.",
+    "saveBillingFirst": "Ödemeye geçmek için fatura adresinizi kaydedin.",
     "accentWord": "ödeme",
     "addAddress": "Yeni adres ekle",
     "address": "Adres",
@@ -458,7 +468,15 @@
     "varies": "Değişir",
     "viewOrderStatus": "Sipariş durumunu görüntüle",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Posta kodu"
+    "zip": "Posta kodu",
+    "addTip": "Bahşiş ekle",
+    "tipNone": "Bahşiş yok",
+    "tipCustom": "Başka tutar",
+    "tipAmount": "Bahşiş tutarı",
+    "tipApply": "Bahşiş ekle",
+    "tipError": "Bahşiş eklenemedi.",
+    "tipSaving": "Toplam güncelleniyor…",
+    "tip": "Bahşiş"
   },
   "collection": {
     "notFound": "Koleksiyon bulunamadı",
@@ -1011,6 +1029,7 @@
     "noContent": "Bu sayfada henüz içerik yok."
   },
   "pg": {
+    "skip_to_content": "İçeriğe geç",
     "add": "Ekle",
     "add_photos": "Fotoğraf ekle",
     "add_to_bag": "Çantaya ekle",
@@ -1636,7 +1655,48 @@
     "your_coupon_was_removed_with_the_gift": "Kuponunuz hediye kartıyla birlikte kaldırıldı - hâlâ kullanmak istiyorsanız tekrar uygulayın.",
     "your_gift_card_was_removed_with_the": "Hediye kartınız kuponla birlikte kaldırıldı - hâlâ kullanmak istiyorsanız tekrar uygulayın.",
     "your_profile_is_not_available": "Profiliniz kullanılamıyor.",
-    "your_review": "Yorumunuz"
+    "your_review": "Yorumunuz",
+    "your_rewards": "Ödülleriniz",
+    "apply_reward_name": "{{name}} uygula",
+    "use_points_for_name": "{{points}} puan kullan: {{name}}",
+    "copy_failed": "Bağlantıyı elle kopyalayın.",
+    "friend_gets_percent": "Arkadaşınız ilk siparişinde %{{value}} indirim alır.",
+    "friend_gets_amount": "Arkadaşınız ilk siparişinde {{value}} indirim alır.",
+    "refer_a_friend": "Arkadaşını davet et",
+    "you_get_points": "İlk siparişi tamamlandığında {{points}} puan kazanırsınız.",
+    "your_referral_link": "Davet bağlantınız",
+    "copied": "Kopyalandı",
+    "get_my_link": "Bağlantımı al",
+    "friends_joined": "Katılan arkadaşlar: {{total}}",
+    "referral_sign_up": "Sizi bir arkadaşınız gönderdi. Hoş geldin ödülü için hesap oluşturun.",
+    "referral_reward_ready": "Hoş geldin ödülünüz hazır. Ödemede kullanabilirsiniz.",
+    "plus_points": "+{{points}} puan",
+    "earn_shop": "Sipariş verin",
+    "points_per_unit": "Harcanan her 1 için {{points}} puan",
+    "earn_signup": "Hesap oluşturun",
+    "earn_review": "Aldığınız ürünü değerlendirin",
+    "earn_birthday": "Doğum gününüzü kutlayın",
+    "rewards": "Ödüller",
+    "view_my_rewards": "Ödüllerimi gör",
+    "sign_in_to_earn": "Puan kazanmak için giriş yapın",
+    "follow_us": "Bizi takip edin",
+    "points_received": "Puan alındı",
+    "points_to_use": "Kullanılacak puan",
+    "ways_to_earn": "Kazanma yolları",
+    "vip_levels": "VIP seviyeleri",
+    "tier_multiplier": "Siparişlerde {{times}}x puan",
+    "tier_bonus": "Ulaştığınızda {{points}} bonus puan",
+    "your_level": "Seviyeniz",
+    "tier_from": "{{points}} puandan itibaren",
+    "your_birthday_is": "Doğum gününüz: {{date}}",
+    "birthday_month": "Doğum ayı",
+    "month": "Ay",
+    "birthday_day": "Doğum günü",
+    "day": "Gün",
+    "change_birthday": "Değiştir",
+    "save_birthday": "Doğum gününü kaydet",
+    "birthday_rule": "Bu yıl puan almak için doğum gününüzden en az 30 gün önce kaydedin.",
+    "reward_added_to_store_credit": "{{name}} mağaza kredinize eklendi ve ödemede kullanılır."
   },
   "product": {
     "addToCart": "Sepete ekle",
@@ -1775,7 +1835,9 @@
       "received": "Alındı",
       "refunded": "İade edildi",
       "requested": "Talep edildi"
-    }
+    },
+    "howMany": "İade edilecek adet",
+    "partOf": "{{total}} adetten {{qty}} tanesi iade ediliyor"
   },
   "reviewLink": {
     "about": "Yorumunuz neyle ilgili?",

@@ -5,6 +5,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { PasswordField } from '@/components/comman/ui/PasswordField';
 import { apiStaffResetPassword } from '@/api/services/staff';
 import { AuthSplitLayout } from '@/features/auth/components/AuthSplitLayout';
+import { StatusScreen } from '@/components/comman/status/StatusScreen';
 
 /** Public page reached from the emailed reset link — sets a new password. */
 export default function StaffResetPasswordPage() {
@@ -32,6 +33,18 @@ export default function StaffResetPasswordPage() {
       setSaving(false);
     }
   };
+
+  if (/reset link is invalid|invalid or has expired/i.test(error)) {
+    return (
+      <StatusScreen
+        kind="expiredLink"
+        title="This reset link no longer works"
+        message="It may have expired or already been used. Open your store’s staff sign-in page and choose “Forgot password?” to get a new one."
+        primary={{ label: 'Go to sign in', onClick: () => { const s = window.localStorage.getItem('solvexo:staff-store'); navigate(s ? `/staff-login/${s}` : '/login'); } }}
+        links={[]}
+      />
+    );
+  }
 
   return (
     <AuthSplitLayout

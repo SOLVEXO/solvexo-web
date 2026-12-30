@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { CheckCircle2, AlertTriangle } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
+import { StatusScreen } from '@/components/comman/status/StatusScreen';
 import { PasswordField } from '@/components/comman/ui/PasswordField';
 import { apiGetStaffInvite, apiAcceptStaffInvite, type StaffInviteInfo } from '@/api/services/staff';
 import { AuthSplitLayout } from '@/features/auth/components/AuthSplitLayout';
@@ -52,12 +53,13 @@ export default function StaffAcceptInvitePage() {
 
   if (error && !invite) {
     return (
-      <AuthSplitLayout pageContext="login" heading={<>Invite <span className="text-brand-orange">not available</span></>} subtext="Ask the store owner to send you a new invite.">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <AlertTriangle size={28} className="text-error" />
-          <p className="text-[14px] font-semibold text-charcoal">{error}</p>
-        </div>
-      </AuthSplitLayout>
+      <StatusScreen
+        kind="expiredLink"
+        title="This invite isn’t available"
+        message="It may have expired or already been used. Ask the store owner to send you a new one."
+        primary={{ label: 'Go to sign in', onClick: () => navigate('/login') }}
+        links={[]}
+      />
     );
   }
 

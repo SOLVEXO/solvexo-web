@@ -50,6 +50,8 @@ export interface OrderLineItem {
   totalPrice: number;
   status:     string;
   returnStatus?: ReturnStatus;
+  /** Units being sent back; null = the whole line. */
+  returnQuantity?: number | null;
   returnApprovedAt?: string | null;
   returnReceivedAt?: string | null;
   returnResolvedAt?: string | null;
@@ -100,10 +102,15 @@ export interface OrderSummary {
   isPaid:           boolean;
   subtotal:         number;
   shippingFee:      number;
+
+  /** The buyer's tip, part of totalAmount. */
+
+  tipAmount?: number;
   taxAmount:        number;
   totalAmount:      number;
   currency:         string;
   shippingAddress:  Record<string, unknown> | null;
+  billingAddress?:  Record<string, unknown> | null;
 
   customerNote?: string;
 
@@ -139,12 +146,17 @@ export interface OrderDetail {
   isPaid:          boolean;
   subtotal:        number;
   shippingFee:     number;
+
+  /** The buyer's tip, part of totalAmount. */
+
+  tipAmount?: number;
   taxAmount:       number;
   /** Tax already inside the prices (tax-inclusive store); informational, not added to totalAmount. */
   includedTaxAmount?: number;
   totalAmount:     number;
   currency:        string;
   shippingAddress: Record<string, unknown> | null;
+  billingAddress?: Record<string, unknown> | null;
   customFields?: { id: string; label: string; value: string }[];
   fulfillmentMethod?: 'ship' | 'pickup';
   localDelivery?: boolean;
@@ -172,7 +184,7 @@ interface CancelOrderResponse {
   data: { orderId: string; cancelledItems: number; refundProcessed: boolean };
 }
 
-export interface ReturnRequestPayload { reason: string; itemIds?: string[] }
+export interface ReturnRequestPayload { reason: string; itemIds?: string[]; /** Units per line id; absent = the whole line. */ quantities?: Record<string, number> }
 interface ReturnRequestResponse {
   success: boolean;
   message: string;
@@ -194,6 +206,7 @@ export interface SellerReturnItem {
   returnRejectReason: string | null;
   returnRequestedAt:  string;
   quantity:           number;
+  returnQuantity?:    number | null;
   returnApprovedAt?:  string | null;
   returnReceivedAt?:  string | null;
   returnResolvedAt?:  string | null;

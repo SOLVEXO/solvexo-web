@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "تسجيل الخروج من جميع الأجهزة",
+    "logoutAllConfirm": "اضغط مرة أخرى لتسجيل الخروج من كل مكان",
     "addresses": "العناوين",
     "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
     "currentPassword": "كلمة المرور الحالية",
@@ -300,6 +302,14 @@
     "notFoundHint": "ربما تمت إزالة هذه الفئة أو إعادة تسميتها."
   },
   "checkout": {
+    "billingAddress": "عنوان الفوترة",
+    "billingSame": "مطابق لعنوان التسليم",
+    "billingNone": "بدون عنوان فوترة",
+    "billingDifferent": "استخدام عنوان فوترة مختلف",
+    "saveBilling": "حفظ عنوان الفوترة",
+    "billingSaved": "تم حفظ عنوان الفوترة",
+    "billingError": "تعذر حفظ عنوان الفوترة.",
+    "saveBillingFirst": "احفظ عنوان الفوترة للمتابعة إلى الدفع.",
     "accentWord": "الدفع",
     "addAddress": "إضافة عنوان جديد",
     "address": "العنوان",
@@ -470,7 +480,15 @@
     "varies": "يختلف",
     "viewOrderStatus": "عرض حالة الطلب",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "الرمز البريدي"
+    "zip": "الرمز البريدي",
+    "addTip": "أضف إكرامية",
+    "tipNone": "بدون إكرامية",
+    "tipCustom": "مبلغ آخر",
+    "tipAmount": "مبلغ الإكرامية",
+    "tipApply": "إضافة الإكرامية",
+    "tipError": "تعذرت إضافة الإكرامية.",
+    "tipSaving": "جارٍ تحديث المجموع…",
+    "tip": "إكرامية"
   },
   "collection": {
     "notFound": "المجموعة غير موجودة",
@@ -983,6 +1001,7 @@
     "noContent": "لا يحتوي هذه الصفحة على محتوى بعد."
   },
   "pg": {
+    "skip_to_content": "تخطَّ إلى المحتوى",
     "add": "أضف",
     "add_photos": "إضافة صور",
     "add_to_bag": "أضف إلى الحقيبة",
@@ -1636,7 +1655,48 @@
     "your_coupon_was_removed_with_the_gift": "تمت إزالة قسيمتك مع بطاقة الهدايا - طبّقها مجددًا إن كنت ما زلت ترغب في استخدامها.",
     "your_gift_card_was_removed_with_the": "تمت إزالة بطاقة الهدايا مع القسيمة - طبّقها مجددًا إن كنت ما زلت ترغب في استخدامها.",
     "your_profile_is_not_available": "ملفك الشخصي غير متاح.",
-    "your_review": "تقييمك"
+    "your_review": "تقييمك",
+    "your_rewards": "مكافآتك",
+    "apply_reward_name": "تطبيق {{name}}",
+    "use_points_for_name": "استخدم {{points}} نقطة: {{name}}",
+    "copy_failed": "انسخ الرابط يدويًا.",
+    "friend_gets_percent": "يحصل صديقك على خصم {{value}}% على طلبه الأول.",
+    "friend_gets_amount": "يحصل صديقك على خصم {{value}} على طلبه الأول.",
+    "refer_a_friend": "ادعُ صديقًا",
+    "you_get_points": "تحصل على {{points}} نقطة بعد اكتمال طلبه الأول.",
+    "your_referral_link": "رابط الدعوة الخاص بك",
+    "copied": "تم النسخ",
+    "get_my_link": "احصل على رابطي",
+    "friends_joined": "الأصدقاء الذين انضموا: {{total}}",
+    "referral_sign_up": "أرسلك صديق إلى هنا. أنشئ حسابًا للحصول على مكافأة الترحيب.",
+    "referral_reward_ready": "مكافأة الترحيب جاهزة. يمكنك استخدامها عند الدفع.",
+    "plus_points": "+{{points}} نقطة",
+    "earn_shop": "قدّم طلبًا",
+    "points_per_unit": "{{points}} نقطة مقابل كل 1 تنفقه",
+    "earn_signup": "أنشئ حسابًا",
+    "earn_review": "قيّم منتجًا اشتريته",
+    "earn_birthday": "احتفل بعيد ميلادك",
+    "rewards": "المكافآت",
+    "view_my_rewards": "عرض مكافآتي",
+    "sign_in_to_earn": "سجّل الدخول لتبدأ بجمع النقاط",
+    "follow_us": "تابعنا",
+    "points_received": "تم استلام النقاط",
+    "points_to_use": "النقاط المراد استخدامها",
+    "ways_to_earn": "طرق كسب النقاط",
+    "vip_levels": "مستويات VIP",
+    "tier_multiplier": "{{times}}x من النقاط على الطلبات",
+    "tier_bonus": "{{points}} نقطة إضافية عند بلوغه",
+    "your_level": "مستواك",
+    "tier_from": "من {{points}} نقطة",
+    "your_birthday_is": "عيد ميلادك: {{date}}",
+    "birthday_month": "شهر الميلاد",
+    "month": "الشهر",
+    "birthday_day": "يوم الميلاد",
+    "day": "اليوم",
+    "change_birthday": "تغيير",
+    "save_birthday": "حفظ تاريخ الميلاد",
+    "birthday_rule": "احفظه قبل عيد ميلادك بـ 30 يومًا على الأقل للحصول على النقاط هذا العام.",
+    "reward_added_to_store_credit": "أُضيف {{name}} إلى رصيدك في المتجر، ويُستخدم عند الدفع."
   },
   "product": {
     "addToCart": "أضف إلى السلة",
@@ -1775,7 +1835,9 @@
       "received": "تم الاستلام",
       "refunded": "مسترد",
       "requested": "تم الطلب"
-    }
+    },
+    "howMany": "الكمية المراد إرجاعها",
+    "partOf": "إرجاع {{qty}} من {{total}}"
   },
   "reviewLink": {
     "about": "ما موضوع تقييمك؟",

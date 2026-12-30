@@ -3,7 +3,7 @@ import { ts } from '@/utils/tStatic';
 import { Check, Package, X } from 'lucide-react';
 import { apiRequestReturn, type OrderLineItem } from '@/api/services/orders';
 import { freshcartTheme as t } from '../../theme.config';
-import { Field, Notice, PillButton, TextArea } from '../../ui/freshcartForm';
+import { Field, Notice, PillButton, SelectInput, TextArea } from '../../ui/freshcartForm';
 import { buyerReturnText, returnNextStepHint } from '../../../returnText';
 import { ExchangeItemLink, ReturnProgress } from './OrderExtras';
 
@@ -11,6 +11,7 @@ import { ExchangeItemLink, ReturnProgress } from './OrderExtras';
 export function ReturnItemRow({ orderId, item }: { orderId: string; item: OrderLineItem }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
+  const [quantity, setQuantity] = useState(item.quantity);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [fieldError, setFieldError] = useState('');
@@ -26,7 +27,7 @@ export function ReturnItemRow({ orderId, item }: { orderId: string; item: OrderL
     if (!reason.trim()) { setFieldError(ts('returns.err.describe', 'Please describe the issue.')); return; }
     setFieldError(''); setSubmitError(''); setSubmitting(true);
     try {
-      await apiRequestReturn(orderId, { reason: reason.trim(), itemIds: [item.itemId] });
+      await apiRequestReturn(orderId, { reason: reason.trim(), itemIds: [item.itemId], quantities: { [item.itemId]: quantity } });
       setSubmitted(true); setOpen(false); setReason('');
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : ts('pg.we_could_not_submit_your_return_request', 'We could not submit your return request.'));
@@ -42,7 +43,7 @@ export function ReturnItemRow({ orderId, item }: { orderId: string; item: OrderL
           </span>
           <div className="min-w-0">
             <p className="m-0 truncate text-[15px] font-medium">{item.name}</p>
-            <p className="m-0 text-[13px]" style={{ color: t.colors.inkMuted }}>{ts('pg.quantity_quantity', 'Quantity {{quantity}}', { quantity: item.quantity })}</p>
+            <p className="m-0 text-[13px]" style={{ color: t.colors.inkMuted }}>{ts('pg.quantity_quantity', 'Quantity {{quantity}}', { quantity: item.quantity })}{hasReturn && (item.returnQuantity ?? (submitted ? quantity : item.quantity)) < item.quantity && ` · ${ts('returns.partOf', 'Returning {{qty}} of {{total}}', { qty: item.returnQuantity ?? quantity, total: item.quantity })}`}</p>
           </div>
         </div>
         {hasReturn ? (
@@ -64,6 +65,15 @@ export function ReturnItemRow({ orderId, item }: { orderId: string; item: OrderL
 
       {open && (
         <form className="mt-4 flex flex-col gap-3" onSubmit={e => { e.preventDefault(); void submit(); }} noValidate>
+          {item.quantity > 1 && (
+            <Field label={ts('returns.howMany', 'Quantity to return')}>
+              {p => (
+                <SelectInput {...p} value={quantity} onChange={e => setQuantity(Number(e.target.value))}>
+                  {Array.from({ length: item.quantity }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+                </SelectInput>
+              )}
+            </Field>
+          )}
           <Field label={ts('pg.what_went_wrong', 'What went wrong?')} error={fieldError} required>
             {p => <TextArea {...p} value={reason} onChange={e => setReason(e.target.value)} rows={3} placeholder={ts('pg.describe_the_issue_for_example_damaged_o', 'Describe the issue, for example damaged or wrong item')} />}
           </Field>

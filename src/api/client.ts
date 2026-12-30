@@ -11,6 +11,7 @@ import { repairMojibakeDeep } from '@/utils/repairMojibake';
 import { getCurrentStorefrontStoreId, getStorefrontToken } from '@/utils/currentStorefront';
 import { getStoreSlugFromHost, isCustomDomainCandidate } from '@/utils/storefrontUrl';
 import { emitAutoToast, lastManualToast } from '@/utils/toastBridge';
+import { friendlyError } from '@/utils/friendlyError';
 import { describeError, isQuietPath, isWorkspacePath, shouldToastError, successMessage } from '@/utils/apiToast';
 import { noteRequestDone, noteRetrying, noteSavedCopy } from '@/utils/netStatus';
 import { isCacheable, readSaved, saveRead } from '@/utils/offlineReadCache';
@@ -372,7 +373,8 @@ function handleApiError(err: AxiosError<ApiErrorBody>, sentToken: boolean): Prom
     // network, timeout, DNS failure — safe to retry/queue) from a real server
     // rejection (4xx/5xx — retrying with the same input will just fail again).
     // Existing call sites are unaffected: they only ever read `.message`.
-    return Promise.reject(Object.assign(new Error(msg), {
+    // Pages show this message as it is, so programmer and transport wording is replaced here, once for every screen.
+    return Promise.reject(Object.assign(new Error(friendlyError(msg)), {
       isNetworkError: !err.response,
       status: err.response?.status,
       apiCode: err.response?.data?.code as string | undefined,

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ts, tsNodes } from '@/utils/tStatic';
 import { Award, Check, Copy, Gift } from 'lucide-react';
+import { StepsPicker } from '../../../core/loyalty/StepsPicker';
+import { WaysToEarn } from '../../../core/loyalty/WaysToEarn';
 import { apiRedeemReward, type LoyaltyBalance, type Reward } from '@/api/services/loyalty';
 import { fashionTheme as t } from '../../theme.config';
 import { Card, Notice, PillButton, SectionHeading } from '../../ui/primitives';
@@ -12,14 +14,18 @@ export function LoyaltyRewards({ storeId, balance, rewards }: { storeId: string;
   const [voucher, setVoucher] = useState<{ code: string; name: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
+  const [steps, setSteps] = useState<Record<string, number>>({});
+  const [creditAdded, setCreditAdded] = useState('');
 
   const current = points ?? balance?.pointsBalance ?? 0;
 
   const redeem = async (reward: Reward) => {
     setError(''); setRedeeming(reward._id);
     try {
-      const res = await apiRedeemReward(storeId, reward._id);
-      setVoucher({ code: res.data.voucherCode, name: reward.name });
+      setCreditAdded('');
+      const res = await apiRedeemReward(storeId, reward._id, steps[reward._id]);
+      if (res.data.voucherCode) setVoucher({ code: res.data.voucherCode, name: reward.name });
+      else { setVoucher(null); setCreditAdded(reward.name); }
       setPoints(res.data.remainingBalance);
       setCopied(false);
     } catch (err) {
@@ -46,6 +52,7 @@ export function LoyaltyRewards({ storeId, balance, rewards }: { storeId: string;
       </Card>
 
       {error && <Notice tone="error">{error}</Notice>}
+      {creditAdded && <p role="status" className="m-0 text-sm font-medium">{ts('pg.reward_added_to_store_credit', '{{name}} was added to your store credit. It is used at checkout.', { name: creditAdded })}</p>}
       {voucher && (
         <Notice tone="success" action={<PillButton variant="outline" onClick={() => void copy()} style={{ height: 40, padding: '0 16px' }}>{copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}{copied ? ts('pg.word_copied', 'Copied') : ts('pg.copy_code', 'Copy code')}</PillButton>}>
           <p className="m-0">{ts('pg.redeemed_name', 'Redeemed {{name}}.', { name: voucher.name })} {ts('pg.use_this_code_in_the_promo_field_at', 'Use this code in the promo field at checkout.')}</p>
@@ -53,12 +60,15 @@ export function LoyaltyRewards({ storeId, balance, rewards }: { storeId: string;
         </Notice>
       )}
 
+      <WaysToEarn storeId={storeId} balance={balance} />
+
       <section aria-labelledby="loyalty-rewards">
         <SectionHeading><span id="loyalty-rewards">{ts('pg.available_rewards', 'Available rewards')}</span></SectionHeading>
         {rewards.length === 0 ? <p className="m-0 text-sm" style={{ color: t.colors.inkMuted }}>{ts('pg.no_rewards_available_right_now', 'No rewards available right now.')}</p> : (
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {rewards.map(r => {
-              const can = current >= r.pointsCost;
+              const cost = r.pointsCost * (r.type === 'incremental_discount' ? Math.max(1, Math.min(steps[r._id] ?? 1, Math.floor(current / r.pointsCost))) : 1);
+              const can = current >= cost;
               return (
                 <li key={r._id} className="flex flex-wrap items-center justify-between gap-3 p-4 md:p-5" style={{ border: `1px solid ${t.colors.border}`, borderRadius: 18 }}>
                   <div className="flex min-w-0 items-center gap-3">
@@ -69,7 +79,8 @@ export function LoyaltyRewards({ storeId, balance, rewards }: { storeId: string;
                       <p className="m-0 text-[13px] font-semibold">{r.pointsCost.toLocaleString()} {ts('pg.word_points', 'points')}</p>
                     </div>
                   </div>
-                  <PillButton disabled={!can} loading={redeeming === r._id} onClick={() => void redeem(r)} aria-label={can ? ts('pg.redeem_name', 'Redeem {{name}}', { name: r.name }) : ts('pg.not_enough_points_to_redeem_name', 'Not enough points to redeem {{name}}', { name: r.name })}>{can ? ts('pg.word_redeem', 'Redeem') : ts('pg.not_enough_points', 'Not enough points')}</PillButton>
+                  {r.type === 'incremental_discount' && <StepsPicker reward={r} points={current} value={steps[r._id] ?? 1} onChange={n => setSteps(s => ({ ...s, [r._id]: n }))} />}
+<PillButton disabled={!can} loading={redeeming === r._id} onClick={() => void redeem(r)} aria-label={can ? ts('pg.redeem_name', 'Redeem {{name}}', { name: r.name }) : ts('pg.not_enough_points_to_redeem_name', 'Not enough points to redeem {{name}}', { name: r.name })}>{can ? ts('pg.word_redeem', 'Redeem') : ts('pg.not_enough_points', 'Not enough points')}</PillButton>
                 </li>
               );
             })}

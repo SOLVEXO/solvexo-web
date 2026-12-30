@@ -1,7 +1,7 @@
 import client from '../client';
 import { ENDPOINTS } from '../endpoints';
 
-export interface LoyaltyTier { name: string; minPoints: number; benefits: string[] }
+export interface LoyaltyTier { name: string; minPoints: number; benefits: string[]; pointsMultiplier?: number; entryBonusPoints?: number }
 
 export interface LoyaltyProgram {
   _id: string;
@@ -10,6 +10,15 @@ export interface LoyaltyProgram {
   pointsPerDollar: number;
   pointsPerReview: number;
   pointsPerReferral: number;
+  pointsPerSignup?: number;
+  referralFriendDiscount?: number;
+  referralFriendDiscountType?: 'fixed_discount' | 'percentage_discount';
+  showRewardsButton?: boolean;
+  rewardsButtonPosition?: 'left' | 'right';
+  socialFollowPoints?: number;
+  instagramUrl?: string;
+  facebookUrl?: string;
+  tiktokUrl?: string;
   birthdayBonusPoints: number;
   pointsExpiryMonths: number | null;
   tiers: LoyaltyTier[];
@@ -47,7 +56,10 @@ export interface LoyaltyTransaction {
   createdAt: string;
 }
 
-export type RewardType = 'fixed_discount' | 'free_product';
+export type RewardType = 'fixed_discount' | 'percentage_discount' | 'free_shipping' | 'free_product' | 'store_credit' | 'incremental_discount';
+
+/** An unused reward code of the signed-in customer. */
+export interface MyVoucher { code: string; type: RewardType; value: number | null; name: string; expiresAt: string }
 
 export interface Reward {
   _id: string;
@@ -79,10 +91,19 @@ export interface EarningRules {
   pointsPerDollar?: number;
   pointsPerReview?: number;
   pointsPerReferral?: number;
+  pointsPerSignup?: number;
+  referralFriendDiscount?: number;
+  referralFriendDiscountType?: 'fixed_discount' | 'percentage_discount';
+  showRewardsButton?: boolean;
+  rewardsButtonPosition?: 'left' | 'right';
+  socialFollowPoints?: number;
+  instagramUrl?: string;
+  facebookUrl?: string;
+  tiktokUrl?: string;
   birthdayBonusPoints?: number;
 }
 
-export type VoucherStatus = 'active' | 'used' | 'expired';
+export type VoucherStatus = 'active' | 'used' | 'expired' | 'cancelled';
 
 export interface RewardVoucher {
   _id: string;
@@ -188,6 +209,13 @@ export interface LoyaltyBalance {
   lifetimePoints: number;
   currentTier: string | null;
   nextTier: { name: string; pointsNeeded: number } | null;
+  programEnabled?: boolean;
+  tiers?: LoyaltyTier[];
+  referral?: { points: number; friendDiscount: number; friendDiscountType: 'fixed_discount' | 'percentage_discount'; code: string | null; friendsJoined: number } | null;
+  social?: { points: number; links: Partial<Record<SocialNetwork, string>>; claimed: string[] } | null;
+  /** 'MM-DD' */
+  birthday?: string | null;
+  earn?: { perCurrency: number; review: number; signup: number; birthday: number };
 }
 
 /** GET /api/loyalty/:storeId/my-balance */
@@ -196,14 +224,51 @@ export function apiGetMyBalance(storeId: string) {
 }
 
 /** POST /api/loyalty/:storeId/redeem */
-export function apiRedeemReward(storeId: string, rewardId: string) {
+export function apiRedeemReward(storeId: string, rewardId: string, steps?: number) {
   return client.post<never, ApiResponse<{
     transaction: LoyaltyTransaction;
     remainingBalance: number;
-    /** Apply this at checkout (same "Promo code" field a Coupon uses) to actually claim the reward. */
-    voucherCode: string;
-    voucherExpiresAt: string;
+    /** Apply this at checkout (same "Promo code" field a Coupon uses) to claim the reward. Null for store credit. */
+    voucherCode: string | null;
+    voucherExpiresAt: string | null;
   }>>(
-    ENDPOINTS.LOYALTY.REDEEM(storeId), { rewardId },
+    ENDPOINTS.LOYALTY.REDEEM(storeId), steps && steps > 1 ? { rewardId, steps } : { rewardId },
   );
+}
+
+export function apiSetMyBirthday(storeId: string, month: number, day: number) {
+  return client.put<never, ApiResponse<{ birthday: string }>>(ENDPOINTS.LOYALTY.MY_BIRTHDAY(storeId), { month, day });
+}
+
+export function apiGetMyReferralCode(storeId: string) {
+  return client.post<never, ApiResponse<{ code: string }>>(ENDPOINTS.LOYALTY.MY_REFERRAL_CODE(storeId));
+}
+
+export function apiClaimReferral(storeId: string, code: string) {
+  return client.post<never, ApiResponse<{ voucherCode: string | null }>>(ENDPOINTS.LOYALTY.CLAIM_REFERRAL(storeId), { code }, { toast: false });
+}
+
+export type SocialNetwork = 'instagram' | 'facebook' | 'tiktok';
+
+export function apiClaimSocialFollow(storeId: string, network: SocialNetwork) {
+  return client.post<never, ApiResponse<{ points: number }>>(ENDPOINTS.LOYALTY.SOCIAL_FOLLOW(storeId), { network }, { toast: false });
+}
+
+export interface PublicLoyalty {
+  show: boolean;
+  position?: 'left' | 'right';
+  earn?: { perCurrency: number; review: number; signup: number; birthday: number; referral: number };
+}
+
+export function apiGetPublicLoyalty(storeId: string) {
+  return client.get<never, ApiResponse<PublicLoyalty>>(ENDPOINTS.LOYALTY.PUBLIC(storeId), { toast: false });
+}
+
+export function apiCancelVoucher(storeId: string, voucherId: string) {
+  return client.post<never, ApiResponse<null>>(ENDPOINTS.LOYALTY.CANCEL_VOUCHER(storeId, voucherId));
+}
+
+/** The signed-in customer's unused reward codes. */
+export function apiGetMyVouchers(storeId: string) {
+  return client.get<never, ApiResponse<MyVoucher[]>>(ENDPOINTS.LOYALTY.MY_VOUCHERS(storeId));
 }

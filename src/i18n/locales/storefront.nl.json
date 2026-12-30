@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Uitloggen op alle apparaten",
+    "logoutAllConfirm": "Druk nogmaals om overal uit te loggen",
     "addresses": "Adressen",
     "confirmNewPassword": "Nieuw wachtwoord bevestigen",
     "currentPassword": "Huidig wachtwoord",
@@ -296,6 +298,14 @@
     "notFoundHint": "Deze categorie is mogelijk verwijderd of hernoemd."
   },
   "checkout": {
+    "billingAddress": "Factuuradres",
+    "billingSame": "Hetzelfde als het bezorgadres",
+    "billingNone": "Geen factuuradres",
+    "billingDifferent": "Een ander factuuradres gebruiken",
+    "saveBilling": "Factuuradres opslaan",
+    "billingSaved": "Factuuradres opgeslagen",
+    "billingError": "Het factuuradres kon niet worden opgeslagen.",
+    "saveBillingFirst": "Sla je factuuradres op om door te gaan naar de betaling.",
     "accentWord": "afrekenen",
     "addAddress": "Een nieuw adres toevoegen",
     "address": "Adres",
@@ -458,7 +468,15 @@
     "varies": "Varieert",
     "viewOrderStatus": "Bestelstatus bekijken",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Postcode"
+    "zip": "Postcode",
+    "addTip": "Fooi toevoegen",
+    "tipNone": "Geen fooi",
+    "tipCustom": "Ander bedrag",
+    "tipAmount": "Fooibedrag",
+    "tipApply": "Fooi toevoegen",
+    "tipError": "De fooi kon niet worden toegevoegd.",
+    "tipSaving": "Totaal wordt bijgewerkt…",
+    "tip": "Fooi"
   },
   "collection": {
     "notFound": "Collectie niet gevonden",
@@ -1011,6 +1029,7 @@
     "noContent": "Deze pagina heeft nog geen inhoud."
   },
   "pg": {
+    "skip_to_content": "Naar de inhoud",
     "add": "Toevoegen",
     "add_photos": "Foto's toevoegen",
     "add_to_bag": "In winkelwagen",
@@ -1636,7 +1655,48 @@
     "your_coupon_was_removed_with_the_gift": "Je kortingscode is samen met de cadeaubon verwijderd – pas hem opnieuw toe als je hem nog wilt gebruiken.",
     "your_gift_card_was_removed_with_the": "Je cadeaubon is samen met de kortingscode verwijderd – pas hem opnieuw toe als je hem nog wilt gebruiken.",
     "your_profile_is_not_available": "Je profiel is niet beschikbaar.",
-    "your_review": "Je beoordeling"
+    "your_review": "Je beoordeling",
+    "your_rewards": "Jouw beloningen",
+    "apply_reward_name": "{{name}} toepassen",
+    "use_points_for_name": "{{points}} punten gebruiken: {{name}}",
+    "copy_failed": "Kopieer de link handmatig.",
+    "friend_gets_percent": "Je vriend krijgt {{value}}% korting op de eerste bestelling.",
+    "friend_gets_amount": "Je vriend krijgt {{value}} korting op de eerste bestelling.",
+    "refer_a_friend": "Vriend uitnodigen",
+    "you_get_points": "Jij krijgt {{points}} punten zodra de eerste bestelling is afgerond.",
+    "your_referral_link": "Jouw uitnodigingslink",
+    "copied": "Gekopieerd",
+    "get_my_link": "Mijn link ophalen",
+    "friends_joined": "Aangemelde vrienden: {{total}}",
+    "referral_sign_up": "Een vriend heeft je gestuurd. Maak een account om je welkomstbeloning te krijgen.",
+    "referral_reward_ready": "Je welkomstbeloning staat klaar. Gebruik hem bij het afrekenen.",
+    "plus_points": "+{{points}} punten",
+    "earn_shop": "Plaats een bestelling",
+    "points_per_unit": "{{points}} punten per uitgegeven 1",
+    "earn_signup": "Maak een account",
+    "earn_review": "Beoordeel een gekocht product",
+    "earn_birthday": "Vier je verjaardag",
+    "rewards": "Beloningen",
+    "view_my_rewards": "Mijn beloningen bekijken",
+    "sign_in_to_earn": "Log in om te sparen",
+    "follow_us": "Volg ons",
+    "points_received": "Punten ontvangen",
+    "points_to_use": "Te gebruiken punten",
+    "ways_to_earn": "Manieren om te sparen",
+    "vip_levels": "VIP-niveaus",
+    "tier_multiplier": "{{times}}x punten op bestellingen",
+    "tier_bonus": "{{points}} bonuspunten als je het bereikt",
+    "your_level": "Jouw niveau",
+    "tier_from": "Vanaf {{points}} punten",
+    "your_birthday_is": "Je verjaardag: {{date}}",
+    "birthday_month": "Geboortemaand",
+    "month": "Maand",
+    "birthday_day": "Geboortedag",
+    "day": "Dag",
+    "change_birthday": "Wijzigen",
+    "save_birthday": "Verjaardag opslaan",
+    "birthday_rule": "Sla hem minstens 30 dagen voor je verjaardag op om dit jaar de punten te krijgen.",
+    "reward_added_to_store_credit": "{{name}} is aan je winkeltegoed toegevoegd en wordt bij het afrekenen gebruikt."
   },
   "product": {
     "addToCart": "In winkelwagen",
@@ -1775,7 +1835,9 @@
       "received": "Ontvangen",
       "refunded": "Terugbetaald",
       "requested": "Aangevraagd"
-    }
+    },
+    "howMany": "Aantal om te retourneren",
+    "partOf": "{{qty}} van {{total}} retour"
   },
   "reviewLink": {
     "about": "Waar gaat je review over?",

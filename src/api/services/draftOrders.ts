@@ -5,6 +5,9 @@ export interface DraftOrderItem {
   _id?: string;
   productId: string;
   variantId: string;
+  /** A custom item (not in the catalog): own name and price, no stock. */
+  custom?: boolean;
+  taxable?: boolean;
   type: string;
   name: string;
   image: string | null;
@@ -21,6 +24,7 @@ export interface DraftOrderShippingAddress {
   city: string;
   state?: string;
   zipCode?: string;
+  country?: string;
   phoneNumber: string;
 }
 
@@ -39,6 +43,8 @@ export interface DraftOrder {
   discountValue: number;
   shippingAmount: number;
   taxAmount: number;
+  autoTax?: boolean;
+  includedTaxAmount?: number;
   notes: string;
   currency: string;
   subtotal: number;
@@ -71,7 +77,9 @@ export interface CreateDraftOrderPayload {
   customerName: string;
   customerEmail?: string;
   customerPhone?: string;
-  items: { productId: string; variantId: string; quantity: number; unitPrice?: number }[];
+  items: ({ productId: string; variantId: string; quantity: number; unitPrice?: number }
+    | { custom: true; productId?: string; name: string; unitPrice: number; quantity: number; taxable: boolean; requiresShipping: boolean })[];
+  autoTax?: boolean;
   discountType?: 'percentage' | 'fixed';
   discountValue?: number;
   shippingAmount?: number;
@@ -89,6 +97,11 @@ export function apiSearchDraftOrderCustomers(storeId: string, q: string) {
 
 export function apiCreateDraftOrder(storeId: string, payload: CreateDraftOrderPayload) {
   return client.post<never, { success: boolean; data: DraftOrder }>(ENDPOINTS.DRAFT_ORDERS.LIST_CREATE(storeId), payload);
+}
+
+/** The automatic tax for an unsaved draft (writes nothing). */
+export function apiPreviewDraftOrderTax(storeId: string, payload: CreateDraftOrderPayload) {
+  return client.post<never, { success: boolean; data: { taxAmount: number; includedTaxAmount: number } }>(ENDPOINTS.DRAFT_ORDERS.TAX_PREVIEW(storeId), payload);
 }
 
 export function apiListDraftOrders(storeId: string, query: { status?: string; page?: number; limit?: number } = {}) {

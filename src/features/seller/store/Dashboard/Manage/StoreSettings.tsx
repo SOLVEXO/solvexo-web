@@ -1,5 +1,6 @@
 import { automaticTimeZoneLabel, inStoreZone } from '@/utils/storeTimeZone';
 import { useState, useEffect } from 'react';
+import { TippingSettings, tippingFromStore, tippingToPayload, type TippingValue } from './TippingSettings';
 import { CheckoutFormSection, type CheckoutFormValue, type CheckoutLabels, type CheckoutFieldDef } from './CheckoutFormSection';
 import { Store, CreditCard, Globe, Lock, Clock, EyeOff, ShieldCheck, MapPin, Languages, Landmark, Boxes, Info, Palette } from 'lucide-react';
 import { useStoreWorkspace } from '@/components/layouts/StoreLayout';
@@ -531,6 +532,7 @@ export function CustomerAccountsTab() {
   const [checkoutLabels, setCheckoutLabels] = useState<CheckoutLabels>({});
   const [checkoutFields, setCheckoutFields] = useState<CheckoutFieldDef[]>([]);
   const [thankYou, setThankYou] = useState('');
+  const [tipping, setTipping] = useState<TippingValue>(() => tippingFromStore(null));
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -541,14 +543,17 @@ export function CustomerAccountsTab() {
     setCheckoutLabels(store.checkoutLabels ?? {});
     setCheckoutFields(store.checkoutFields ?? []);
     setThankYou(store.checkoutThankYou ?? '');
+    setTipping(tippingFromStore(store.tipping));
   }, [store]);
 
   const handleSave = async () => {
     if (!storeId || saving) return;
+    const tips = tippingToPayload(tipping);
+    if (!tips) { setSaveMsg({ ok: false, text: 'Tip options must be percentages between 1 and 100.' }); return; }
     setSaving(true);
     setSaveMsg(null);
     try {
-      await apiUpdateStore({ storeId, customerAccounts, checkoutForm, checkoutLabels, checkoutFields, checkoutThankYou: thankYou });
+      await apiUpdateStore({ storeId, customerAccounts, checkoutForm, checkoutLabels, checkoutFields, checkoutThankYou: thankYou, ...(tippingChanged ? { tipping: tips } : {}) });
       refetch();
       setSaveMsg({ ok: true, text: 'Checkout settings updated successfully.' });
     } catch (err) {
@@ -558,11 +563,13 @@ export function CustomerAccountsTab() {
     }
   };
 
+  const tippingChanged = !!store && JSON.stringify(tipping) !== JSON.stringify(tippingFromStore(store.tipping));
   const isDirty = !!store && (customerAccounts !== (store.customerAccounts === 'required' ? 'required' : 'optional')
     || JSON.stringify(checkoutForm) !== JSON.stringify(store.checkoutForm ?? {})
     || JSON.stringify(checkoutLabels) !== JSON.stringify(store.checkoutLabels ?? {})
     || JSON.stringify(checkoutFields) !== JSON.stringify(store.checkoutFields ?? [])
-    || thankYou !== (store.checkoutThankYou ?? ''));
+    || thankYou !== (store.checkoutThankYou ?? '')
+    || tippingChanged);
 
   if (loading) return null;
 
@@ -571,6 +578,7 @@ export function CustomerAccountsTab() {
       <div className="flex flex-col gap-5">
         {storeId && <CustomerAccountsSection storeId={storeId} mode={customerAccounts} onMode={setCustomerAccounts} />}
         <CheckoutFormSection value={checkoutForm} onChange={setCheckoutForm} labels={checkoutLabels} onLabels={setCheckoutLabels} fields={checkoutFields} onFields={setCheckoutFields} thankYou={thankYou} onThankYou={setThankYou} />
+        <TippingSettings value={tipping} onChange={setTipping} />
       </div>
 
       <SaveBar isDirty={isDirty} saving={saving} onSave={handleSave} saveMsg={saveMsg} />
@@ -776,20 +784,22 @@ export function DomainSettingsTab() {
 // for that real, different feature) ─────────────────────────────────────────
 function StoreVisibilityCard({ storeId, store, refetch }: {
   storeId: string;
-  store: { privacyMode: StorePrivacyMode } | null;
+  store: { privacyMode: StorePrivacyMode; passwordMessage?: string | null } | null;
   refetch: () => void;
 }) {
   const [mode, setMode] = useState<StorePrivacyMode>('public');
   const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => { setMode(store?.privacyMode ?? 'public'); setPassword(''); setMsg(null); }, [store?.privacyMode]);
+  useEffect(() => { setMessage(store?.passwordMessage ?? ''); }, [store?.passwordMessage]);
 
   async function save() {
     setSaving(true); setMsg(null);
     try {
-      await apiUpdateStorePrivacy(storeId, { privacyMode: mode, password: password.trim() || undefined });
+      await apiUpdateStorePrivacy(storeId, { privacyMode: mode, password: password.trim() || undefined, passwordMessage: message.trim() });
       setPassword('');
       refetch();
       setMsg({ ok: true, text: 'Storefront visibility updated.' });
@@ -800,7 +810,7 @@ function StoreVisibilityCard({ storeId, store, refetch }: {
     }
   }
 
-  const isDirty = mode !== (store?.privacyMode ?? 'public') || password.trim().length > 0;
+  const isDirty = mode !== (store?.privacyMode ?? 'public') || password.trim().length > 0 || message.trim() !== (store?.passwordMessage ?? '');
 
   const OPTIONS: { value: StorePrivacyMode; label: string; description: string; icon: typeof Globe }[] = [
     { value: 'public', label: 'Public', description: 'Anyone can view this store.', icon: Globe },
@@ -836,6 +846,21 @@ function StoreVisibilityCard({ storeId, store, refetch }: {
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder={store?.privacyMode === 'password' ? 'Leave blank to keep current password' : 'Set a password'}
+              className={inputCls}
+            />
+          </Field>
+        </div>
+      )}
+
+      {mode !== 'public' && (
+        <div className="mt-4">
+          <Field label="Message for visitors (optional)">
+            <textarea
+              value={message}
+              onChange={e => setMessage(e.target.value)}
+              maxLength={500}
+              rows={3}
+              placeholder="For example: We open on Friday. Come back soon!"
               className={inputCls}
             />
           </Field>
@@ -1075,7 +1100,7 @@ export function PrivacyTab() {
   return (
     <div className="px-4 lg:px-7 py-6">
       <div className="flex flex-col gap-5">
-        {storeId && <StoreVisibilityCard storeId={storeId} store={store ? { privacyMode: store.privacyMode } : null} refetch={refetch} />}
+        {storeId && <StoreVisibilityCard storeId={storeId} store={store ? { privacyMode: store.privacyMode, passwordMessage: store.passwordMessage } : null} refetch={refetch} />}
         {storeId && (
           <CustomerPrivacyCard
             storeId={storeId}

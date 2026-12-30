@@ -2,10 +2,13 @@ import { OfferSaveChip } from '../../core/product/quantityOffers';
 import { useWholesaleGate } from '../../core/b2b/useWholesale';
 import { sendToPriceChoice } from '../../core/product/payWhatYouWant';
 import { useFilteredVariant } from '../../core/product/filteredVariant';
-import type { MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
+import { CARD_IMAGE_SIZES, CARD_IMAGE_WIDTHS, imgProps } from './imgProps';
+import { FreshcartQuickView } from './FreshcartQuickView';
+import { baseTheme } from '../theme.base';
 import { cased } from '../../textCase';
 import { Link } from 'react-router-dom';
-import { Heart, Plus, Star } from 'lucide-react';
+import { Eye, Heart, Plus, Star } from 'lucide-react';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { ts } from '@/utils/tStatic';
 import { handleOf } from '@/utils/activeStoreText';
@@ -37,6 +40,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
   const { isWishlisted, toggleWishlist } = useWishlistContext();
   const localize = useLocalize();
   const p = localize.product(product);
+  const [quick, setQuick] = useState(false);
 
   const shown = currency ?? prefCurrency;
   const base = String(store.baseCurrency ?? shown);
@@ -73,7 +77,7 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
     <div className={`sx-pcard group relative overflow-hidden ${className}`}>
       <Link to={to} className="no-underline">
         {image ? (
-          <img src={image} alt={p.name} loading="lazy" className="aspect-square w-full object-cover" />
+          <img {...imgProps(image, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES)} alt={p.name} loading="lazy" className="aspect-square w-full object-cover" />
         ) : (
           <div className="flex aspect-square w-full items-center justify-center bg-gray-50 text-gray-300"><span className="text-xs">{ts('ld.noImage', 'No image')}</span></div>
         )}
@@ -101,6 +105,13 @@ export function FreshcartProductCard({ product, currency, className = '' }: Fres
           )}
         </div>
       </Link>
+      {baseTheme.quickView && product.type !== 'digital' && !priceLocked && (
+        <button type="button" onClick={() => setQuick(true)} aria-haspopup="dialog" aria-label={ts('pg.quick_view', 'Quick view')}
+          className="absolute end-3 top-3 flex size-9 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 opacity-0 shadow-sm transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+          <Eye size={16} aria-hidden />
+        </button>
+      )}
+      {quick && <FreshcartQuickView slug={handleOf(product)} onClose={() => setQuick(false)} />}
       {product.variantId && (
         <span>
           <Heart

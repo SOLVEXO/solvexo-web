@@ -5,6 +5,7 @@ import { StripeCardPayment, isStripeConfigured } from '@/components/comman/ui/St
 import { Button, CopyIconButton, FileDropSelect, Input } from '@/components/comman/ui';
 import { formatDate } from '@/components/comman/analytics/format';
 import { money, publicInvoiceApi, type PublicInvoice } from '@/api/services/customInvoices';
+import { StatusScreen } from '@/components/comman/status/StatusScreen';
 
 const RECEIPT_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf';
 const HEX6 = /^#[0-9a-f]{6}$/i;
@@ -39,13 +40,13 @@ export default function PublicInvoicePage() {
 
   if (loadError && !inv) {
     return (
-      <div className="min-h-screen bg-cream flex items-center justify-center px-4">
-        <div className="max-w-sm w-full bg-white border border-bone rounded-2xl p-6 text-center flex flex-col items-center gap-3">
-          <AlertTriangle size={28} className="text-error" />
-          <p className="text-[14px] font-semibold text-charcoal">{loadError}</p>
-          <Button size="sm" variant="outline" onClick={reload}>Try again</Button>
-        </div>
-      </div>
+      <StatusScreen
+        kind="expiredLink"
+        title="We couldn’t open this invoice"
+        message={loadError}
+        primary={{ label: 'Try again', onClick: reload }}
+        links={[]}
+      />
     );
   }
   if (!inv) return <div className="min-h-screen flex items-center justify-center text-[13px] text-slate">Loading invoice…</div>;

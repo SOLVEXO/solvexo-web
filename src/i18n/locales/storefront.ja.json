@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "すべてのデバイスからログアウト",
+    "logoutAllConfirm": "もう一度押すとすべてからログアウトします",
     "addresses": "住所",
     "confirmNewPassword": "新しいパスワードの確認",
     "currentPassword": "現在のパスワード",
@@ -295,6 +297,14 @@
     "notFoundHint": "このカテゴリは削除または名称変更された可能性があります。"
   },
   "checkout": {
+    "billingAddress": "請求先住所",
+    "billingSame": "配送先住所と同じ",
+    "billingNone": "請求先住所なし",
+    "billingDifferent": "別の請求先住所を使う",
+    "saveBilling": "請求先住所を保存",
+    "billingSaved": "請求先住所を保存しました",
+    "billingError": "請求先住所を保存できませんでした。",
+    "saveBillingFirst": "お支払いに進むには請求先住所を保存してください。",
     "accentWord": "チェックアウト",
     "addAddress": "新しい住所を追加",
     "address": "住所",
@@ -455,7 +465,15 @@
     "varies": "変動",
     "viewOrderStatus": "注文状況を見る",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "郵便番号"
+    "zip": "郵便番号",
+    "addTip": "チップを追加",
+    "tipNone": "チップなし",
+    "tipCustom": "その他の金額",
+    "tipAmount": "チップの金額",
+    "tipApply": "チップを追加する",
+    "tipError": "チップを追加できませんでした。",
+    "tipSaving": "合計を更新しています…",
+    "tip": "チップ"
   },
   "collection": {
     "notFound": "コレクションが見つかりません",
@@ -1006,6 +1024,7 @@
     "noContent": "このページにはまだコンテンツがありません。"
   },
   "pg": {
+    "skip_to_content": "コンテンツへスキップ",
     "add": "追加",
     "add_photos": "写真を追加",
     "add_to_bag": "バッグに追加",
@@ -1624,7 +1643,48 @@
     "your_coupon_was_removed_with_the_gift": "ギフトカードの取り消しに伴い、クーポンも取り消されました。ご利用の場合は、もう一度適用してください。",
     "your_gift_card_was_removed_with_the": "クーポンの取り消しに伴い、ギフトカードも取り消されました。ご利用の場合は、もう一度適用してください。",
     "your_profile_is_not_available": "プロフィールを表示できません。",
-    "your_review": "あなたのレビュー"
+    "your_review": "あなたのレビュー",
+    "your_rewards": "あなたの特典",
+    "apply_reward_name": "{{name}}を適用",
+    "use_points_for_name": "{{points}}ポイントを使う: {{name}}",
+    "copy_failed": "リンクを手動でコピーしてください。",
+    "friend_gets_percent": "お友達は初回注文が{{value}}%オフになります。",
+    "friend_gets_amount": "お友達は初回注文が{{value}}割引になります。",
+    "refer_a_friend": "友達を紹介",
+    "you_get_points": "お友達の初回注文が完了すると{{points}}ポイントもらえます。",
+    "your_referral_link": "あなたの紹介リンク",
+    "copied": "コピーしました",
+    "get_my_link": "リンクを取得",
+    "friends_joined": "参加した友達: {{total}}",
+    "referral_sign_up": "お友達の紹介です。アカウントを作成してウェルカム特典を受け取りましょう。",
+    "referral_reward_ready": "ウェルカム特典の準備ができました。お会計で使えます。",
+    "plus_points": "+{{points}}ポイント",
+    "earn_shop": "注文する",
+    "points_per_unit": "1のお支払いごとに{{points}}ポイント",
+    "earn_signup": "アカウントを作成",
+    "earn_review": "購入した商品をレビュー",
+    "earn_birthday": "誕生日を祝う",
+    "rewards": "特典",
+    "view_my_rewards": "特典を見る",
+    "sign_in_to_earn": "ログインしてポイントを貯める",
+    "follow_us": "フォローする",
+    "points_received": "ポイント獲得済み",
+    "points_to_use": "使うポイント",
+    "ways_to_earn": "ポイントの貯め方",
+    "vip_levels": "VIPランク",
+    "tier_multiplier": "注文でポイント{{times}}倍",
+    "tier_bonus": "到達で{{points}}ボーナスポイント",
+    "your_level": "現在のランク",
+    "tier_from": "{{points}}ポイントから",
+    "your_birthday_is": "誕生日: {{date}}",
+    "birthday_month": "誕生月",
+    "month": "月",
+    "birthday_day": "誕生日の日",
+    "day": "日",
+    "change_birthday": "変更",
+    "save_birthday": "誕生日を保存",
+    "birthday_rule": "今年のポイントを受け取るには、誕生日の30日前までに保存してください。",
+    "reward_added_to_store_credit": "{{name}}をストアクレジットに追加しました。お会計で使われます。"
   },
   "product": {
     "addToCart": "カートに入れる",
@@ -1763,7 +1823,9 @@
       "received": "受領済み",
       "refunded": "返金済み",
       "requested": "申請済み"
-    }
+    },
+    "howMany": "返品数量",
+    "partOf": "{{total}}点中{{qty}}点を返品"
   },
   "reviewLink": {
     "about": "何についてのレビューですか？",

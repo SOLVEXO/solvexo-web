@@ -8,7 +8,7 @@ import { Star, Trophy, Gift, Users, Settings, Award, Gem, Trash2, Plus, Ticket }
 import type { LucideIcon } from 'lucide-react';
 import {
   apiGetLoyaltyOverview, apiGetLoyaltyProgram, apiUpdateLoyaltyProgram, apiUpdateEarningRules,
-  apiUpdateTiers, apiGetLoyaltyMembers, apiGetMemberTransactions, apiAwardPoints,
+  apiCancelVoucher, apiUpdateTiers, apiGetLoyaltyMembers, apiGetMemberTransactions, apiAwardPoints,
   apiCreateReward, apiGetRewardsForManagement, apiUpdateReward, apiDeleteReward, apiGetLoyaltyVouchers,
   type LoyaltyProgram, type LoyaltyOverview, type LoyaltyMember, type LoyaltyTransaction,
   type Reward, type RewardType, type LoyaltyTier, type RewardVoucher, type VoucherStatus,
@@ -220,7 +220,7 @@ function TiersTab({ storeId, program, onSaved }: { storeId: string; program: Loy
     }
     setSaving(true);
     try {
-      const res = await apiUpdateTiers(storeId, tiers);
+      const res = await apiUpdateTiers(storeId, tiers.map(t => ({ ...t, benefits: t.benefits.map(b => b.trim()).filter(Boolean) })));
       onSaved(res.data);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to save tiers.');
@@ -233,7 +233,7 @@ function TiersTab({ storeId, program, onSaved }: { storeId: string; program: Loy
     <div className="bg-white border border-bone rounded-[10px] px-[22px] py-5 flex flex-col gap-4">
       <p className="text-[14px] font-bold text-carbon">Tier Thresholds</p>
       {tiers.map((tier, i) => (
-        <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_140px_1fr_32px] gap-2.5 items-end">
+        <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_110px_110px_120px_1fr_32px] gap-2.5 items-end">
           <div>
             <label className="text-xs font-medium text-graphite mb-[5px] block">Tier Name</label>
             <input value={tier.name} onChange={e => update(i, { name: e.target.value })}
@@ -245,8 +245,18 @@ function TiersTab({ storeId, program, onSaved }: { storeId: string; program: Loy
               className={INPUT_CLS} />
           </div>
           <div>
-            <label className="text-xs font-medium text-graphite mb-[5px] block">Benefits (comma-separated)</label>
-            <input value={tier.benefits.join(', ')} onChange={e => update(i, { benefits: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
+            <label className="text-xs font-medium text-graphite mb-[5px] block">Points multiplier</label>
+            <input type="number" min={1} max={10} step={0.25} aria-label="Points multiplier" value={tier.pointsMultiplier ?? 1} onChange={e => update(i, { pointsMultiplier: Number(e.target.value) })}
+              className={INPUT_CLS} />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-graphite mb-[5px] block">Entry bonus points</label>
+            <input type="number" min={0} aria-label="Entry bonus points" value={tier.entryBonusPoints ?? 0} onChange={e => update(i, { entryBonusPoints: Number(e.target.value) })}
+              className={INPUT_CLS} />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-graphite mb-[5px] block">Other perks (comma-separated)</label>
+            <input value={tier.benefits.join(',')} onChange={e => update(i, { benefits: e.target.value.split(',') })}
               className={INPUT_CLS} />
           </div>
           <button onClick={() => setTiers(prev => prev.filter((_, idx) => idx !== i))} className="w-8 h-8 flex items-center justify-center bg-white border border-bone rounded-lg text-error cursor-pointer transition-colors duration-150 hover:bg-error hover:text-white hover:border-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50">
@@ -254,6 +264,7 @@ function TiersTab({ storeId, program, onSaved }: { storeId: string; program: Loy
           </button>
         </div>
       ))}
+      <p className="text-[12px] text-slate">The multiplier applies to points earned on orders (1 = no change). The entry bonus is given once, when a member reaches the level. Other perks are text your customers see; you deliver them yourself.</p>
       {error && <p role="alert" className="text-[12.5px] text-error">{error}</p>}
       <div className="flex gap-2">
         <button onClick={() => setTiers(prev => [...prev, { name: '', minPoints: 0, benefits: [] }])} className="px-3.5 py-[7px] bg-white border border-bone rounded-lg text-xs font-medium text-graphite cursor-pointer transition-colors duration-150 hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50">
@@ -271,10 +282,25 @@ function TiersTab({ storeId, program, onSaved }: { storeId: string; program: Loy
 
 const emptyRewardForm = { name: '', description: '', pointsCost: '', type: 'fixed_discount' as RewardType, discountValue: '', productId: '', stockLimit: '' };
 
+/** Reward types that carry a number, and what that number is (amounts are in the store's currency). */
+const REWARD_VALUE_LABEL: Partial<Record<RewardType, string>> = {
+  fixed_discount: 'Amount off', percentage_discount: 'Percent off', store_credit: 'Store credit amount', incremental_discount: 'Amount off per step',
+};
+
+function describeReward(r: Reward): string {
+  if (r.type === 'fixed_discount') return `${r.discountValue} off`;
+  if (r.type === 'percentage_discount') return `${r.discountValue}% off`;
+  if (r.type === 'free_shipping') return 'Free shipping';
+  if (r.type === 'store_credit') return `${r.discountValue} store credit`;
+  if (r.type === 'incremental_discount') return `${r.discountValue} off per ${r.pointsCost} points`;
+  return 'Free product';
+}
+
 function RewardsTab({ storeId, showCreate, onCloseCreate }: { storeId: string; showCreate: boolean; onCloseCreate: () => void }) {
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(emptyRewardForm);
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
     if (!storeId) return;
@@ -282,19 +308,22 @@ function RewardsTab({ storeId, showCreate, onCloseCreate }: { storeId: string; s
   }, [storeId]);
 
   async function handleCreate() {
-    if (!form.name || !form.pointsCost) return;
-    const res = await apiCreateReward(storeId, {
-      name: form.name,
-      description: form.description || undefined,
-      pointsCost: Number(form.pointsCost),
-      type: form.type,
-      discountValue: form.discountValue ? Number(form.discountValue) : undefined,
-      productId: form.productId || undefined,
-      stockLimit: form.stockLimit ? Number(form.stockLimit) : undefined,
-    });
-    setRewards(prev => [res.data, ...prev]);
-    setForm(emptyRewardForm);
-    onCloseCreate();
+    if (!form.name || !form.pointsCost) { setFormError('Enter a name and a points cost'); return; }
+    setFormError('');
+    try {
+      const res = await apiCreateReward(storeId, {
+        name: form.name,
+        description: form.description || undefined,
+        pointsCost: Number(form.pointsCost),
+        type: form.type,
+        discountValue: REWARD_VALUE_LABEL[form.type] && form.discountValue ? Number(form.discountValue) : undefined,
+        productId: form.type === 'free_product' ? form.productId || undefined : undefined,
+        stockLimit: form.stockLimit ? Number(form.stockLimit) : undefined,
+      });
+      setRewards(prev => [res.data, ...prev]);
+      setForm(emptyRewardForm);
+      onCloseCreate();
+    } catch (e) { setFormError(e instanceof Error ? e.message : 'Could not create the reward'); }
   }
 
   async function toggleActive(r: Reward) {
@@ -338,7 +367,7 @@ function RewardsTab({ storeId, showCreate, onCloseCreate }: { storeId: string; s
               {r.description && <p className="text-xs text-slate mb-2">{r.description}</p>}
               <p className="text-[13px] font-bold text-brand-orange mb-3">{r.pointsCost} points</p>
               <p className="text-xs text-slate mb-3">
-                {r.type === 'fixed_discount' ? `$${r.discountValue} discount` : `Free product`}
+                {describeReward(r)}
                 {r.stockLimit != null && ` — ${r.redeemedCount}/${r.stockLimit} redeemed`}
               </p>
               <div className="flex gap-2">
@@ -373,23 +402,29 @@ function RewardsTab({ storeId, showCreate, onCloseCreate }: { storeId: string; s
             <div>
               <label className="text-xs font-medium text-graphite mb-[5px] block">Type</label>
               <Select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value as RewardType }))}>
-                <option value="fixed_discount">Fixed Discount</option>
-                <option value="free_product">Free Product</option>
+                <option value="fixed_discount">Amount off</option>
+                <option value="percentage_discount">Percentage off</option>
+                <option value="free_shipping">Free shipping</option>
+                <option value="free_product">Free product</option>
+                <option value="store_credit">Store credit</option>
+                <option value="incremental_discount">Customer chooses the amount</option>
               </Select>
             </div>
-            {form.type === 'fixed_discount' ? (
+            {form.type === 'incremental_discount' && <p className="m-0 text-xs text-slate">The customer spends this many points per step, as many steps as they like. Set the amount one step is worth.</p>}
+            {REWARD_VALUE_LABEL[form.type] ? (
               <div>
-                <label className="text-xs font-medium text-graphite mb-[5px] block">Discount Value ($)</label>
-                <input type="number" value={form.discountValue} onChange={e => setForm(f => ({ ...f, discountValue: e.target.value }))}
+                <label className="text-xs font-medium text-graphite mb-[5px] block">{REWARD_VALUE_LABEL[form.type]}</label>
+                <input type="number" min={0} aria-label={REWARD_VALUE_LABEL[form.type]} value={form.discountValue} onChange={e => setForm(f => ({ ...f, discountValue: e.target.value }))}
                   className={INPUT_CLS} />
               </div>
-            ) : (
+            ) : form.type === 'free_product' && (
               <div>
                 <label className="text-xs font-medium text-graphite mb-[5px] block">Product ID</label>
                 <input value={form.productId} onChange={e => setForm(f => ({ ...f, productId: e.target.value }))}
                   className={INPUT_CLS} />
               </div>
             )}
+            {formError && <p role="alert" className="m-0 text-xs text-error">{formError}</p>}
             <div>
               <label className="text-xs font-medium text-graphite mb-[5px] block">Stock Limit (optional)</label>
               <input type="number" value={form.stockLimit} onChange={e => setForm(f => ({ ...f, stockLimit: e.target.value }))}
@@ -413,12 +448,16 @@ const VOUCHER_FILTERS: { id: VoucherStatus | 'all'; label: string }[] = [
   { id: 'all',     label: 'All'     },
   { id: 'active',  label: 'Active'  },
   { id: 'used',    label: 'Used'    },
+  { id: 'cancelled', label: 'Cancelled' },
   { id: 'expired', label: 'Expired' },
 ];
 
 function VoucherStatusBadge({ voucher }: { voucher: RewardVoucher }) {
   if (voucher.status === 'used') {
     return <span className="px-2.5 py-[3px] rounded-[5px] text-[11px] font-semibold bg-[#F0EEE6] text-[#5A5852]">Used</span>;
+  }
+  if (voucher.status === 'cancelled') {
+    return <span className="px-2.5 py-[3px] rounded-[5px] text-[11px] font-semibold bg-[#F0EEE6] text-[#5A5852]">Cancelled</span>;
   }
   if (voucher.status === 'expired' || voucher.isExpired) {
     return <span className="px-2.5 py-[3px] rounded-[5px] text-[11px] font-semibold bg-error-bg text-error">Expired</span>;
@@ -433,6 +472,21 @@ function VouchersTab({ storeId }: { storeId: string }) {
   const [filter, setFilter] = useState<VoucherStatus | 'all'>('all');
   const [page, setPage] = useState(1);
   const limit = 20;
+  const [reload, setReload] = useState(0);
+  const [cancelling, setCancelling] = useState<RewardVoucher | null>(null);
+  const [cancelBusy, setCancelBusy] = useState(false);
+
+  async function confirmCancel() {
+    if (!cancelling) return;
+    setCancelBusy(true);
+    try {
+      await apiCancelVoucher(storeId, cancelling._id);
+      setCancelling(null);
+      setReload(n => n + 1);
+    } catch { /* the error toast is shown by the API client */ } finally {
+      setCancelBusy(false);
+    }
+  }
 
   useEffect(() => {
     if (!storeId) return;
@@ -440,7 +494,7 @@ function VouchersTab({ storeId }: { storeId: string }) {
     apiGetLoyaltyVouchers(storeId, page, limit, filter === 'all' ? undefined : filter)
       .then(res => { setVouchers(res.data.vouchers ?? []); setTotal(res.data.pagination.total); })
       .finally(() => setLoading(false));
-  }, [storeId, page, filter]);
+  }, [storeId, page, filter, reload]);
 
   const columns: TableColumn<RewardVoucher>[] = [
     {
@@ -470,6 +524,12 @@ function VouchersTab({ storeId }: { storeId: string }) {
       key: 'orderId', header: 'Order',
       render: v => v.orderId ? <span className="text-slate">#{v.orderId.slice(-6).toUpperCase()}</span> : <span className="text-slate">—</span>,
     },
+    {
+      key: 'actions', header: 'Actions',
+      render: v => v.status === 'active' && !v.isExpired
+        ? <button type="button" onClick={() => setCancelling(v)} className="text-xs font-medium text-error cursor-pointer bg-transparent border-none underline">Cancel code</button>
+        : <span className="text-slate">—</span>,
+    },
   ];
 
   return (
@@ -490,6 +550,17 @@ function VouchersTab({ storeId }: { storeId: string }) {
           </button>
         ))}
       </div>
+
+      {cancelling && (
+        <Modal title="Cancel this code?" onClose={() => setCancelling(null)} mobileSheet footer={
+          <>
+            <button onClick={() => setCancelling(null)} className="px-4 py-2 bg-white border border-bone rounded-lg text-xs font-medium text-graphite cursor-pointer">Keep it</button>
+            <button onClick={() => void confirmCancel()} disabled={cancelBusy} className="px-4 py-2 bg-error border-none rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-50">{cancelBusy ? 'Cancelling…' : 'Cancel code'}</button>
+          </>
+        }>
+          <p className="text-[13px] text-graphite">{cancelling.code} will stop working and the points spent on it go back to {cancelling.user?.name ?? 'the customer'}.</p>
+        </Modal>
+      )}
 
       <div className="bg-white border border-bone rounded-[10px] overflow-hidden">
         <div className="px-5 py-3.5 border-b border-bone">
@@ -583,8 +654,17 @@ function EarningRulesTab({ storeId, program, onSaved }: { storeId: string; progr
     pointsPerDollar: String(program.pointsPerDollar),
     pointsPerReview: String(program.pointsPerReview),
     pointsPerReferral: String(program.pointsPerReferral),
+    pointsPerSignup: String(program.pointsPerSignup ?? 0),
+    referralFriendDiscount: String(program.referralFriendDiscount ?? 0),
+    referralFriendDiscountType: program.referralFriendDiscountType ?? 'fixed_discount',
     birthdayBonusPoints: String(program.birthdayBonusPoints),
+    socialFollowPoints: String(program.socialFollowPoints ?? 0),
+    instagramUrl: program.instagramUrl ?? '',
+    facebookUrl: program.facebookUrl ?? '',
+    tiktokUrl: program.tiktokUrl ?? '',
+    rewardsButtonPosition: program.rewardsButtonPosition ?? 'left',
   });
+  const [showButton, setShowButton] = useState(!!program.showRewardsButton);
   const [saving, setSaving] = useState(false);
 
   async function save() {
@@ -594,7 +674,16 @@ function EarningRulesTab({ storeId, program, onSaved }: { storeId: string; progr
         pointsPerDollar: Number(form.pointsPerDollar),
         pointsPerReview: Number(form.pointsPerReview),
         pointsPerReferral: Number(form.pointsPerReferral),
+        pointsPerSignup: Number(form.pointsPerSignup),
+        referralFriendDiscount: Number(form.referralFriendDiscount),
+        referralFriendDiscountType: form.referralFriendDiscountType as 'fixed_discount' | 'percentage_discount',
         birthdayBonusPoints: Number(form.birthdayBonusPoints),
+        socialFollowPoints: Number(form.socialFollowPoints),
+        instagramUrl: form.instagramUrl.trim(),
+        facebookUrl: form.facebookUrl.trim(),
+        tiktokUrl: form.tiktokUrl.trim(),
+        showRewardsButton: showButton,
+        rewardsButtonPosition: form.rewardsButtonPosition as 'left' | 'right',
       });
       onSaved(res.data);
     } finally {
@@ -605,8 +694,11 @@ function EarningRulesTab({ storeId, program, onSaved }: { storeId: string; progr
   const fields: { key: keyof typeof form; label: string; hint: string }[] = [
     { key: 'pointsPerDollar', label: 'Points per $1 spent', hint: 'Awarded automatically when an order is completed' },
     { key: 'pointsPerReview', label: 'Points per verified review', hint: 'Awarded automatically for a star rating on a verified purchase' },
-    { key: 'pointsPerReferral', label: 'Points per referral', hint: 'Awarded manually from Member Activity until referrals are automated' },
-    { key: 'birthdayBonusPoints', label: 'Birthday bonus points', hint: 'Awarded manually from Member Activity until birthdate collection is automated' },
+    { key: 'pointsPerReferral', label: 'Points per referral', hint: 'Given when a referred friend completes their first order' },
+    { key: 'referralFriendDiscount', label: 'Referred friend gets (discount)', hint: 'Welcome discount for a new customer who joins through a referral link. 0 = none' },
+    { key: 'pointsPerSignup', label: 'Points for creating an account', hint: 'Given once, when a new customer confirms their account' },
+    { key: 'birthdayBonusPoints', label: 'Birthday bonus points', hint: 'Given once a year. The customer saves their birthday on the rewards page at least 30 days before' },
+    { key: 'socialFollowPoints', label: 'Points for following you', hint: 'Given once per network when the customer opens your page below (a follow itself cannot be checked)' },
   ];
 
   return (
@@ -620,6 +712,28 @@ function EarningRulesTab({ storeId, program, onSaved }: { storeId: string; progr
           <p className="text-[11px] text-slate mt-1">{f.hint}</p>
         </div>
       ))}
+      {(['instagramUrl', 'facebookUrl', 'tiktokUrl'] as const).map(key => {
+        const label = { instagramUrl: 'Instagram page link', facebookUrl: 'Facebook page link', tiktokUrl: 'TikTok page link' }[key];
+        return (
+          <div key={key}>
+            <label className="text-xs font-medium text-graphite mb-[5px] block">{label}</label>
+            <input type="url" aria-label={label} placeholder="https://" value={form[key]} onChange={e => setForm(prev => ({ ...prev, [key]: e.target.value }))} className={INPUT_CLS} />
+          </div>
+        );
+      })}
+      <label className="flex items-center gap-2.5 cursor-pointer">
+        <input type="checkbox" checked={showButton} onChange={e => setShowButton(e.target.checked)} className="w-4 h-4 cursor-pointer" />
+        <span className="text-[13px] text-graphite">Show a floating "Rewards" button on my store</span>
+      </label>
+      {showButton && (
+        <div>
+          <label className="text-xs font-medium text-graphite mb-[5px] block">Button position</label>
+          <Select value={form.rewardsButtonPosition} onChange={e => setForm(prev => ({ ...prev, rewardsButtonPosition: e.target.value as 'left' | 'right' }))}>
+            <option value="left">Bottom left</option>
+            <option value="right">Bottom right</option>
+          </Select>
+        </div>
+      )}
       <button onClick={save} disabled={saving} className="px-6 py-2.5 bg-brand-orange border-none rounded-lg text-[13px] font-semibold text-white cursor-pointer self-start transition-colors duration-150 hover:bg-brand-deep-orange disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-orange/50">
         {saving ? 'Saving…' : 'Save Earning Rules'}
       </button>
@@ -660,7 +774,7 @@ function ProgramSettingsModal({ storeId, program, onClose, onSaved }: { storeId:
         </label>
         <div>
           <label className="text-xs font-medium text-graphite mb-[5px] block">Points expire after (months)</label>
-          <input type="number" placeholder="Leave blank for never" value={expiry} onChange={e => setExpiry(e.target.value)}
+          <input type="number" min={1} step={1} aria-label="Points expire after (months)" placeholder="Leave blank for never" value={expiry} onChange={e => setExpiry(e.target.value)}
             className={INPUT_CLS} />
         </div>
       </div>

@@ -102,6 +102,7 @@ export function OrderView({ order, mode, actions }: { order: OrderDetail; mode: 
             {discounts.map(d => row(d.label, `-${money(d.amount)}`))}
             {row(ts('checkout.shipping', 'Shipping'), money(order.shippingFee))}
             {row(ts('checkout.tax', 'Tax'), money(order.taxAmount))}
+            {(order.tipAmount ?? 0) > 0 && row(ts('checkout.tip', 'Tip'), money(order.tipAmount ?? 0))}
             {(order.includedTaxAmount ?? 0) > 0 && row(ts('checkout.includingTaxes', 'Including taxes'), money(order.includedTaxAmount ?? 0))}
           </dl>
           <div className="my-4" style={{ borderTop: `1px solid ${t.colors.border}` }} />
@@ -120,10 +121,11 @@ export function OrderView({ order, mode, actions }: { order: OrderDetail; mode: 
           </Card>
         )}
 
-        {((order.customFields && order.customFields.length > 0) || order.customerNote) && (
+        {((order.customFields && order.customFields.length > 0) || order.customerNote || order.billingAddress) && (
           <Card>
             <SectionHeading>{ts('orders.orderDetailsExtra', 'Order details')}</SectionHeading>
             <dl className="m-0 flex flex-col gap-2 text-sm">
+              {order.billingAddress && <div><dt style={muted}>{ts('checkout.billingAddress', 'Billing address')}</dt><dd className="m-0">{[formatShippingAddress(order.billingAddress).name, ...formatShippingAddress(order.billingAddress).lines].filter(Boolean).map(l => <span key={l} className="block"><bdi>{l}</bdi></span>)}</dd></div>}
               {order.customerNote && <div><dt style={muted}>{ts('orders.yourNote', 'Your note')}</dt><dd className="m-0 whitespace-pre-line">{order.customerNote}</dd></div>}
               {(order.customFields ?? []).map(f => <div key={f.id}><dt style={muted}>{f.label}</dt><dd className="m-0 whitespace-pre-line">{f.value}</dd></div>)}
             </dl>

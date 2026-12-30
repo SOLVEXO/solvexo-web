@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "ออกจากระบบทุกอุปกรณ์",
+    "logoutAllConfirm": "กดอีกครั้งเพื่อออกจากระบบทุกที่",
     "addresses": "ที่อยู่",
     "confirmNewPassword": "ยืนยันรหัสผ่านใหม่",
     "currentPassword": "รหัสผ่านปัจจุบัน",
@@ -295,6 +297,14 @@
     "notFoundHint": "หมวดหมู่นี้อาจถูกลบหรือเปลี่ยนชื่อแล้ว"
   },
   "checkout": {
+    "billingAddress": "ที่อยู่สำหรับออกใบเสร็จ",
+    "billingSame": "เหมือนที่อยู่จัดส่ง",
+    "billingNone": "ไม่มีที่อยู่สำหรับออกใบเสร็จ",
+    "billingDifferent": "ใช้ที่อยู่อื่นสำหรับออกใบเสร็จ",
+    "saveBilling": "บันทึกที่อยู่ออกใบเสร็จ",
+    "billingSaved": "บันทึกที่อยู่แล้ว",
+    "billingError": "บันทึกที่อยู่ออกใบเสร็จไม่ได้",
+    "saveBillingFirst": "บันทึกที่อยู่ออกใบเสร็จเพื่อไปยังการชำระเงิน",
     "accentWord": "การชำระเงิน",
     "addAddress": "เพิ่มที่อยู่ใหม่",
     "address": "ที่อยู่",
@@ -455,7 +465,15 @@
     "varies": "แตกต่างกันไป",
     "viewOrderStatus": "ดูสถานะคำสั่งซื้อ",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "รหัสไปรษณีย์"
+    "zip": "รหัสไปรษณีย์",
+    "addTip": "เพิ่มทิป",
+    "tipNone": "ไม่ให้ทิป",
+    "tipCustom": "จำนวนอื่น",
+    "tipAmount": "จำนวนทิป",
+    "tipApply": "เพิ่มทิป",
+    "tipError": "ไม่สามารถเพิ่มทิปได้",
+    "tipSaving": "กำลังอัปเดตยอดรวม…",
+    "tip": "ทิป"
   },
   "collection": {
     "notFound": "ไม่พบคอลเลกชัน",
@@ -1006,6 +1024,7 @@
     "noContent": "หน้านี้ยังไม่มีเนื้อหา"
   },
   "pg": {
+    "skip_to_content": "ข้ามไปยังเนื้อหา",
     "add": "เพิ่ม",
     "add_photos": "เพิ่มรูปภาพ",
     "add_to_bag": "เพิ่มลงในตะกร้า",
@@ -1624,7 +1643,48 @@
     "your_coupon_was_removed_with_the_gift": "คูปองของคุณถูกลบออกพร้อมกับบัตรของขวัญ ใช้อีกครั้งได้หากต้องการ",
     "your_gift_card_was_removed_with_the": "บัตรของขวัญของคุณถูกลบออกพร้อมกับคูปอง ใช้อีกครั้งได้หากต้องการ",
     "your_profile_is_not_available": "ไม่พบโปรไฟล์ของคุณ",
-    "your_review": "รีวิวของคุณ"
+    "your_review": "รีวิวของคุณ",
+    "your_rewards": "รางวัลของคุณ",
+    "apply_reward_name": "ใช้ {{name}}",
+    "use_points_for_name": "ใช้ {{points}} คะแนน: {{name}}",
+    "copy_failed": "คัดลอกลิงก์ด้วยตนเอง",
+    "friend_gets_percent": "เพื่อนของคุณรับส่วนลด {{value}}% ในคำสั่งซื้อแรก",
+    "friend_gets_amount": "เพื่อนของคุณรับส่วนลด {{value}} ในคำสั่งซื้อแรก",
+    "refer_a_friend": "แนะนำเพื่อน",
+    "you_get_points": "คุณได้ {{points}} คะแนนเมื่อคำสั่งซื้อแรกของเพื่อนเสร็จสมบูรณ์",
+    "your_referral_link": "ลิงก์แนะนำของคุณ",
+    "copied": "คัดลอกแล้ว",
+    "get_my_link": "รับลิงก์ของฉัน",
+    "friends_joined": "เพื่อนที่เข้าร่วม: {{total}}",
+    "referral_sign_up": "เพื่อนชวนคุณมาที่นี่ สร้างบัญชีเพื่อรับรางวัลต้อนรับ",
+    "referral_reward_ready": "รางวัลต้อนรับของคุณพร้อมแล้ว ใช้ได้ตอนชำระเงิน",
+    "plus_points": "+{{points}} คะแนน",
+    "earn_shop": "สั่งซื้อสินค้า",
+    "points_per_unit": "{{points}} คะแนนต่อการใช้จ่ายทุก 1",
+    "earn_signup": "สร้างบัญชี",
+    "earn_review": "รีวิวสินค้าที่ซื้อ",
+    "earn_birthday": "ฉลองวันเกิด",
+    "rewards": "รางวัล",
+    "view_my_rewards": "ดูรางวัลของฉัน",
+    "sign_in_to_earn": "เข้าสู่ระบบเพื่อเริ่มสะสม",
+    "follow_us": "ติดตามเรา",
+    "points_received": "ได้รับคะแนนแล้ว",
+    "points_to_use": "คะแนนที่จะใช้",
+    "ways_to_earn": "วิธีรับคะแนน",
+    "vip_levels": "ระดับ VIP",
+    "tier_multiplier": "คะแนน {{times}} เท่าจากคำสั่งซื้อ",
+    "tier_bonus": "โบนัส {{points}} คะแนนเมื่อถึงระดับ",
+    "your_level": "ระดับของคุณ",
+    "tier_from": "ตั้งแต่ {{points}} คะแนน",
+    "your_birthday_is": "วันเกิดของคุณ: {{date}}",
+    "birthday_month": "เดือนเกิด",
+    "month": "เดือน",
+    "birthday_day": "วันที่เกิด",
+    "day": "วัน",
+    "change_birthday": "เปลี่ยน",
+    "save_birthday": "บันทึกวันเกิด",
+    "birthday_rule": "บันทึกล่วงหน้าอย่างน้อย 30 วันก่อนวันเกิดเพื่อรับคะแนนปีนี้",
+    "reward_added_to_store_credit": "เพิ่ม {{name}} เข้าเครดิตร้านค้าแล้ว จะใช้ตอนชำระเงิน"
   },
   "product": {
     "addToCart": "เพิ่มลงในตะกร้า",
@@ -1763,7 +1823,9 @@
       "received": "ได้รับแล้ว",
       "refunded": "คืนเงินแล้ว",
       "requested": "ขอแล้ว"
-    }
+    },
+    "howMany": "จำนวนที่จะคืน",
+    "partOf": "คืน {{qty}} จาก {{total}}"
   },
   "reviewLink": {
     "about": "รีวิวของคุณเกี่ยวกับอะไร",

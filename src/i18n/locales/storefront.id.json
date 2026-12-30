@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Keluar dari semua perangkat",
+    "logoutAllConfirm": "Tekan lagi untuk keluar di semua tempat",
     "addresses": "Alamat",
     "confirmNewPassword": "Konfirmasi kata sandi baru",
     "currentPassword": "Kata sandi saat ini",
@@ -295,6 +297,14 @@
     "notFoundHint": "Kategori ini mungkin telah dihapus atau diganti namanya."
   },
   "checkout": {
+    "billingAddress": "Alamat penagihan",
+    "billingSame": "Sama dengan alamat pengiriman",
+    "billingNone": "Tanpa alamat penagihan",
+    "billingDifferent": "Gunakan alamat penagihan lain",
+    "saveBilling": "Simpan alamat penagihan",
+    "billingSaved": "Alamat penagihan disimpan",
+    "billingError": "Alamat penagihan tidak bisa disimpan.",
+    "saveBillingFirst": "Simpan alamat penagihan untuk lanjut ke pembayaran.",
     "accentWord": "checkout",
     "addAddress": "Tambah alamat baru",
     "address": "Alamat",
@@ -455,7 +465,15 @@
     "varies": "Bervariasi",
     "viewOrderStatus": "Lihat status pesanan",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Kode pos"
+    "zip": "Kode pos",
+    "addTip": "Tambahkan tip",
+    "tipNone": "Tanpa tip",
+    "tipCustom": "Jumlah lain",
+    "tipAmount": "Jumlah tip",
+    "tipApply": "Tambahkan tip",
+    "tipError": "Tip tidak dapat ditambahkan.",
+    "tipSaving": "Memperbarui total…",
+    "tip": "Tip"
   },
   "collection": {
     "notFound": "Koleksi tidak ditemukan",
@@ -1006,6 +1024,7 @@
     "noContent": "Halaman ini belum memiliki konten."
   },
   "pg": {
+    "skip_to_content": "Lewati ke konten",
     "add": "Tambah",
     "add_photos": "Tambah foto",
     "add_to_bag": "Tambah ke tas",
@@ -1624,7 +1643,48 @@
     "your_coupon_was_removed_with_the_gift": "Kupon Anda dihapus bersama kartu hadiah - terapkan lagi jika masih ingin menggunakannya.",
     "your_gift_card_was_removed_with_the": "Kartu hadiah Anda dihapus bersama kupon - terapkan lagi jika masih ingin menggunakannya.",
     "your_profile_is_not_available": "Profil Anda tidak tersedia.",
-    "your_review": "Ulasan Anda"
+    "your_review": "Ulasan Anda",
+    "your_rewards": "Hadiah Anda",
+    "apply_reward_name": "Pakai {{name}}",
+    "use_points_for_name": "Gunakan {{points}} poin: {{name}}",
+    "copy_failed": "Salin tautan secara manual.",
+    "friend_gets_percent": "Teman Anda mendapat diskon {{value}}% untuk pesanan pertama.",
+    "friend_gets_amount": "Teman Anda mendapat diskon {{value}} untuk pesanan pertama.",
+    "refer_a_friend": "Ajak teman",
+    "you_get_points": "Anda mendapat {{points}} poin setelah pesanan pertamanya selesai.",
+    "your_referral_link": "Tautan ajakan Anda",
+    "copied": "Disalin",
+    "get_my_link": "Ambil tautan saya",
+    "friends_joined": "Teman yang bergabung: {{total}}",
+    "referral_sign_up": "Seorang teman mengajak Anda ke sini. Buat akun untuk mendapat hadiah selamat datang.",
+    "referral_reward_ready": "Hadiah selamat datang Anda siap. Gunakan saat checkout.",
+    "plus_points": "+{{points}} poin",
+    "earn_shop": "Buat pesanan",
+    "points_per_unit": "{{points}} poin untuk setiap 1 yang dibelanjakan",
+    "earn_signup": "Buat akun",
+    "earn_review": "Ulas produk yang Anda beli",
+    "earn_birthday": "Rayakan ulang tahun Anda",
+    "rewards": "Hadiah",
+    "view_my_rewards": "Lihat hadiah saya",
+    "sign_in_to_earn": "Masuk untuk mulai mengumpulkan",
+    "follow_us": "Ikuti kami",
+    "points_received": "Poin diterima",
+    "points_to_use": "Poin yang dipakai",
+    "ways_to_earn": "Cara mendapat poin",
+    "vip_levels": "Level VIP",
+    "tier_multiplier": "{{times}}x poin untuk pesanan",
+    "tier_bonus": "{{points}} poin bonus saat mencapainya",
+    "your_level": "Level Anda",
+    "tier_from": "Mulai {{points}} poin",
+    "your_birthday_is": "Ulang tahun Anda: {{date}}",
+    "birthday_month": "Bulan lahir",
+    "month": "Bulan",
+    "birthday_day": "Tanggal lahir",
+    "day": "Tanggal",
+    "change_birthday": "Ubah",
+    "save_birthday": "Simpan ulang tahun",
+    "birthday_rule": "Simpan minimal 30 hari sebelum ulang tahun agar mendapat poin tahun ini.",
+    "reward_added_to_store_credit": "{{name}} ditambahkan ke kredit toko Anda dan dipakai saat checkout."
   },
   "product": {
     "addToCart": "Tambah ke keranjang",
@@ -1763,7 +1823,9 @@
       "received": "Diterima",
       "refunded": "Dana dikembalikan",
       "requested": "Diajukan"
-    }
+    },
+    "howMany": "Jumlah yang dikembalikan",
+    "partOf": "Mengembalikan {{qty}} dari {{total}}"
   },
   "reviewLink": {
     "about": "Ulasan Anda tentang apa?",

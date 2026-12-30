@@ -34,6 +34,7 @@ vi.mock('@/api/services/draftOrders', () => ({
   apiDuplicateDraftOrder: vi.fn(),
   apiDeleteDraftOrderPermanently: vi.fn(),
   apiSendDraftOrderInvoice: vi.fn(() => { calls.push('send'); return Promise.resolve({ data: { invoiceUrl: 'x' } }); }),
+  apiPreviewDraftOrderTax: vi.fn(() => Promise.resolve({ data: { taxAmount: 1170, includedTaxAmount: 0 } })),
 }));
 
 import DraftOrderForm from './DraftOrderForm';
@@ -53,6 +54,22 @@ const renderForm = () => render(
 
 beforeEach(() => { calls.length = 0; updatePayloads.length = 0; updateShouldFail = false; toastError.mockClear(); toastSuccess.mockClear(); draftData = guestDraft(); });
 afterEach(cleanup);
+
+describe('DraftOrderForm — automatic tax and custom items', () => {
+  it('shows the calculated tax and sends the custom line and the choice when saved', async () => {
+    draftData = guestDraft({
+      autoTax: true,
+      items: [{ productId: 'aaaaaaaaaaaaaaaaaaaaaaaa', variantId: null, custom: true, taxable: false, type: 'digital', name: 'Setup fee', image: null, sku: null, options: [], quantity: 1, unitPrice: 500 }],
+    });
+    renderForm();
+    expect(await screen.findByText('Setup fee')).toBeTruthy();
+    expect(await screen.findByText(/1,?170/, {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.queryByLabelText('Tax amount')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Save/ }));
+    await waitFor(() => expect(updatePayloads.length).toBe(1));
+    expect(updatePayloads[0]).toMatchObject({ autoTax: true, items: [{ custom: true, name: 'Setup fee', unitPrice: 500, taxable: false, requiresShipping: false }] });
+  });
+});
 
 describe('DraftOrderForm — guest draft', () => {
   it('shows Send Invoice for a guest who has an email', async () => {

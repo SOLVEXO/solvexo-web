@@ -29,6 +29,15 @@ export const COUNTRY_OPTIONS: CountryOption[] = [...COUNTRY_CODES]
  *  against an older free-typed zone country string that happens to already
  *  be the correct English name (the common case), without requiring a data
  *  migration for existing sellers' zones. */
+/** A zone with this country serves every country no other zone names (mirrors the server). */
+export const REST_OF_WORLD = 'Rest of world';
+
+/** ISO code for a country name or code; the lower-cased text when it is not in the list. */
+export function countryKey(value: string | null | undefined): string {
+  const v = (value ?? '').trim().toLowerCase();
+  return COUNTRY_OPTIONS.find(c => c.name.toLowerCase() === v || c.code.toLowerCase() === v)?.code ?? v;
+}
+
 export function isSameCountry(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!a || !b) return false;
   return a.trim().toLowerCase() === b.trim().toLowerCase();

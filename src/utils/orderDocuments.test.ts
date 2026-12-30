@@ -24,6 +24,15 @@ describe('order documents', () => {
     expect(plain).toContain('Collect on delivery');
   });
 
+  it('the invoice bills the billing address when there is one (escaped); the packing slip never prints it', () => {
+    const order = { ...SAMPLE_DOCUMENT_ORDER, billingAddress: { recipientName: '<b>Acme</b>', phoneNumber: '', addressLine1: '9 Office Park', addressLine2: null, city: 'Karachi', state: '', zipCode: '', country: 'Pakistan' } };
+    const inv = buildDocumentsHtml('invoice', [order], { ...DEFAULT_DOCUMENT_SETTINGS }, store, { preview: true });
+    expect(inv).toContain('9 Office Park');
+    expect(inv).toContain('&lt;b&gt;Acme');
+    expect(inv).not.toContain('<b>Acme');
+    expect(buildDocumentsHtml('slip', [order], { ...DEFAULT_DOCUMENT_SETTINGS }, store, { preview: true })).not.toContain('9 Office Park');
+  });
+
   it('tick boxes only when asked for', () => {
     expect(html('slip', { slipShowCheckbox: true })).toContain('class="box"');
   });

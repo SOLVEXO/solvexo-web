@@ -262,6 +262,22 @@ export default function StoreCustomerList() {
     }
   }
 
+  async function toggleTaxExempt(taxExempt: boolean) {
+    if (!sel) return;
+    setSavingMeta(true);
+    setMetaError('');
+    try {
+      const res = await apiUpdateStoreCustomerMeta(storeId, sel._id, { taxExempt });
+      const patch = { taxExempt: !!res.data.taxExempt };
+      setCustomers(prev => prev.map(c => c._id === sel._id ? { ...c, ...patch } : c));
+      setSel(prev => prev ? { ...prev, ...patch } : prev);
+    } catch (err) {
+      setMetaError(err instanceof Error ? err.message : 'Could not save.');
+    } finally {
+      setSavingMeta(false);
+    }
+  }
+
   async function handleSubscriberUnsubscribe() {
     if (!sel?.isSubscriberOnly) return;
     setSubBusy(true);
@@ -898,6 +914,14 @@ export default function StoreCustomerList() {
                       <p className="text-[10.5px] text-slate mt-1">Joined from {SUBSCRIBER_SOURCE_LABEL[sel.marketingSource] ?? sel.marketingSource}{sel.marketingConsentAt ? ` · ${fmtDate(sel.marketingConsentAt)}` : ''}</p>
                     )}
                     {metaError && <p className="text-[11px] text-error mt-1" role="alert">{metaError}</p>}
+                  </div>
+                  <div>
+                    <span className="text-xs font-medium text-graphite block mb-1.5">Tax</span>
+                    <label className="flex items-center gap-2 text-xs font-medium text-graphite cursor-pointer">
+                      <input type="checkbox" checked={!!sel.taxExempt} disabled={savingMeta} onChange={e => void toggleTaxExempt(e.target.checked)} className="accent-brand-orange cursor-pointer" />
+                      Customer is tax exempt
+                    </label>
+                    <p className="text-[10.5px] text-slate mt-1 leading-[1.4]">No tax is charged when they check out signed in to this account.</p>
                   </div>
                   {(sel.smsMarketingOptIn || sel.whatsappMarketingOptIn) && (
                     <div>

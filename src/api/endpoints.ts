@@ -193,6 +193,7 @@ export const ENDPOINTS = {
     EDIT_PROFILE: '/api/auth/edit-profile',
     RESEND_OTP: '/api/auth/resend-otp',
     LOGOUT: '/api/auth/logout',
+    LOGOUT_ALL: '/api/auth/logout-all',
     DETECT_COUNTRY: '/api/auth/detect-country',
   },
 
@@ -513,6 +514,13 @@ export const ENDPOINTS = {
     },
     MY_BALANCE: (storeId: string) => `/api/loyalty/${storeId}/my-balance`,
     REDEEM:     (storeId: string) => `/api/loyalty/${storeId}/redeem`,
+    MY_BIRTHDAY: (storeId: string) => `/api/loyalty/${storeId}/my-birthday`,
+    MY_REFERRAL_CODE: (storeId: string) => `/api/loyalty/${storeId}/my-referral-code`,
+    CLAIM_REFERRAL: (storeId: string) => `/api/loyalty/${storeId}/referral/claim`,
+    PUBLIC: (storeId: string) => `/api/public/loyalty/${storeId}`,
+    SOCIAL_FOLLOW: (storeId: string) => `/api/loyalty/${storeId}/social-follow`,
+    CANCEL_VOUCHER: (storeId: string, voucherId: string) => `/api/loyalty/${storeId}/vouchers/${voucherId}/cancel`,
+    MY_VOUCHERS: (storeId: string) => `/api/loyalty/${storeId}/my-vouchers`,
     VOUCHERS:   (storeId: string) => `/api/loyalty/${storeId}/vouchers`,
   },
 
@@ -745,6 +753,8 @@ export const ENDPOINTS = {
     REMOVE_GIFT_CARD: (checkoutId: string) => `/api/checkout/remove-gift-card/${checkoutId}`,
     APPLY_STORE_CREDIT: '/api/checkout/apply-store-credit',
     CUSTOMER_NOTE: '/api/checkout/customer-note',
+    TIP: '/api/checkout/tip',
+    BILLING_ADDRESS: '/api/checkout/billing-address',
     CUSTOM_FIELDS: '/api/checkout/custom-fields',
     REMOVE_STORE_CREDIT: (checkoutId: string) => `/api/checkout/remove-store-credit/${checkoutId}`,
     // New per-store connected gateways (Safepay et al) — only ever
@@ -937,6 +947,7 @@ export const ENDPOINTS = {
   DRAFT_ORDERS: {
     SEARCH_CUSTOMERS: (storeId: string, q: string) => `/api/draft-orders/${storeId}/customers/search?q=${encodeURIComponent(q)}`,
     LIST_CREATE: (storeId: string) => `/api/draft-orders/${storeId}`,
+    TAX_PREVIEW: (storeId: string) => `/api/draft-orders/${storeId}/tax/preview`,
     DETAIL: (storeId: string, id: string) => `/api/draft-orders/${storeId}/${id}`,
     MARK_PAID: (storeId: string, id: string) => `/api/draft-orders/${storeId}/${id}/mark-paid`,
     COMPLETE: (storeId: string, id: string) => `/api/draft-orders/${storeId}/${id}/complete`,

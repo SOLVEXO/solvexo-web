@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "Auf allen Geräten abmelden",
+    "logoutAllConfirm": "Zum Abmelden überall erneut drücken",
     "addresses": "Adressen",
     "confirmNewPassword": "Neues Passwort bestätigen",
     "currentPassword": "Aktuelles Passwort",
@@ -296,6 +298,14 @@
     "notFoundHint": "Diese Kategorie wurde möglicherweise entfernt oder umbenannt."
   },
   "checkout": {
+    "billingAddress": "Rechnungsadresse",
+    "billingSame": "Wie Lieferadresse",
+    "billingNone": "Keine Rechnungsadresse",
+    "billingDifferent": "Andere Rechnungsadresse verwenden",
+    "saveBilling": "Rechnungsadresse speichern",
+    "billingSaved": "Rechnungsadresse gespeichert",
+    "billingError": "Die Rechnungsadresse konnte nicht gespeichert werden.",
+    "saveBillingFirst": "Speichern Sie Ihre Rechnungsadresse, um zur Zahlung zu gelangen.",
     "accentWord": "Kasse",
     "addAddress": "Neue Adresse hinzufügen",
     "address": "Adresse",
@@ -458,7 +468,15 @@
     "varies": "Variiert",
     "viewOrderStatus": "Bestellstatus anzeigen",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "Postleitzahl"
+    "zip": "Postleitzahl",
+    "addTip": "Trinkgeld geben",
+    "tipNone": "Kein Trinkgeld",
+    "tipCustom": "Anderer Betrag",
+    "tipAmount": "Trinkgeldbetrag",
+    "tipApply": "Trinkgeld hinzufügen",
+    "tipError": "Das Trinkgeld konnte nicht hinzugefügt werden.",
+    "tipSaving": "Gesamtsumme wird aktualisiert…",
+    "tip": "Trinkgeld"
   },
   "collection": {
     "notFound": "Kollektion nicht gefunden",
@@ -1011,6 +1029,7 @@
     "noContent": "Diese Seite hat noch keinen Inhalt."
   },
   "pg": {
+    "skip_to_content": "Zum Inhalt springen",
     "add": "Hinzufügen",
     "add_photos": "Fotos hinzufügen",
     "add_to_bag": "In den Warenkorb",
@@ -1636,7 +1655,48 @@
     "your_coupon_was_removed_with_the_gift": "Ihr Gutschein wurde zusammen mit der Geschenkkarte entfernt – wenden Sie ihn erneut an, wenn Sie ihn noch nutzen möchten.",
     "your_gift_card_was_removed_with_the": "Ihre Geschenkkarte wurde zusammen mit dem Gutschein entfernt – wenden Sie sie erneut an, wenn Sie sie noch nutzen möchten.",
     "your_profile_is_not_available": "Ihr Profil ist nicht verfügbar.",
-    "your_review": "Ihre Bewertung"
+    "your_review": "Ihre Bewertung",
+    "your_rewards": "Deine Prämien",
+    "apply_reward_name": "{{name}} einlösen",
+    "use_points_for_name": "{{points}} Punkte nutzen: {{name}}",
+    "copy_failed": "Kopiere den Link von Hand.",
+    "friend_gets_percent": "Dein Freund erhält {{value}}% Rabatt auf die erste Bestellung.",
+    "friend_gets_amount": "Dein Freund erhält {{value}} Rabatt auf die erste Bestellung.",
+    "refer_a_friend": "Freunde werben",
+    "you_get_points": "Du erhältst {{points}} Punkte, sobald die erste Bestellung abgeschlossen ist.",
+    "your_referral_link": "Dein Empfehlungslink",
+    "copied": "Kopiert",
+    "get_my_link": "Meinen Link holen",
+    "friends_joined": "Geworbene Freunde: {{total}}",
+    "referral_sign_up": "Ein Freund hat dich hergeschickt. Erstelle ein Konto, um deine Willkommensprämie zu erhalten.",
+    "referral_reward_ready": "Deine Willkommensprämie ist bereit. Du kannst sie an der Kasse nutzen.",
+    "plus_points": "+{{points}} Punkte",
+    "earn_shop": "Bestellung aufgeben",
+    "points_per_unit": "{{points}} Punkte pro ausgegebener 1",
+    "earn_signup": "Konto erstellen",
+    "earn_review": "Ein gekauftes Produkt bewerten",
+    "earn_birthday": "Geburtstag feiern",
+    "rewards": "Prämien",
+    "view_my_rewards": "Meine Prämien ansehen",
+    "sign_in_to_earn": "Anmelden und Punkte sammeln",
+    "follow_us": "Folge uns",
+    "points_received": "Punkte erhalten",
+    "points_to_use": "Einzusetzende Punkte",
+    "ways_to_earn": "So sammelst du Punkte",
+    "vip_levels": "VIP-Stufen",
+    "tier_multiplier": "{{times}}x Punkte auf Bestellungen",
+    "tier_bonus": "{{points}} Bonuspunkte beim Erreichen",
+    "your_level": "Deine Stufe",
+    "tier_from": "Ab {{points}} Punkten",
+    "your_birthday_is": "Dein Geburtstag: {{date}}",
+    "birthday_month": "Geburtsmonat",
+    "month": "Monat",
+    "birthday_day": "Geburtstag (Tag)",
+    "day": "Tag",
+    "change_birthday": "Ändern",
+    "save_birthday": "Geburtstag speichern",
+    "birthday_rule": "Speichere ihn mindestens 30 Tage vor deinem Geburtstag, um die Punkte dieses Jahr zu erhalten.",
+    "reward_added_to_store_credit": "{{name}} wurde deinem Guthaben gutgeschrieben. Es wird an der Kasse verwendet."
   },
   "product": {
     "addToCart": "In den Warenkorb",
@@ -1775,7 +1835,9 @@
       "received": "Eingegangen",
       "refunded": "Erstattet",
       "requested": "Angefordert"
-    }
+    },
+    "howMany": "Rücksendemenge",
+    "partOf": "{{qty}} von {{total}} werden zurückgesendet"
   },
   "reviewLink": {
     "about": "Worauf bezieht sich deine Bewertung?",

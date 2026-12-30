@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { Eye, Heart, ShoppingBag } from 'lucide-react';
 import { useWishlistContext } from '@/contexts/WishlistContext';
 import { ts } from '@/utils/tStatic';
+import { CARD_IMAGE_SIZES, CARD_IMAGE_WIDTHS, imgProps } from './imgProps';
 import { handleOf } from '@/utils/activeStoreText';
 import type { PublicStoreProduct } from '@/api/services/store';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
@@ -96,8 +97,8 @@ export function GravityProductCard({ product, currency, className = '', panel = 
   return (
     <div className={`sx-pcard gxc-card gxc-${panel} ${className}`}>
       <Link to={to} className="gxc-media" aria-label={p.name}>
-        {image ? <img className="gxc-img" src={image} alt="" loading="lazy" /> : <span className="gxc-noimg">{ts('ld.noImage', 'No image')}</span>}
-        {hover && <img className="gxc-img gxc-img2" src={hover} alt="" loading="lazy" />}
+        {image ? <img className="gxc-img" {...imgProps(image, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES)} alt="" loading="lazy" /> : <span className="gxc-noimg">{ts('ld.noImage', 'No image')}</span>}
+        {hover && <img className="gxc-img gxc-img2" {...imgProps(hover, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES)} alt="" loading="lazy" />}
       </Link>
 
       <div className="gxc-badges" data-sx-surface>

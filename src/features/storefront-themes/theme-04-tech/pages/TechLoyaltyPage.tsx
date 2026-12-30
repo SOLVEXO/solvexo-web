@@ -1,4 +1,5 @@
 import { Award } from 'lucide-react';
+import { Navigate } from 'react-router-dom';
 import { ts } from '@/utils/tStatic';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
@@ -20,6 +21,8 @@ function Loyalty() {
         <div role="status" aria-label={ts('pg.loading_rewards', 'Loading rewards')}><SkeletonBlock h={120} rows={2} /></div>
       ) : error ? (
         <ErrorState message={ts('pg.we_could_not_load_your_rewards', 'We could not load your rewards.')} onRetry={retry} />
+      ) : data?.signedOut ? (
+        <Navigate to="/login" replace />
       ) : !data || data.unavailable ? (
         <EmptyState icon={<Award size={24} />} title={ts('pg.no_loyalty_program_yet', 'No loyalty program yet')} text={ts('pg.store_has_not_set_up_a_rewards_program', '{{store}} has not set up a rewards program. Check back later.', { store: store.name })} />
       ) : (

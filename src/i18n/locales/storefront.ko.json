@@ -1,5 +1,7 @@
 {
   "account": {
+    "logoutAll": "모든 기기에서 로그아웃",
+    "logoutAllConfirm": "다시 누르면 모든 곳에서 로그아웃됩니다",
     "addresses": "주소",
     "confirmNewPassword": "새 비밀번호 확인",
     "currentPassword": "현재 비밀번호",
@@ -295,6 +297,14 @@
     "notFoundHint": "이 카테고리는 삭제되었거나 이름이 변경되었을 수 있습니다."
   },
   "checkout": {
+    "billingAddress": "청구지 주소",
+    "billingSame": "배송지와 동일",
+    "billingNone": "청구지 주소 없음",
+    "billingDifferent": "다른 청구지 주소 사용",
+    "saveBilling": "청구지 주소 저장",
+    "billingSaved": "청구지 주소가 저장되었습니다",
+    "billingError": "청구지 주소를 저장할 수 없습니다.",
+    "saveBillingFirst": "결제를 계속하려면 청구지 주소를 저장하세요.",
     "accentWord": "결제",
     "addAddress": "새 주소 추가",
     "address": "주소",
@@ -455,7 +465,15 @@
     "varies": "변동",
     "viewOrderStatus": "주문 상태 보기",
     "walletPlaceholder": "03XXXXXXXXX",
-    "zip": "우편번호"
+    "zip": "우편번호",
+    "addTip": "팁 추가",
+    "tipNone": "팁 없음",
+    "tipCustom": "다른 금액",
+    "tipAmount": "팁 금액",
+    "tipApply": "팁 추가하기",
+    "tipError": "팁을 추가할 수 없습니다.",
+    "tipSaving": "합계를 업데이트하는 중…",
+    "tip": "팁"
   },
   "collection": {
     "notFound": "컬렉션을 찾을 수 없습니다",
@@ -1006,6 +1024,7 @@
     "noContent": "이 페이지에는 아직 콘텐츠가 없습니다."
   },
   "pg": {
+    "skip_to_content": "본문으로 건너뛰기",
     "add": "추가",
     "add_photos": "사진 추가",
     "add_to_bag": "백에 담기",
@@ -1624,7 +1643,48 @@
     "your_coupon_was_removed_with_the_gift": "기프트 카드가 해제되면서 쿠폰도 함께 해제되었습니다. 계속 사용하시려면 다시 적용해 주세요.",
     "your_gift_card_was_removed_with_the": "쿠폰이 해제되면서 기프트 카드도 함께 해제되었습니다. 계속 사용하시려면 다시 적용해 주세요.",
     "your_profile_is_not_available": "프로필을 사용할 수 없습니다.",
-    "your_review": "내 리뷰"
+    "your_review": "내 리뷰",
+    "your_rewards": "내 리워드",
+    "apply_reward_name": "{{name}} 적용",
+    "use_points_for_name": "{{points}}포인트 사용: {{name}}",
+    "copy_failed": "링크를 직접 복사하세요.",
+    "friend_gets_percent": "친구는 첫 주문에서 {{value}}% 할인을 받습니다.",
+    "friend_gets_amount": "친구는 첫 주문에서 {{value}} 할인을 받습니다.",
+    "refer_a_friend": "친구 추천",
+    "you_get_points": "친구의 첫 주문이 완료되면 {{points}}포인트를 받습니다.",
+    "your_referral_link": "내 추천 링크",
+    "copied": "복사됨",
+    "get_my_link": "내 링크 받기",
+    "friends_joined": "가입한 친구: {{total}}",
+    "referral_sign_up": "친구가 초대했습니다. 계정을 만들고 환영 리워드를 받으세요.",
+    "referral_reward_ready": "환영 리워드가 준비되었습니다. 결제할 때 사용하세요.",
+    "plus_points": "+{{points}}포인트",
+    "earn_shop": "주문하기",
+    "points_per_unit": "1 결제할 때마다 {{points}}포인트",
+    "earn_signup": "계정 만들기",
+    "earn_review": "구매한 상품 리뷰하기",
+    "earn_birthday": "생일 축하받기",
+    "rewards": "리워드",
+    "view_my_rewards": "내 리워드 보기",
+    "sign_in_to_earn": "로그인하고 적립 시작",
+    "follow_us": "팔로우하기",
+    "points_received": "포인트 받음",
+    "points_to_use": "사용할 포인트",
+    "ways_to_earn": "적립 방법",
+    "vip_levels": "VIP 등급",
+    "tier_multiplier": "주문 시 {{times}}배 적립",
+    "tier_bonus": "달성하면 보너스 {{points}}포인트",
+    "your_level": "내 등급",
+    "tier_from": "{{points}}포인트부터",
+    "your_birthday_is": "내 생일: {{date}}",
+    "birthday_month": "태어난 달",
+    "month": "월",
+    "birthday_day": "태어난 날",
+    "day": "일",
+    "change_birthday": "변경",
+    "save_birthday": "생일 저장",
+    "birthday_rule": "올해 포인트를 받으려면 생일 30일 전까지 저장하세요.",
+    "reward_added_to_store_credit": "{{name}}이(가) 스토어 크레딧에 추가되었으며 결제 시 사용됩니다."
   },
   "product": {
     "addToCart": "장바구니에 담기",
@@ -1763,7 +1823,9 @@
       "received": "접수됨",
       "refunded": "환불됨",
       "requested": "요청됨"
-    }
+    },
+    "howMany": "반품 수량",
+    "partOf": "{{total}}개 중 {{qty}}개 반품"
   },
   "reviewLink": {
     "about": "어떤 것에 대한 리뷰인가요?",

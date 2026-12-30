@@ -8,6 +8,7 @@ import { FashionToaster } from '../components/FashionToaster';
 import { cardBorderCss } from '../../pageBackground';
 import { PageBgLayer } from '../../PageBgLayer';
 import { fashionTheme as t, applyMerchantThemeOverrides, fashionTypographyCss, pageBackgroundStyle } from '../theme.config';
+import { SkipToContent } from '../../core/SkipToContent';
 import '../fashion.css';
 
 /** Root chrome for stores running the Fashion theme: announcement bar, header, page, footer, cart drawer, toasts. */
@@ -21,12 +22,13 @@ export function FashionLayout({ children }: { children: ReactNode }) {
   return (
     <FashionCartDrawerProvider>
       <div className="fx-root flex min-h-screen flex-col" style={{ ...pageBackgroundStyle(), color: t.colors.ink, fontFamily: t.fonts.body }}>
+        <SkipToContent background={t.colors.ink} color={t.colors.bg} radius={t.buttonRadiusPx} />
         <PageBgLayer bg={t.colors.bg} p={t.pageBg} />
         <style>{fashionTypographyCss('main')}{cardBorderCss('[data-fx-card]', t.cardBorder, t.colors.border)}</style>
         {above && announcement}
         <FashionNavbar />
         {!above && announcement}
-        <main className="min-h-[100svh] flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="min-h-[100svh] flex-1">{children}</main>
         <FashionFooter />
       </div>
       <FashionToaster />

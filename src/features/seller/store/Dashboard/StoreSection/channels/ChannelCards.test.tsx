@@ -48,6 +48,17 @@ describe('buildChannels', () => {
     expect(channelStatus(ch[0]).label).toBe("Can't check");
   });
 
+  it('a plan without Search Console says so and does not count that step', () => {
+    const ch = buildChannels({ feedOn: true, pixels: { ...noPixels, googleAnalyticsId: 'G-1', googleAdsId: 'AW-1' }, integrations: null, searchConsoleLocked: true });
+    expect(row('google', 'gsc', ch)).toMatchObject({ state: 'locked', cta: 'See plans', path: 'plan-billing' });
+    expect(channelStatus(ch[0])).toEqual({ label: 'Ready', color: 'green' });
+  });
+
+  it('never says "Ready" while a step could not be read', () => {
+    const ch = buildChannels({ feedOn: true, pixels: { ...noPixels, googleAnalyticsId: 'G-1', googleAdsId: 'AW-1' }, integrations: null });
+    expect(channelStatus(ch[0])).toEqual({ label: '3 of 4 set up', color: 'yellow' });
+  });
+
   it('partly set up shows the real count', () => {
     const ch = buildChannels({ feedOn: true, pixels: noPixels, integrations: [] });
     expect(channelStatus(ch[0])).toEqual({ label: '1 of 4 set up', color: 'yellow' });
