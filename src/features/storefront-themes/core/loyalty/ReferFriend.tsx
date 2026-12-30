@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ts } from '@/utils/tStatic';
+import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { errorMessage } from '@/api/errorMessage';
 import { apiGetMyReferralCode, type LoyaltyBalance } from '@/api/services/loyalty';
 
@@ -8,6 +9,7 @@ export function ReferFriend({ storeId, referral }: { storeId: string; referral: 
   const [code, setCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { store } = useStorefront();
   const [error, setError] = useState('');
   const shown = code ?? referral.code;
   const link = shown ? `${window.location.origin}/?ref=${shown}` : '';
@@ -24,7 +26,7 @@ export function ReferFriend({ storeId, referral }: { storeId: string; referral: 
   const friendGets = referral.friendDiscount > 0
     ? referral.friendDiscountType === 'percentage_discount'
       ? ts('pg.friend_gets_percent', 'Your friend gets {{value}}% off their first order.', { value: referral.friendDiscount })
-      : ts('pg.friend_gets_amount', 'Your friend gets {{value}} off their first order.', { value: referral.friendDiscount.toLocaleString() })
+      : ts('pg.friend_gets_amount', 'Your friend gets {{value}} off their first order.', { value: new Intl.NumberFormat(undefined, { style: 'currency', currency: store.baseCurrency || 'USD' }).format(referral.friendDiscount) })
     : '';
 
   return (
