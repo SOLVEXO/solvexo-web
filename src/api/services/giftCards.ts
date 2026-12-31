@@ -131,3 +131,14 @@ export function apiCreateGiftCardPurchaseIntent(
     ENDPOINTS.GIFT_CARDS.PURCHASE_INTENT(storeId), payload,
   );
 }
+
+export interface GiftCardTransaction {
+  _id: string; type: 'issue' | 'redeem' | 'refund' | 'adjustment'; amount: number; balanceAfter: number; description: string | null; createdAt: string;
+}
+
+/** GET /api/gift-cards/:storeId/:giftCardId/transactions */
+export function apiListGiftCardTransactions(storeId: string, giftCardId: string, page = 1) {
+  return client.get<never, ApiResponse<{ items: GiftCardTransaction[]; total: number; page: number; limit: number }>>(
+    `${ENDPOINTS.GIFT_CARDS.LIST(storeId)}/${giftCardId}/transactions`, { params: { page, limit: 10 } },
+  );
+}

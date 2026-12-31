@@ -6,7 +6,17 @@ interface ApiResponse<T> { success: boolean; message?: string; data: T }
 export type DiscountType = 'percentage' | 'fixed' | 'bogo' | 'free_shipping';
 export type DiscountTarget = 'store' | 'category' | 'products' | 'collections';
 
+/** Till rules of an automatic discount. `bundlePrice` is in MAJOR units of the store currency. */
+export interface PosPromotionRules {
+  kind: 'standard' | 'quantity_tier' | 'bundle_price' | 'time_window';
+  tiers: { minQty: number; percent: number }[];
+  bundleQty: number | null; bundlePrice: number | null;
+  days: number[]; fromTime: string | null; toTime: string | null;
+  exclusive: boolean; onlyPos: boolean;
+}
+
 export interface AutomaticDiscount {
+  pos?: PosPromotionRules | null;
   _id: string;
   storeId: string;
   name: string;
@@ -35,6 +45,7 @@ export interface AutomaticDiscount {
 }
 
 export interface CreateDiscountPayload {
+  pos?: PosPromotionRules | null;
   name: string;
   discountType: DiscountType;
   discountValue: number;

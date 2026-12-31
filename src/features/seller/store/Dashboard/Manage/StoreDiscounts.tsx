@@ -44,6 +44,8 @@ const DISCOUNT_TYPE_ICON: Record<DiscountType, typeof Percent> = {
   free_shipping: Truck,
 };
 
+import { PosPromotionFields } from './PosPromotionFields';
+import { buildPos, ownsValue, promoError, promoForm } from './posPromotion.util';
 function flattenCategories(nodes: CategoryNode[], depth = 0): { id: string; name: string; depth: number }[] {
   const out: { id: string; name: string; depth: number }[] = [];
   for (const n of nodes) {
@@ -114,6 +116,11 @@ function DiscountFormModal({
   const [minOrderAmount, setMinOrderAmount] = useState<string>(initial?.minOrderAmount != null ? String(initial.minOrderAmount) : '');
   const [startsAt, setStartsAt] = useState(initial?.startsAt ? initial.startsAt.slice(0, 10) : '');
   const [endsAt, setEndsAt] = useState(initial?.endsAt ? initial.endsAt.slice(0, 10) : '');
+  const { entitlements } = useStoreWorkspace();
+  const [promo, setPromo] = useState(() => promoForm(initial?.pos));
+  // Till rules are offered on a plan with POS; an offer that already has them always shows them.
+  const showPos = !!entitlements?.posAllowed?.allowed || !!initial?.pos;
+  const tillMaths = showPos && ownsValue(promo.kind);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -162,6 +169,7 @@ function DiscountFormModal({
 
   const validate = (): string | null => {
     if (!name.trim()) return 'Name is required.';
+    if (showPos) { const problem = promoError(promo); if (problem) return problem; }
     if (target === 'category' && categoryIds.length === 0) return 'Select at least one category.';
     if (target === 'products' && productIds.length === 0) return 'Select at least one product.';
     if (target === 'collections' && collectionIds.length === 0) return 'Select at least one collection.';
@@ -178,10 +186,11 @@ function DiscountFormModal({
     setError('');
     const payload: CreateDiscountPayload = {
       name: name.trim(),
-      discountType,
-      discountValue: discountType === 'bogo' || discountType === 'free_shipping' ? 0 : Number(discountValue),
+      discountType: tillMaths ? 'percentage' : discountType,
+      discountValue: tillMaths || discountType === 'bogo' || discountType === 'free_shipping' ? 0 : Number(discountValue),
+      ...(showPos && (buildPos(promo) || initial?.pos) ? { pos: buildPos(promo) } : {}),
       target,
-      ...(discountType === 'bogo'
+      ...(!tillMaths && discountType === 'bogo'
         ? { buyQuantity: Number(buyQuantity), getQuantity: Number(getQuantity), getDiscountPercent: Number(getDiscountPercent) }
         : {}),
       ...(target === 'category' ? { categoryIds } : {}),
@@ -267,6 +276,8 @@ function DiscountFormModal({
       {discountType === 'free_shipping' && (
         <p className="text-[12px] text-slate mb-[14px] -mt-1">Free shipping discounts always apply store-wide.</p>
       )}
+
+      {showPos && <PosPromotionFields value={promo} onChange={setPromo} currency={currencySymbol(storeCurrency)} />}
 
       <Field label="Applies to" required>
         <Select

@@ -6,3 +6,4 @@
 | every `api/pos/*` route from the web | Always usable with the owner's login | Refused with 403 `POS_LEGACY_AUTH_DISABLED` if the server sets `POS_LEGACY_AUTH_ALLOWED=false` (production value not checked) |
 | `GET api/pos/offline-approvals/:storeId` | Approver name, device name, what was approved | Audit rows with `employeeId` and `metadata {at, deviceId}` only; what was approved is not included |
 | dashboard product create / edit (`api/products`) | Accepts `soldByWeight` | Only `api/pos/catalog-admin` does: the web sets it in a "Point of sale" card on Edit product (owner, after the first save); not on Add product, bulk editor or CSV |
+| `api/discounts` with `pos.kind` `time_window` / `quantity_tier` / `bundle_price` without `onlyPos` | Online checkout ignores till-only kinds by itself | It skips only `onlyPos` ones, so such a discount would apply online at any hour: the web always saves these three kinds as till-only |

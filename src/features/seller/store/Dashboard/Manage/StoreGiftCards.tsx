@@ -11,6 +11,7 @@ import {
   apiAdjustGiftCardBalance, apiResendGiftCardEmail,
   type GiftCardSettings, type GiftCard, type IssueManualGiftCardPayload,
 } from '@/api/services/giftCards';
+import { GiftCardHistoryModal } from './GiftCardHistoryModal';
 import { currencySymbol, fmt2, markAmount } from '@/utils/currency';
 import {
   Button, Card, Table, type TableColumn, Modal, Input, Select, Field, Badge,
@@ -320,6 +321,7 @@ export default function StoreGiftCards() {
   const [loading, setLoading] = useState(true);
   const [issueOpen, setIssueOpen] = useState(false);
   const [adjustingCard, setAdjustingCard] = useState<GiftCard | null>(null);
+  const [historyCard, setHistoryCard] = useState<GiftCard | null>(null);
   const [disablingCard, setDisablingCard] = useState<GiftCard | null>(null);
   const toast = useToast();
   const canManage = can('giftcards.manage');       // issue + adjust balance
@@ -391,15 +393,14 @@ export default function StoreGiftCards() {
     { key: 'expiresAt', header: 'Expires', render: gc => (gc.expiresAt ? new Date(gc.expiresAt).toLocaleDateString(undefined, inStoreZone(gc.expiresAt)) : 'Never') },
     {
       key: 'actions', header: '', align: 'right', render: gc => (
-        gc.status === 'active' && (canManage || canDeactivate)
-          ? (
-            <div className="flex items-center gap-1.5 justify-end">
+          <div className="flex items-center gap-1.5 justify-end">
+            <Button variant="outline" size="xs" onClick={() => setHistoryCard(gc)}>History</Button>
+            {gc.status === 'active' && <>
               {canManage && gc.recipientEmail && <Button variant="outline" size="xs" icon={<Mail size={12} />} loading={resendingId === gc._id} onClick={() => handleResend(gc)}>Resend email</Button>}
               {canManage && <Button variant="outline" size="xs" icon={<SlidersHorizontal size={12} />} onClick={() => setAdjustingCard(gc)}>Adjust</Button>}
               {canDeactivate && <Button variant="outline" size="xs" icon={<Ban size={12} />} onClick={() => setDisablingCard(gc)}>Disable</Button>}
-            </div>
-          )
-          : null
+            </>}
+          </div>
       ),
     },
   ];
@@ -457,6 +458,8 @@ export default function StoreGiftCards() {
           onIssued={() => { setIssueOpen(false); load(); }}
         />
       )}
+
+      {historyCard && <GiftCardHistoryModal storeId={storeId} card={historyCard} onClose={() => setHistoryCard(null)} />}
 
       {adjustingCard && (
         <AdjustBalanceModal

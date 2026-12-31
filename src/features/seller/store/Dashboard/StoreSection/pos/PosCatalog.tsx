@@ -16,18 +16,20 @@ import { errText, fromMinor, moneyMinor, toMinor } from './posFormat';
 
 /** What the till sells beyond the plain price: price books (a different price list for some customers) and modifiers (sizes, extras). */
 import { PosBarcodes } from './PosBarcodes';
+import { PosHomeGridEditor } from './PosHomeGridEditor';
 import { useOwnerPosFeatures } from './posCaps';
 export function PosCatalog({ storeId }: { storeId: string }) {
-  const [chosen, setSection] = useUrlTab<'books' | 'modifiers' | 'barcodes'>('books', { param: 'view', allowed: ['books', 'modifiers', 'barcodes'] });
+  const [chosen, setSection] = useUrlTab<'books' | 'modifiers' | 'barcodes' | 'grid'>('books', { param: 'view', allowed: ['books', 'modifiers', 'barcodes', 'grid'] });
   const { has } = useOwnerPosFeatures();
-  const tabs = [{ id: 'books', label: 'Price books' }, { id: 'modifiers', label: 'Modifiers' }, ...(has('barcodeGenerate') ? [{ id: 'barcodes', label: 'Barcodes' }] : [])];
+  const tabs = [{ id: 'books', label: 'Price books' }, { id: 'modifiers', label: 'Modifiers' }, ...(has('barcodeGenerate') ? [{ id: 'barcodes', label: 'Barcodes' }] : []), ...(has('homeGrid') ? [{ id: 'grid', label: 'Sell screen' }] : [])];
   const section = tabs.some((t) => t.id === chosen) ? chosen : 'books';
   return (
     <div className="flex flex-col gap-4">
-      <TabBar dense tabs={tabs} active={section} onChange={(id) => setSection(id as 'books' | 'modifiers' | 'barcodes')} />
+      <TabBar dense tabs={tabs} active={section} onChange={(id) => setSection(id as 'books' | 'modifiers' | 'barcodes' | 'grid')} />
       {section === 'books' && <PriceBooks storeId={storeId} />}
       {section === 'modifiers' && <Modifiers storeId={storeId} />}
       {section === 'barcodes' && <PosBarcodes storeId={storeId} />}
+      {section === 'grid' && <PosHomeGridEditor storeId={storeId} />}
     </div>
   );
 }

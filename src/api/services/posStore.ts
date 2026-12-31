@@ -58,7 +58,15 @@ export type PosBarcodeBulk =
   | { dryRun: true; count: number; willProcess: number; remainingAfter: number }
   | { dryRun: false; generated: number; skipped: number; remaining: number };
 
+export interface PosHomeTile { id?: string; type: 'product' | 'category' | 'action'; refId: string; label: string | null; color: string | null }
+export interface PosHomeGrid { tiles: PosHomeTile[]; registers: Record<string, PosHomeTile[]> }
+export interface PosTileSuggestion { type: 'product'; refId: string; label: string | null; qty: number }
+
 export const posStore = {
+  homeGrid: (s: string) => unwrap<PosHomeGrid>(client.get(`/api/pos/store/home-grid/${s}`)),
+  saveHomeGrid: (s: string, body: PosHomeGrid) => unwrap<PosHomeGrid>(client.put(`/api/pos/store/home-grid/${s}`, body)),
+  homeGridSuggestions: (s: string) => unwrap<{ items: PosTileSuggestion[] }>(client.get(`/api/pos/store/home-grid/${s}/suggestions`)),
+
   catalogProduct: (s: string, productId: string) =>
     unwrap<{ product: { variants: PosCatalogVariant[] }; canEdit: boolean }>(client.get(`/api/pos/catalog-admin/products/${s}/${productId}`)),
   setSoldByWeight: (s: string, productId: string, variantId: string, soldByWeight: boolean) =>
