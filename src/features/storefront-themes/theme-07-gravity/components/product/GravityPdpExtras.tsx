@@ -104,7 +104,7 @@ export function GravityStickyAtc({ targetId, image, title, price, variantLabel, 
   if (!gravityCfg.pdp.sticky) return null;
   return (
     <div className={`gxp-sticky ${show ? 'is-on' : ''}`} aria-hidden={!show}>
-      {image && <img src={image} alt="" />}
+      {image && <img src={image} alt={title} />}
       <div className="gxp-sticky-txt">
         <b>{title}</b>
         {variantLabel && <small>{variantLabel}</small>}
