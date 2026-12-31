@@ -401,6 +401,8 @@
     "opening": "Membuka…",
     "orderConfirmed": "Pesanan disahkan",
     "orderLabel": "Pesanan",
+    "whatsappUpdates": "Hantar kemas kini pesanan saya melalui WhatsApp ke nombor telefon penghantaran",
+    "whatsappUpdatesError": "Pilihan ini tidak dapat disimpan.",
     "orderNoteLabel": "Nota pesanan (pilihan)",
     "orderNotePlaceholder": "Mesej hadiah atau arahan penghantaran",
     "orderStatusOpenError": "Halaman status pesanan tidak dapat dibuka.",

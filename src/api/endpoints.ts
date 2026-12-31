@@ -753,6 +753,7 @@ export const ENDPOINTS = {
     REMOVE_GIFT_CARD: (checkoutId: string) => `/api/checkout/remove-gift-card/${checkoutId}`,
     APPLY_STORE_CREDIT: '/api/checkout/apply-store-credit',
     CUSTOMER_NOTE: '/api/checkout/customer-note',
+    WHATSAPP_UPDATES: '/api/checkout/whatsapp-updates',
     TIP: '/api/checkout/tip',
     BILLING_ADDRESS: '/api/checkout/billing-address',
     CUSTOM_FIELDS: '/api/checkout/custom-fields',

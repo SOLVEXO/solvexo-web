@@ -403,6 +403,8 @@
     "opening": "खुल रहा है…",
     "orderConfirmed": "ऑर्डर की पुष्टि हो गई",
     "orderLabel": "ऑर्डर",
+    "whatsappUpdates": "मेरे ऑर्डर के अपडेट मेरे डिलीवरी फ़ोन नंबर पर WhatsApp करें",
+    "whatsappUpdatesError": "यह विकल्प सेव नहीं हो सका।",
     "orderNoteLabel": "ऑर्डर नोट (वैकल्पिक)",
     "orderNotePlaceholder": "गिफ़्ट संदेश या डिलीवरी निर्देश",
     "orderStatusOpenError": "ऑर्डर स्थिति पेज नहीं खुल सका।",

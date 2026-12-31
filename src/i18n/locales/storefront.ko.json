@@ -401,6 +401,8 @@
     "opening": "여는 중…",
     "orderConfirmed": "주문이 확인되었습니다",
     "orderLabel": "주문",
+    "whatsappUpdates": "주문 소식을 배송 전화번호의 WhatsApp으로 받기",
+    "whatsappUpdatesError": "이 선택을 저장하지 못했습니다.",
     "orderNoteLabel": "주문 메모 (선택 사항)",
     "orderNotePlaceholder": "선물 메시지 또는 배송 요청 사항",
     "orderStatusOpenError": "주문 상태 페이지를 열지 못했습니다.",

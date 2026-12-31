@@ -401,6 +401,8 @@
     "opening": "Membuka…",
     "orderConfirmed": "Pesanan dikonfirmasi",
     "orderLabel": "Pesanan",
+    "whatsappUpdates": "Kirim kabar pesanan saya lewat WhatsApp ke nomor telepon pengiriman",
+    "whatsappUpdatesError": "Pilihan ini tidak dapat disimpan.",
     "orderNoteLabel": "Catatan pesanan (opsional)",
     "orderNotePlaceholder": "Pesan hadiah atau petunjuk pengiriman",
     "orderStatusOpenError": "Halaman status pesanan tidak dapat dibuka.",

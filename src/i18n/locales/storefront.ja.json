@@ -401,6 +401,8 @@
     "opening": "開いています…",
     "orderConfirmed": "注文を確認しました",
     "orderLabel": "注文",
+    "whatsappUpdates": "注文の最新情報を配送先の電話番号にWhatsAppで受け取る",
+    "whatsappUpdatesError": "この選択を保存できませんでした。",
     "orderNoteLabel": "注文メモ（任意）",
     "orderNotePlaceholder": "ギフトメッセージまたは配送に関するご要望",
     "orderStatusOpenError": "注文状況のページを開けませんでした。",

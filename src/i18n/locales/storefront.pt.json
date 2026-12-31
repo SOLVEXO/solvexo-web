@@ -405,6 +405,8 @@
     "opening": "Abrindo…",
     "orderConfirmed": "Pedido confirmado",
     "orderLabel": "Pedido",
+    "whatsappUpdates": "Enviar as atualizações do meu pedido por WhatsApp para o telefone de entrega",
+    "whatsappUpdatesError": "Não foi possível salvar esta escolha.",
     "orderNoteLabel": "Observação do pedido (opcional)",
     "orderNotePlaceholder": "Mensagem de presente ou instruções de entrega",
     "orderStatusOpenError": "Não foi possível abrir a página de status do pedido.",

@@ -403,6 +403,8 @@
     "opening": "در حال باز کردن…",
     "orderConfirmed": "سفارش تأیید شد",
     "orderLabel": "سفارش",
+    "whatsappUpdates": "به‌روزرسانی‌های سفارشم را در واتساپ به شماره تلفن تحویل بفرستید",
+    "whatsappUpdatesError": "ذخیرهٔ این انتخاب ممکن نشد.",
     "orderNoteLabel": "یادداشت سفارش (اختیاری)",
     "orderNotePlaceholder": "پیام هدیه یا دستورهای تحویل",
     "orderStatusOpenError": "صفحه وضعیت سفارش باز نشد.",

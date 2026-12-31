@@ -407,6 +407,8 @@
     "opening": "Открытие…",
     "orderConfirmed": "Заказ подтверждён",
     "orderLabel": "Заказ",
+    "whatsappUpdates": "Присылать новости о заказе в WhatsApp на номер для доставки",
+    "whatsappUpdatesError": "Не удалось сохранить этот выбор.",
     "orderNoteLabel": "Примечание к заказу (необязательно)",
     "orderNotePlaceholder": "Подарочное сообщение или указания по доставке",
     "orderStatusOpenError": "Не удалось открыть страницу статуса заказа.",

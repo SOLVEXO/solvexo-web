@@ -403,6 +403,8 @@
     "opening": "Openen…",
     "orderConfirmed": "Bestelling bevestigd",
     "orderLabel": "Bestelling",
+    "whatsappUpdates": "Stuur mijn bestelupdates via WhatsApp naar mijn telefoonnummer voor bezorging",
+    "whatsappUpdatesError": "Deze keuze kon niet worden opgeslagen.",
     "orderNoteLabel": "Opmerking bij bestelling (optioneel)",
     "orderNotePlaceholder": "Cadeauboodschap of bezorginstructies",
     "orderStatusOpenError": "De pagina met de bestelstatus kon niet worden geopend.",

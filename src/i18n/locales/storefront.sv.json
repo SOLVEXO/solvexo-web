@@ -403,6 +403,8 @@
     "opening": "Öppnar…",
     "orderConfirmed": "Beställningen bekräftad",
     "orderLabel": "Beställning",
+    "whatsappUpdates": "Skicka orderuppdateringar på WhatsApp till mitt leveransnummer",
+    "whatsappUpdatesError": "Det gick inte att spara valet.",
     "orderNoteLabel": "Ordermeddelande (valfritt)",
     "orderNotePlaceholder": "Presentmeddelande eller leveransinstruktioner",
     "orderStatusOpenError": "Det gick inte att öppna sidan med orderstatus.",

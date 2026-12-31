@@ -62,7 +62,7 @@ export function notificationTarget(n: Pick<NotificationItem, 'type' | 'storeId' 
     case 'manual_payment_rejected':
       return own('payment-proofs');
     case 'new_message':
-      return own('messages');
+      return own(d.channel === 'whatsapp' ? 'messages?tab=whatsapp' : 'messages');
     case 'product_question':
       return own('product-questions');
     case 'contact_form_message':

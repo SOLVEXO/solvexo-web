@@ -405,6 +405,8 @@
     "opening": "Ouverture…",
     "orderConfirmed": "Commande confirmée",
     "orderLabel": "Commande",
+    "whatsappUpdates": "M’envoyer le suivi de ma commande sur WhatsApp au numéro de livraison",
+    "whatsappUpdatesError": "Impossible d’enregistrer ce choix.",
     "orderNoteLabel": "Note de commande (facultatif)",
     "orderNotePlaceholder": "Message cadeau ou instructions de livraison",
     "orderStatusOpenError": "Impossible d'ouvrir la page de suivi de la commande.",

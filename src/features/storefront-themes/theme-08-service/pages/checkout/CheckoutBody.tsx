@@ -20,6 +20,7 @@ import { cartSignature, moneyText, placedPixelParams, reconcileSummary } from '.
 import { ContactStep } from './ContactStep';
 import { DiscountPanel } from './DiscountPanel';
 import { OrderNoteField } from './OrderNoteField';
+import { WhatsAppUpdatesField } from './WhatsAppUpdatesField';
 import { BillingAddressField } from './BillingAddressField';
 import { useBillingAddress } from '../../../core/checkout/useBillingAddress';
 import { TipField } from './TipField';
@@ -202,6 +203,7 @@ export function CheckoutBody({ storeId, storeName, baseCurrency, items, buyNow, 
           {checkout && <Card><BillingAddressField billing={billing} sameLabel={!isDigital && !ship.pickupSelected} /></Card>}
           {tip.show && <Card><TipField tip={tip} money={n => moneyText(n, currency)} /></Card>}
           {checkout && cf.show('orderNote') && <Card><OrderNoteField key={checkout._id} checkoutId={checkout._id} initial={checkout.customerNote} /></Card>}
+          {checkout && !isDigital && <WhatsAppUpdatesField key={checkout._id} checkoutId={checkout._id} />}
 
           {checkout && cf.fields.length > 0 && <Card><CustomFieldsBlock key={checkout._id + 'cf'} checkoutId={checkout._id} fields={cf.fields} initial={checkout.customFields} /></Card>}
           <PaymentStep

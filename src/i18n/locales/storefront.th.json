@@ -401,6 +401,8 @@
     "opening": "กำลังเปิด…",
     "orderConfirmed": "ยืนยันคำสั่งซื้อแล้ว",
     "orderLabel": "คำสั่งซื้อ",
+    "whatsappUpdates": "ส่งความคืบหน้าคำสั่งซื้อทาง WhatsApp ไปยังเบอร์จัดส่งของฉัน",
+    "whatsappUpdatesError": "บันทึกตัวเลือกนี้ไม่ได้",
     "orderNoteLabel": "หมายเหตุคำสั่งซื้อ (ไม่บังคับ)",
     "orderNotePlaceholder": "ข้อความของขวัญหรือคำแนะนำในการจัดส่ง",
     "orderStatusOpenError": "เปิดหน้าสถานะคำสั่งซื้อไม่ได้",

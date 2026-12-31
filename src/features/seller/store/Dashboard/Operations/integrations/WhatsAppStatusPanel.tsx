@@ -64,6 +64,7 @@ export function WhatsAppStatusPanel({ storeId }: { storeId: string }) {
   return (
     <div className="flex flex-col gap-3">
       {data.phone && <p className="m-0 text-[12px] text-slate">Sending from {data.phone}</p>}
+      <p className="m-0 text-[12px] text-slate">Order messages go only to buyers who tick the WhatsApp box at checkout. Their replies appear in Messages, on the WhatsApp tab.</p>
       {incomplete && (
         <div className="rounded-lg border border-bone bg-cream px-3 py-2">
           <p className="m-0 text-[12.5px] text-carbon">Setup is not finished.</p>

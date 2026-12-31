@@ -1,10 +1,12 @@
 import { inStoreZone } from '@/utils/storeTimeZone';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Pin, PinOff, Bell, BellOff, Archive, ArchiveRestore, Ban, Flag, Trash2, Package, Settings2 } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { StorePageHeader, useStoreWorkspaceOptional } from '@/components/layouts/StoreLayout';
 import { ChatSettingsPanel } from './ChatSettingsPanel';
+import { WhatsAppInbox } from './WhatsAppInbox';
+import { apiListWhatsAppChats } from '@/api/services/whatsAppInbox';
 import { apiGetStoreChatSettings, type StoreChatSettingsFull } from '@/api/services/storeChatSettings';
 import { useGetProfile } from '@/hooks/auth/useGetProfile';
 import { useConversations, useSearchConversations } from '@/hooks/messaging/useConversations';
@@ -18,7 +20,7 @@ import {
   apiRestoreConversation, apiDeleteConversation, type Conversation, type MessageType,
 } from '@/api/services/messaging';
 import { ChatList, ChatWindow, type ChatListEntry, type ChatListFilter } from '@/components/comman/messaging';
-import type { ActionMenuItem } from '@/components/comman/ui';
+import { TabBar, type ActionMenuItem } from '@/components/comman/ui';
 import { useToast } from '@/contexts/ToastContext';
 
 const TYPE_PREVIEW: Partial<Record<MessageType, string>> = {
@@ -62,6 +64,19 @@ export function SellerMessages() {
   const navigate = useNavigate();
   const { profile } = useGetProfile();
   const toast = useToast();
+
+  // The WhatsApp tab exists only for stores that connected WhatsApp or already have chats there.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [hasWhatsApp, setHasWhatsApp] = useState(false);
+  useEffect(() => {
+    if (!storeId) return;
+    let live = true;
+    apiListWhatsAppChats(storeId)
+      .then(res => { if (live) setHasWhatsApp(res.data.connected || res.data.conversations.length > 0); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [storeId]);
+  const channel = hasWhatsApp && searchParams.get('tab') === 'whatsapp' ? 'whatsapp' : 'store';
 
   const [filter, setFilter] = useState<FilterId>('all');
   // "All" hides archived (matches WhatsApp/Telegram convention); "Archived" shows only those.
@@ -248,11 +263,21 @@ export function SellerMessages() {
         subtitle="Respond to buyer questions and support requests."
       />
 
-      {/* flex-1 + min-h-0 fills whatever space is actually left under the
+      {hasWhatsApp && (
+        <TabBar
+          className="shrink-0 px-4 lg:px-7"
+          tabs={[{ id: 'store', label: 'Store chat' }, { id: 'whatsapp', label: 'WhatsApp' }]}
+          active={channel}
+          onChange={id => setSearchParams(id === 'whatsapp' ? { tab: 'whatsapp' } : {}, { replace: true })}
+        />
+      )}
+
+      {channel === 'whatsapp' && storeId ? <WhatsAppInbox storeId={storeId} /> : (
+      /* flex-1 + min-h-0 fills whatever space is actually left under the
           header instead of guessing its pixel height with a calc(100vh - Npx)
           — that guess was off from the header's real rendered height and
           left a blank gap under the whole chat panel, including under the
-          composer at the very bottom. */}
+          composer at the very bottom. */
       <div className="flex flex-1 min-h-0 overflow-hidden">
         <div className={activeId || settingsShown ? 'hidden md:flex md:w-auto md:shrink-0' : 'flex w-full md:w-auto md:shrink-0'}>
           <ChatList
@@ -314,6 +339,7 @@ export function SellerMessages() {
         />
         )}
       </div>
+      )}
     </div>
   );
 }

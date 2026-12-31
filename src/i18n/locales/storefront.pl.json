@@ -407,6 +407,8 @@
     "opening": "Otwieranie…",
     "orderConfirmed": "Zamówienie potwierdzone",
     "orderLabel": "Zamówienie",
+    "whatsappUpdates": "Wysyłajcie mi informacje o zamówieniu przez WhatsApp na numer dostawy",
+    "whatsappUpdatesError": "Nie udało się zapisać tego wyboru.",
     "orderNoteLabel": "Uwagi do zamówienia (opcjonalnie)",
     "orderNotePlaceholder": "Wiadomość z prezentem lub wskazówki dotyczące dostawy",
     "orderStatusOpenError": "Nie udało się otworzyć strony ze statusem zamówienia.",

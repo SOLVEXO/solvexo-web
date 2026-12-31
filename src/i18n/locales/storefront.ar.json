@@ -411,6 +411,8 @@
     "opening": "جارٍ الفتح…",
     "orderConfirmed": "تم تأكيد الطلب",
     "orderLabel": "الطلب",
+    "whatsappUpdates": "أرسلوا لي تحديثات طلبي عبر واتساب على رقم هاتف التوصيل",
+    "whatsappUpdatesError": "تعذّر حفظ هذا الاختيار.",
     "orderNoteLabel": "ملاحظة الطلب (اختياري)",
     "orderNotePlaceholder": "رسالة هدية أو تعليمات التوصيل",
     "orderStatusOpenError": "تعذّر فتح صفحة حالة الطلب.",

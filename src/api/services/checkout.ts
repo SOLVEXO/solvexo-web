@@ -304,6 +304,16 @@ export function apiRemoveGiftCard(checkoutId: string, code?: string) {
 }
 
 /** Saves the buyer's note to the seller on the open checkout (copied onto the order when it is placed). */
+export interface WhatsAppUpdatesChoice { available: boolean; enabled: boolean }
+
+export function apiGetWhatsAppUpdates(checkoutId: string) {
+  return client.get<never, { success: boolean; data: WhatsAppUpdatesChoice }>(`${ENDPOINTS.CHECKOUT.WHATSAPP_UPDATES}/${checkoutId}`);
+}
+
+export function apiSetWhatsAppUpdates(checkoutId: string, enabled: boolean) {
+  return client.post<never, { success: boolean; data: WhatsAppUpdatesChoice }>(ENDPOINTS.CHECKOUT.WHATSAPP_UPDATES, { checkoutId, enabled });
+}
+
 export function apiSetCheckoutNote(checkoutId: string, note: string) {
   return client.post<never, { success: boolean; data: { customerNote: string } }>(ENDPOINTS.CHECKOUT.CUSTOMER_NOTE, { checkoutId, note });
 }

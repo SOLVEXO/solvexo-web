@@ -401,6 +401,8 @@
     "opening": "正在打开…",
     "orderConfirmed": "订单已确认",
     "orderLabel": "订单",
+    "whatsappUpdates": "通过 WhatsApp 将订单动态发送到我的收货电话",
+    "whatsappUpdatesError": "无法保存此选择。",
     "orderNoteLabel": "订单备注（选填）",
     "orderNotePlaceholder": "礼品留言或配送说明",
     "orderStatusOpenError": "无法打开订单状态页面。",

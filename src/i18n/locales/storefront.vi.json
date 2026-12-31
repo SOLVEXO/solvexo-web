@@ -401,6 +401,8 @@
     "opening": "Đang mở…",
     "orderConfirmed": "Đơn hàng đã được xác nhận",
     "orderLabel": "Đơn hàng",
+    "whatsappUpdates": "Gửi cập nhật đơn hàng qua WhatsApp đến số điện thoại nhận hàng của tôi",
+    "whatsappUpdatesError": "Không lưu được lựa chọn này.",
     "orderNoteLabel": "Ghi chú đơn hàng (không bắt buộc)",
     "orderNotePlaceholder": "Lời nhắn tặng quà hoặc hướng dẫn giao hàng",
     "orderStatusOpenError": "Không thể mở trang trạng thái đơn hàng.",

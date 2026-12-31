@@ -403,6 +403,8 @@
     "opening": "Açılıyor…",
     "orderConfirmed": "Sipariş onaylandı",
     "orderLabel": "Sipariş",
+    "whatsappUpdates": "Sipariş güncellemelerimi teslimat telefon numarama WhatsApp ile gönderin",
+    "whatsappUpdatesError": "Bu seçim kaydedilemedi.",
     "orderNoteLabel": "Sipariş notu (isteğe bağlı)",
     "orderNotePlaceholder": "Hediye mesajı veya teslimat talimatları",
     "orderStatusOpenError": "Sipariş durumu sayfası açılamadı.",

@@ -437,6 +437,8 @@
     "opening": "کھل رہا ہے…",
     "orderConfirmed": "آرڈر کی تصدیق ہو گئی",
     "orderLabel": "آرڈر",
+    "whatsappUpdates": "میرے آرڈر کی اپ ڈیٹس میرے ڈیلیوری فون نمبر پر واٹس ایپ کریں",
+    "whatsappUpdatesError": "یہ انتخاب محفوظ نہیں ہو سکا۔",
     "orderNoteLabel": "آرڈر نوٹ (اختیاری)",
     "orderNotePlaceholder": "گفٹ پیغام یا ڈیلیوری ہدایات",
     "orderStatusOpenError": "آرڈر اسٹیٹس کا صفحہ نہیں کھل سکا۔",

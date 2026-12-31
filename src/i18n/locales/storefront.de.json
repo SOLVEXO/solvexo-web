@@ -403,6 +403,8 @@
     "opening": "Wird geöffnet…",
     "orderConfirmed": "Bestellung bestätigt",
     "orderLabel": "Bestellung",
+    "whatsappUpdates": "Bestellupdates per WhatsApp an meine Liefer-Telefonnummer senden",
+    "whatsappUpdatesError": "Diese Auswahl konnte nicht gespeichert werden.",
     "orderNoteLabel": "Bestellnotiz (optional)",
     "orderNotePlaceholder": "Geschenknachricht oder Lieferhinweise",
     "orderStatusOpenError": "Die Seite mit dem Bestellstatus konnte nicht geöffnet werden.",
