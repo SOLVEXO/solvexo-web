@@ -11,7 +11,8 @@ const MAX_WIDTH = 2000;
 const TRANSFORM = `w_${MAX_WIDTH},c_limit,q_auto,f_auto`;
 // "<cloud>/image/upload/" followed directly by a version ("v123/") or the path itself: no transformation segment yet.
 const PLAIN_UPLOAD = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(v\d+\/.+)$/i;
-const KEEP_AS_IS = /\.(gif|svg|ico)(\?.*)?$/i;
+// A PDF kept under image/upload must stay a PDF: f_auto would turn it into a picture.
+const KEEP_AS_IS = /\.(gif|svg|ico|pdf)(\?.*)?$/i;
 
 export function optimizeImageUrl(value: string): string {
   if (value.length > 600) return value;

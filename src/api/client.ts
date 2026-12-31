@@ -8,6 +8,7 @@ import { getActiveStoreLocale } from '../utils/activeStoreText';
 // this `client` module.
 import { getAuthCookie, clearAuthCookie, setAuthCookie } from '@/utils/authCookie';
 import { repairMojibakeDeep } from '@/utils/repairMojibake';
+import { optimizeImages } from '@/utils/optimizeSectionImages';
 import { getCurrentStorefrontStoreId, getStorefrontToken } from '@/utils/currentStorefront';
 import { getStoreSlugFromHost, isCustomDomainCandidate } from '@/utils/storefrontUrl';
 import { emitAutoToast, lastManualToast } from '@/utils/toastBridge';
@@ -260,6 +261,15 @@ registerReplay(async (change) => {
 }, (variant, message) => emitAutoToast(variant, message));
 
 // ── Response interceptor — normalize errors, handle 401 ──────────────────────
+/**
+ * Public storefront reads only (a store host, or the server render): product, collection and category pictures arrive as the
+ * original upload. The dashboard is never touched, so a seller always saves the original addresses back.
+ */
+function isStorefrontRead(method: string | undefined): boolean {
+  if ((method ?? 'get').toLowerCase() !== 'get') return false;
+  return typeof window === 'undefined' || !!getStoreSlugFromHost() || isCustomDomainCandidate();
+}
+
 client.interceptors.response.use(
   (res: AxiosResponse) => {
     // Every backend controller returns a JSON object body (no endpoint sends
@@ -278,6 +288,7 @@ client.interceptors.response.use(
     if (method && method !== 'get' && autoToastAllowed(res.config) && !isQuietPath(res.config?.url)) {
       queueAutoToast(res.config?.toastStartedAt, 'success', successMessage(method, res.data), `ok:${method}:${res.config?.url}`, 1500);
     }
+    if (isStorefrontRead(res.config?.method)) res.data = optimizeImages(res.data);
     repairMojibakeDeep(res.data);   // names saved as garbled text ("Ø¹Ø«Ù…Ø§Ù†") show correctly everywhere
     if (res.config?.toastStartedAt) noteRequestDone(Date.now() - res.config.toastStartedAt);
     // Keep the last good dashboard read on this device so a dropped connection shows data instead of an error.

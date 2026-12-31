@@ -185,7 +185,7 @@ function platformMarkers(store, theme) {
   return `${meta}<script>window.Solvexo=Object.assign(window.Solvexo||{},${safeJson(info)});</script>`;
 }
 
-function injectBoot(html, boot, { omitHome = false } = {}) {
+function injectBoot(html, boot, { omitHome = false, preloadHero = false } = {}) {
   const store = boot?.store;
   const theme = boot?.theme;
   if (!store?.storeId || (store.privacyMode && store.privacyMode !== 'public') || !theme) return { html, inlined: false };
@@ -203,7 +203,7 @@ function injectBoot(html, boot, { omitHome = false } = {}) {
   const head = `<style>html,body{background:${palette.bg}}</style>\n    ${platformMarkers(publicStore, theme)}\n    <script>window.__SX_BOOT__=${json};</script>`;
   const themeId = typeof theme.themeDefinitionId === 'string' ? theme.themeDefinitionId : '';
   // The hero picture goes FIRST in <head>, before the long list of script preloads that follow, so it is requested at once.
-  const withHead = html.replace('<head>', () => `<head>${heroPreloadTag(boot.home)}`).replace('</head>', () => `    ${head}\n  </head>`);
+  const withHead = html.replace('<head>', () => `<head>${preloadHero ? heroPreloadTag(boot.home) : ''}`).replace('</head>', () => `    ${head}\n  </head>`);
   // The markers let `injectSsr` swap the placeholder for the real server-rendered page.
   const withBody = withHead.replace(/<div id="root">\s*<\/div>/, () => `<div id="root"><!--sx-root-->${skeletonHtml(themeId, palette)}<!--/sx-root--></div>`);
   return { html: withBody, inlined: true };
@@ -355,10 +355,10 @@ function refreshWarm(key, host, routePath) {
 }
 
 /** Turns the pieces into the HTML page and sends it. `result` is the server render (or null), `boot` the store data (or null). */
-async function sendPage(response, meta, boot, result, { source, pending, noStore }) {
+async function sendPage(response, meta, boot, result, { source, pending, noStore, isHome }) {
   const file = path.join(process.cwd(), 'dist', 'index.html');
   const shell = stripPlatformContent(await fs.readFile(file, 'utf8'));
-  let { html, inlined } = injectBoot(injectMetadata(shell, meta), boot, { omitHome: !!result?.html });
+  let { html, inlined } = injectBoot(injectMetadata(shell, meta), boot, { omitHome: !!result?.html, preloadHero: isHome });
   let rendered = false;
   if (inlined && result?.html) {
     html = injectSsr(html, result, await loadManifest());
@@ -386,6 +386,8 @@ export default async function handler(request, response) {
     response.status(400).send('Invalid storefront request');
     return;
   }
+
+  const isHome = /^\/([a-z]{2}\/?)?$/i.test(routePath); // "/" or a language home such as "/ur"
 
   try {
     if (routePath === '/robots.txt' || /^\/sitemap(?:-\d+)?\.xml$/.test(routePath)) {
@@ -417,7 +419,7 @@ export default async function handler(request, response) {
       if (entry) {
         // A copy with parts still missing is refreshed sooner than a finished one.
         if (Date.now() - entry.at > (entry.complete ? WARM_FRESH_MS : WARM_UNFINISHED_MS)) background(refreshWarm(key, host, routePath));
-        await sendPage(response, entry.meta, entry.boot, entry.result, { source: 'warm', pending: !entry.complete, noStore: testRequest });
+        await sendPage(response, entry.meta, entry.boot, entry.result, { source: 'warm', pending: !entry.complete, noStore: testRequest, isHome });
         return;
       }
     }
@@ -482,7 +484,7 @@ export default async function handler(request, response) {
     }
     // `pending`: a finished copy is being built in the background, so the CDN should ask again soon instead of keeping this one.
     const pending = ssrOn && !ssrForced && finishInBackground && !(boot && result?.complete);
-    await sendPage(response, meta, boot, result, { source: 'fresh', pending, noStore: testRequest });
+    await sendPage(response, meta, boot, result, { source: 'fresh', pending, noStore: testRequest, isHome });
   } catch (error) {
     console.error('Storefront document rendering failed', error);
     if (routePath === '/robots.txt' || /^\/sitemap(?:-\d+)?\.xml$/.test(routePath)) {

@@ -27,6 +27,7 @@ import { AuthGateProvider } from '@/contexts/AuthGateContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { beginCollect, endCollect, dropSsr, dumpSsr, failSsr, putSsr } from '@/utils/ssrData';
 import { setServerOrigin, setServerPath } from '@/utils/siteOrigin';
+import { oneServerH1 } from '@/features/storefront-themes/core/seo/oneServerH1';
 import { setCurrencyDisplay } from '@/features/storefront-themes/core/money';
 import { resetSavedSectionsCache } from '@/features/storefront-themes/useSavedSections';
 import { resetStoreSectionDefsCache } from '@/features/storefront-themes/storeSections/useStoreSectionDefs';
@@ -215,8 +216,8 @@ async function renderLocked(input: RenderInput): Promise<RenderOutput | null> {
     }
     const data = dumpSsr();
     const done = complete && !hadFailure;
-    if (JSON.stringify(data).length > MAX_DATA_BYTES) return { html, data: {}, themeId, routeKey: route.key, complete: false };
-    return { html, data, themeId, routeKey: route.key, complete: done };
+    if (JSON.stringify(data).length > MAX_DATA_BYTES) return { html: oneServerH1(html), data: {}, themeId, routeKey: route.key, complete: false };
+    return { html: oneServerH1(html), data, themeId, routeKey: route.key, complete: done };
   } catch (error) {
     console.error('[ssr] render failed:', (error as Error)?.message);
     return null;

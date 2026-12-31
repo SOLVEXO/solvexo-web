@@ -2,6 +2,7 @@ import { cleanup, render, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AutoHeading, EnsureH1 } from './oneH1';
 import { useAutoImageAlt } from './useAutoImageAlt';
+import { oneServerH1 } from './oneServerH1';
 
 afterEach(() => { cleanup(); document.body.innerHTML = ''; });
 
@@ -21,6 +22,14 @@ describe('one h1 per page', () => {
     none.unmount();
     const has = render(<><EnsureH1 title="Alpha Grocery" /><h1>Fresh food</h1></>);
     await waitFor(() => expect(has.container.querySelectorAll('h1')).toHaveLength(1));
+  });
+});
+
+describe('one h1 in the server render', () => {
+  it('turns the automatic heading into plain text when the page has its own', () => {
+    const banner = '<h1 class="gx-pb-title" data-sx-h1-auto="">Product</h1>';
+    expect(oneServerH1(banner + '<h1 class="gxp-title">Eggs</h1>')).toBe('<p class="gx-pb-title" data-sx-h1-auto="">Product</p><h1 class="gxp-title">Eggs</h1>');
+    expect(oneServerH1(banner + '<h2>Eggs</h2>')).toContain('<h1 class="gx-pb-title"');
   });
 });
 
