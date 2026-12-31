@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, lazy } from 'react';
 import { Outlet, useLocation, useNavigation } from 'react-router-dom';
 import { getStoreSlugFromHost, isCustomDomainCandidate } from '@/utils/storefrontUrl';
 import { PlatformHostGuard } from '@/utils/platformHost';
@@ -12,11 +12,11 @@ import { OfflineSaveChip } from '@/components/comman/OfflineSaveChip';
 import { SessionEndedGate } from '@/components/comman/status/SessionEndedGate';
 import { GoogleOneTapPrompt } from '@/components/comman/ui/GoogleOneTapPrompt';
 import { SiteAnalyticsTracker } from '@/components/comman/SiteAnalyticsTracker';
-import { SeoHead } from '@/components/comman/SeoHead';
 import { SsrSnapshot } from '@/components/comman/SsrSnapshot';
 import { SiteLanguageProvider } from '@/i18n/site/SiteLanguageProvider';
 
 // A store's own host must never show the platform's orange loader: its visitors never signed up to Solvexo.
+const SeoHead = lazy(() => import('@/components/comman/SeoHead').then(m => ({ default: m.SeoHead })));
 const ON_STORE_HOST = !!(getStoreSlugFromHost() || isCustomDomainCandidate());
 
 function PageSpinner() {
@@ -78,7 +78,8 @@ export function RootLayout() {
       {ON_STORE_HOST && <OfflineSaveChip />}
       <GoogleOneTapPrompt />
       <SiteAnalyticsTracker />
-      <SeoHead />
+      {/* Solvexo's own public pages only: a store host never downloads the marketing pages' texts. */}
+      {!ON_STORE_HOST && <Suspense fallback={null}><SeoHead /></Suspense>}
       {/* Eases wheel/touch input on the scroll container below instead of
          jumping the raw delta — the same Lenis smooth-scroll layer the
          reference design runs site-wide. Mounted once here so it wraps

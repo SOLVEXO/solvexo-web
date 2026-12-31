@@ -227,6 +227,7 @@ async function loadManifest() {
 
 /** Source files of the chunks a theme needs on its first page (they are lazy chunks of the browser build). */
 const THEME_ENTRIES = {
+  'theme-03-fashion': ['src/features/storefront-themes/theme-03-fashion/layout/FashionLayout.tsx', 'src/features/storefront-themes/theme-03-fashion/pages/FashionHomePage.tsx'],
   'theme-04-tech': ['src/features/storefront-themes/theme-04-tech/layout/TechLayout.tsx', 'src/features/storefront-themes/theme-04-tech/pages/TechContentPages.tsx'],
   'theme-08-service': ['src/features/storefront-themes/theme-08-service/layout/SvcLayout.tsx', 'src/features/storefront-themes/theme-08-service/pages/SvcContentPages.tsx'],
   'theme-05-ledup': ['src/features/storefront-themes/theme-05-ledup/layout/LedupLayout.tsx', 'src/features/storefront-themes/theme-05-ledup/pages/LedupContentPages.tsx'],

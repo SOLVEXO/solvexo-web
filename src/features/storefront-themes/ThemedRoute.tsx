@@ -1,17 +1,19 @@
-import { Suspense } from 'react';
+import { Suspense, lazy } from 'react';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
-import { DefaultMembershipsPage } from './DefaultMembershipsPage';
-import { DefaultLicensesPage } from './DefaultLicensesPage';
-import { DefaultTicketsPage } from './DefaultTicketsPage';
-import { DefaultLearnPage } from './DefaultLearnPage';
-import { DefaultLibraryPage } from './DefaultLibraryPage';
-import { DefaultBookingsPage } from './DefaultBookingsPage';
-import { DefaultWholesalePage } from './DefaultWholesalePage';
-import { DefaultSubscriptionsPage } from './DefaultSubscriptionsPage';
-import { DefaultCodConfirmPage } from './DefaultCodConfirmPage';
-import { DefaultMessagingPrefsPage } from './DefaultMessagingPrefsPage';
-import { DefaultBrandsPage } from './DefaultBrandsPage';
 import { NEW_THEME_REGISTRY, DEFAULT_THEME_ID, type StorefrontRouteKey } from './registry';
+
+// Fallback pages for features a theme has no page of its own for: loaded only when that address is opened.
+const DefaultMembershipsPage = lazy(() => import('./DefaultMembershipsPage').then(m => ({ default: m.DefaultMembershipsPage })));
+const DefaultLicensesPage = lazy(() => import('./DefaultLicensesPage').then(m => ({ default: m.DefaultLicensesPage })));
+const DefaultTicketsPage = lazy(() => import('./DefaultTicketsPage').then(m => ({ default: m.DefaultTicketsPage })));
+const DefaultLearnPage = lazy(() => import('./DefaultLearnPage').then(m => ({ default: m.DefaultLearnPage })));
+const DefaultLibraryPage = lazy(() => import('./DefaultLibraryPage').then(m => ({ default: m.DefaultLibraryPage })));
+const DefaultBookingsPage = lazy(() => import('./DefaultBookingsPage').then(m => ({ default: m.DefaultBookingsPage })));
+const DefaultWholesalePage = lazy(() => import('./DefaultWholesalePage').then(m => ({ default: m.DefaultWholesalePage })));
+const DefaultSubscriptionsPage = lazy(() => import('./DefaultSubscriptionsPage').then(m => ({ default: m.DefaultSubscriptionsPage })));
+const DefaultCodConfirmPage = lazy(() => import('./DefaultCodConfirmPage').then(m => ({ default: m.DefaultCodConfirmPage })));
+const DefaultMessagingPrefsPage = lazy(() => import('./DefaultMessagingPrefsPage').then(m => ({ default: m.DefaultMessagingPrefsPage })));
+const DefaultBrandsPage = lazy(() => import('./DefaultBrandsPage').then(m => ({ default: m.DefaultBrandsPage })));
 
 /** Dispatches a storefront route to whichever independent theme is active
  *  on this store. The legacy 12-theme shared-engine rendering path has been

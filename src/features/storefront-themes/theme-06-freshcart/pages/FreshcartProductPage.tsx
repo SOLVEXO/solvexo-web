@@ -265,7 +265,8 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
         return (
           <>
             {baseTheme.showVendor && detail!.product.vendor && <p className="m-0 mb-1 text-xs font-medium uppercase tracking-wider text-stone-400">{detail!.product.vendor}</p>}
-            <h2 className="text-2xl font-semibold text-gray-900">{product!.name}</h2>
+            {/* The product name is the page's one h1 (an h2 only in the editor preview, where the page around it has its own). */}
+            {embedded ? <h2 className="text-2xl font-semibold text-gray-900">{product!.name}</h2> : <h1 className="text-2xl font-semibold text-gray-900">{product!.name}</h1>}
           </>
         );
       case 'product_description':

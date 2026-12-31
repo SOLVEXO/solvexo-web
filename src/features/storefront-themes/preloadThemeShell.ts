@@ -5,11 +5,14 @@ import type { StorefrontRouteKey } from './registry';
  * Starts downloading a theme's layout + the chunk of the page being opened before the router needs them, so the screen is
  * not blank while they arrive. Kept free of any import of the registry's code on purpose (type import only): the router calls
  * this at boot on a store host, and pulling the registry in would put every theme into the main bundle.
- * Pages bundled with the storefront already (most of Maison's) need nothing here.
  */
 type Loader = () => Promise<unknown>;
 
 const SHELLS: Record<string, Loader[]> = {
+  'theme-03-fashion': [
+    () => import('./theme-03-fashion/layout/FashionLayout'),
+    () => import('./theme-03-fashion/pages/FashionHomePage'),
+  ],
   'theme-04-tech': [
     () => import('./theme-04-tech/layout/TechLayout'),
     () => import('./theme-04-tech/pages/TechContentPages'),
@@ -31,6 +34,10 @@ const SHELLS: Record<string, Loader[]> = {
 /** Page chunks that are NOT part of the shell, by route. Must match the lazy imports in `registry.ts`. */
 const PAGE_CHUNKS: Record<string, Partial<Record<StorefrontRouteKey, Loader>>> = {
   'theme-03-fashion': {
+    product: () => import('./theme-03-fashion/pages/FashionProductPage'),
+    collection: () => import('./theme-03-fashion/pages/FashionCollectionPage'),
+    category: () => import('./theme-03-fashion/pages/FashionCategoryPage'),
+    collections: () => import('./theme-03-fashion/pages/FashionCollectionsPage'),
     blogIndex: () => import('./theme-03-fashion/pages/FashionBlogIndexPage'),
     blogPost: () => import('./theme-03-fashion/pages/FashionBlogPostPage'),
     faqs: () => import('./theme-03-fashion/pages/FashionFaqsPage'),

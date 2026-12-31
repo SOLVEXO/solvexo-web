@@ -3,17 +3,6 @@ import type { PublicStoreData } from '@/api/services/store';
 import type { CookieBannerProps } from '@/features/storefront/CookieConsentBanner';
 
 // Maison (theme-03-fashion) is the single base theme. A theme is: a manifest, a layout, one page per StorefrontRouteKey, a gate page and the three preview registrations below.
-import { FashionLayout } from './theme-03-fashion/layout/FashionLayout';
-import { FashionHomePage } from './theme-03-fashion/pages/FashionHomePage';
-import { FashionProductPage } from './theme-03-fashion/pages/FashionProductPage';
-import { FashionCartPage } from './theme-03-fashion/pages/FashionCartPage';
-import { FashionCollectionPage } from './theme-03-fashion/pages/FashionCollectionPage';
-import { FashionCollectionsPage } from './theme-03-fashion/pages/FashionCollectionsPage';
-import { FashionCategoryPage } from './theme-03-fashion/pages/FashionCategoryPage';
-import { FashionSearchPage } from './theme-03-fashion/pages/FashionSearchPage';
-import { FashionNotFoundPage } from './theme-03-fashion/pages/FashionNotFoundPage';
-import { FashionStorefrontGate } from './theme-03-fashion/pages/FashionStorefrontGate';
-import { FashionCookieBanner } from './theme-03-fashion/components/FashionCookieBanner';
 import { FashionBootSkeleton } from './theme-03-fashion/layout/FashionBootSkeleton';
 import { TechBootSkeleton } from './theme-04-tech/layout/TechBootSkeleton';
 import { SvcBootSkeleton } from './theme-08-service/layout/SvcBootSkeleton';
@@ -21,8 +10,22 @@ import { LedupBootSkeleton } from './theme-05-ledup/layout/LedupBootSkeleton';
 import { FreshcartBootSkeleton } from './theme-06-freshcart/layout/FreshcartBootSkeleton';
 import { GravityBootSkeleton } from './theme-07-gravity/layout/GravityBootSkeleton';
 import type { BootSkeletonProps } from './core/bootPalette';
-import { FashionAuthGateModal } from './theme-03-fashion/components/FashionAuthGateModal';
-// Pages a visitor rarely opens first (checkout, account, orders, blog, auth...) load on demand so the storefront opens faster.
+// Every Maison page is loaded on demand like the other themes, so a store on another theme never downloads Maison's code.
+const FashionLayout = lazy(() => import('./theme-03-fashion/layout/FashionLayout').then(m => ({ default: m.FashionLayout })));
+const FashionHomePage = lazy(() => import('./theme-03-fashion/pages/FashionHomePage').then(m => ({ default: m.FashionHomePage })));
+const FashionProductPage = lazy(() => import('./theme-03-fashion/pages/FashionProductPage').then(m => ({ default: m.FashionProductPage })));
+const FashionCartPage = lazy(() => import('./theme-03-fashion/pages/FashionCartPage').then(m => ({ default: m.FashionCartPage })));
+const FashionCollectionPage = lazy(() => import('./theme-03-fashion/pages/FashionCollectionPage').then(m => ({ default: m.FashionCollectionPage })));
+const FashionCollectionsPage = lazy(() => import('./theme-03-fashion/pages/FashionCollectionsPage').then(m => ({ default: m.FashionCollectionsPage })));
+const FashionCategoryPage = lazy(() => import('./theme-03-fashion/pages/FashionCategoryPage').then(m => ({ default: m.FashionCategoryPage })));
+const FashionSearchPage = lazy(() => import('./theme-03-fashion/pages/FashionSearchPage').then(m => ({ default: m.FashionSearchPage })));
+const FashionNotFoundPage = lazy(() => import('./theme-03-fashion/pages/FashionNotFoundPage').then(m => ({ default: m.FashionNotFoundPage })));
+const LazyFashionGate = lazy(() => import('./theme-03-fashion/pages/FashionStorefrontGate').then(m => ({ default: m.FashionStorefrontGate })));
+const LazyFashionCookie = lazy(() => import('./theme-03-fashion/components/FashionCookieBanner').then(m => ({ default: m.FashionCookieBanner })));
+const LazyFashionAuthGate = lazy(() => import('./theme-03-fashion/components/FashionAuthGateModal').then(m => ({ default: m.FashionAuthGateModal })));
+const FashionCookieBanner: ComponentType<CookieBannerProps> = props => createElement(Suspense, { fallback: null }, createElement(LazyFashionCookie, props));
+const FashionAuthGateModal: ComponentType = () => createElement(Suspense, { fallback: null }, createElement(LazyFashionAuthGate));
+const FashionStorefrontGate: NewThemeImpl['GatePage'] = props => createElement(Suspense, { fallback: null }, createElement(LazyFashionGate, props));
 const FashionCheckoutPage = lazy(() => import('./theme-03-fashion/pages/FashionCheckoutPage').then(m => ({ default: m.FashionCheckoutPage })));
 const FashionCheckoutReturnPage = lazy(() => import('./theme-03-fashion/pages/FashionCheckoutReturnPage').then(m => ({ default: m.FashionCheckoutReturnPage })));
 const FashionLoginPage = lazy(() => import('./theme-03-fashion/pages/FashionLoginPage').then(m => ({ default: m.FashionLoginPage })));
@@ -55,8 +58,6 @@ const FashionBlogIndexPage = lazy(() => import('./theme-03-fashion/pages/Fashion
 const FashionBlogPostPage = lazy(() => import('./theme-03-fashion/pages/FashionBlogPostPage').then(m => ({ default: m.FashionBlogPostPage })));
 const FashionCustomPage = lazy(() => import('./theme-03-fashion/pages/FashionCustomPage').then(m => ({ default: m.FashionCustomPage })));
 import './theme-03-fashion/theme.manifest';
-import './theme-03-fashion/theme.preview';
-import './theme-03-fashion/theme.demoPreview';
 
 // Tech Store (theme-04-tech) is loaded on demand: a Maison store never downloads its code. Its Layout and every page are lazy chunks; its editor registrations (manifest, preview, demo) live in `editorThemes.ts`, imported only by seller pages.
 // Native routes: home, product, cart, collection, category, search, customPage, checkout, checkoutReturn, login, register, verifyOtp, forgotPassword, newPassword, account, orders, addresses. Every route has a native Tech page.
@@ -719,7 +720,9 @@ export function listNewThemeEntries() {
 }
 
 /** After the first page is on screen, fetch the chunks a shopper opens next (login, checkout, account) while the browser is idle. */
-export function prefetchLikelyStorefrontPages(): void {
+export function prefetchLikelyStorefrontPages(themeId?: string): void {
+  // Only for Maison stores (also the fallback for an unknown theme id): another theme's shopper never needs these.
+  if (themeId && themeId !== DEFAULT_THEME_ID && NEW_THEME_REGISTRY[themeId]) return;
   const run = () => {
     for (const load of [
       () => import('./theme-03-fashion/pages/FashionCheckoutPage'),

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useState, useMemo, type ComponentType } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useState, useMemo, type ComponentType } from 'react';
 import { globalTypographyCss } from '../storefront-themes/globalTypography';
 import { Outlet } from 'react-router-dom';
 import { useStoreFonts } from '@/utils/customFonts';
@@ -37,14 +37,11 @@ import { setStorefrontAnalyticsConsent, trackStorefrontPageView } from '@/utils/
 import { loadExperiments, reportExposure, useExperimentAssignments } from '@/features/storefront-themes/core/experiments/experimentsStore';
 import { rolloutTheme } from '@/utils/rolloutVisitor';
 import { CookieConsentBanner } from './CookieConsentBanner';
-import { SignupPopup } from './SignupPopup';
-import { CampaignHost } from './campaigns/CampaignHost';
 import { activeLocale } from '@/features/storefront-themes/core/locale';
 import { FloatingContactBar } from './FloatingContactBar';
 import { FEATURES } from '@/constants/features';
 import { captureAffiliateRef } from '@/utils/affiliateAttribution';
 import { setCurrentStorefrontStoreId, setStorefrontGuestCheckout, getStorefrontToken, setStorefrontToken } from '@/utils/currentStorefront';
-import { PublishedLiquidStorefront } from './PublishedLiquidStorefront';
 import { useAuthGate } from '@/contexts/AuthGateContext';
 import { ReferralWatcher } from '../storefront-themes/core/loyalty/ReferralWatcher';
 import { RewardsButton } from '../storefront-themes/core/loyalty/RewardsButton';
@@ -55,6 +52,11 @@ import { SsrSnapshot } from '@/components/comman/SsrSnapshot';
 import { startLinkPrefetch } from './linkPrefetch';
 import { THEME_MANIFESTS } from '../storefront-themes/themeManifest';
 import { migrateThemeSettings } from '../storefront-themes/settingsMigrations';
+
+// Not needed for the first screen (or only by some stores): each is its own chunk.
+const SignupPopup = lazy(() => import('./SignupPopup').then(m => ({ default: m.SignupPopup })));
+const CampaignHost = lazy(() => import('./campaigns/CampaignHost').then(m => ({ default: m.CampaignHost })));
+const PublishedLiquidStorefront = lazy(() => import('./PublishedLiquidStorefront').then(m => ({ default: m.PublishedLiquidStorefront })));
 
 /** Older saved theme settings are brought up to the theme's settings version (a copy; nothing is written until the seller saves). */
 function migrateStoredTheme<T extends { themeDefinitionId?: string | null; theme?: { themeSettings?: Record<string, string | number | boolean> } | null } | null | undefined>(theme: T): T {
@@ -420,7 +422,7 @@ export function StorefrontLayout() {
   useEffect(() => (prefetchStoreId ? startLinkPrefetch(prefetchStoreId, prefetchThemeId) : undefined), [prefetchStoreId, prefetchThemeId]);
 
   const themeReady = !!theme;
-  useEffect(() => { if (themeReady) prefetchLikelyStorefrontPages(); }, [themeReady]);
+  useEffect(() => { if (themeReady) prefetchLikelyStorefrontPages(prefetchThemeId ?? undefined); }, [themeReady, prefetchThemeId]);
 
   if (loading || redirectUrl || !textsReady || !uiReady) {
     return (
@@ -481,12 +483,14 @@ export function StorefrontLayout() {
       <CartProvider storeId={store.storeId}>
         <WishlistProvider storeId={store.storeId}>
           {/* Popups & Banners: one renderer for every theme (top bars render here, above the theme header; the rest float over the page) */}
-          <CampaignHost
-            storeId={store.storeId} languages={[]} language={activeLocale() ?? 'en'}
-            tokens={{ primary: cfg.primaryColor, bg: cfg.bgColor, text: cfg.textColor, accent: cfg.accentColor, font: cfg.font, buttonRadius: cfg.buttonRadiusPx, imageRadius: cfg.imageRadiusPx }}
-          />
+          <Suspense fallback={null}>
+            <CampaignHost
+              storeId={store.storeId} languages={[]} language={activeLocale() ?? 'en'}
+              tokens={{ primary: cfg.primaryColor, bg: cfg.bgColor, text: cfg.textColor, accent: cfg.accentColor, font: cfg.font, buttonRadius: cfg.buttonRadiusPx, imageRadius: cfg.imageRadiusPx }}
+            />
+          </Suspense>
           {theme?.sourcePackageVersion != null && liquidRoute
-            ? <PublishedLiquidStorefront key={`${store.storeId}:${theme.sourcePackageVersion}`} storeId={store.storeId} />
+            ? <Suspense fallback={<div style={{ minHeight: '100vh' }} aria-busy="true" />}><PublishedLiquidStorefront key={`${store.storeId}:${theme.sourcePackageVersion}`} storeId={store.storeId} /></Suspense>
             // A theme loaded on demand (Tech, Ledup) has a lazy Layout: show that theme's own skeleton while its chunk arrives.
             : <Suspense fallback={<SsrSnapshot fallback={BootSkeleton ? <BootSkeleton theme={theme} /> : <div style={{ minHeight: '100vh' }} aria-busy="true" />} />}><Layout>
                 {/* A broken page is replaced inside the theme: its header and footer keep working. */}
@@ -500,7 +504,7 @@ export function StorefrontLayout() {
           {store.floatingContact?.enabled && (
             <FloatingContactBar config={store.floatingContact} brandColor={cfg.primaryColor} font={cfg.font} radius={cfg.buttonRadiusPx} />
           )}
-          <SignupPopup storeId={store.storeId} brandColor={cfg.primaryColor} font={cfg.font} radius={cfg.buttonRadiusPx} />
+          <Suspense fallback={null}><SignupPopup storeId={store.storeId} brandColor={cfg.primaryColor} font={cfg.font} radius={cfg.buttonRadiusPx} /></Suspense>
           {store.cookieBannerEnabled && !cookieConsent && (
             <CookieBanner
               message={store.cookieBannerMessage}
