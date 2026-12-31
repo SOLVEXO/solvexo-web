@@ -17,6 +17,7 @@ import { CourierIntegrationsSection } from '@/features/seller/store/Dashboard/co
 import { GenericGatewayConnectModal, GenericWebhookPanel, StripeStandardActions } from './GlobalGateways';
 import { CashOnDeliveryCard, ManualPaymentMethodsSection, PkGatewayConnectModal, ModeSwitch, StripePayoutsPanel, WhatsAppNotificationsPanel } from './PaymentExtras';
 import { isMetaConfigured, useWhatsAppEmbeddedSignup } from '@/hooks/integrations/useWhatsAppEmbeddedSignup';
+import { WhatsAppStatusPanel } from './WhatsAppStatusPanel';
 
 const STATUS_STYLE: Record<StoreIntegrationView['status'], { label: string; bg: string; color: string }> = {
   not_connected: { label: 'Not Connected', bg: '#F0EEE6', color: '#5A5852' },
@@ -758,7 +759,7 @@ function WhatsAppCard({ integration, storeId, onChanged }: { integration: StoreI
           </div>
           <div className="min-w-0">
             <p className="text-[14px] font-bold text-carbon truncate">{integration.config?.displayName ?? 'WhatsApp Business'}</p>
-            <p className="text-[11px] text-slate">Order confirmation, cancel, refund, shipped and delivered messages sent to your buyers' WhatsApp</p>
+            <p className="text-[11px] text-slate">Order, appointment and review messages sent to your buyers' WhatsApp</p>
           </div>
         </div>
         <StatusPill status={integration.status} />
@@ -766,12 +767,13 @@ function WhatsAppCard({ integration, storeId, onChanged }: { integration: StoreI
 
       {!isConnected ? (
         <>
-          <p className="text-[12.5px] text-slate mb-3">Connect your WhatsApp Business phone number via Meta — no phone number changes hands, just a one-time authorization.</p>
+          <p className="text-[12.5px] text-slate mb-3">Connect once: log in with Facebook, pick your business and verify your number. The message templates are then sent to WhatsApp for approval, and each message switches on when approved. WhatsApp charges your Meta account per message.</p>
           {!isMetaConfigured() ? (
-            <Button size="sm" disabled title="WhatsApp connect isn't configured in this environment yet">Connect WhatsApp</Button>
+            <Button size="sm" disabled title="WhatsApp connect is not available yet">Connect WhatsApp</Button>
           ) : (
             <Button size="sm" loading={connecting} onClick={handleConnect}>Connect WhatsApp</Button>
           )}
+          {!isMetaConfigured() && <p className="text-[12px] text-slate mt-2">Not available yet: Solvexo is waiting for WhatsApp's approval.</p>}
           {(signupError || saveError) && <p className="text-[12px] text-error mt-2">{signupError || saveError}</p>}
         </>
       ) : (
@@ -783,11 +785,12 @@ function WhatsAppCard({ integration, storeId, onChanged }: { integration: StoreI
             <p className="flex items-center gap-1.5 text-[12px] text-error"><AlertTriangle size={12} className="shrink-0" /> {integration.lastError}</p>
           )}
           {testResult && <p className={`text-[12px] ${testResult.ok ? 'text-success' : 'text-error'}`}>{testResult.message}</p>}
+          {integration.status === 'connected' && <WhatsAppStatusPanel storeId={storeId} />}
           {integration.status === 'connected' && <WhatsAppNotificationsPanel storeId={storeId} />}
           <div className="flex items-center gap-2">
             {integration.status === 'needs_reauth' ? (
               !isMetaConfigured() ? (
-                <Button size="sm" disabled title="WhatsApp connect isn't configured in this environment yet">Reconnect</Button>
+                <Button size="sm" disabled title="WhatsApp connect is not available yet">Reconnect</Button>
               ) : (
                 <Button size="sm" loading={connecting} onClick={handleConnect}>Reconnect</Button>
               )

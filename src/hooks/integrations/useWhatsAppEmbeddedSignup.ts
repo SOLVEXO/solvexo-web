@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 
 const META_APP_ID = import.meta.env.VITE_META_APP_ID as string | undefined;
+/** The "Embedded Signup" login configuration created in the Meta app (Facebook Login for Business). */
+const META_CONFIG_ID = import.meta.env.VITE_META_CONFIG_ID as string | undefined;
 
 /** Same pattern as StripeCardPayment's isStripeConfigured() — the "Connect
  *  WhatsApp" button should render disabled with an explanatory message
@@ -9,7 +11,7 @@ const META_APP_ID = import.meta.env.VITE_META_APP_ID as string | undefined;
  *  META_APP_ID/META_APP_SECRET). Set both once real Meta App credentials
  *  exist to go live — no other code changes needed. */
 export function isMetaConfigured() {
-  return !!META_APP_ID;
+  return !!META_APP_ID && !!META_CONFIG_ID;
 }
 
 let fbSdkPromise: Promise<void> | null = null;
@@ -42,6 +44,7 @@ function loadFacebookSdk(): Promise<void> {
 export interface WhatsAppSignupResult {
   code: string;
   phoneNumberId: string;
+  wabaId: string;
   businessId: string | null;
 }
 
@@ -50,7 +53,7 @@ export interface WhatsAppSignupResult {
  *  (`WA_EMBEDDED_SIGNUP`) from the `code` FB.login's own callback returns —
  *  Meta's documented flow requires listening for both and joining them by
  *  time, there's no single response object with everything in it. */
-function waitForEmbeddedSignupMessage(timeoutMs = 60_000): Promise<{ phoneNumberId: string; businessId: string | null }> {
+function waitForEmbeddedSignupMessage(timeoutMs = 10 * 60_000): Promise<{ phoneNumberId: string; wabaId: string; businessId: string | null }> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       window.removeEventListener('message', onMessage);
@@ -61,11 +64,13 @@ function waitForEmbeddedSignupMessage(timeoutMs = 60_000): Promise<{ phoneNumber
       if (event.origin !== 'https://www.facebook.com' && event.origin !== 'https://web.facebook.com') return;
       try {
         const data = JSON.parse(event.data);
-        if (data.type !== 'WA_EMBEDDED_SIGNUP' || data.event !== 'FINALIZE') return;
+        // Meta names the success events FINISH, FINISH_ONLY_WABA, FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING.
+        if (data.type !== 'WA_EMBEDDED_SIGNUP' || !String(data.event).startsWith('FINISH')) return;
         clearTimeout(timer);
         window.removeEventListener('message', onMessage);
         resolve({
           phoneNumberId: data.data?.phone_number_id ?? '',
+          wabaId: data.data?.waba_id ?? '',
           businessId: data.data?.business_id ?? null,
         });
       } catch {
@@ -87,7 +92,7 @@ function waitForEmbeddedSignupMessage(timeoutMs = 60_000): Promise<{ phoneNumber
 export function useWhatsAppEmbeddedSignup() {
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState('');
-  const resolvedRef = useRef<{ phoneNumberId: string; businessId: string | null } | null>(null);
+  const resolvedRef = useRef<{ phoneNumberId: string; wabaId: string; businessId: string | null } | null>(null);
 
   async function connect(): Promise<WhatsAppSignupResult | null> {
     if (!isMetaConfigured()) {
@@ -100,15 +105,17 @@ export function useWhatsAppEmbeddedSignup() {
     try {
       await loadFacebookSdk();
       const messagePromise = waitForEmbeddedSignupMessage();
+      // A cancelled popup never sends the message; the timeout must not surface as an unhandled error later.
+      messagePromise.catch(() => undefined);
 
       const loginResponse = await new Promise<any>((resolve) => {
         (window as any).FB.login(
           (response: any) => resolve(response),
           {
-            config_id: undefined, // set once a WhatsApp Embedded Signup configuration exists in Meta Business Manager
+            config_id: META_CONFIG_ID,
             response_type: 'code',
             override_default_response_type: true,
-            extras: { feature: 'whatsapp_embedded_signup', sessionInfoVersion: 3 },
+            extras: { setup: {}, sessionInfoVersion: '3' },
           },
         );
       });
@@ -118,11 +125,11 @@ export function useWhatsAppEmbeddedSignup() {
       }
 
       const code = loginResponse?.authResponse?.code;
-      if (!code || !resolvedRef.current?.phoneNumberId) {
+      if (!code || !resolvedRef.current?.phoneNumberId || !resolvedRef.current.wabaId) {
         setError('WhatsApp connection was cancelled or did not complete.');
         return null;
       }
-      return { code, phoneNumberId: resolvedRef.current.phoneNumberId, businessId: resolvedRef.current.businessId };
+      return { code, phoneNumberId: resolvedRef.current.phoneNumberId, wabaId: resolvedRef.current.wabaId, businessId: resolvedRef.current.businessId };
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start WhatsApp connect.');
       return null;

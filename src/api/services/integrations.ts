@@ -154,6 +154,8 @@ export interface ConnectWhatsAppPayload {
   code: string;
   /** From the same callback's WA_EMBEDDED_SIGNUP postMessage event — never the same thing as `code`. */
   phoneNumberId: string;
+  /** The WhatsApp Business Account the number belongs to (same postMessage event). */
+  wabaId: string;
   businessId?: string | null;
   displayName?: string;
 }
@@ -327,6 +329,19 @@ export function apiGetWhatsAppNotifications(storeId: string) {
 }
 export function apiUpdateWhatsAppNotification(storeId: string, payload: { event: WhatsAppEventKey } & Partial<Pick<WhatsAppEventSettings, 'enabled' | 'templateName' | 'languageCode' | 'params'>>) {
   return client.put<never, ApiResponse<WhatsAppNotificationsView>>(ENDPOINTS.STORE_INTEGRATIONS.WHATSAPP_NOTIFICATIONS(storeId), payload);
+}
+export interface WhatsAppStatusView {
+  connected: boolean;
+  phone: string | null;
+  setup: { subscribed: boolean; registered: boolean; problems: string[] } | null;
+  events: { event: WhatsAppEventKey; enabled: boolean; templateName: string; templateStatus: string; rejectedReason: string | null }[];
+  messages: { _id: string; event: string; to: string; status: 'sent' | 'delivered' | 'read' | 'failed'; error: string | null; createdAt: string }[];
+}
+export function apiGetWhatsAppStatus(storeId: string) {
+  return client.get<never, ApiResponse<WhatsAppStatusView>>(`/api/store/${storeId}/integrations/whatsapp/status`);
+}
+export function apiFinishWhatsAppSetup(storeId: string) {
+  return client.post<never, ApiResponse<WhatsAppStatusView>>(`/api/store/${storeId}/integrations/whatsapp/setup`);
 }
 export function apiListWhatsAppTemplates(storeId: string) {
   return client.get<never, ApiResponse<WhatsAppTemplateView[]>>(ENDPOINTS.STORE_INTEGRATIONS.WHATSAPP_TEMPLATES(storeId));
