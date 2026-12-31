@@ -8,7 +8,7 @@ interface ApiResponse<T> { success: boolean; message?: string; data: T }
 export const ADMIN_PERMISSIONS = [
   'analytics.view', 'clients.view', 'clients.manage', 'finance.view', 'finance.payouts', 'billing.manage',
   'commission.manage', 'seo.manage', 'content.manage', 'marketing.manage', 'marketplace.manage',
-  'themes.manage', 'apps.manage', 'config.manage', 'activity.view', 'audit.view', 'team.manage', 'sales.access', 'sales.manage', 'books.manage', 'payroll.manage', 'partner.portal',
+  'themes.manage', 'apps.manage', 'config.manage', 'activity.view', 'audit.view', 'team.manage', 'sales.access', 'sales.manage', 'books.manage', 'payroll.manage', 'partner.portal', 'kyb.review', 'kyb.settings',
 ] as const;
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];
 
@@ -34,12 +34,14 @@ export const ADMIN_PERMISSION_LABELS: Record<AdminPermission, { label: string; h
   'sales.manage':       { label: 'Manage sales team', hint: 'See every lead, assign owners, edit email templates' },
   'books.manage':       { label: 'Company books', hint: 'Solvexo’s own ledger: expenses, assets, journal entries, month lock' },
   'payroll.manage':     { label: 'People & Payroll', hint: 'Pay profiles, commission plans, claims and leave for the whole team' },
+  'kyb.review':         { label: 'POS payment verification', hint: 'Review business applications, view documents, approve or reject' },
+  'kyb.settings':       { label: 'Verification retention', hint: 'How long verification documents are kept, and deleting them' },
   'partner.portal':     { label: 'Partner portal', hint: 'An outside partner: only their own referrals, commissions and payouts' },
 };
 
 export const ADMIN_PERMISSION_AREAS: { area: string; keys: AdminPermission[] }[] = [
   { area: 'Overview', keys: ['analytics.view', 'activity.view', 'audit.view'] },
-  { area: 'Clients', keys: ['clients.view', 'clients.manage'] },
+  { area: 'Clients', keys: ['clients.view', 'clients.manage', 'kyb.review', 'kyb.settings'] },
   { area: 'Money', keys: ['finance.view', 'finance.payouts', 'billing.manage', 'commission.manage', 'payroll.manage', 'books.manage'] },
   { area: 'Growth & content', keys: ['seo.manage', 'content.manage', 'marketing.manage', 'marketplace.manage', 'themes.manage', 'apps.manage'] },
   { area: 'Sales', keys: ['sales.access', 'sales.manage', 'partner.portal'] },

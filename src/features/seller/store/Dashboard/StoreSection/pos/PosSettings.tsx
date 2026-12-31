@@ -12,13 +12,14 @@ import { PosSecurity } from './PosSecurity';
 import { PosScale } from './PosScale';
 import { PosLabels } from './PosLabels';
 import { PosApiKeys } from './PosApiKeys';
+import { PosKyb } from './PosKyb';
 import { useOwnerPosFeatures } from './posCaps';
 
-type Section = 'general' | 'design' | 'security' | 'scale' | 'labels' | 'api' | 'rules';
+type Section = 'general' | 'design' | 'security' | 'scale' | 'labels' | 'api' | 'kyb' | 'rules';
 
 /** The POS settings a seller sets once: the business name and address printed on receipts, tax, receipt text and the returns rules. */
 export function PosSettings({ storeId }: { storeId: string }) {
-  const [chosen, setSection] = useUrlTab<Section>('general', { param: 'view', allowed: ['general', 'design', 'security', 'scale', 'labels', 'api', 'rules'] });
+  const [chosen, setSection] = useUrlTab<Section>('general', { param: 'view', allowed: ['general', 'design', 'security', 'scale', 'labels', 'api', 'kyb', 'rules'] });
   const { owner, has } = useOwnerPosFeatures();
   const tabs: { id: Section; label: string }[] = [
     { id: 'general', label: 'Receipt & selling' },
@@ -26,6 +27,7 @@ export function PosSettings({ storeId }: { storeId: string }) {
     ...(has('scale') ? [{ id: 'scale' as const, label: 'Weighing scale' }] : []),
     ...(has('labelTemplates') ? [{ id: 'labels' as const, label: 'Labels' }] : []),
     ...(has('apiKeys') ? [{ id: 'api' as const, label: 'API keys & push' }] : []),
+    { id: 'kyb', label: 'Payment verification' },
     { id: 'rules', label: 'Who may do what' },
   ];
   const section = tabs.some((t) => t.id === chosen) ? chosen : 'general';
@@ -38,6 +40,7 @@ export function PosSettings({ storeId }: { storeId: string }) {
       {section === 'scale' && <PosScale storeId={storeId} />}
       {section === 'labels' && <PosLabels storeId={storeId} />}
       {section === 'api' && <PosApiKeys storeId={storeId} />}
+      {section === 'kyb' && <PosKyb storeId={storeId} />}
       {section === 'rules' && <PosPermissions storeId={storeId} />}
     </div>
   );

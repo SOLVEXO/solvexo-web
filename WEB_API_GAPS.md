@@ -10,3 +10,6 @@
 | `GET api/pos/sales/needs-review` (web: `pos-web`) | Paged, with search and filters | All flagged sales in one answer, newest 200, no paging |
 | `GET api/pos/online-orders/:storeId` | Newest first, paged, filter by stage and type for the web | Built for till sync: oldest change first, stage filtered after paging. The web reads up to 10 pages of the period and filters itself |
 | receipt delivery log | A list of receipts sent per sale | `api/pos/receipt-delivery` only returns which channels are on and sends; no read of past deliveries |
+| POS release notes 1.0.5 | The text of the 1.0.5 notes to pre-fill | Not in the repo; the screen starts empty, the developer or owner types it |
+| Platform POS overview (super admin) | Stores using POS, devices, sales totals across stores | No admin endpoint; no screen built |
+| Admin KYB audit trail | `GET api/admin/kyb/submissions/:storeId/audit` | Not shown; the review dialog shows the application history only |

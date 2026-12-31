@@ -235,6 +235,7 @@ const VisitFormPage = lazy(() => import('@/features/admin/pages/sales/visits/Vis
 const AdminSaasMetrics = lazy(() => import('@/features/admin/pages/AdminSaasMetrics').then(m => ({ default: m.AdminSaasMetrics })));
 const AdminClients = lazy(() => import('@/features/admin/pages/AdminClients').then(m => ({ default: m.AdminClients })));
 const AdminClientDetail = lazy(() => import('@/features/admin/pages/AdminClientDetail').then(m => ({ default: m.AdminClientDetail })));
+const AdminKyb = lazy(() => import('@/features/admin/pages/kyb/AdminKyb').then(m => ({ default: m.AdminKyb })));
 const AdminSellerTrust = lazy(() => import('@/features/admin/pages/AdminSellerTrust').then(m => ({ default: m.AdminSellerTrust })));
 const SellerTrustReview = lazy(() => import('@/features/admin/pages/sellerTrust/SellerTrustReview').then(m => ({ default: m.SellerTrustReview })));
 const AdminActivityLog = lazy(() => import('@/features/admin/pages/AdminActivityLog').then(m => ({ default: m.AdminActivityLog })));
@@ -703,6 +704,7 @@ const mainRouter = createBrowserRouter([
           { path: 'app-platform', element: <RequireRole role="admin"><AdminAppPlatform /></RequireRole> },
           { path: 'clients/:id',  element: <RequireRole role="admin"><AdminClientDetail /></RequireRole> },
           // Seller trust: business verification audit, review queue and enforcement.
+          { path: 'kyb', element: <RequireRole role="admin"><AdminKyb /></RequireRole> },
           { path: 'seller-trust', element: <RequireRole role="admin"><AdminSellerTrust /></RequireRole> },
           { path: 'seller-trust/:storeId', element: <RequireRole role="admin"><SellerTrustReview /></RequireRole> },
           // Moderation is a tab inside Clients Manage now (AdminClients.tsx

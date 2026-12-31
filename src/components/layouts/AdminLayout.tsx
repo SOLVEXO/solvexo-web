@@ -56,6 +56,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   // Seller white-label branded-app requests — see MobileApp.tsx (seller
   // side) and StoreAppRequestsModule (backend) for the full flow. Distinct
   // from Solvexo's own POS app, which needs no admin review at all.
+  { id: 'kyb', Icon: ShieldCheck, label: 'POS verification', path: '/admin/kyb' },
   { id: 'store-app-requests', Icon: Smartphone, label: 'Store App Requests', path: '/admin/store-app-requests' },
   { id: 'app-platform', Icon: Smartphone, label: 'App Platform', path: '/admin/app-platform' },
   { id: 'finance',       Icon: DollarSign,      label: 'Finance',         path: '/admin/finance'       },
@@ -168,6 +169,7 @@ export const ADMIN_MODULES: AdminModule[] = [
   { id: 'clients',   label: 'Clients Manage',        Icon: Users,          ids: ['clients'] },
   // Business verification: audit, review queue, payout holds, enforcement.
   { id: 'seller-trust', label: 'Seller trust',       Icon: ShieldCheck,    ids: ['seller-trust'] },
+  { id: 'kyb',       label: 'POS verification',      Icon: ShieldCheck,    ids: ['kyb'] },
   // Standalone, not under Billing — this is a mobile-app-build request
   // queue (seller white-label branded apps), unrelated to buyer-subscribes-
   // to-seller-plan monitoring or Solvexo's own SaaS plan catalog, which is
@@ -218,7 +220,7 @@ const NAV_PERMISSION: Record<string, string | string[]> = {
   sales: ['sales.access', 'sales.manage'],
   // Partners (resellers / agents) and reps see their own commissions; the owner sees it too (it explains how to set it up).
   earnings: ['partner.portal', 'sales.access', 'sales.manage'],
-  overview: 'analytics.view', analytics: 'analytics.view', 'saas-metrics': 'analytics.view', visitors: 'analytics.view', clients: 'clients.view', 'seller-trust': 'clients.view', 'activity-log': 'activity.view',
+  overview: 'analytics.view', analytics: 'analytics.view', 'saas-metrics': 'analytics.view', visitors: 'analytics.view', clients: 'clients.view', 'seller-trust': 'clients.view', kyb: ['kyb.review', 'kyb.settings'], 'activity-log': 'activity.view',
   billing: 'billing.manage', 'theme-catalog': 'themes.manage', 'store-app-requests': 'apps.manage', finance: 'finance.view', books: ['finance.view', 'books.manage'], invoices: ['billing.manage', 'finance.view'],
   'commission-rules': 'commission.manage', 'fx-settings': 'commission.manage', seo: 'seo.manage',
   content: 'content.manage', newsletter: 'content.manage', 'platform-coupons': 'marketing.manage', config: 'config.manage', 'app-platform': 'config.manage',

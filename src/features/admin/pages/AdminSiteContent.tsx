@@ -1,10 +1,11 @@
-import { Megaphone, HelpCircle, Quote, MessageCircle } from 'lucide-react';
+import { Megaphone, HelpCircle, Quote, MessageCircle, Smartphone } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { TabBar, type Tab } from '@/components/comman/ui';
 import { AdminAnnouncements } from './AdminAnnouncements';
 import { AdminFaqs } from './AdminFaqs';
 import { AdminTestimonials } from './AdminTestimonials';
 import { AdminContactMessages } from './AdminContactMessages';
+import { AdminPosReleaseNotes } from './AdminPosReleaseNotes';
 import { useKeepAliveTabs } from '@/hooks/useKeepAliveTabs';
 
 // ── Site Content — consolidates 4 previously-separate top-level admin pages
@@ -18,13 +19,14 @@ import { useKeepAliveTabs } from '@/hooks/useKeepAliveTabs';
 // right under its own sticky header and above its own content — same
 // title-then-tabs vertical order as AdminAnalytics/AdminSEO — instead of
 // this parent stacking a second, redundant title above the tabs itself.
-type ContentTab = 'announcements' | 'faqs' | 'testimonials' | 'contact';
+type ContentTab = 'announcements' | 'faqs' | 'testimonials' | 'contact' | 'pos-notes';
 
 const TABS: Tab[] = [
   { id: 'announcements', label: 'Announcements',    icon: <Megaphone size={14} />     },
   { id: 'faqs',           label: 'FAQs',             icon: <HelpCircle size={14} />    },
   { id: 'testimonials',   label: 'Testimonials',     icon: <Quote size={14} />         },
   { id: 'contact',        label: 'Contact Messages', icon: <MessageCircle size={14} /> },
+  { id: 'pos-notes',      label: 'POS release notes', icon: <Smartphone size={14} />   },
 ];
 
 export function AdminSiteContent() {
@@ -39,6 +41,7 @@ export function AdminSiteContent() {
       {isVisited('faqs') && <div className={paneClassName('faqs')}><AdminFaqs tabs={tabBar} /></div>}
       {isVisited('testimonials') && <div className={paneClassName('testimonials')}><AdminTestimonials tabs={tabBar} /></div>}
       {isVisited('contact') && <div className={paneClassName('contact')}><AdminContactMessages tabs={tabBar} /></div>}
+      {isVisited('pos-notes') && <div className={paneClassName('pos-notes')}><AdminPosReleaseNotes tabs={tabBar} /></div>}
     </div>
   );
 }
