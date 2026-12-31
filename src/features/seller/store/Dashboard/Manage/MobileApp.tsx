@@ -587,9 +587,8 @@ function PosAccessSection({ storeId }: { storeId: string }) {
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-bold text-charcoal">Solvexo POS</p>
             <p className="text-[12.5px] text-slate mt-0.5 leading-[1.5] max-w-[560px]">
-              Already built, already published — a real, full point-of-sale app for selling in person: at a counter,
-              a market stall, or an event. Scan the QR code to open its Google Play listing; Google handles payment
-              directly when you install it.
+              A full point-of-sale app for selling in person: at a counter, a market stall, or an event. Scan the QR
+              code to open its Google Play listing.{iosUrl ? '' : ' The App Store version is not published yet.'}
             </p>
           </div>
         </div>

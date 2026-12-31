@@ -42,7 +42,8 @@ export default function PosHub() {
       <div className="flex w-full flex-col gap-4 px-4 pb-8 pt-5 lg:px-7">
         {visible.length === 0 ? <EmptyState icon={<Lock size={22} />} title="No access" description="Your role does not include any POS permission." /> : (
           <>
-            <TabBar tabs={visible.map((t) => ({ id: t.id, label: t.label }))} active={tab} onChange={change} />
+            {/* Wide screens show every tab (a second row if needed); phones keep the sideways swipe. */}
+            <TabBar tabs={visible.map((t) => ({ id: t.id, label: t.label }))} active={tab} onChange={change} className="lg:[&>div]:min-w-0 lg:[&>div]:flex-wrap" />
             {tab === 'overview' && <PosOverview storeId={storeId} />}
             {tab === 'sales' && <PosSales storeId={storeId} />}
             {tab === 'shifts' && <PosShifts storeId={storeId} />}

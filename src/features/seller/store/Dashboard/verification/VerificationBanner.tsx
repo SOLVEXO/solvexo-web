@@ -47,7 +47,7 @@ export function VerificationBanner({ storeId, verification, onPage = false, comp
         </span>
         <div className={clsx('min-w-0', compact && 'sm:flex sm:items-baseline sm:gap-2')}>
           <p className={clsx('text-[13px] font-semibold leading-[1.4]', compact && 'sm:shrink-0', t.title)}>{state.title}</p>
-          <p className={clsx('text-[12px] leading-relaxed', compact ? 'sm:min-w-0 sm:truncate' : 'mt-[2px]', t.body)} title={compact ? state.body : undefined}>{state.body}</p>
+          <p className={clsx('text-[12px] leading-relaxed', compact ? 'sm:min-w-0 sm:line-clamp-2' : 'mt-[2px]', t.body)} title={compact ? state.body : undefined}>{state.body}</p>
         </div>
       </div>
       {!onPage && state.cta && (

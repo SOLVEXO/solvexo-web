@@ -34,6 +34,16 @@ export function PublishingCard({ storeId, productId, canEdit }: { storeId: strin
     <Card padding="md">
       <h3 className="m-0 mb-1 text-[14px] font-bold text-charcoal">Publishing</h3>
       <p className="m-0 mb-3 text-[12px] text-slate">Sales channels whose product feed includes this product. It must also be Active.</p>
+      {res.data?.active === false && <p className="m-0 mb-3 text-[12px] text-slate">This product is not Active, so no channel lists it.</p>}
+      {!!res.data?.issues?.length && (
+        <div role="status" className="mb-3 rounded-[8px] border border-error-border bg-error-bg px-3 py-2 text-[12px] text-error">
+          <p className="m-0 font-semibold">Left out of the feeds until fixed:</p>
+          <ul className="m-0 mt-1 list-disc pl-4">
+            {res.data.issues.slice(0, 5).map(i => <li key={i.variantId}>{i.sku || 'Variant'}: {i.missing.join(', ')}</li>)}
+          </ul>
+          {res.data.issues.length > 5 && <p className="m-0 mt-1">and {res.data.issues.length - 5} more.</p>}
+        </div>
+      )}
       {res.error ? (
         <div role="alert" className="flex items-center gap-2 text-[12.5px] text-error">
           <span className="flex-1">{res.error}</span>

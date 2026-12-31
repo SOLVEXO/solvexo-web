@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link2, Megaphone, Pencil, Plus, Trash2, Archive, ArchiveRestore } from 'lucide-react';
-import { ActionMenu, type ActionMenuItem, Badge, Button, Field, Input, Modal, Select, Table, type TableColumn } from '@/components/comman/ui';
+import { ActionMenu, type ActionMenuItem, Badge, Button, DateField, Field, Input, Modal, Select, Table, type TableColumn } from '@/components/comman/ui';
 import { formatMoney } from '@/utils/currency';
 import {
   apiCreateMarketingCampaign, apiDeleteMarketingCampaign, apiGetCampaignsReport, apiUpdateMarketingCampaign,
@@ -34,6 +34,10 @@ function CampaignFormModal({ storeId, initial, onClose, onSaved }: {
   const [tagTouched, setTagTouched] = useState(false);
   const [source, setSource] = useState(initial?.utmSource ?? '');
   const [medium, setMedium] = useState(initial?.utmMedium ?? '');
+  const [startsOn, setStartsOn] = useState(initial?.startsOn ?? '');
+  const [endsOn, setEndsOn] = useState(initial?.endsOn ?? '');
+  const [budget, setBudget] = useState(initial?.budget != null ? String(initial.budget) : '');
+  const [discountCode, setDiscountCode] = useState(initial?.discountCode ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -42,14 +46,18 @@ function CampaignFormModal({ storeId, initial, onClose, onSaved }: {
   const save = async () => {
     if (!name.trim()) { setError('Give the campaign a name.'); return; }
     if (!effectiveTag) { setError('The campaign tag cannot be empty.'); return; }
+    const spend = budget.trim() ? Number(budget) : null;
+    if (spend !== null && !(spend >= 0)) { setError('Budget must be a number of 0 or more.'); return; }
+    if (startsOn && endsOn && endsOn < startsOn) { setError('The end date is before the start date.'); return; }
+    const plan = { startsOn: startsOn || null, endsOn: endsOn || null, budget: spend, discountCode: discountCode.trim().toUpperCase() || null };
     setSaving(true);
     setError('');
     try {
-      if (isEdit) await apiUpdateMarketingCampaign(storeId, initial!._id, { name: name.trim(), channel });
+      if (isEdit) await apiUpdateMarketingCampaign(storeId, initial!._id, { name: name.trim(), channel, ...plan });
       else {
         await apiCreateMarketingCampaign(storeId, {
           name: name.trim(), channel, utmCampaign: effectiveTag,
-          utmSource: source.trim() || null, utmMedium: medium.trim() || null,
+          utmSource: source.trim() || null, utmMedium: medium.trim() || null, ...plan,
         });
       }
       onSaved();
@@ -79,9 +87,15 @@ function CampaignFormModal({ storeId, initial, onClose, onSaved }: {
       <Field label="Campaign tag (utm_campaign)" hint={isEdit ? 'The tag cannot be changed after the campaign is created.' : 'Visits that carry this tag are counted for this campaign.'}>
         <Input value={isEdit ? initial!.utmCampaign : effectiveTag} disabled={isEdit} onChange={e => { setTagTouched(true); setTag(e.target.value.toLowerCase()); }} placeholder="eid-sale" />
       </Field>
+      <div className="grid grid-cols-2 gap-2">
+        <Field label="Start date (optional)"><DateField value={startsOn} onChange={e => setStartsOn(e.target.value)} /></Field>
+        <Field label="End date (optional)"><DateField value={endsOn} onChange={e => setEndsOn(e.target.value)} /></Field>
+        <Field label="Budget (optional)" hint="What you plan to spend, in your store currency"><Input type="number" min={0} value={budget} onChange={e => setBudget(e.target.value)} /></Field>
+        <Field label="Discount code (optional)" hint="An existing code. The tracking link applies it by itself"><Input value={discountCode} maxLength={40} onChange={e => setDiscountCode(e.target.value)} /></Field>
+      </div>
       {!isEdit && (
         <div className="grid grid-cols-2 gap-2">
-          <Field label="Source (optional)" hint={`Default: ${LINK_DEFAULTS[channel].source}`}><Input value={source} onChange={e => setSource(e.target.value)} placeholder={LINK_DEFAULTS[channel].source} /></Field>
+          <Field label="Source (optional)" hint={channel === 'social' ? 'The platform, e.g. instagram or facebook. Default: social' : `Default: ${LINK_DEFAULTS[channel].source}`}><Input value={source} onChange={e => setSource(e.target.value)} placeholder={channel === 'social' ? 'instagram' : LINK_DEFAULTS[channel].source} /></Field>
           <Field label="Medium (optional)" hint={`Default: ${LINK_DEFAULTS[channel].medium}`}><Input value={medium} onChange={e => setMedium(e.target.value)} placeholder={LINK_DEFAULTS[channel].medium} /></Field>
         </div>
       )}
@@ -105,7 +119,10 @@ function TrackingLinkModal({ campaign, storeUrl, onClose }: { campaign: Campaign
     if (medium.trim()) u.searchParams.set('utm_medium', medium.trim());
     u.searchParams.set('utm_campaign', campaign.utmCampaign);
     if (content.trim()) u.searchParams.set('utm_content', content.trim());
-    link = u.toString();
+    // With a discount code the link goes through /discount/CODE, which remembers the code and lands on the tagged page.
+    link = campaign.discountCode
+      ? new URL(`/discount/${encodeURIComponent(campaign.discountCode)}?redirect=${encodeURIComponent(u.pathname + u.search)}`, storeUrl).toString()
+      : u.toString();
   } catch { link = ''; }
 
   return (
@@ -181,6 +198,16 @@ export function GrowthCampaigns({ storeId, storeUrl }: { storeId: string; storeU
       ),
     },
     { key: 'channel', header: 'Channel', render: c => <span className="text-[12.5px]">{CHANNEL_LABEL[c.channel]}</span> },
+    {
+      key: 'plan', header: 'Plan', render: c => (
+        <div className="text-[11.5px] text-slate leading-[1.4]">
+          {(c.startsOn || c.endsOn) && <p>{c.startsOn ?? '…'} – {c.endsOn ?? '…'}</p>}
+          {c.budget != null && <p>Budget {money(c.budget)}</p>}
+          {c.discountCode && <p>Code {c.discountCode}</p>}
+          {!c.startsOn && !c.endsOn && c.budget == null && !c.discountCode && '—'}
+        </div>
+      ),
+    },
     { key: 'status', header: 'Status', render: c => <Badge color={c.status === 'active' ? 'green' : 'gray'}>{c.status === 'active' ? 'Active' : 'Archived'}</Badge> },
     { key: 'sessions', header: 'Sessions', render: c => c.sessions.toLocaleString() },
     { key: 'orders', header: 'Orders', render: c => c.orders.toLocaleString() },

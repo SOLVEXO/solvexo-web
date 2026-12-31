@@ -528,7 +528,8 @@ function StoreSidebar({ open, onToggle }: StoreSidebarProps) {
     const total = end.getTime() - start.getTime();
     const pct = total > 0 ? Math.min(100, Math.max(0, Math.round(((trialNow - start.getTime()) / total) * 100))) : 0;
     const daysLeft = Math.max(0, Math.ceil((end.getTime() - trialNow) / 86400000));
-    const fmt = (d: Date | string) => new Date(d).toLocaleDateString('en-US', inStoreZone(d, { month: 'short', day: 'numeric' }));
+    // A date in another year says so: "Renews Dec 30" on 31 December would read as yesterday.
+    const fmt = (d: Date | string) => new Date(d).toLocaleDateString('en-US', inStoreZone(d, { month: 'short', day: 'numeric', ...(new Date(d).getFullYear() !== new Date(trialNow).getFullYear() ? { year: 'numeric' } : {}) }));
     // A real (non-free) plan with $0 = complimentary, granted by Solvexo: still show the cycle.
     const free = !!platformSub.plan?.isFree || (!platformSub.plan && !(platformSub.amountUSD > 0));
     const complimentary = !free && !(platformSub.amountUSD > 0);
@@ -1091,7 +1092,7 @@ export function StorePageHeader({ title, subtitle, actions, titleContext = 'stor
 
   return (
     <div className={clsx('store-hdr bg-white border-b border-bone px-4 md:px-7 py-[14px] flex flex-wrap items-center justify-between gap-x-2 sm:gap-x-3 gap-y-1 sticky top-0 z-30 shrink-0', app ? 'store-hdr--app max-sm:pt-[max(8px,env(safe-area-inset-top))] max-lg:bg-gradient-to-br max-lg:from-brand-orange max-lg:via-[#d98a6f] max-lg:to-[#f0b8a0] max-lg:border-b-0 max-lg:pb-10' : 'store-hdr--app max-lg:relative! max-lg:h-0 max-lg:p-0! max-lg:border-0 max-lg:bg-transparent max-lg:z-20 max-lg:items-start')}>
-      <div className={clsx('flex items-center gap-3 min-w-0 flex-1', !app && 'max-lg:mt-[max(12px,env(safe-area-inset-top))] max-lg:px-4')}>
+      <div className={clsx('flex items-center gap-3 min-w-0 flex-1 sm:min-w-[12rem]', !app && 'max-lg:mt-[max(12px,env(safe-area-inset-top))] max-lg:px-4')}>
         {/* Mobile only, and only away from the dashboard "menu" screen —
            real drill-in navigation (back to the menu) instead of a
            hamburger that used to open a copy of the desktop sidebar. */}

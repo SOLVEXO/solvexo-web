@@ -9,7 +9,8 @@ const api = vi.hoisted(() => ({ pixels: vi.fn(), integrations: vi.fn() }));
 vi.mock('@/api/services/trackingPixels', () => ({ apiGetTrackingPixelSettings: api.pixels }));
 vi.mock('@/api/services/seo/seller/integrations.service', () => ({ apiListSeoIntegrations: api.integrations }));
 
-import { buildChannels, channelStatus, ChannelCards } from './ChannelCards';
+import { ChannelCards } from './ChannelCards';
+import { buildChannels, channelStatus } from './channelFacts';
 
 const noPixels: TrackingPixelSettings = { facebookPixelId: null, googleAnalyticsId: null, googleAdsId: null, googleAdsConversionLabel: null, tiktokPixelId: null };
 const gsc = (status: string, scope: 'store' | 'platform' = 'store') => ({ provider: 'gsc', status, scope }) as SeoIntegrationRow;

@@ -1,4 +1,5 @@
 import { SeatPicker } from '../../core/product/SeatPicker';
+import { GravityNotFoundPage } from './GravityContentPages';
 import { GravityPreview } from '../components/product/previewSkin';
 import { QuantityOfferCards } from '../../core/product/quantityOffers';
 import { MembersOnlyNote, PayWhatYouWantField, usePayWhatYouWant, LicenceNote } from '../../core/product/payWhatYouWant';
@@ -178,6 +179,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     );
   }
   if ((error && !detail) || !detail || !product || !variant) {
+    if (error && !detail && /not found|404/i.test(error)) return <GravityNotFoundPage />;
     return <GravityBox><GravityError message={ts('product.loadError', "We couldn't load this product.")} onRetry={refetch} /></GravityBox>;
   }
 

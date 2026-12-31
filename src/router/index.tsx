@@ -168,6 +168,7 @@ const MemberSecurityPage = lazy(() => import('@/features/seller/store/Dashboard/
 const ProductQuestionsPage = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/productQuestions/ProductQuestionsPage'));
 const SearchSettingsPage = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/searchSettings/SearchSettingsPage'));
 const SalesChannelsPage = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/channels/SalesChannelsPage'));
+const ChannelSetupPage = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/channels/ChannelSetupPage'));
 const CustomersHubLayout = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/customer/CustomersHubLayout'));
 const KhataHub = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/khata/KhataHub'));
 const AccountingHub = lazy(() => import('@/features/seller/store/Dashboard/StoreSection/accounting/AccountingHub'));
@@ -508,6 +509,7 @@ const mainRouter = createBrowserRouter([
           { path: 'cod-protection',                   element: <Navigate to="../settings/cod-protection" replace /> },
           { path: 'messaging',                        element: <MessagingHub /> },
           { path: 'sales-channels',                   element: <SalesChannelsPage /> },
+          { path: 'sales-channels/:channelId',        element: <ChannelSetupPage /> },
           { path: 'developers',                       element: <Navigate to="../settings/developers" replace /> },
           { path: 'search-settings',                  element: <SearchSettingsPage /> },
           { path: 'product-questions',                element: <ProductQuestionsPage /> },

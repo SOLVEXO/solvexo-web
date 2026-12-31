@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent, type UIEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent, type UIEvent } from 'react';
 
 /**
  * Pointer and scroll motion shared by the store and super-admin sidebars:
@@ -10,6 +10,18 @@ export function useNavMotion() {
   const navRef = useRef<HTMLElement>(null);
   const glowRef = useRef<HTMLSpanElement>(null);
   const [scrolled, setScrolled] = useState(false);
+
+  // After a reload the menu starts at the top: bring the open page's entry into view (once per entry, so scrolling stays free).
+  const revealed = useRef<Element | null>(null);
+  useEffect(() => {
+    const box = navRef.current;
+    const el = box?.querySelector('[aria-current="page"]');
+    if (!box || !el || el === revealed.current) return;
+    revealed.current = el;
+    const a = el.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    if (a.bottom > b.bottom || a.top < b.top) box.scrollTop += a.top - b.top - (b.height - a.height) / 2;
+  });
 
   const hideGlow = () => { if (glowRef.current) glowRef.current.style.opacity = '0'; };
 

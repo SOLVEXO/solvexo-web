@@ -3,7 +3,8 @@ import client from '../client';
 // Growth (Shopify: Growth → Overview / Campaigns / Attribution). Reports live under the seller analytics API,
 // the saved campaigns under /api/marketing-campaigns.
 
-export type AttributionModel = 'last_non_direct' | 'last_click' | 'first_click';
+export type AttributionModel = 'last_non_direct' | 'last_click' | 'first_click' | 'any_click' | 'linear';
+export interface PurchasePath { path: string[]; orders: number; sales: number }
 export type AttributionBy = 'channel' | 'source' | 'campaign';
 export type GrowthRange = '7d' | '30d' | '90d' | '12m';
 export type CampaignChannel = 'email' | 'social' | 'paid' | 'search' | 'influencer' | 'other';
@@ -35,6 +36,10 @@ export interface CampaignReportRow {
   utmCampaign: string;
   utmSource: string | null;
   utmMedium: string | null;
+  startsOn?: string | null;
+  endsOn?: string | null;
+  budget?: number | null;
+  discountCode?: string | null;
   createdAt: string;
   sessions: number;
   orders: number;
@@ -53,6 +58,8 @@ export interface AttributionReport {
   lookbackDays: number;
   rows: AttributionRow[];
   totals: AttributionTotals;
+  /** Most common channel sequences before an order; absent on old API builds. */
+  paths?: PurchasePath[];
 }
 
 export interface GrowthOverview {
@@ -92,13 +99,17 @@ export interface CampaignInput {
   utmSource?: string | null;
   utmMedium?: string | null;
   notes?: string;
+  startsOn?: string | null;
+  endsOn?: string | null;
+  budget?: number | null;
+  discountCode?: string | null;
 }
 
 export function apiCreateMarketingCampaign(storeId: string, payload: CampaignInput) {
   return client.post<never, Api<{ _id: string }>>(`/api/marketing-campaigns/${storeId}`, payload);
 }
 
-export function apiUpdateMarketingCampaign(storeId: string, id: string, payload: { name?: string; channel?: CampaignChannel; notes?: string; status?: 'active' | 'archived' }) {
+export function apiUpdateMarketingCampaign(storeId: string, id: string, payload: { name?: string; channel?: CampaignChannel; notes?: string; status?: 'active' | 'archived'; startsOn?: string | null; endsOn?: string | null; budget?: number | null; discountCode?: string | null }) {
   return client.patch<never, Api<{ _id: string }>>(`/api/marketing-campaigns/${storeId}/${id}`, payload);
 }
 

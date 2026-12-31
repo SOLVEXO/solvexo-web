@@ -4,7 +4,7 @@ import { BarChart2 } from 'lucide-react';
 import { Select, Table, type TableColumn } from '@/components/comman/ui';
 import { formatMoney } from '@/utils/currency';
 import {
-  apiGetAttribution, type AttributionBy, type AttributionModel, type AttributionReport, type AttributionRow, type GrowthRange,
+  apiGetAttribution, type AttributionBy, type AttributionModel, type AttributionReport, type AttributionRow, type GrowthRange, type PurchasePath,
 } from '@/api/services/growth';
 import { ErrorBanner, RangeSelect, StatCard } from './growthShared';
 import { channelLabel, percent } from './growthFormat';
@@ -13,11 +13,15 @@ const MODEL_LABEL: Record<AttributionModel, string> = {
   last_non_direct: 'Last non-direct click',
   last_click: 'Last click',
   first_click: 'First click',
+  any_click: 'Any click',
+  linear: 'Linear',
 };
 const MODEL_HELP: Record<AttributionModel, string> = {
   last_non_direct: "Each order is credited to the visit that brought the customer. If they came back directly, it is credited to the last visit that came from somewhere (within 30 days).",
   last_click: 'Each order is credited to the very visit it was placed in, even when that was a direct visit.',
   first_click: 'Each order is credited to the customer\'s first visit in the 30 days before the order.',
+  any_click: 'Every channel the customer came through in the 30 days before the order gets the whole order, so rows can add up to more than the total.',
+  linear: 'Each order is shared equally between the customer\'s visits in the 30 days before the order.',
 };
 const BY_LABEL: Record<AttributionBy, string> = { channel: 'Marketing channel', source: 'Source', campaign: 'Campaign' };
 
@@ -52,6 +56,12 @@ export function GrowthAttribution({ storeId }: { storeId: string }) {
     { key: 'sales', header: 'Sales', render: r => money(r.sales) },
     { key: 'aov', header: 'Average order value', render: r => money(r.averageOrderValue) },
     { key: 'cr', header: 'Conversion rate', render: r => percent(r.conversionRate) },
+  ];
+
+  const pathColumns: TableColumn<PurchasePath>[] = [
+    { key: 'path', header: 'Path to purchase', render: r => <span className="font-semibold text-carbon">{r.path.map(channelLabel).join(' → ')}</span> },
+    { key: 'orders', header: 'Orders', render: r => r.orders.toLocaleString() },
+    { key: 'sales', header: 'Sales', render: r => money(r.sales) },
   ];
 
   return (
@@ -99,6 +109,20 @@ export function GrowthAttribution({ storeId }: { storeId: string }) {
             description: by === 'campaign'
               ? 'Visits that arrive through a link with a utm_campaign tag appear here. Create a campaign to get a tagged link.'
               : 'Once shoppers visit your store and order, you will see which channels bring them.',
+          }}
+        />
+      </div>
+
+      <div className="bg-white border border-bone rounded-xl overflow-hidden">
+        <Table
+          columns={pathColumns}
+          data={data?.paths ?? []}
+          keyExtractor={r => r.path.join('>')}
+          loading={loading && !data}
+          emptyState={{
+            icon: <BarChart2 size={26} className="text-slate/50" />,
+            title: 'No purchase paths yet',
+            description: 'The channels customers came through before ordering appear here. Only visits with analytics consent are counted.',
           }}
         />
       </div>
