@@ -42,6 +42,12 @@ export interface PosShiftReport {
   };
 }
 
+export interface PosSaleDocuments {
+  invoice: { number: string; reprintCount: number } | null;
+  creditNotes: { _id: string; number: string; totalMinor: number; createdAt: string; reprintCount: number }[];
+  receiptReprintCount: number;
+}
+
 export interface PosSale {
   flags?: PosSaleFlag[]; exchange?: PosExchange | null; invoice?: { number?: string } | null; provisionalNumber?: string | null;
   _id: string; saleNumber: string; status: string; createdAt: string; total: number; subtotal?: number; discount?: number; tax?: number;
@@ -146,6 +152,7 @@ export const posWeb = {
     post<unknown>(`${base(s)}/sales/${id}/void`, body, { 'Idempotency-Key': key }),
 
   sessions: (s: string, q: Record<string, unknown>) => get<{ pagination: PosPaging; sessions: PosSession[] }>(`${base(s)}/sessions`, q),
+  saleDocuments: (s: string, saleId: string) => get<PosSaleDocuments>(`${base(s)}/sales/${saleId}/documents`),
   shiftReport: (s: string, sessionId: string) => get<PosShiftReport>(`${base(s)}/sessions/${sessionId}/report`),
   cashAdjustment: (s: string, sessionId: string, body: { type: 'cash_in' | 'cash_out'; amount: number; reason: string; employeeId: string }, key: string) =>
     post<unknown>(`${base(s)}/sessions/${sessionId}/cash-adjustment`, body, { 'Idempotency-Key': key }),

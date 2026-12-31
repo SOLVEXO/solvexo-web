@@ -82,7 +82,50 @@ export interface PosInsights {
 export interface PosDaySummary { salesCount: number; netMinor: number; yesterdayNetMinor: number; top: string | null; lowStock: number; text: string }
 export interface PosInsightsEmail { enabled: boolean; to: string | null; hour: number; canEdit: boolean }
 
+export type PosOrderType = 'pickup' | 'local_delivery' | 'ship';
+export type PosStage = 'new' | 'preparing' | 'ready' | 'out_for_delivery' | 'handed_over' | 'delivered' | 'cancelled';
+export interface PosOnlineOrder {
+  id: string; orderNumber: string; type: PosOrderType; stage: PosStage; channel: string; customerName: string | null; customerPhone: string | null;
+  address: string | null; currency: string; subtotal: number; shippingFee: number; tax: number; total: number; isPaid: boolean; paymentType: string | null;
+  items: { itemId: string; name: string; sku: string | null; qty: number; total: number; returnedQty: number }[];
+  notes: string | null; createdAt: string;
+  log: { stage: string; at: string; employeeName: string | null }[];
+  shipping: { carrier: string | null; trackingNumber: string | null; trackingUrl: string | null } | null;
+  cancelRefund?: { note?: string } | null;
+}
+export interface PosStageBody {
+  stage: PosStage; requestId: string; reason?: string;
+  tracking?: { carrier?: string; trackingNumber?: string; trackingUrl?: string };
+  collect?: { method: string };
+}
+export interface PosApiKey { id: string; name: string; prefix: string; scopes: string[]; status: 'active' | 'expired' | 'revoked'; createdAt: string; expiresAt: string; lastUsedAt: string | null }
+export interface PosApiKeys { keys: PosApiKey[]; scopes: string[]; maxActive: number }
+
+/** The list is built for the till's sync (oldest change first), so the web reads every page of the period and sorts itself. */
+const MAX_ORDER_PAGES = 10;
+
 export const posStore = {
+  onlineOrders: async (s: string, sinceDays: number, courier: boolean): Promise<{ orders: PosOnlineOrder[]; truncated: boolean }> => {
+    const since = new Date(Date.now() - sinceDays * 86_400_000).toISOString();
+    const orders: PosOnlineOrder[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < MAX_ORDER_PAGES; page++) {
+      const data = await unwrap<{ items: PosOnlineOrder[]; hasMore: boolean; nextCursor: string | null }>(
+        client.get(`/api/pos/online-orders/${s}`, { params: { since, limit: 200, ...(courier ? { scope: 'all' } : {}), ...(cursor ? { cursor } : {}) } }),
+      );
+      orders.push(...data.items);
+      cursor = data.nextCursor ?? undefined;
+      if (!data.hasMore || !cursor) return { orders: orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt)), truncated: false };
+    }
+    return { orders: orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt)), truncated: true };
+  },
+  setOrderStage: (s: string, orderId: string, body: PosStageBody) =>
+    unwrap<PosOnlineOrder & { refund?: { note: string }; unchanged?: boolean }>(client.post(`/api/pos/online-orders/${s}/${orderId}/status`, body)),
+  apiKeys: (s: string) => unwrap<PosApiKeys>(client.get(`/api/pos/api-keys/${s}`)),
+  createApiKey: (s: string, body: { name: string; scopes: string[]; expiresInDays: number }) => unwrap<{ key: string }>(client.post(`/api/pos/api-keys/${s}`, body)),
+  revokeApiKey: (s: string, keyId: string) => client.post(`/api/pos/api-keys/${s}/${keyId}/revoke`, {}),
+  pushStatus: () => unwrap<{ configured: boolean; ready: boolean; problem?: string | null }>(client.get('/api/pos/push/status')),
+
   priceDifferences: (s: string, params: { from: string; to: string; page: number; limit: number; alertOnly?: true }) =>
     unwrap<{ pagination: { page: number; total: number }; sales: PosPriceDifferenceRow[] }>(client.get(`/api/pos/reports/price-differences/${s}`, { params })),
   /** CSV of invoices, credit notes, expenses and supplier payments between two store days. */

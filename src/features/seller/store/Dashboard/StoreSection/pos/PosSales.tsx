@@ -7,6 +7,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { newIdempotencyKey, posWeb, type PosSale } from '@/api/services/posWeb';
 import { Confirm, ErrorLine } from './posCommon';
 import { SaleNotes } from './PosSaleNotes';
+import { SaleDocuments } from './PosSaleDocuments';
 import { useApi, usePage } from './posHooks';
 import { PAGE_SIZE, REFUND_REASONS, money, statusLabel, when } from './posFormat';
 
@@ -95,6 +96,7 @@ function SaleDialog({ storeId, saleId, onClose, onChanged }: { storeId: string; 
             {(sale.refundedAmount ?? 0) > 0 && <div className="flex justify-between text-error"><span>Refunded</span><span>{money(sale.refundedAmount, sale.currency, sale.currencyExponent)}</span></div>}
           </div>
           <SaleNotes sale={sale} />
+          <SaleDocuments storeId={storeId} saleId={saleId} currency={sale.currency} exponent={sale.currencyExponent} />
           <div className="flex flex-wrap gap-2">
             {sale.needsReview && can('pos.sales.manage') && <Button size="sm" variant="outline" onClick={() => setAction('review')}>Mark review as done</Button>}
             {reversible && can('pos.refund') && <Button size="sm" variant="danger" onClick={() => setAction('refund')}>Refund the whole sale</Button>}

@@ -11,19 +11,21 @@ import { PosReceiptDesign } from './PosReceiptDesign';
 import { PosSecurity } from './PosSecurity';
 import { PosScale } from './PosScale';
 import { PosLabels } from './PosLabels';
+import { PosApiKeys } from './PosApiKeys';
 import { useOwnerPosFeatures } from './posCaps';
 
-type Section = 'general' | 'design' | 'security' | 'scale' | 'labels' | 'rules';
+type Section = 'general' | 'design' | 'security' | 'scale' | 'labels' | 'api' | 'rules';
 
 /** The POS settings a seller sets once: the business name and address printed on receipts, tax, receipt text and the returns rules. */
 export function PosSettings({ storeId }: { storeId: string }) {
-  const [chosen, setSection] = useUrlTab<Section>('general', { param: 'view', allowed: ['general', 'design', 'security', 'scale', 'labels', 'rules'] });
+  const [chosen, setSection] = useUrlTab<Section>('general', { param: 'view', allowed: ['general', 'design', 'security', 'scale', 'labels', 'api', 'rules'] });
   const { owner, has } = useOwnerPosFeatures();
   const tabs: { id: Section; label: string }[] = [
     { id: 'general', label: 'Receipt & selling' },
     ...(owner ? [{ id: 'design' as const, label: 'Receipt design' }, { id: 'security' as const, label: 'Security & alerts' }] : []),
     ...(has('scale') ? [{ id: 'scale' as const, label: 'Weighing scale' }] : []),
     ...(has('labelTemplates') ? [{ id: 'labels' as const, label: 'Labels' }] : []),
+    ...(has('apiKeys') ? [{ id: 'api' as const, label: 'API keys & push' }] : []),
     { id: 'rules', label: 'Who may do what' },
   ];
   const section = tabs.some((t) => t.id === chosen) ? chosen : 'general';
@@ -35,6 +37,7 @@ export function PosSettings({ storeId }: { storeId: string }) {
       {section === 'security' && <PosSecurity storeId={storeId} connectors={has('connectors')} />}
       {section === 'scale' && <PosScale storeId={storeId} />}
       {section === 'labels' && <PosLabels storeId={storeId} />}
+      {section === 'api' && <PosApiKeys storeId={storeId} />}
       {section === 'rules' && <PosPermissions storeId={storeId} />}
     </div>
   );

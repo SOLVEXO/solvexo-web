@@ -8,3 +8,5 @@
 | dashboard product create / edit (`api/products`) | Accepts `soldByWeight` | Only `api/pos/catalog-admin` does: the web sets it in a "Point of sale" card on Edit product (owner, after the first save); not on Add product, bulk editor or CSV |
 | `api/discounts` with `pos.kind` `time_window` / `quantity_tier` / `bundle_price` without `onlyPos` | Online checkout ignores till-only kinds by itself | It skips only `onlyPos` ones, so such a discount would apply online at any hour: the web always saves these three kinds as till-only |
 | `GET api/pos/sales/needs-review` (web: `pos-web`) | Paged, with search and filters | All flagged sales in one answer, newest 200, no paging |
+| `GET api/pos/online-orders/:storeId` | Newest first, paged, filter by stage and type for the web | Built for till sync: oldest change first, stage filtered after paging. The web reads up to 10 pages of the period and filters itself |
+| receipt delivery log | A list of receipts sent per sale | `api/pos/receipt-delivery` only returns which channels are on and sends; no read of past deliveries |
