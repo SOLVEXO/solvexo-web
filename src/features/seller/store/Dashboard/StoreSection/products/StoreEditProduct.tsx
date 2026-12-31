@@ -1,5 +1,6 @@
 import { inStoreZone, toStoreInput, fromStoreInput } from '@/utils/storeTimeZone';
 import { MerchandisingCard } from './MerchandisingCard';
+import { PosProductCard } from './PosProductCard';
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useArchiveGuard } from './useArchiveGuard';
 import { changedVariantFields, planRestructure } from './variantSave';
@@ -1091,6 +1092,8 @@ export default function StoreEditProduct() {
               <TemplateKeyPicker storeId={storeId} resourceType="product" value={templateKey} onChange={setTemplateKey} label="Product Page Template" />
             </div>
           </Card>
+
+          <PosProductCard storeId={storeId} productId={productId} />
 
           <MerchandisingCard storeId={storeId} productId={productId} isPhysical />
 

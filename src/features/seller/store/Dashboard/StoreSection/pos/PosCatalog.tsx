@@ -14,13 +14,20 @@ import { ErrorLine } from './posCommon';
 import { useApi } from './posHooks';
 import { errText, fromMinor, moneyMinor, toMinor } from './posFormat';
 
-/** What the till sells beyond the plain price: price books (a different price list for some customers) and modifiers (sizes, extras). */
+/** What the till sells beyond the plain price: price books (a different price list for some customers) and modifiers (sizes, extras). */
+import { PosBarcodes } from './PosBarcodes';
+import { useOwnerPosFeatures } from './posCaps';
 export function PosCatalog({ storeId }: { storeId: string }) {
-  const [section, setSection] = useUrlTab<'books' | 'modifiers'>('books', { param: 'view', allowed: ['books', 'modifiers'] });
+  const [chosen, setSection] = useUrlTab<'books' | 'modifiers' | 'barcodes'>('books', { param: 'view', allowed: ['books', 'modifiers', 'barcodes'] });
+  const { has } = useOwnerPosFeatures();
+  const tabs = [{ id: 'books', label: 'Price books' }, { id: 'modifiers', label: 'Modifiers' }, ...(has('barcodeGenerate') ? [{ id: 'barcodes', label: 'Barcodes' }] : [])];
+  const section = tabs.some((t) => t.id === chosen) ? chosen : 'books';
   return (
     <div className="flex flex-col gap-4">
-      <TabBar dense tabs={[{ id: 'books', label: 'Price books' }, { id: 'modifiers', label: 'Modifiers' }]} active={section} onChange={(id) => setSection(id as 'books' | 'modifiers')} />
-      {section === 'books' ? <PriceBooks storeId={storeId} /> : <Modifiers storeId={storeId} />}
+      <TabBar dense tabs={tabs} active={section} onChange={(id) => setSection(id as 'books' | 'modifiers' | 'barcodes')} />
+      {section === 'books' && <PriceBooks storeId={storeId} />}
+      {section === 'modifiers' && <Modifiers storeId={storeId} />}
+      {section === 'barcodes' && <PosBarcodes storeId={storeId} />}
     </div>
   );
 }
@@ -131,6 +138,7 @@ function BookDialog({ storeId, book, currency, exp, onClose, onDone }: { storeId
           <DateField label="Valid from (optional)" value={from} onChange={(e) => setFrom(e.target.value)} />
           <DateField label="Valid until (optional)" min={from || undefined} value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
+        <p className="m-0 -mt-1 text-[12px] text-slate">Days are counted in the store's time zone. Give a customer this price book from the Customers tab.</p>
         <Input label="Note (optional)" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} />
         <label className="flex items-center gap-2 text-[13px] text-carbon"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> This price book is on</label>
         <div>

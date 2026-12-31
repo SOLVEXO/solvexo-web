@@ -103,6 +103,7 @@ function Profile({ storeId, id, onClose, onChanged }: { storeId: string; id: str
             <Row label="Tax number (NTN)" value={c.ntn} /><Row label="CNIC" value={c.cnic} />
           </div>
           {c.notes && <p className="m-0 text-slate">{c.notes}</p>}
+          {can('pos.settings.manage') && <CustomerPriceBook key={c.priceBookId ?? ''} storeId={storeId} customerId={c.id} current={c.priceBookId ?? null} onSaved={refresh} />}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat label="Store credit" value={data.creditBalanceMinor == null ? '-' : moneyMinor(data.creditBalanceMinor, data.currency, exp)} />
             <Stat label="Points" value={`${data.loyalty.points}${data.loyalty.tier ? ` (${data.loyalty.tier})` : ''}`} />
@@ -136,6 +137,24 @@ function Profile({ storeId, id, onClose, onChanged }: { storeId: string; id: str
       {edit && c && <CustomerForm storeId={storeId} customer={c} onClose={() => setEdit(false)} onDone={() => { toast.success('Customer saved'); refresh(); }} />}
       {adjust && data && <CreditDialog storeId={storeId} id={id} currency={data.currency} exp={exp} onClose={() => setAdjust(false)} onDone={() => { toast.success('Store credit updated'); refresh(); }} />}
     </Modal>
+  );
+}
+
+function CustomerPriceBook({ storeId, customerId, current, onSaved }: { storeId: string; customerId: string; current: string | null; onSaved: () => void }) {
+  const toast = useToast();
+  const { data } = useApi(() => posWeb.priceBooks(storeId), `books:${storeId}`);
+  const [busy, setBusy] = useState(false);
+  if (!data?.books.length) return null;
+  async function assign(id: string) {
+    setBusy(true);
+    try { await posWeb.assignPriceBook(storeId, customerId, id || null); toast.success(id ? 'Price book given to this customer' : 'Price book removed'); onSaved(); }
+    catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
+  }
+  return (
+    <Select label="Price book" value={current ?? ''} disabled={busy} onChange={(e) => void assign(e.target.value)}>
+      <option value="">Normal prices</option>
+      {data.books.map((b) => <option key={b.id} value={b.id}>{b.name}{b.active ? '' : ' (off)'}</option>)}
+    </Select>
   );
 }
 

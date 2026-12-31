@@ -43,7 +43,37 @@ export interface PosFleetData { newestVersion: string | null; devices: PosFleetD
 export interface PosOfflineApproval { _id: string; employeeId?: string; createdAt: string; metadata?: { at?: string; deviceId?: string | null } }
 export interface PosOfflineApprovals { pagination: { page: number; limit: number; total: number; totalPages: number }; approvals: PosOfflineApproval[] }
 
+export interface PosCatalogVariant {
+  id: string; sku: string | null; barcode: string | null; options?: unknown[]; soldByWeight: boolean;
+}
+export interface PosScaleRule { prefix: string; mode: 'weight' | 'price'; itemDigits: number; valueDigits: number; innerCheck: boolean; weightUnitGrams: number; priceDecimals: number }
+export interface PosScaleData { rules: PosScaleRule[]; isDefault: boolean; collisions: { variantId: string; productId: string; sku: string | null; barcode: string }[] }
+export interface PosLabelTemplate {
+  id?: string; name: string; widthMm: number; heightMm: number; barcodeType: 'ean13' | 'code128'; isDefault: boolean;
+  showStoreName: boolean; showVariant: boolean; showPrice: boolean; showSku: boolean; showExpiry: boolean; showLot: boolean;
+}
+export interface PosLabelSize { id?: string; name: string; widthMm: number; heightMm: number; gapMm: number }
+export interface PosLabelData { templates: PosLabelTemplate[]; sizes: PosLabelSize[]; updatedAt: string | null }
+export type PosBarcodeBulk =
+  | { dryRun: true; count: number; willProcess: number; remainingAfter: number }
+  | { dryRun: false; generated: number; skipped: number; remaining: number };
+
 export const posStore = {
+  catalogProduct: (s: string, productId: string) =>
+    unwrap<{ product: { variants: PosCatalogVariant[] }; canEdit: boolean }>(client.get(`/api/pos/catalog-admin/products/${s}/${productId}`)),
+  setSoldByWeight: (s: string, productId: string, variantId: string, soldByWeight: boolean) =>
+    client.patch(`/api/pos/catalog-admin/products/${s}/${productId}/variants/${variantId}`, { soldByWeight }),
+  generateBarcode: (s: string, variantId: string) =>
+    unwrap<{ barcode: string }>(client.post(`/api/pos/catalog-admin/barcodes/${s}/variants/${variantId}/generate`, {})),
+  bulkBarcodes: (s: string, body: { dryRun: boolean; expectedCount?: number }) =>
+    unwrap<PosBarcodeBulk>(client.post(`/api/pos/catalog-admin/barcodes/${s}/bulk-generate`, body, { timeout: 120_000 })),
+
+  scale: (s: string) => unwrap<PosScaleData>(client.get(`/api/pos/store/scale/${s}`)),
+  saveScale: (s: string, rules: PosScaleRule[]) => unwrap<PosScaleData>(client.put(`/api/pos/store/scale/${s}`, { rules })),
+  labels: (s: string) => unwrap<PosLabelData>(client.get(`/api/pos/store/label-templates/${s}`)),
+  saveLabels: (s: string, body: { templates: PosLabelTemplate[]; sizes: PosLabelSize[] }) =>
+    unwrap<PosLabelData>(client.put(`/api/pos/store/label-templates/${s}`, body)),
+
   capabilities: async () => (await unwrap<{ features: string[] }>(client.get('/api/pos/capabilities'))).features,
 
   settings: (s: string) => unwrap<PosStoreSettings>(client.get(`/api/pos/store/settings/${s}`)),
