@@ -1,12 +1,29 @@
 import { useEffect, useState } from 'react';
 import { Button, CopyIconButton, Modal, SkeletonBox } from '@/components/comman/ui';
 import { apiGetReviewOrderLink, reviewWhatsappUrl } from '@/api/services/reviewLink';
+import { apiSendReviewRequest } from '@/api/services/autoReviews';
 
 /** A review link made for ONE order: the review that comes back says "Verified purchase". The seller copies it or sends it on WhatsApp. */
 export function ReviewLinkModal({ storeId, orderId, storeName, onClose }: { storeId: string; orderId: string; storeName: string; onClose: () => void }) {
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
   const [tries, setTries] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState('');
+  const [sendError, setSendError] = useState('');
+
+  async function sendNow() {
+    setSending(true);
+    setSendError('');
+    try {
+      const res = await apiSendReviewRequest(storeId, orderId);
+      setSent(`Sent by ${res.data.channels.join(', ')}.`);
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : 'Could not send it.');
+    } finally {
+      setSending(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -35,11 +52,14 @@ export function ReviewLinkModal({ storeId, orderId, storeName, onClose }: { stor
             <span className="min-w-0 flex-1 break-all font-mono text-[11.5px] text-carbon">{url}</span>
             <CopyIconButton value={url} />
           </div>
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button size="sm" onClick={sendNow} disabled={sending || !!sent}>{sending ? 'Sending…' : 'Send to customer now'}</Button>
             <a href={reviewWhatsappUrl(url, storeName, 'Thank you for your order! How was it? Please tell us here:')} target="_blank" rel="noopener noreferrer" className="no-underline">
               <Button size="sm" variant="secondary">Send on WhatsApp</Button>
             </a>
           </div>
+          {sent && <p role="status" className="m-0 mt-2 text-[12px] text-success">{sent}</p>}
+          {sendError && <p role="alert" className="m-0 mt-2 text-[12px] text-error">{sendError}</p>}
         </>
       )}
     </Modal>

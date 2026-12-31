@@ -14,6 +14,7 @@ import {
   type StoreReviewEntry, type StoreReviewStats, type StoreReviewsQuery,
 } from '@/api/services/rating';
 import { CollectReviewsCard } from './CollectReviewsCard';
+import { AutoReviewsCard } from './AutoReviewsCard';
 import { ReviewsSiteCheck } from './ReviewsSiteCheck';
 
 const AVATAR_PALETTE = ['#FDECEA:#C0392B', '#EAF3FB:#2156A8', '#EAF7EF:#1E7A3C', '#FFF4E5:#B36200', '#E5F4FB:#1A6A8A'];
@@ -356,6 +357,8 @@ export function StoreReviews() {
             </div>
           )}
         </div>
+
+        {canManage && <AutoReviewsCard />}
 
         {/* ── Search and filters ── */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-[10px]">
