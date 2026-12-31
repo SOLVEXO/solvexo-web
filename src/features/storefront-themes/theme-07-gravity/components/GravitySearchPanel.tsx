@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { ts } from '@/utils/tStatic';
 import { handleOf } from '@/utils/activeStoreText';
 import { apiGetPublicStoreProducts, type PublicStoreProduct } from '@/api/services/store';
 import { useStorefront, type ResolvedStorefrontNavItem } from '@/features/storefront/StorefrontContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
+import { usePublicCollections } from '../../core/hooks/usePublicLists';
 import { displayMoney } from '../../core/money';
 import { GravityDrawer } from '../ui/GravityDrawer';
 import { gravityCfg } from '../gravitySettings';
 
-/** The search drawer: one rounded field, quick links from the menu, and live results after 300ms of typing. */
+/** The search drawer: one rounded field, quick keywords, and live collections and products after 300ms of typing. */
 export function GravitySearchPanel({ open, onClose, suggestions }: { open: boolean; onClose: () => void; suggestions: ResolvedStorefrontNavItem[] }) {
   const { store } = useStorefront();
   const { convert, canConvert, currency } = useCurrencyPreference();
@@ -19,11 +20,12 @@ export function GravitySearchPanel({ open, onClose, suggestions }: { open: boole
   const [results, setResults] = useState<PublicStoreProduct[] | null>(null);
   const [busy, setBusy] = useState(false);
   const seq = useRef(0);
+  const collections = usePublicCollections(store.storeId);
   const [popular, setPopular] = useState<PublicStoreProduct[]>([]);
   useEffect(() => {
     if (!open || !gravityCfg.search.productsShow || popular.length > 0) return;
     let off = false;
-    apiGetPublicStoreProducts(store.storeId, { sort: 'best_selling', limit: 4 })
+    apiGetPublicStoreProducts(store.storeId, { sort: 'best_selling', limit: 3 })
       .then(r => { if (!off) setPopular(r.data?.products ?? []); })
       .catch(() => { /* suggestions are optional */ });
     return () => { off = true; };
@@ -65,49 +67,60 @@ export function GravitySearchPanel({ open, onClose, suggestions }: { open: boole
               {typeof p.compareAtPrice === 'number' && p.compareAtPrice > p.defaultVariantPrice && <s>{money(p.compareAtPrice, p)}</s>}
             </span>
           )}
-          <span className="gx-search-view">{ts('pg.view_product', 'View product')}</span>
+          {results === null && <span className="gx-search-view">{ts('pg.view_product', 'View product')}</span>}
         </span>
       </Link>
     </li>
   );
+  // With no keywords typed by the seller, offer the store's collections (menu pages such as FAQs are not searches).
+  const keywords = gravityCfg.search.keywords.length > 0
+    ? gravityCfg.search.keywords.map(k => ({ key: k, label: k, to: `/search?q=${encodeURIComponent(k)}` }))
+    : collections.length > 0
+      ? collections.slice(0, 6).map(c => ({ key: c._id, label: c.name, to: `/collections/${handleOf(c)}` }))
+      : suggestions.filter(s => s.link.to?.startsWith('/collections/') || s.link.to?.startsWith('/category/')).slice(0, 6).map(s => ({ key: s.id, label: s.label, to: String(s.link.to) }));
+  const term = query.trim().toLowerCase();
+  const matching = term.length < 2 ? [] : collections.filter(c => c.name.toLowerCase().includes(term)).slice(0, 4);
   return (
     <GravityDrawer open={open} onClose={onClose} title={ts('nav.search', 'Search')}>
       <form onSubmit={submit} role="search" className="gx-search-form">
-        <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={ts('gv.searchPlaceholder', 'Search for products')} aria-label={ts('nav.search', 'Search')} autoComplete="off" />
-        <button type="submit" aria-label={ts('nav.search', 'Search')}><Search size={20} aria-hidden /></button>
+        <span className="gx-search-field">
+          <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={ts('gv.searchPlaceholder', 'Search for products')} aria-label={ts('nav.search', 'Search')} autoComplete="off" />
+          {query && <button type="button" className="gx-search-clear" onClick={() => setQuery('')} aria-label={ts('cart.clear', 'Clear')}><X size={18} aria-hidden /></button>}
+        </span>
+        <button type="submit" aria-label={ts('nav.search', 'Search')}><Search size={18} aria-hidden /></button>
       </form>
 
-      {results === null && gravityCfg.search.keywordsShow && (gravityCfg.search.keywords.length > 0 || suggestions.length > 0) && (
+      {results === null && !busy && gravityCfg.search.keywordsShow && keywords.length > 0 && (
         <>
-        <p className="gx-search-h">{gravityCfg.search.keywordsHeading}</p>
-        <div className="gx-search-chips">
-          {gravityCfg.search.keywords.length > 0 && gravityCfg.search.keywords.map(k => <Link key={k} to={`/search?q=${encodeURIComponent(k)}`} onClick={onClose}>{k}</Link>)}
-          {gravityCfg.search.keywords.length === 0 && suggestions.slice(0, 8).map(s => (s.link.to
-            ? <Link key={s.id} to={s.link.to} onClick={onClose}>{s.label}</Link>
-            : <a key={s.id} href={s.link.href}>{s.label}</a>))}
-        </div>
+          <p className="gx-search-h">{gravityCfg.search.keywordsHeading}</p>
+          <div className="gx-search-chips">
+            {keywords.map(k => <Link key={k.key} to={k.to} onClick={onClose}>{k.label}</Link>)}
+          </div>
         </>
       )}
 
-      {results === null && gravityCfg.search.productsShow && popular.length > 0 && (
+      {results === null && !busy && gravityCfg.search.productsShow && popular.length > 0 && (
         <>
-          <p className="gx-search-h">{gravityCfg.search.productsHeading}</p>
-          <ul className="gx-search-res">
-            {popular.map(row)}
+          <p className="gx-search-h is-small">{gravityCfg.search.productsHeading}</p>
+          <ul className="gx-search-res">{popular.map(row)}</ul>
+        </>
+      )}
+
+      {matching.length > 0 && (
+        <>
+          <p className="gx-search-h is-first">{ts('gv.collections', 'Collections')}</p>
+          <ul className="gx-search-links">
+            {matching.map(c => <li key={c._id}><Link to={`/collections/${handleOf(c)}`} onClick={onClose}>{c.name}</Link></li>)}
           </ul>
         </>
       )}
 
-      {busy && <p style={{ marginTop: 18, color: '#6b6b6b', fontSize: 14 }}>{ts('common.loading', 'Loading')}…</p>}
-      {!busy && results && results.length === 0 && <p style={{ marginTop: 18, fontSize: 14 }}>{ts('gv.noResults', 'No results found.')}</p>}
+      {busy && <div className="gx-search-skel" role="status" aria-label={ts('common.loading', 'Loading')}><i /><i /><i /></div>}
+      {!busy && results && results.length === 0 && matching.length === 0 && <p style={{ marginTop: 20, fontSize: 14 }}>{ts('gv.noResults', 'No results found.')}</p>}
       {!busy && results && results.length > 0 && (
         <>
-          <ul className="gx-search-res">
-            {results.map(row)}
-          </ul>
-          <Link to={`/search?q=${encodeURIComponent(query.trim())}`} onClick={onClose} className="gx-search-all" style={{ display: 'inline-block', marginTop: 22, fontSize: 14, color: '#252525', textDecoration: 'underline', textUnderlineOffset: 4 }}>
-            {ts('gv.viewAllResults', 'View all results')}
-          </Link>
+          <p className="gx-search-h is-first">{ts('gv.products', 'Products')}</p>
+          <ul className="gx-search-res is-live">{results.map(row)}</ul>
         </>
       )}
     </GravityDrawer>
