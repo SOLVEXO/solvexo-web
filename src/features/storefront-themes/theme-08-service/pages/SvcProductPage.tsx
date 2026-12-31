@@ -71,6 +71,7 @@ import { SvcBox, SvcBreadcrumbs, SvcButton, SvcError, SvcSkeleton, SvcStars } fr
 import { svcTheme as t } from '../theme.config';
 import { baseTheme as b } from '../theme.base';
 import { imageAlt } from '../../core/product/imageAlt';
+import { PerKg } from '../../core/product/PerKg';
 
 /** `/product/:slug`: buy panel on the left, gallery on the right, a sticky price/add-to-cart bar, then the seller's template sections and reviews. */
 export function SvcProductPage() {
@@ -230,7 +231,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
     product_price: () => wholesale.locked ? null : (
       <>
         <div className="flex flex-wrap items-baseline gap-3">
-          <span className="text-[30px] font-extrabold" style={{ fontFamily: t.fonts.display, color: sale.onSale ? t.colors.danger : t.colors.price }}>{show(variant.price)}</span>
+          <span className="text-[30px] font-extrabold" style={{ fontFamily: t.fonts.display, color: sale.onSale ? t.colors.danger : t.colors.price }}>{show(variant.price)}</span><PerKg variant={variant} />
           {sale.onSale && <><s className="text-lg" style={{ color: t.colors.inkMuted }}>{show(sale.compareAmount, true)}</s><span className="text-xs font-semibold" style={{ color: t.colors.danger }}>{ts('product.savePercent', 'Save {{percent}}%', { percent: sale.percentOff })}</span></>}
         </div>
         {product.shortDescription?.trim() && <p className="m-0 mt-3 text-sm leading-relaxed" style={{ color: t.colors.inkMuted }}>{product.shortDescription}</p>}

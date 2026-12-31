@@ -1003,7 +1003,8 @@
     "viewOrder": "注文を表示",
     "wasPickedUp": "ご注文は受け取り済みです。",
     "willNotify": "ご注文が受け取り可能になりましたらお知らせします。",
-    "yourNote": "お客様のメモ"
+    "yourNote": "お客様のメモ",
+    "pickupCode": "ご注文の受け取り時にこのコードを提示してください"
   },
   "otp": {
     "codeAria": "{{count}}桁の認証コード",
@@ -1794,7 +1795,8 @@
     "video": "商品動画",
     "yes": "はい",
     "zoom": "画像を拡大",
-    "zoomImage": "画像を拡大"
+    "zoomImage": "画像を拡大",
+    "perKg": "1kgあたり"
   },
   "returns": {
     "approved": "返品が承認されました",

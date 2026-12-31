@@ -65,6 +65,7 @@ import { SubscribeBox } from '../../core/subscriptions/SubscribeBox';
 import { BundleIncludes } from '../../core/merchandising/BundleIncludes';
 import { productPreorderNote } from '../../core/merchandising/purchaseNotes';
 import { useWholesaleGate, useWholesalePrice } from '../../core/b2b/useWholesale';
+import { PerKg } from '../../core/product/PerKg';
 
 /** `/product/:slug`. Gallery card on the left; title, price, a technical-characteristics table (reference, every option as pills) and the buy row on the right; related products below. */
 export function GravityProductPage() {
@@ -228,6 +229,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
             {!wholesale.locked && (
               <div className="gxp-price">
                 <b>{show(variant.price)}</b>
+                <PerKg variant={variant} />
                 {sale.onSale && <s>{show(sale.compareAmount, true)}</s>}
                 {sale.onSale && sale.percentOff > 0 && <span className="gxp-off">{sale.percentOff}% {ts('gv.off', 'OFF')}</span>}
               </div>

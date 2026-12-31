@@ -65,6 +65,7 @@ import { ReviewEditDialog } from './account/ReviewEditDialog';
 import { ledupReviewSkin } from '../sections/reviewSkin';
 import { LedupSectionRenderer } from '../sections';
 import { splitProductTemplateSections } from '../../productPageLayout';
+import { PerKg } from '../../core/product/PerKg';
 
 /** `/product/:slug`. Gallery card on the left; title, price, a technical-characteristics table (reference, every option as pills) and the buy row on the right; related products below. */
 export function LedupProductPage() {
@@ -229,6 +230,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
 <>
             <div className="mt-6 flex flex-wrap items-baseline gap-3">
               {!wholesale.locked && <span className="text-2xl font-bold" style={{ color: sale.onSale ? t.colors.danger : t.colors.price }}>{show(variant.price)}</span>}
+              {!wholesale.locked && <PerKg variant={variant} />}
               {!wholesale.locked && sale.onSale && <s className="text-base text-stone-400">{show(sale.compareAmount, true)}</s>}
             </div>
 </>

@@ -1008,7 +1008,8 @@
     "viewOrder": "Visa order",
     "wasPickedUp": "Din beställning har hämtats.",
     "willNotify": "Vi meddelar dig när din beställning är redo för avhämtning.",
-    "yourNote": "Din anteckning"
+    "yourNote": "Din anteckning",
+    "pickupCode": "Visa den här koden när du hämtar din beställning"
   },
   "otp": {
     "codeAria": "Verifieringskod på {{count}} siffror",
@@ -1806,7 +1807,8 @@
     "video": "Produktvideo",
     "yes": "Ja",
     "zoom": "Zooma bild",
-    "zoomImage": "Förstora bilden"
+    "zoomImage": "Förstora bilden",
+    "perKg": "per kg"
   },
   "returns": {
     "approved": "Retur godkänd",

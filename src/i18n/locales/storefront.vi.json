@@ -1003,7 +1003,8 @@
     "viewOrder": "Xem đơn hàng",
     "wasPickedUp": "Đơn hàng của bạn đã được nhận.",
     "willNotify": "Chúng tôi sẽ báo cho bạn khi đơn hàng sẵn sàng để nhận.",
-    "yourNote": "Ghi chú của bạn"
+    "yourNote": "Ghi chú của bạn",
+    "pickupCode": "Xuất trình mã này khi nhận đơn hàng"
   },
   "otp": {
     "codeAria": "Mã xác minh {{count}} chữ số",
@@ -1794,7 +1795,8 @@
     "video": "Video sản phẩm",
     "yes": "Có",
     "zoom": "Phóng to hình ảnh",
-    "zoomImage": "Phóng to hình ảnh"
+    "zoomImage": "Phóng to hình ảnh",
+    "perKg": "mỗi kg"
   },
   "returns": {
     "approved": "Đã duyệt trả hàng",

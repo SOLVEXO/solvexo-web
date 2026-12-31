@@ -1003,7 +1003,8 @@
     "viewOrder": "查看订单",
     "wasPickedUp": "您的订单已取货。",
     "willNotify": "订单可自提时，我们会通知您。",
-    "yourNote": "您的备注"
+    "yourNote": "您的备注",
+    "pickupCode": "取货时请出示此码"
   },
   "otp": {
     "codeAria": "{{count}} 位验证码",
@@ -1794,7 +1795,8 @@
     "video": "商品视频",
     "yes": "是",
     "zoom": "放大图片",
-    "zoomImage": "放大图片"
+    "zoomImage": "放大图片",
+    "perKg": "每公斤"
   },
   "returns": {
     "approved": "退货已批准",

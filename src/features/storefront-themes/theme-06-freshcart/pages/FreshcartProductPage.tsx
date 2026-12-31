@@ -58,6 +58,7 @@ import { SizeChartButton } from '../../core/product/SizeChart';
 import { hasSizeChart } from '../../core/product/sizeChartUtil';
 import { FreshcartBuyNow, FreshcartCollapsibleTab, FreshcartPickup, FreshcartShare, FreshcartSizeChart, FreshcartSku, FreshcartSpecs, FreshcartTextBlock, FreshcartWishlist } from '../components/product/FreshcartProductExtras';
 import { FreshcartProductTabs } from '../components/FreshcartProductTabs';
+import { PerKg } from '../../core/product/PerKg';
 
 /** `/product/:slug`. Theme-1 FreshCart ProductDetails: image (col-4) + title, description, green category, price + rating and a green Add to cart button (col-8); related products below. */
 export function FreshcartProductPage() {
@@ -276,6 +277,7 @@ function Inner({ slug, embedded = false, draftMain }: { slug: string; embedded?:
           <div className="mt-3 flex items-center justify-between">
             <h5 className="m-0">
               {!wholesale.locked && <span className={`me-2 ${sale.onSale ? 'text-red-600' : 'text-gray-900'}`}>{show(variant!.price)}</span>}
+              {!wholesale.locked && <span className="me-2"><PerKg variant={variant} /></span>}
               {!wholesale.locked && sale.onSale && <s className="text-gray-500">{show(sale.compareAmount, true)}</s>}
             </h5>
             {detail!.product.averageRating != null && detail!.product.averageRating > 0 && (

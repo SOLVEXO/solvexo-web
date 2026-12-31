@@ -1003,7 +1003,8 @@
     "viewOrder": "Lihat pesanan",
     "wasPickedUp": "Pesanan Anda sudah diambil.",
     "willNotify": "Kami akan memberi tahu Anda saat pesanan siap diambil.",
-    "yourNote": "Catatan Anda"
+    "yourNote": "Catatan Anda",
+    "pickupCode": "Tunjukkan kode ini saat mengambil pesanan Anda"
   },
   "otp": {
     "codeAria": "Kode verifikasi {{count}} digit",
@@ -1794,7 +1795,8 @@
     "video": "Video produk",
     "yes": "Ya",
     "zoom": "Perbesar gambar",
-    "zoomImage": "Perbesar gambar"
+    "zoomImage": "Perbesar gambar",
+    "perKg": "per kg"
   },
   "returns": {
     "approved": "Pengembalian disetujui",

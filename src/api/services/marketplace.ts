@@ -5,6 +5,8 @@ import type { VariantOption, SizeChart } from './product';
 export type { VariantOption };
 
 export interface ProductVariant {
+  /** Price is per kilogram. */
+  soldByWeight?: boolean;
   /** Key-stock digital product with no unsold key left (set by the public product endpoint). */
   keysSoldOut?:   boolean;
   _id:            string;

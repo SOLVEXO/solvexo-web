@@ -1003,7 +1003,8 @@
     "viewOrder": "주문 보기",
     "wasPickedUp": "주문하신 상품이 수령되었습니다.",
     "willNotify": "주문하신 상품을 수령하실 수 있게 되면 알려 드리겠습니다.",
-    "yourNote": "내 메모"
+    "yourNote": "내 메모",
+    "pickupCode": "주문을 수령할 때 이 코드를 보여 주세요"
   },
   "otp": {
     "codeAria": "{{count}}자리 인증 코드",
@@ -1794,7 +1795,8 @@
     "video": "상품 동영상",
     "yes": "예",
     "zoom": "이미지 확대",
-    "zoomImage": "이미지 확대"
+    "zoomImage": "이미지 확대",
+    "perKg": "kg당"
   },
   "returns": {
     "approved": "반품 승인됨",

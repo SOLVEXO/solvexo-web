@@ -1008,7 +1008,8 @@
     "viewOrder": "Siparişi görüntüle",
     "wasPickedUp": "Siparişiniz teslim alındı.",
     "willNotify": "Siparişiniz teslim almaya hazır olduğunda size haber vereceğiz.",
-    "yourNote": "Notunuz"
+    "yourNote": "Notunuz",
+    "pickupCode": "Siparişinizi teslim alırken bu kodu gösterin"
   },
   "otp": {
     "codeAria": "{{count}} haneli doğrulama kodu",
@@ -1806,7 +1807,8 @@
     "video": "Ürün videosu",
     "yes": "Evet",
     "zoom": "Görseli yakınlaştır",
-    "zoomImage": "Görseli büyüt"
+    "zoomImage": "Görseli büyüt",
+    "perKg": "kg başına"
   },
   "returns": {
     "approved": "İade onaylandı",

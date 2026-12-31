@@ -7,6 +7,7 @@ import { ts, tt } from '@/utils/tStatic';
 import { collectShipments, formatOrderDate, isPickupOrder, pickupInfo, safeTrackingUrl } from '../../../orderUi';
 import { techTheme as t } from '../../theme.config';
 import { Card } from '../../ui/techForm';
+import { PickupQr } from '../../../core/orders/PickupQr';
 
 const muted = { color: t.colors.inkMuted } as const;
 
@@ -64,6 +65,7 @@ export function OrderPickupLocation({ order }: { order: OrderDetail }) {
       <p className="m-0 mt-3 text-sm font-semibold">
         {pickedUp ? tr('orders.wasPickedUp', 'Your order was picked up.') : ready ? tr('orders.readyPickup', 'Your order is ready for pickup.') : tr('orders.willNotify', 'We will let you know when your order is ready for pickup.')}
       </p>
+      <PickupQr order={order} />
     </Card>
   );
 }

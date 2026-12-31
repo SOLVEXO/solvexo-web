@@ -70,6 +70,7 @@ import { FashionNotFoundPage } from './FashionNotFoundPage';
 import { ErrorBlock, PageSkeleton } from './pageParts';
 import { useLoad, useTemplateSections } from '../../core/pageHooks';
 import { imageAlt } from '../../core/product/imageAlt';
+import { PerKg } from '../../core/product/PerKg';
 
 const stars = (n: number, size = 15) => (
   <span className="inline-flex" aria-hidden>{Array.from({ length: 5 }).map((_, i) => <Star key={i} size={size} fill={i < Math.round(n) ? t.colors.star : 'none'} stroke="#FB923C" />)}</span>
@@ -254,7 +255,7 @@ function ProductPageInner({ slug, embedded = false, draftMain }: { slug: string;
     product_price: () => wholesale.locked ? null : (
       <>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-[28px] font-semibold" style={{ color: onSale ? t.colors.danger : t.colors.price }}>{show(variant.price)}</span>
+        <span className="text-[28px] font-semibold" style={{ color: onSale ? t.colors.danger : t.colors.price }}>{show(variant.price)}</span><PerKg variant={variant} />
         {onSale && <><span className="text-xl line-through opacity-50">{show(sale.compareAmount, true)}</span><span className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ background: `color-mix(in srgb, ${t.colors.danger} 12%, transparent)`, color: t.colors.danger }}>{tr('product.savePercent', 'Save {{percent}}%', { percent: percentOff })}</span></>}
       </div>
       {product.shortDescription?.trim() && <p className="m-0 mt-3 text-[15px] leading-[1.7]" style={{ color: t.colors.inkMuted }}>{product.shortDescription}</p>}

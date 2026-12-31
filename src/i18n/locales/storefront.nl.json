@@ -1008,7 +1008,8 @@
     "viewOrder": "Bestelling bekijken",
     "wasPickedUp": "Je bestelling is opgehaald.",
     "willNotify": "We laten het je weten wanneer je bestelling klaar is om op te halen.",
-    "yourNote": "Jouw opmerking"
+    "yourNote": "Jouw opmerking",
+    "pickupCode": "Toon deze code wanneer u uw bestelling ophaalt"
   },
   "otp": {
     "codeAria": "Verificatiecode van {{count}} cijfers",
@@ -1806,7 +1807,8 @@
     "video": "Productvideo",
     "yes": "Ja",
     "zoom": "Afbeelding inzoomen",
-    "zoomImage": "Afbeelding vergroten"
+    "zoomImage": "Afbeelding vergroten",
+    "perKg": "per kg"
   },
   "returns": {
     "approved": "Retour goedgekeurd",

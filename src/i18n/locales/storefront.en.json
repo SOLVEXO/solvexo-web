@@ -1040,7 +1040,8 @@
     "viewOrder": "View order",
     "wasPickedUp": "Your order was picked up.",
     "willNotify": "We will let you know when your order is ready for pickup.",
-    "yourNote": "Your note"
+    "yourNote": "Your note",
+    "pickupCode": "Show this code when you collect your order"
   },
   "otp": {
     "codeAria": "{{count}}-digit verification code",
@@ -1846,7 +1847,8 @@
     "video": "Product video",
     "yes": "Yes",
     "zoom": "Zoom image",
-    "zoomImage": "Zoom image"
+    "zoomImage": "Zoom image",
+    "perKg": "per kg"
   },
   "returns": {
     "approved": "Return approved",

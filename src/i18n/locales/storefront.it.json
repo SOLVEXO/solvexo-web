@@ -1013,7 +1013,8 @@
     "viewOrder": "Visualizza ordine",
     "wasPickedUp": "Il tuo ordine è stato ritirato.",
     "willNotify": "Ti avviseremo quando il tuo ordine sarà pronto per il ritiro.",
-    "yourNote": "La tua nota"
+    "yourNote": "La tua nota",
+    "pickupCode": "Mostra questo codice quando ritiri il tuo ordine"
   },
   "otp": {
     "codeAria": "Codice di verifica a {{count}} cifre",
@@ -1818,7 +1819,8 @@
     "video": "Video del prodotto",
     "yes": "Sì",
     "zoom": "Ingrandisci immagine",
-    "zoomImage": "Ingrandisci l'immagine"
+    "zoomImage": "Ingrandisci l'immagine",
+    "perKg": "al kg"
   },
   "returns": {
     "approved": "Reso approvato",

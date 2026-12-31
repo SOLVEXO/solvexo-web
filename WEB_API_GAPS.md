@@ -13,3 +13,6 @@
 | POS release notes 1.0.5 | The text of the 1.0.5 notes to pre-fill | Not in the repo; the screen starts empty, the developer or owner types it |
 | Platform POS overview (super admin) | Stores using POS, devices, sales totals across stores | No admin endpoint; no screen built |
 | Admin KYB audit trail | `GET api/admin/kyb/submissions/:storeId/audit` | Not shown; the review dialog shows the application history only |
+| Weighed product unit online | Which unit the price is for, and buying decimal quantities (0.750 kg) | Variant has only a `soldByWeight` flag (shown as "per kg"); the cart accepts whole numbers only |
+| Pickup QR in order e-mails | E-mail shows the `SVXO:<order>` code | Sent by the backend; only the order page shows the code |
+| Till gift cards online | A card sold at the till can be spent at checkout | Same collection on the backend; not tested with real data |
