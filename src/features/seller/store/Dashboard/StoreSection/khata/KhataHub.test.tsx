@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,7 +19,7 @@ afterEach(cleanup);
 
 describe('KhataHub', () => {
   it('lists customers with what they owe and the total', async () => {
-    render(<KhataHub />);
+    render(<KhataHub />, { wrapper: MemoryRouter });
     expect((await screen.findAllByText('Ali Traders')).length).toBeGreaterThan(0);
     expect(screen.getByText(/owe you/)).toBeTruthy();
     expect(get.mock.calls[0][0]).toContain('/api/khata/s1/accounts');
@@ -26,20 +27,20 @@ describe('KhataHub', () => {
 
   it('hides Add customer from people who cannot manage', async () => {
     allowManage = false;
-    render(<KhataHub />);
+    render(<KhataHub />, { wrapper: MemoryRouter });
     await screen.findAllByText('Ali Traders');
     expect(screen.queryByRole('button', { name: 'Add customer' })).toBeNull();
   });
 
   it('shows a retry when loading fails', async () => {
     get.mockRejectedValue(new Error('down'));
-    render(<KhataHub />);
+    render(<KhataHub />, { wrapper: MemoryRouter });
     expect(await screen.findByRole('button', { name: /retry/i })).toBeTruthy();
   });
 
   it('adding a customer posts only the typed fields', async () => {
     post.mockResolvedValue({});
-    render(<KhataHub />);
+    render(<KhataHub />, { wrapper: MemoryRouter });
     await screen.findAllByText('Ali Traders');
     fireEvent.click(screen.getByRole('button', { name: 'Add customer' }));
     fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Zara' } });

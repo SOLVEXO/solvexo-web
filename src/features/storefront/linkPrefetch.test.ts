@@ -29,7 +29,7 @@ describe('startLinkPrefetch', () => {
     hover(a);
     expect(getProduct).not.toHaveBeenCalled(); // not yet: a fly-by does nothing
     vi.advanceTimersByTime(100);
-    expect(getProduct).toHaveBeenCalledWith('blue-shirt');
+    expect(getProduct).toHaveBeenCalledWith('blue-shirt', 'S1');
     expect(preload).toHaveBeenCalledWith('theme-04-tech', '/product/blue-shirt');
     hover(a); vi.advanceTimersByTime(100);
     expect(getProduct).toHaveBeenCalledTimes(1);
@@ -53,7 +53,7 @@ describe('startLinkPrefetch', () => {
     const inner = document.createElement('span');
     a.appendChild(inner);
     touch(inner);
-    expect(getProduct).toHaveBeenCalledWith('lal-qameez');
+    expect(getProduct).toHaveBeenCalledWith('lal-qameez', 'S1');
   });
 
   it('ignores other sites, new-tab links, downloads and pages with nothing public to warm', () => {

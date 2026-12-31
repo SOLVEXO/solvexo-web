@@ -29,7 +29,9 @@ describe('extra services picker', () => {
   it('is hidden for a card service, a package booking, a group booking or when sign-in is needed', () => {
     for (const [s, over] of [[svc('c', 'Card thing', 'online'), {}], [svc('a', 'Haircut'), { usePkg: 'p1' }], [svc('a', 'Haircut'), { party: 2 }], [svc('a', 'Haircut'), { mustSignIn: () => true }]] as [PublicBookableService, Partial<BookingFlow>][]) {
       const { container, unmount } = render(<ExtraServicesPicker flow={flowOf(over)} s={s} />);
-      expect(container.innerHTML).toBe('');
+      // The "Need a custom price?" box stays for every service; only the extra services are hidden.
+      expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+      expect(screen.queryByText('Facial')).toBeNull();
       unmount();
     }
   });

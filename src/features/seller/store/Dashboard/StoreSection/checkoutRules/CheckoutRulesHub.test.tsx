@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { dropdown, chooseValue, optionsOf } from '@/components/comman/ui/dropdownTesting';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -31,7 +32,7 @@ afterEach(cleanup);
 describe('CheckoutRulesHub', () => {
   it('lists rules in plain words and switches one off', async () => {
     patch.mockResolvedValue({});
-    render(<CheckoutRulesHub />);
+    render(<CheckoutRulesHub />, { wrapper: MemoryRouter });
     expect(await screen.findByText('No COD big orders')).toBeTruthy();
     expect(screen.getByText(/Hide: cash_on_delivery/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Turn off' }));
@@ -40,7 +41,7 @@ describe('CheckoutRulesHub', () => {
 
   it('view-only people get no New rule / Edit / Delete', async () => {
     allowManage = false;
-    render(<CheckoutRulesHub />);
+    render(<CheckoutRulesHub />, { wrapper: MemoryRouter });
     await screen.findByText('No COD big orders');
     expect(screen.queryByRole('button', { name: /new rule/i })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
@@ -49,7 +50,7 @@ describe('CheckoutRulesHub', () => {
 
   it('building an order-limit rule posts typed numbers and the customer message', async () => {
     post.mockResolvedValue({});
-    render(<CheckoutRulesHub />);
+    render(<CheckoutRulesHub />, { wrapper: MemoryRouter });
     await screen.findByText('No COD big orders');
     fireEvent.click(screen.getByRole('button', { name: /new rule/i }));
     fireEvent.change(await screen.findByLabelText('Rule name'), { target: { value: 'Max 5' } });
@@ -65,7 +66,7 @@ describe('CheckoutRulesHub', () => {
   });
 
   it('a discount rule cannot pick address fields (the address is not known yet)', async () => {
-    render(<CheckoutRulesHub />);
+    render(<CheckoutRulesHub />, { wrapper: MemoryRouter });
     await screen.findByText('No COD big orders');
     fireEvent.click(screen.getByRole('button', { name: /new rule/i }));
     const what = await screen.findByLabelText('What it does');
@@ -78,7 +79,7 @@ describe('CheckoutRulesHub', () => {
 
   it('shows a retry when loading fails', async () => {
     get.mockRejectedValue(new Error('down'));
-    render(<CheckoutRulesHub />);
+    render(<CheckoutRulesHub />, { wrapper: MemoryRouter });
     expect(await screen.findByRole('button', { name: /retry/i })).toBeTruthy();
   });
 });

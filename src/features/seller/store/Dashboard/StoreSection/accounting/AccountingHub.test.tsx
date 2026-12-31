@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { dropdown, chooseValue } from '@/components/comman/ui/dropdownTesting';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,7 +44,7 @@ describe('accounting utils', () => {
 describe('AccountingHub', () => {
   it('without accounting.view shows no access and loads nothing', () => {
     perms = {};
-    render(<AccountingHub />);
+    render(<AccountingHub />, { wrapper: MemoryRouter });
     expect(screen.getByText('No access')).toBeTruthy();
     expect(get).not.toHaveBeenCalled();
   });
@@ -54,7 +55,7 @@ describe('AccountingHub', () => {
     vi.setSystemTime(new Date('2026-11-15T12:00:00'));
     route({ '/settings': { enabled: false, settings: null, currency: 'PKR', exponent: 2 } });
     post.mockResolvedValue({});
-    render(<AccountingHub />);
+    render(<AccountingHub />, { wrapper: MemoryRouter });
     fireEvent.change(await screen.findByLabelText('Books start on'), { target: { value: '2026-11-01' } });
     fireEvent.click(screen.getByRole('button', { name: 'Turn on accounting' }));
     await vi.waitFor(() => expect(post).toHaveBeenCalledWith('/api/accounting/s1/setup', { goLiveDate: '2026-11-01' }));
@@ -64,14 +65,14 @@ describe('AccountingHub', () => {
   it('staff who can only view are told to ask the owner instead of seeing the switch', async () => {
     perms = { 'accounting.view': true };
     route({ '/settings': { enabled: false, settings: null, currency: 'PKR', exponent: 2 } });
-    render(<AccountingHub />);
+    render(<AccountingHub />, { wrapper: MemoryRouter });
     expect(await screen.findByText(/Ask the store owner/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Turn on accounting' })).toBeNull();
   });
 
   it('the overview shows balances and what was left out of the books', async () => {
     route({ '/settings': settingsOn, '/accounts': accounts });
-    render(<AccountingHub />);
+    render(<AccountingHub />, { wrapper: MemoryRouter });
     expect(await screen.findByText('Profit since go-live')).toBeTruthy();
     expect((await screen.findAllByText(fmt(1180000, 2))).length).toBeGreaterThan(0);
     expect(screen.getByText(/3 record\(s\) in another currency/)).toBeTruthy();
@@ -81,7 +82,7 @@ describe('AccountingHub', () => {
   it('opening balances send each amount on its normal side, in minor units', async () => {
     route({ '/settings': settingsOn, '/accounts': accounts });
     put.mockResolvedValue({});
-    render(<AccountingHub />);
+    render(<AccountingHub />, { wrapper: MemoryRouter });
     fireEvent.click(await screen.findByRole('button', { name: 'Enter opening balances' }));
     fireEvent.change(screen.getByLabelText('1000 · Cash in hand'), { target: { value: '500' } });
     fireEvent.change(screen.getByLabelText('2000 · Trade payables'), { target: { value: '200' } });
@@ -96,7 +97,7 @@ describe('AccountingHub', () => {
   it('a manual entry can be posted only when debits equal credits', async () => {
     route({ '/settings': settingsOn, '/accounts': accounts, '/journal?': { items: [], total: 0 } });
     post.mockResolvedValue({});
-    render(<AccountingHub />);
+    render(<AccountingHub />, { wrapper: MemoryRouter });
     fireEvent.click(await screen.findByRole('button', { name: 'Journal' }));
     fireEvent.click(await screen.findByRole('button', { name: 'New journal entry' }));
     const dialog = screen.getByRole('dialog');
@@ -116,7 +117,7 @@ describe('AccountingHub', () => {
 
   it('the trial balance lists accounts with a balance on their side', async () => {
     route({ '/settings': settingsOn, '/accounts': accounts, '/trial-balance': { rows: accounts, totals: { debitMinor: 1180000, creditMinor: 1180000, balanced: true } } });
-    render(<AccountingHub />);
+    render(<AccountingHub />, { wrapper: MemoryRouter });
     fireEvent.click(await screen.findByRole('button', { name: 'Trial balance' }));
     expect(await screen.findByText('Debits equal credits')).toBeTruthy();
     expect(screen.getAllByText('Sales: POS').length).toBeGreaterThan(0);

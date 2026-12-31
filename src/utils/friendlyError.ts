@@ -1,5 +1,5 @@
 // Programmer and transport wording that means nothing to a person. Messages the server wrote for people pass through.
-const NETWORK = /network error|timeout of \d+ ?ms|econn|failed to fetch|dynamically imported module/i;
+const NETWORK = /network error|timeout of \d+ ?ms|\beconn|failed to fetch|dynamically imported module/i;
 const TECHNICAL = /cannot read propert|cannot destructure|is not a function|is not defined|is not iterable|\b(type|reference|syntax|range)error\b|^internal server error|request failed with status code|cast to objectid|e11000|unexpected token|\bat .+:\d+:\d+/i;
 
 export const GENERIC_LOAD_ERROR = 'Something didn’t work. Please try again.';

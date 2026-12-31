@@ -15,6 +15,7 @@ const perm = vi.hoisted(() => ({ granted: new Set(['sales.manage', 'finance.payo
 vi.mock('@/hooks/auth/useCan', () => ({ can: (p: string | string[]) => (Array.isArray(p) ? p : [p]).some(x => perm.granted.has(x)) }));
 vi.mock('@/components/comman/ui/AdminPageHeader', () => ({ AdminPageHeader: ({ title }: { title: string }) => <h1>{title}</h1> }));
 
+vi.mock('@/api/services/partnerProgramme', async (orig) => ({ ...(await orig<object>()), apiMyOnboarding: async () => ({ data: null }) }));
 import { PartnersTab } from './PartnersTab';
 import { MyEarnings } from './MyEarnings';
 

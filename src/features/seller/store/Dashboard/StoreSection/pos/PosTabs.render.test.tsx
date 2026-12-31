@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -57,7 +58,7 @@ import { PosCustomers } from './PosCustomers';
 import { PosCatalog } from './PosCatalog';
 import { PosPermissions } from './PosPermissions';
 
-const wrap = (ui: ReactNode) => render(<ToastProvider>{ui}</ToastProvider>);
+const wrap = (ui: ReactNode) => render(<ToastProvider>{ui}</ToastProvider>, { wrapper: MemoryRouter });
 afterEach(() => cleanup());
 
 describe('every POS tab draws its data', () => {

@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { dropdown, chooseValue } from '@/components/comman/ui/dropdownTesting';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -36,7 +37,7 @@ const pnl = {
 describe('Statements tab', () => {
   it('shows the profit and loss with gross and net profit, and reloads by channel', async () => {
     route({ '/statements/profit-and-loss': pnl });
-    render(<StatementsTab {...props} />);
+    render(<StatementsTab {...props} />, { wrapper: MemoryRouter });
     expect(await screen.findByText('4010 · Sales: POS')).toBeTruthy();
     expect(screen.getByText('Gross profit')).toBeTruthy();
     expect(screen.getAllByText(fmt(40000, 2)).length).toBeGreaterThan(0);
@@ -52,7 +53,7 @@ describe('Statements tab', () => {
       '/statements/balance-sheet': { assets: [{ key: 'cash', code: '1000', name: 'Cash in hand', balanceMinor: 150000 }], liabilities: [{ key: 'payables', code: '2000', name: 'Trade payables', balanceMinor: 30000 }], equity: [{ key: 'capital', code: '3000', name: "Owner's capital", balanceMinor: 100000 }], currentProfitMinor: 20000, totals: { assetsMinor: 150000, liabilitiesMinor: 30000, equityMinor: 120000, balanced: true } },
       '/statements/sales-tax': { months: [{ month: '2026-11', outputMinor: 18000, inputMinor: 5000, payableMinor: 13000 }], totals: { outputMinor: 18000, inputMinor: 5000, payableMinor: 13000 }, note: 'A working paper.' },
     });
-    render(<StatementsTab {...props} />);
+    render(<StatementsTab {...props} />, { wrapper: MemoryRouter });
     fireEvent.click(screen.getByRole('button', { name: 'Balance sheet' }));
     expect(await screen.findByText('Assets = liabilities + equity')).toBeTruthy();
     expect(screen.getByText('Profit for the period (not yet closed)')).toBeTruthy();
@@ -64,7 +65,7 @@ describe('Statements tab', () => {
     route({ '/statements/profit-and-loss': pnl, '/exports/': new Blob(['x']) });
     const createUrl = vi.fn(() => 'blob:x');
     Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() });
-    render(<StatementsTab {...props} />);
+    render(<StatementsTab {...props} />, { wrapper: MemoryRouter });
     await screen.findByText('4010 · Sales: POS');
     fireEvent.click(screen.getByRole('button', { name: /Excel/ }));
     await vi.waitFor(() => expect(get.mock.calls.some(c => String(c[0]).includes('/api/accounting/s1/exports/profit-and-loss?') && String(c[0]).includes('groupBy=month'))).toBe(true));
@@ -85,7 +86,7 @@ describe('Settlements tab', () => {
   it('uploads a file and opens the review; posting sends it to the books', async () => {
     route({ '/settlements?': { sources: [{ key: 'jazzcash', label: 'JazzCash' }], items: [] }, '/settlements/st1': settlement });
     post.mockImplementation((url: string) => Promise.resolve(url.endsWith('/settlements') ? { settlement: { _id: 'st1' }, skippedRows: 0 } : {}));
-    render(<SettlementsTab {...props} />);
+    render(<SettlementsTab {...props} />, { wrapper: MemoryRouter });
     fireEvent.click(await screen.findByRole('button', { name: /Upload settlement/ }));
     const dialog = screen.getByRole('dialog');
     const file = new File(['pp_TxnRefNo,Amount,Fee\nT1,1180,29.5\n'], 'jazz.csv', { type: 'text/csv' });
@@ -102,7 +103,7 @@ describe('Settlements tab', () => {
   it('asks which column is which when the headings are not recognised', async () => {
     route({ '/settlements?': { sources: [{ key: 'jazzcash', label: 'JazzCash' }], items: [] } });
     post.mockRejectedValue({ response: { data: { message: 'Which column holds the transaction reference or order number?', headers: ['Ref', 'Value'], columns: {} } } });
-    render(<SettlementsTab {...props} />);
+    render(<SettlementsTab {...props} />, { wrapper: MemoryRouter });
     fireEvent.click(await screen.findByRole('button', { name: /Upload settlement/ }));
     const dialog = screen.getByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText('Settlement file'), { target: { files: [new File(['Ref,Value\nA,1\n'], 'x.csv')] } });
