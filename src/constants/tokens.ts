@@ -147,7 +147,7 @@ export const PRICING_PLANS = [
     features: [
       'Up to 10 products', 'Marketplace listing', 'Basic store page',
       'Digital product delivery', 'Standard checkout', 'Email support',
-      '100 AI credits / month', '3% transaction fee',
+      '3% transaction fee',
     ],
     missing: ['Custom domain', 'POS', 'Advanced analytics', 'Store Builder themes', 'Priority support'],
   },
@@ -190,7 +190,7 @@ export const PRICING_PLANS = [
     cta: 'Contact Sales',
     transactionFee: '0%',
     features: [
-      'Everything in Business', 'Custom AI credits', 'School purchase accounts',
+      'Everything in Business', 'School purchase accounts',
       'Multi-brand management', 'Custom integrations', 'Dedicated infrastructure',
       'SSO & SAML login', 'Contract billing', '0% transaction fee', '24/7 dedicated support',
     ],

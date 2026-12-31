@@ -16,7 +16,7 @@ const basic = plan({ name: 'Basic', monthlyPriceUSD: 6, yearlyPriceUSD: 60, comp
 } });
 const grow = plan({ name: 'Grow', monthlyPriceUSD: 29, yearlyPriceUSD: 282, compareAtMonthlyPriceUSD: 49, compareAtYearlyPriceUSD: 470, limits: {
   ...basic.limits, maxProducts: -1, maxStaffAccounts: 5, maxPosLocations: 3, aiCreditsPerMonth: 0, maxMarkets: 5, maxB2BCatalogs: 3, monthlyEmailSends: 10000,
-  b2bWholesaleAllowed: true, loyaltyProgramAllowed: true, seoAiSuggestionsAllowed: false, prioritySupport: true,
+  b2bWholesaleAllowed: true, loyaltyProgramAllowed: true, prioritySupport: true,
   digitalMembershipsAllowed: true, digitalLicensesAllowed: true, digitalCoursesAllowed: true, transactionFeeRate: 0.01,
 } });
 const advanced = plan({ name: 'Advanced', limits: {
@@ -46,7 +46,7 @@ describe('pricing page plan features', () => {
     const all = [...titles(basic), ...titles(grow, basic), ...titles(advanced, grow)].join(' | ');
     expect(all).not.toMatch(/AI credits|AI SEO|Solvexo branding|white-label/i);
     // even if an old plan row still carried the flags, nothing is printed for them
-    const stale = plan({ limits: { ...grow.limits, aiCreditsPerMonth: 500, seoAiSuggestionsAllowed: true, whiteLabelAllowed: true } });
+    const stale = plan({ limits: { ...grow.limits, aiCreditsPerMonth: 500, whiteLabelAllowed: true } });
     expect(titles(stale, basic).join(' | ')).not.toMatch(/AI credits|AI SEO|Solvexo branding/i);
   });
 

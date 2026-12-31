@@ -1505,14 +1505,6 @@ export const ENDPOINTS = {
         HISTORY: (storeId: string) => `/api/store/${storeId}/seo/audit/history`,
       },
 
-      AI: {
-        GENERATE:      (storeId: string) => `/api/store/${storeId}/seo/ai/generate`,
-        GENERATE_BULK: (storeId: string) => `/api/store/${storeId}/seo/ai/generate-bulk`,
-        ACCEPT:        (storeId: string) => `/api/store/${storeId}/seo/ai/accept`,
-        SUGGESTIONS:   (storeId: string) => `/api/store/${storeId}/seo/ai/suggestions`,
-        STATUS:        (storeId: string) => `/api/store/${storeId}/seo/ai/status`,
-      },
-
       REDIRECTS: {
         LIST:   (storeId: string) => `/api/store/${storeId}/seo/redirects`,
         CREATE: (storeId: string) => `/api/store/${storeId}/seo/redirects`,

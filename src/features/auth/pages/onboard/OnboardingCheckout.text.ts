@@ -103,7 +103,7 @@ export const ONBOARDING_CHECKOUT_TEXT = siteText({
     /** Compare table: group names and row labels, keyed like COMPARE in OnboardingCheckout.tsx. */
     groups: {
       pricing: 'Pricing', store: 'Online store', products: 'Products & orders', inventory: 'Inventory & POS', team: 'Team',
-      marketing: 'Marketing', seo: 'SEO', shipping: 'Shipping & currencies', ai: 'AI', apps: 'Apps & channels', support: 'Support',
+      marketing: 'Marketing', seo: 'SEO', shipping: 'Shipping & currencies', apps: 'Apps & channels', support: 'Support',
     },
     rows: {
       payMonthly: 'Pay monthly',
@@ -135,12 +135,10 @@ export const ONBOARDING_CHECKOUT_TEXT = siteText({
       reviews: 'Customer reviews & messaging',
       seoAudit: 'SEO audit & score tools',
       redirects: 'Custom redirects & canonical rules',
-      seoAi: 'AI SEO suggestions',
       searchConsole: 'Google Search Console integration',
       shippingZones: 'Shipping zones, rates & labels',
       carrierRates: 'Live carrier shipping rates at checkout',
       markets: 'Selling currencies (markets)',
-      aiCredits: 'AI credits every month (for AI SEO suggestions)',
       integrations: 'Payments & shipping integrations (Stripe, bank transfer, WhatsApp, Shippo)',
       customFields: 'Custom fields & content types',
       mobileApp: 'Mobile app request',
@@ -226,7 +224,7 @@ export const ONBOARDING_CHECKOUT_TEXT = siteText({
     footer: 'جميع الأسعار بالدولار الأمريكي ولا تشمل الضرائب. تنطبق العروض الترحيبية على أشهر الفوترة الأولى الموضحة، ثم يُطبَّق السعر الشهري المعتاد. يمكنك تغيير باقتك أو إلغاؤها في أي وقت من صفحة الفوترة.',
     groups: {
       pricing: 'الأسعار', store: 'المتجر الإلكتروني', products: 'المنتجات والطلبات', inventory: 'المخزون ونقطة البيع', team: 'الفريق',
-      marketing: 'التسويق', seo: 'تحسين محركات البحث (SEO)', shipping: 'الشحن والعملات', ai: 'الذكاء الاصطناعي', apps: 'التطبيقات والقنوات', support: 'الدعم',
+      marketing: 'التسويق', seo: 'تحسين محركات البحث (SEO)', shipping: 'الشحن والعملات', apps: 'التطبيقات والقنوات', support: 'الدعم',
     },
     rows: {
       payMonthly: 'الدفع الشهري',
@@ -258,12 +256,10 @@ export const ONBOARDING_CHECKOUT_TEXT = siteText({
       reviews: 'تقييمات العملاء والمراسلة',
       seoAudit: 'أدوات تدقيق وتقييم SEO',
       redirects: 'عمليات إعادة التوجيه المخصصة وقواعد الروابط الأساسية',
-      seoAi: 'اقتراحات SEO بالذكاء الاصطناعي',
       searchConsole: 'التكامل مع Google Search Console',
       shippingZones: 'مناطق الشحن وأسعاره وملصقاته',
       carrierRates: 'أسعار شحن مباشرة من شركات الشحن عند الدفع',
       markets: 'عملات البيع (الأسواق)',
-      aiCredits: 'رصيد الذكاء الاصطناعي كل شهر (لاقتراحات SEO بالذكاء الاصطناعي)',
       integrations: 'تكاملات الدفع والشحن (Stripe والتحويل البنكي وWhatsApp وShippo)',
       customFields: 'الحقول وأنواع المحتوى المخصصة',
       mobileApp: 'طلب تطبيق جوال',

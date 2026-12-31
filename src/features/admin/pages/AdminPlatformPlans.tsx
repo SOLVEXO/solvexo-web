@@ -22,7 +22,7 @@ const DEFAULT_LIMITS: PlatformPlanLimits = {
   customDomainAllowed: false, whiteLabelAllowed: false, loyaltyProgramAllowed: false,
   advancedAnalyticsAllowed: false, abandonedCartRecoveryAllowed: false, emailCampaignsAllowed: false,
   apiWebhooksAllowed: false, dedicatedAccountManager: false, prioritySupport: false, marketplaceFeaturedBadge: false,
-  advancedSeoToolsAllowed: false, seoAiSuggestionsAllowed: false, searchConsoleIntegrationAllowed: false, customRedirectsAllowed: false,
+  advancedSeoToolsAllowed: false, searchConsoleIntegrationAllowed: false, customRedirectsAllowed: false,
   // Banners and promotions are unlimited on every plan (no longer a plan limit).
   maxActiveStoreBanners: -1, maxActivePromotions: -1,
   calculatedShippingRatesAllowed: false, maxMarkets: 3,
@@ -64,7 +64,6 @@ const BOOL_FLAGS: { key: BooleanKeys<PlatformPlanLimits>; label: string; soon?: 
   { key: 'dedicatedAccountManager', label: 'Dedicated account manager' },
   { key: 'prioritySupport', label: 'Priority support' },
   { key: 'advancedSeoToolsAllowed', label: 'Advanced SEO tools' },
-  { key: 'seoAiSuggestionsAllowed', label: 'AI SEO suggestions' },
   { key: 'searchConsoleIntegrationAllowed', label: 'Search Console integration' },
   { key: 'customRedirectsAllowed', label: 'Custom redirects' },
   // Shopify: third-party calculated (live carrier) rates at checkout — Advanced and up.
@@ -429,7 +428,6 @@ function PlanFormModal({ plan, duplicateFrom, onClose, onSaved }: {
                 <Input label="Max products (-1=∞)" type="number" value={limits.maxProducts ?? ''} onChange={e => setLimit('maxProducts', Number(e.target.value))} />
                 <Input label="Max staff (-1=∞)" type="number" value={limits.maxStaffAccounts ?? ''} onChange={e => setLimit('maxStaffAccounts', Number(e.target.value))} />
                 <Input label="Max POS locations" type="number" value={limits.maxPosLocations ?? ''} onChange={e => setLimit('maxPosLocations', Number(e.target.value))} />
-                <Input label="AI credits/mo" type="number" value={limits.aiCreditsPerMonth ?? ''} onChange={e => setLimit('aiCreditsPerMonth', Number(e.target.value))} />
                 <Input
                   label="Third-party gateway fee (%)" type="number" step="0.1" min={0} max={100}
                   value={limits.transactionFeeRate != null ? Math.round(limits.transactionFeeRate * 1000) / 10 : ''}

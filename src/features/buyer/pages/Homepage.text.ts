@@ -73,7 +73,6 @@ export const HOMEPAGE_TEXT = siteText({
     aiKicker: 'AI Commerce',
     aiTitle: 'AI that helps you sell smarter.',
     aiLead: 'Real AI tools built into your workspace — for the writing and analysis work that normally eats the most time. A productivity tool, not a sales guarantee.',
-    aiFeatures: ['AI-assisted product descriptions', 'Metered through an AI credits wallet', 'Built into the seller dashboard'],
     aiCta: 'Explore AI Commerce',
 
     // Dashboard + explorer
@@ -156,7 +155,6 @@ export const HOMEPAGE_TEXT = siteText({
     aiKicker: 'التجارة بالذكاء الاصطناعي',
     aiTitle: 'ذكاء اصطناعي يساعدك على البيع بذكاء أكبر.',
     aiLead: 'أدوات ذكاء اصطناعي حقيقية مدمجة في مساحة عملك — لأعمال الكتابة والتحليل التي تستهلك عادةً معظم الوقت. أداة لزيادة الإنتاجية، وليست ضمانًا للمبيعات.',
-    aiFeatures: ['أوصاف منتجات بمساعدة الذكاء الاصطناعي', 'استهلاك محسوب من محفظة رصيد الذكاء الاصطناعي', 'مدمج في لوحة تحكم التاجر'],
     aiCta: 'استكشف التجارة بالذكاء الاصطناعي',
 
     dashboardTitle: 'كل ما تحتاجه أعمالك، في لوحة تحكم واحدة.',

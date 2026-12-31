@@ -10,7 +10,7 @@ export interface PlatformPlanLimits {
   abandonedCartRecoveryAllowed?: boolean; emailCampaignsAllowed?: boolean; digitalMembershipsAllowed?: boolean; digitalLicensesAllowed?: boolean; b2bWholesaleAllowed?: boolean; apiWebhooksAllowed?: boolean;
   dedicatedAccountManager?: boolean; prioritySupport?: boolean; marketplaceFeaturedBadge?: boolean;
   slaUptimePercent?: number;
-  advancedSeoToolsAllowed?: boolean; seoAiSuggestionsAllowed?: boolean;
+  advancedSeoToolsAllowed?: boolean;
   searchConsoleIntegrationAllowed?: boolean; customRedirectsAllowed?: boolean;
   maxActiveStoreBanners?: number; maxActivePromotions?: number;
   /** Live carrier (third-party calculated) shipping rates at checkout — Shopify gives this on Advanced and up. */

@@ -42,8 +42,6 @@ export interface PlatformSeoSettingsData {
   organizationSchema: Record<string, unknown> | null;
   websiteSchema: Record<string, unknown> | null;
   searchActionSchema: Record<string, unknown> | null;
-  aiSeoEnabled: boolean;
-  aiSeoConfig: Record<string, unknown>;
   rules: SeoRuleConfig[];
   updatedByAdminId: string | null;
   createdAt: string;
@@ -60,8 +58,6 @@ export interface UpdatePlatformSeoSettingsPayload {
   organizationSchema?: Record<string, unknown>;
   websiteSchema?: Record<string, unknown>;
   searchActionSchema?: Record<string, unknown>;
-  aiSeoEnabled?: boolean;
-  aiSeoConfig?: Record<string, unknown>;
   rules?: Array<{ code: SeoRuleCode | string; enabled?: boolean; thresholds?: Record<string, number>; severity?: SeoRuleSeverity | string }>;
 }
 

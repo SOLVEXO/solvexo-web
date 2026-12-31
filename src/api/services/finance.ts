@@ -43,7 +43,6 @@ export interface FinanceDashboard {
     transactionFeeSource?:  string;
     paymentProcessing:     string;
     digitalDelivery:       string;
-    aiCredits:              string;
   };
 }
 

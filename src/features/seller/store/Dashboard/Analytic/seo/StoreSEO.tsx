@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
   LayoutDashboard, ClipboardCheck, Package, FolderTree, Store as StoreIcon,
-  FileText, ArrowRightLeft, Table2, Link2, Eye, Search, LineChart, Sparkles,
+  FileText, ArrowRightLeft, Table2, Link2, Eye, Search, LineChart,
 } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import { TabBar, type Tab } from '@/components/comman/ui/TabBar';
 import { PlanFeatureLock, type PlanFeatureFlag } from '@/components/comman/ui';
 import { apiGetStoreEntitlements, type EntitlementsSummary } from '@/api/services/platformPlans';
-import { apiGetAiSeoStatus } from '@/api/services/seo/seller/ai.service';
 import { useRouteTabs } from '@/hooks/useRouteTabs';
 import { Navigate } from 'react-router-dom';
 
@@ -23,7 +22,6 @@ import { CanonicalTab } from './tabs/CanonicalTab';
 import { PreviewsTab } from './tabs/PreviewsTab';
 import { SearchConsoleTab } from './tabs/SearchConsoleTab';
 import { AnalyticsTab } from './tabs/AnalyticsTab';
-import { AiSeoTab } from './tabs/AiSeoTab';
 import { BulkSeoTab, type BulkSeoFocus } from './tabs/BulkSeoTab';
 
 const TABS: Tab[] = [
@@ -39,21 +37,13 @@ const TABS: Tab[] = [
   { id: 'previews',   label: 'Previews',       icon: <Eye size={13} /> },
   { id: 'search',     label: 'Search Console', icon: <Search size={13} /> },
   { id: 'analytics',  label: 'Analytics',      icon: <LineChart size={13} /> },
-  { id: 'ai',         label: 'AI SEO',         icon: <Sparkles size={13} /> },
 ];
 
 export function StoreSEO() {
   const { storeId, store } = useStoreWorkspace();
   const SEO_PERM = ['seo.view', 'seo.manage'];
-  // SEO never depends on AI: the AI tab only exists once the server has AI switched on (otherwise the seller never sees it).
-  const [aiAvailable, setAiAvailable] = useState(false);
-  useEffect(() => {
-    if (!storeId) return;
-    apiGetAiSeoStatus(storeId).then(res => setAiAvailable(!!res.data?.available)).catch(() => setAiAvailable(false));
-  }, [storeId]);
-  const tabs = aiAvailable ? TABS : TABS.filter(t => t.id !== 'ai');
   const { visibleTabs, activeTab, openTab: setActiveTab, isVisited, paneClassName, redirectTo, blocked } = useRouteTabs({
-    tabs, base: 'seo', permissions: Object.fromEntries(tabs.map(t => [t.id, SEO_PERM])),
+    tabs: TABS, base: 'seo', permissions: Object.fromEntries(TABS.map(t => [t.id, SEO_PERM])),
   });
 
   // 4 of these 12 tabs are gated by a real PlatformPlan entitlement — locked
@@ -67,7 +57,6 @@ export function StoreSEO() {
     apiGetStoreEntitlements(storeId).then(res => setEntitlements(res.data)).catch(() => {});
   }, [storeId]);
   const auditFeature = entitlements?.advancedSeoToolsAllowed as PlanFeatureFlag;
-  const aiFeature = entitlements?.seoAiSuggestionsAllowed as PlanFeatureFlag;
   const searchConsoleFeature = entitlements?.searchConsoleIntegrationAllowed as PlanFeatureFlag;
   const redirectsFeature = entitlements?.customRedirectsAllowed as PlanFeatureFlag;
 
@@ -126,13 +115,6 @@ export function StoreSEO() {
           </div>
         )}
         {isVisited('analytics')  && <div className={paneClassName('analytics')}><AnalyticsTab storeId={storeId} /></div>}
-        {aiAvailable && isVisited('ai') && (
-          <div className={paneClassName('ai')}>
-            {aiFeature && !aiFeature.allowed
-              ? <PlanFeatureLock label="AI SEO Suggestions" description="Get AI-generated title/description/keyword suggestions for your products and pages." requiredPlan={aiFeature.requiredPlan} />
-              : <AiSeoTab storeId={storeId} />}
-          </div>
-        )}
       </div>
     </>
   );

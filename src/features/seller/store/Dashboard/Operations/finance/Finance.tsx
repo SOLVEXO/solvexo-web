@@ -823,7 +823,6 @@ export function StoreFinance() {
                   ['Transaction Fee', dashboard.feeBreakdown.transactionFee],
                   ['Payment Processing', dashboard.feeBreakdown.paymentProcessing],
                   ['Digital Delivery', dashboard.feeBreakdown.digitalDelivery],
-                  ['AI Credits', dashboard.feeBreakdown.aiCredits],
                 ].map(([label, val]) => (
                   // Long explanations (transaction / processing fee) sit under their label instead of squeezing beside it.
                   <div key={label} className={clsx('flex gap-x-3 gap-y-0.5', String(val).length > 24 ? 'flex-col' : 'justify-between items-center')}>

@@ -25,5 +25,3 @@ export type { CanonicalRuleRowData } from './CanonicalRulesTable';
 export { SeoIssueList } from './SeoIssueList';
 export type { SeoIssueItem, SeoIssueSeverity } from './SeoIssueList';
 
-export { AiSuggestionPanel } from './AiSuggestionPanel';
-export type { AiSeoSuggestionValue } from './AiSuggestionPanel';
