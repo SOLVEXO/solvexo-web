@@ -28,6 +28,7 @@ import { apiGetPublicHomePage, apiListPublicStorePages } from '@/api/services/st
 import { apiGetPublicCollections } from '@/api/services/collections';
 import { apiGetPublicStoreMarkets } from '@/api/services/markets';
 import { useFavicon } from '@/hooks/useFavicon';
+import { useAutoImageAlt } from '@/features/storefront-themes/core/seo/useAutoImageAlt';
 import { setPwaManifest } from '@/utils/pwaManifest';
 import { isOfflineSyncFrame } from '@/utils/offlineSyncFrame';
 import { apiGetPublicTrackingPixelSettings } from '@/api/services/trackingPixels';
@@ -314,6 +315,7 @@ export function StorefrontLayout() {
   };
 
   useFavicon(store?.faviconUrl, null, { blankWhenMissing: true });
+  useAutoImageAlt();
 
   // A device that saved this store for offline use keeps the copy fresh in the background (every 12 h, only with signal).
   const syncStoreId = store?.storeId;

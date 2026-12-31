@@ -2,6 +2,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { ts } from '@/utils/tStatic';
 import { apiGetPublicHomePage } from '@/api/services/storePages';
 import { FashionSectionRenderer } from '../sections';
+import { EnsureH1 } from '../../core/seo/oneH1';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { useJsonLd } from '../../core/hooks/useJsonLd';
 import { ErrorBlock, PageSkeleton } from './pageParts';
@@ -21,5 +22,5 @@ export function FashionHomePage() {
 
   if (loading) return <PageSkeleton hero />;
   if (error || !data) return <ErrorBlock message={ts('pg.we_couldn_t_load_the_store_right_now', 'We couldn\'t load the store right now.')} onRetry={retry} />;
-  return <FashionSectionRenderer sections={data.sections ?? []} />;
+  return <><EnsureH1 title={store.name} /><FashionSectionRenderer sections={data.sections ?? []} /></>;
 }

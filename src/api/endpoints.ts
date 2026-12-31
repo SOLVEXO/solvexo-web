@@ -1481,6 +1481,8 @@ export const ENDPOINTS = {
         EXPORT:             (storeId: string) => `/api/store/${storeId}/seo/products/export`,
       },
 
+      BULK: (storeId: string) => `/api/store/${storeId}/seo/bulk`,
+
       CONTENT: {
         CATEGORIES:  (storeId: string) => `/api/store/${storeId}/seo/content/categories`,
         COLLECTIONS: (storeId: string) => `/api/store/${storeId}/seo/content/collections`,

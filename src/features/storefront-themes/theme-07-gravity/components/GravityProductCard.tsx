@@ -97,8 +97,8 @@ export function GravityProductCard({ product, currency, className = '', panel = 
   return (
     <div className={`sx-pcard gxc-card gxc-${panel} ${className}`}>
       <Link to={to} className="gxc-media" aria-label={p.name}>
-        {image ? <img className="gxc-img" {...imgProps(image, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES)} alt="" loading="lazy" /> : <span className="gxc-noimg">{ts('ld.noImage', 'No image')}</span>}
-        {hover && <img className="gxc-img gxc-img2" {...imgProps(hover, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES)} alt="" loading="lazy" />}
+        {image ? <img className="gxc-img" {...imgProps(image, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES)} alt={product.name} loading="lazy" /> : <span className="gxc-noimg">{ts('ld.noImage', 'No image')}</span>}
+        {hover && <img className="gxc-img gxc-img2" {...imgProps(hover, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES)} alt="" aria-hidden loading="lazy" />}
       </Link>
 
       <div className="gxc-badges" data-sx-surface>

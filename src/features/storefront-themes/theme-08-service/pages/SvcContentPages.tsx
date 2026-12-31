@@ -4,6 +4,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicHomePage } from '@/api/services/storePages';
 import { apiGetPublicStorePage, apiPublicPageMayExist } from '@/api/services/storePages';
 import { useLocalize } from '@/hooks/useLocalize';
+import { EnsureH1 } from '../../core/seo/oneH1';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { descriptionFromSections } from '../../core/seo/pageText';
 import { PageTitleH1 } from '../../core/seo/PageTitleH1';
@@ -26,7 +27,7 @@ export function SvcHomePage() {
   });
   if (loading) return <SvcBox><SvcSkeleton h={280} rows={3} /></SvcBox>;
   if (error || !data) return <SvcError message={ts('pg.we_couldn_t_load_the_store_right_now', "We couldn't load the store right now.")} onRetry={retry} />;
-  return <SvcSectionRenderer sections={data.sections ?? []} />;
+  return <><EnsureH1 title={store.name} /><SvcSectionRenderer sections={data.sections ?? []} /></>;
 }
 
 /** Any seller page (About, Contact, Terms...) at `/:pageSlug`. These are made of sections the seller edits, so no text is built in here; an unknown slug falls through to the 404 page. */

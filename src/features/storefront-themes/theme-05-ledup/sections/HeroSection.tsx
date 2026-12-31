@@ -20,12 +20,13 @@ import { EditableText, useInlineEditActive } from '../../inlineEdit';
 const HEIGHT: Record<Exclude<HeightPreset, 'adapt' | 'custom'>, string> = { small: 'clamp(320px, 46vh, 460px)', medium: 'clamp(420px, 68vh, 680px)', large: 'max(560px, 100svh)' };
 
 /** The slide's heading / text / button. Used over the image, and again under it on phones when the seller picks "Below image". */
-function SlideText({ block, color, onImage }: { block: Block; color: string; onImage: boolean }) {
+function SlideText({ block, color, onImage, main = true }: { block: Block; color: string; onImage: boolean; /** Only the first slide's heading is the page's h1. */ main?: boolean }) {
+  const Heading = main ? 'h1' : 'h2';
   const s = block.settings;
   const editing = useInlineEditActive();
   return (
     <div className={`${onImage ? 'ld-on-image' : ''} ${s.contentAlign === 'center' ? 'mx-auto' : s.contentAlign === 'right' ? 'ml-auto' : ''}`} style={{ color, maxWidth: ({ narrow: 480, normal: 640, wide: 1100 } as Record<string, number>)[String(s.contentWidth)] ?? 640 }}>
-      {s.heading && <h1 className="ld-up m-0 mb-5 text-[clamp(30px,4vw,57.6px)] font-medium leading-[1.2] tracking-normal" style={{ fontFamily: t.fonts.display }}>{editing ? <EditableText value={s.heading} settingKey="heading" blockId={block._id ?? null} /> : s.heading}</h1>}
+      {s.heading && <Heading className="ld-up m-0 mb-5 text-[clamp(30px,4vw,57.6px)] font-medium leading-[1.2] tracking-normal" style={{ fontFamily: t.fonts.display }}>{editing ? <EditableText value={s.heading} settingKey="heading" blockId={block._id ?? null} /> : s.heading}</Heading>}
       {s.subheading && <p className={`ld-up ld-up-1 m-0 mb-8 max-w-[820px] text-[15px] leading-[1.5] md:text-[18px] ${s.contentAlign === 'center' ? 'mx-auto text-center' : s.contentAlign === 'right' ? 'ml-auto text-right' : ''}`} style={{ fontFamily: t.fonts.body }}><EditableText value={s.subheading} settingKey="subheading" blockId={block._id ?? null} /></p>}
       <LinkButton text={s.ctaText} link={s.ctaLink} variant={onImage ? 'light' : 'outline'} style={{ position: 'relative', zIndex: 2 }} />
     </div>
@@ -55,7 +56,7 @@ function Slide({ block, height, active, eager, below, whole }: { block: Block; h
         // "Below image" on phones: no text over the picture there (it appears under it instead, see Hero).
         <div className={`absolute inset-0 ${below ? 'hidden md:flex' : 'flex'} items-end`} style={s.contentPosition === 'top' ? { alignItems: 'flex-start' } : s.contentPosition === 'bottom' ? { alignItems: 'flex-end' } : s.contentPosition === 'middle' ? { alignItems: 'center' } : undefined}>
           <div className="ld-hero-copy w-full" style={{ textAlign: s.contentAlign === 'center' || s.contentAlign === 'right' ? s.contentAlign : 'left' }}>
-            <SlideText block={block} onImage color={typeof s.textColor === 'string' && s.textColor ? s.textColor : '#4b423b'} />
+            <SlideText main={eager} block={block} onImage color={typeof s.textColor === 'string' && s.textColor ? s.textColor : '#4b423b'} />
           </div>
         </div>
       )}
@@ -112,7 +113,7 @@ function Hero({ settings, blocks }: { settings: Record<string, any>; blocks: Blo
       <PreviewBlock blockId={b._id ?? String(k)}><div className="ld-h"><Slide whole={whole} block={b} height={hd ? 'inherit' : undefined} active={k === cur} eager={k === 0} below={below} /></div></PreviewBlock>
       {below && hasText(b) && (
         <div className="md:hidden" style={{ padding: '24px 20px 8px', textAlign: b.settings.contentAlign === 'center' || b.settings.contentAlign === 'right' ? b.settings.contentAlign : 'left' }}>
-          <SlideText block={b} onImage={false} color={t.colors.ink} />
+          <SlideText main={slides.indexOf(b) <= 0} block={b} onImage={false} color={t.colors.ink} />
         </div>
       )}
     </>

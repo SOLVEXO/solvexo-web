@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   LayoutDashboard, ClipboardCheck, Package, FolderTree, Store as StoreIcon,
-  FileText, ArrowRightLeft, Link2, Eye, Search, LineChart, Sparkles,
+  FileText, ArrowRightLeft, Table2, Link2, Eye, Search, LineChart, Sparkles,
 } from 'lucide-react';
 import { useStoreWorkspace, StorePageHeader } from '@/components/layouts/StoreLayout';
 import { TabBar, type Tab } from '@/components/comman/ui/TabBar';
@@ -24,10 +24,12 @@ import { PreviewsTab } from './tabs/PreviewsTab';
 import { SearchConsoleTab } from './tabs/SearchConsoleTab';
 import { AnalyticsTab } from './tabs/AnalyticsTab';
 import { AiSeoTab } from './tabs/AiSeoTab';
+import { BulkSeoTab, type BulkSeoFocus } from './tabs/BulkSeoTab';
 
 const TABS: Tab[] = [
   { id: 'overview',   label: 'Overview',       icon: <LayoutDashboard size={13} /> },
   { id: 'audit',      label: 'SEO Audit',      icon: <ClipboardCheck size={13} /> },
+  { id: 'bulk',       label: 'Bulk edit',      icon: <Table2 size={13} /> },
   { id: 'products',   label: 'Product SEO',    icon: <Package size={13} /> },
   { id: 'collections', label: 'Collection SEO', icon: <FolderTree size={13} /> },
   { id: 'store',      label: 'Store SEO',      icon: <StoreIcon size={13} /> },
@@ -69,6 +71,8 @@ export function StoreSEO() {
   const searchConsoleFeature = entitlements?.searchConsoleIntegrationAllowed as PlanFeatureFlag;
   const redirectsFeature = entitlements?.customRedirectsAllowed as PlanFeatureFlag;
 
+  const [bulkFocus, setBulkFocus] = useState<BulkSeoFocus | null>(null);
+
   if (redirectTo) return <Navigate to={redirectTo} replace />;
   if (blocked) return <NoTabAccess title="SEO Center" />;
 
@@ -91,9 +95,10 @@ export function StoreSEO() {
           <div className={paneClassName('audit')}>
             {auditFeature && !auditFeature.allowed
               ? <PlanFeatureLock label="Advanced SEO Tools" description="Run a full SEO audit with a real health score and a prioritized fix checklist across your whole store." requiredPlan={auditFeature.requiredPlan} />
-              : <AuditTab storeId={storeId} onNavigateTab={setActiveTab} />}
+              : <AuditTab storeId={storeId} onNavigateTab={setActiveTab} onFix={focus => { setBulkFocus(focus); setActiveTab('bulk'); }} />}
           </div>
         )}
+        {isVisited('bulk')       && <div className={paneClassName('bulk')}><BulkSeoTab storeId={storeId} storeName={store?.name ?? ''} focus={bulkFocus} onClearFocus={() => setBulkFocus(null)} /></div>}
         {isVisited('products')   && <div className={paneClassName('products')}><ProductsTab storeId={storeId} storeSlug={store?.slug} /></div>}
         {isVisited('collections') && <div className={paneClassName('collections')}><CollectionsTab storeId={storeId} /></div>}
         {isVisited('store')      && <div className={paneClassName('store')}><StoreTab storeId={storeId} storeSlug={store?.slug} /></div>}

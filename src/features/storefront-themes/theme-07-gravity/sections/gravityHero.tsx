@@ -63,7 +63,7 @@ export function GravityHero({ settings, blocks }: { settings: Record<string, any
                 <div className={`gxh-slide ${on ? 'is-active' : ''}`} aria-hidden={!on}>
                   <div className="gxh-fig">{text(s.imageUrl) && <img src={text(s.imageUrl)} alt={text(s.heading)} loading={k === 0 ? 'eager' : 'lazy'} />}</div>
                   <div className="gxh-copy">
-                    {text(s.heading) && <h1>{text(s.heading)}</h1>}
+                    {text(s.heading) && (k === 0 ? <h1>{text(s.heading)}</h1> : <h2>{text(s.heading)}</h2>)}
                     {text(s.text) && <p>{text(s.text)}</p>}
                     {text(s.buttonLabel) && <GxLink link={s.link} className={`gxh-btn ${s.buttonType === 'secondary' ? 'is-ghost' : ''}`}>{text(s.buttonLabel)}</GxLink>}
                     <div className="gxh-thumbs">

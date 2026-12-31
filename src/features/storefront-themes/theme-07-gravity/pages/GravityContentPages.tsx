@@ -4,6 +4,7 @@ import type { Section } from '@/api/services/storefrontTypes';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicHomePage, apiGetPublicStorePage, apiPublicPageMayExist } from '@/api/services/storePages';
 import { useLocalize } from '@/hooks/useLocalize';
+import { EnsureH1 } from '../../core/seo/oneH1';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { descriptionFromSections } from '../../core/seo/pageText';
 import { useJsonLd } from '../../core/hooks/useJsonLd';
@@ -23,6 +24,7 @@ export function GravityHomePage() {
   );
 
   useStorefrontSeo({
+    exact: !!data?.seo?.metaTitle,
     title: data?.seo?.metaTitle || store.name,
     description: data?.seo?.metaDescription || store.description || undefined,
     image: data?.seo?.ogImage,
@@ -40,7 +42,7 @@ export function GravityHomePage() {
   ];
   const sections = data.sections && data.sections.length > 0 ? data.sections : starter;
 
-  return <GravitySectionRenderer sections={sections} />;
+  return <><EnsureH1 title={store.name} /><GravitySectionRenderer sections={sections} /></>;
 }
 
 export function GravityCustomPage({ slug }: { slug?: string } = {}) {

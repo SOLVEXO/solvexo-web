@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router-dom';
 import { ts } from '@/utils/tStatic';
 import { cased } from '../../textCase';
+import { AutoHeading } from '../../core/seo/oneH1';
 import { gravityTheme } from '../theme.config';
 import { useCurrentGravityTitle } from '../ui/gravityPageTitle';
 import '../gravity-page.css';
@@ -59,7 +60,7 @@ export function GravityPageBanner() {
     >
       {b.image && <img className="gx-pb-img" src={b.image} alt="" loading="eager" />}
       <div className="gx-pb-shade" />
-      <div className="gx-pb-in">{title && <h1>{cased('heading', title)}</h1>}</div>
+      <div className="gx-pb-in">{title && <AutoHeading className="gx-pb-title">{cased('heading', title)}</AutoHeading>}</div>
     </section>
   );
 }

@@ -25,7 +25,7 @@
 .gv-root .gxh-fig { align-self: end; display: flex; justify-content: center; padding: 0 20px; }
 .gv-root .gxh-fig img { display: block; width: 100%; max-width: 600px; height: auto; max-height: calc(100svh - 113px); object-fit: contain; object-position: bottom; }
 .gv-root .gxh-copy { align-self: center; padding: 40px 50px 60px 10px; max-width: 760px; }
-.gv-root .gxh-copy h1 { margin: 0 0 14px; font-size: 40px; line-height: 46px; font-weight: 700; color: inherit; text-transform: uppercase; letter-spacing: 0; }
+.gv-root .gxh-copy :is(h1, h2) { margin: 0 0 14px; font-size: 40px; line-height: 46px; font-weight: 700; color: inherit; text-transform: uppercase; letter-spacing: 0; }
 .gv-root .gxh-copy p { margin: 0 0 28px; font-size: 16px; line-height: 22px; max-width: 660px; color: inherit; }
 .gv-root .gxh-btn {
   display: inline-flex; align-items: center; justify-content: center; padding: 11px 30px; min-height: 44px; font-size: 14px; font-weight: 400; text-transform: uppercase;
@@ -62,7 +62,7 @@
   .gv-root .gxh-hero { padding-top: 30px; }
   .gv-root .gxh-stage { padding: 0 15px 30px; }
   .gv-root .gxh-copy { padding: 20px 0 0; }
-  .gv-root .gxh-copy h1 { font-size: 30px; line-height: 36px; }
+  .gv-root .gxh-copy :is(h1, h2) { font-size: 30px; line-height: 36px; }
   .gv-root .gxh-thumb { width: 100px; height: 125px; }
   .gv-root .gxh-fig img { max-height: none; }
 }

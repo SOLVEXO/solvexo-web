@@ -5,6 +5,7 @@ import type { Section } from '@/api/services/storefrontTypes';
 import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { apiGetPublicHomePage, apiGetPublicStorePage, apiPublicPageMayExist } from '@/api/services/storePages';
 import { useLocalize } from '@/hooks/useLocalize';
+import { EnsureH1 } from '../../core/seo/oneH1';
 import { useStorefrontSeo } from '../../core/hooks/useStorefrontSeo';
 import { descriptionFromSections } from '../../core/seo/pageText';
 import { PageTitleH1 } from '../../core/seo/PageTitleH1';
@@ -23,6 +24,7 @@ export function LedupHomePage() {
   );
 
   useStorefrontSeo({
+    exact: !!data?.seo?.metaTitle,
     title: data?.seo?.metaTitle || store.name,
     description: data?.seo?.metaDescription || store.description || undefined,
     image: data?.seo?.ogImage,
@@ -39,7 +41,7 @@ export function LedupHomePage() {
   ];
   const sections = data.sections && data.sections.length > 0 ? data.sections : starter;
 
-  return <LedupSectionRenderer sections={sections} />;
+  return <><EnsureH1 title={store.name} /><LedupSectionRenderer sections={sections} /></>;
 }
 
 export function LedupCustomPage({ slug }: { slug?: string } = {}) {

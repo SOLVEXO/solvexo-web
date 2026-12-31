@@ -4,14 +4,16 @@ import { Card } from '@/components/comman/ui/Card';
 import { Button } from '@/components/comman/ui/Button';
 import { TableCardSkeleton } from '@/components/comman/analytics/AnalyticsSkeletons';
 import { ScoreCircle, SeoIssueList } from '@/components/comman/seo';
+import type { BulkSeoFocus } from './BulkSeoTab';
 import { useLatestSeoAudit, useSeoAuditHistory, useRunSeoAudit, useSeoAuditStatus, type AuditRunPhase } from '@/hooks/seller/seo/useSeoAudit';
 
 interface AuditTabProps {
   storeId: string;
   onNavigateTab?: (tabId: string) => void;
+  /** Opens the bulk editor on the one page an issue is about. */
+  onFix?: (focus: BulkSeoFocus) => void;
 }
 
-const ISSUE_TAB: Record<string, string> = { product: 'products', collection: 'collections', page: 'pages', store: 'store' };
 
 /** What the last run did: still going, crashed (with the reason), or taking longer than expected. */
 function RunNote({ phase, failure, startError }: { phase: AuditRunPhase; failure: string | null; startError: string }) {
@@ -22,7 +24,7 @@ function RunNote({ phase, failure, startError }: { phase: AuditRunPhase; failure
   return null;
 }
 
-export function AuditTab({ storeId, onNavigateTab }: AuditTabProps) {
+export function AuditTab({ storeId, onNavigateTab, onFix }: AuditTabProps) {
   const { data: latest, loading, error, refetch } = useLatestSeoAudit(storeId);
   const { data: history, loading: historyLoading, refetch: refetchHistory } = useSeoAuditHistory(storeId, { page: 1, limit: 10 });
   const { data: status, refetch: refetchStatus } = useSeoAuditStatus(storeId);
@@ -82,7 +84,10 @@ export function AuditTab({ storeId, onNavigateTab }: AuditTabProps) {
         <SeoIssueList
           issues={latest?.issues ?? []}
           loading={loading}
-          onOpen={onNavigateTab ? (i => { const t = ISSUE_TAB[i.entityType ?? '']; if (t) onNavigateTab(t); }) : undefined}
+          onOpen={onNavigateTab ? (i => {
+            if (i.entityType === 'store') onNavigateTab('store');
+            else if (i.entityId && i.entityType) onFix?.({ type: i.entityType as BulkSeoFocus['type'], id: i.entityId });
+          }) : undefined}
         />
       </Card>
 
