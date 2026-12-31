@@ -1,5 +1,6 @@
 import type { SectionType } from '@/api/services/storefrontTypes';
 import { buildGravityHome } from '@/features/storefront-themes/theme-07-gravity/gravityHomeLayout';
+import { buildGravityFaqPage } from '@/features/storefront-themes/theme-07-gravity/gravityFaqLayout';
 import { buildArtboxHome, buildEverbloomHome, buildGenzHome, buildGoldHome } from '@/features/storefront-themes/theme-07-gravity/gravityPresetLayouts';
 
 export type PresetCategory = 'banners' | 'products' | 'collections' | 'trust' | 'story' | 'reviews' | 'marketing' | 'forms' | 'booking';
@@ -38,6 +39,7 @@ const only = (settings: Record<string, unknown>) => () => ({ settings, blocks: [
 /** Whole-page starting points: a list of section designs added together, in order. */
 export const PAGE_LAYOUTS: { id: string; name: string; description: string; presets: string[]; /** Only offered on this theme (omitted = every theme). */ themeId?: string; /** 'product' = only on the product template; omitted = every other template. */ scope?: 'product'; /** Builds the sections directly (theme-defined sections that have no shared preset). */ build?: () => { type: SectionType; settings: Record<string, unknown>; blocks: { type: string; settings: Record<string, unknown> }[] }[] }[] = [
   { id: 'gravity-home', themeId: 'theme-07-gravity', name: 'Gravity · Home', description: 'Hero, categories, trending, stair slider, best sellers, banner, tabs, reviews, sign-up, gallery', presets: [], build: buildGravityHome },
+  { id: 'gravity-faq', themeId: 'theme-07-gravity', name: 'Gravity · FAQ page', description: 'Three question groups beside photos and a contact banner. Use on a page with the address "faqs".', presets: [], build: buildGravityFaqPage },
   { id: 'gravity-artbox-home', themeId: 'theme-07-gravity', name: 'Gravity · Artbox home', description: 'Art gallery look: premium hero, collections, trending, story, countdown, journal', presets: [], build: buildArtboxHome },
   { id: 'gravity-gold-home', themeId: 'theme-07-gravity', name: 'Gravity · Gold home', description: 'Jewellery look: luxury marquee, slider, banners, hotspots, features, reviews', presets: [], build: buildGoldHome },
   { id: 'gravity-everbloom-home', themeId: 'theme-07-gravity', name: 'Gravity · Everbloom home', description: 'Garden look: timeline, collections, rich text, before/after, story', presets: [], build: buildEverbloomHome },

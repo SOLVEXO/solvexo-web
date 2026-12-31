@@ -37,6 +37,7 @@
 .gxl-post h2 a { color: inherit; text-decoration: none; }
 .gxl-post h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .gxl-post p { margin: 0 0 18px; font-size: 13px; line-height: 21px; color: #252525; }
+.gxl-post p.gxl-comments { margin-top: -10px; }
 .gxl-btn { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 20px; background: #252525; color: #fff; border: 1px solid #252525; font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; transition: background .25s, color .25s; }
 .gxl-btn:hover { background: #fff; color: #252525; }
 .gxl-btn:disabled { opacity: .5; cursor: default; }

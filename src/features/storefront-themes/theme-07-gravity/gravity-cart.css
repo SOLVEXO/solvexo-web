@@ -100,3 +100,18 @@
 .gxk-line.is-page .gxk-qty { display: none; }
 .gxk-line.is-page .gxk-actions { justify-content: flex-start; }
 .gxk-line.is-page .gxk-price { display: none; }
+
+/* Estimated shipping, under the cart table */
+.gxk-ship { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px 10px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e6e6e6; }
+.gxk-ship h2 { grid-column: 1 / -1; margin: 0 0 18px; text-align: center; font-size: 24px; font-weight: 400; }
+.gxk-ship select, .gxk-ship input { height: 44px; min-width: 0; padding: 0 12px; border: 1px solid #e6e6e6; border-radius: 0; font: inherit; font-size: 14px; color: #252525; }
+.gxk-ship select { background: #fff; }
+.gxk-ship input { background: #f5f5f5; }
+.gxk-ship button { grid-column: 1 / -1; height: 39px; background: #252525; color: #fff; border: 1px solid #252525; font: inherit; font-size: 14px; cursor: pointer; }
+.gxk-ship button:disabled { opacity: .6; cursor: progress; }
+.gxk-ship-out { grid-column: 1 / -1; font-size: 14px; }
+.gxk-ship-out p { margin: 6px 0 0; }
+.gxk-ship-out .is-err { color: #E10600; }
+.gxk-ship-out ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.gxk-ship-out li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e6e6e6; }
+@media (max-width: 640px) { .gxk-ship { grid-template-columns: minmax(0, 1fr); } .gxk-ship select, .gxk-ship input { font-size: 16px; } }

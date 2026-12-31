@@ -85,6 +85,26 @@ export const GRAVITY_EXTRA_SECTIONS: CustomSection[] = [
     initialBlocks: 3,
   },
   {
+    key: 'gravity.faq_group', label: 'FAQ group with photo', color: COLOR,
+    description: 'A heading and questions beside a tall photo. Add one per topic and switch the photo side.',
+    fields: [
+      { key: 'heading', kind: 'text', label: 'Heading', maxLength: 90 },
+      { key: 'imageUrl', kind: 'image', label: 'Photo (optional)' },
+      { key: 'imageSide', kind: 'select', label: 'Photo side', options: opt(['left', 'Left'], ['right', 'Right']) },
+      ...SPACING,
+    ],
+    defaults: { heading: 'Products', imageSide: 'left', spacingTop: 30, spacingBottom: 30 },
+    block: {
+      key: 'item', label: 'Question',
+      fields: [
+        { key: 'question', kind: 'text', label: 'Question', maxLength: 160 },
+        { key: 'answer', kind: 'textarea', label: 'Answer', rows: 4, maxLength: 900 },
+      ],
+      defaults: { question: 'What size should I order?', answer: '' },
+    },
+    initialBlocks: 4,
+  },
+  {
     key: 'gravity.contact_info', label: 'Contact info cards', color: COLOR,
     description: 'Three cards for phone, opening hours and address. Any card can be dark.',
     fields: [...SPACING],

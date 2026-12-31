@@ -2,7 +2,7 @@
 import { VideoBody, resolveVideo } from '../../VideoSection';
 import { siteOrigin, sitePathname } from '@/utils/siteOrigin';
 import { useMemo } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { handleOf } from '@/utils/activeStoreText';
 import { ts } from '@/utils/tStatic';
 import { renderRichText } from '@/utils/richText';
@@ -43,6 +43,7 @@ function PostCard({ post, blogSlug }: { post: BlogPostSummary; blogSlug?: string
       </div>
       <h2><Link to={href}>{post.title}</Link></h2>
       {post.excerpt && <p>{post.excerpt}</p>}
+      {!!post.commentCount && <p className="gxl-comments">{post.commentCount === 1 ? ts('gv.oneComment', '1 comment') : ts('gv.nComments', '{{count}} comments', { count: post.commentCount })}</p>}
       <Link to={href} className="gxl-btn">{ts('pg.view_full_story', 'View full story')}</Link>
     </article>
   );
@@ -52,7 +53,8 @@ function PostCard({ post, blogSlug }: { post: BlogPostSummary; blogSlug?: string
 export function GravityBlogIndexPage() {
   const { blogSlug } = useParams<{ blogSlug?: string }>();
   const { store } = useStorefront();
-  const feed = useBlogFeed(store.storeId, blogSlug, baseTheme.pagination.postsPerPage);
+  const tag = useSearchParams()[0].get('tag') ?? undefined;
+  const feed = useBlogFeed(store.storeId, blogSlug, baseTheme.pagination.postsPerPage, tag);
   const title = feed.title ?? ts('blog.label', 'Blog');
   const desc = ts('pg.stories_guides_and_news_from_store', 'Stories, guides and news from {{store}}.', { store: store.name });
   useStorefrontSeo({ title, description: desc });
@@ -71,6 +73,13 @@ export function GravityBlogIndexPage() {
               const on = b.slug === blogSlug;
               return <Link key={b.slug ?? 'all'} to={b.slug ? `/blogs/${b.slug}` : '/blog'} aria-current={on ? 'page' : undefined} className={`gxl-chip ${on ? 'is-on' : ''}`}>{b.title}</Link>;
             })}
+          </nav>
+        )}
+        {feed.tags.length > 0 && (
+          <nav aria-label={ts('gv.tags', 'Tags')} className="gxl-chips">
+            {[undefined, ...feed.tags].map(x => (
+              <Link key={x ?? ''} to={x ? `?tag=${encodeURIComponent(x)}` : '?'} aria-current={x === tag ? 'page' : undefined} className={`gxl-chip ${x === tag ? 'is-on' : ''}`}>{x ?? ts('pg.word_all', 'All')}</Link>
+            ))}
           </nav>
         )}
         {!feed.loading && !feed.error && feed.posts.length > 0 && <p className="gxl-found">{feed.posts.length === 1 ? ts('pg.one_article_found', '1 article found') : ts('pg.n_articles_found', '{{count}} articles found', { count: feed.posts.length })}</p>}

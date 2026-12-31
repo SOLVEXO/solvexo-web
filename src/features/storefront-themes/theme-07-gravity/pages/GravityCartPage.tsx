@@ -4,6 +4,7 @@ import { ts, tsNodes } from '@/utils/tStatic';
 import { useCartContext } from '@/contexts/CartContext';
 import { GravitySkeleton } from '../ui/gravityUi';
 import { GravityCartEmpty, GravityCartLine, GravityQty, GravityRecommended, useGravityMoney } from '../components/GravityCartParts';
+import { GravityShippingEstimate } from '../components/GravityShippingEstimate';
 import { gravityCfg } from '../gravitySettings';
 import { useGravityPageTitle } from '../ui/gravityPageTitle';
 import '../gravity-cart.css';
@@ -42,6 +43,7 @@ export function GravityCartPage() {
             ))}
           </ul>
           <p style={{ margin: '14px 0 0' }}><button type="button" onClick={() => clearCart()} style={{ background: 'none', border: 0, padding: 0, font: 'inherit', fontSize: 14, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>{ts('cart.clear', 'Clear cart')}</button></p>
+          <GravityShippingEstimate items={items} />
         </div>
 
         <aside className="gxk-side" aria-label={ts('cart.orderSummary', 'Order Summary')}>

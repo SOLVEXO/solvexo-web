@@ -46,6 +46,8 @@ export interface BlogPostSummary {
   tags:        string[];
   publishedAt: string | null;
   authorName?: string;
+  /** Approved comments (list responses only). */
+  commentCount?: number;
 }
 
 export interface PaginatedBlogPosts {
@@ -53,6 +55,8 @@ export interface PaginatedBlogPosts {
   /** Every blog of the store (for the blog tabs); missing on older API versions. */
   blogs?:     { title: string; slug: string }[];
   posts:      BlogPostSummary[];
+  /** Every tag used by this blog's published posts; missing on older API versions. */
+  tags?:      string[];
   pagination: { page: number; limit: number; total: number; totalPages: number };
 }
 
@@ -148,10 +152,10 @@ export function apiDeleteBlogComment(storeId: string, commentId: string) {
 
 // ── Public ───────────────────────────────────────────────────────────────────
 
-export function apiListPublicBlogPosts(storeId: string, blogSlug?: string, page = 1, limit = 10) {
+export function apiListPublicBlogPosts(storeId: string, blogSlug?: string, page = 1, limit = 10, tag?: string) {
   const base = ENDPOINTS.STORE_BLOG.PUBLIC_LIST(storeId, blogSlug);
   const sep = base.includes('?') ? '&' : '?';
-  return client.get<never, ApiResponse<PaginatedBlogPosts>>(`${base}${sep}page=${page}&limit=${limit}`)
+  return client.get<never, ApiResponse<PaginatedBlogPosts>>(`${base}${sep}page=${page}&limit=${limit}${tag ? `&tag=${encodeURIComponent(tag)}` : ''}`)
     .then(res => (res.data?.posts ? { ...res, data: { ...res.data, posts: res.data.posts.map(localizeBlogPost) } } : res));
 }
 

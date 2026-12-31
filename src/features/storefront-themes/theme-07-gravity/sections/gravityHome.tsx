@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, react-refresh/only-export-components -- section settings are seller-authored JSON; this module only registers renderers */
+import { GravityFaqGroup } from './gravityFaqGroup';
 import type { ReactNode } from 'react';
 import type { Section, Block, CoreSectionPreviewContext } from '@/api/services/storefrontTypes';
 import type { BaseColors } from '../theme.base';
@@ -37,6 +38,7 @@ const OWN: Record<string, Render> = {
   'gravity.map': sec => <GravityMap settings={sec.settings} />,
   'gravity.press': (sec, blocks) => <GravityPress settings={sec.settings} blocks={blocks} />,
   'gravity.promo_tiles': (sec, blocks) => <GravityPromoTiles settings={sec.settings} blocks={blocks} />,
+  'gravity.faq_group': (sec, blocks) => <GravityFaqGroup settings={sec.settings} blocks={blocks} />,
   'gravity.contact_info': (sec, blocks) => <GravityContactInfo settings={sec.settings} blocks={blocks} />,
   'gravity.rich_text': sec => <GravityRichText settings={sec.settings} />,
   'gravity.section_heading': sec => <GravitySectionHeading settings={sec.settings} />,
