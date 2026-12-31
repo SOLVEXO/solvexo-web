@@ -4,27 +4,24 @@ import { Modal } from '@/components/comman/ui/Modal';
 import type { TableColumn } from '@/components/comman/ui/Table';
 import { can } from '@/hooks/auth/useCan';
 import { useToast } from '@/contexts/ToastContext';
-import { posWeb, type PosDevice, type PosEmployee, type PosRegister } from '@/api/services/posWeb';
+import { posWeb, type PosEmployee, type PosRegister } from '@/api/services/posWeb';
 import { Confirm, ErrorLine } from './posCommon';
 import { useApi } from './posHooks';
-import { errText, statusLabel, when } from './posFormat';
+import { errText, statusLabel } from './posFormat';
+import { PosDevices } from './PosDevices';
+import { SectionTitle } from './PosSectionTitle';
+import { PosOfflineApprovals } from './PosOfflineApprovals';
+import { useOwnerPosFeatures } from './posCaps';
 
 /** The things a till needs to exist: registers (drawers), the devices signed in to them, and the PIN team who work them. */
 export function PosPeople({ storeId }: { storeId: string }) {
+  const { has } = useOwnerPosFeatures();
   return (
     <div className="flex flex-col gap-6">
       <Registers storeId={storeId} />
-      <Devices storeId={storeId} />
+      <PosDevices storeId={storeId} fleet={has('fleet')} />
       <Team storeId={storeId} />
-    </div>
-  );
-}
-
-function SectionTitle({ title, hint, action }: { title: string; hint: string; action?: React.ReactNode }) {
-  return (
-    <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
-      <div><h3 className="m-0 text-[14px] font-semibold text-carbon">{title}</h3><p className="m-0 text-[12px] text-slate">{hint}</p></div>
-      {action}
+      {has('offlineApproval') && <PosOfflineApprovals storeId={storeId} />}
     </div>
   );
 }
@@ -71,36 +68,6 @@ function Registers({ storeId }: { storeId: string }) {
       </FormDialog>}
       {remove && <Confirm title={`Remove ${remove.name}?`} text="A register with an open shift cannot be removed. Devices signed in to it should be signed out first." confirmLabel="Remove" onClose={() => setRemove(null)}
         onConfirm={async () => { await posWeb.removeRegister(storeId, remove._id); toast.success('Register removed'); reload(); }} />}
-    </section>
-  );
-}
-
-// ── Devices ────────────────────────────────────────────────────────────────
-
-function Devices({ storeId }: { storeId: string }) {
-  const toast = useToast();
-  const { data, error, loading, reload } = useApi(() => posWeb.devices(storeId), `devices:${storeId}`);
-  const { data: registers } = useApi(() => posWeb.registers(storeId), `registers:${storeId}`);
-  const [revoke, setRevoke] = useState<PosDevice | null>(null);
-  const manage = can('pos.devices.manage');
-  const regName = (id: string) => registers?.find((r) => r._id === id)?.name ?? '-';
-  const columns: TableColumn<PosDevice>[] = [
-    { key: 'n', header: 'Device', render: (d) => <span className="font-semibold">{d.name}</span> },
-    { key: 'p', header: 'Type', render: (d) => d.platform ?? '-' },
-    { key: 'r', header: 'Register', render: (d) => regName(d.registerId) },
-    { key: 'l', header: 'Last seen', render: (d) => (d.lastSeenAt ? when(d.lastSeenAt) : 'Never') },
-    { key: 's', header: 'Status', render: (d) => <Badge color={d.status === 'active' ? 'green' : 'gray'}>{statusLabel(d.status)}</Badge> },
-    { key: 'a', header: 'Actions', render: (d) => (manage && d.status === 'active' ? <Button size="xs" variant="danger" onClick={() => setRevoke(d)}>Sign out device</Button> : null) },
-  ];
-  return (
-    <section>
-      <SectionTitle title="Devices" hint="Phones and tablets signed in to the POS app. A new device is signed in from the app itself." />
-      {error ? <ErrorLine message={error} onRetry={reload} /> : (
-        <Table<PosDevice> columns={columns} data={data ?? []} keyExtractor={(d) => d._id} loading={loading}
-          emptyState={{ title: 'No devices yet', description: 'Install the Solvexo POS app and sign in with your account to register a device.' }} />
-      )}
-      {revoke && <Confirm title={`Sign out ${revoke.name}?`} text="The device is cut off at once. Sales it saved while offline stay on it and are not lost, but it cannot sell until it is signed in again." confirmLabel="Sign out" onClose={() => setRevoke(null)}
-        onConfirm={async () => { await posWeb.revokeDevice(storeId, revoke._id); toast.success('Device signed out'); reload(); }} />}
     </section>
   );
 }

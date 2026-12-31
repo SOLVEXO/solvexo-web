@@ -29,6 +29,8 @@ export default function middleware(request: Request) {
   if (pathname === '/robots.txt' && hostname && isPlatformHost(hostname) && !PLATFORM_HOSTS.has(hostname)) {
     return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
   }
+  // Public receipt links (`/r/...`, printed in till QR codes) are the API's own page: vercel.json proxies them, nothing here may touch them.
+  if (pathname.startsWith('/r/')) return next();
   const toCountry = countryRedirect(request, hostname, pathname);
   if (toCountry) return toCountry;
   // Public marketing pages: serve the copy pre-built for that page (its own title, description, canonical and

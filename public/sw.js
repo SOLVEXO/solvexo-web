@@ -240,7 +240,7 @@ self.addEventListener('fetch', (event) => {
   const sameOrigin = url.origin === self.location.origin;
 
   if (request.mode === 'navigate') {
-    if (url.search.indexOf('__ssr=') !== -1 || url.pathname.indexOf('/api/') === 0) return;
+    if (url.search.indexOf('__ssr=') !== -1 || url.pathname.indexOf('/api/') === 0 || url.pathname.indexOf('/r/') === 0) return;
     event.respondWith(page(request));
     return;
   }

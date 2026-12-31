@@ -7,14 +7,29 @@ import { ErrorLine } from './posCommon';
 import { useApi } from './posHooks';
 import { errText } from './posFormat';
 import { PosPermissions } from './PosPermissions';
+import { PosReceiptDesign } from './PosReceiptDesign';
+import { PosSecurity } from './PosSecurity';
+import { useOwnerPosFeatures } from './posCaps';
+
+type Section = 'general' | 'design' | 'security' | 'rules';
 
 /** The POS settings a seller sets once: the business name and address printed on receipts, tax, receipt text and the returns rules. */
 export function PosSettings({ storeId }: { storeId: string }) {
-  const [section, setSection] = useUrlTab<'general' | 'rules'>('general', { param: 'view', allowed: ['general', 'rules'] });
+  const [chosen, setSection] = useUrlTab<Section>('general', { param: 'view', allowed: ['general', 'design', 'security', 'rules'] });
+  const { owner, has } = useOwnerPosFeatures();
+  const tabs: { id: Section; label: string }[] = [
+    { id: 'general', label: 'Receipt & selling' },
+    ...(owner ? [{ id: 'design' as const, label: 'Receipt design' }, { id: 'security' as const, label: 'Security & alerts' }] : []),
+    { id: 'rules', label: 'Who may do what' },
+  ];
+  const section = tabs.some((t) => t.id === chosen) ? chosen : 'general';
   return (
     <div className="flex flex-col gap-4">
-      <TabBar dense tabs={[{ id: 'general', label: 'Receipt & selling' }, { id: 'rules', label: 'Who may do what' }]} active={section} onChange={(id) => setSection(id as 'general' | 'rules')} />
-      {section === 'general' ? <General storeId={storeId} /> : <PosPermissions storeId={storeId} />}
+      <TabBar dense tabs={tabs} active={section} onChange={(id) => setSection(id as Section)} />
+      {section === 'general' && <General storeId={storeId} />}
+      {section === 'design' && <PosReceiptDesign storeId={storeId} logo={has('receiptLogo')} />}
+      {section === 'security' && <PosSecurity storeId={storeId} connectors={has('connectors')} />}
+      {section === 'rules' && <PosPermissions storeId={storeId} />}
     </div>
   );
 }
@@ -71,7 +86,7 @@ function Form({ storeId, initial, onSaved }: { storeId: string; initial: PosSett
           <Input label="Lock the till after (minutes idle)" inputMode="numeric" value={autoLock} onChange={(e) => setAutoLock(e.target.value.replace(/\D/g, ''))} />
           <div className="flex items-start justify-between gap-3">
             <div><p className="m-0 text-[13px] font-medium text-carbon">Cashiers may take returns</p><p className="m-0 text-[12px] text-slate">Off means every return needs a manager.</p></div>
-            <Toggle checked={cashierReturns} onChange={setCashierReturns} aria-label="Cashiers may take returns" />
+            <Toggle checked={cashierReturns} onChange={setCashierReturns} ariaLabel="Cashiers may take returns" />
           </div>
         </div>
       </Card>

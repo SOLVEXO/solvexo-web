@@ -10,7 +10,7 @@
   },
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!r/).*)",
       "headers": [
         {
           "key": "X-Solvexo-Platform",
@@ -76,6 +76,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/r/(.*)",
+      "destination": "https://api.solvexo.store/r/$1"
+    },
     {
       "source": "/((?!assets/|fonts/).*)",
       "destination": "/index.html"

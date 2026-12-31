@@ -44,6 +44,7 @@ const m = vi.hoisted(() => {
 
 vi.mock('@/api/services/posWeb', async (orig) => ({ ...(await orig<typeof import('@/api/services/posWeb')>()), posWeb: m.posWeb }));
 vi.mock('@/features/seller/store/Dashboard/OnlineStore/builder/EntityPickerModal', () => ({ EntityPickerModal: () => null }));
+vi.mock('@/api/services/posStore', () => ({ posStore: { capabilities: vi.fn(async () => []) } }));
 vi.mock('@/api/services/liquidTheme', () => ({ apiGetVariantProductId: vi.fn(async () => ({ data: { product: { name: 'Blue Shirt' }, variant: { sku: 'BS-L' } } })) }));
 
 import { PosOverview } from './PosOverview';
