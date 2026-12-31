@@ -12,6 +12,7 @@ import { Modal } from '@/components/comman/ui/Modal';
 import type { TableColumn } from '@/components/comman/ui/Table';
 import { ErrorLine } from '../wholesale/ErrorLine';
 import { ChannelCards } from './ChannelCards';
+import { ChannelWarnings } from './ChannelWarnings';
 import { ShareStoreCard } from './ShareStoreCard';
 import { useApi } from '../wholesale/wholesaleUtils';
 
@@ -21,18 +22,18 @@ interface Health { ready: number; withProblems: number; truncated: boolean; issu
 
 /** Product feeds for Google Merchant Center and the Meta (Facebook / Instagram) catalog. No key of ours is needed: paste the address into their dashboards. */
 export default function SalesChannelsPage() {
-  const { storeId, entitlements } = useStoreWorkspace();
+  const { storeId, store, entitlements } = useStoreWorkspace();
   return (
     <>
       <StorePageHeader title="Sales channels" subtitle="Connect Google, Facebook, Instagram and TikTok" />
       <div className="flex w-full flex-col gap-4 px-4 pb-8 pt-5 lg:px-7">
-        {can('products.view' as StaffPermission) ? <Body storeId={storeId} searchConsoleLocked={entitlements?.searchConsoleIntegrationAllowed === false} /> : <EmptyState icon={<Lock size={22} />} title="No access" description="Your role cannot view product feeds." />}
+        {can('products.view' as StaffPermission) ? <Body storeId={storeId} privacyMode={store?.privacyMode} searchConsoleLocked={entitlements?.searchConsoleIntegrationAllowed === false} /> : <EmptyState icon={<Lock size={22} />} title="No access" description="Your role cannot view product feeds." />}
       </div>
     </>
   );
 }
 
-function Body({ storeId, searchConsoleLocked }: { storeId: string; searchConsoleLocked: boolean }) {
+function Body({ storeId, privacyMode, searchConsoleLocked }: { storeId: string; privacyMode?: string | null; searchConsoleLocked: boolean }) {
   const toast = useToast();
   const manage = can('marketing.manage' as StaffPermission);
   const s = useApi<Settings>(`/api/feeds/${storeId}`);
@@ -51,23 +52,25 @@ function Body({ storeId, searchConsoleLocked }: { storeId: string; searchConsole
   ];
   const d = s.data;
   const channels = <ChannelCards storeId={storeId} feedOn={d ? d.enabled : null} onOpenFeed={openFeed} searchConsoleLocked={searchConsoleLocked} />;
-  if (s.error) return <><ShareStoreCard />{channels}<ErrorLine message={errorMessage(s.error)} onRetry={s.reload} /></>;
+  const warnings = <ChannelWarnings storeId={storeId} privacyMode={privacyMode} />;
+  if (s.error) return <>{warnings}<ShareStoreCard />{channels}<ErrorLine message={errorMessage(s.error)} onRetry={s.reload} /></>;
   return (
     <>
+      {warnings}
       <ShareStoreCard />
       {channels}
       <div ref={feedRef} id="feed" className="scroll-mt-4" />
       <Card padding="md">
         <div className="flex flex-wrap items-center gap-3">
           <h3 className="m-0 w-full text-[14px] font-semibold text-carbon">Product feeds</h3>
-          <div className="flex-1 text-[13px] text-slate">Feeds list your active physical products, one item per variant. Anyone with the address can read it, so keep it private. It works only while the feed is on.</div>
+          <div className="flex-1 text-[13px] text-slate">Feeds list your active physical products, one item per variant (choose channels per product under Publishing). Anyone with the address can read it, so keep it private. It works only while the feed is on.</div>
           {d && <Badge color={d.enabled ? 'green' : 'gray'} size="sm">{d.enabled ? 'On' : 'Off'}</Badge>}
           {manage && d && <Button size="sm" variant={d.enabled ? 'outline' : 'primary'} loading={busy === 'toggle'} onClick={() => void act('toggle', () => client.patch(`/api/feeds/${storeId}`, { enabled: !d.enabled }), d.enabled ? 'Feed switched off' : 'Feed switched on')}>{d.enabled ? 'Switch off' : 'Switch on'}</Button>}
         </div>
         {d && (
           <dl className="m-0 mt-4 flex flex-col gap-3 text-[13px]">
             {([['Google Merchant Center (XML)', d.urls.googleXml], ['Meta catalog (CSV)', d.urls.metaCsv], ['TikTok catalog (CSV)', d.urls.tiktokCsv]] as [string, string | undefined][]).filter((e): e is [string, string] => !!e[1]).map(([label, url]) => (
-              <div key={label}><dt className="font-semibold text-carbon">{label}</dt><dd className="m-0 flex items-center gap-2 break-all font-mono text-xs">{url}<CopyIconButton value={url} /></dd></div>
+              <div key={label}><dt className="font-semibold text-carbon">{label}</dt><dd className="m-0 flex items-center gap-2 break-all font-mono text-xs">{url}<CopyIconButton value={url} title={`Copy ${label} address`} /></dd></div>
             ))}
             <div className="text-xs text-slate">{d.fetchCount > 0 ? `Read ${d.fetchCount} time(s), last ${new Date(d.lastFetchedAt ?? '').toLocaleString(undefined, inStoreZone(d.lastFetchedAt ?? ''))}` : 'Not read yet'}</div>
             {manage && <div><Button size="xs" variant="outline" loading={busy === 'rotate'} onClick={() => setConfirmRotate(true)}>Create a new address</Button></div>}

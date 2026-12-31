@@ -55,6 +55,7 @@ import { CustomsInformationFields } from './CustomsInformationFields';
 import { customsPayload, customsText } from './customsInfo';
 import { ShippingProfileField } from './ShippingProfileField';
 import { MembersOnlyField } from './MembersOnlyField';
+import { PublishingCard } from './PublishingCard';
 import { SellingOptionsField, initSellingOptions, sellingOptionsFromProduct, sellingOptionsPayload } from './SellingOptionsField';
 import { ProductVideoField } from './ProductVideoField';
 import { dimensionPayload, dimensionText } from './packageDimensions';
@@ -1094,6 +1095,8 @@ export default function StoreEditProduct() {
           </Card>
 
           <PosProductCard storeId={storeId} productId={productId} />
+
+          <PublishingCard storeId={storeId} productId={productId} canEdit={can('products.edit')} />
 
           <MerchandisingCard storeId={storeId} productId={productId} isPhysical />
 

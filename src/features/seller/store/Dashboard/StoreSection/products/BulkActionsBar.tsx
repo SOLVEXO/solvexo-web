@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Pencil, AlertCircle, CheckCircle2, Archive, FileEdit, Tag, Trash2 } from 'lucide-react';
+import { ChevronDown, Pencil, AlertCircle, CheckCircle2, Archive, FileEdit, Tag, Trash2, Globe, EyeOff } from 'lucide-react';
 import { ActionMenu, Button, Modal, TagInput } from '@/components/comman/ui';
 import { useToast } from '@/contexts/ToastContext';
 import { useArchiveGuard } from './useArchiveGuard';
@@ -7,6 +7,7 @@ import {
   apiBulkSetStatus, apiBulkUpdateTags, apiBulkDeleteProducts,
   type BulkProductStatus, type BulkTarget,
 } from '@/api/services/productsBulk';
+import { apiSetProductPublishing, CHANNEL_LABELS, FEED_CHANNELS } from '@/api/services/salesChannels';
 
 export const MAX_BULK_TAGS = 20;
 export const MAX_TAG_LENGTH = 40;
@@ -64,6 +65,21 @@ export function BulkActionsBar({ storeId, count, target, canEdit, canDelete, onE
     }
   };
 
+  // Publishing works on chosen products only (at most 500), so it is not offered in "select all matching" mode.
+  const publishIds = !target.selectAll ? target.productIds ?? [] : [];
+  const setPublished = async (published: boolean) => {
+    setBusy(true); setError('');
+    try {
+      const res = await apiSetProductPublishing(storeId, publishIds, FEED_CHANNELS, published);
+      toast.success(`${plural(res.matched)} ${published ? 'published to' : 'removed from'} ${FEED_CHANNELS.map(c => CHANNEL_LABELS[c]).join(', ')}`);
+      onDone();
+    } catch (e) {
+      setError(errMsg(e, 'Failed to update publishing.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const openEdit = async () => {
     setBusy(true); setError('');
     try { await onEditProducts(); }
@@ -111,6 +127,10 @@ export function BulkActionsBar({ storeId, count, target, canEdit, canDelete, onE
       { label: 'Archive',         icon: <Archive size={13} />,      onClick: () => { const ids = target.productIds; if (ids && ids.length > 0 && !target.selectAll) { void guard.request(ids, () => { void setStatus('inactive', 'archived'); }); } else { void setStatus('inactive', 'archived'); } } },
       { label: 'Add tags',        icon: <Tag size={13} />,          onClick: () => { setError(''); setTags([]); setTagMode('add'); } },
       { label: 'Remove tags',     icon: <Tag size={13} />,          onClick: () => { setError(''); setTags([]); setTagMode('remove'); } },
+      ...(publishIds.length > 0 && publishIds.length <= 500 ? [
+        { label: 'Include in sales channels',  icon: <Globe size={13} />,  onClick: () => { void setPublished(true); } },
+        { label: 'Exclude from sales channels', icon: <EyeOff size={13} />, onClick: () => { void setPublished(false); } },
+      ] : []),
     ] : []),
     ...(canDelete ? [
       { label: 'Delete products', icon: <Trash2 size={13} />, danger: true, onClick: () => { setError(''); setConfirmDelete(true); } },

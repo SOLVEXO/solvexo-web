@@ -40,6 +40,10 @@ import { loadOrderFbr } from '@/utils/fbrInvoice';
 import { cachedOrderDocuments, loadOrderDocuments } from '@/api/services/orderDocuments';
 
 // ── Customer cell ──────────────────────────────────────────────────────────────
+const CHANNEL_NAMES: Record<NonNullable<SellerOrder['channel']>, string> = {
+  online: 'Online store', pos: 'Point of sale', draft: 'Draft order', exchange: 'Exchange', import: 'Imported',
+};
+
 function CustomerCell({ name, email }: { name: string; email: string }) {
   return (
     <div className="flex items-center gap-2.5">
@@ -65,6 +69,7 @@ export function StoreOrderList() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusF,     setStatusF]     = useState('');
   const [typeF,       setTypeF]       = useState('');
+  const [channelF,    setChannelF]    = useState('');
   const [preorderOnly, setPreorderOnly] = useState(false);
   const [view, setView] = useState('');
   const [localOnly, setLocalOnly] = useState(false);
@@ -111,6 +116,7 @@ export function StoreOrderList() {
     apiGetSellerOrders(storeId, page, LIMIT, undefined, {
       status: statusF || undefined,
       type: typeF || undefined,
+      channel: channelF || undefined,
       preorder: preorderOnly || undefined,
       view: view || undefined,
       localDelivery: localOnly || undefined,
@@ -129,7 +135,7 @@ export function StoreOrderList() {
       .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
-  }, [storeId, page, refreshKey, debouncedSearch, statusF, typeF, preorderOnly, localOnly, view]);
+  }, [storeId, page, refreshKey, debouncedSearch, statusF, typeF, channelF, preorderOnly, localOnly, view]);
 
   const handlePageChange = (p: number) => {
     setSelected(new Set());
@@ -140,7 +146,7 @@ export function StoreOrderList() {
   };
 
   // A new search / filter always starts from page 1.
-  useEffect(() => { setPage(1); }, [debouncedSearch, statusF, typeF, preorderOnly, localOnly, view]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, statusF, typeF, channelF, preorderOnly, localOnly, view]);
 
   const handleRetry = () => {
     setLoading(true);
@@ -155,6 +161,7 @@ export function StoreOrderList() {
     apiExportOrdersCsv(storeId, {
       status: statusF || undefined,
       type: typeF || undefined,
+      channel: channelF || undefined,
     })
       .then(blob => {
         const url = URL.createObjectURL(blob);
@@ -388,6 +395,10 @@ export function StoreOrderList() {
       ),
     },
     {
+      key: 'channel', header: 'Channel',
+      render: o => <span className="text-[12px] text-slate whitespace-nowrap">{CHANNEL_NAMES[o.channel ?? 'online']}</span>,
+    },
+    {
       key: 'date', header: 'Date',
       render: o => (
         <span className="text-[12px] text-slate whitespace-nowrap">
@@ -563,7 +574,7 @@ export function StoreOrderList() {
                   className="w-[180px] sm:w-[200px] shrink-0"
                 />
                 <button type="button" onClick={() => setFiltersOpen(true)} className="sm:hidden shrink-0 px-3 py-2 rounded-lg border border-bone bg-white text-[13px] text-charcoal cursor-pointer">
-                  Filters{(statusF ? 1 : 0) + (typeF ? 1 : 0) > 0 ? ` (${(statusF ? 1 : 0) + (typeF ? 1 : 0)})` : ''}
+                  Filters{[statusF, typeF, channelF].filter(Boolean).length > 0 ? ` (${[statusF, typeF, channelF].filter(Boolean).length})` : ''}
                 </button>
                 <Select aria-label="Order views" value={preorderOnly ? 'preorders' : view} onChange={e => { const id = e.target.value; if (id === 'preorders') { setView(''); setPreorderOnly(true); } else { setPreorderOnly(false); setView(id); } }} variant="filter" wrapperClassName="shrink-0">
                   {([['', 'All'], ['unfulfilled', 'Unfulfilled'], ['unpaid', 'Unpaid'], ['open', 'Open'], ['preorders', 'Pre-orders'], ['cod_awaiting', 'COD awaiting confirmation']] as const).map(([id, label]) => (
@@ -578,6 +589,10 @@ export function StoreOrderList() {
                 <label className="flex items-center gap-1.5 text-[13px] text-charcoal cursor-pointer shrink-0">
                   <input type="checkbox" className="accent-brand-orange" checked={localOnly} onChange={e => setLocalOnly(e.target.checked)} /> Local delivery
                 </label>
+                <Select aria-label="Channel" value={channelF} onChange={e => setChannelF(e.target.value)} variant="filter" wrapperClassName="max-sm:hidden shrink-0">
+                  <option value="">All channels</option>
+                  {Object.entries(CHANNEL_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                </Select>
                 <Select value={typeF || 'All Types'} onChange={e => setTypeF(e.target.value === 'All Types' ? '' : e.target.value)} variant="filter" wrapperClassName="max-sm:hidden shrink-0">
                   {['All Types', 'digital', 'physical'].map(o => (
                     <option key={o} value={o}>{o === 'All Types' ? 'All Types' : o.charAt(0).toUpperCase() + o.slice(1)}</option>
@@ -618,9 +633,9 @@ export function StoreOrderList() {
               loading={loading}
               emptyState={{
                 icon: <ShoppingCart size={30} className="text-brand-orange opacity-55" />,
-                title: search || statusF || typeF ? 'No orders match your filters' : 'No orders yet',
+                title: search || statusF || typeF || channelF ? 'No orders match your filters' : 'No orders yet',
                 description:
-                  search || statusF || typeF
+                  search || statusF || typeF || channelF
                     ? 'Try adjusting your search or filters.'
                     : 'Orders from your store will appear here once customers start purchasing.',
               }}
@@ -642,7 +657,7 @@ export function StoreOrderList() {
           title="Filters"
           onClose={() => setFiltersOpen(false)}
           footer={<>
-            <Button variant="outline" size="sm" onClick={() => { setStatusF(''); setTypeF(''); setView(''); setPreorderOnly(false); setLocalOnly(false); setFiltersOpen(false); }}>Reset</Button>
+            <Button variant="outline" size="sm" onClick={() => { setStatusF(''); setTypeF(''); setChannelF(''); setView(''); setPreorderOnly(false); setLocalOnly(false); setFiltersOpen(false); }}>Reset</Button>
             <Button size="sm" onClick={() => setFiltersOpen(false)}>Done</Button>
           </>}
         >
@@ -650,6 +665,12 @@ export function StoreOrderList() {
             <label className="text-[13px] text-slate">Status
               <Select value={statusF} onChange={e => setStatusF(e.target.value)} wrapperClassName="mt-1 w-full">
                 {['', 'pending', 'processing', 'shipped', 'completed', 'cancelled'].map(o => <option key={o} value={o}>{o ? o.charAt(0).toUpperCase() + o.slice(1) : 'All Status'}</option>)}
+              </Select>
+            </label>
+            <label className="text-[13px] text-slate">Channel
+              <Select value={channelF} onChange={e => setChannelF(e.target.value)} wrapperClassName="mt-1 w-full">
+                <option value="">All channels</option>
+                {Object.entries(CHANNEL_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
               </Select>
             </label>
             <label className="text-[13px] text-slate">Type

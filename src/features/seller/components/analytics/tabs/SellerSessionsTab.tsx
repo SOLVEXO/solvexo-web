@@ -97,8 +97,8 @@ function LiveViewPanel({ storeId }: { storeId: string }) {
   );
 }
 
-function BreakdownTable<T extends SessionBreakdownRow>({ title, rows, label, keyOf }: {
-  title: string; rows: T[]; label: (r: T) => string; keyOf: (r: T) => string;
+function BreakdownTable<T extends SessionBreakdownRow>({ title, rows, label, keyOf, emptyTitle = 'No sessions in this period' }: {
+  title: string; rows: T[]; label: (r: T) => string; keyOf: (r: T) => string; emptyTitle?: string;
 }) {
   const columns: TableColumn<T>[] = [
     { key: 'label', header: title, render: r => <span className="truncate">{label(r)}</span> },
@@ -112,7 +112,7 @@ function BreakdownTable<T extends SessionBreakdownRow>({ title, rows, label, key
         columns={columns}
         data={rows}
         keyExtractor={keyOf}
-        emptyState={{ icon: <MousePointerClick size={28} className="text-slate/50" />, title: 'No sessions in this period' }}
+        emptyState={{ icon: <MousePointerClick size={28} className="text-slate/50" />, title: emptyTitle }}
       />
     </div>
   );
@@ -182,7 +182,7 @@ export function SellerSessionsTab({ params, storeId }: { params: SellerAnalytics
             <BreakdownTable title="Sessions by traffic source" rows={d.byTrafficSource} label={r => SOURCE_LABELS[r.source] ?? r.source} keyOf={r => r.source} />
             <BreakdownTable title="Sessions by device" rows={d.byDevice} label={r => DEVICE_LABELS[r.deviceType] ?? r.deviceType} keyOf={r => r.deviceType} />
             <BreakdownTable title="Sessions by location" rows={d.byCountry} label={r => countryName(r.country)} keyOf={r => r.country ?? 'unknown'} />
-            <BreakdownTable title="Top referrers" rows={d.byReferrer} label={r => r.referrer} keyOf={r => r.referrer} />
+            <BreakdownTable title="Top referrers" emptyTitle="No visits from other sites in this period" rows={d.byReferrer} label={r => r.referrer} keyOf={r => r.referrer} />
             <BreakdownTable title="Top landing pages" rows={d.byLandingPage} label={r => r.path} keyOf={r => r.path} />
           </div>
         </>

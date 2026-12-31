@@ -96,7 +96,7 @@ describe('ChannelCards', () => {
     const open = vi.fn();
     view(open);
     await screen.findByText('Google');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Open feed' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Show feed address' })[0]);
     expect(open).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('where')).toHaveTextContent('/store/s1/sales-channels');
   });

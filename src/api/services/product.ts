@@ -869,6 +869,8 @@ export interface SellerOrder {
   isPaid:      boolean;
   paymentType: string;
   refundStatus?: 'none' | 'partially_refunded' | 'refunded';
+  /** Where the order was created; absent on old API builds. */
+  channel?: 'online' | 'pos' | 'draft' | 'exchange' | 'import';
 }
 
 export interface SellerOrderStats {
@@ -895,7 +897,7 @@ export interface GetSellerOrdersData {
 
 export function apiGetSellerOrders(
   storeId: string, page = 1, limit = 10, userId?: string,
-  filters?: { status?: string; type?: string; q?: string; preorder?: boolean; localDelivery?: boolean; view?: string },
+  filters?: { status?: string; type?: string; q?: string; preorder?: boolean; localDelivery?: boolean; view?: string; channel?: string },
 ) {
   const userIdParam = userId ? `&userId=${encodeURIComponent(userId)}` : '';
   // status / type / search run on the SERVER over the whole order history, not on the loaded page.
@@ -904,6 +906,7 @@ export function apiGetSellerOrders(
     (filters?.type ? `&type=${encodeURIComponent(filters.type)}` : '') +
     (filters?.q ? `&q=${encodeURIComponent(filters.q)}` : '') +
     (filters?.view ? `&view=${encodeURIComponent(filters.view)}` : '') +
+    (filters?.channel ? `&channel=${encodeURIComponent(filters.channel)}` : '') +
     (filters?.preorder ? '&preorder=true' : '') +
     (filters?.localDelivery ? '&localDelivery=true' : '');
   return client.get<never, ApiResponse<GetSellerOrdersData>>(
@@ -1105,7 +1108,7 @@ export function apiAdminGetOrderDetail(storeId: string, orderId: string) {
 }
 
 /** Same status/type/time filters as `apiGetSellerOrders` — capped at 5000 rows server-side. Was previously a permanently-disabled "Coming Soon" button with no backend route behind it. */
-export function apiExportOrdersCsv(storeId: string, params?: { status?: string; type?: string; time?: string }) {
+export function apiExportOrdersCsv(storeId: string, params?: { status?: string; type?: string; time?: string; channel?: string }) {
   return client.get<never, Blob>(ENDPOINTS.SELLER_ACCOUNT.EXPORT_ORDERS_CSV(storeId), {
     params,
     responseType: 'blob',

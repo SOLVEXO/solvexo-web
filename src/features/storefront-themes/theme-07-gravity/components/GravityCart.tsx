@@ -6,6 +6,7 @@ import { useStorefront } from '@/features/storefront/StorefrontContext';
 import { CartDrawerContext } from '../../cartDrawerContext';
 import { GravityDrawer } from '../ui/GravityDrawer';
 import { gravityCfg } from '../gravitySettings';
+import { GravityShippingWord } from './GravityShippingWord';
 import { GravityCartEmpty, GravityCartLine, GravityRecommended, useGravityMoney } from './GravityCartParts';
 import '../gravity-cart.css';
 
@@ -55,7 +56,7 @@ function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
       )}
       {disc && <div className="gxk-est"><span>{ts('checkout.automaticDiscount', 'Automatic discount')}:</span><b>-{disc.text}</b></div>}
       <div className="gxk-est"><span>{ts('cart.estimatedTotal', 'Estimated total:')}</span><b>{disc ? disc.total : total(items)}</b></div>
-      {cfg.tax && <p className="gxk-tax">{tsNodes('cart.taxNote', 'Taxes, discounts and {{shipping}} calculated at checkout.', { shipping: <Link to="/shipping-policy" onClick={onClose}>{ts('cart.shipping', 'shipping')}</Link> })}</p>}
+      {cfg.tax && <p className="gxk-tax">{tsNodes('cart.taxNote', 'Taxes, discounts and {{shipping}} calculated at checkout.', { shipping: <GravityShippingWord onClick={onClose} /> })}</p>}
       <div className="gxk-btns">
         <button type="button" className="gxk-btn is-dark" onClick={() => go('/cart')}>{ts('cart.viewCart', 'View cart')}</button>
         <button type="button" className="gxk-btn is-light" disabled={items.some(i => i.unavailable)} onClick={() => go('/checkout')}>{ts('cart.checkoutBtn', 'Checkout')}</button>

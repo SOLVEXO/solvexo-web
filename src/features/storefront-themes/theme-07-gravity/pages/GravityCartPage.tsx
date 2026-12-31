@@ -6,6 +6,7 @@ import { GravitySkeleton } from '../ui/gravityUi';
 import { GravityCartEmpty, GravityCartLine, GravityQty, GravityRecommended, useGravityMoney } from '../components/GravityCartParts';
 import { GravityShippingEstimate } from '../components/GravityShippingEstimate';
 import { gravityCfg } from '../gravitySettings';
+import { GravityShippingWord } from '../components/GravityShippingWord';
 import { useGravityPageTitle } from '../ui/gravityPageTitle';
 import '../gravity-cart.css';
 
@@ -50,7 +51,7 @@ export function GravityCartPage() {
           <h2>{ts('cart.orderSummary', 'Order Summary')}</h2>
           {disc && <div className="gxk-est"><span>{ts('checkout.automaticDiscount', 'Automatic discount')}:</span><b>-{disc.text}</b></div>}
           <div className="gxk-est"><span>{ts('cart.estimatedTotal', 'Estimated total:')}</span><b>{disc ? disc.total : total(items)}</b></div>
-          {cfg.tax && <p className="gxk-tax" style={{ marginTop: 8 }}>{tsNodes('cart.taxNote', 'Taxes, discounts and {{shipping}} calculated at checkout.', { shipping: <Link to="/shipping-policy">{ts('cart.shipping', 'shipping')}</Link> })}</p>}
+          {cfg.tax && <p className="gxk-tax" style={{ marginTop: 8 }}>{tsNodes('cart.taxNote', 'Taxes, discounts and {{shipping}} calculated at checkout.', { shipping: <GravityShippingWord /> })}</p>}
           {(cfg.note || cfg.discount) && (
             <div className="gxk-links">
               {cfg.note ? <Link to="/checkout">{ts('cart.orderInstructions', 'Order instructions')}</Link> : <span />}

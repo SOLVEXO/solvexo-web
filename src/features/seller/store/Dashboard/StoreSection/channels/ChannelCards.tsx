@@ -44,7 +44,7 @@ export function buildChannels({ feedOn, pixels, integrations, searchConsoleLocke
     {
       id: 'google', name: 'Google', blurb: 'Show up in Google search and Google Shopping.',
       rows: [
-        { id: 'feed', label: 'Product feed for Google Merchant Center', state: fact(feedOn !== null, feedOn === true), path: '#feed', cta: 'Open feed' },
+        { id: 'feed', label: 'Product feed for Google Merchant Center', state: fact(feedOn !== null, feedOn === true), path: '#feed', cta: 'Show feed address' },
         searchConsoleLocked
           ? { id: 'gsc', label: 'Search Console (needs the Advanced plan)', state: 'locked', path: 'plan-billing', cta: 'See plans' }
           : { id: 'gsc', label: 'Search Console connected', state: fact(integrations !== null, gsc), path: 'seo/search', cta: 'Connect' },
@@ -55,14 +55,14 @@ export function buildChannels({ feedOn, pixels, integrations, searchConsoleLocke
     {
       id: 'meta', name: 'Facebook & Instagram', blurb: 'Show your products in a Meta catalog and measure ads.',
       rows: [
-        { id: 'feed', label: 'Product catalog feed (CSV)', state: fact(feedOn !== null, feedOn === true), path: '#feed', cta: 'Open feed' },
+        { id: 'feed', label: 'Product catalog feed (CSV)', state: fact(feedOn !== null, feedOn === true), path: '#feed', cta: 'Show feed address' },
         { id: 'pixel', label: 'Meta pixel', state: fact(pixels !== null, has(pixels?.facebookPixelId)), path: 'marketing/pixels', cta: 'Add pixel' },
       ],
     },
     {
       id: 'tiktok', name: 'TikTok', blurb: 'Show your products in a TikTok catalog and measure ads.',
       rows: [
-        { id: 'feed', label: 'Product catalog feed (CSV)', state: fact(feedOn !== null, feedOn === true), path: '#feed', cta: 'Open feed' },
+        { id: 'feed', label: 'Product catalog feed (CSV)', state: fact(feedOn !== null, feedOn === true), path: '#feed', cta: 'Show feed address' },
         { id: 'pixel', label: 'TikTok pixel', state: fact(pixels !== null, has(pixels?.tiktokPixelId)), path: 'marketing/pixels', cta: 'Add pixel' },
       ],
     },
