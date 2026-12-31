@@ -62,7 +62,39 @@ export interface PosHomeTile { id?: string; type: 'product' | 'category' | 'acti
 export interface PosHomeGrid { tiles: PosHomeTile[]; registers: Record<string, PosHomeTile[]> }
 export interface PosTileSuggestion { type: 'product'; refId: string; label: string | null; qty: number }
 
+export interface PosPriceDifferenceRow {
+  _id: string; saleNumber: string; provisionalNumber?: string | null; invoice?: { number?: string } | null; createdAt: string; employeeName?: string | null;
+  total: number; currency?: string; currencyExponent?: number; needsReview?: boolean;
+  priceDifference?: { alert?: boolean; differenceMinor?: number } | null; promotionBelowCost?: { totalBelowByMinor?: number } | null;
+}
+export interface PosFiscalIssue {
+  documentType: 'invoice' | 'credit_note'; documentId: string; documentNumber: string | null; status: string; message: string | null;
+  attempts: number; lastAttemptAt: string; retryable: boolean;
+}
+export interface PosInsights {
+  days: number; costsHidden: boolean;
+  bestSellers: { variantId: string; name: string; qty: number; unit?: string; netMinor: number }[];
+  reorder: { variantId: string; sku: string | null; name: string | null; unit?: string; stock: number; perDay: number; daysOfCover: number | null; suggestedQty: number; estimatedCostMinor?: number | null }[];
+  slowMovers: { variantId: string; name?: string | null; sku?: string | null; stock?: number; daysOfCover?: number | null }[];
+  deadStock: { variantId: string; name?: string | null; sku?: string | null; stock?: number }[];
+  marginAlerts: { variantId: string; name?: string | null; sku?: string | null; marginPercent?: number; belowCost?: boolean }[];
+}
+export interface PosDaySummary { salesCount: number; netMinor: number; yesterdayNetMinor: number; top: string | null; lowStock: number; text: string }
+export interface PosInsightsEmail { enabled: boolean; to: string | null; hour: number; canEdit: boolean }
+
 export const posStore = {
+  priceDifferences: (s: string, params: { from: string; to: string; page: number; limit: number; alertOnly?: true }) =>
+    unwrap<{ pagination: { page: number; total: number }; sales: PosPriceDifferenceRow[] }>(client.get(`/api/pos/reports/price-differences/${s}`, { params })),
+  /** CSV of invoices, credit notes, expenses and supplier payments between two store days. */
+  accountingExport: async (s: string, from: string, to: string): Promise<Blob> =>
+    (await client.get(`/api/pos/reports/accounting-export/${s}`, { params: { from, to }, responseType: 'blob', timeout: 120_000 })) as unknown as Blob,
+  fiscalIssues: (s: string) => unwrap<{ items: PosFiscalIssue[] }>(client.get(`/api/pos/fiscal/${s}/issues`)),
+  retryFiscal: (s: string, documentType: PosFiscalIssue['documentType'], documentId: string) => client.post(`/api/pos/fiscal/${s}/retry`, { documentType, documentId }),
+  insights: (s: string, days: number) => unwrap<PosInsights>(client.get(`/api/pos/insights/${s}`, { params: { days } })),
+  daySummary: (s: string) => unwrap<PosDaySummary>(client.get(`/api/pos/insights/${s}/summary`)),
+  insightsEmail: (s: string) => unwrap<PosInsightsEmail>(client.get(`/api/pos/insights/${s}/email`)),
+  saveInsightsEmail: (s: string, body: { enabled: boolean; to: string; hour: number }) => client.put(`/api/pos/insights/${s}/email`, body),
+
   homeGrid: (s: string) => unwrap<PosHomeGrid>(client.get(`/api/pos/store/home-grid/${s}`)),
   saveHomeGrid: (s: string, body: PosHomeGrid) => unwrap<PosHomeGrid>(client.put(`/api/pos/store/home-grid/${s}`, body)),
   homeGridSuggestions: (s: string) => unwrap<{ items: PosTileSuggestion[] }>(client.get(`/api/pos/store/home-grid/${s}/suggestions`)),

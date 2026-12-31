@@ -14,6 +14,8 @@ import { PosCustomers } from './PosCustomers';
 import { PosAttendance } from './PosAttendance';
 import { PosCatalog } from './PosCatalog';
 import { PosSettings } from './PosSettings';
+import { PosInsightsTab } from './PosInsightsTab';
+import { useOwnerPosFeatures } from './posCaps';
 import { activePosTab, visiblePosTabs, type PosTab } from './posTabs';
 
 /**
@@ -22,7 +24,10 @@ import { activePosTab, visiblePosTabs, type PosTab } from './posTabs';
  */
 export default function PosHub() {
   const { storeId } = useStoreWorkspace();
-  const visible = visiblePosTabs((perm) => can(perm));
+  const { has } = useOwnerPosFeatures();
+  const allowed = visiblePosTabs((perm) => can(perm));
+  // Insights comes from an owner-only route, so it is added here and not in the permission list.
+  const visible: { id: PosTab; label: string }[] = has('insights') ? [...allowed, { id: 'insights', label: 'Insights' }] : allowed;
   const [chosen, setTab] = useUrlTab<PosTab>(visible[0]?.id ?? 'overview', { clear: ['view'] });
   const tab = activePosTab(chosen, visible);
   const change = useCallback((id: string) => setTab(id as PosTab), [setTab]);
@@ -43,6 +48,7 @@ export default function PosHub() {
             {tab === 'catalog' && <PosCatalog storeId={storeId} />}
             {tab === 'reports' && <PosReports storeId={storeId} />}
             {tab === 'settings' && <PosSettings storeId={storeId} />}
+            {tab === 'insights' && <PosInsightsTab storeId={storeId} email={has('insightsEmail')} />}
           </>
         )}
       </div>

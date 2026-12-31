@@ -1,4 +1,4 @@
-export type PosTab = 'overview' | 'sales' | 'shifts' | 'cash' | 'customers' | 'people' | 'attendance' | 'catalog' | 'reports' | 'settings';
+export type PosTab = 'overview' | 'sales' | 'shifts' | 'cash' | 'customers' | 'people' | 'attendance' | 'catalog' | 'reports' | 'settings' | 'insights';
 
 /** `perm` = the staff permission that opens the tab (a store owner always passes). */
 export const POS_TABS: { id: PosTab; label: string; perm: string }[] = [

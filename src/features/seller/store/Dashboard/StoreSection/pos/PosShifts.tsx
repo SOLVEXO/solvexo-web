@@ -7,6 +7,7 @@ import { TokenStorage } from '@/api/services/auth';
 import { useToast } from '@/contexts/ToastContext';
 import { newIdempotencyKey, posWeb, type PosSession } from '@/api/services/posWeb';
 import { Confirm, ErrorLine } from './posCommon';
+import { ShiftReport } from './PosShiftReport';
 import { useApi, usePage } from './posHooks';
 import { PAGE_SIZE, errText, money, statusLabel, when } from './posFormat';
 
@@ -20,6 +21,7 @@ export function PosShifts({ storeId }: { storeId: string }) {
   const { data: registers } = useApi(() => posWeb.registers(storeId), `registers:${storeId}`);
   const [cash, setCash] = useState<PosSession | null>(null);
   const [force, setForce] = useState<PosSession | null>(null);
+  const [report, setReport] = useState<PosSession | null>(null);
   const toast = useToast();
   const regName = (id: string) => registers?.find((r) => r._id === id)?.name ?? 'Register';
   const canCash = can('pos.cash.manage');
@@ -33,12 +35,15 @@ export function PosShifts({ storeId }: { storeId: string }) {
     { key: 'counted', header: 'Counted cash', align: 'right', render: (s) => (s.closingCash == null ? '-' : money(s.closingCash, s.currency, s.currencyExponent ?? 2)) },
     { key: 'diff', header: 'Difference', align: 'right', render: (s) => (s.status === 'open' ? '-' : <span className={s.cashDifference === 0 ? '' : 'font-semibold text-error'}>{money(s.cashDifference, s.currency, s.currencyExponent ?? 2)}</span>) },
     { key: 'st', header: 'Status', render: (s) => <Badge color={COLOR[s.status] ?? 'gray'}>{statusLabel(s.status)}</Badge> },
-    { key: 'act', header: 'Actions', render: (s) => (s.status === 'open' && canCash ? (
-      <div className="flex gap-1.5">
-        <Button size="xs" variant="outline" onClick={() => setCash(s)}>Cash in / out</Button>
-        <Button size="xs" variant="danger" onClick={() => setForce(s)}>Force close</Button>
+    { key: 'act', header: 'Actions', render: (s) => (
+      <div className="flex flex-wrap gap-1.5">
+        {can('pos.reports.view') && <Button size="xs" variant="outline" onClick={() => setReport(s)}>Report</Button>}
+        {s.status === 'open' && canCash && <>
+          <Button size="xs" variant="outline" onClick={() => setCash(s)}>Cash in / out</Button>
+          <Button size="xs" variant="danger" onClick={() => setForce(s)}>Force close</Button>
+        </>}
       </div>
-    ) : null) },
+    ) },
   ];
 
   return (
@@ -53,6 +58,7 @@ export function PosShifts({ storeId }: { storeId: string }) {
           pagination={{ page, total: data?.pagination.total ?? 0, perPage: 10, onChange: setPage, label: 'shifts' }}
           emptyState={{ title: 'No shifts yet', description: `A shift is recorded when a cashier opens a till on the POS app (${PAGE_SIZE} per page on other lists).` }} />
       )}
+      {report && <ShiftReport storeId={storeId} sessionId={report._id} title={regName(report.registerId)} onClose={() => setReport(null)} />}
       {cash && <CashDialog storeId={storeId} session={cash} onClose={() => setCash(null)} onDone={() => { toast.success('Cash movement recorded'); reload(); }} />}
       {force && (
         <ForceCloseDialog session={force} onClose={() => setForce(null)}

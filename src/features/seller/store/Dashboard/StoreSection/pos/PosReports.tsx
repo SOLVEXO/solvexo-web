@@ -5,6 +5,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { can } from '@/hooks/auth/useCan';
 import { posWeb, type PosAuditLog } from '@/api/services/posWeb';
 import { ErrorLine } from './posCommon';
+import { PosOwnerReports } from './PosOwnerReports';
 import { useApi, usePage } from './posHooks';
 import { PAGE_SIZE, errText, money, toDateInput, when } from './posFormat';
 
@@ -52,7 +53,7 @@ export function PosReports({ storeId }: { storeId: string }) {
               <h3 className="m-0 mb-2 text-[14px] font-semibold text-carbon">Takings by payment method</h3>
               {loading ? <p className="m-0 text-[13px] text-slate">Loading...</p> : methods.length === 0 ? <p className="m-0 text-[13px] text-slate">No sales in this period.</p> : (
                 <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[13px] text-carbon">
-                  {methods.map(([m, v]) => <li key={m} className="flex justify-between gap-3"><span className="capitalize">{m.replace(/_/g, ' ')} <span className="text-slate">({v.count})</span></span><span className="font-semibold">{money(v.total, cur, exp)}</span></li>)}
+                  {methods.map(([m, v]) => <li key={m} className="flex justify-between gap-3"><span className="capitalize">{m === 'exchange_credit' ? 'Exchange credit (not cash)' : m.replace(/_/g, ' ')} <span className="text-slate">({v.count})</span></span><span className="font-semibold">{money(v.total, cur, exp)}</span></li>)}
                 </ul>
               )}
             </Card>
@@ -62,6 +63,7 @@ export function PosReports({ storeId }: { storeId: string }) {
           </div>
         </>
       )}
+      {!bad && <PosOwnerReports storeId={storeId} from={from} to={to} />}
       <AuditLog storeId={storeId} />
     </div>
   );

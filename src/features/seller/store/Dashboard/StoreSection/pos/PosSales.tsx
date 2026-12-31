@@ -6,6 +6,7 @@ import { can } from '@/hooks/auth/useCan';
 import { useToast } from '@/contexts/ToastContext';
 import { newIdempotencyKey, posWeb, type PosSale } from '@/api/services/posWeb';
 import { Confirm, ErrorLine } from './posCommon';
+import { SaleNotes } from './PosSaleNotes';
 import { useApi, usePage } from './posHooks';
 import { PAGE_SIZE, REFUND_REASONS, money, statusLabel, when } from './posFormat';
 
@@ -18,9 +19,13 @@ export function PosSales({ storeId }: { storeId: string }) {
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [typed, setTyped] = useState('');
+  const [review, setReview] = useState(false);
   const filterKey = `${status}|${search}`;
   const { page, setPage } = usePage(filterKey);
   const { data, error, loading, reload } = useApi(() => posWeb.sales(storeId, { page, ...(status ? { status } : {}), ...(search ? { search } : {}) }), `sales:${storeId}:${filterKey}:${page}`);
+  // The server sends every flagged sale at once (newest 200), so this list has no pages of its own.
+  const flagged = useApi(() => posWeb.salesNeedingReview(storeId), `sales-review:${storeId}`, review);
+  const list = review ? flagged : { error, loading, reload };
   const [open, setOpen] = useState<string | null>(null);
 
   const columns: TableColumn<PosSale>[] = [
@@ -43,15 +48,16 @@ export function PosSales({ storeId }: { storeId: string }) {
             {['completed', 'partially_refunded', 'refunded', 'voided', 'held'].map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
           </Select>
         </div>
+        <label className="flex items-center gap-2 pb-2 text-[13px] text-carbon"><input type="checkbox" className="accent-brand-orange" checked={review} onChange={(e) => setReview(e.target.checked)} /> Needs review only</label>
         {search && <Button type="button" size="sm" variant="ghost" onClick={() => { setSearch(''); setTyped(''); }}>Clear search</Button>}
       </form>
 
-      {error ? <ErrorLine message={error} onRetry={reload} /> : (
-        <Table<PosSale> columns={columns} data={data?.sales ?? []} keyExtractor={(s) => s._id} loading={loading} onRowClick={(s) => setOpen(s._id)}
-          pagination={{ page, total: data?.pagination.total ?? 0, perPage: PAGE_SIZE, onChange: setPage, label: 'sales' }}
-          emptyState={{ title: search || status ? 'No sales match' : 'No POS sales yet', description: search || status ? 'Try a different search or status.' : 'Sales made on the POS app show up here.' }} />
+      {list.error ? <ErrorLine message={list.error} onRetry={list.reload} /> : (
+        <Table<PosSale> columns={columns} data={(review ? flagged.data : data?.sales) ?? []} keyExtractor={(s) => s._id} loading={list.loading} onRowClick={(s) => setOpen(s._id)}
+          pagination={review ? undefined : { page, total: data?.pagination.total ?? 0, perPage: PAGE_SIZE, onChange: setPage, label: 'sales' }}
+          emptyState={review ? { title: 'Nothing to review', description: 'No sale is waiting for a check.' } : { title: search || status ? 'No sales match' : 'No POS sales yet', description: search || status ? 'Try a different search or status.' : 'Sales made on the POS app show up here.' }} />
       )}
-      {open && <SaleDialog storeId={storeId} saleId={open} onClose={() => setOpen(null)} onChanged={reload} />}
+      {open && <SaleDialog storeId={storeId} saleId={open} onClose={() => setOpen(null)} onChanged={() => { reload(); if (review) flagged.reload(); }} />}
     </div>
   );
 }
@@ -88,6 +94,7 @@ function SaleDialog({ storeId, saleId, onClose, onChanged }: { storeId: string; 
             <div className="flex justify-between font-semibold"><span>Total</span><span>{money(sale.total, sale.currency, sale.currencyExponent)}</span></div>
             {(sale.refundedAmount ?? 0) > 0 && <div className="flex justify-between text-error"><span>Refunded</span><span>{money(sale.refundedAmount, sale.currency, sale.currencyExponent)}</span></div>}
           </div>
+          <SaleNotes sale={sale} />
           <div className="flex flex-wrap gap-2">
             {sale.needsReview && can('pos.sales.manage') && <Button size="sm" variant="outline" onClick={() => setAction('review')}>Mark review as done</Button>}
             {reversible && can('pos.refund') && <Button size="sm" variant="danger" onClick={() => setAction('refund')}>Refund the whole sale</Button>}
@@ -115,7 +122,7 @@ function SaleDialog({ storeId, saleId, onClose, onChanged }: { storeId: string; 
         </Confirm>
       )}
       {sale && action === 'review' && (
-        <Confirm title="Mark this sale as reviewed?" text="This sale came from a till that was offline and needs a look. Add a short note about what you checked." confirmLabel="Mark reviewed" danger={false} onClose={() => setAction(null)}
+        <Confirm title="Mark this sale as reviewed?" text="Add a short note about what you checked." confirmLabel="Mark reviewed" danger={false} onClose={() => setAction(null)}
           onConfirm={async () => { if (!note.trim()) throw new Error('Please write a short note first.'); await posWeb.resolveReview(storeId, saleId, note.trim()); done('Review recorded'); }}>
           <div className="mt-3"><Input label="Note" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} /></div>
         </Confirm>

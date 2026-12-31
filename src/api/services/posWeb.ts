@@ -26,7 +26,24 @@ export interface PosOverviewData {
 }
 
 export interface PosSaleItem { _id: string; name: string; sku?: string; qty: number; price: number; lineTotal: number; refundedQty?: number; isCustom?: boolean }
+export interface PosSaleFlag { type: string; detail?: Record<string, unknown> }
+export interface PosExchange {
+  returnedSaleNumber: string | null; creditNoteNumber: string | null; returnedMinor: number; newMinor: number; netMinor: number;
+  direction: 'customer_pays' | 'store_refunds' | 'even';
+}
+export interface PosShiftReport {
+  currency: string; currencyExponent: number;
+  summary: {
+    totalSales: number; totalTransactions: number; refundsTotal: number;
+    byPaymentMethod: Record<string, { count: number; total: number }>;
+    exchangeCredit?: { count: number; totalMinor: number };
+    cardExternalTerminal?: { count: number; totalMinor: number };
+    cashFlow: { openingCash: number; cashSales: number; giftCardCash: number; cashIn: number; cashOut: number; expectedCash: number; closingCash: number | null; cashDifference: number };
+  };
+}
+
 export interface PosSale {
+  flags?: PosSaleFlag[]; exchange?: PosExchange | null; invoice?: { number?: string } | null; provisionalNumber?: string | null;
   _id: string; saleNumber: string; status: string; createdAt: string; total: number; subtotal?: number; discount?: number; tax?: number;
   paymentMethod: string; employeeName: string | null; employeeId?: string; registerId?: string; sessionId?: string;
   refundedAmount?: number; needsReview?: boolean; isOffline?: boolean; currency: string; currencyExponent: number; items?: PosSaleItem[];
@@ -129,6 +146,7 @@ export const posWeb = {
     post<unknown>(`${base(s)}/sales/${id}/void`, body, { 'Idempotency-Key': key }),
 
   sessions: (s: string, q: Record<string, unknown>) => get<{ pagination: PosPaging; sessions: PosSession[] }>(`${base(s)}/sessions`, q),
+  shiftReport: (s: string, sessionId: string) => get<PosShiftReport>(`${base(s)}/sessions/${sessionId}/report`),
   cashAdjustment: (s: string, sessionId: string, body: { type: 'cash_in' | 'cash_out'; amount: number; reason: string; employeeId: string }, key: string) =>
     post<unknown>(`${base(s)}/sessions/${sessionId}/cash-adjustment`, body, { 'Idempotency-Key': key }),
   forceClose: (s: string, sessionId: string, reason: string) => post<unknown>(`${base(s)}/sessions/${sessionId}/force-close`, { reason }),
