@@ -52,4 +52,7 @@
 .gv-root .gxn-btn:disabled { opacity: .6; cursor: progress; }
 .gv-root .gxn-msg { flex-basis: 100%; margin: 0; font-size: 14px; }
 .gv-root .gxn-msg.is-err { color: #ff8a80; }
+/* tablet: heading above, field and button in one row, like the real theme */
+@media (min-width: 769px) and (max-width: 989px) { .gv-root .gxn-in { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+@media (max-width: 640px) { .gv-root .gxn-btn { flex: 1 0 100%; } }
 @media (max-width: 768px) { .gv-root .gxn-in { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 0 15px; } .gv-root .gxn-copy, .gv-root .gxn-form { min-width: 0; max-width: 100%; } .gv-root .gxn-field { flex: 1 1 140px; min-width: 0; } .gv-root .gxn-label { white-space: normal; } .gv-root .gxn { padding-block: 50px !important; } }

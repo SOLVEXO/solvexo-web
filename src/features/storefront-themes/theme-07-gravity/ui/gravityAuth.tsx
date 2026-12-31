@@ -60,7 +60,7 @@ export function GravityAuthFrame({ title, intro, children }: { title: string; in
   useGravityPageTitle(title);
   return (
     <div className="gxl-wrap" style={{ fontFamily: t.fonts.body, color: '#252525' }}>
-      <div className="mx-auto w-full max-w-[520px] border border-[#E6E6E6] bg-white p-6 sm:p-10">
+      <div className="gv-auth-card mx-auto w-full max-w-[520px] border border-[#E6E6E6] bg-white p-6 sm:p-10">
         <p className="m-0 text-center text-lg font-bold uppercase" style={{ letterSpacing: '.2em' }}><bdi>{store.name}</bdi></p>
         <h1 className="m-0 mt-3 text-center text-[28px] font-normal" style={{ fontFamily: t.fonts.display }}>{title}</h1>
         {intro && <p className="m-0 mt-2 text-center text-sm leading-relaxed" style={{ color: t.colors.inkMuted }}>{intro}</p>}

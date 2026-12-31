@@ -159,6 +159,8 @@
   .gv-root .gx-header.is-stuck { margin: 0; }
   .gv-root .gx-ann { padding-top: 0; }
   .gv-root .gx-ann-pill { max-width: 100%; }
+  /* no room for it beside the logo and cart on a phone; the footer has the same switcher */
+  .gv-root .gx-actions > button[aria-haspopup='listbox'] { display: none; }
 }
 
 /* ---------- Drawer system: backdrop fades .3s, panel slides in .4s after a .3s delay ---------- */
@@ -175,7 +177,7 @@
 }
 .gx-drawer.is-left { right: auto; left: 0; transform: translateX(-50px); }
 .gx-drawer-layer.is-open .gx-drawer { opacity: 1; transform: none; transition: opacity .4s ease .3s, transform .4s ease .3s; }
-.gx-drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 18px; flex: none; }
+.gx-drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 18px; flex: none; border-bottom: 1px solid #eee; }
 .gx-drawer-title { margin: 0; font-size: 24px; line-height: 32px; font-weight: 500; }
 .gx-drawer:has(.gxbr-filters) { background: #f5f5f5; }
 .gx-drawer-close {

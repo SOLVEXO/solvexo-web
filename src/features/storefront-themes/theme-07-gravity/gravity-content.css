@@ -25,8 +25,11 @@
 .gxl-chip { padding: 12px 20px; background: #e6e6e6; color: #252525; font-size: 14px; text-decoration: none; transition: background .25s, color .25s; }
 .gxl-chip:hover, .gxl-chip.is-on { background: #252525; color: #fff; }
 .gxl-found { margin: 0 0 28px; padding-bottom: 12px; border-bottom: 1px solid #e6e6e6; font-size: 13px; }
-.gxl-posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 28px; align-items: start; }
-.gxl-post-img { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #f0f0f0; }
+.gxl-posts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 28px 11px; align-items: start; }
+.gxl-posts > * { grid-column: span 2; }
+/* rows of three, then a row of two wider cards, like the real theme */
+@media (min-width: 1100px) { .gxl-posts > :nth-child(5n+4):not(:last-child), .gxl-posts > :nth-child(5n) { grid-column: span 3; } }
+.gxl-post-img { display: block; aspect-ratio: 8 / 5; overflow: hidden; background: #f0f0f0; }
 .gxl-post-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
 .gxl-post:hover .gxl-post-img img { transform: scale(1.03); }
 .gxl-meta { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 18px; font-size: 12px; }
@@ -38,7 +41,7 @@
 .gxl-btn:hover { background: #fff; color: #252525; }
 .gxl-btn:disabled { opacity: .5; cursor: default; }
 .gxl-more { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 40px; }
-@media (max-width: 1099px) { .gxl-posts { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1099px) { .gxl-posts { grid-template-columns: repeat(2, 1fr); gap: 28px; } .gxl-posts > * { grid-column: auto; } }
 @media (max-width: 749px) { .gxl-posts { grid-template-columns: 1fr; } .gxl-chip { padding: 10px 14px; font-size: 13px; } }
 
 /* article */
@@ -61,17 +64,20 @@
 .gxl-nav a { color: #252525; text-decoration: none; }
 .gxl-nav .is-off { color: #9a9a9a; }
 
+/* Pages built from sections: full width, each section keeps its own padding */
+.gv-root main:has(> .gx-cpage) { max-width: none; padding-inline: 0; padding-top: 16px; --gx-box-padx: initial; }
+
 /* FAQ */
 .gxl-faq { max-width: 1100px; margin: 0 auto; }
 .gxl-faq h1 { margin: 0 0 24px; font-size: 32px; font-weight: 400; }
-.gxl-faq details { background: #f5f5f5; margin-bottom: 10px; }
-.gxl-faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 30px; cursor: pointer; font-size: 17px; }
+.gxl-faq details { background: #fff; border: 1px solid #e6e6e6; margin-bottom: 13px; }
+.gxl-faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 30px; cursor: pointer; font-size: 16px; font-weight: 500; }
 .gxl-faq summary::-webkit-details-marker { display: none; }
 .gxl-faq summary i { font-style: normal; font-size: 22px; line-height: 1; transition: transform .3s; }
 .gxl-faq details[open] summary i { transform: rotate(45deg); }
 .gxl-faq details p { margin: 0; padding: 0 30px 24px; font-size: 14px; line-height: 22px; white-space: pre-line; }
 .gxl-empty { padding: 48px 20px; text-align: center; background: #f5f5f5; font-size: 14px; }
-.gxl-wrap > div { padding-top: 0 !important; padding-bottom: 0 !important; }
+.gxl-wrap > div:not(.gv-auth-card) { padding-top: 0 !important; padding-bottom: 0 !important; }
 
 /* FAQ section (platform faq section drawn in Gravity's sharp style) */
 .gv-root .sx-faq { border-radius: 0 !important; background: #f5f5f5 !important; border: 0 !important; box-shadow: none; }

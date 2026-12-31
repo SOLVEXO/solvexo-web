@@ -53,7 +53,7 @@
 .gv-root .gxts-people button span { font-size: 12px; }
 .gv-root .gxts-people button.is-on { opacity: 1; }
 @media (max-width: 989px) { .gv-root .gxts-card { padding-inline: 34px; } .gv-root .gxts-arrow.is-prev { left: 4px; } .gv-root .gxts-arrow.is-next { right: 4px; } .gv-root .gxts-card blockquote { font-size: 17px; line-height: 28px; } }
-@media (max-width: 640px) { .gv-root .gxts-people { gap: 6px; } .gv-root .gxts-people button b { font-size: 14px; line-height: 20px; } }
+@media (max-width: 640px) { .gv-root .gxts-people { gap: 6px; } .gv-root .gxts-people button b { font-size: 14px; line-height: 20px; } .gv-root .gxts-people button:not(.is-on) { display: none; } }
 
 /* ---------- Multicolumn images ---------- */
 .gv-root .gxmc .gxh-head { margin-bottom: 30px; }

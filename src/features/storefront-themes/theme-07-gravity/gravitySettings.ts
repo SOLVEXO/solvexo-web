@@ -133,8 +133,8 @@ export function readGravitySettings(ts: Ts): GravitySettings {
       speed: num(t.annSpeed, 60, 1, 3600),
       reverse: t.annDirection === 'right',
       topMargin: on(t.annTopMargin, true),
-      padTop: num(t.annPadTop, 10, 0, 60),
-      padBottom: num(t.annPadBottom, 10, 0, 60),
+      padTop: num(t.annPadTop, 7, 0, 60),
+      padBottom: num(t.annPadBottom, 7, 0, 60),
     },
     footer: {
       bgImage: https(t.ftBgImage),
@@ -196,11 +196,16 @@ export function gravitySettingsCss(c: GravitySettings): string {
   const h = c.header;
   rules.push(`.gv-root{--gv-header-max:${h.width === 'full' ? '100%' : h.maxPx + 'px'}}`);
   if (!h.topMargin) rules.push('.gv-root .gx-header{top:0}.gv-root .gx-ann{padding-top:0}');
+  // On phones the header floats over the page banner too, as on the real theme (only while the header may overlay the page).
+  if (h.overlay) rules.push('@media (max-width:640px){.gv-root:has(.gx-pb) .gx-hwrap{height:0}}');
   if (h.separator) rules.push('.gv-root .gx-header{border-bottom:1px solid rgba(255,255,255,.22)}');
   if (h.menuWeight !== 700) rules.push(`.gv-root .gx-nav-link{font-weight:${h.menuWeight}}`);
   if (!h.overlay) rules.push('.gv-root .gx-hwrap{height:auto}.gv-root .gx-header{position:relative;left:auto;top:0;transform:none;max-width:100%}.gv-root:has(.gx-ann) .gxh-hero,.gv-root:has(.gx-ann) .gx-pb{margin-top:0!important}');
   const a = c.ann;
   rules.push(`.gv-root .gx-ann{--gv-ann-speed:${a.speed}s;padding-top:${a.topMargin ? a.padTop : 0}px;padding-bottom:${a.padBottom}px}.gv-root .gx-ann-pill{max-width:${a.width === 'full' ? '100%' : a.maxPx + 'px'};font-size:${a.size}px}`);
+  // The hero and the page banner start at the very top, behind the bar, so they are pulled up by the bar's full height (39px pill).
+  rules.push(`@media (min-width:641px){.gv-root:has(.gx-ann) .gxh-hero,.gv-root:has(.gx-ann) .gx-pb{margin-top:-${(a.topMargin ? a.padTop : 0) + 39 + a.padBottom}px}}`);
+  rules.push('@media (max-width:640px){.gv-root .gx-ann{padding-block:0}}');
   if (a.reverse) rules.push('.gv-root .gx-ann-track{animation-direction:reverse}');
   const f = c.footer;
   rules.push(`.gv-root .gx-ft{padding-top:${f.padTop}px;padding-bottom:${f.padBottom}px}`);

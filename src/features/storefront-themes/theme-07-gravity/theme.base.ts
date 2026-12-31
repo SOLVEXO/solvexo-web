@@ -302,8 +302,9 @@ export function applyMerchantThemeOverrides(c: BaseMerchantColors | null | undef
   baseTheme.saleBadgeText = c?.saleBadgeText === 'label' ? 'label' : 'percent';
   baseTheme.showDelivery = c?.showDelivery !== 'hide';
   baseTheme.sectionRadiusPx = SECTION_RADIUS_PX[c?.sectionRadius ?? 'none'] ?? '28px';
-  ensureGoogleFont(c?.font);
-  ensureGoogleFont(c?.headingFont);
+  // Figtree is this theme's own face: it must be fetched whenever a text role falls back to it.
+  ensureGoogleFont(c?.font || 'Figtree');
+  ensureGoogleFont(c?.headingFont || 'Figtree');
   baseTheme.fonts.body = c?.font ? `'${c.font}', ${fontFallback(c.font)}` : d.fonts.body;
   baseTheme.fonts.display = c?.headingFont ? `'${c.headingFont}', ${fontFallback(c.headingFont, true)}` : d.fonts.display;
   baseTheme.imageRadiusPx = RADIUS_PX[c?.imageRadius ?? 'none'];

@@ -69,7 +69,8 @@ export function GravityCustomPage({ slug }: { slug?: string } = {}) {
   if (!page) return <GravityNotFoundPage />;
 
   // Same as the other themes: the page is made only of the seller's sections (no automatic title above them).
-  return <GravitySectionRenderer sections={page.sections ?? []} />;
+  // gx-cpage: the sections bring their own side padding, so the page area adds none (see gravity-content.css).
+  return <div className="gx-cpage"><GravitySectionRenderer sections={page.sections ?? []} /></div>;
 }
 
 export function GravityNotFoundPage() {

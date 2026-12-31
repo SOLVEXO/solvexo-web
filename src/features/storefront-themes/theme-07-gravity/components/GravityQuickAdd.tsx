@@ -107,5 +107,5 @@ export function GravityQuickAdd({ slug, onClose }: { slug: string; onClose: () =
     );
   })();
 
-  return <GravityDrawer open onClose={onClose} title={ts('gv.quickAdd', 'Quick Add')}>{body}</GravityDrawer>;
+  return <GravityDrawer open onClose={onClose} title={ts('gv.quickAdd', 'Quick Add')}><div className="gv-root">{body}</div></GravityDrawer>;
 }

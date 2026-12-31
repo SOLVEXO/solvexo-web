@@ -55,6 +55,17 @@ function RevealBox({ children, ...rest }: React.HTMLAttributes<HTMLDivElement> &
   return <div ref={ref} {...rest}>{children}</div>;
 }
 
+/**
+ * Most Gravity sections turn "Space above / below" into their own inner padding (that is what matches the real theme), so the
+ * wrapper must not add the same number again as a margin. The hero and the countdown do not, and keep the margin.
+ */
+function outerSpacing(section: { type: string; settings: Record<string, unknown> }): Record<string, unknown> {
+  const key = section.type === 'theme_section' ? String(section.settings.sectionKey ?? '') : '';
+  const ownPadding = section.type === 'featured_product'
+    || (key.startsWith('gravity.') && key !== 'gravity.hero_banner' && key !== 'gravity.countdown');
+  return ownPadding ? { ...section.settings, spacingTop: undefined, spacingBottom: undefined } : section.settings;
+}
+
 export function GravitySectionRenderer({
   sections: authored,
   selectable,
@@ -87,7 +98,7 @@ export function GravitySectionRenderer({
         const section = rawSection.settings ? rawSection : { ...rawSection, settings: {} };
         const blocks = (section.blocks ?? []).map((b, index) => ({ ...b, settings: b.settings ?? {}, _id: b._id ?? String(index) })).filter(b => b.enabled !== false);
         const colors = resolveSectionColors(section.colorSchemeId, schemes);
-        const spacing = sectionSpacing(section.settings);
+        const spacing = sectionSpacing(outerSpacing(section));
         const schemeVars = schemeCssVars(section.colorSchemeId ? schemes.find(x => x.id === section.colorSchemeId) : null);
         const key = String(section._id ?? i);
         const scoped = sectionScopedCss(section.settings, key);

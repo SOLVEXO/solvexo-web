@@ -51,7 +51,7 @@ export function GravityFooter() {
     input: { fontFamily: t.fonts.body, fontSize: 14, color: '#000', border: 0, padding: '14px 16px', borderRadius: 0, background: '#fff', width: '100%' },
     button: { fontFamily: t.fonts.body, fontSize: 14, fontWeight: 500, background: '#C9C9C9', color: '#252525', padding: '14px 28px', borderRadius: 0 },
     doneColor: '#16A34A', errorColor: '#E10600', idPrefix: 'gv',
-    newsletterHeading: ts('gv.subscribe', 'Subscribe to get 10% off'), blogLabel: opts.blogLabel,
+    newsletterHeading: ts('gv.footerSubscribeHeading', 'Subscribe to get 10% off'), blogLabel: opts.blogLabel,
   };
   const darkTokens: FooterColumnTokens = { ...cardTokens, fg: '#fff', muted: 'rgba(255,255,255,.7)', heading: { ...cardTokens.heading, color: '#fff' }, doneColor: '#86EFAC', errorColor: '#FCA5A5' };
 
