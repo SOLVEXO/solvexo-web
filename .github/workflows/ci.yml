@@ -74,7 +74,7 @@ jobs:
           VITE_API_URL: https://api.solvexo.store
       - name: Run gate
         run: node scripts/theme-quality/run.cjs --base http://pawsy.localhost:5210 --pages home,collection,cart --widths 820,390 --no-shots --out theme-quality-out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: theme-quality-report
@@ -103,7 +103,7 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://pawsy.localhost:5211/ > /dev/null && break; sleep 2; done
       - name: Run Lighthouse
         run: node scripts/theme-quality/lighthouse.cjs --base http://pawsy.localhost:5211 --pages home,collection --out lighthouse-out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: theme-lighthouse-report
